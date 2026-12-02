@@ -19,6 +19,9 @@ FREE = {"gmail.com","yahoo.com","hotmail.com","outlook.com","aol.com","icloud.co
         "msn.com","comcast.net","att.net","sbcglobal.net","verizon.net","me.com","ymail.com","protonmail.com"}
 BAD_LOCAL = re.compile(r"^(no-?reply|donotreply|privacy|abuse|careers?|jobs|hr|recruit|resume|webmaster|postmaster|legal|press|media|unsubscribe|example|test|user|name|email|your)", re.I)
 GOOD_LOCAL = ["facilit", "property", "propertymanag", "manager", "maintenance", "building", "operations", "office", "info", "contact", "hello", "admin", "general", "sales"]
+SKIP_AMEN = {"atm", "parking", "parking_entrance", "bicycle_parking", "vending_machine", "charging_station", "bench", "waste_basket", "toilets", "post_box", "telephone", "fuel"}
+CHAIN_HINTS = ["walmart", "target.com", "homedepot", "lowes", "costco", "samsclub", "kroger", "amazon", "fedex", "ups.com", "usps",
+               "/locations", "/location/", "storeid", "store-locator", "/stores/", "/branch", "/data-centers/", "/pages/"]
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,10}")
 
 
@@ -35,7 +38,7 @@ def overpass(q):
     for url in OVERPASS:
         for _ in range(2):
             try:
-                r = S.post(url, data={"data": q}, timeout=300)
+                r = S.post(url, data={"data": q}, timeout=200)
                 if r.status_code == 200: return r.json()["elements"]
                 time.sleep(20)
             except Exception as ex:
@@ -102,8 +105,22 @@ def scrape_emails(site):
 def main(city, state, n, out):
     s, w, nn, e = geocode(city, state); bbox = f"{s},{w},{nn},{e}"
     print("bbox", bbox, file=sys.stderr)
-    bl = overpass(f'[out:json][timeout:280];way["building"~"^({BTYPES})$"]({bbox});out tags geom;')
-    pois = overpass(f'[out:json][timeout:280];nwr["name"][~"^(website|contact:website|email|contact:email)$"~"."]({bbox});out tags center;')
+    bl, pois = [], []
+    # tile the city so each Overpass query stays small
+    T = 0.08; la = s
+    while la < nn:
+        lo = w
+        while lo < e:
+            tb = f"{la},{lo},{min(la+T,nn)},{min(lo+T,e)}"
+            try:
+                bl += overpass(f'[out:json][timeout:170];way["building"~"^({BTYPES})$"]({tb});out tags geom;')
+                pois += overpass(f'[out:json][timeout:170];nwr["name"][~"^(shop|office|craft|amenity|company|healthcare|leisure|tourism)$"~"."]({tb});out tags center;')
+            except SystemExit:
+                print("tile failed", tb, file=sys.stderr)
+            time.sleep(1)
+            lo += T
+        la += T
+    seen_ids = set(); bl = [b for b in bl if not (b["id"] in seen_ids or seen_ids.add(b["id"]))]
     print(len(bl), "buildings", len(pois), "pois", file=sys.stderr)
     big = []
     for b in bl:
@@ -124,10 +141,17 @@ def main(city, state, n, out):
         t = b.get("tags", {}); cands = []
         if t.get("name") and (site_of(t) or t.get("email")): cands.append(t)
         la = sum(p[0] for p in pts) / len(pts); lo = sum(p[1] for p in pts) / len(pts)
-        for c, pt in grid.get((round(la, 2), round(lo, 2)), []):
-            if inside(c["lat"], c["lon"], pts): cands.append(pt)
+        inner = []
+        near = [pp for dx in (-0.01, 0, 0.01) for dy in (-0.01, 0, 0.01) for pp in grid.get((round(la + dy, 2), round(lo + dx, 2)), [])]
+        for c, pt in near:
+            if inside(c["lat"], c["lon"], pts) and pt.get("amenity") not in SKIP_AMEN: inner.append(pt)
+        names = {x["name"].lower() for x in inner} | ({t["name"].lower()} if t.get("name") else set())
+        if len(names) > 1: continue  # multi-tenant (strip mall, office tower): tenants don't own the roof
+        cands += [x for x in inner if site_of(x) or x.get("email")]
         for ct in cands:
-            if ct.get("brand") or ct.get("brand:wikidata"): continue  # national chains: store email isn't the owner
+            if ct.get("brand") or ct.get("brand:wikidata") or ct.get("operator:wikidata"): continue
+            st_ = site_of(ct) or ""
+            if any(k in st_.lower() for k in CHAIN_HINTS): continue  # national chains: store email isn't the owner
             site = site_of(ct); emails = []
             em = ct.get("email") or ct.get("contact:email")
             if em and em.split("@")[-1].lower() not in FREE: emails = [em.strip().lower()]

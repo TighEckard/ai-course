@@ -22,8 +22,9 @@ def tips(state):
 
 
 def link(L):
-    q = urllib.parse.urlencode({"utm_source": "email", "utm_medium": "outreach", "utm_campaign": "commercial-aerial", "prop": "commercial"})
-    return f"https://bedrockroof.com/get-quotes/?{q}"
+    q = urllib.parse.urlencode({"utm_source": "email", "utm_medium": "outreach",
+                                "utm_campaign": "commercial-" + L.get("batch", "b1"), "utm_content": "aerial-v1"})
+    return f"https://bedrockroof.com/commercial-roofing/?{q}"
 
 
 def unsub_mailto(L):
@@ -71,7 +72,7 @@ Don't want to hear from us? Reply "unsubscribe" and we won't email you again.
 <ol>{tips_html}</ol>
 <p>If you'd ever like a second opinion, we can set up a free, no-obligation inspection with a local commercial roofer. Just reply to this email, or <a href="{link(L)}">request one here</a>.</p>
 <p>And if someone else looks after the building, we'd be grateful if you passed this along.</p>
-<p>Thanks,<br>The Bedrock Roof team<br><a href="https://bedrockroof.com">bedrockroof.com</a></p>
+<p>Thanks,<br>The Bedrock Roof team<br><a href="https://bedrockroof.com/?utm_source=email&utm_medium=outreach&utm_campaign=commercial-{L.get("batch","b1")}&utm_content=signature">bedrockroof.com</a></p>
 <p style="font-size:12px;color:#777;border-top:1px solid #ddd;padding-top:8px">Aerial photo: USDA NAIP imagery (public domain). The right-hand image is an illustration, not a photo of work done.<br>
 Bedrock Roof, {FOOTER_ADDRESS}<br>
 Don't want to hear from us? Reply "unsubscribe" or <a href="{unsub_mailto(L)}">click here</a> and we won't email you again.</p>
