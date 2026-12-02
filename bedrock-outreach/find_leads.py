@@ -91,7 +91,7 @@ def scrape_emails(site):
             if r.status_code != 200 or "html" not in r.headers.get("content-type", ""): continue
             txt = r.text.replace("&#64;", "@").replace("[at]", "@")
             for e in EMAIL_RE.findall(txt):
-                e = e.strip(".").lower(); ed = e.split("@")[1]
+                e = re.sub(r"^(u003e|u0040|x3e|3e|20)", "", e.strip(".").lower()); ed = e.split("@")[1]
                 if ed.endswith((".png", ".jpg", ".gif", ".webp", ".svg")): continue
                 if ed in FREE or BAD_LOCAL.match(e.split("@")[0]): continue
                 if not (ed == d or ed.endswith("." + d) or d.endswith("." + ed)): continue
@@ -153,6 +153,7 @@ def main(city, state, n, out):
         for ct in cands:
             if ct.get("brand") or ct.get("brand:wikidata") or ct.get("operator:wikidata"): continue
             st_ = site_of(ct) or ""
+            if dom(st_).endswith((".gov", ".edu", ".mil")): continue
             if any(k in st_.lower() for k in CHAIN_HINTS): continue  # national chains: store email isn't the owner
             site = site_of(ct); emails = []
             em = ct.get("email") or ct.get("contact:email")

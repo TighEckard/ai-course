@@ -15,10 +15,10 @@ def tips(state):
     if state in COLD:
         return ["Drains and scuppers: make sure they're clear before hard freezes. Ice at a blocked drain is the most common cause of winter ponding and leaks.",
                 "Snow load: after a big storm, drifts pile up next to parapets and rooftop units. Watch for new ceiling stains or doors that start to stick.",
-                "Seams and flashing around HVAC units and vents: that's where most flat-roof leaks start, and they're cheap to fix early."]
+                "Seams and flashing around HVAC units and vents: that's where most commercial roof leaks start, and they're cheap to fix early."]
     return ["Standing water: if water is still sitting on the roof 48 hours after rain, that ponding shortens a membrane's life quickly.",
             "Drains and scuppers: leaves and debris build up over fall. A clogged drain is a cheap fix that prevents expensive leaks.",
-            "Seams and flashing around HVAC units and vents: that's where most flat-roof leaks start, and they're cheap to fix early."]
+            "Seams and flashing around HVAC units and vents: that's where most commercial roof leaks start, and they're cheap to fix early."]
 
 
 def link(L):
@@ -36,14 +36,14 @@ def build(L):
     where = L["street"] or "your building"
     city = L["city"]
     subject = f"A few roof notes for {L['street']}" if L["street"] else f"A few roof notes for your {city} building"
-    sq = f"roughly {int(L['sqft']):,} sq ft" if L.get("sqft") else "a large"
+    sq = f"about {int(L['sqft']):,} sq ft" if L.get("sqft") else "this size"
     t = tips(L["state"])
     greet = f"Hi {L['business']} team," if L.get("business") else "Hi there,"
     text = f"""{greet}
 
-We help commercial building owners around the country keep their roofs in good shape, and we came across {where} in {city} while looking at public aerial photos. We put that photo below next to an illustration of the same building with a new white membrane roof. To be clear, we can't tell your roof's condition from a photo, and the second image is only an illustration.
+We're Bedrock Roof. We help commercial building owners get honest roof inspections and quotes from local roofers, and we came across {where} in {city} while looking at public aerial photos. We put that photo below next to an illustration of the same building with a new white membrane roof. To be clear, we can't tell your roof's condition from a photo, and the second image is only an illustration.
 
-A flat roof of {sq} is a big asset, and a few minutes of checking each season heads off most expensive surprises:
+A commercial roof of {sq} is a big asset, and a few minutes of checking each season heads off most expensive surprises:
 
 1. {t[0]}
 2. {t[1]}
@@ -66,9 +66,9 @@ Don't want to hear from us? Reply "unsubscribe" and we won't email you again.
     tips_html = "".join(f"<li style='margin-bottom:6px'>{x}</li>" for x in t)
     html = f"""<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:600px">
 <p>{greet}</p>
-<p>We help commercial building owners around the country keep their roofs in good shape, and we came across {where} in {city} while looking at public aerial photos. We put that photo below next to an illustration of the same building with a new white membrane roof. To be clear, we can't tell your roof's condition from a photo, and the second image is only an illustration.</p>
+<p>We're Bedrock Roof. We help commercial building owners get honest roof inspections and quotes from local roofers, and we came across {where} in {city} while looking at public aerial photos. We put that photo below next to an illustration of the same building with a new white membrane roof. To be clear, we can't tell your roof's condition from a photo, and the second image is only an illustration.</p>
 {img}
-<p>A flat roof of {sq} is a big asset, and a few minutes of checking each season heads off most expensive surprises:</p>
+<p>A commercial roof of {sq} is a big asset, and a few minutes of checking each season heads off most expensive surprises:</p>
 <ol>{tips_html}</ol>
 <p>If you'd ever like a second opinion, we can set up a free, no-obligation inspection with a local commercial roofer. Just reply to this email, or <a href="{link(L)}">request one here</a>.</p>
 <p>And if someone else looks after the building, we'd be grateful if you passed this along.</p>
