@@ -1,0 +1,33 @@
+name: Bedrock outreach send
+# Triggered by a commit to send/tick.txt on this branch (a daily scheduled Claude task makes it).
+# Lead data lives only in the Actions cache (not public); the repo holds only email hashes.
+on:
+  push:
+    branches: [claude/project-thread-dz6ltg]
+    paths: [bedrock-outreach/send/tick.txt]
+permissions:
+  contents: write
+concurrency: {group: outreach-send, cancel-in-progress: false}
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: {path: bedrock-outreach/work, key: outreach-leads-none, restore-keys: outreach-leads-}
+      - run: pip install requests pillow
+      - name: Send today's slice
+        env:
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          SMTP_PORT: ${{ vars.SMTP_PORT }}
+          SMTP_USER: ${{ vars.SMTP_USER }}
+          FROM_ADDR: ${{ vars.FROM_ADDR }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          FOOTER_ADDRESS: ${{ vars.FOOTER_ADDRESS }}
+          DRY_RUN: ${{ vars.DRY_RUN }}
+        run: python3 bedrock-outreach/send.py bedrock-outreach/send bedrock-outreach/work
+      - name: Commit send log (hashes only)
+        run: |
+          git config user.name outreach-bot; git config user.email outreach-bot@users.noreply.github.com
+          git add bedrock-outreach/send && (git diff --cached --quiet || (git commit -m "Outreach send log" && git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}))

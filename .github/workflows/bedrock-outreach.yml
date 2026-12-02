@@ -11,8 +11,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: {path: bedrock-outreach/work, key: outreach-leads-none, restore-keys: outreach-leads-}
       - run: pip install requests pillow
       - run: bash bedrock-outreach/pipeline.sh
+      - uses: actions/cache/save@v4
+        with: {path: bedrock-outreach/work, key: "outreach-leads-${{ github.run_id }}"}
       - name: Commit encrypted output
         run: |
           git config user.name outreach-bot; git config user.email outreach-bot@users.noreply.github.com
