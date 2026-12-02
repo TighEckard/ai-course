@@ -1,0 +1,19 @@
+name: Bedrock outreach pipeline
+on:
+  push:
+    branches: [claude/project-thread-dz6ltg]
+    paths: [bedrock-outreach/run.json]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests pillow
+      - run: bash bedrock-outreach/pipeline.sh
+      - name: Commit encrypted output
+        run: |
+          git config user.name outreach-bot; git config user.email outreach-bot@users.noreply.github.com
+          git add bedrock-outreach/out && git commit -m "Outreach run output (encrypted)" && git pull --rebase origin ${GITHUB_REF_NAME} && git push origin HEAD:${GITHUB_REF_NAME}
