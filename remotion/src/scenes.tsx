@@ -65,7 +65,7 @@ const Call = ({beat, f, fps}: any) => {
 
 const Chat = ({beat, f, fps}: any) => {
   const {q, a} = beat.ui;
-  const qEnd = 8 + Math.ceil((q.length / 32) * 30);
+  const qEnd = 8 + Math.ceil((q.length / 45) * 30);
   const showTyping = f >= qEnd + 2 && f < qEnd + 22;
   const aStart = qEnd + 22;
   const s = pop(f, fps, 1);
@@ -77,7 +77,7 @@ const Chat = ({beat, f, fps}: any) => {
           <Card style={{padding: 40, background: '#fff', width: 940}}>
             <div style={{display: 'flex', justifyContent: 'flex-end', marginBottom: 26}}>
               <div style={{background: '#2563eb', color: '#fff', borderRadius: '40px 40px 8px 40px', padding: '28px 36px', fontSize: 52, fontWeight: 600, maxWidth: 780, lineHeight: 1.25, minHeight: 60}}>
-                {typed(q, f, 8)}
+                {typed(q, f, 8, 45)}
               </div>
             </div>
             {showTyping && <div style={{background: '#eef0f4', borderRadius: 40, padding: '26px 40px', fontSize: 60, width: 190, letterSpacing: 6}}>{['•', '••', '•••'][Math.floor(f / 5) % 3]}</div>}
@@ -85,7 +85,7 @@ const Chat = ({beat, f, fps}: any) => {
               <div style={{display: 'flex', gap: 18, alignItems: 'flex-start'}}>
                 <div style={{width: 80, height: 80, borderRadius: 40, background: AMBER, flex: 'none', fontSize: 44, textAlign: 'center', lineHeight: '80px'}}>✦</div>
                 <div style={{background: '#eef0f4', color: '#111', borderRadius: '8px 40px 40px 40px', padding: '28px 36px', fontSize: 50, fontWeight: 500, lineHeight: 1.28}}>
-                  {typed(a, f, aStart, 55)}
+                  {typed(a, f, aStart, 70)}
                 </div>
               </div>
             )}
