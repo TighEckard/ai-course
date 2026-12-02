@@ -10,7 +10,7 @@ for x in c["cities"]: print(x["city"]+"|"+x["state"]+"|"+str(x.get("n",20)))
 P
 i=0
 while IFS='|' read -r city st n; do
-  i=$((i+1)); python3 find_leads.py "$city" "$st" "$n" "$OUT/leads_$i.json" 2>>$OUT/log.txt || echo "find failed $city" >>$OUT/log.txt
+  i=$((i+1)); python3 find_leads.py "$city" "$st" "$n" "$OUT/leads_$i.json" 2> >(tee -a $OUT/log.txt >&2) || echo "find failed $city" >>$OUT/log.txt
   sleep 5
 done < $OUT/cities.txt
 python3 - <<'P'
@@ -24,7 +24,7 @@ for f in sorted(glob.glob("work/leads_*.json")):
 print(len(a),"new leads")
 json.dump(a,open("work/leads.json","w"),indent=1); print(len(a),"leads total")
 P
-python3 render.py $OUT/leads.json $OUT/img 2>>$OUT/log.txt
+python3 render.py $OUT/leads.json $OUT/img 2> >(tee -a $OUT/log.txt >&2)
 cp $OUT/leads.json $OUT/new_leads.json
 python3 - <<'P'
 import json,os,shutil,glob

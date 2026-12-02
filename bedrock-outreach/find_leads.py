@@ -12,8 +12,9 @@ import requests
 
 UA = "BedrockRoofOutreach/1.0 (+https://bedrockroof.com/contact/)"
 S = requests.Session(); S.headers["User-Agent"] = UA
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 BTYPES = "commercial|industrial|retail|warehouse|office|supermarket|manufacture|hotel"
+MAX_SCRAPE = 120  # websites tried per city
 MIN_M2 = 1500  # ~16,000 sq ft and up: flat-roof commercial size
 FREE = {"gmail.com","yahoo.com","hotmail.com","outlook.com","aol.com","icloud.com","live.com",
         "msn.com","comcast.net","att.net","sbcglobal.net","verizon.net","me.com","ymail.com","protonmail.com"}
@@ -38,9 +39,9 @@ def overpass(q):
     for url in OVERPASS:
         for _ in range(2):
             try:
-                r = S.post(url, data={"data": q}, timeout=200)
+                r = S.post(url, data={"data": q}, timeout=120)
                 if r.status_code == 200: return r.json()["elements"]
-                time.sleep(20)
+                print("overpass", url, r.status_code, file=sys.stderr); time.sleep(8)
             except Exception as ex:
                 print("overpass err", url, ex, file=sys.stderr); time.sleep(10)
     raise SystemExit("overpass failed")
@@ -83,10 +84,10 @@ def rank_email(e):
 
 def scrape_emails(site):
     d = dom(site); found = set()
-    pages = [site] + [urllib.parse.urljoin(site, p) for p in ("/contact", "/contact-us", "/about")]
+    pages = [site] + [urllib.parse.urljoin(site, p) for p in ("/contact", "/contact-us")]
     for p in pages:
         try:
-            r = S.get(p, timeout=12, allow_redirects=True)
+            r = S.get(p, timeout=8, allow_redirects=True)
             if r.status_code != 200 or "html" not in r.headers.get("content-type", ""): continue
             txt = r.text.replace("&#64;", "@").replace("[at]", "@")
             for e in EMAIL_RE.findall(txt):
@@ -107,7 +108,7 @@ def main(city, state, n, out):
     print("bbox", bbox, file=sys.stderr)
     bl, pois = [], []
     # tile the city so each Overpass query stays small
-    T = 0.08; la = s
+    T = 0.15; la = s
     while la < nn:
         lo = w
         while lo < e:
@@ -135,7 +136,8 @@ def main(city, state, n, out):
         c = p.get("center") or ({"lat": p["lat"], "lon": p["lon"]} if "lat" in p else None)
         if not c: continue
         grid.setdefault((round(c["lat"], 2), round(c["lon"], 2)), []).append((c, p["tags"]))
-    leads, seen_dom = [], set()
+    leads, seen_dom, scraped = [], set(), [0]
+    print("big buildings", len(big), file=sys.stderr)
     for a, b, pts in big:
         if len(leads) >= n: break
         t = b.get("tags", {}); cands = []
@@ -156,8 +158,8 @@ def main(city, state, n, out):
             em = ct.get("email") or ct.get("contact:email")
             if em and em.split("@")[-1].lower() not in FREE: emails = [em.strip().lower()]
             if not emails and site:
-                if dom(site) in seen_dom: continue
-                emails = scrape_emails(site)
+                if dom(site) in seen_dom or scraped[0] >= MAX_SCRAPE: continue
+                scraped[0] += 1; emails = scrape_emails(site)
             if not emails: continue
             if site: seen_dom.add(dom(site))
             addr = " ".join(x for x in [ct.get("addr:housenumber") or t.get("addr:housenumber"),
