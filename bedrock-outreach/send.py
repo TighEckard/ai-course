@@ -58,6 +58,10 @@ def main():
         if h(L["email"]) in sent or suppressed(L["email"], sup) or dh in sent_domains: continue
         todo.append(L); sent_domains.add(dh)
     todo = todo[:max(limit, 0)]
+    tick = open(os.path.join(ST, "tick.txt")).read().strip() if os.path.exists(os.path.join(ST, "tick.txt")) else ""
+    test_to = tick[5:].strip() if tick.startswith("test:") else ""
+    if test_to:  # one test message: first approved lead's email, sent to our own inbox, logs nothing
+        todo = [dict(todo[0] if todo else queue[0], email=test_to)]
     print(f"cap {cap(start)}, already today {n_today}, sending {len(todo)}, dry={dry}")
     if not todo: return
     frm = os.environ["FROM_ADDR"]
@@ -87,12 +91,12 @@ def main():
                 srv.send_message(msg)
             except smtplib.SMTPRecipientsRefused:
                 sup.add(h(L["email"])); print("refused"); continue
-            time.sleep(random.uniform(45, 120))  # spread out, look like a person not a blast
-        if not dry:
+            if not test_to: time.sleep(random.uniform(45, 120))  # spread out, look like a person not a blast
+        if not dry and not test_to:
             with open(os.path.join(ST, "sent.txt"), "a") as f:
                 f.write(f"{h(L['email'])} {dt.datetime.utcnow().isoformat(timespec='seconds')} {h('@' + L['email'].split('@')[1])}\n")
     if srv: srv.quit()
-    if not os.path.exists(rs) and not dry: open(rs, "w").write(today)
+    if not os.path.exists(rs) and not dry and not test_to: open(rs, "w").write(today)
     open(os.path.join(ST, "suppress.txt"), "w").write("\n".join(sorted(sup)) + "\n")
 
 
