@@ -44,7 +44,10 @@
   }
   if(!first)return;
   var ctas=[].slice.call(d.querySelectorAll('.cta')).filter(function(c){return c.querySelector('a[href*="#reserve"]')});
-  ctas.forEach(function(c){var a=c.querySelector('a[href*="#reserve"]');var nx=el('div',{},[el('span',{class:'rs-next',text:'Next free class: '+first.label})]);a.parentNode.insertBefore(nx,a);var fm=form(true);a.parentNode.replaceChild(fm,a);fm.parentNode.insertBefore(trust(),fm.nextSibling)});
+  var h1=d.querySelector('article h1'),cm=h1&&/\bin (.+)$/.exec(h1.textContent);
+  ctas.forEach(function(c,ix){var a=c.querySelector('a[href*="#reserve"]');
+    if(ix===0&&cm){var h=c.querySelector('h2'),pp=c.querySelector('p');if(h)h.textContent='Join a free live AI class from '+cm[1].split(',')[0];if(pp)pp.textContent='One hour on Zoom, no experience needed. Tue and Thu 7 pm ET, Sat 10 am ET (shown in your time below).'}
+    var nx=el('div',{},[el('span',{class:'rs-next',text:'Next free class: '+first.label})]);a.parentNode.insertBefore(nx,a);var fm=form(true);a.parentNode.replaceChild(fm,a);fm.parentNode.insertBefore(trust(),fm.nextSibling)});
   // guides: also offer the seat near the top, not only at the very end
   var art=d.querySelector('article'),lede=art&&art.querySelector('.lede');
   var nx2=lede&&lede.nextElementSibling;if(art&&lede&&!(nx2&&nx2.classList.contains('cta'))){
