@@ -1,0 +1,51 @@
+name: Render Remotion videos
+on:
+  workflow_dispatch:
+    inputs:
+      ids: {description: 'Space-separated content ids (blank = all in remotion/content)', required: false, default: ''}
+      start_date: {description: 'First posting date YYYY-MM-DD (2 videos/day). Blank = skip publishing to social/', required: false, default: ''}
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, sparse-checkout: "remotion", sparse-checkout-cone-mode: true}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install kokoro-onnx soundfile sherpa-onnx numpy
+      - name: Cache voice models
+        id: models
+        uses: actions/cache@v4
+        with: {path: models, key: kokoro-sherpa-v1}
+      - name: Download voice models
+        if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p models && cd models
+          curl -sL -O https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          curl -sL -O https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+          curl -sL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.en.tar.bz2 | tar xj
+      - name: Build
+        working-directory: remotion
+        env:
+          KOKORO_DIR: ${{ github.workspace }}/models
+          STT_DIR: ${{ github.workspace }}/models/sherpa-onnx-whisper-base.en
+        run: |
+          npm ci
+          bash scripts/fetch_assets.sh
+          IDS="${{ inputs.ids }}"; [ -z "$IDS" ] && IDS=$(ls content/*.json | xargs -n1 basename | sed 's/.json//' | tr '\n' ' ')
+          python3 scripts/build_audio.py $(for i in $IDS; do echo content/$i.json; done) | tee out-stt.txt
+          npx remotion browser ensure || true
+          node scripts/render-all.mjs $IDS
+          if [ -n "${{ inputs.start_date }}" ]; then python3 scripts/make_manifest.py ${{ inputs.start_date }} $IDS; fi
+      - uses: actions/upload-artifact@v4
+        with: {name: videos, path: "remotion/out/*"}
+      - name: Publish to social/
+        if: inputs.start_date != ''
+        run: |
+          git config user.name remotion-bot; git config user.email remotion-bot@users.noreply.github.com
+          git add social && git commit -m "Remotion videos from ${{ inputs.start_date }}" && git pull --rebase origin main && git push
