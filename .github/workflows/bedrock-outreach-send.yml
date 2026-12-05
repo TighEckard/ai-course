@@ -19,10 +19,11 @@ jobs:
       - run: pip install requests pillow
       - name: Send today's slice
         env:
-          SMTP_HOST: ${{ vars.SMTP_HOST || 'smtppro.zoho.com' }}
+          SMTP_HOST: ${{ vars.SMTP_HOST || 'smtp.gmail.com' }}
           SMTP_PORT: ${{ vars.SMTP_PORT || '465' }}
-          SMTP_USER: ${{ vars.SMTP_USER || 'hello@bedrockroof.com' }}
-          FROM_ADDR: ${{ vars.FROM_ADDR || 'hello@bedrockroof.com' }}
+          MAX_TODAY: ${{ vars.MAX_TODAY || '40' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          FROM_ADDR: ${{ vars.FROM_ADDR || secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           FOOTER_ADDRESS: ${{ vars.FOOTER_ADDRESS || '2550 Van Ness Ave, San Francisco, CA 94109' }}
           DRY_RUN: ${{ vars.DRY_RUN }}
