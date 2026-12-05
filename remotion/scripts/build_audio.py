@@ -46,6 +46,9 @@ def build(spec_path):
         for w, wt in zip(words, wts):
             wl.append({'w': w, 't': round(tcur + d*acc/tot, 3)}); acc += wt
         end = tcur + d + (0.9 if b['scene'] == 'cta' else b.get('pause', gap))
+        if b['scene'] == 'chat':  # leave time for the typed question and answer to finish
+            need = 8/30 + len(b['ui']['q'])/45 + 22/30 + len(b['ui']['a'])/70 + 0.7
+            end = max(end, tcur + need)
         beats.append(dict(b, start=round(tcur, 3), end=round(end, 3), words=wl))
         out.append(a); out.append(np.zeros(int(KSR*(end-tcur-d)), np.float32)); tcur = end
     raw = f'/tmp/{name}_raw.wav'; sf.write(raw, np.concatenate(out), KSR)
