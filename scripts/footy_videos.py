@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Footy video + download tracker.
 Usage: echo '<snapshot json>' | python3 scripts/footy_videos.py [YYYY-MM-DD]
+Hand-entered videos (trial reels): add rows to tigh/footy-videos/manual.json, then run this script.
 Snapshot: {"videos":[{"id":"ig:DgdemghpM_W","platform":"Instagram","account":"tryfooty","title":"optional","url":"...","views":320,"likes":null,"comments":null}],
            "downloads":{"ios":107,"android":11}}   # cumulative totals, either optional
 Keeps tigh/footy-videos/history.json (daily snapshots, aggregate public numbers only) and
@@ -27,6 +28,22 @@ if not sys.stdin.isatty():
         d['views_total'] = sum(m['views'][max(m['views'])] for m in hist['videos'].values() if m.get('views'))
         for k in ('ios', 'android'):
             if snap.get('downloads', {}).get(k) is not None: d['dl_' + k] = snap['downloads'][k]
+# Hand-entered videos (e.g. Radheya's trial reels): tigh/footy-videos/manual.json, a list of
+# {"url": "...", "date": "YYYY-MM-DD", "views": 1234, "account": "radheya.marca", "platform": "Instagram trial reel", "title": "optional", "likes": 0, "comments": 0}
+# Add a new row (or a new date for the same url) whenever you have fresh numbers, then run this script.
+M = os.path.join(root, 'tigh/footy-videos/manual.json')
+if os.path.exists(M):
+    import re
+    for e in json.load(open(M)):
+        sc = re.search(r'/(?:reel|p|video)/([^/?]+)', e['url'])
+        vid = ('manual:' + (sc.group(1) if sc else e['url']))
+        m = hist['videos'].setdefault(vid, {})
+        for k in ('platform', 'account', 'title', 'url'):
+            if e.get(k): m[k] = e[k]
+        m.setdefault('first_seen', e['date'])
+        m.setdefault('views', {})[e['date']] = e['views']
+        for k in ('likes', 'comments'):
+            if e.get(k) is not None: m.setdefault(k, {})[e['date']] = e[k]
 json.dump(hist, open(H, 'w'), indent=1, sort_keys=True)
 
 def latest(m, k='views'):
