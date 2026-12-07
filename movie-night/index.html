@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Movie Night · Cozy Crochet Club</title>
+<meta name="description" content="Watch together with the Cozy Crochet Club. Synced play, pause and seek, plus live chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fdf6ec;--card:#fffaf2;--ink:#4a3428;--muted:#8a7263;--rose:#d9798b;--rose-d:#c25f72;--sage:#9fb89a;--butter:#f6e3b4;--line:#ecdcc6;--shadow:0 10px 30px rgba(120,80,50,.12)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--cream);background-image:radial-gradient(circle at 12% 8%,#fbe3df 0,transparent 35%),radial-gradient(circle at 90% 0,#e6efdd 0,transparent 30%);min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;max-width:1280px;margin:0 auto}
+.logo{font-family:Fraunces,serif;font-weight:700;font-size:22px;display:flex;gap:8px;align-items:center;color:var(--ink);text-decoration:none}
+.logo span{color:var(--rose)}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#bbb}.dot.on{background:#5fae6b}
+main{max-width:1280px;margin:0 auto;padding:0 22px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+h1{font-family:Fraunces,serif;margin:0 0 6px;font-size:34px}
+.lobby{max-width:560px;margin:7vh auto;padding:34px;text-align:center}
+.lobby p{color:var(--muted);margin:0 0 22px}
+input,button{font:inherit}
+input[type=text]{width:100%;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);outline:none;margin-bottom:12px}
+input[type=text]:focus{border-color:var(--rose)}
+button{border:0;border-radius:14px;padding:12px 20px;font-weight:700;cursor:pointer;background:var(--rose);color:#fff;transition:.15s}
+button:hover{background:var(--rose-d);transform:translateY(-1px)}
+button.soft{background:var(--butter);color:var(--ink)}button.soft:hover{background:#f0d89a}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.or{color:var(--muted);margin:16px 0;font-size:14px}
+.room{display:none;grid-template-columns:1fr 340px;gap:20px}
+@media(max-width:900px){.room{grid-template-columns:1fr}.chat{height:380px}}
+.stage{padding:14px}
+.player{position:relative;aspect-ratio:16/9;background:#2a1d17;border-radius:16px;overflow:hidden}
+.player #yt,.player iframe{position:absolute;inset:0;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4e6d4;text-align:center;padding:20px;gap:6px}
+.empty b{font-family:Fraunces,serif;font-size:24px}
+.bar{display:flex;gap:10px;margin-top:12px}.bar input{margin:0;flex:1}
+.share{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.share code{background:#fff;border:1px dashed var(--line);padding:8px 12px;border-radius:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.side{display:flex;flex-direction:column;gap:20px}
+.who{padding:14px 16px}.who h3,.chat h3{margin:0 0 8px;font-family:Fraunces,serif;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}
+.chat{display:flex;flex-direction:column;height:430px;padding:14px}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.msg{background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:7px 12px;font-size:14px;max-width:92%;word-wrap:break-word}
+.msg.me{align-self:flex-end;background:#fbe3df;border-radius:14px 14px 4px 14px}
+.msg small{display:block;color:var(--muted);font-weight:700;font-size:11px}
+.msg.sys{align-self:center;background:none;border:0;color:var(--muted);font-size:12px}
+.chat form{display:flex;gap:8px;margin-top:10px}.chat form input{margin:0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}.toast.show{opacity:1}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">🧶 Cozy <span>Crochet</span> Club</a>
+  <div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div>
+</header>
+<main>
+  <section class="card lobby" id="lobby">
+    <h1>Movie Night 🍿</h1>
+    <p>Crochet along together. Everyone's video stays in sync, with chat on the side.</p>
+    <input type="text" id="name" placeholder="Your name" maxlength="20">
+    <button style="width:100%" id="create">Start a new room</button>
+    <div class="or">or join a friend's room</div>
+    <div class="row"><input type="text" id="code" placeholder="Paste room link or code" style="margin:0"><button class="soft" id="join">Join</button></div>
+  </section>
+
+  <section class="room" id="room">
+    <div>
+      <div class="card stage">
+        <div class="player"><div id="yt"></div><video id="vid" controls playsinline preload="auto" style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video>
+          <div class="empty" id="empty"><b>Pick something cozy 🧶</b><span>Paste a YouTube link or an Internet Archive movie link below and press Play for everyone.</span></div></div>
+        <div class="bar"><input type="text" id="url" placeholder="Paste a YouTube or archive.org movie link"><button id="load">Play for all</button></div>
+        <div class="share"><code id="link"></code><button class="soft" id="copy">Copy invite</button></div>
+        <div class="note">Works with YouTube videos that allow embedding, and with free movies from archive.org (public domain) or any direct .mp4 link. Anyone in the room can play, pause or skip.</div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card who"><h3>Here tonight</h3><div class="chips" id="people"></div></div>
+      <div class="card chat"><h3>Chat</h3><div class="msgs" id="msgs"></div>
+        <form id="form"><input type="text" id="say" placeholder="Say something…" autocomplete="off"><button>Send</button></form></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+const $=id=>document.getElementById(id);
+const PREFIX='ccc-movie-';
+let peer,isHost=false,roomId,myName,conns=new Map(),names=new Map(),player,ytReady=false,pendingLoad=null,applying=false,state={src:null,playing:false,t:0,at:0},V=null;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function setStatus(on,txt){$('dot').className='dot'+(on?' on':'');$('status').textContent=txt}
+function parseVid(s){const m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||s.match(/^([\w-]{11})$/);return m&&m[1]}
+function roomFrom(s){s=s.trim();const m=s.match(/[?#&]room=([\w-]+)/);return (m?m[1]:s).replace(PREFIX,'')}
+function addMsg(who,text,me,sys){const d=document.createElement('div');d.className='msg'+(me?' me':'')+(sys?' sys':'');if(sys)d.textContent=text;else{const s=document.createElement('small');s.textContent=who;d.append(s,document.createTextNode(text))}$('msgs').append(d);$('msgs').scrollTop=1e9}
+function renderPeople(){const all=[myName+' (you)',...[...names.values()]];$('people').innerHTML='';all.forEach(n=>{const c=document.createElement('span');c.className='chip';c.textContent=n;$('people').append(c)})}
+
+window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(pendingLoad)mkPlayer(pendingLoad)};
+function mkPlayer(src){
+  if(typeof src==='string')src={k:'yt',v:src};
+  state.src=src;V=$('vid');
+  if(src.k==='f'){
+    $('empty').style.display='none';
+    if($('yt'))$('yt').style.display='none';
+    try{player&&player.pauseVideo&&player.pauseVideo()}catch(e){}
+    V.style.display='block';
+    if(V.getAttribute('data-u')!==src.u){V.setAttribute('data-u',src.u);V.src=src.u}
+    return;
+  }
+  V.pause();V.style.display='none';
+  if($('yt'))$('yt').style.display='block';
+  const vid=src.v;
+  if(!ytReady){pendingLoad=src;return}
+  $('empty').style.display='none';
+  if(player&&player.loadVideoById){player.loadVideoById(vid);return}
+  player=new YT.Player('yt',{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onStateChange:onState,onReady:()=>applyState()}});
+}
+const isF=()=>state.src&&state.src.k==='f';
+function curT(){try{return isF()?$('vid').currentTime:player.getCurrentTime()}catch(e){return 0}}
+let lastT=0,lastCheck=0;
+function onState(e){
+  if(applying)return;
+  const S=YT.PlayerState,t=curT();
+  if(e.data===S.PLAYING)send({type:'ctl',playing:true,t});
+  else if(e.data===S.PAUSED)send({type:'ctl',playing:false,t});
+}
+setInterval(()=>{ // detect seeks
+  if(isF()||!player||!player.getCurrentTime||applying)return;
+  const t=curT(),now=Date.now(),exp=lastT+(now-lastCheck)/1000;
+  if(player.getPlayerState()===1&&Math.abs(t-exp)>1.5&&lastCheck)send({type:'ctl',playing:true,t});
+  lastT=t;lastCheck=now;
+},600);
+function applyState(){
+  if(isF()){
+    const v=$('vid');applying=true;
+    if(Math.abs(v.currentTime-state.t)>1.2)v.currentTime=state.t;
+    if(state.playing){v.play().catch(()=>toast('Tap play on the video to start'))}else v.pause();
+    setTimeout(()=>applying=false,900);return;
+  }
+  if(!player||!player.seekTo)return;
+  applying=true;
+  const drift=Math.abs(curT()-state.t);
+  if(drift>1.2)player.seekTo(state.t,true);
+  state.playing?player.playVideo():player.pauseVideo();
+  setTimeout(()=>applying=false,900);
+}
+function send(msg){ // everyone sends to host; host relays
+  msg.from=myName;
+  if(isHost)relay(msg,null);else if(hostConn&&hostConn.open){hostConn.send(msg);if(msg.type!=='ctl')handle(msg)}else toast('Not connected')
+}
+function relay(msg,except){conns.forEach(c=>{if(c!==except&&c.open)c.send(msg)});handle(msg)}
+function handle(m){
+  if(m.type==='load'){state.playing=true;state.t=0;mkPlayer(m.src||m.vid);if(isF()||(player&&player.loadVideoById))applyState();toast(m.from+' started a video')}
+  else if(m.type==='ctl'){state.playing=m.playing;state.t=m.t;applyState()}
+  else if(m.type==='chat')addMsg(m.from,m.text,m.from===myName)
+  else if(m.type==='people'){names=new Map(m.list.filter(n=>n!==myName).map(n=>[n,n]));renderPeople()}
+  else if(m.type==='sys')addMsg('',m.text,false,true)
+  else if(m.type==='sync'){if(m.src||m.vid){state={src:null,playing:m.playing,t:m.t};mkPlayer(m.src||m.vid);applyState()}}
+}
+let hostConn=null;
+function link(){return location.origin+location.pathname+'#room='+roomId}
+function enter(){$('lobby').style.display='none';$('room').style.display='grid';$('link').textContent=link();history.replaceState(null,'','#room='+roomId);renderPeople()}
+function broadcastPeople(){const list=[myName,...[...conns.values()].map(c=>c.meta)];conns.forEach(c=>c.open&&c.send({type:'people',list}));names=new Map(list.filter(n=>n!==myName).map(n=>[n,n]));renderPeople()}
+
+function makeHost(id){
+  myName=$('name').value.trim()||'Host';isHost=true;roomId=id;
+  peer=new Peer(PREFIX+id);
+  peer.on('open',()=>{setStatus(true,'Room live');enter();addMsg('','Room created. Share the invite link!',false,true)});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){makeHost(rnd())}else toast('Connection issue: '+e.type)});
+  peer.on('connection',c=>{
+    c.on('open',()=>{
+      const nm=c.metadata&&c.metadata.name||'Guest';c.meta=nm;conns.set(c.peer,c);
+      c.send({type:'sync',src:state.src,playing:state.playing,t:state.playing?curT():state.t});
+      broadcastPeople();relay({type:'sys',text:nm+' joined 🧶'},null);
+    });
+    c.on('data',m=>relay(m,c));
+    c.on('close',()=>{const nm=c.meta;conns.delete(c.peer);broadcastPeople();relay({type:'sys',text:nm+' left'},null)});
+  });
+}
+function joinRoom(id){
+  myName=$('name').value.trim()||'Guest'+Math.floor(Math.random()*90+10);roomId=id;
+  peer=new Peer();
+  peer.on('open',()=>{
+    hostConn=peer.connect(PREFIX+id,{metadata:{name:myName},reliable:true});
+    hostConn.on('open',()=>{setStatus(true,'Connected');enter()});
+    hostConn.on('data',handle);
+    hostConn.on('close',()=>{setStatus(false,'Host left');toast('The host left the room')});
+  });
+  peer.on('error',e=>toast(e.type==='peer-unavailable'?'Room not found. Check the link.':'Connection issue: '+e.type));
+}
+const rnd=()=>Math.random().toString(36).slice(2,8);
+
+$('create').onclick=()=>makeHost(rnd());
+$('join').onclick=()=>{const id=roomFrom($('code').value);id?joinRoom(id):toast('Paste a room link')};
+async function resolveSrc(u){
+  u=u.trim();
+  const y=parseVid(u);
+  if(y&&/youtu|^[\w-]{11}$/.test(u))return{k:'yt',v:y};
+  if(/\.(mp4|m4v|webm|ogv)(\?|$)/i.test(u))return{k:'f',u};
+  const m=u.match(/archive\.org\/(?:details|embed|download)\/([^\/?#]+)/);
+  if(m){
+    const id=m[1];
+    const r=await fetch('https://archive.org/metadata/'+id);const j=await r.json();
+    const fs=(j.files||[]).filter(f=>/\.(mp4|m4v|webm|ogv)$/i.test(f.name)&&f.source!=='metadata');
+    if(!fs.length)throw new Error('none');
+    fs.sort((a,b)=>(/\.mp4$/i.test(b.name)-/\.mp4$/i.test(a.name))||(+b.size-+a.size));
+    const f=fs.find(x=>/\.mp4$/i.test(x.name))||fs[0];
+    return{k:'f',u:'https://archive.org/download/'+id+'/'+encodeURIComponent(f.name).replace(/%2F/g,'/')};
+  }
+  if(y)return{k:'yt',v:y};
+  throw new Error('bad');
+}
+$('load').onclick=async()=>{
+  const raw=$('url').value;if(!raw.trim())return;
+  try{toast('Finding the movie…');const src=await resolveSrc(raw);send({type:'load',src});$('url').value=''}
+  catch(e){toast(e.message==='none'?'No playable video found on that archive.org page':'Paste a YouTube link, an archive.org movie link, or a direct .mp4 link')}
+};
+$('copy').onclick=()=>{navigator.clipboard.writeText(link());toast('Invite link copied')};
+$('form').onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();if(!t)return;send({type:'chat',text:t});$('say').value=''};
+['play','pause','seeked'].forEach(ev=>$('vid').addEventListener(ev,()=>{if(applying||!isF())return;const v=$('vid');send({type:'ctl',playing:!v.paused,t:v.currentTime})}));
+const h=location.hash.match(/room=([\w-]+)/);if(h){$('code').value=h[1];$('create').textContent='Start a new room instead'}
+</script>
+</body>
+</html>
