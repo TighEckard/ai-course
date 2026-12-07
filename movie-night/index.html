@@ -72,7 +72,7 @@ button.soft{background:var(--butter);color:var(--ink)}button.soft:hover{backgrou
   <section class="room" id="room">
     <div>
       <div class="card stage">
-        <div class="player"><div id="yt"></div><video id="vid" controls playsinline preload="auto" style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video>
+        <div class="player"><div id="yt"></div><button id="tap" style="display:none;position:absolute;inset:0;z-index:5;margin:auto;width:230px;height:64px;font-size:20px;align-items:center;justify-content:center">▶ Tap to watch</button><video id="vid" controls playsinline preload="auto" style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video>
           <div class="empty" id="empty"><b>Pick something cozy 🧶</b><span>Paste a YouTube link or an Internet Archive movie link below and press Play for everyone.</span></div></div>
         <div class="bar"><input type="text" id="url" placeholder="Paste a YouTube or archive.org movie link"><button id="load">Play for all</button></div>
         <div class="share"><code id="link"></code><button class="soft" id="copy">Copy invite</button></div>
@@ -141,7 +141,7 @@ function applyState(){
   if(isF()){
     const v=$('vid');applying=true;
     if(Math.abs(v.currentTime-state.t)>1.2)v.currentTime=state.t;
-    if(state.playing){v.play().catch(()=>toast('Tap play on the video to start'))}else v.pause();
+    if(state.playing){v.play().then(()=>{$('tap').style.display='none'}).catch(()=>{$('tap').style.display='flex'})}else v.pause();
     setTimeout(()=>applying=false,900);return;
   }
   if(!player||!player.seekTo)return;
@@ -224,6 +224,7 @@ $('load').onclick=async()=>{
 };
 $('copy').onclick=()=>{navigator.clipboard.writeText(link());toast('Invite link copied')};
 $('form').onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();if(!t)return;send({type:'chat',text:t});$('say').value=''};
+$('tap').onclick=()=>{$('tap').style.display='none';const v=$('vid');v.currentTime=state.t;v.play().catch(()=>{})};
 ['play','pause','seeked'].forEach(ev=>$('vid').addEventListener(ev,()=>{if(applying||!isF())return;const v=$('vid');send({type:'ctl',playing:!v.paused,t:v.currentTime})}));
 const h=location.hash.match(/room=([\w-]+)/);if(h){$('code').value=h[1];$('create').textContent='Start a new room instead'}
 </script>
