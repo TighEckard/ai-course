@@ -2,231 +2,514 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Movie Night · Cozy Crochet Club</title>
-<meta name="description" content="Watch together with the Cozy Crochet Club. Synced play, pause and seek, plus live chat.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>movie night · cozy crochet club</title>
+<meta name="description" content="Watch together. Synced movie nights with chat for the Cozy Crochet Club.">
+<meta property="og:title" content="Movie night · Cozy Crochet Club">
+<meta property="og:description" content="Join the movie night. Tap the link, type your name, and watch together in sync.">
+<meta name="theme-color" content="#FAF7F3">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#fdf6ec;--card:#fffaf2;--ink:#4a3428;--muted:#8a7263;--rose:#d9798b;--rose-d:#c25f72;--sage:#9fb89a;--butter:#f6e3b4;--line:#ecdcc6;--shadow:0 10px 30px rgba(120,80,50,.12)}
+:root{--bg:#FAF7F3;--ink:#23201E;--muted:#736C66;--line:#E6E1DC;--rose:#DEABB6;--rose-soft:#ECCCD2;--accent:#F8E8EA;--sec:#F4EFEA;--sage:#B7C5AF;--card:#fff;--r:14px}
 *{box-sizing:border-box}
-body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--cream);background-image:radial-gradient(circle at 12% 8%,#fbe3df 0,transparent 35%),radial-gradient(circle at 90% 0,#e6efdd 0,transparent 30%);min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;max-width:1280px;margin:0 auto}
-.logo{font-family:Fraunces,serif;font-weight:700;font-size:22px;display:flex;gap:8px;align-items:center;color:var(--ink);text-decoration:none}
-.logo span{color:var(--rose)}
-.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center}
-.dot{width:9px;height:9px;border-radius:50%;background:#bbb}.dot.on{background:#5fae6b}
-main{max-width:1280px;margin:0 auto;padding:0 22px 40px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
-h1{font-family:Fraunces,serif;margin:0 0 6px;font-size:34px}
-.lobby{max-width:560px;margin:7vh auto;padding:34px;text-align:center}
-.lobby p{color:var(--muted);margin:0 0 22px}
-input,button{font:inherit}
-input[type=text]{width:100%;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);outline:none;margin-bottom:12px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg) radial-gradient(60% 40% at 50% 0,#F8E8EA 0,transparent 100%) no-repeat;color:var(--ink);font:400 16px/1.5 "Nunito Sans",system-ui,sans-serif;min-height:100vh}
+a{color:inherit}
+header{max-width:1180px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-family:"Instrument Serif",Georgia,serif;font-size:26px;text-decoration:none;white-space:nowrap}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--sec);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#c9c3ba;flex:none}.dot.on{background:#7fa072;box-shadow:0 0 0 3px #7fa07233}.dot.wait{background:#e0b25a}
+main{max-width:1180px;margin:0 auto;padding:0 20px 56px}
+h1{font:400 46px/1.1 "Instrument Serif",Georgia,serif;margin:0 0 8px}
+h1:after{content:" ♡";color:var(--rose);font-size:.7em}
+input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 18px;outline:none}
 input[type=text]:focus{border-color:var(--rose)}
-button{border:0;border-radius:14px;padding:12px 20px;font-weight:700;cursor:pointer;background:var(--rose);color:#fff;transition:.15s}
-button:hover{background:var(--rose-d);transform:translateY(-1px)}
-button.soft{background:var(--butter);color:var(--ink)}button.soft:hover{background:#f0d89a}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.or{color:var(--muted);margin:16px 0;font-size:14px}
-.room{display:none;grid-template-columns:1fr 340px;gap:20px}
-@media(max-width:900px){.room{grid-template-columns:1fr}.chat{height:380px}}
-.stage{padding:14px}
-.player{position:relative;aspect-ratio:16/9;background:#2a1d17;border-radius:16px;overflow:hidden}
-.player #yt,.player iframe{position:absolute;inset:0;width:100%;height:100%}
-.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4e6d4;text-align:center;padding:20px;gap:6px}
-.empty b{font-family:Fraunces,serif;font-size:24px}
-.bar{display:flex;gap:10px;margin-top:12px}.bar input{margin:0;flex:1}
-.share{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.share code{background:#fff;border:1px dashed var(--line);padding:8px 12px;border-radius:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
-.side{display:flex;flex-direction:column;gap:20px}
-.who{padding:14px 16px}.who h3,.chat h3{margin:0 0 8px;font-family:Fraunces,serif;font-size:17px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}
-.chat{display:flex;flex-direction:column;height:430px;padding:14px}
+input::placeholder{color:#a79f97}
+button{font:600 15px "Nunito Sans",sans-serif;border:0;border-radius:999px;padding:12px 20px;background:var(--rose);color:#241C1C;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:hover{background:var(--rose-soft)}
+button.ghost{background:var(--sec);color:#393431}button.ghost:hover{background:var(--accent)}
+button.link{background:none;padding:6px;color:var(--muted);text-decoration:underline;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.lobby{max-width:400px;margin:8vh auto 0;text-align:center}
+.lobby p{color:var(--muted);margin:0 0 22px}
+.lobby .stack{display:grid;gap:10px}
+.lobby button{width:100%}
+.lobby .big{font-size:17px;padding:15px 20px}
+.div{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:13px;margin:20px 0}
+.div:before,.div:after{content:"";flex:1;height:1px;background:var(--line)}
+.joinrow{display:flex;gap:10px}.joinrow input{flex:1}.joinrow button{width:auto}
+.room{display:none;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:900px){.room{grid-template-columns:1fr}main{padding:0 12px 40px}header{padding:14px 14px}}
+.player{position:relative;aspect-ratio:16/9;background:#1d1917;border-radius:12px;overflow:hidden}
+.player #yt,.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player video{background:#000;display:none}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#f0e8e4;padding:24px;gap:4px}
+.empty b{font:400 30px "Instrument Serif",Georgia,serif}.empty span{color:#bfb2ab;font-size:14px}
+.ov{position:absolute;z-index:6;display:none;align-items:center;justify-content:center}
+#tap{inset:0;background:#0008;flex-direction:column;gap:10px;color:#fff;cursor:pointer}
+#tap .pill{background:var(--rose);color:#241C1C;font-weight:700;font-size:20px;padding:16px 28px;border-radius:999px}
+#tap small{color:#e8dcd8}
+#snd{top:12px;left:12px;background:#fff;color:#241C1C;font-weight:700;padding:10px 16px;border-radius:999px;box-shadow:0 4px 18px #0004;cursor:pointer;font-size:15px}
+.now{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;min-height:24px}
+.now b{font-weight:700}.now span{color:var(--muted);font-size:14px}
+#live{display:none;background:#23201E;color:#FAF7F3;padding:9px 16px;font-size:14px}
+.share{margin-top:12px;display:flex;gap:8px;align-items:center;background:var(--sec);border-radius:999px;padding:6px 6px 6px 16px}
+.share code{flex:1;min-width:0;font:13px ui-monospace,Consolas,monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.share button{background:var(--card);border:1px solid var(--line);color:#393431;padding:8px 14px;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.hostbox{margin-top:16px}
+.hostbox h3{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.tabs button{padding:8px 14px;font-size:14px;background:var(--sec);color:#393431}
+.tabs button.on{background:var(--rose);color:#241C1C}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.film{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;color:var(--ink);font-weight:400;display:flex;flex-direction:column}
+.film:hover{background:var(--accent);border-color:var(--rose)}
+.film .th{aspect-ratio:4/3;background:#2b2523 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-end;padding:6px}
+.film .th i{font-style:normal;font-size:12px;background:#000a;color:#fff;border-radius:999px;padding:1px 8px}
+.film .tx{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.film b{font-size:14px;line-height:1.25}
+.film small{font-size:12px;color:var(--muted);line-height:1.3}
+.film.playing{outline:2px solid var(--rose)}
+.bar{display:flex;gap:10px;margin-top:14px}.bar input{flex:1}
+.toggle{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);font-weight:500;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:#c98898}
+.side{display:flex;flex-direction:column;gap:16px}
+h3{font:400 22px "Instrument Serif",Georgia,serif;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--accent);color:#3F3132;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:500}
+.chip.h{background:var(--rose)}
+.chat{display:flex;flex-direction:column;height:440px}
+@media(max-width:900px){.chat{height:360px}}
 .msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
-.msg{background:#fff;border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:7px 12px;font-size:14px;max-width:92%;word-wrap:break-word}
-.msg.me{align-self:flex-end;background:#fbe3df;border-radius:14px 14px 4px 14px}
-.msg small{display:block;color:var(--muted);font-weight:700;font-size:11px}
-.msg.sys{align-self:center;background:none;border:0;color:var(--muted);font-size:12px}
-.chat form{display:flex;gap:8px;margin-top:10px}.chat form input{margin:0}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}.toast.show{opacity:1}
-.note{font-size:12px;color:var(--muted);margin-top:10px}
+.msg{background:var(--sec);border-radius:var(--r);padding:7px 12px;font-size:15px;max-width:90%;word-wrap:break-word;align-self:flex-start}
+.msg small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+.msg.me{align-self:flex-end;background:var(--accent)}
+.msg.sys{background:none;padding:0;align-self:center;font-size:13px;color:var(--muted);text-align:center}
+.chat form{display:flex;gap:8px;margin-top:10px}.chat form input{flex:1}.chat form button{padding:12px 16px}
+.react{display:flex;gap:6px;margin-top:8px}.react button{background:var(--sec);padding:6px 10px;font-size:18px;line-height:1}
+.floaty{position:absolute;bottom:10px;font-size:30px;z-index:7;pointer-events:none;animation:up 2.6s ease-out forwards}
+@keyframes up{to{transform:translateY(-220px);opacity:0}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.credits{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}
 </style>
 </head>
 <body>
 <header>
-  <a class="logo" href="/">🧶 Cozy <span>Crochet</span> Club</a>
-  <div class="pill"><i class="dot" id="dot"></i><span id="status">Not connected</span></div>
+  <a class="brand" href="/">cozy crochet club</a>
+  <div class="status"><i class="dot" id="dot"></i><span id="status">not in a room</span></div>
 </header>
 <main>
-  <section class="card lobby" id="lobby">
-    <h1>Movie Night 🍿</h1>
-    <p>Crochet along together. Everyone's video stays in sync, with chat on the side.</p>
-    <input type="text" id="name" placeholder="Your name" maxlength="20">
-    <button style="width:100%" id="create">Start a new room</button>
-    <div class="or">or join a friend's room</div>
-    <div class="row"><input type="text" id="code" placeholder="Paste room link or code" style="margin:0"><button class="soft" id="join">Join</button></div>
+  <section class="lobby" id="lobby">
+    <h1>movie night</h1>
+    <p id="lobbyText">Start a room, send the link, and everyone watches together in sync.</p>
+    <div class="stack">
+      <input type="text" id="name" placeholder="your name" maxlength="20" autocomplete="nickname">
+      <button class="big" id="primary">start a room</button>
+    </div>
+    <div id="joinArea">
+      <div class="div">or</div>
+      <div class="joinrow"><input type="text" id="code" placeholder="paste room link"><button class="ghost" id="join">join</button></div>
+    </div>
+    <button class="link" id="newRoom" style="display:none;margin-top:14px">start my own room instead</button>
   </section>
 
   <section class="room" id="room">
     <div>
-      <div class="card stage">
-        <div class="player"><div id="yt"></div><button id="tap" style="display:none;position:absolute;inset:0;z-index:5;margin:auto;width:230px;height:64px;font-size:20px;align-items:center;justify-content:center">▶ Tap to watch</button><video id="vid" controls playsinline preload="auto" style="display:none;position:absolute;inset:0;width:100%;height:100%;background:#000"></video>
-          <div class="empty" id="empty"><b>Pick something cozy 🧶</b><span>Paste a YouTube link or an Internet Archive movie link below and press Play for everyone.</span></div></div>
-        <div class="bar"><input type="text" id="url" placeholder="Paste a YouTube or archive.org movie link"><button id="load">Play for all</button></div>
-        <div class="share"><code id="link"></code><button class="soft" id="copy">Copy invite</button></div>
-        <div class="note">Works with YouTube videos that allow embedding, and with free movies from archive.org (public domain) or any direct .mp4 link. Anyone in the room can play, pause or skip.</div>
+      <div class="card">
+        <div class="player" id="player">
+          <div id="yt"></div>
+          <video id="vid" controls playsinline webkit-playsinline preload="auto"></video>
+          <div class="empty" id="empty"><b>nothing playing yet</b><span id="emptyHint">the host will pick a movie</span></div>
+          <div class="ov" id="tap"><span class="pill">▶ tap to watch</span><small>your phone needs one tap to start the movie</small></div>
+          <div class="ov" id="snd">🔊 tap for sound</div>
+        </div>
+        <div class="now"><div><b id="nowTitle"></b> <span id="nowSub"></span></div><button id="live">back to live ⟳</button></div>
+        <div class="share"><code id="link"></code><button id="copy">copy invite</button></div>
+        <div class="note" id="guestNote" style="display:none">The host picks the movie and it stays in sync for everyone. You can pause for yourself anytime, then tap back to live.</div>
+      </div>
+
+      <div class="card hostbox" id="hostbox" style="display:none">
+        <h3>pick a movie <label class="toggle"><input type="checkbox" id="ctrlAll"> let everyone pause and skip</label></h3>
+        <div class="tabs" id="tabs"></div>
+        <div class="grid" id="grid"></div>
+        <div class="bar"><input type="text" id="url" placeholder="or paste a YouTube, archive.org or .mp4 link"><button id="load">play for all</button></div>
+        <div class="credits">All movies here are free and legal: full movies posted by Hallmark, Great American Family, FilmRise, Popcornflix, Lifetime and Movie Central on their own YouTube channels (they may show ads), plus Blender open movies (© Blender Foundation, CC BY). Pasted YouTube links only work if the video allows embedding.</div>
       </div>
     </div>
     <div class="side">
-      <div class="card who"><h3>Here tonight</h3><div class="chips" id="people"></div></div>
-      <div class="card chat"><h3>Chat</h3><div class="msgs" id="msgs"></div>
-        <form id="form"><input type="text" id="say" placeholder="Say something…" autocomplete="off"><button>Send</button></form></div>
+      <div class="card"><h3>here tonight <span id="count" style="font-family:'Nunito Sans';font-size:14px;color:var(--muted)"></span></h3><div class="chips" id="people"></div></div>
+      <div class="card chat"><h3>chat</h3><div class="msgs" id="msgs"></div>
+        <div class="react" id="react"><button>❤️</button><button>😂</button><button>😮</button><button>😭</button><button>🧶</button></div>
+        <form id="form"><input type="text" id="say" placeholder="say something" autocomplete="off" maxlength="300"><button>send</button></form></div>
     </div>
   </section>
 </main>
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+(function(){
+'use strict';
 const $=id=>document.getElementById(id);
-const PREFIX='ccc-movie-';
-let peer,isHost=false,roomId,myName,conns=new Map(),names=new Map(),player,ytReady=false,pendingLoad=null,applying=false,state={src:null,playing:false,t:0,at:0},V=null;
+const SB_URL='https://kwevmydedqcemkxfffad.supabase.co';
+const SB_KEY='sb_publishable_Nq41BD54clZOL-EgtIJ73w_R5a3aBzH';
+const AO='https://archive.org/download/';
+const A=(id,f)=>({k:'f',u:AO+id+'/'+encodeURIComponent(f).replace(/%2F/g,'/')});
 
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
-function setStatus(on,txt){$('dot').className='dot'+(on?' on':'');$('status').textContent=txt}
-function parseVid(s){const m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||s.match(/^([\w-]{11})$/);return m&&m[1]}
-function roomFrom(s){s=s.trim();const m=s.match(/[?#&]room=([\w-]+)/);return (m?m[1]:s).replace(PREFIX,'')}
-function addMsg(who,text,me,sys){const d=document.createElement('div');d.className='msg'+(me?' me':'')+(sys?' sys':'');if(sys)d.textContent=text;else{const s=document.createElement('small');s.textContent=who;d.append(s,document.createTextNode(text))}$('msgs').append(d);$('msgs').scrollTop=1e9}
-function renderPeople(){const all=[myName+' (you)',...[...names.values()]];$('people').innerHTML='';all.forEach(n=>{const c=document.createElement('span');c.className='chip';c.textContent=n;$('people').append(c)})}
+// ---------- catalog: every file below was checked to load and play ----------
+const CATALOG={
+ kids:{label:'🧸 kids',items:[
+  ['Khumba',0,'1h 26m','Animated zebra adventure, Liam Neeson','https://i.ytimg.com/vi/tf7sVfOjWYU/hqdefault.jpg',{k:'yt',id:'tf7sVfOjWYU'}],
+  ['Finding Santa',0,'1h 21m','Animated Christmas adventure','https://i.ytimg.com/vi/7eJTFVX-4X8/hqdefault.jpg',{k:'yt',id:'7eJTFVX-4X8'}],
+  ['A Very Corgi Christmas',0,'1h 30m','A girl and her corgi save Christmas','https://i.ytimg.com/vi/5wk_r_sOSis/hqdefault.jpg',{k:'yt',id:'5wk_r_sOSis'}],
+  ['A Bear Named Winnie',0,'1h 30m','The true story behind Winnie the Pooh','https://i.ytimg.com/vi/OR8keG3OEPg/hqdefault.jpg',{k:'yt',id:'OR8keG3OEPg'}],
+  ['Miracle Dogs',0,'1h 34m','A boy and a very special dog','https://i.ytimg.com/vi/hZf6pQbm028/hqdefault.jpg',{k:'yt',id:'hZf6pQbm028'}],
+  ['Clash of the Santas',0,'1h 33m','Family Christmas comedy','https://i.ytimg.com/vi/PbSMGBJaEr8/hqdefault.jpg',{k:'yt',id:'PbSMGBJaEr8'}],
+  ['Lifted',0,'1h 48m','A boy sings while his dad is deployed','https://i.ytimg.com/vi/G3_YU9dPwsQ/hqdefault.jpg',{k:'yt',id:'G3_YU9dPwsQ'}],
+  ['Marvelous and the Black Hole',0,'1h 22m','Teen girl and a magician, fun and sweet','https://i.ytimg.com/vi/3Eh7dVNKWNU/hqdefault.jpg',{k:'yt',id:'3Eh7dVNKWNU'}],
+  ['Big Buck Bunny',2008,'10m','A gentle giant bunny gets even with three bullies','BigBuckBunny_124',A('BigBuckBunny_124','Content/big_buck_bunny_720p_surround.mp4')],
+  ['Spring',2019,'8m','A shepherd girl and her dog in a magical forest','spring_blenderopenmovie',A('spring_blenderopenmovie','Spring - Blender Open Movie - YouTube.mp4')]
+ ]},
+ xmas:{label:'🎄 christmas',items:[
+  ['Hope at Christmas',0,'1h 24m','Hallmark, Ryan Paevey','https://i.ytimg.com/vi/6wpgGvQGVv0/hqdefault.jpg',{k:'yt',id:'6wpgGvQGVv0'}],
+  ['Twas the Text Before Christmas',0,'1h 24m','Merritt Patterson, Trevor Donovan','https://i.ytimg.com/vi/07TKUbnuYBY/hqdefault.jpg',{k:'yt',id:'07TKUbnuYBY'}],
+  ['A Cinderella Christmas Ball',0,'1h 24m','Danica McKellar','https://i.ytimg.com/vi/-m22zCh3V8U/hqdefault.jpg',{k:'yt',id:'-m22zCh3V8U'}],
+  ['Royally Wrapped for Christmas',0,'1h 24m','Jen Lilley, Brendan Fehr','https://i.ytimg.com/vi/1zCsIdSRLmk/hqdefault.jpg',{k:'yt',id:'1zCsIdSRLmk'}],
+  ['B&B Merry',0,'1h 22m','Jen Lilley, Jesse Hutch','https://i.ytimg.com/vi/neeSd0xbJRA/hqdefault.jpg',{k:'yt',id:'neeSd0xbJRA'}],
+  ['My Christmas Hero',0,'1h 24m','Candace Cameron Bure','https://i.ytimg.com/vi/eYNoCYYSNzQ/hqdefault.jpg',{k:'yt',id:'eYNoCYYSNzQ'}],
+  ['Christmas Joy',0,'1h 25m','Hallmark Christmas romance','https://i.ytimg.com/vi/lzROGVGVdHU/hqdefault.jpg',{k:'yt',id:'lzROGVGVdHU'}],
+  ['Catering Christmas',0,'1h 24m','Merritt Patterson, Daniel Lissing','https://i.ytimg.com/vi/0p9KIsi-ZXc/hqdefault.jpg',{k:'yt',id:'0p9KIsi-ZXc'}],
+  ['A Kindhearted Christmas',0,'1h 25m','Jennie Garth','https://i.ytimg.com/vi/sebuiEPu3tU/hqdefault.jpg',{k:'yt',id:'sebuiEPu3tU'}],
+  ['Aisle Be Home for Christmas',0,'1h 28m','Jennifer Freeman','https://i.ytimg.com/vi/q8idSOQ85qA/hqdefault.jpg',{k:'yt',id:'q8idSOQ85qA'}],
+  ['Once Upon a Christmas Wish',0,'1h 24m','Mario Lopez','https://i.ytimg.com/vi/UEBy7J8zFq0/hqdefault.jpg',{k:'yt',id:'UEBy7J8zFq0'}],
+  ['A Royal Christmas on Ice',0,'1h 22m','A prince and a figure skater','https://i.ytimg.com/vi/y3CRl-htrN4/hqdefault.jpg',{k:'yt',id:'y3CRl-htrN4'}],
+  ['Mistletoe on Ice',0,'1h 31m','Skater reunites with her first love','https://i.ytimg.com/vi/b_C-I5t1xJQ/hqdefault.jpg',{k:'yt',id:'b_C-I5t1xJQ'}],
+  ['Bringing Christmas Home',0,'1h 25m','Jill Wagner, Paul Greene','https://i.ytimg.com/vi/Hy5eWt1rAJc/hqdefault.jpg',{k:'yt',id:'Hy5eWt1rAJc'}],
+  ['A Merry Single Christmas',0,'1h 29m','Holiday rom-com','https://i.ytimg.com/vi/kNgIDzfoSKs/hqdefault.jpg',{k:'yt',id:'kNgIDzfoSKs'}]
+ ]},
+ girls:{label:'💕 girls\' night',items:[
+  ['Upside Down',0,'1h 48m','Kirsten Dunst, Jim Sturgess, fantasy romance','https://i.ytimg.com/vi/difxuFbSbRA/hqdefault.jpg',{k:'yt',id:'difxuFbSbRA'}],
+  ['Stuck in Love',0,'1h 37m','Lily Collins, Logan Lerman','https://i.ytimg.com/vi/H9Yjuul5GIU/hqdefault.jpg',{k:'yt',id:'H9Yjuul5GIU'}],
+  ["Paris, je t'aime",0,'2h 1m','Love stories set in Paris, Natalie Portman','https://i.ytimg.com/vi/1-DjcP0FaNk/hqdefault.jpg',{k:'yt',id:'1-DjcP0FaNk'}],
+  ['Let It Snow',0,'1h 27m','Candace Cameron Bure','https://i.ytimg.com/vi/Q5LXB6G_c04/hqdefault.jpg',{k:'yt',id:'Q5LXB6G_c04'}],
+  ['Paging Mr. Darcy',0,'1h 24m','Hallmark, a Jane Austen themed romance','https://i.ytimg.com/vi/jPbpyrdXzeA/hqdefault.jpg',{k:'yt',id:'jPbpyrdXzeA'}],
+  ['Made for Each Other',0,'1h 24m','What if you could create your perfect boyfriend?','https://i.ytimg.com/vi/4Wg1DplEoZ8/hqdefault.jpg',{k:'yt',id:'4Wg1DplEoZ8'}],
+  ['Girlfriendship',0,'1h 25m','Hallmark, best friends and romance','https://i.ytimg.com/vi/zX7YDUsyJG0/hqdefault.jpg',{k:'yt',id:'zX7YDUsyJG0'}],
+  ['Irresistible Blueberry Farm',0,'1h 24m','Hallmark small-town romance','https://i.ytimg.com/vi/y_YU8SDrWkY/hqdefault.jpg',{k:'yt',id:'y_YU8SDrWkY'}],
+  ['Love on the Menu',0,'1h 25m','Hallmark foodie romance','https://i.ytimg.com/vi/LrgI1nhf3y0/hqdefault.jpg',{k:'yt',id:'LrgI1nhf3y0'}],
+  ['Head Over Heels',0,'1h 24m','A fashion dream turns into a love story','https://i.ytimg.com/vi/bHfffxZ0-Ic/hqdefault.jpg',{k:'yt',id:'bHfffxZ0-Ic'}],
+  ['Caribbean Summer',0,'1h 24m','Hallmark beach romance','https://i.ytimg.com/vi/ZKLPiPULSKw/hqdefault.jpg',{k:'yt',id:'ZKLPiPULSKw'}],
+  ['Two Scoops of Italy',0,'1h 24m','Gelato and romance in Italy','https://i.ytimg.com/vi/Ip9vxZtDvFM/hqdefault.jpg',{k:'yt',id:'Ip9vxZtDvFM'}],
+  ["The Dog Lover's Guide to Dating",0,'1h 22m','Hallmark rom-com','https://i.ytimg.com/vi/lvwDxZBFg9Y/hqdefault.jpg',{k:'yt',id:'lvwDxZBFg9Y'}],
+  ['Accidental Family',0,'1h 35m','Rom-com about a fake family','https://i.ytimg.com/vi/zg9_4sqvEpI/hqdefault.jpg',{k:'yt',id:'zg9_4sqvEpI'}],
+  ['The Boy She Met Online',0,'1h 28m','Lifetime thriller','https://i.ytimg.com/vi/G4_5JZKZp98/hqdefault.jpg',{k:'yt',id:'G4_5JZKZp98'}],
+  ['Crimes of Fashion: Killer Clutch',0,'1h 24m','Hallmark fashion mystery','https://i.ytimg.com/vi/Or_c3DAB1DQ/hqdefault.jpg',{k:'yt',id:'Or_c3DAB1DQ'}],
+  ['Sintel',2010,'15m','A girl searches the world for her baby dragon','Sintel',A('Sintel','sintel-2048-stereo.mp4')]
+ ]}
+};
 
-window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(pendingLoad)mkPlayer(pendingLoad)};
-function mkPlayer(src){
-  if(typeof src==='string')src={k:'yt',v:src};
-  state.src=src;V=$('vid');
-  if(src.k==='f'){
-    $('empty').style.display='none';
-    if($('yt'))$('yt').style.display='none';
-    try{player&&player.pauseVideo&&player.pauseVideo()}catch(e){}
-    V.style.display='block';
-    if(V.getAttribute('data-u')!==src.u){V.setAttribute('data-u',src.u);V.src=src.u}
-    return;
-  }
-  V.pause();V.style.display='none';
-  if($('yt'))$('yt').style.display='block';
-  const vid=src.v;
-  if(!ytReady){pendingLoad=src;return}
-  $('empty').style.display='none';
-  if(player&&player.loadVideoById){player.loadVideoById(vid);return}
-  player=new YT.Player('yt',{videoId:vid,playerVars:{playsinline:1,rel:0,modestbranding:1},events:{onStateChange:onState,onReady:()=>applyState()}});
-}
-const isF=()=>state.src&&state.src.k==='f';
-function curT(){try{return isF()?$('vid').currentTime:player.getCurrentTime()}catch(e){return 0}}
-let lastT=0,lastCheck=0;
-function onState(e){
-  if(applying)return;
-  const S=YT.PlayerState,t=curT();
-  if(e.data===S.PLAYING)send({type:'ctl',playing:true,t});
-  else if(e.data===S.PAUSED)send({type:'ctl',playing:false,t});
-}
-setInterval(()=>{ // detect seeks
-  if(isF()||!player||!player.getCurrentTime||applying)return;
-  const t=curT(),now=Date.now(),exp=lastT+(now-lastCheck)/1000;
-  if(player.getPlayerState()===1&&Math.abs(t-exp)>1.5&&lastCheck)send({type:'ctl',playing:true,t});
-  lastT=t;lastCheck=now;
-},600);
-function applyState(){
-  if(isF()){
-    const v=$('vid');applying=true;
-    if(Math.abs(v.currentTime-state.t)>1.2)v.currentTime=state.t;
-    if(state.playing){v.play().then(()=>{$('tap').style.display='none'}).catch(()=>{$('tap').style.display='flex'})}else v.pause();
-    setTimeout(()=>applying=false,900);return;
-  }
-  if(!player||!player.seekTo)return;
-  applying=true;
-  const drift=Math.abs(curT()-state.t);
-  if(drift>1.2)player.seekTo(state.t,true);
-  state.playing?player.playVideo():player.pauseVideo();
-  setTimeout(()=>applying=false,900);
-}
-function send(msg){ // everyone sends to host; host relays
-  msg.from=myName;
-  if(isHost)relay(msg,null);else if(hostConn&&hostConn.open){hostConn.send(msg);if(msg.type!=='ctl')handle(msg)}else toast('Not connected')
-}
-function relay(msg,except){conns.forEach(c=>{if(c!==except&&c.open)c.send(msg)});handle(msg)}
-function handle(m){
-  if(m.type==='load'){state.playing=true;state.t=0;mkPlayer(m.src||m.vid);if(isF()||(player&&player.loadVideoById))applyState();toast(m.from+' started a video')}
-  else if(m.type==='ctl'){state.playing=m.playing;state.t=m.t;applyState()}
-  else if(m.type==='chat')addMsg(m.from,m.text,m.from===myName)
-  else if(m.type==='people'){names=new Map(m.list.filter(n=>n!==myName).map(n=>[n,n]));renderPeople()}
-  else if(m.type==='sys')addMsg('',m.text,false,true)
-  else if(m.type==='sync'){if(m.src||m.vid){state={src:null,playing:m.playing,t:m.t};mkPlayer(m.src||m.vid);applyState()}}
-}
-let hostConn=null;
-function link(){return location.origin+location.pathname+'#room='+roomId}
-function enter(){$('lobby').style.display='none';$('room').style.display='grid';$('link').textContent=link();history.replaceState(null,'','#room='+roomId);renderPeople()}
-function broadcastPeople(){const list=[myName,...[...conns.values()].map(c=>c.meta)];conns.forEach(c=>c.open&&c.send({type:'people',list}));names=new Map(list.filter(n=>n!==myName).map(n=>[n,n]));renderPeople()}
+// ---------- state ----------
+let sb=null,ch=null,roomId=null,myName='',isHost=false,joined=false,subscribed=false;
+const myId=Math.random().toString(36).slice(2,10);
+let S={src:null,title:'',playing:false,t:0,ctrlAll:false}; // shared room state
+let lastStateAt=0,userPaused=false,cooldownUntil=0,hostSeen=false,hostAwayTimer=null;
+let kind=null,yt=null,ytReady=false,ytPending=null,applying=0,curKey=null,mutedFallback=false;
+const vid=$('vid');
+const SILENT='data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMjbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAAfQAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAk10cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAACAAAAAAAAAfQAAAAAAAAAAAAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAH0AAAEAAABAAAAAAHFbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAfQAAAE6BVxAAAAAAALWhkbHIAAAAAAAAAAHNvdW4AAAAAAAAAAAAAAABTb3VuZEhhbmRsZXIAAAABcG1pbmYAAAAQc21oZAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAABNHN0YmwAAAB+c3RzZAAAAAAAAAABAAAAbm1wNGEAAAAAAAAAAQAAAAAAAAAAAAEAEAAAAAAfQAAAAAAANmVzZHMAAAAAA4CAgCUAAgAEgICAF0AVAAAAAAAfQAAAAdcFgICABRWIVuUABoCAgAECAAAAFGJ0cnQAAAAAAAAfQAAAAdcAAAAgc3R0cwAAAAAAAAACAAAABAAABAAAAAABAAADoAAAABxzdHNjAAAAAAAAAAEAAAABAAAABQAAAAEAAAAoc3RzegAAAAAAAAAAAAAABQAAABUAAAAEAAAABAAAAAQAAAAEAAAAFHN0Y28AAAAAAAAAAQAAA1MAAAAac2dwZAEAAAByb2xsAAAAAgAAAAH//wAAABxzYmdwAAAAAHJvbGwAAAABAAAABQAAAAEAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAALW1kYXTeAgBMYXZjNjAuMzEuMTAyAAIwQA4BGCAHARggBwEYIAcBGCAH';
+let progSeekAt=0;
 
-function makeHost(id){
-  myName=$('name').value.trim()||'Host';isHost=true;roomId=id;
-  peer=new Peer(PREFIX+id);
-  peer.on('open',()=>{setStatus(true,'Room live');enter();addMsg('','Room created. Share the invite link!',false,true)});
-  peer.on('error',e=>{if(e.type==='unavailable-id'){makeHost(rnd())}else toast('Connection issue: '+e.type)});
-  peer.on('connection',c=>{
-    c.on('open',()=>{
-      const nm=c.metadata&&c.metadata.name||'Guest';c.meta=nm;conns.set(c.peer,c);
-      c.send({type:'sync',src:state.src,playing:state.playing,t:state.playing?curT():state.t});
-      broadcastPeople();relay({type:'sys',text:nm+' joined 🧶'},null);
-    });
-    c.on('data',m=>relay(m,c));
-    c.on('close',()=>{const nm=c.meta;conns.delete(c.peer);broadcastPeople();relay({type:'sys',text:nm+' left'},null)});
-  });
-}
-function joinRoom(id){
-  myName=$('name').value.trim()||'Guest'+Math.floor(Math.random()*90+10);roomId=id;
-  peer=new Peer();
-  peer.on('open',()=>{
-    hostConn=peer.connect(PREFIX+id,{metadata:{name:myName},reliable:true});
-    hostConn.on('open',()=>{setStatus(true,'Connected');enter()});
-    hostConn.on('data',handle);
-    hostConn.on('close',()=>{setStatus(false,'Host left');toast('The host left the room')});
-  });
-  peer.on('error',e=>toast(e.type==='peer-unavailable'?'Room not found. Check the link.':'Connection issue: '+e.type));
-}
+const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)};
+const setStatus=(mode,txt)=>{$('dot').className='dot'+(mode==='on'?' on':mode==='wait'?' wait':'');$('status').textContent=txt};
 const rnd=()=>Math.random().toString(36).slice(2,8);
+const keyOf=s=>s?(s.k==='yt'?'yt:'+s.id:'f:'+s.u):null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-$('create').onclick=()=>makeHost(rnd());
-$('join').onclick=()=>{const id=roomFrom($('code').value);id?joinRoom(id):toast('Paste a room link')};
-async function resolveSrc(u){
-  u=u.trim();
-  const y=parseVid(u);
-  if(y&&/youtu|^[\w-]{11}$/.test(u))return{k:'yt',v:y};
-  if(/\.(mp4|m4v|webm|ogv)(\?|$)/i.test(u))return{k:'f',u};
-  const m=u.match(/archive\.org\/(?:details|embed|download)\/([^\/?#]+)/);
-  if(m){
-    const id=m[1];
-    const r=await fetch('https://archive.org/metadata/'+id);const j=await r.json();
-    const fs=(j.files||[]).filter(f=>/\.(mp4|m4v|webm|ogv)$/i.test(f.name)&&f.source!=='metadata');
-    if(!fs.length)throw new Error('none');
-    fs.sort((a,b)=>(/\.mp4$/i.test(b.name)-/\.mp4$/i.test(a.name))||(+b.size-+a.size));
-    const f=fs.find(x=>/\.mp4$/i.test(x.name))||fs[0];
-    return{k:'f',u:'https://archive.org/download/'+id+'/'+encodeURIComponent(f.name).replace(/%2F/g,'/')};
+function addMsg(who,text,me,sys){const d=document.createElement('div');d.className='msg'+(me?' me':'')+(sys?' sys':'');if(sys)d.textContent=text;else{const s=document.createElement('small');s.textContent=who;d.append(s,document.createTextNode(text))}const m=$('msgs');const atBottom=m.scrollHeight-m.scrollTop-m.clientHeight<60;m.append(d);if(atBottom||me)m.scrollTop=1e9;while(m.children.length>300)m.firstChild.remove()}
+
+// ---------- player layer ----------
+function markApplying(ms){applying++;setTimeout(()=>{applying=Math.max(0,applying-1)},ms||900)}
+function pReady(){return kind==='f'?vid.readyState>=1:kind==='yt'?!!(yt&&yt.getPlayerState&&yt.getVideoData&&yt.getVideoData().video_id):false}
+function pTime(){try{return kind==='yt'?(yt&&yt.getCurrentTime?yt.getCurrentTime():0):vid.currentTime||0}catch(e){return 0}}
+function pPaused(){try{if(kind==='yt'){const st=yt.getPlayerState();return !(st===1||st===3)}return vid.paused}catch(e){return true}}
+function pSeek(t){markApplying(1500);progSeekAt=Date.now();try{if(kind==='yt')yt.seekTo(t,true);else if(kind==='f')vid.currentTime=t}catch(e){}}
+function pPause(){markApplying();try{if(kind==='yt')yt.pauseVideo();else if(kind==='f')vid.pause()}catch(e){}}
+function pPlay(){
+  markApplying(1500);
+  if(kind==='f'){
+    const p=vid.play();
+    if(p&&p.catch)p.then(()=>{$('tap').style.display='none'}).catch(err=>{
+      if(err&&err.name==='AbortError')return;
+      vid.muted=true;mutedFallback=true;
+      vid.play().then(()=>{$('snd').style.display='flex';$('tap').style.display='none'}).catch(()=>{vid.muted=false;mutedFallback=false;$('tap').style.display='flex'});
+    });
+  }else if(kind==='yt'&&yt&&yt.playVideo){
+    try{yt.playVideo()}catch(e){}
+    setTimeout(()=>{ if(kind!=='yt'||!S.playing||userPaused)return;
+      let st=-1;try{st=yt.getPlayerState()}catch(e){}
+      if(st!==1&&st!==3){try{yt.mute();mutedFallback=true;yt.playVideo()}catch(e){}
+        setTimeout(()=>{let s2=-1;try{s2=yt.getPlayerState()}catch(e){}
+          if(s2===1||s2===3)$('snd').style.display='flex';else{try{yt.unMute()}catch(e){};mutedFallback=false;$('tap').style.display='flex'}},1800);}
+    },1800);
   }
-  if(y)return{k:'yt',v:y};
+}
+function showKind(k){
+  kind=k;$('empty').style.display=k?'none':'flex';
+  vid.style.display=k==='f'?'block':'none';
+  const f=document.querySelector('#player iframe');if(f)f.style.display=k==='yt'?'block':'none';
+  if(k!=='f'){try{vid.pause();vid.removeAttribute('src');vid.load()}catch(e){}}
+  if(k!=='yt'&&yt&&yt.stopVideo){try{yt.stopVideo()}catch(e){}}
+}
+function loadSrc(src,t,playing){
+  curKey=keyOf(src);$('tap').style.display='none';$('snd').style.display='none';mutedFallback=false;
+  if(src.k==='yt'){
+    showKind('yt');
+    if(!ytReady){ytPending={src,t,playing};loadYTApi();return}
+    if(!yt){
+      yt=new YT.Player('yt',{videoId:src.id,playerVars:{playsinline:1,rel:0,modestbranding:1,start:Math.floor(t||0)},events:{
+        onReady:()=>{showKind('yt');syncTo(S,true)},
+        onStateChange:onYTState,
+        onError:e=>{toast(e.data===101||e.data===150?'That YouTube video doesn\'t allow playing on other sites. Try another one.':'That video can\'t play right now.');}
+      }});
+    }else{
+      markApplying(1500);
+      if(playing)yt.loadVideoById({videoId:src.id,startSeconds:t||0});else yt.cueVideoById({videoId:src.id,startSeconds:t||0});
+      if(playing)pPlay();
+    }
+  }else{
+    showKind('f');
+    markApplying(2000);
+    vid.src=src.u;
+    const go=()=>{vid.removeEventListener('loadedmetadata',go);try{vid.currentTime=t||0}catch(e){} if(playing)pPlay()};
+    vid.addEventListener('loadedmetadata',go);
+    vid.load();
+  }
+}
+let ytApiAsked=false;
+function loadYTApi(){if(ytApiAsked)return;ytApiAsked=true;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
+window.onYouTubeIframeAPIReady=()=>{ytReady=true;if(ytPending){const p=ytPending;ytPending=null;loadSrc(p.src,p.t,p.playing)}};
+
+// local user actions on the player
+function onYTState(e){
+  if(e.data===0){ if(isHost){S.playing=false;S.t=pTime();pushState()} return }
+  if(applying)return;
+  if(e.data===1)localAction('play');else if(e.data===2)localAction('pause');
+}
+vid.addEventListener('play',()=>{if(!applying)localAction('play')});
+vid.addEventListener('pause',()=>{if(!applying&&!vid.ended)localAction('pause')});
+vid.addEventListener('seeked',()=>{if(!applying&&Date.now()-progSeekAt>8000)localAction('seek')});
+vid.addEventListener('ended',()=>{if(isHost){S.playing=false;S.t=pTime();pushState()}});
+vid.addEventListener('volumechange',()=>{if(!vid.muted&&mutedFallback){mutedFallback=false;$('snd').style.display='none'}});
+let lastT=0,lastCheck=0; // detect seeks inside the YouTube player
+setInterval(()=>{ if(kind!=='yt'||!yt||!yt.getCurrentTime)return;
+  const t=pTime(),now=Date.now(),exp=lastT+(now-lastCheck)/1000;
+  let st=-1;try{st=yt.getPlayerState()}catch(e){}
+  if(!applying&&Date.now()-progSeekAt>8000&&st===1&&lastCheck&&Math.abs(t-exp)>2.5)localAction('seek');
+  lastT=t;lastCheck=now;},700);
+
+function canControl(){return isHost||S.ctrlAll}
+function localAction(a){
+  if(!S.src)return;
+  if(canControl()){
+    S.playing=!pPaused();S.t=pTime();userPaused=false;$('live').style.display='none';
+    if(isHost)pushState();else send({type:'ctl',playing:S.playing,t:S.t});
+  }else{
+    if(a==='pause'){userPaused=true;$('live').style.display='inline-block'}
+    else if(a==='play'){userPaused=false;$('live').style.display='none';syncTo(S,true)}
+    else if(a==='seek'&&!userPaused){toast('Only the host can skip. Keeping you in sync.');syncTo(S,true)}
+  }
+}
+$('live').onclick=()=>{userPaused=false;$('live').style.display='none';syncTo(S,true)};
+$('tap').onclick=()=>{$('tap').style.display='none';userPaused=false;
+  if(kind==='f'){vid.muted=false;mutedFallback=false;try{vid.currentTime=liveT(S)}catch(e){};markApplying(1500);vid.play().catch(()=>{$('tap').style.display='flex'})}
+  else if(kind==='yt'){try{yt.unMute();yt.seekTo(liveT(S),true);yt.playVideo()}catch(e){};toast('If it doesn\'t start, tap the video itself')}};
+$('snd').onclick=()=>{$('snd').style.display='none';mutedFallback=false;if(kind==='f'){vid.muted=false;vid.volume=1}else if(yt){try{yt.unMute();yt.setVolume(100)}catch(e){}}};
+
+// ---------- sync ----------
+function liveT(s){return s.t+(s.playing?Math.max(0,(Date.now()-lastStateAt)/1000)+0.15:0)}
+function syncTo(s,force){
+  if(!s||!s.src){return}
+  if(keyOf(s.src)!==curKey){loadSrc(s.src,liveT(s),s.playing&&!userPaused);return}
+  if(kind==='yt'&&(!yt||!yt.getPlayerState))return;
+  if(userPaused&&!force)return;
+  const want=liveT(s),have=pTime(),drift=have-want,paused=pPaused();
+  if(s.playing){
+    if(Math.abs(drift)>2&&(force||Date.now()>cooldownUntil)){pSeek(want);cooldownUntil=Date.now()+5000}
+    else if(kind==='f'&&!paused){vid.playbackRate=Math.abs(drift)>0.4?(drift>0?0.94:1.06):1}
+    if(paused&&$('tap').style.display!=='flex')pPlay();
+  }else{
+    if(kind==='f')vid.playbackRate=1;
+    if(!paused)pPause();
+    if(Math.abs(drift)>1)pSeek(want);
+  }
+}
+function applyState(s){
+  S=s;lastStateAt=Date.now();renderNow();highlightPlaying();
+  $('ctrlAll').checked=!!S.ctrlAll;
+  syncTo(S,false);
+}
+function pushState(){ // host only
+  if(!isHost)return;
+  if(S.src&&pReady()&&curKey===keyOf(S.src)){S.t=pTime()}
+  lastStateAt=Date.now();renderNow();highlightPlaying();
+  send({type:'state',s:S});
+  try{localStorage.setItem('ccc-mn-state-'+roomId,JSON.stringify({s:S,at:Date.now()}))}catch(e){}
+}
+setInterval(()=>{ if(isHost&&subscribed&&S.src){if(pReady()&&curKey===keyOf(S.src)){S.t=pTime();S.playing=!pPaused()}else if(S.playing){S.t=liveT(S)}pushState()} },3000);
+
+function renderNow(){
+  $('nowTitle').textContent=S.src?(S.title||'now playing'):'';
+  $('nowSub').textContent=S.src?(S.playing?'· playing for everyone':'· paused'):'';
+  $('emptyHint').textContent=isHost?'pick a movie below and it plays for everyone':'the host will pick a movie';
+}
+
+// ---------- network (Supabase Realtime: works on phones and any network) ----------
+function send(m){m.from=myName;m.fid=myId;if(ch&&subscribed){ch.send({type:'broadcast',event:'m',payload:m}).catch(()=>{})}else if(joined)toast('Reconnecting…')}
+function onMsg(m){
+  if(!m||m.fid===myId)return;
+  if(m.type==='state'){if(!isHost)applyState(m.s)}
+  else if(m.type==='hello'){ if(isHost&&S.src){S.t=pTime();send({type:'state',s:S})}
+    else if(m.host&&!isHost&&S.src){send({type:'have',s:Object.assign({},S,{t:pTime(),playing:S.playing&&!userPaused})})} }
+  else if(m.type==='have'){ if(isHost&&!S.src&&m.s&&m.s.src){S=m.s;lastStateAt=Date.now();loadSrc(S.src,S.t,S.playing);pushState()} }
+  else if(m.type==='ctl'){ if(isHost&&S.ctrlAll){S.playing=m.playing;S.t=m.t;lastStateAt=Date.now();syncTo(S,true);setTimeout(pushState,400);addMsg('',(m.from||'someone')+(m.playing?' pressed play':' paused'),false,true)} }
+  else if(m.type==='chat'){addMsg(m.from,m.text,false)}
+  else if(m.type==='react'){floaty(m.e)}
+}
+function floaty(e){const d=document.createElement('div');d.className='floaty';d.textContent=e;d.style.left=(10+Math.random()*80)+'%';$('player').append(d);setTimeout(()=>d.remove(),2700)}
+
+function renderPeople(){
+  if(!ch)return;const st=ch.presenceState();const list=[];
+  Object.values(st).forEach(arr=>arr.forEach(p=>list.push(p)));
+  const seen=new Set(),uniq=[];list.sort((a,b)=>(b.host?1:0)-(a.host?1:0)||a.at-b.at).forEach(p=>{if(!seen.has(p.id)){seen.add(p.id);uniq.push(p)}});
+  $('people').innerHTML='';uniq.forEach(p=>{const c=document.createElement('span');c.className='chip'+(p.host?' h':'');c.textContent=(p.name||'guest')+(p.id===myId?' (you)':'')+(p.host?' · host':'');$('people').append(c)});
+  $('count').textContent=uniq.length?'· '+uniq.length+' watching':'';
+  const hostHere=uniq.some(p=>p.host);
+  if(subscribed)setStatus('on','live · '+uniq.length+' watching');
+  if(!isHost){
+    if(hostHere){hostSeen=true;clearTimeout(hostAwayTimer);hostAwayTimer=null}
+    else if(hostSeen&&!hostAwayTimer){hostAwayTimer=setTimeout(()=>{addMsg('','the host lost connection for a moment, the movie keeps playing',false,true);hostAwayTimer=null},8000)}
+  }
+  return uniq;
+}
+let prevIds=null;
+function diffPeople(){const st=ch.presenceState();const now=new Map();Object.values(st).forEach(a=>a.forEach(p=>now.set(p.id,p.name)));
+  if(prevIds){now.forEach((n,id)=>{if(!prevIds.has(id)&&id!==myId)addMsg('',n+' joined 🧶',false,true)});prevIds.forEach((n,id)=>{if(!now.has(id))addMsg('',n+' left',false,true)})}
+  prevIds=now}
+
+function connect(){
+  if(!window.supabase){setStatus('','offline');toast('Could not load. Check your internet and refresh.');return}
+  if(!sb)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{params:{eventsPerSecond:20}}});
+  setStatus('wait','connecting…');
+  ch=sb.channel('ccc-movienight-'+roomId,{config:{broadcast:{self:false,ack:false},presence:{key:myId}}});
+  ch.on('broadcast',{event:'m'},({payload})=>onMsg(payload));
+  ch.on('presence',{event:'sync'},()=>{renderPeople();diffPeople()});
+  ch.subscribe(async(status)=>{
+    if(status==='SUBSCRIBED'){
+      const first=!subscribed&&!connect.once;subscribed=true;connect.once=true;
+      try{await ch.track({id:myId,name:myName,host:isHost,at:Date.now()})}catch(e){}
+      setStatus('on','live');
+      send({type:'hello',host:isHost});
+      if(isHost&&S.src)pushState();
+      if(first)addMsg('',isHost?'your room is live. copy the invite and send it to everyone':'you\'re in! the movie will start when the host picks one',false,true);
+      renderPeople();
+    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+      subscribed=false;setStatus('wait','reconnecting…');
+    }
+  });
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&joined){
+  if(!subscribed&&ch){try{sb.removeChannel(ch)}catch(e){};ch=null;connect()}
+  else send({type:'hello',host:isHost});
+}});
+window.addEventListener('online',()=>{if(joined&&!subscribed){try{sb.removeChannel(ch)}catch(e){};ch=null;connect()}});
+
+// ---------- host: catalog + links ----------
+let tab='kids';
+function renderTabs(){$('tabs').innerHTML='';Object.entries(CATALOG).forEach(([k,c])=>{const b=document.createElement('button');b.textContent=c.label;b.className=k===tab?'on':'';b.onclick=()=>{tab=k;renderTabs();renderGrid()};$('tabs').append(b)})}
+function renderGrid(){
+  const g=$('grid');g.innerHTML='';
+  CATALOG[tab].items.forEach(it=>{const [title,year,len,desc,thumb,src]=it;
+    const b=document.createElement('button');b.className='film';b.dataset.key=keyOf(src);
+    b.innerHTML='<div class="th" style="background-image:url('+(/^https?:/.test(thumb)?thumb:'https://archive.org/services/img/'+encodeURIComponent(thumb))+')"><i>'+esc(len)+'</i></div><div class="tx"><b>'+esc(title)+'</b><small>'+(year?year+' · ':'')+esc(desc)+'</small></div>';
+    b.onclick=()=>hostPlay(src,title+(year?' ('+year+')':''));g.append(b)});
+  highlightPlaying();
+}
+function highlightPlaying(){document.querySelectorAll('.film').forEach(b=>b.classList.toggle('playing',b.dataset.key===curKey))}
+function hostPlay(src,title){
+  if(!canControl())return;
+  userPaused=false;
+  if(isHost){S=Object.assign({},S,{src,title,playing:true,t:0});lastStateAt=Date.now();loadSrc(src,0,true);pushState();addMsg('','now playing: '+title,false,true);$('player').scrollIntoView({behavior:'smooth',block:'center'})}
+}
+function parseYT(s){const m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/)||s.match(/^([\w-]{11})$/);return m&&m[1]}
+async function parseLink(u){
+  u=u.trim();const y=parseYT(u);if(y)return{src:{k:'yt',id:y},title:'YouTube video'};
+  const m=u.match(/archive\.org\/(?:details|embed|download)\/([^\/?#]+)(?:\/([^?#]+))?/);
+  if(m){ if(m[2]&&/\.(mp4|m4v|webm)$/i.test(m[2]))return{src:{k:'f',u:'https://archive.org/download/'+m[1]+'/'+m[2]},title:decodeURIComponent(m[2]).replace(/\.[^.]+$/,'')};
+    const j=await (await fetch('https://archive.org/metadata/'+m[1])).json();
+    const fs=(j.files||[]).filter(f=>/\.(mp4|m4v)$/i.test(f.name));if(!fs.length)throw new Error('none');
+    const score=f=>(/h\.264/i.test(f.format)?3e9:0)+(/512kb/i.test(f.name)?-1e9:0)+(+f.height||0)*1e6+(+f.size||0)/1e3;
+    fs.sort((a,b)=>score(b)-score(a));
+    return{src:{k:'f',u:'https://archive.org/download/'+m[1]+'/'+encodeURIComponent(fs[0].name).replace(/%2F/g,'/')},title:(j.metadata&&j.metadata.title)||m[1]} }
+  if(/^https?:\/\/.+\.(mp4|m4v|webm)(\?.*)?$/i.test(u))return{src:{k:'f',u},title:'Movie'};
   throw new Error('bad');
 }
-$('load').onclick=async()=>{
-  const raw=$('url').value;if(!raw.trim())return;
-  try{toast('Finding the movie…');const src=await resolveSrc(raw);send({type:'load',src});$('url').value=''}
-  catch(e){toast(e.message==='none'?'No playable video found on that archive.org page':'Paste a YouTube link, an archive.org movie link, or a direct .mp4 link')}
-};
-$('copy').onclick=()=>{navigator.clipboard.writeText(link());toast('Invite link copied')};
-$('form').onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();if(!t)return;send({type:'chat',text:t});$('say').value=''};
-$('tap').onclick=()=>{$('tap').style.display='none';const v=$('vid');v.currentTime=state.t;v.play().catch(()=>{})};
-['play','pause','seeked'].forEach(ev=>$('vid').addEventListener(ev,()=>{if(applying||!isF())return;const v=$('vid');send({type:'ctl',playing:!v.paused,t:v.currentTime})}));
-const h=location.hash.match(/room=([\w-]+)/);if(h){$('code').value=h[1];$('create').textContent='Start a new room instead'}
+$('load').onclick=async()=>{const v=$('url').value;if(!v.trim())return toast('Paste a link first');
+  try{$('load').disabled=true;const r=await parseLink(v);hostPlay(r.src,r.title);$('url').value=''}
+  catch(e){toast(e.message==='none'?'No playable video on that archive.org page':'Paste a YouTube link, an archive.org movie link, or a .mp4 link')}
+  finally{$('load').disabled=false}};
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')$('load').click()});
+$('ctrlAll').onchange=()=>{if(!isHost)return;S.ctrlAll=$('ctrlAll').checked;pushState();addMsg('',S.ctrlAll?'everyone can pause and skip now':'only the host controls the movie now',false,true)};
+
+// ---------- room entry ----------
+function link(){return location.origin+location.pathname+'#room='+roomId}
+function unlockMedia(){try{markApplying(1500);vid.muted=false;vid.src=SILENT;const p=vid.play();if(p&&p.then)p.then(()=>{if(vid.src===SILENT){vid.pause();vid.removeAttribute('src');vid.load()}}).catch(()=>{})}catch(e){}}
+function enter(){
+  unlockMedia();
+  joined=true;$('lobby').style.display='none';$('room').style.display='grid';
+  $('link').textContent=link();history.replaceState(null,'','#room='+roomId);
+  $('hostbox').style.display=isHost?'block':'none';$('guestNote').style.display=isHost?'none':'block';
+  $('copy').textContent=navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'share invite':'copy invite';
+  if(isHost){renderTabs();renderGrid()}
+  renderNow();connect();
+}
+function startHost(id){
+  myName=$('name').value.trim()||'Host';saveName();roomId=id||rnd();isHost=true;
+  try{localStorage.setItem('ccc-mn-host-'+roomId,'1')}catch(e){}
+  try{const saved=JSON.parse(localStorage.getItem('ccc-mn-state-'+roomId)||'null');
+    if(saved&&saved.s&&saved.s.src&&Date.now()-saved.at<6*3600e3){S=saved.s;S.t=S.t+(S.playing?(Date.now()-saved.at)/1000:0);lastStateAt=Date.now();setTimeout(()=>loadSrc(S.src,S.t,S.playing),300)}}catch(e){}
+  enter();
+}
+function joinRoom(id){
+  myName=$('name').value.trim()||('guest '+Math.floor(Math.random()*90+10));saveName();roomId=id;
+  let h=false;try{h=localStorage.getItem('ccc-mn-host-'+id)==='1'}catch(e){}
+  if(h)return startHost(id);
+  isHost=false;enter();
+}
+function saveName(){try{localStorage.setItem('ccc-mn-name',myName)}catch(e){}}
+function roomFrom(s){s=(s||'').trim();const m=s.match(/[?#&]room=([\w-]+)/);return (m?m[1]:s).replace(/[^\w-]/g,'').slice(0,24)}
+try{$('name').value=localStorage.getItem('ccc-mn-name')||''}catch(e){}
+
+const hashRoom=roomFrom(location.hash.includes('room=')?location.hash:'');
+if(hashRoom){
+  let h=false;try{h=localStorage.getItem('ccc-mn-host-'+hashRoom)==='1'}catch(e){}
+  $('lobbyText').textContent=h?'Welcome back. Your room is ready.':'You\'re invited to movie night! Type your name and join.';
+  $('primary').textContent=h?'rejoin my room':'join movie night';
+  $('joinArea').style.display='none';$('newRoom').style.display='inline-block';
+  $('primary').onclick=()=>joinRoom(hashRoom);
+}else{
+  $('primary').onclick=()=>startHost();
+}
+$('newRoom').onclick=()=>{history.replaceState(null,'',location.pathname);startHost()};
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter')$('primary').click()});
+$('join').onclick=()=>{const id=roomFrom($('code').value);id?joinRoom(id):toast('Paste the room link you were sent')};
+$('copy').onclick=async()=>{const l=link();
+  if($('copy').textContent==='share invite'){try{await navigator.share({title:'Movie night 🍿',text:'Come watch with us! Tap to join:',url:l});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(l);toast('Invite link copied. Paste it anywhere to invite people')}catch(e){prompt('Copy this invite link:',l)}};
+$('form').onsubmit=e=>{e.preventDefault();const t=$('say').value.trim();if(!t)return;send({type:'chat',text:t});addMsg(myName,t,true);$('say').value=''};
+$('react').onclick=e=>{const b=e.target.closest('button');if(!b)return;floaty(b.textContent);send({type:'react',e:b.textContent})};
+window.addEventListener('hashchange',()=>{const r=roomFrom(location.hash.includes('room=')?location.hash:'');if(r&&r!==roomId&&!joined)location.reload()});
+})();
 </script>
 </body>
 </html>
