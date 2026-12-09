@@ -138,7 +138,7 @@ function bizHtml(b){const x=b.data||{},stale=x.updated&&(Date.now()-new Date(x.u
  if(x.notes)h+=`<div class="note">${esc(x.notes)}</div>`;
  h+=tiles(x.headline);
  (x.sections||[]).forEach(q=>{h+=sec(esc(q.title))+tiles(q.tiles);
-  if((q.series||[]).length)h+='<div class="g c2" style="margin-top:14px">'+q.series.map(z=>card(esc(z.title),`<div class="chart">${line(series(z.data,z.days||30),50)}</div>`)).join('')+'</div>';
+  if((q.series||[]).length)h+='<div class="g c2" style="margin-top:14px">'+q.series.map(z=>card(esc(z.title),`<div class="chart" style="position:relative">${line(series(z.data,z.days||30),50)}${z.data2?'<div style="position:absolute;inset:0">'+line(series(z.data2,z.days||30),50,'#f59e0b')+'</div>':''}</div>`)).join('')+'</div>';
   if((q.funnel||[]).length){const m=Math.max(1,...q.funnel.map(f=>f.value));h+='<div class="card" style="margin-top:14px">'+q.funnel.map((f,i)=>`<div style="margin:10px 0"><div class="row"><span>${esc(f.label)}</span><b>${fmt(f.value)}${i&&q.funnel[i-1].value?' <span class="sub">'+Math.round(f.value/q.funnel[i-1].value*100)+'%</span>':''}</b></div><div class="bar"><i style="width:${f.value/m*100}%"></i></div></div>`).join('')+'</div>'}
   if((q.tables||[]).length)h+='<div class="g c2" style="margin-top:14px">'+q.tables.map(t=>card(esc(t.title),`<table>${t.rows.map(r=>'<tr>'+r.map((c,i)=>`<td class="${i==r.length-1&&r.length>1?'r':''}">${esc(c)}</td>`).join('')+'</tr>').join('')}</table>`)).join('')+'</div>'});
  return h}
