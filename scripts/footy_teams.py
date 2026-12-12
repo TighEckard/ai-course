@@ -17,9 +17,11 @@ PROJECT = "footy-9e9bf"
 BASE = f"https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/(default)/documents"
 
 
-def token(key):
-    cred = service_account.Credentials.from_service_account_file(
-        key, scopes=["https://www.googleapis.com/auth/datastore"])
+GA_PROPERTY = "565911449"  # Firebase-linked GA4 property; the admin key's service account is a Viewer
+
+
+def token(key, scope="https://www.googleapis.com/auth/datastore"):
+    cred = service_account.Credentials.from_service_account_file(key, scopes=[scope])
     cred.refresh(Request())
     return cred.token
 
@@ -110,6 +112,67 @@ def players_section(p):
     }
 
 
+def ga(tok, days, dims, metrics, flt=None):
+    body = {"dateRanges": [{"startDate": f"{days}daysAgo", "endDate": "today"}],
+            "dimensions": [{"name": d} for d in dims], "metrics": [{"name": m} for m in metrics], "limit": 1000}
+    if flt:
+        body["dimensionFilter"] = flt
+    r = requests.post(f"https://analyticsdata.googleapis.com/v1beta/properties/{GA_PROPERTY}:runReport",
+                      json=body, headers={"Authorization": "Bearer " + tok}, timeout=60)
+    r.raise_for_status()
+    return [([d["value"] for d in row.get("dimensionValues", [])], [float(m["value"]) for m in row["metricValues"]])
+            for row in r.json().get("rows", [])]
+
+
+def activity(key):
+    tok = token(key, "https://www.googleapis.com/auth/analytics.readonly")
+    a = {}
+    for days in (1, 7, 30):
+        rows = ga(tok, days, [], ["activeUsers", "sessions"])
+        a[f"users_{days}d"], a[f"sessions_{days}d"] = (int(x) for x in rows[0][1]) if rows else (0, 0)
+    for days in (7, 30):
+        ev = {d[0]: int(m[0]) for d, m in ga(tok, days, ["eventName"], ["eventCount"])}
+        a[f"events_{days}d"] = ev
+    a["daily_users"] = {f"{d[0][:4]}-{d[0][4:6]}-{d[0][6:]}": int(m[0]) for d, m in ga(tok, 30, ["date"], ["activeUsers"])}
+    a["platforms_30d"] = {d[0]: int(m[0]) for d, m in ga(tok, 30, ["platform"], ["activeUsers"])}
+    tap = {"filter": {"fieldName": "eventName", "stringFilter": {"value": "button_tap"}}}
+    try:  # needs the "Button" custom dimension (button_id), registered 2026-12-12; counts start then
+        a["taps_30d"] = {d[0]: int(m[0]) for d, m in ga(tok, 30, ["customEvent:button_id"], ["eventCount"], tap)}
+    except requests.HTTPError:
+        a["taps_30d"] = {}
+    return a
+
+
+def activity_section(a):
+    e7, e30, t = a["events_7d"], a["events_30d"], a["taps_30d"]
+    plat = ", ".join(f"{v} {k}" for k, v in sorted(a["platforms_30d"].items(), key=lambda x: -x[1]))
+    return {
+        "title": "In-app activity (Analytics)",
+        "tiles": [
+            {"label": "Active users, 24h", "value": a["users_1d"], "sub": f"{a['sessions_1d']} sessions"},
+            {"label": "Active users, 7 days", "value": a["users_7d"], "sub": f"{a['sessions_7d']} sessions"},
+            {"label": "Active users, 30 days", "value": a["users_30d"], "sub": plat},
+            {"label": "New installs opened, 30 days", "value": e30.get("first_open", 0), "sub": f"{e7.get('first_open', 0)} in the last 7 days"},
+            {"label": "Juggle runs finished, 7 days", "value": e7.get("juggle_complete", 0), "sub": f"{e30.get('juggle_complete', 0)} in 30 days"},
+            {"label": "Workouts finished, 7 days", "value": e7.get("workout_complete", 0), "sub": f"{e30.get('workout_complete', 0)} in 30 days"},
+            {"label": "Sign-ins, 30 days", "value": e30.get("sign_in", 0), "sub": "Apple or Google accounts"},
+            {"label": "Plus purchases, 30 days", "value": e30.get("app_store_subscription_convert", 0) + e30.get("in_app_purchase", 0),
+             "sub": f"{t.get('plus_purchase', 0)} Subscribe taps, {t.get('get_unlimited_tries', 0) + t.get('settings_get_plus', 0) + t.get('plus_promo', 0)} paywall opens"},
+            {"label": "Score and clip shares, 30 days", "value": t.get("share_score", 0) + t.get("share_clip", 0),
+             "sub": f"{t.get('share_with_team', 0)} shared to a team"},
+            {"label": "Rating prompts shown, 30 days", "value": e30.get("review_prompt_shown", 0), "sub": f"{t.get('rate_footy', 0)} Rate Footy taps"},
+        ],
+        "series": [{"title": "Active users per day", "data": dict(sorted(a["daily_users"].items())), "days": 30}],
+    }
+
+
+def invites(a):
+    t, e = a["taps_30d"], a["events_30d"]
+    return {"label": "Invites sent, 30 days", "value": t.get("share_team_invite", 0) + t.get("invite_friends", 0),
+            "sub": f"{t.get('share_team_invite', 0)} team invites, {t.get('invite_friends', 0)} app invites; "
+                   f"{e.get('team_join_invite', 0)} joined from a link, {e.get('team_join', 0)} by code (counted from Dec 12)"}
+
+
 def section(s):
     day = dt.datetime.now(dt.timezone.utc).strftime("%b %-d")
     return {
@@ -133,17 +196,23 @@ if __name__ == "__main__":
     tok = token(sys.argv[1])
     s = stats(listdocs(tok, "teams", ("memberIDs", "coachIDs", "orgID", "code")))
     p = players(tok)
-    print(json.dumps({"teams": s, "players": p}, indent=1))
+    try:
+        a = activity(sys.argv[1])
+    except Exception as e:  # keep Firestore numbers even if Analytics fails
+        print("analytics failed:", e, file=sys.stderr)
+        a = None
+    print(json.dumps({"teams": s, "players": p, "activity": a}, indent=1))
     if len(sys.argv) > 2:
         path = sys.argv[2]
         data = json.load(open(path))
         old = next((x for x in data["sections"] if x.get("title") == "Teams"), None)
         new = section(s)
-        if old:  # keep an invite count filled in by the refresh job
-            inv = next((t for t in old.get("tiles", []) if t["label"] == "Invites sent"), None)
-            if inv and inv["value"] != "n/a":
-                new["tiles"][3] = inv
-        keep = [x for x in data["sections"] if x.get("title") not in ("Teams", "Players (Firestore)")]
-        data["sections"] = keep + [new, players_section(p)]
+        oldinv = next((t for t in (old or {}).get("tiles", []) if t["label"].startswith("Invites sent")), None)
+        new["tiles"][3] = invites(a) if a else (oldinv or new["tiles"][3])
+        names = ("Teams", "Players (Firestore)", "In-app activity (Analytics)")
+        oldact = next((x for x in data["sections"] if x.get("title") == names[2]), None)
+        keep = [x for x in data["sections"] if x.get("title") not in names]
+        act = activity_section(a) if a else oldact
+        data["sections"] = keep + [new, players_section(p)] + ([act] if act else [])
         json.dump(data, open(path, "w"), indent=1, ensure_ascii=False)
         open(path, "a").write("\n")
