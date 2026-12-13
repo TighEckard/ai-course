@@ -1,0 +1,35 @@
+name: Auto-merge daily SEO guide PRs
+# Merges PRs from branches named seo-daily/* ONLY when they add new guide pages
+# (no edits to existing pages other than sitemap.xml and guides/index.html hub).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  merge:
+    if: startsWith(github.head_ref, 'seo-daily/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the diff is additive and safe
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" > files.json
+          python3 - <<'PY'
+          import json,re,sys
+          files=json.load(open('files.json'))
+          if not files or len(files)>40: sys.exit('bad size')
+          for f in files:
+              n,s=f['filename'],f['status']
+              if n in ('sitemap.xml','guides/index.html'): continue
+              if s=='added' and re.fullmatch(r'guides/[a-z0-9-]+/index\.html',n): continue
+              sys.exit('not allowed: %s %s'%(s,n))
+          print('ok')
+          PY
+      - name: Merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr merge ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --squash --admin || gh pr merge ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --squash
