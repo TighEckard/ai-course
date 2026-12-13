@@ -6,7 +6,7 @@ import re, os, sys, math, html, datetime, unicodedata
 from zoneinfo import ZoneInfo
 import geonamescache
 e=lambda x:html.escape(x,quote=True)
-CC=sys.argv[1]; LIMIT=int(sys.argv[2]) if len(sys.argv)>2 else 10**6
+CC=sys.argv[1]; LIMIT=int(sys.argv[2]) if len(sys.argv)>2 else 10**6; FORCE='--force' in sys.argv
 CFG={'CA':dict(name='Canada',slug='canada',cur='Canadian dollars',price='US$46 a month (roughly C$60 to C$65, depending on the exchange rate)',
   regions={'01':('Alberta','ab'),'02':('British Columbia','bc'),'03':('Manitoba','mb'),'04':('New Brunswick','nb'),'05':('Newfoundland and Labrador','nl'),'07':('Nova Scotia','ns'),'08':('Ontario','on'),'09':('Prince Edward Island','pe'),'10':('Quebec','qc'),'11':('Saskatchewan','sk'),'12':('Yukon','yt'),'13':('Northwest Territories','nt'),'14':('Nunavut','nu')},
   scams=[('Fake CRA or tax calls.','Someone claiming to be from the Canada Revenue Agency threatens arrest or demands payment in gift cards or crypto. The real CRA does not do that. Hang up and call the number on the CRA website.'),('Fake AI voices.','Scammers can copy a voice from a short clip. If a call sounds like someone you know but asks for money, call them back on a number you trust.'),('Grandparent scams.','A caller says a grandchild is in jail or hurt and needs cash now. Hang up and call your family member on the number you already have. Agree on a family code word ahead of time.')],
@@ -42,13 +42,33 @@ def tzname(tz):
     o=ref.astimezone(ZoneInfo(tz)).utcoffset().total_seconds()/3600
     h=int(abs(o)); m=int(round((abs(o)-h)*60))
     return 'UTC%s%d%s'%('-' if o<0 else '+',h,(':%02d'%m) if m else '')
+
+PROV={'ab':dict(health='Alberta Health Care Insurance Plan (AHCIP)',reg='Alberta registries (for driver and vehicle services)',cons='Service Alberta',txt='messages pretending to be from Alberta registries or AHCIP'),
+'bc':dict(health='Health Insurance BC (MSP)',reg='ICBC (for driver licences and vehicle insurance)',cons='Consumer Protection BC',txt='texts pretending to be from ICBC or Health Insurance BC'),
+'mb':dict(health='Manitoba Health',reg='Manitoba Public Insurance (MPI)',cons='the Manitoba Consumer Protection Office',txt='messages pretending to be from MPI or Manitoba Health'),
+'nb':dict(health='New Brunswick Medicare',reg='Service New Brunswick',cons='the Financial and Consumer Services Commission',txt='messages pretending to be from Service New Brunswick or NB Medicare'),
+'nl':dict(health='the Newfoundland and Labrador Medical Care Plan (MCP)',reg='Service NL',cons='Service NL',txt='messages pretending to be from Service NL or the Medical Care Plan'),
+'ns':dict(health='Nova Scotia Medical Services Insurance (MSI)',reg='Service Nova Scotia (for driver and vehicle services)',cons='Service Nova Scotia',txt='messages pretending to be from Service Nova Scotia or MSI'),
+'on':dict(health='OHIP (the Ontario Health Insurance Plan)',reg='ServiceOntario',cons='the Ontario Ministry of Public and Business Service Delivery (Consumer Protection Ontario)',txt='texts and emails pretending to be from ServiceOntario or OHIP'),
+'pe':dict(health='Health PEI',reg='Access PEI',cons='Access PEI',txt='messages pretending to be from Access PEI or Health PEI'),
+'qc':dict(health='the RAMQ (Quebec health insurance board)',reg='the SAAQ (for driver licences and vehicle registration)',cons="Quebec's Office de la protection du consommateur",txt='texts pretending to be from the SAAQ or the RAMQ'),
+'sk':dict(health='Saskatchewan Health',reg='SGI (Saskatchewan Government Insurance)',cons='the Financial and Consumer Affairs Authority of Saskatchewan',txt='messages pretending to be from SGI or Saskatchewan Health'),
+'yt':dict(health='Yukon Health Care Insurance',reg='Yukon motor vehicles',cons='Yukon Consumer Services',txt='messages pretending to be from Yukon government offices'),
+'nt':dict(health='NWT Health Care Plan',reg='NWT Motor Vehicles',cons='NWT Consumer Affairs',txt='messages pretending to be from NWT government offices'),
+'nu':dict(health='Nunavut Health Care Plan',reg='Nunavut Motor Vehicles',cons='Nunavut Consumer Affairs',txt='messages pretending to be from Nunavut government offices')}
+LIB={'toronto-on':'the Toronto Public Library','ottawa-on':'the Ottawa Public Library','mississauga-on':'the Mississauga Library system','brampton-on':'the Brampton Library','hamilton-on':'the Hamilton Public Library','london-on':'the London Public Library','markham-on':'the Markham Public Library','vaughan-on':'Vaughan Public Libraries','kitchener-on':'the Kitchener Public Library','windsor-on':'the Windsor Public Library','calgary-ab':'the Calgary Public Library','edmonton-ab':'the Edmonton Public Library','vancouver-bc':'the Vancouver Public Library','surrey-bc':'Surrey Libraries','burnaby-bc':'the Burnaby Public Library','winnipeg-mb':'the Winnipeg Public Library','halifax-ns':'Halifax Public Libraries','regina-sk':'the Regina Public Library','saskatoon-sk':'the Saskatoon Public Library','montreal-qc':"Montreal's public library network",'quebec-qc':"Quebec City's public library network",'victoria-bc':'the Greater Victoria Public Library','kelowna-bc':'the Okanagan Regional Library','abbotsford-bc':'the Fraser Valley Regional Library','saint-john-nb':'the Saint John Free Public Library'}
+POOL=['Explain in plain words, step by step, how renewing my health card works in {r}, and what I should bring.','I am deciding between two cell phone plans in {n}. Ask me about my usage, then compare them in a simple table.','Help me write a polite note to my landlord or condo board in {n} about a repair that has not been done.','I got a text that looks like it is from {reg}. I will paste it with my details removed. Is it likely a scam?','Plan a relaxed day trip from {n} for someone who does not like long drives. Ask me my interests first.','Help me make a monthly budget. I will describe my income and bills and you ask what is missing.','Explain the difference between {health} coverage and private extended health insurance in simple terms. Tell me what to double-check with the official office.','Write a friendly message inviting my neighbours in {n} to a small get-together.','Help me prepare questions for my next doctor appointment about a medication I take.','Teach me, one small step at a time, how to video call my family from my phone.']
+import hashlib
+def ranks(c,cities):
+    reg=[x for x in cities if x['region']==c['region']]; reg.sort(key=lambda x:-x['population'])
+    return reg.index(c)+1,len(reg)
 today=datetime.date.today().isoformat(); sm=open('sitemap.xml').read(); smadd=''; made=0
 os.makedirs('ai-classes/'+cfg['slug'],exist_ok=True)
 GUIDES=[('is-ai-safe-to-use','Is AI Safe to Use?'),('what-is-chatgpt','What Is ChatGPT?'),('how-to-spot-an-ai-scam-text','How to Spot an AI Scam Text'),('free-ai-classes-for-beginners-online','Free AI Classes for Beginners Online: 6 Ways to Start Today'),('what-to-expect-in-your-first-live-ai-class','What to Expect in Your First Live AI Class')]
 for c in cities:
     if made>=LIMIT: break
     d=c['slug']
-    if os.path.exists('ai-classes/'+d): continue
+    if os.path.exists('ai-classes/'+d) and not FORCE: continue
     n,r,pop,tz=c['name'],c['region'],c['population'],c['timezone']
     near=sorted((x for x in cities if x is not c),key=lambda x:hav(c,x))[:6]
     ptxt='about {:,}'.format(round(pop,-3))
@@ -70,18 +90,40 @@ for c in cities:
     sc=''.join('<li><b>%s</b> %s</li>'%s for s in cfg['scams'])
     hp=''.join('<li><b>%s</b> %s</li>'%(a,b.format(c=e(n))) for a,b in cfg['help'])
     fq=''.join('<details><summary>%s</summary><p>%s</p></details>'%(e(q),e(a)) for q,a in faq)
+    pv=PROV[c['ra']]; rk,nreg=ranks(c,cities)
+    bigger=[x for x in cities if x['population']>pop*1.5 and x['region']==c['region'] and x is not c]
+    big=min(bigger,key=lambda x:hav(c,x)) if bigger else None
+    gl=[]
+    gl.append(('%s is the largest of the %d places in %s with 50,000 or more people.'%(e(n),nreg,e(r)) if rk==1 else '%s is number %d of the %d places in %s with 50,000 or more people, ranked by size.'%(e(n),rk,nreg,e(r))))
+    if big and hav(c,big)<400: gl.append('The nearest larger city in %s is <a href="/ai-classes/%s/">%s</a>, about %d km away.'%(e(r),big['slug'],e(big['name']),round(hav(c,big))))
+    elif rk>1: gl.append('Its nearest cities of similar size are listed at the bottom of this page.')
+    gl.append('Class times convert to your local time (%s) so you never have to do the math.'%tn)
+    lib=LIB.get(d)
+    gl.append(('Free computer help is available at %s and other branches.'%lib) if lib else 'Ask your local public library branch about free computer help and Wi-Fi.')
+    glance='<h2>%s at a glance</h2><ul class="loc">%s</ul>'%(e(n),''.join('<li>%s</li>'%g for g in gl))
+    k=int(hashlib.md5(d.encode()).hexdigest(),16)
+    pool=[POOL[(k+i*3)%len(POOL)] for i in range(3)]
+    pool=list(dict.fromkeys(pool))
+    while len(pool)<3: pool.append(POOL[(k+len(pool)*7+1)%len(POOL)]); pool=list(dict.fromkeys(pool))
+    pr=''.join('<div class="prompt"><small>Copy and paste</small><p>%s</p></div>'%e(q.format(n=n,r=r,reg=pv['reg'],health=pv['health'])) for q in pool)
+    sc2=cfg['scams'][:]+[('Fake provincial messages.','Watch for %s. Do not click links in unexpected messages. Go to the official website by typing its address yourself.'%pv['txt'])]
+    sc=''.join('<li><b>%s</b> %s</li>'%s for s in sc2)
+    hp2=[(a,b) for a,b in cfg['help'] if not a.startswith('Public library')]
+    hp2.insert(0,('Public library.',('%s offers free computer help, classes and Wi-Fi. '%lib.capitalize() if lib else 'Most public libraries near %s offer free computer help, classes and Wi-Fi. '%n)+'Ask at the front desk what is offered.'))
+    hp2.append(('Provincial services.','For %s, driver and vehicle services through %s, and consumer complaints through %s, go to the official provincial websites.'%(pv['health'],pv['reg'],pv['cons'])))
+    hp=''.join('<li><b>%s</b> %s</li>'%(a,b.format(c=e(n))) for a,b in hp2)
     page=('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n<title>%s | Riside</title>\n<meta name="description" content="%s">\n<link rel="canonical" href="%s"><meta name="robots" content="index,follow,max-image-preview:large">\n<meta property="og:type" content="website"><meta property="og:site_name" content="Riside Learning"><meta property="og:title" content="%s | Riside"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="https://riside.com/images/og-image.jpg?v=2">\n<meta name="twitter:card" content="summary_large_image">\n'%(e(title),e(desc),url,e(title),e(desc),url)
       +head_style[:head_style.index('</head>')].replace('\n','',0).split('\n',0)[0]
       +'<script type="application/ld+json">%s</script></head>'%json.dumps(ld)
       +'<body><div class="wrap"><header><a class="logo" href="/" aria-label="Riside Learning">riside<i class="sun"></i><small>learning</small></a><nav><a href="/guides/">Guides</a><a href="/?src=city-hub#reserve">Free class</a></nav></header><main>'
       +'<p class="crumb"><a href="/">Home</a> / <a href="/ai-classes/">Classes by city</a> / <a href="/ai-classes/%s/">%s</a> / %s, %s</p>'%(cfg['slug'],cfg['name'],e(n),e(r))
       +'<article><h1>AI Classes Near Me in %s, %s: Free Live Online Class for Adults</h1>'%(e(n),e(r))
-      +'<p class="lede">%s is a city of %s people in %s, %s. If you live there, you can join a small live class that teaches everyday AI in plain words. Your first class is free and everything happens on Zoom from home.</p>'%(e(n),ptxt,e(r),cfg['name'])
+      +'<p class="lede">%s is home to %s people in %s, %s. If you live there, you can join a small live class that teaches everyday AI in plain words. Your first class is free and everything happens on Zoom from home.</p>'%(e(n),ptxt,e(r),cfg['name'])
       +'<div class="cta"><h2>Reserve a free seat</h2><p>One hour, small group, no experience needed.</p><a class="btn" href="/?src=city-%s#reserve">Join the free class</a></div>'%d
       +'<p>Looking for AI classes near you? Riside is live and online, so there is nothing to travel to in %s. Join the free first class from home, ask questions out loud, and leave with something you can use the same day. See <a href="/guides/free-ai-classes-for-beginners-online/">free ways to start learning AI</a> or <a href="/guides/what-to-expect-in-your-first-live-ai-class/">what happens in your first class</a>.</p>'%e(n)
-      +'<h2>Class times in %s</h2><table><tr><th>Day</th><th>Your time (%s)</th></tr>%s</table><p class="fine">Shown for the %s time zone. Prices are in US dollars: %s. Groups hold 12 people, so every question gets answered.</p>'%(e(n),tn,trs,e(tz.replace('_',' ')),e(cfg['price']))
+      +glance+'<h2>Class times in %s</h2><table><tr><th>Day</th><th>Your time (%s)</th></tr>%s</table><p class="fine">Shown for the %s time zone. Prices are in US dollars: %s. Groups hold 12 people, so every question gets answered.</p>'%(e(n),tn,trs,e(tz.replace('_',' ')),e(cfg['price']))
       +'<h2>What you will learn</h2><p>You will learn to use tools like ChatGPT, Claude and Gemini for real life: understanding a confusing letter, planning a trip, checking whether a message is a scam, and writing a note you are proud of. The best way to learn is to try things on questions from your own day.</p>'
-      +'<h2>Try these questions today</h2><p>Paste any of these into ChatGPT, Claude or Gemini:</p><div class="prompt"><small>Copy and paste</small><p>I live in %s, %s. Help me plan a free weekend afternoon this month. Ask me what I enjoy first.</p></div><div class="prompt"><small>Copy and paste</small><p>Help me understand a letter I received. I will paste it with my name and account numbers removed.</p></div>'%(e(n),e(r))
+      +'<h2>Try these questions today</h2><p>Paste any of these into ChatGPT, Claude or Gemini:</p>'+pr
       +'<h2>Scams to watch for in %s</h2><ul class="loc">%s</ul>'%(e(n),sc)
       +'<h2>Free help for %s residents</h2><ul class="loc">%s</ul>'%(e(n),hp)
       +'<div class="tip"><b>Good to know.</b> Riside Learning is online, so you do not need to travel anywhere. A phone, tablet or laptop with a camera and internet is all it takes.</div>'
@@ -90,8 +132,8 @@ for c in cities:
       +'<h2>Nearby cities</h2><p class="fine">Browse <a href="/ai-classes/%s/">every %s city page</a>.</p><ul class="related">%s</ul>'%(cfg['slug'],cfg['name'],li)
       +'<h2>More guides</h2><ul class="related">%s</ul></article>'%''.join('<li><a href="/guides/%s/">%s</a></li>'%g for g in GUIDES)
       +foot)
-    os.makedirs('ai-classes/'+d); open('ai-classes/%s/index.html'%d,'w').write(page); made+=1
-    smadd+='  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>\n'%(url,today)
+    os.makedirs('ai-classes/'+d,exist_ok=True); open('ai-classes/%s/index.html'%d,'w').write(page); made+=1
+    if url not in sm: smadd+='  <url><loc>%s</loc><lastmod>%s</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>\n'%(url,today)
 # country hub
 allc=[c for c in cities if os.path.exists('ai-classes/'+c['slug'])]
 byreg={}
