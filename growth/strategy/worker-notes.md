@@ -1,1 +1,2 @@
 # Worker notes (append one dated line each)
+- 2026-12-13 (SEO engine run): shipped 25 UK city pages + /ai-classes/uk/ hub via new scripts/build_uk_cities.py (PR 54, merged). UK note: Tue/Thu 7pm ET is midnight in the UK so pages lead with Saturday 3pm. IndexNow blocked by container network (api.indexnow.org 403). Next: more UK (about 225 left), Ireland, then AU+NZ. Only city batch done this run, no guide families yet.
