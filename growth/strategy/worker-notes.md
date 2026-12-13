@@ -1,2 +1,3 @@
 # Worker notes (append one dated line each)
 - 2026-12-13 (SEO engine run): shipped 25 UK city pages + /ai-classes/uk/ hub via new scripts/build_uk_cities.py (PR 54, merged). UK note: Tue/Thu 7pm ET is midnight in the UK so pages lead with Saturday 3pm. IndexNow blocked by container network (api.indexnow.org 403). Next: more UK (about 225 left), Ireland, then AU+NZ. Only city batch done this run, no guide families yet.
+- 2026-12-13 (SEO engine run 2): PR 56 merged: 25 more UK city pages (50 UK total; GB 50k+ list in GeoNames is only ~50 deep, so lower the threshold or move to IE/AU/NZ next), nation-specific consumer/fraud help fix, 13 'Is this a scam?' guides via scripts/build_scam_check_guides.py. IndexNow still blocked in container.
