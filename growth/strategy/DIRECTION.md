@@ -27,6 +27,16 @@ Last reviewed: 2026-12-13 (OWNER OVERRIDE applied, see below)
 - Run trig "Riside SEO growth engine (twice daily)". Old 3-4 guides/day task is retired.
 - Always add internal links to and from 3+ related pages, and link new pages from nearby city pages additively.
 
+## Global rules (all scheduled tasks)
+- Merge your own PRs once checks pass; never ask the owner to merge.
+- Browser: ONLY the eckartig Chrome (claude-in-chrome Browser 1, deviceId 1226a35e-5abd-4ee3-855b-7b7f654df520; verify myaccount.google.com shows eckartig0@gmail.com). Never Thomas's Chrome, never the edgeform Chrome.
+- Never post as the owner personally (no personal LinkedIn/X/Quora). Riside-branded accounts only.
+- $0 spend. If a card or login is needed, skip, mark BLOCKED, message the owner once in ONE sentence (no em dashes).
+- Prefer cloud-only. If the PC is off, skip PC steps silently.
+- YouTube recovery: max 1 upload/day, no Studio scraping, skip any day a google.com/sorry check appears.
+- Never skip tests, never rewrite history, never bulk-regenerate existing pages.
+- Workers append one dated line to growth/strategy/worker-notes.md.
+
 ## Guardrails
 - Never risk a Google penalty. $0 spend. Never post as the user personally. Additive PRs only.
 
