@@ -1,3 +1,4 @@
 # SEO shipped log
 - 2026-12-13: 25 UK city pages (/ai-classes/<city>-uk/) + /ai-classes/uk/ hub via scripts/build_uk_cities.py. UK note: Tue/Thu 7pm ET is midnight in the UK, so pages lead with the Saturday 3pm class.
 - 2026-12-13: 25 UK city pages (batch 2), 13 'Is this a scam?' guides (USPS, toll, Amazon refund, Geek Squad, Medicare card, crypto ATM, wrong number, jury duty, overpayment, utility shutoff, QR parking, lottery, boss gift cards). PR 56.
+- 2026-12-13 (SEO engine run 3): PR 58 merged: 25 AU city pages + /ai-classes/australia/ hub (scripts/build_au_cities.py), 6 scam-check guides (Australia Post, myGov, NBN, Royal Mail, HMRC, CRA). IndexNow not run (container blocks it). Next: NZ, Ireland, rest of AU, US 30-50k, how-to-with-AI guides.
