@@ -3,13 +3,18 @@
 Owner: explorer agents (weekly cloud task). The Monday strategy review reads this file.
 Rules: $0 spend, no posting as the user personally, never Thomas's or the edgeform Chrome, never risk Google, tag every link with ?src=<channel>. Only ask the user for logins.
 
-## Channel queue (try one per week, in this order)
-1. Eventbrite (free online events, 3 recurring slots) - BLOCKED on login
-2. Meetup (online group) - BLOCKED on login (redirects to Google sign-in)
-3. AllEvents.in / Patch / Nextdoor events
-4. Library and community event calendars (many accept free virtual classes by form, no account)
-5. Facebook Events in the Riside Page/group (TIGH Chrome)
-6. Reddit/forum style helpful answers are NOT allowed to link-drop; skip unless value-first
+## Channel queue (explorer runs Wednesdays, one per week, in order; listing upkeep runs Mon/Thu)
+Each row: idea, how it brings traffic or sales, success signal.
+1. Free event listings (Eventbrite, Meetup, AllEvents, Patch, Nextdoor, Craigslist): people searching "free AI class near me/online" find a dated event, click ?src=<site>, RSVP. Signal: 3+ signups/month from src.
+2. Library and community-center virtual event calendars (form submissions, no account): trusted local sources with older, class-minded audiences. Signal: visits from ?src=libcal.
+3. Local newsletters and Patch/community blogs: pitch a one-paragraph "free AI class for beginners" item with the city page link. Signal: referral visits plus city-page signups.
+4. Partner a free "AI scam check" session with a senior center, church, or neighborhood group (they host the Zoom invite to their members). Signal: group signups with ?src=partner-<name>.
+5. Reddit/Quora style helpful answers: value-first, link only where rules allow, never as Thomas. Signal: any src=reddit visits; stop if removed.
+6. Free printable "AI cheat sheet" PDF lead magnet on riside.com, listed on resource directories and teacher/small-biz sites, email capture to class invite. Signal: downloads then signups.
+7. Gift/referral loop: email existing signups "bring a friend free" with ?src=referral. Signal: referred signups.
+8. Facebook Events for the Page and groups (TIGH Chrome): event pages get shared and surface in local searches. Signal: src=fbevent.
+9. Teacher and small-business angle: free 30 min "AI for your classroom/shop" session offered to local chambers and school PTAs. Signal: src=chamber/pta signups.
+10. Google Business Profile style local listings and free directories (needs verification; check cost first, $0 only).
 
 ## Log
 | Date | Channel | What we did | Link used | Result (visits/signups) | Verdict |
