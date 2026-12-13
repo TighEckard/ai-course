@@ -19,8 +19,8 @@ def cta(slug): return '<div class="cta"><h2>Learn to spot scams with a real teac
 def prompt(t): return '<div class="prompt"><small>Copy and paste</small><p>%s</p></div>'%t
 G=[]
 def mk(slug,title,desc,verdict,story,flags,do,already,prompts,faq,related):
-    body=('<div class="tip"><b>Short answer.</b> %s</div><h2>How this scam works</h2>%s<h2>Red flags</h2><ul class="loc">%s</ul><h2>What to do right now</h2><ol class="steps">%s</ol><h2>If you already clicked, paid or shared details</h2><ul class="loc">%s</ul><h2>Ask AI to double-check a message</h2><p>Paste the message into ChatGPT, Claude or Gemini with personal details removed. AI is a good second opinion, but it cannot see who really sent it, so always confirm through an official site or phone number you look up yourself.</p>%s'%(
-      verdict,''.join('<p>%s</p>'%p for p in story),''.join('<li>%s</li>'%f for f in flags),''.join('<li><b>%s</b> %s</li>'%s for s in do),''.join('<li>%s</li>'%a for a in already),''.join(prompt(p) for p in prompts))
+    body=('<h2>How this scam works</h2>%s<h2>Red flags</h2><ul class="loc">%s</ul><h2>What to do right now</h2><ol class="steps">%s</ol><h2>If you already clicked, paid or shared details</h2><ul class="loc">%s</ul><h2>Ask AI to double-check a message</h2><p>Paste the message into ChatGPT, Claude or Gemini with personal details removed. AI is a good second opinion, but it cannot see who really sent it, so always confirm through an official site or phone number you look up yourself.</p>%s'%(
+      ''.join('<p>%s</p>'%p for p in story),''.join('<li>%s</li>'%f for f in flags),''.join('<li><b>%s</b> %s</li>'%s for s in do),''.join('<li>%s</li>'%a for a in already),''.join(prompt(p) for p in prompts))
       +REPORT+cta(slug)+'<h2>Common questions</h2>'+''.join('<details><summary>%s</summary><p>%s</p></details>'%(q,a) for q,a in faq))
     G.append(dict(slug=slug,title=title,desc=desc,lede=verdict,related=related,faq=faq,body=body))
 
