@@ -6,7 +6,8 @@ import re, os, sys, math, html, datetime, unicodedata
 from zoneinfo import ZoneInfo
 import geonamescache
 e=lambda x:html.escape(x,quote=True)
-CC=sys.argv[1]; LIMIT=int(sys.argv[2]) if len(sys.argv)>2 else 10**6; FORCE='--force' in sys.argv
+CC=sys.argv[1]; LIMIT=int(sys.argv[2]) if len(sys.argv)>2 and sys.argv[2].isdigit() else 10**6; FORCE='--force' in sys.argv
+ONLY=[a[7:].split(',') for a in sys.argv if a.startswith('--only=')]; ONLY=ONLY[0] if ONLY else None
 CFG={'NZ':dict(name='New Zealand',slug='new-zealand',price='US$46 a month (the New Zealand dollar price moves with the exchange rate)',
   regions={'E7':('Auckland','nz'),'E8':('Bay of Plenty','nz'),'E9':('Canterbury','nz'),'F1':('Gisborne','nz'),'F2':("Hawke's Bay",'nz'),'F3':('Manawatu-Whanganui','nz'),'F4':('Marlborough','nz'),'F5':('Nelson','nz'),'F6':('Northland','nz'),'F7':('Otago','nz'),'F8':('Southland','nz'),'F9':('Taranaki','nz'),'G1':('Waikato','nz'),'G2':('Wellington','nz')},
   scams=[('NZ Post and parcel texts.','A text says a parcel is held and asks for a small redelivery fee. Do not tap the link. Check on the NZ Post website or app yourself, and forward the text for free to 7726, the number run by the Department of Internal Affairs for reporting spam and scam texts.'),('Inland Revenue and bank messages.','Emails and texts claim you are owed a refund or that your account is locked and ask you to log in. Type the address of your bank or Inland Revenue yourself, and never share a password or a one-time code with anyone who contacts you.'),('Tech support calls.','A caller says they are from your internet provider or Microsoft, that your connection will be cut off or your computer has a virus, and asks to connect to it. Hang up. Real providers do not ask for remote access to your computer out of the blue.'),('Fake invoices and bank change requests.','An email arrives that looks like it is from a tradesperson or a family member and asks you to pay into a new bank account. Ring them on a number you already have before you send any money.'),('"Hi Mum" messages.','A text or WhatsApp from an unknown number says it is your child with a new phone and needs money urgently. Ring your child on the number you already have before sending anything.'),('Fake AI voices.','Scammers can copy a voice from a short clip. If a call sounds like someone you know but asks for money, call them back on a number you trust and agree a family code word.')],
@@ -63,25 +64,28 @@ SC=lambda ra:[x for x in cfg['scams'] if not (x[0].startswith('Toll') and ra not
 for c in cities:
     if made>=LIMIT: break
     d=c['slug']
-    if os.path.exists('ai-classes/'+d) and not FORCE: continue
+    if ONLY is not None and d not in ONLY: continue
+    if os.path.exists('ai-classes/'+d) and not FORCE and ONLY is None: continue
     n,r,pop,tz=c['name'],c['region'],c['population'],c['timezone']
+    same=(n==r); nr=n if same else '%s, %s'%(n,r)  # capital cities sharing the region name: no 'Nelson, Nelson'; say 'the Nelson region'
+    rr=('the %s region'%r) if same else r
     near=sorted((x for x in live if x is not c),key=lambda x:hav(c,x))[:6]
     ptxt='about {:,}'.format(round(pop,-3))
     rows=local_times(tz); tn=tzname(tz)
     trs=''.join('<tr><td>%s</td><td>%s%s</td></tr>'%(day+' (7 pm US Eastern)',t,(' (%s local time)'%nd if nd else '')) for day,t,nd in rows)
-    title='Free AI Classes for Adults in %s, %s (Online)'%(n,r)
-    desc="Free live AI class for adults in %s, %s. Online on Zoom, small groups, no experience needed. Class times shown in your local time."%(n,r)
+    title='Free AI Classes for Adults in %s (Online)'%nr
+    desc="Free live AI class for adults in %s. Online on Zoom, small groups, no experience needed. Class times shown in your local time."%nr
     url='https://riside.com/ai-classes/%s/'%d
     faq=[('Are the classes in person in %s?'%n,'No. Classes are live on Zoom, so you join from home in %s on a phone, tablet or computer. Groups are small so you can ask questions out loud.'%n),
          ('What does it cost?','Your first class is free. After that, membership is %s, locked in for as long as you stay.'%cfg['price']),
          ('What time are classes in %s?'%n,'Our regular classes run Tuesday and Thursday at 7 pm US Eastern time. In %s that is %s on %s and %s on %s, so most people in %s join a daytime class. Times shift by an hour when clocks change in the US or New Zealand, and the sign-up form converts them to your device.'%(n,rows[0][1],rows[0][2] or 'Tuesday',rows[1][1],rows[1][2] or 'Thursday',n)),
          ('Do I need experience?','No. If you can open a web page, you can start. Our first six weeks are made for beginners.')]
-    ld=[{"@context":"https://schema.org","@type":"Course","name":"Everyday AI for Adults (live online, for learners in %s, %s)"%(n,r),"description":"A free first class, then a weekly live beginner class on ChatGPT, Claude and Gemini. Taught on Zoom in groups of 12 or fewer.","provider":{"@id":"https://riside.com/#org"},"educationalLevel":"Beginner","inLanguage":"en","offers":{"@type":"Offer","category":"Free first class, then a monthly membership","price":"0","priceCurrency":"USD","url":"https://riside.com/#reserve","availability":"https://schema.org/InStock"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"PT1H","instructor":{"@type":"Person","name":"Holden Eckard"}}},
-        {"@context":"https://schema.org","@type":"WebPage","name":"AI Classes for Adults in %s, %s"%(n,r),"description":desc,"url":url,"inLanguage":"en","publisher":{"@id":"https://riside.com/#org"}},
+    ld=[{"@context":"https://schema.org","@type":"Course","name":"Everyday AI for Adults (live online, for learners in %s)"%nr,"description":"A free first class, then a weekly live beginner class on ChatGPT, Claude and Gemini. Taught on Zoom in groups of 12 or fewer.","provider":{"@id":"https://riside.com/#org"},"educationalLevel":"Beginner","inLanguage":"en","offers":{"@type":"Offer","category":"Free first class, then a monthly membership","price":"0","priceCurrency":"USD","url":"https://riside.com/#reserve","availability":"https://schema.org/InStock"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":"PT1H","instructor":{"@type":"Person","name":"Holden Eckard"}}},
+        {"@context":"https://schema.org","@type":"WebPage","name":"AI Classes for Adults in %s"%nr,"description":desc,"url":url,"inLanguage":"en","publisher":{"@id":"https://riside.com/#org"}},
         {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]},
-        {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://riside.com/"},{"@type":"ListItem","position":2,"name":"Classes by city","item":"https://riside.com/ai-classes/"},{"@type":"ListItem","position":3,"name":cfg['name'],"item":"https://riside.com/ai-classes/%s/"%cfg['slug']},{"@type":"ListItem","position":4,"name":"%s, %s"%(n,r),"item":url}]}]
+        {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://riside.com/"},{"@type":"ListItem","position":2,"name":"Classes by city","item":"https://riside.com/ai-classes/"},{"@type":"ListItem","position":3,"name":cfg['name'],"item":"https://riside.com/ai-classes/%s/"%cfg['slug']},{"@type":"ListItem","position":4,"name":nr,"item":url}]}]
     import json
-    li=''.join('<li><a href="/ai-classes/%s/">%s, %s</a> <small>(%d km)</small></li>'%(x['slug'],e(x['name']),e(x['region']),round(hav(c,x))) for x in near)
+    li=''.join('<li><a href="/ai-classes/%s/">%s</a> <small>(%d km)</small></li>'%(x['slug'],e(x['name'] if x['name']==x['region'] else '%s, %s'%(x['name'],x['region'])),round(hav(c,x))) for x in near)
     sc=''.join('<li><b>%s</b> %s</li>'%s for s in cfg['scams'])
     hp=''.join('<li><b>%s</b> %s</li>'%(a,b.format(c=e(n))) for a,b in cfg['help'])
     fq=''.join('<details><summary>%s</summary><p>%s</p></details>'%(e(q),e(a)) for q,a in faq)
@@ -90,8 +94,8 @@ for c in cities:
     big=min(bigger,key=lambda x:hav(c,x)) if bigger else None
     gl=[]
     if d in NOTES: gl.append(NOTES[d])
-    gl.append(('%s is the only place in %s that we cover so far.'%(e(n),e(r)) if nreg==1 else '%s is the largest of the %d places in %s that we cover.'%(e(n),nreg,e(r)) if rk==1 else '%s is number %d of the %d places in %s that we cover, ranked by size.'%(e(n),rk,nreg,e(r))))
-    if big and hav(c,big)<900: gl.append('The nearest larger place in %s is <a href="/ai-classes/%s/">%s</a>, about %d km away.'%(e(r),big['slug'],e(big['name']),round(hav(c,big))))
+    gl.append(('%s is the only place in %s that we cover so far.'%(e(n),e(rr)) if nreg==1 else '%s is the largest of the %d places in %s that we cover.'%(e(n),nreg,e(rr)) if rk==1 else '%s is number %d of the %d places in %s that we cover, ranked by size.'%(e(n),rk,nreg,e(rr))))
+    if big and hav(c,big)<900: gl.append('The nearest larger place in %s is <a href="/ai-classes/%s/">%s</a>, about %d km away.'%(e(rr),big['slug'],e(big['name']),round(hav(c,big))))
     elif rk>1: gl.append('Its nearest cities of similar size are listed at the bottom of this page.')
     gl.append('Class times convert to your local time (%s) so you never have to do the math.'%tn)
     lib=LIB.get(d)
@@ -118,9 +122,9 @@ for c in cities:
       +head_style[:head_style.index('</head>')].replace('\n','',0).split('\n',0)[0]
       +'<script type="application/ld+json">%s</script></head>'%json.dumps(ld)
       +'<body><div class="wrap"><header><a class="logo" href="/" aria-label="Riside Learning">riside<i class="sun"></i><small>learning</small></a><nav><a href="/guides/">Guides</a><a href="/?src=city-hub#reserve">Free class</a></nav></header><main>'
-      +'<p class="crumb"><a href="/">Home</a> / <a href="/ai-classes/">Classes by city</a> / <a href="/ai-classes/%s/">%s</a> / %s, %s</p>'%(cfg['slug'],cfg['name'],e(n),e(r))
-      +'<article><h1>AI Classes Near Me in %s, %s: Free Live Online Class for Adults</h1>'%(e(n),e(r))
-      +'<p class="lede">%s is home to %s people in %s, %s. If you live there, you can join a small live class that teaches everyday AI in plain words. Your first class is free and everything happens on Zoom from home.</p>'%(e(n),ptxt,e(r),cfg['name'])
+      +'<p class="crumb"><a href="/">Home</a> / <a href="/ai-classes/">Classes by city</a> / <a href="/ai-classes/%s/">%s</a> / %s</p>'%(cfg['slug'],cfg['name'],e(nr))
+      +'<article><h1>AI Classes Near Me in %s: Free Live Online Class for Adults</h1>'%e(nr)
+      +'<p class="lede">%s is home to %s people in %s, %s. If you live there, you can join a small live class that teaches everyday AI in plain words. Your first class is free and everything happens on Zoom from home.</p>'%(e(n),ptxt,e(rr),cfg['name'])
       +'<div class="cta"><h2>Reserve a free seat</h2><p>One hour, small group, no experience needed.</p><a class="btn" href="/?src=city-%s#reserve">Join the free class</a></div>'%d
       +'<p>Looking for AI classes near you? Riside is live and online, so there is nothing to travel to in %s. Join the free first class from home, ask questions out loud, and leave with something you can use the same day. See <a href="/guides/free-ai-classes-for-beginners-online/">free ways to start learning AI</a> or <a href="/guides/what-to-expect-in-your-first-live-ai-class/">what happens in your first class</a>.</p>'%e(n)
       +glance+'<h2>Class times in %s</h2><table><tr><th>Class</th><th>Your time (%s)</th></tr>%s</table><p class="fine">Shown in %s. Prices are in US dollars: %s. Groups hold 12 people, so every question gets answered.</p>'%(e(n),tn,trs,tn,e(cfg['price']))

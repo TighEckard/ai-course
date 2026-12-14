@@ -3,3 +3,4 @@
 - 2026-12-13: 25 UK city pages (batch 2), 13 'Is this a scam?' guides (USPS, toll, Amazon refund, Geek Squad, Medicare card, crypto ATM, wrong number, jury duty, overpayment, utility shutoff, QR parking, lottery, boss gift cards). PR 56.
 - 2026-12-13 (SEO engine run 3): PR 58 merged: 25 AU city pages + /ai-classes/australia/ hub (scripts/build_au_cities.py), 6 scam-check guides (Australia Post, myGov, NBN, Royal Mail, HMRC, CRA). IndexNow not run (container blocks it). Next: NZ, Ireland, rest of AU, US 30-50k, how-to-with-AI guides.
 - 2026-12-14: PR 59: 25 NZ city pages, NZ hub, 10 scam-check guides (bank safe account, Zelle, DMV, Hi Mum, NZ Post, Inland Revenue NZ, Canada Post, An Post, streaming hold, PayPal invoice).
+- 2026-12-14 (run 2): 25 IE city pages + hub, NZ region-repeat fix, 12 guides (librarians, pastors, insurance agents, auto repair, home bakers, truckers, property managers, clinic staff, what is a prompt/agent/LLM/token).
