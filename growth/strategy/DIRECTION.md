@@ -2,11 +2,12 @@
 
 Owner: the weekly strategy review task (Mondays). Worker tasks (daily SEO pages, etc.) read this first and follow it. Workers never edit this file; they may append observations to growth/strategy/worker-notes.md.
 
-Last reviewed: 2026-12-13 (OWNER OVERRIDE applied, see below)
+Last reviewed: 2026-12-14 (OWNER DIRECTIVE kept)
 
 ## Where we are
-- Google SEO (city pages /ai-classes/<city> and /guides/*) drives nearly all signups. 11 real signups total, 7 in the last week, 0 paid. Social sends almost no visitors.
-- ~430 guide pages and ~1,400 city pages exist.
+- Google SEO (city pages /ai-classes/<city>, /guides/*) drives nearly all signups. 12 real signups total (6 this week), 0 paid. Real visitors 28 in 7d, 110 all time. Social sends almost no visitors (YouTube 9.2k views, ~0 visits).
+- ~2,180 URLs in sitemap. Since Dec 13: CA 154, UK 50, AU 25, NZ 25 city pages plus ~30 scam-check guides.
+- No Search Console data since Nov 15 (PC only). Indexing health is unverified, so keep pace at ~50/day, do NOT raise to 100 until a Sunday check logs indexed pages in seo/weekly-log.md.
 
 ## OWNER DIRECTIVE (Dec 13, from Ovoa, overrides older guidance; keep it in every review)
 - Method: HIGH VOLUME AND HIGH QUALITY together. Claude labor is cheap, Google trust is not, so make thousands more pages but put heavy effort into each one (real local or topical detail, no name-swapped templates, review passes). Quality bar is not lowered to gain volume, volume is not lowered to gain quality.
@@ -18,14 +19,19 @@ Last reviewed: 2026-12-13 (OWNER OVERRIDE applied, see below)
 - Strategy reviews must KEEP this method and tune volume/topics from data, not revert to 3 to 4 pages a day.
 
 ## Priorities (in order)
-1. Scale excellent pages (see directive). Never thin, duplicate or name-swapped content.
-2. Conversion: signups to paid. Keep signup.js form intact.
-3. More of what already works: pages matching "ai classes near me" and local intent, scam-check and how-to questions.
-4. Social: low priority, maintain only what is already automated.
+1. Scale excellent pages per the directive. Never thin, duplicate or name-swapped content.
+2. Next city batches: Ireland (real towns: Cork, Limerick, Galway, Waterford, Drogheda, Dundalk, Navan, Bray, Ennis, Kilkenny, Sligo), rest of AU (~25), UK with a lower pop threshold, then US 30k to 50k (geonamescache, skip existing slugs).
+3. Next page families (about half of each run's 25): how-to-with-AI tasks (eulogy, appeal a bill, Medicare compare, resume at 55, landlord letter), AI for professions, AI for life events, glossary, comparisons. Scam-check guides continue (they match real searches) but cap at ~10 a day.
+4. Conversion (0 paid): every new page keeps signup.js; the explorer tests event listings (Eventbrite/Meetup) as a second channel.
+5. Social: maintain only what is automated.
+
+## Fix first (quality bug found Dec 14)
+- Capital cities that share a name with their region render "Nelson, Nelson", "Auckland, Auckland", "Wellington, Wellington", "Gisborne, Gisborne" in title, H1 and "only place in <region>" text. Fix in scripts/build_nz_cities.py (and check AU/UK/CA scripts for the same): when region == city, drop the region suffix and use "the <region> region". Regenerate ONLY those 4 brand-new NZ pages, nothing else.
+- Read 3 random pages per run and check for this kind of repeated-name or odd-grammar slip.
 
 ## Guidance for the SEO workers
-- Run trig "Riside SEO growth engine (twice daily)". Old 3-4 guides/day task is retired.
-- Always add internal links to and from 3+ related pages, and link new pages from nearby city pages additively.
+- Run trig "Riside SEO growth engine v2 (twice daily)" (old one is disabled). Always link new pages to and from 3+ related pages, additively.
+- IndexNow is blocked in the container; skip it silently.
 
 ## Global rules (all scheduled tasks)
 - Merge your own PRs once checks pass; never ask the owner to merge.
@@ -33,7 +39,7 @@ Last reviewed: 2026-12-13 (OWNER OVERRIDE applied, see below)
 - Never post as the owner personally (no personal LinkedIn/X/Quora). Riside-branded accounts only.
 - $0 spend. If a card or login is needed, skip, mark BLOCKED, message the owner once in ONE sentence (no em dashes).
 - Prefer cloud-only. If the PC is off, skip PC steps silently.
-- YouTube recovery: max 1 upload/day, no Studio scraping, skip any day a google.com/sorry check appears.
+- YouTube recovery: max 1 upload/day (AM slot only), no backfill, no Studio scraping or YouTube commenting, skip any day a google.com/sorry check appears.
 - Never skip tests, never rewrite history, never bulk-regenerate existing pages.
 - Workers append one dated line to growth/strategy/worker-notes.md.
 
@@ -41,5 +47,6 @@ Last reviewed: 2026-12-13 (OWNER OVERRIDE applied, see below)
 - Never risk a Google penalty. $0 spend. Never post as the user personally. Additive PRs only.
 
 ## Open questions for next review
-- Is Search Console data reachable? If not, rely on signups by src and riside.json.
-- Do indexed pages grow? Are signups still coming from /ai-classes and /guides?
+- Is Search Console reachable (Sunday PC check)? Without it, judge by signups and riside.json.
+- Do signups keep coming from /ai-classes and /guides, and do any come from non-US pages?
+- Any paid signup yet? If not by Dec 28, run a conversion review of the first-class-to-paid flow.

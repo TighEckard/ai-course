@@ -27,3 +27,7 @@ Each row: idea, how it brings traffic or sales, success signal.
 - Type: online, free, recurring Tue/Thu 7:00 pm ET and Sat 10:00 am ET, 12 seats
 - Description: Learn to use AI for real tasks (email, research, planning) in a friendly small group on Zoom. First class free, no experience needed. Reserve a seat, then confirm at the link.
 - Link: https://riside.com/?src=eventbrite
+
+## Added by Dec 14 review (explorer queue, $0)
+11. "Free AI scam check" one-pager for local news and Patch tip lines: pitch each outlet one real scam from our guides (e.g. USPS toll text) with a link to the matching guide, ?src=press. Signal: referral visits or a link.
+12. Reply-with-value on public local-government and library Facebook event posts is out (comments policy), so instead submit the Sat 10am class to library virtual-event calendars (LibCal forms need no login) tagged ?src=libcal, one city per run, starting with the cities that already have a page.
