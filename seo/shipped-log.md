@@ -5,3 +5,4 @@
 - 2026-12-14: PR 59: 25 NZ city pages, NZ hub, 10 scam-check guides (bank safe account, Zelle, DMV, Hi Mum, NZ Post, Inland Revenue NZ, Canada Post, An Post, streaming hold, PayPal invoice).
 - 2026-12-14 (run 2): 25 IE city pages + hub, NZ region-repeat fix, 12 guides (librarians, pastors, insurance agents, auto repair, home bakers, truckers, property managers, clinic staff, what is a prompt/agent/LLM/token).
 - 2026-12-15: PR 62: 22 AU city pages, 19 how-to guides (batch 5)
+- 2026-12-15 (run 2): PR 63: 16 guides (grandparent, spouse paperwork, assisted living, milestone party, cover letter gap, home inventory, garage sale, block party, 4 audience pages, 3 comparisons)
