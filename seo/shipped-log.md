@@ -6,3 +6,4 @@
 - 2026-12-14 (run 2): 25 IE city pages + hub, NZ region-repeat fix, 12 guides (librarians, pastors, insurance agents, auto repair, home bakers, truckers, property managers, clinic staff, what is a prompt/agent/LLM/token).
 - 2026-12-15: PR 62: 22 AU city pages, 19 how-to guides (batch 5)
 - 2026-12-15 (run 2): PR 63: 16 guides (grandparent, spouse paperwork, assisted living, milestone party, cover letter gap, home inventory, garage sale, block party, 4 audience pages, 3 comparisons)
+- 2026-12-16: PR 65, 16 guides (scam checks, professions, glossary, how-to), scripts/build_howto_guides_7.py.
