@@ -18,12 +18,78 @@ NATION={'eng':dict(health='the NHS (through the NHS App and your GP surgery)',re
 'nir':dict(health='Health and Social Care (HSC) in Northern Ireland',reg='the Driver and Vehicle Agency, or DVA (for driving licences and vehicle tax)',cons='Consumerline (Consumer Council NI)',txt='texts and emails pretending to be from HSC, the DVA or HMRC',age=('Age NI','0808 808 7575','Age NI advice line'),police='Report fraud to the Police Service of Northern Ireland on 101, or 999 in an emergency.')}
 CONS={'eng':('Citizens Advice runs a free consumer service on 0808 223 1133 and an advice website at <a href="https://www.citizensadvice.org.uk/" rel="noopener">citizensadvice.org.uk</a>.'),'wls':('Citizens Advice runs a free consumer service on 0808 223 1133 (Welsh language line 0808 223 1144) and an advice website at <a href="https://www.citizensadvice.org.uk/wales/" rel="noopener">citizensadvice.org.uk/wales</a>.'),'sct':('Advice Direct Scotland gives free consumer advice on 0808 800 9060 and online at <a href="https://www.consumeradvice.scot/" rel="noopener">consumeradvice.scot</a>.'),'nir':('Consumerline, run by the Consumer Council, gives free advice on 0300 123 6262.')}
 FRAUD={'eng':'Action Fraud (the national fraud reporting centre for England, Wales and Northern Ireland) takes reports on 0300 123 2040 or at actionfraud.police.uk.','wls':'Action Fraud (the national fraud reporting centre for England, Wales and Northern Ireland) takes reports on 0300 123 2040 or at actionfraud.police.uk.','nir':'Action Fraud (the national fraud reporting centre for England, Wales and Northern Ireland) takes reports on 0300 123 2040 or at actionfraud.police.uk.','sct':'Scams in Scotland are reported to Police Scotland on 101, not to Action Fraud.'}
-BLOCK={'Brent','Islington','Archway','Bexley','Barking','Sutton','Croydon','Ilford','Enfield Town','Harrow','Tottenham','Saint Peters','City of Westminster'}  # London boroughs and districts, not towns
+BLOCK={'Brent','Islington','Archway','Bexley','Barking','Sutton','Croydon','Ilford','Enfield Town','Harrow','Tottenham','Saint Peters','City of Westminster','Mendip','Dagenham','Walthamstow'}  # London boroughs and districts, not towns
+NOTES={
+'winchester-uk':'Winchester is a Hampshire cathedral city that was the ancient capital of Wessex and, for a time, of England.',
+'durham-uk':'Durham is a university city in the north-east of England whose cathedral and castle together form a World Heritage Site.',
+'lancaster-uk':'Lancaster is a Lancashire city on the River Lune, with a medieval castle and a university.',
+'salisbury-uk':'Salisbury is a Wiltshire cathedral city whose cathedral has the tallest church spire in the UK, and it is the nearest city to Stonehenge.',
+'chichester-uk':'Chichester is a West Sussex cathedral city close to the south coast, with a well-known festival theatre.',
+'windsor-uk':'Windsor is a Berkshire town best known for Windsor Castle, a royal residence beside the River Thames.',
+'stratford-upon-avon-uk':'Stratford-upon-Avon is a Warwickshire market town on the River Avon and the birthplace of William Shakespeare.',
+'warwick-uk':'Warwick is a Warwickshire county town with a medieval castle above the River Avon.',
+'lichfield-uk':'Lichfield is a Staffordshire cathedral city with three spires, and it was the birthplace of Samuel Johnson.',
+'beverley-uk':'Beverley is an East Yorkshire market town with a large medieval minster.',
+'bury-st-edmunds-uk':'Bury St Edmunds is a Suffolk market town built around the ruins of a medieval abbey.',
+'king-s-lynn-uk':'King\'s Lynn is a Norfolk port town on the River Great Ouse near the Wash, with a long trading history.',
+'boston-uk':'Boston is a Lincolnshire market town and port on the River Witham, known for the tall tower of St Botolph\'s church, nicknamed the Boston Stump.',
+'grantham-uk':'Grantham is a Lincolnshire market town where Sir Isaac Newton went to school and Margaret Thatcher was born.',
+'abingdon-uk':'Abingdon is an Oxfordshire market town on the River Thames, often described as one of the oldest continuously inhabited towns in England.',
+'banbury-uk':'Banbury is an Oxfordshire market town known from the nursery rhyme about Banbury Cross.',
+'dover-uk':'Dover is a Kent port town on the English Channel, famous for its white cliffs and its castle, and for ferries to France.',
+'falmouth-uk':'Falmouth is a Cornish port town on a large natural harbour, with Pendennis Castle at the harbour mouth.',
+'barnstaple-uk':'Barnstaple is the main market town of North Devon, on the River Taw.',
+'inverness-uk':'Inverness is the main city of the Scottish Highlands, on the River Ness near Loch Ness.',
+'perth-uk':'Perth is a Scottish city on the River Tay and a gateway to the Highlands.',
+'stirling-uk':'Stirling is a Scottish city with a major medieval castle and the Wallace Monument, and it is home to the University of Stirling.',
+'dumfries-uk':'Dumfries is the main town of south-west Scotland, where the poet Robert Burns spent his last years.',
+'falkirk-uk':'Falkirk is a Scottish town between Edinburgh and Glasgow, near the Falkirk Wheel boat lift and the Kelpies horse-head sculptures.',
+'caerphilly-uk':'Caerphilly is a South Wales town built around Caerphilly Castle, one of the largest castles in Britain.',
+'merthyr-tydfil-uk':'Merthyr Tydfil is a South Wales town that grew around the iron industry in the Industrial Revolution.',
+'llanelli-uk':'Llanelli is a Carmarthenshire town on the Loughor estuary and the home of the Scarlets rugby team.',
+'pontypridd-uk':'Pontypridd is a South Wales town where the Taff and Rhondda rivers meet.',
+}
+NOTES.update({
+'basildon-uk':'Basildon is an Essex town designated as a new town after the Second World War to house people from London.',
+'basingstoke-uk':'Basingstoke is a Hampshire town that grew rapidly as a London overspill town in the 1960s and 1970s.',
+'bedford-uk':'Bedford is the county town of Bedfordshire, on the River Great Ouse, where John Bunyan wrote The Pilgrim\'s Progress.',
+'blackburn-uk':'Blackburn is a Lancashire town that grew as a centre of cotton weaving during the Industrial Revolution.',
+'blackpool-uk':'Blackpool is a Lancashire seaside resort known for Blackpool Tower, the Pleasure Beach and its autumn illuminations.',
+'bolton-uk':'Bolton is a Greater Manchester town with a cotton-spinning past, and it was the home of Samuel Crompton, who invented the spinning mule.',
+'burnley-uk':'Burnley is a Lancashire mill town on the edge of the Pennines and home to Burnley Football Club.',
+'burton-upon-trent-uk':'Burton upon Trent is a Staffordshire town famous for brewing, and it is where Marmite is made.',
+'cambridge-uk':'Cambridge is a university city on the River Cam, home to one of the oldest universities in the world.',
+'chelmsford-uk':'Chelmsford is the county town of Essex and was given city status in 2012.',
+'cheltenham-uk':'Cheltenham is a Gloucestershire spa town with Regency architecture, known for the Cheltenham Festival horse racing.',
+'chesterfield-uk':'Chesterfield is a Derbyshire market town known for the twisted spire of its parish church.',
+'colchester-uk':'Colchester is an Essex city that was the first Roman capital of Britain, and it has the oldest Norman castle keep in the country.',
+'crawley-uk':'Crawley is a West Sussex new town beside Gatwick Airport.',
+'doncaster-uk':'Doncaster is a South Yorkshire town with a railway engineering history, and its racecourse hosts the St Leger.',
+'dundee-uk':'Dundee is a Scottish city on the Firth of Tay, home to V&A Dundee and the Antarctic ship RRS Discovery.',
+'eastbourne-uk':'Eastbourne is an East Sussex seaside resort close to the chalk cliffs of Beachy Head.',
+'exeter-uk':'Exeter is the Devon county city, on the River Exe, with a medieval cathedral and a university.',
+'gloucester-uk':'Gloucester is a cathedral city on the River Severn with a historic docks area.',
+'high-wycombe-uk':'High Wycombe is a Buckinghamshire town in the Chiltern Hills, historically known for chair making.',
+'huddersfield-uk':'Huddersfield is a West Yorkshire town with a textile history, and rugby league was founded at the town\'s George Hotel in 1895.',
+'lincoln-uk':'Lincoln is a cathedral city built on a hill, with a castle that holds a copy of Magna Carta.',
+'maidstone-uk':'Maidstone is the county town of Kent, on the River Medway.',
+'middlesbrough-uk':'Middlesbrough is a Tees Valley town on the River Tees, known for the Transporter Bridge.',
+'newcastle-under-lyme-uk':'Newcastle-under-Lyme is a Staffordshire market town next to Stoke-on-Trent. It is a different place from Newcastle upon Tyne in the north-east.',
+'norwich-uk':'Norwich is a Norfolk cathedral city with a medieval castle and one of the best preserved medieval street layouts in England.',
+'poole-uk':'Poole is a Dorset town around Poole Harbour, one of the largest natural harbours in the world, with Brownsea Island at its mouth.',
+'rotherham-uk':'Rotherham is a South Yorkshire town with a steelmaking past, on the River Don.',
+'salford-uk':'Salford is a Greater Manchester city next to Manchester, home to MediaCityUK and The Lowry arts centre.',
+'solihull-uk':'Solihull is a West Midlands borough south-east of Birmingham, and Birmingham Airport and the NEC are in the borough.',
+'stockport-uk':'Stockport is a Greater Manchester town known for its large railway viaduct across the River Mersey.',
+'sutton-coldfield-uk':'Sutton Coldfield is a town in the north of Birmingham, next to the large nature reserve of Sutton Park.',
+'wakefield-uk':'Wakefield is a West Yorkshire cathedral city and the home of The Hepworth Wakefield art gallery.',
+'watford-uk':'Watford is a Hertfordshire town north-west of London, close to the Warner Bros. Studio Tour at Leavesden.',
+})
 def slugify(n):
     n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n)).strip('-')
 gc=geonamescache.GeonamesCache()
-cities=[c for c in gc.get_cities().values() if c['countrycode']==CC and c['population']>=50000 and c['admin1code'] in cfg['regions'] and c['name'] not in BLOCK]
+cities=[c for c in gc.get_cities().values() if c['countrycode']==CC and c['admin1code'] in cfg['regions'] and c['name'] not in BLOCK and c['population']>=30000]
 cities.sort(key=lambda c:-c['population'])
 seen={}
 for c in cities:
@@ -31,6 +97,7 @@ for c in cities:
     c['region'],c['ra']=rn,ra
     c['slug']='%s-uk'%slugify(c['name'])
 cities=[c for i,c in enumerate(cities) if c['slug'] not in {d['slug'] for d in cities[:i]}]
+cities=[c for c in cities if c['slug'] in NOTES or os.path.exists('ai-classes/'+c['slug'])]  # only towns with hand-written local notes (or already built); smaller towns only when hand-written local notes exist
 tpl=open('ai-classes/beaumont-tx/index.html').read()
 head_style=re.search(r'<link rel="icon".*?</head>',tpl,re.S).group(0)  # icons, fonts, style
 foot=tpl[tpl.index('</main>'):]
@@ -53,7 +120,7 @@ LIB={'london-uk':'your local London borough library','birmingham-uk':'the Librar
 POOL=['Explain in plain words how to book a GP appointment and use {health}, and what I should have ready before I ring.','I am choosing between two broadband and mobile deals in {n}. Ask me about my usage, then compare them in a simple table.','Help me write a polite email to my landlord or housing association in {n} about a repair that has not been done.','I got a text that looks like it is from {reg}. I will paste it with my details removed. Is it likely a scam?','Plan a relaxed day out from {n} by train or bus for someone who does not like long journeys. Ask me my interests first.','Help me make a monthly budget. I will describe my pension, bills and spending and you ask what is missing.','Explain the difference between the State Pension and a private pension in simple terms, and tell me what to double-check with the official service.','Write a friendly note inviting my neighbours in {n} to a small get-together.','Help me prepare questions for my next GP or hospital appointment about a medication I take.','Teach me, one small step at a time, how to video call my family from my phone.']
 import hashlib
 def ranks(c,cities):
-    reg=[x for x in cities if x['region']==c['region']]; reg.sort(key=lambda x:-x['population'])
+    reg=[x for x in cities if x['region']==c['region'] and x['population']>=50000]; reg.sort(key=lambda x:-x['population'])
     return reg.index(c)+1,len(reg)
 today=datetime.date.today().isoformat(); sm=open('sitemap.xml').read(); smadd=''; made=0
 os.makedirs('ai-classes/'+cfg['slug'],exist_ok=True)
@@ -83,13 +150,14 @@ for c in cities:
     sc=''.join('<li><b>%s</b> %s</li>'%s for s in cfg['scams'])
     hp=''.join('<li><b>%s</b> %s</li>'%(a,b.format(c=e(n))) for a,b in cfg['help'])
     fq=''.join('<details><summary>%s</summary><p>%s</p></details>'%(e(q),e(a)) for q,a in faq)
-    pv=NATION[c['ra']]; rk,nreg=ranks(c,cities)
+    pv=NATION[c['ra']]; rk,nreg=ranks(c,cities) if pop>=50000 else (0,0)
     bigger=[x for x in cities if x['population']>pop*1.5 and x['region']==c['region'] and x is not c]
     big=min(bigger,key=lambda x:hav(c,x)) if bigger else None
     gl=[]
-    gl.append(('%s is the largest of the %d places in %s with 50,000 or more people.'%(e(n),nreg,e(r)) if rk==1 else '%s is number %d of the %d places in %s with 50,000 or more people, ranked by size.'%(e(n),rk,nreg,e(r))))
+    if pop>=50000 and d not in NOTES: gl.append(('%s is the largest of the %d places in %s with 50,000 or more people.'%(e(n),nreg,e(r)) if rk==1 else '%s is number %d of the %d places in %s with 50,000 or more people, ranked by size.'%(e(n),rk,nreg,e(r))))
     if big and hav(c,big)<400: gl.append('The nearest larger place in %s is <a href="/ai-classes/%s/">%s</a>, about %d miles away.'%(e(r),big['slug'],e(big['name']),round(hav(c,big)*0.621)))
     elif rk>1: gl.append('Its nearest cities of similar size are listed at the bottom of this page.')
+    if d in NOTES: gl.insert(0,NOTES[d])
     gl.append('Class times convert to your local time (%s) so you never have to do the math.'%tn)
     lib=LIB.get(d)
     gl.append(('Free computer help is available at %s and other branches.'%lib) if lib else 'Ask your local public library branch about free computer help and Wi-Fi.')
