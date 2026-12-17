@@ -8,3 +8,4 @@
 - 2026-12-15 (run 2): PR 63: 16 guides (grandparent, spouse paperwork, assisted living, milestone party, cover letter gap, home inventory, garage sale, block party, 4 audience pages, 3 comparisons)
 - 2026-12-16: PR 65, 16 guides (scam checks, professions, glossary, how-to), scripts/build_howto_guides_7.py.
 - 2026-12-16 run 2: PR 67, 22 guides (batch 8), +22 sitemap URLs, 50 additive link blocks.
+- 2026-12-17: PR 68, 19 guides (batch 9: scam checks, how-tos, glossary, professions).
