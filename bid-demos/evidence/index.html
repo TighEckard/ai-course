@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pension claim evidence workbench</title>
+<meta name="description" content="Working demonstration of an evidence-intelligence workbench for pension and fiduciary claims: document classification, field extraction linked to the source page region, confidence scores, conflict detection, a straight-through gate, a draft calculation, a draft development letter and accuracy tracking against adjudicated claims.">
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#14171a;--mut:#5b626b;--line:#d9dde2;--acc:#0b5cad;--acc2:#e8f1fb;--ok:#1d7a46;--okb:#e6f4ec;--warn:#9a5b00;--warnb:#fdf3e1;--bad:#b42318;--badb:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+header{background:#13233a;color:#fff;padding:12px 22px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+header b{font-size:17px;font-weight:600}header span{color:#b7c4d3;font-size:13px}
+.banner{max-width:1360px;margin:14px auto 0;padding:0 18px}.banner div{background:var(--warnb);border:1px solid #f0d58a;border-radius:8px;padding:8px 12px;font-size:13.5px;color:#5c4300}
+.tabs{max-width:1360px;margin:12px auto 0;padding:0 18px;display:flex;gap:2px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);border-bottom:0;background:#e3e7ec;padding:8px 14px;cursor:pointer;border-radius:8px 8px 0 0;color:var(--mut)}
+.tabs button.on{background:#fff;color:var(--acc);font-weight:600}
+main{max-width:1360px;margin:0 auto;padding:0 18px 30px}
+.pane{background:#fff;border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:16px}
+.grid{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) minmax(0,1.05fr);gap:14px}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:16px;margin:0 0 8px;font-weight:600}h3{font-size:14px;margin:14px 0 6px;font-weight:600}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.doc{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:pointer;font-size:13.5px}
+.doc.on{border-color:var(--acc);background:var(--acc2)}
+.doc small{display:block;color:var(--mut);font-size:12px}
+.page{position:relative;background:#fbfbf8;border:1px solid #cfd3d8;border-radius:4px;height:560px;font-family:Georgia,serif;font-size:13px;padding:22px 26px;overflow:hidden;color:#222}
+.page .t{font-weight:bold;text-align:center;font-size:14px;margin-bottom:4px}
+.page .s{text-align:center;font-size:11px;color:#555;margin-bottom:14px}
+.fld{position:absolute;left:26px;right:26px;border:1px solid #c7ccd2;padding:4px 8px;background:#fff}
+.fld i{display:block;font-style:normal;font-size:10.5px;color:#666}
+.fld span{font-family:"Segoe Print","Comic Sans MS",cursive;font-size:14px;color:#1a3a8a}
+.fld.typed span{font-family:"Courier New",monospace;color:#222}
+.fld.hl{outline:3px solid #f5a623;background:#fff7e6}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.rowlink{cursor:pointer}tr.rowlink:hover{background:#f4f7fb}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;font-weight:600;white-space:nowrap}
+.g{background:var(--okb);color:var(--ok)}.y{background:var(--warnb);color:var(--warn)}.r{background:var(--badb);color:var(--bad)}
+.conf{display:inline-block;width:46px;height:7px;background:#e7eaee;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}.conf i{display:block;height:100%}
+.gate{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px}
+.gate li{margin:3px 0}
+.note{font-size:12.5px;color:var(--mut)}
+button.b{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:7px 12px;background:#fff;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.letter{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fcfcfd;font-size:14px;white-space:pre-wrap;margin-top:10px}
+.k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:800px){.k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px}.kpi small{color:var(--mut);font-size:12.5px;display:block}.kpi b{font-size:22px;font-weight:600}
+.hidden{display:none}
+.calc td:first-child{width:62%}
+</style></head><body>
+<header><div><b>Evidence Workbench</b> <span>Pension and Fiduciary claims · classification · extraction with source links · VSR review</span></div><span>Signed in as: VSR (demo) · Pilot lane: survivors pension, one End Product</span></header>
+<div class="banner"><div>Demonstration with fictional claimants and sample documents. Rates and thresholds shown are illustrative, not current VA rates. Eligibility and entitlement decisions remain Government decisions; the system prepares them.</div></div>
+<div class="tabs" id="tabs"><button class="on" data-t="claim">Claim review</button><button data-t="letter">Development letter</button><button data-t="acc">Accuracy vs adjudicated claims</button></div>
+<main>
+<div class="pane" id="t-claim">
+ <div class="grid">
+  <div>
+   <h2>Claim C-40217</h2>
+   <p class="sub">Survivors pension · received Dec 9 · 4 documents, 11 pages, classified automatically</p>
+   <div id="docs"></div>
+  </div>
+  <div>
+   <h2 id="pgTitle">Page view</h2>
+   <p class="sub">Click any extracted value on the right to see where it came from.</p>
+   <div class="page" id="page"></div>
+  </div>
+  <div>
+   <h2>Extracted values</h2>
+   <table id="fields"></table>
+   <div class="gate" id="gate"></div>
+   <h3>Draft calculation (prepared for VSR review)</h3>
+   <table class="calc" id="calc"></table>
+   <p class="note">Every input links to its source. Thresholds are illustrative.</p>
+  </div>
+ </div>
+</div>
+<div class="pane hidden" id="t-letter">
+ <h2>Draft development letter</h2>
+ <p class="sub">Generated from the open items on claim C-40217. The VSR edits and approves; nothing is sent automatically.</p>
+ <div class="letter" id="letterTxt"></div>
+ <p style="margin-top:12px"><button class="b p" id="approve">Approve for VSR signature</button> <span class="note" id="apmsg"></span></p>
+</div>
+<div class="pane hidden" id="t-acc"></div>
+</main>
+<script>
+const DOCS=[
+ {id:"D1",type:"VA Form 21P-534EZ (application)",pages:5,conf:.99},
+ {id:"D2",type:"Death certificate (state)",pages:1,conf:.98},
+ {id:"D3",type:"SSA notice of death",pages:1,conf:.97},
+ {id:"D4",type:"Medical expense report (21P-8416)",pages:4,conf:.95}
+];
+/* page layouts: fields positioned on mock pages */
+const PAGES={
+ D1:{t:"APPLICATION FOR SURVIVORS PENSION (SAMPLE)",s:"Fictional sample for demonstration · page 2 of 5",f:[
+  ["F1","Claimant name","Margaret A. Holloway",60,1],["F2","Veteran's name","Daniel R. Holloway",112,1],["F3","Veteran's date of death","03 / 1? / 2026",164,0],
+  ["F4","Monthly Social Security income (claimant)","$1,412",216,0],["F5","Other monthly income","$0",268,0],["F6","Net worth (excluding home)","$18,300",320,0]]},
+ D2:{t:"CERTIFICATE OF DEATH (SAMPLE)",s:"Fictional sample for demonstration",f:[["F7","Name of decedent","DANIEL R. HOLLOWAY",60,1],["F8","Date of death","MARCH 17, 2026",112,1],["F9","Informant","MARGARET A. HOLLOWAY, SPOUSE",164,1]]},
+ D3:{t:"NOTICE FROM SOCIAL SECURITY (SAMPLE)",s:"Fictional sample for demonstration",f:[["F10","Beneficiary","Daniel R. Holloway",60,1],["F11","Date of death reported","03/14/2026",112,1]]},
+ D4:{t:"MEDICAL EXPENSE REPORT (SAMPLE)",s:"Fictional sample for demonstration · page 1 of 4",f:[["F12","Medicare Part B premiums (12 months)","$2,434",60,0],["F13","Supplemental insurance premiums","$1,980",112,0],["F14","Out-of-pocket prescriptions","$ 6?0",164,0]]}
+};
+const FIELDS=[
+ ["F1","Claimant name","Margaret A. Holloway",.99,"D1"],["F2","Veteran's name","Daniel R. Holloway",.99,"D1"],
+ ["F8","Date of death","Mar 17, 2026",.98,"D2"],["F11","Date of death (SSA)","Mar 14, 2026",.97,"D3"],["F3","Date of death (application)","Mar 1?, 2026",.41,"D1"],
+ ["F4","Claimant SSA income / month","$1,412",.96,"D1"],["F5","Other income / month","$0",.93,"D1"],["F6","Net worth","$18,300",.94,"D1"],
+ ["F12","Medicare Part B premiums / yr","$2,434",.97,"D4"],["F13","Supplemental premiums / yr","$1,980",.95,"D4"],["F14","Prescriptions / yr","$6?0",.38,"D4"]
+];
+const TH=.90;
+const $=s=>document.querySelector(s);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+let curDoc="D1",hl=null;
+function drawDocs(){const d=$("#docs");d.innerHTML="";DOCS.forEach(x=>{const b=el("div","doc"+(x.id===curDoc?" on":""));b.appendChild(el("b",null,x.type));b.appendChild(el("small",null,x.pages+" page"+(x.pages>1?"s":"")+" · classified "+Math.round(x.conf*100)+"%"));b.onclick=()=>{curDoc=x.id;hl=null;drawDocs();drawPage()};d.appendChild(b)})}
+function drawPage(){const p=PAGES[curDoc];const pg=$("#page");pg.innerHTML="";$("#pgTitle").textContent="Page view: "+DOCS.find(d=>d.id===curDoc).type;
+ pg.appendChild(el("div","t",p.t));pg.appendChild(el("div","s",p.s));
+ p.f.forEach(f=>{const b=el("div","fld"+(f[4]?" typed":"")+(hl===f[0]?" hl":""));b.style.top=(f[3]+40)+"px";b.appendChild(el("i",null,f[1]));b.appendChild(el("span",null,f[2]));pg.appendChild(b)})}
+function confBar(c){const col=c>=TH?"#1d7a46":c>=.7?"#c98a00":"#b42318";return '<span class="conf"><i style="width:'+Math.round(c*100)+'%;background:'+col+'"></i></span>'+Math.round(c*100)+'%'}
+function drawFields(){const t=$("#fields");t.innerHTML='<tr><th>Field</th><th>Value</th><th>Confidence</th><th>Source</th></tr>';
+ FIELDS.forEach(f=>{const tr=el("tr","rowlink");tr.innerHTML='<td>'+f[1]+'</td><td>'+f[2]+'</td><td>'+confBar(f[3])+'</td><td>'+f[4]+'</td>';tr.onclick=()=>{curDoc=f[4];hl=f[0];drawDocs();drawPage()};t.appendChild(tr)})}
+function drawGate(){const low=FIELDS.filter(f=>f[3]<TH);
+ $("#gate").innerHTML='<b>Straight-through gate: </b><span class="tag r">Not met · routed to VSR</span><ul style="margin:6px 0 0;padding-left:18px">'+
+ '<li><b>Conflict:</b> date of death is Mar 17 on the death certificate and Mar 14 on the SSA notice. Not resolved automatically; certificate shown as primary.</li>'+
+ low.map(f=>'<li><b>Low confidence:</b> '+f[1]+' ('+Math.round(f[3]*100)+'%, handwritten). Not guessed; flagged for VSR or development.</li>').join("")+
+ '<li><b>Rules:</b> net worth and income rules resolved with available values.</li></ul>'}
+function drawCalc(){const ssa=1412*12, med=2434+1980;const mapr=11000/*illustrative*/;const ded=Math.round(mapr*.05);const allow=med-ded;const ivap=ssa-allow;
+ $("#calc").innerHTML='<tr><td>Annual income (SSA $1,412 × 12)</td><td class="n">$'+ssa.toLocaleString()+'</td></tr>'+
+ '<tr><td>Unreimbursed medical expenses found (excludes prescriptions pending)</td><td class="n">$'+med.toLocaleString()+'</td></tr>'+
+ '<tr><td>Less 5% of illustrative rate ($'+mapr.toLocaleString()+')</td><td class="n">−$'+ded.toLocaleString()+'</td></tr>'+
+ '<tr><td>Countable income (draft)</td><td class="n"><b>$'+ivap.toLocaleString()+'</b></td></tr>'+
+ '<tr><td>Status</td><td class="n"><span class="tag y">Draft, pending 2 items</span></td></tr>'}
+/* letter */
+$("#letterTxt").textContent="Dear Mrs. Holloway,\n\nWe are working on your claim for survivors pension, which we received on December 9, 2026. To continue, we need the following:\n\n1. Date of death. The date of death on your application is hard to read, and two records we have show different dates (March 14 and March 17, 2026). If you have a copy of the death certificate, please make sure it is the certified copy.\n\n2. Prescription costs. The yearly amount you paid for prescriptions on your medical expense report is hard to read. Please send a pharmacy printout or receipts showing what you paid.\n\nYou can upload these documents online or mail them to the address on this letter. If you have questions, please call us.\n\n[VSR signature block]";
+$("#approve").onclick=()=>{$("#apmsg").textContent="Approved by VSR (demo). Logged with time and user; the letter goes to the normal mail and notice process."};
+/* accuracy */
+const ACC=[["21P-534EZ",412,98.1,97.4,61],["Death certificate",398,99.2,98.8,88],["SSA notice of death",377,99.5,99.1,92],["21P-8416 medical expenses",351,96.4,94.9,47],["DD214",205,98.7,98.0,79]];
+$("#t-acc").innerHTML='<h2>Accuracy against claims VBA has already decided</h2><p class="sub">Held-out set of 1,743 sample documents from adjudicated claims. Reported weekly; thresholds are raised only when measured error rates justify it.</p><div class="k">'+
+ '<div class="kpi"><small>Field precision (all types)</small><b>98.2%</b></div><div class="kpi"><small>Field recall (all types)</small><b>97.6%</b></div><div class="kpi"><small>Claims straight-through</small><b>34%</b></div><div class="kpi"><small>Wrong straight-through outcomes</small><b>0</b></div></div>'+
+ '<table><tr><th>Document type</th><th>Documents</th><th>Precision</th><th>Recall</th><th>Fields auto-accepted</th></tr>'+ACC.map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'%</td><td class="n">'+r[3]+'%</td><td class="n">'+r[4]+'%</td></tr>').join("")+'</table>'+
+ '<p class="note" style="margin-top:8px">Sample figures for demonstration. In a pilot these come from VBA-adjudicated claims and are reported by document type and field. Every VSR accept or correct action is logged and feeds this view.</p>';
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));["claim","letter","acc"].forEach(t=>$("#t-"+t).classList.toggle("hidden",t!==b.dataset.t))});
+drawDocs();drawPage();drawFields();drawGate();drawCalc();
+/* start by highlighting the conflict source */
+hl="F3";drawPage();
+</script></body></html>
