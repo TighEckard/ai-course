@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field survey analysis tool</title>
+<style>
+.viz-root{color-scheme:light;--surface-0:#f6f7f9;--surface-1:#ffffff;--border:#e3e6ea;--grid:#eceef1;--text-primary:#191919;--text-secondary:#5f6670;--series-1:#257de0;--good:#0a7d24;--warn:#a86400;--crit:#c42b2b;--chip:#eef4fc}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-0:#111214;--surface-1:#191919;--border:#2c2f33;--grid:#26292d;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--good:#2fbf4a;--warn:#e0a030;--crit:#eb6263;--chip:#1d2836}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh}
+header{background:#1f3a5f;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:600}
+header .sub{font-size:12px;opacity:.8}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 40px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.bar label{display:flex;flex-direction:column;font-size:12px;color:var(--text-secondary);gap:4px}
+select,button,input[type=file]{font:inherit;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+button.primary{background:var(--series-1);color:#fff;border-color:transparent}
+.spacer{flex:1}
+.note{font-size:12px;color:var(--text-secondary)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.kpi .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--text-secondary)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:14px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:12px 14px;position:relative}
+.card h2{font-size:14px;margin:0 0 2px}
+.card .desc{font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+svg text{fill:var(--text-secondary);font-size:11px}
+.tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:none;white-space:nowrap;z-index:5}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--text-secondary);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:1px 8px;font-size:11.5px;font-weight:600;background:var(--chip)}
+.pill.crit{color:var(--crit)}.pill.warn{color:var(--warn)}.pill.good{color:var(--good)}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button.on{background:var(--chip);border-color:var(--series-1)}
+.scroll{max-height:340px;overflow:auto}
+.linkbtn{background:none;border:none;color:var(--series-1);padding:0;cursor:pointer;font-size:12px}
+@media (max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media print{.bar,.tabs,button{display:none!important}.viz-root{background:#fff}}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <div><h1>Field survey analysis tool</h1><div class="sub">Nest territory surveys: import, QA checks, occupancy and productivity summaries, export</div></div>
+  <div class="sub" id="srcLabel">Sample data (synthetic, for demonstration)</div>
+</header>
+<main>
+  <div class="bar">
+    <label>Region<select id="fRegion"></select></label>
+    <label>From<select id="fFrom"></select></label>
+    <label>To<select id="fTo"></select></label>
+    <label>Include records with QA issues<select id="fQa"><option value="exclude">No (exclude flagged)</option><option value="include">Yes</option></select></label>
+    <div class="spacer"></div>
+    <label>Import survey CSV<input type="file" id="file" accept=".csv"></label>
+    <button id="exp">Export filtered CSV</button>
+    <button class="primary" id="rep">Summary report</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v" id="kTerr">–</div><div class="l">Territories surveyed</div></div>
+    <div class="kpi"><div class="v" id="kOcc">–</div><div class="l">Occupancy rate</div></div>
+    <div class="kpi"><div class="v" id="kProd">–</div><div class="l">Young fledged per occupied nest</div></div>
+    <div class="kpi"><div class="v" id="kQa">–</div><div class="l">Records flagged by QA checks</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Occupancy rate by year</h2><div class="desc">Share of surveyed territories found occupied</div><svg id="line" width="100%" height="240" role="img" aria-label="Occupancy rate by year"></svg><div class="tip" id="tip1"></div></div>
+    <div class="card"><h2>Productivity by region</h2><div class="desc">Young fledged per occupied nest, selected years</div><svg id="bars" width="100%" height="240" role="img" aria-label="Productivity by region"></svg><div class="tip" id="tip2"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="tabs"><button id="tQa" class="on">QA issues</button><button id="tSum">Summary table</button><button id="tRec">Records</button></div>
+    <div class="scroll" id="tabBody"></div>
+  </div>
+  <p class="note">Import accepts a CSV with columns: record_id, territory_id, region, state, year, survey_date, status (occupied / unoccupied), young, lat, lon, observer. QA checks run on import: missing coordinates, young count outside 0–4, young recorded at an unoccupied nest, duplicate territory-year, survey date outside the nesting season (Feb–Aug), unknown status.</p>
+</main>
+</div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const REG=["Pacific","Southwest","Midwest","Southeast","Northeast","Mountain-Prairie","Alaska","Pacific Southwest"];
+const ST={"Pacific":["WA","OR","ID"],"Southwest":["AZ","NM","TX"],"Midwest":["MN","WI","MI","IN"],"Southeast":["FL","GA","SC"],"Northeast":["ME","NY","PA","MD"],"Mountain-Prairie":["MT","WY","CO"],"Alaska":["AK"],"Pacific Southwest":["CA","NV"]};
+// deterministic synthetic data
+let s=42;const r=()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296};
+function synth(){const out=[];let id=1;
+  REG.forEach((rg,ri)=>{const nT=18+Math.floor(r()*14);
+    for(let t=0;t<nT;t++){const st=ST[rg][Math.floor(r()*ST[rg].length)];const tid=st+"-"+String(100+t+ri*40);
+      const lat=(30+ri*2.5+r()*4).toFixed(4),lon=(-70-ri*6-r()*5).toFixed(4);
+      for(let y=2019;y<=2026;y++){ if(r()<.12) continue;
+        const pOcc=.62+ri*.012+(y-2019)*.018+(r()-.5)*.1;const occ=r()<pOcc;
+        let young=occ?Math.min(3,Math.floor(r()*2.4+(r()<.45?1:0))):0;
+        const m=2+Math.floor(r()*6),d=1+Math.floor(r()*27);
+        out.push({record_id:"R"+String(id++).padStart(5,"0"),territory_id:tid,region:rg,state:st,year:y,survey_date:`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`,status:occ?"occupied":"unoccupied",young,lat,lon,observer:["J. Ruiz","A. Chen","M. Doyle","K. Patel","S. Okafor"][Math.floor(r()*5)]});}}});
+  // seed realistic errors
+  const pick=()=>out[Math.floor(r()*out.length)];
+  for(let i=0;i<6;i++){pick().lat=""} for(let i=0;i<4;i++){const x=pick();x.status="occupied";x.young=6}
+  for(let i=0;i<4;i++){const x=pick();x.status="unoccupied";x.young=2} for(let i=0;i<5;i++){const x=pick();x.survey_date=x.year+"-11-1"+i}
+  for(let i=0;i<3;i++){const x=pick();out.push({...x,record_id:"R"+String(id++).padStart(5,"0")})} for(let i=0;i<2;i++){pick().status="occ"}
+  return out}
+let data=synth();
+function qa(rows){const seen={};rows.forEach(x=>{x.issues=[];const k=x.territory_id+"|"+x.year;(seen[k]=seen[k]||[]).push(x)});
+  rows.forEach(x=>{const y=+x.young,m=+String(x.survey_date).slice(5,7);
+    if(!x.lat||!x.lon)x.issues.push(["warn","Missing coordinates","Ask observer for GPS point or use territory centroid"]);
+    if(!["occupied","unoccupied"].includes(String(x.status).toLowerCase()))x.issues.push(["crit","Unknown status \""+x.status+"\"","Map to occupied/unoccupied"]);
+    if(isNaN(y)||y<0||y>4)x.issues.push(["crit","Young count "+x.young+" outside 0–4","Check field sheet"]);
+    if(String(x.status).toLowerCase()==="unoccupied"&&y>0)x.issues.push(["crit","Young recorded at unoccupied nest","Status or count is wrong"]);
+    if(!(m>=2&&m<=8))x.issues.push(["warn","Survey date "+x.survey_date+" outside nesting season","Confirm date or mark as off-season visit"]);});
+  Object.values(seen).forEach(g=>{if(g.length>1)g.slice(1).forEach(x=>x.issues.push(["warn","Duplicate territory-year ("+x.territory_id+", "+x.year+")","Keep one visit or record as revisit"]))});return rows}
+qa(data);
+function years(){return [...new Set(data.map(x=>+x.year))].sort((a,b)=>a-b)}
+function initFilters(){const ys=years();$("#fRegion").innerHTML='<option value="">All regions</option>'+[...new Set(data.map(x=>x.region))].map(x=>`<option>${esc(x)}</option>`).join("");
+  $("#fFrom").innerHTML=ys.map(y=>`<option>${y}</option>`).join("");$("#fTo").innerHTML=ys.map(y=>`<option>${y}</option>`).join("");$("#fFrom").value=ys[0];$("#fTo").value=ys[ys.length-1];}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function filt(allQa){const rg=$("#fRegion").value,a=+$("#fFrom").value,b=+$("#fTo").value,inc=$("#fQa").value==="include";
+  return data.filter(x=>(!rg||x.region===rg)&&+x.year>=a&&+x.year<=b&&(allQa||inc||!x.issues.length))}
+const pct=v=>(v*100).toFixed(1)+"%";
+function stats(rows){const occ=rows.filter(x=>String(x.status).toLowerCase()==="occupied");return{n:rows.length,terr:new Set(rows.map(x=>x.territory_id)).size,occ:rows.length?occ.length/rows.length:0,prod:occ.length?occ.reduce((s,x)=>s+(+x.young||0),0)/occ.length:0,nOcc:occ.length}}
+let tab="qa";
+function render(){const rows=filt(false),all=filt(true),st=stats(rows);
+  $("#kTerr").textContent=st.terr;$("#kOcc").textContent=pct(st.occ);$("#kProd").textContent=st.prod.toFixed(2);$("#kQa").textContent=all.filter(x=>x.issues.length).length;
+  drawLine(rows);drawBars(rows);renderTab(rows,all)}
+function W(svg){return svg.getBoundingClientRect().width||520}
+function drawLine(rows){const svg=$("#line"),w=W(svg),h=240,m={l:40,r:16,t:12,b:26};const ys=[...new Set(rows.map(x=>+x.year))].sort((a,b)=>a-b);
+  const pts=ys.map(y=>{const g=rows.filter(x=>+x.year===y);return{y,v:stats(g).occ,n:g.length}});
+  const vals=pts.map(p=>p.v);let lo=Math.max(0,Math.floor((Math.min(...vals,1)-.05)*10)/10),hi=Math.min(1,Math.ceil((Math.max(...vals,0)+.05)*10)/10);if(!pts.length){svg.innerHTML="";return}
+  const X=i=>m.l+(pts.length===1?(w-m.l-m.r)/2:i*(w-m.l-m.r)/(pts.length-1)),Y=v=>m.t+(1-(v-lo)/(hi-lo||1))*(h-m.t-m.b);
+  let g="";for(let v=lo;v<=hi+1e-9;v+=((hi-lo)>.3?.1:.05)){g+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v*100)}%</text>`}
+  pts.forEach((p,i)=>g+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${p.y}</text>`);
+  g+=`<path d="${pts.map((p,i)=>(i?"L":"M")+X(i)+","+Y(p.v)).join("")}" fill="none" stroke="var(--series-1)" stroke-width="2"/>`;
+  pts.forEach((p,i)=>g+=`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/>`);
+  const last=pts[pts.length-1];g+=`<text x="${X(pts.length-1)-6}" y="${Y(last.v)-10}" text-anchor="end" style="fill:var(--text-primary);font-weight:600">${pct(last.v)}</text>`;
+  g+=`<line id="xh" y1="${m.t}" y2="${h-m.b}" stroke="var(--text-secondary)" stroke-dasharray="3 3" style="display:none"/><rect x="${m.l}" y="0" width="${w-m.l-m.r}" height="${h}" fill="transparent" id="hit1"/>`;
+  svg.innerHTML=g;const tip=$("#tip1"),xh=svg.querySelector("#xh");
+  svg.querySelector("#hit1").onmousemove=e=>{const bx=svg.getBoundingClientRect();const px=e.clientX-bx.left;let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(X(i)-px);if(d<bd){bd=d;bi=i}});const p=pts[bi];
+    xh.setAttribute("x1",X(bi));xh.setAttribute("x2",X(bi));xh.style.display="";tip.style.display="block";tip.innerHTML=`<b>${p.y}</b><br>Occupancy ${pct(p.v)}<br>${p.n} surveys`;tip.style.left=Math.min(X(bi)+18,w-130)+"px";tip.style.top=(Y(p.v)+20)+"px"};
+  svg.querySelector("#hit1").onmouseleave=()=>{tip.style.display="none";xh.style.display="none"}}
+function drawBars(rows){const svg=$("#bars"),w=W(svg),h=240,m={l:118,r:40,t:6,b:6};const rs=[...new Set(rows.map(x=>x.region))];
+  const d=rs.map(rg=>({rg,...stats(rows.filter(x=>x.region===rg))})).sort((a,b)=>b.prod-a.prod);if(!d.length){svg.innerHTML="";return}
+  const mx=Math.max(2,...d.map(x=>x.prod)),bh=Math.min(22,(h-m.t-m.b)/d.length-4);let g="";
+  d.forEach((x,i)=>{const y=m.t+i*(bh+4),bw=Math.max(4,(w-m.l-m.r)*x.prod/mx);
+    g+=`<text x="${m.l-8}" y="${y+bh/2+4}" text-anchor="end">${esc(x.rg)}</text><rect class="b" data-i="${i}" x="${m.l}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="var(--series-1)"/><text x="${m.l+bw+6}" y="${y+bh/2+4}" style="fill:var(--text-primary)">${x.prod.toFixed(2)}</text>`});
+  svg.innerHTML=g;const tip=$("#tip2");svg.querySelectorAll(".b").forEach(b=>{b.onmousemove=e=>{const x=d[+b.dataset.i],bx=svg.getBoundingClientRect();tip.style.display="block";tip.innerHTML=`<b>${esc(x.rg)}</b><br>${x.prod.toFixed(2)} young per occupied nest<br>${x.nOcc} occupied of ${x.n} surveys`;tip.style.left=Math.min(e.clientX-bx.left+14,w-200)+"px";tip.style.top=(e.clientY-bx.top+22)+"px"};b.onmouseleave=()=>tip.style.display="none"})}
+function renderTab(rows,all){document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));const body=$("#tabBody");
+  if(tab==="qa"){$("#tQa").classList.add("on");const f=all.filter(x=>x.issues.length);
+    body.innerHTML=f.length?`<table><tr><th>Record</th><th>Territory</th><th>Year</th><th>Issue</th><th>Suggested fix</th></tr>${f.flatMap(x=>x.issues.map(i=>`<tr><td>${esc(x.record_id)}</td><td>${esc(x.territory_id)}</td><td>${esc(x.year)}</td><td><span class="pill ${i[0]}">${i[0]==="crit"?"✖ Error":"▲ Check"}</span> ${esc(i[1])}</td><td>${esc(i[2])}</td></tr>`)).join("")}</table>`:'<p><span class="pill good">✔ No issues</span> All records pass QA checks.</p>'}
+  else if(tab==="sum"){$("#tSum").classList.add("on");const rs=[...new Set(rows.map(x=>x.region))];
+    body.innerHTML=`<table><tr><th>Region</th><th class="n">Surveys</th><th class="n">Territories</th><th class="n">Occupied</th><th class="n">Occupancy</th><th class="n">Young / occupied</th></tr>${rs.map(rg=>{const s=stats(rows.filter(x=>x.region===rg));return`<tr><td>${esc(rg)}</td><td class="n">${s.n}</td><td class="n">${s.terr}</td><td class="n">${s.nOcc}</td><td class="n">${pct(s.occ)}</td><td class="n">${s.prod.toFixed(2)}</td></tr>`}).join("")}</table>`}
+  else{$("#tRec").classList.add("on");body.innerHTML=`<table><tr><th>Record</th><th>Territory</th><th>Region</th><th>Year</th><th>Date</th><th>Status</th><th class="n">Young</th><th>Observer</th></tr>${rows.slice(0,300).map(x=>`<tr><td>${esc(x.record_id)}</td><td>${esc(x.territory_id)}</td><td>${esc(x.region)}</td><td>${esc(x.year)}</td><td>${esc(x.survey_date)}</td><td>${esc(x.status)}</td><td class="n">${esc(x.young)}</td><td>${esc(x.observer)}</td></tr>`).join("")}</table><p class="note">Showing ${Math.min(300,rows.length)} of ${rows.length} records.</p>`}}
+const COLS=["record_id","territory_id","region","state","year","survey_date","status","young","lat","lon","observer"];
+function toCsv(rows){return [COLS.join(",")+",qa_issues",...rows.map(x=>COLS.map(c=>`"${String(x[c]??"").replace(/"/g,'""')}"`).join(",")+`,"${x.issues.map(i=>i[1]).join("; ").replace(/"/g,'""')}"`)].join("\n")}
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function parseCsv(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'&&t[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);f="";if(row.some(v=>v!==""))rows.push(row);row=[]}else f+=c}row.push(f);if(row.some(v=>v!==""))rows.push(row);
+  const h=rows.shift().map(x=>x.trim().toLowerCase());return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||"").trim()])))}
+$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const rows=parseCsv(t);const miss=["territory_id","year","status"].filter(c=>!(c in (rows[0]||{})));if(miss.length){alertBox("Missing required columns: "+miss.join(", "));return}
+  data=qa(rows.map((x,i)=>({record_id:x.record_id||"U"+(i+1),region:x.region||"Unassigned",...x})));$("#srcLabel").textContent="Imported: "+f.name+" ("+rows.length+" records)";initFilters();render()})};
+function alertBox(m){$("#tabBody").innerHTML=`<p><span class="pill crit">✖ Import failed</span> ${esc(m)}</p>`}
+$("#exp").onclick=()=>dl("survey_export.csv",toCsv(filt(true)),"text/csv");
+$("#rep").onclick=()=>{tab="sum";render();setTimeout(()=>window.print(),100)};
+["#fRegion","#fFrom","#fTo","#fQa"].forEach(id=>$(id).onchange=render);
+$("#tQa").onclick=()=>{tab="qa";render()};$("#tSum").onclick=()=>{tab="sum";render()};$("#tRec").onclick=()=>{tab="rec";render()};
+window.addEventListener("resize",render);
+initFilters();render();
+})();
+</script>
+</body>
+</html>
