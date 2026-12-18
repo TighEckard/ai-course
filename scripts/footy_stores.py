@@ -107,6 +107,67 @@ def asc_sync(cfg, days, back=400):
     return days
 
 
+def asc_analytics(cfg):
+    """Daily first-time downloads from Apple's Analytics Reports (App Downloads Standard). Needs an Admin key;
+    the ONGOING and ONE_TIME_SNAPSHOT requests were created 2026-12-18. Returns {date: {"first": n, "re": n}}."""
+    import csv, io
+    h = {"Authorization": "Bearer " + asc_token(cfg)}
+    api = "https://api.appstoreconnect.apple.com/v1"
+    get = lambda url, **p: requests.get(url if url.startswith("http") else api + url, headers=h, params=p, timeout=120)
+    days = {}
+    reqs = get(f"/apps/{cfg['app_id']}/analyticsReportRequests").json().get("data", [])
+    for rq in reqs:
+        reps = get(f"/analyticsReportRequests/{rq['id']}/reports", **{"filter[name]": "App Downloads Standard"}).json().get("data", [])
+        for rep in reps:
+            for gran in ("DAILY",):
+                inst = get(f"/analyticsReports/{rep['id']}/instances", **{"filter[granularity]": gran, "limit": 200}).json().get("data", [])
+                for ins in inst:
+                    for seg in get(f"/analyticsReportInstances/{ins['id']}/segments").json().get("data", []):
+                        raw = requests.get(seg["attributes"]["url"], timeout=120).content
+                        try:
+                            raw = gzip.decompress(raw)
+                        except OSError:
+                            pass
+                        for row in csv.DictReader(io.StringIO(raw.decode("utf-8-sig")), delimiter="\t"):
+                            if str(row.get("App Apple Identifier", cfg["app_id"])) != cfg["app_id"]:
+                                continue
+                            d = row.get("Date")
+                            kind = (row.get("Download Type") or "").lower()
+                            n = int(float(row.get("Counts") or row.get("Count") or 0))
+                            k = "first" if "first" in kind else "re" if "redownload" in kind else None
+                            if d and k:
+                                days.setdefault(d, {"first": 0, "re": 0})
+                                days[d][k] += n
+    return days
+
+
+def play_installs(key, bucket="pubsite_prod_4752340127569759760", pkg="app.footy.android"):
+    """Play Console installs overview CSVs (service account has read-only bulk reports access since 2026-12-18)."""
+    import csv, io
+    tok = gtoken(key, "https://www.googleapis.com/auth/devstorage.read_only")
+    hd = {"Authorization": "Bearer " + tok}
+    r = requests.get(f"https://storage.googleapis.com/storage/v1/b/{bucket}/o", headers=hd, timeout=60,
+                     params={"prefix": f"stats/installs/installs_{pkg}_", "maxResults": 1000})
+    r.raise_for_status()
+    names = sorted(o["name"] for o in r.json().get("items", []) if o["name"].endswith("_overview.csv"))
+    days = {}
+    for n in names[-3:]:
+        raw = requests.get(f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{requests.utils.quote(n, safe='')}",
+                           params={"alt": "media"}, headers=hd, timeout=60).content
+        txt = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")
+        for row in csv.DictReader(io.StringIO(txt)):
+            days[row["Date"]] = row
+    if not days:
+        return None
+    last = max(days)
+    num = lambda r, k: int(float(r.get(k) or 0))
+    l30 = (dt.date.fromisoformat(last) - dt.timedelta(days=29)).isoformat()
+    return {"through": last, "total_user_installs": num(days[last], "Total User Installs"),
+            "active_devices": num(days[last], "Active Device Installs"),
+            "installs_30d": sum(num(r, "Daily User Installs") for d, r in days.items() if d >= l30),
+            "daily": {d: num(r, "Daily User Installs") for d, r in sorted(days.items())}}
+
+
 def tile(data, section, label):
     for s in data.get("sections", []):
         if s.get("title") == section:
@@ -120,9 +181,21 @@ def head(data, label):
     return next((t for t in data.get("headline", []) if t.get("label") == label), None)
 
 
-def update(path, users, fo, asc_days, asc_err):
+def update(path, users, fo, asc_days, asc_err, play=None):
     data = json.load(open(path))
     notes = []
+    if play:
+        day = dt.date.fromisoformat(play["through"]).strftime("%b %-d")
+        h = head(data, "Android installs")
+        if h:
+            h["value"] = play["total_user_installs"]
+            h["sub"] = f"users who installed since launch, Play Console through {day}; {play['installs_30d']} in 30 days, {play['active_devices']} active devices"
+            h["as_of"] = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+            h["trend"] = list(play["daily"].values())[-14:]
+        t = tile(data, "App stores", "Android")
+        if t:
+            t["sub"] = f"{play['total_user_installs']} installs since launch, {play['installs_30d']} in 30 days, {play['active_devices']} active devices (Play reports, through {day})"
+        data.setdefault("downloads", {})["android"] = {k: v for k, v in play.items() if k != "daily"}
     if users is not None:
         h = head(data, "Accounts (Firebase)")
         if h:
@@ -206,14 +279,30 @@ if __name__ == "__main__":
     except Exception as e:
         print("analytics failed:", e, file=sys.stderr)
     cfg = json.load(open(sys.argv[3])) if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) else {}
-    if cfg.get("vendor"):
+    if cfg.get("vendor"):  # Sales reports (fastest, needs the 8-digit vendor number)
         try:
             old = json.load(open(path)).get("downloads", {}).get("ios_days", {}) if path else {}
             asc_days = asc_sync(cfg, old)
         except Exception as e:
             asc_err = str(e)[:200]
             print("asc failed:", e, file=sys.stderr)
+    if cfg and not asc_days:
+        try:
+            got = asc_analytics(cfg)
+            if got:
+                asc_days = dict(json.load(open(path)).get("downloads", {}).get("ios_days", {}) if path else {})
+                asc_days.update(got)
+                asc_err = None
+        except Exception as e:
+            asc_err = (asc_err or "") + " analytics: " + str(e)[:150]
+            print("asc analytics failed:", e, file=sys.stderr)
+    play = None
+    try:
+        play = play_installs(key)
+    except Exception as e:
+        print("play failed:", str(e)[:200], file=sys.stderr)
+    print(json.dumps({"play": {k: v for k, v in (play or {}).items() if k != "daily"}}))
     print(json.dumps({"users": users, "first_opens": {k: sum(v.values()) for k, v in (fo or {}).items()},
                       "asc_days": len(asc_days or {}), "asc_first_total": sum(v["first"] for v in (asc_days or {}).values())}))
     if path:
-        update(path, users, fo, asc_days, asc_err)
+        update(path, users, fo, asc_days, asc_err, play)
