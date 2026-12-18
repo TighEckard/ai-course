@@ -6,7 +6,7 @@ Sources (each fails soft and keeps the last good value):
   - Firebase Auth user count (identitytoolkit, admin key)
   - Firebase Analytics first_open per platform (GA4 property, admin key is a Viewer)
   - App Store Connect Sales reports, when an ASC API key file is given:
-      asc.json = {"key_id": "...", "issuer_id": "...", "vendor": "8xxxxxxx", "p8": "-----BEGIN PRIVATE KEY-----..."}
+      asc.json = {"key_id": "...", "issuer_id": "...", "vendor": "8xxxxxxx", "app_id": "...", "p8": "-----BEGIN PRIVATE KEY-----..."}
     Daily units are kept in footy.json under downloads.ios_days (aggregate counts only), so the
     all-time total keeps growing without re-downloading old days. The key file must never be committed.
 Writes the headline tiles "Accounts (Firebase)", "iOS downloads", the "App stores" section, and a
@@ -78,11 +78,14 @@ def asc_day(cfg, tok, day):
     lines = gzip.decompress(r.content).decode().splitlines()
     head = lines[0].split("\t")
     i_type, i_units = head.index("Product Type Identifier"), head.index("Units")
+    i_app = head.index("Apple Identifier")
     s = {"first": 0, "re": 0, "updates": 0}
     for ln in lines[1:]:
         c = ln.split("\t")
         if len(c) <= i_units:
             continue
+        if cfg.get("app_id") and c[i_app].strip() != cfg["app_id"]:
+            continue  # the developer account has several apps
         t, u = c[i_type].strip(), int(float(c[i_units] or 0))
         k = "first" if t in FIRST else "re" if t in REDL else "updates" if t.startswith("7") else "other"
         s[k] = s.get(k, 0) + u
@@ -202,10 +205,11 @@ if __name__ == "__main__":
         fo = first_opens(key)
     except Exception as e:
         print("analytics failed:", e, file=sys.stderr)
-    if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
+    cfg = json.load(open(sys.argv[3])) if len(sys.argv) > 3 and os.path.exists(sys.argv[3]) else {}
+    if cfg.get("vendor"):
         try:
             old = json.load(open(path)).get("downloads", {}).get("ios_days", {}) if path else {}
-            asc_days = asc_sync(json.load(open(sys.argv[3])), old)
+            asc_days = asc_sync(cfg, old)
         except Exception as e:
             asc_err = str(e)[:200]
             print("asc failed:", e, file=sys.stderr)
