@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous Inventory Scan: pilot console</title>
+<meta name="description" content="Autonomous mobile robot inventory scanning pilot console: missions, live run, reconciliation, exceptions and safety. Sample data.">
+<style>
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9dfe5;--bg:#f3f5f7;--card:#fff;--navy:#1d3347;--acc:#2f6b3f;--warn:#a86412;--bad:#a8322b;--good:#2f6b3f;--blue:#1f5f99}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sub{opacity:.75;font-size:12px}header .who{margin-left:auto;font-size:12px;opacity:.85}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:18px 20px;max-width:1280px;margin:0 auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g32{grid-template-columns:1.6fr 1fr}
+@media(max-width:900px){.g4,.g2,.g32{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.kpi .v{font-size:26px;font-weight:650}.kpi .l{color:var(--mut);font-size:12px}.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--good)}.dn{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.p-ok{background:#e3f1e6;color:#245532}.p-warn{background:#fbefd9;color:#7a4a0d}.p-bad{background:#f8e1df;color:#86251f}.p-info{background:#e3edf7;color:#1b4f7f}.p-mut{background:#eceff2;color:#4b5764}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.sm{padding:3px 8px;font-size:12px}.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--mut)}.small{font-size:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.log{font:12px/1.5 ui-monospace,Consolas,monospace;background:#0f1a24;color:#cfe3d4;border-radius:6px;padding:10px;height:230px;overflow:auto;white-space:pre-wrap}
+.bar{height:10px;background:#e6eaee;border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.hidden{display:none}.note{background:#eef4fa;border:1px solid #cfdeec;border-radius:6px;padding:8px 10px;font-size:12.5px}
+svg text{font-size:10px;fill:#5b6875}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+<header><b>Autonomous Inventory Scan</b><span class="sub">Pilot console · Warehouse 7 · AMR-01</span><span class="who">Signed in: Inventory Lead (sample) · Night shift</span></header>
+<div class="banner">Demonstration with fictional sample data. Locations, items and quantities are invented. The robot only reads labels and tags; it never moves material and never changes the system of record. Differences go to people for a handheld recount.</div>
+<nav id="tabs">
+<button class="on" data-t="dash">Dashboard</button>
+<button data-t="mission">Missions</button>
+<button data-t="live">Live run</button>
+<button data-t="recon">Reconciliation <span id="excN" class="pill p-warn">0</span></button>
+<button data-t="safety">Safety and operations</button>
+</nav>
+<main>
+<section id="t-dash">
+ <div class="grid g4">
+  <div class="card kpi"><div class="l">Locations scanned last night</div><div class="v" id="k1">1,184</div><div class="d up">98.7% of plan</div></div>
+  <div class="card kpi"><div class="l">Location accuracy (scan vs record)</div><div class="v" id="k2">96.1%</div><div class="d up">+3.4 pts since pilot start</div></div>
+  <div class="card kpi"><div class="l">Counter hours saved this week</div><div class="v">31.5</div><div class="d muted">vs. manual cycle count of same locations</div></div>
+  <div class="card kpi"><div class="l">Open differences for recount</div><div class="v" id="k4">0</div><div class="d muted">Recount by a person before any change</div></div>
+ </div>
+ <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>Location accuracy by week</h3><svg viewBox="0 0 520 190" width="100%" role="img" aria-label="Location accuracy rose from 92.7 to 96.1 percent over 8 weeks" id="trend"></svg></div>
+  <div class="card"><h3>What the differences were (last 4 weeks)</h3><table><thead><tr><th>Cause found at recount</th><th>Share</th></tr></thead><tbody>
+   <tr><td>Item in wrong location (put away without scan)</td><td>38%</td></tr>
+   <tr><td>Quantity off by a unit-of-issue mix-up</td><td>21%</td></tr>
+   <tr><td>Issued but not recorded</td><td>17%</td></tr>
+   <tr><td>Label damaged or missing (robot could not read)</td><td>15%</td></tr>
+   <tr><td>Robot read error (recount matched record)</td><td>9%</td></tr></tbody></table>
+   <p class="small muted">Read errors are tracked separately so the pilot reports the robot's own accuracy honestly.</p></div>
+ </div>
+</section>
+
+<section id="t-mission" class="hidden">
+ <div class="grid g32">
+  <div class="card"><h3>Tonight's mission plan</h3>
+   <table><thead><tr><th>Mission</th><th>Zone</th><th>Locations</th><th>Window</th><th>Status</th></tr></thead><tbody id="mtab"></tbody></table>
+   <div class="row" style="margin-top:10px"><button class="btn pri" id="go">Start mission M-3 (Aisles A to F)</button><span class="small muted">Runs the live demo on the next tab</span></div>
+  </div>
+  <div class="card"><h3>How missions are planned</h3><ul class="small" style="padding-left:18px;margin:0">
+   <li>Every pilot location is scanned at least once a week; high-value and high-movement locations nightly.</li>
+   <li>Missions run when aisles are closed to people and forklifts (night shift), inside geofenced pilot zones only.</li>
+   <li>The robot reads location labels, item barcodes and RFID tags at up to 3 shelf heights with a mast camera and reader.</li>
+   <li>Unreadable labels are logged as a label task, not a stock difference.</li>
+   <li>Battery, route and blocked-aisle events re-plan the remaining locations automatically.</li></ul></div>
+ </div>
+</section>
+
+<section id="t-live" class="hidden">
+ <div class="grid g32">
+  <div class="card"><h3>Warehouse 7: live position</h3>
+   <svg id="map" viewBox="0 0 620 300" width="100%" role="img" aria-label="Warehouse map with robot position"></svg>
+   <div class="legend small" style="margin-top:6px"><span><i style="background:#cfd6dd"></i>Not yet scanned</span><span><i style="background:#2f6b3f"></i>Matches record</span><span><i style="background:#a86412"></i>Difference</span><span><i style="background:#6d7a87"></i>Unreadable label</span></div>
+  </div>
+  <div class="card"><h3>Run status</h3>
+   <div class="small muted">Progress</div><div class="bar"><i id="prog" style="width:0"></i></div>
+   <p class="small" id="pstat">Not started. Start mission M-3 from the Missions tab.</p>
+   <div class="log" id="log" aria-live="polite"></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" id="pause" disabled>Pause</button><button class="btn sm" id="estop" disabled>Remote stop</button></div>
+  </div>
+ </div>
+</section>
+
+<section id="t-recon" class="hidden">
+ <div class="card"><h3>Scan vs record: differences waiting for a person</h3>
+  <p class="small muted">Nothing here changes the record. Each difference becomes a recount task on a handheld; a supervisor closes it with a reason code; approved changes go to inventory staff as an adjustment file.</p>
+  <table><thead><tr><th>Location</th><th>Item</th><th>Record</th><th>Robot saw</th><th>Type</th><th>Next step</th></tr></thead><tbody id="rtab"><tr><td colspan="6" class="muted">Run a mission to see differences.</td></tr></tbody></table>
+  <div class="row" style="margin-top:10px"><button class="btn" id="exp" disabled>Build recount task list (CSV)</button><span class="small muted" id="expmsg"></span></div>
+ </div>
+</section>
+
+<section id="t-safety" class="hidden">
+ <div class="grid g2">
+  <div class="card"><h3>Safety controls</h3><table><tbody>
+   <tr><td>Operating hours</td><td>Night shift only, aisles closed to traffic</td></tr>
+   <tr><td>Zones</td><td>Geofenced pilot zones; keep-out areas for docks, chargers, hazmat cage</td></tr>
+   <tr><td>Speed</td><td>Max 1.0 m/s in aisles, 0.5 m/s near intersections</td></tr>
+   <tr><td>Obstacles</td><td>Stops and re-plans on any obstacle; people detected = full stop</td></tr>
+   <tr><td>Remote stop</td><td>Console and handheld; physical e-stop on the robot</td></tr>
+   <tr><td>Network</td><td>No connection to depot networks without approval; data moved by approved file transfer during the pilot</td></tr></tbody></table></div>
+  <div class="card"><h3>Robot health (sample)</h3><table><tbody>
+   <tr><td>Battery</td><td><span class="pill p-ok">82%</span></td></tr>
+   <tr><td>Last calibration</td><td>Dec 14 (camera and reader)</td></tr>
+   <tr><td>Read rate last night</td><td>97.2% of labels on first pass</td></tr>
+   <tr><td>Interventions last 7 nights</td><td>2 (blocked aisle, low battery return)</td></tr>
+   <tr><td>Audit log</td><td>Every scan stored with time, position and image</td></tr></tbody></table></div>
+ </div>
+</section>
+</main>
+<script>
+(function(){
+var tabs=document.querySelectorAll('#tabs button');
+function show(t){tabs.forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});['dash','mission','live','recon','safety'].forEach(function(x){document.getElementById('t-'+x).classList.toggle('hidden',x!==t)})}
+tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
+// trend chart
+var pts=[92.7,93.1,93.6,94.2,94.8,95.3,95.7,96.1],svg=document.getElementById('trend'),ns='http://www.w3.org/2000/svg';
+function el(n,a,p){var e=document.createElementNS(ns,n);for(var k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
+var X=function(i){return 50+i*62},Y=function(v){return 170-(v-92)*30};
+[92,94,96].forEach(function(v){el('line',{x1:44,x2:500,y1:Y(v),y2:Y(v),stroke:'#e6eaee'});var t=el('text',{x:10,y:Y(v)+3});t.textContent=v+'%'});
+el('polyline',{points:pts.map(function(v,i){return X(i)+','+Y(v)}).join(' '),fill:'none',stroke:'#2f6b3f','stroke-width':2.5});
+pts.forEach(function(v,i){el('circle',{cx:X(i),cy:Y(v),r:3.5,fill:'#2f6b3f'});var t=el('text',{x:X(i)-8,y:186});t.textContent='W'+(i+1)});
+// missions
+var missions=[['M-1','Aisles G to J (high value)','214','22:00-23:10','Done'],['M-2','Outdoor-adjacent racks K, L','176','23:15-00:05','Done'],['M-3','Aisles A to F','288','00:15-01:50','Ready'],['M-4','Mezzanine (manual, robot cannot reach)','64','Day shift','Handheld']];
+document.getElementById('mtab').innerHTML=missions.map(function(m){var c=m[4]==='Done'?'p-ok':m[4]==='Ready'?'p-info':'p-mut';return '<tr><td>'+m[0]+'</td><td>'+m[1]+'</td><td>'+m[2]+'</td><td>'+m[3]+'</td><td><span class="pill '+c+'">'+m[4]+'</span></td></tr>'}).join('');
+// map
+var map=document.getElementById('map'),cells=[],aisles='ABCDEF';
+function mel(n,a){var e=document.createElementNS(ns,n);for(var k in a)e.setAttribute(k,a[k]);map.appendChild(e);return e}
+mel('rect',{x:5,y:5,width:610,height:290,rx:6,fill:'#fafbfc',stroke:'#d9dfe5'});
+for(var a=0;a<6;a++){var t=mel('text',{x:28+a*98,y:22});t.textContent='Aisle '+aisles[a];
+ for(var s=0;s<12;s++){cells.push({a:a,s:s,el:mel('rect',{x:20+a*98,y:30+s*21,width:60,height:17,rx:3,fill:'#cfd6dd'}),code:aisles[a]+'-'+String(s+1).padStart(2,'0')})}}
+var robot=mel('circle',{cx:95,cy:20,r:7,fill:'#1f5f99',stroke:'#fff','stroke-width':2});
+// sample outcomes
+var items=['Filter, hydraulic','Gasket set','Track pad','Bearing, roller','Cable assy','Seal kit','Lamp, LED','Valve, check','Pump, fuel','Hose assy'];
+var diffs={'B-04':['Seal kit',12,9,'Quantity'],'C-09':['Bearing, roller',6,0,'Missing at location'],'D-02':['Pump, fuel',0,2,'Found, not on record here'],'E-11':['Valve, check',4,'?','Unreadable label'],'F-06':['Cable assy',20,18,'Quantity'],'A-07':['Track pad','8 EA','4 PR','Unit of issue']};
+var i=0,timer=null,paused=false,found=[],log=document.getElementById('log');
+function line(s){log.textContent+=s+'\n';log.scrollTop=log.scrollHeight}
+function step(){if(paused)return;if(i>=cells.length){clearInterval(timer);timer=null;document.getElementById('pstat').textContent='Mission M-3 complete: 72 locations shown (288 planned in the full aisle set). '+found.length+' differences sent for recount.';line('00:'+(15+Math.round(i*1.3))+' Mission complete. Returning to charger.');document.getElementById('pause').disabled=true;document.getElementById('estop').disabled=true;renderRecon();return}
+ var c=cells[i],d=diffs[c.code];robot.setAttribute('cx',c.el.getAttribute('x')*1+75);robot.setAttribute('cy',c.el.getAttribute('y')*1+8);
+ if(d){c.el.setAttribute('fill',d[3]==='Unreadable label'?'#6d7a87':'#a86412');found.push([c.code].concat(d));line('Scan '+c.code+'  '+d[0]+'  record '+d[1]+' / seen '+d[2]+'  -> '+d[3]);document.getElementById('excN').textContent=found.length;document.getElementById('k4').textContent=found.length}
+ else{c.el.setAttribute('fill','#2f6b3f');if(i%6===0)line('Scan '+c.code+'  '+items[i%items.length]+'  match')}
+ i++;document.getElementById('prog').style.width=Math.round(i/cells.length*100)+'%';document.getElementById('pstat').textContent='Scanning '+c.code+' ('+i+' of '+cells.length+')'}
+document.getElementById('go').addEventListener('click',function(){if(timer)return;i=0;found=[];log.textContent='';cells.forEach(function(c){c.el.setAttribute('fill','#cfd6dd')});line('00:15 Mission M-3 started. Zone check OK. Aisles A-F closed to traffic.');show('live');document.getElementById('pause').disabled=false;document.getElementById('estop').disabled=false;timer=setInterval(step,120)});
+document.getElementById('pause').addEventListener('click',function(){paused=!paused;this.textContent=paused?'Resume':'Pause';line(paused?'Paused by operator.':'Resumed.')});
+document.getElementById('estop').addEventListener('click',function(){paused=true;line('REMOTE STOP from console. Robot halted in place. Mission can resume after a supervisor clears it.');document.getElementById('pause').textContent='Resume'});
+function renderRecon(){var tb=document.getElementById('rtab');tb.innerHTML=found.map(function(f){var nx=f[4]==='Unreadable label'?'Replace label, then rescan':'Handheld recount (2nd person)';return '<tr><td>'+f[0]+'</td><td>'+f[1]+'</td><td>'+f[2]+'</td><td>'+f[3]+'</td><td><span class="pill p-warn">'+f[4]+'</span></td><td>'+nx+'</td></tr>'}).join('');document.getElementById('exp').disabled=false}
+document.getElementById('exp').addEventListener('click',function(){var csv='location,item,record,robot_saw,type\n'+found.map(function(f){return f.slice(0,5).join(',')}).join('\n');document.getElementById('expmsg').textContent='Recount list ready: '+found.length+' tasks ('+csv.length+' bytes). In the pilot this goes to the handhelds, not to the system of record.'});
+})();
+</script>
+</body>
+</html>
