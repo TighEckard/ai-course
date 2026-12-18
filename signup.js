@@ -36,6 +36,8 @@
       fetch(SB+'/rest/v1/signups',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:name.slice(0,80),email:mail.slice(0,120),slot:s.value,source:src,variant:'inline-v1'})}).then(function(r){
         if(!r.ok)throw 0;if(w.AT)AT.signup();
         var ok=el('div',{class:'rs-ok',role:'status'},[el('b',{text:'You are in, '+name+'.'}),el('p',{text:'Your free seat is saved for '+s.label+'. We will email your Zoom link to '+mail+' before class (check spam too). Click it a few minutes early.'}),el('p',{},[el('a',{href:gcal(s),target:'_blank',rel:'noopener',text:'Add it to my Google Calendar'})])]);
+        try{localStorage.setItem('riside_seat',JSON.stringify({n:name,t:Date.UTC(s.y,s.m-1,s.d,s.h+5)-(function(){var p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',hour12:false}).formatToParts(new Date(Date.UTC(s.y,s.m-1,s.d,s.h+5))).find(function(x){return x.type==='hour'}).value;return parseInt(p,10)%24!==s.h?-36e5:0})()}))}catch(e){}
+        ok.appendChild(el('p',{},[el('a',{href:'/your-class/',text:'Open your class page (countdown, Zoom link, what you will learn)',style:'font-weight:700'})]));
         f.parentNode.replaceChild(ok,f);
         d.querySelectorAll('.rs-f').forEach(function(x){x.style.display='none'});var b=d.querySelector('.rs-bar');if(b)b.remove();
       }).catch(function(){btn.disabled=false;btn.textContent='Save my free seat';er.textContent='Something went wrong. Please try again, or email admin@ovoa.ai.';er.hidden=false});
