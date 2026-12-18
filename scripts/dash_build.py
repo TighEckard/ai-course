@@ -196,7 +196,7 @@ if pt: ck.append({'name': 'Posting', 'ok': not pt['overdue'], 'detail': 'YouTube
 d['checked_at'] = d['generated_at']
 json.dump(d, open(os.path.join(out_dir, 'data.json'), 'w'), indent=1)
 # Riside's own plug-in file (same schema as the other businesses) so any project/agent can read Riside's numbers.
-# Riside has its own full tab on the page, so it is not listed in biz/index.json (no duplicate tab).
+# Riside is listed in biz/index.json so the center dashboard picks it up; tigh/index.html skips the riside slug (it has its own full tab).
 try:
     st = d.get('site') or {}; yt = d.get('youtube') or {}; sc = d.get('social') or {}
     pt = (d.get('posting') or {}).get('today') or {}
@@ -237,7 +237,7 @@ except Exception as e:
     print('riside biz file failed', e)
 biz = []
 for f in sorted(glob.glob(os.path.join(out_dir, 'biz', '*.json'))):
-    if f.endswith('index.json') or f.endswith('riside.json'): continue
+    if f.endswith('index.json'): continue
     try:
         b = json.load(open(f)); biz.append({'slug': os.path.basename(f)[:-5], 'name': b.get('name') or os.path.basename(f)[:-5], 'updated': b.get('updated')})
         try: age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(b['updated'].replace('Z', '+00:00'))).total_seconds() / 3600
