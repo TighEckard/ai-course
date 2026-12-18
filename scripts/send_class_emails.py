@@ -1,7 +1,6 @@
-"""Riside class emails, sent from support@riside.com through Resend.
-Every 5 min (.github/workflows/class-emails.yml):
-  1. welcome email to each new signup (class day/time + agenda)
-  2. reminder 1 hour before class to every signup for that class
+"""Riside show-up sequence, sent from support@riside.com through Resend.
+Every 5 min (.github/workflows/class-emails.yml): welcome (right away), day-before, 1 hour before,
+"we are live" at start time, and a follow-up after class with the next date to rebook.
 State (ids only, no personal data) lives in dash/feed/email_state.json.
 Env: SUPABASE_SERVICE_KEY, RESEND_API_KEY. Set DRY_RUN=1 to print instead of send."""
 import json, os, re, html, urllib.request, urllib.error, datetime as dt
@@ -43,65 +42,94 @@ def class_time(slot, created):
     return None
 
 def fmt(t): return t.strftime('%A, %B %-d at %-I:%M %p') + ' Eastern'
+import urllib.parse
 
 def gcal(t):
     f = lambda x: x.astimezone(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Free+AI+class+(Riside)&dates=%s/%s&details=%s' % (f(t), f(t + dt.timedelta(hours=1)), urllib.parse.quote('Join: ' + ZOOM))
 
-import urllib.parse
-def page(name, lead, t, agenda, kind):
-    n = html.escape(name)
-    ag = ''.join('<li style="margin:0 0 6px">%s</li>' % html.escape(a) for a in agenda)
-    btn = '<p style="margin:22px 0"><a href="%s" style="background:#E8A317;color:#14213D;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:8px;display:inline-block">Join on Zoom</a></p>' % ZOOM
-    cal = '' if kind == 'reminder' else '<p><a href="%s">Add it to your Google Calendar</a></p>' % gcal(t)
-    return ('<div style="font-family:Arial,sans-serif;font-size:17px;line-height:1.55;color:#222;max-width:560px">'
-      '<p>Hi %s,</p><p>%s</p><p><b>%s</b></p>%s'
-      '<p><b>What you will learn</b></p><ul style="padding-left:20px">%s</ul>%s'
-      '<p>No experience needed and nothing to prepare. Just click the button a few minutes early.</p>'
-      '<p>See you there,<br>Holden and the Riside team</p>'
-      '<p style="font-size:13px;color:#777;margin-top:28px">Questions? Just reply to this email. %s</p></div>') % (n, lead, fmt(t), btn if kind == 'reminder' else '<p>We will email you again an hour before it starts, with the Zoom link.</p>' + btn, ag, cal, html.escape(ADDR))
+def ocal(t):
+    f = lambda x: x.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    return 'https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=Free+AI+class+(Riside)&startdt=%s&enddt=%s&body=%s' % (f(t), f(t + dt.timedelta(hours=1)), urllib.parse.quote('Join: ' + ZOOM))
 
-def send(to, subject, body):
-    if DRY:
-        print('DRY send to', to, '|', subject); return True
-    p = json.dumps({'from': FROM, 'to': [to], 'reply_to': REPLY, 'subject': subject, 'html': body}).encode()
-    try:
-        http('https://api.resend.com/emails', p, {'Authorization': 'Bearer ' + RKEY, 'Content-Type': 'application/json', 'User-Agent': 'riside-class-emails/1.0'})
-        return True
-    except urllib.error.HTTPError as e:
-        print('send failed', e.code, e.read()[:200]); return False
+def next_class(after):
+    for k in range(8):
+        d = (after + dt.timedelta(days=k)).date()
+        if d.weekday() in CLASSES:
+            t = dt.datetime(d.year, d.month, d.day, CLASSES[d.weekday()][0], tzinfo=ET)
+            if t > after: return t
+
+def p(x): return '<p>%s</p>' % x
+def btn(url, label): return '<p style="margin:20px 0"><a href="%s" style="background:#E8A317;color:#14213D;text-decoration:none;font-weight:700;padding:13px 22px;border-radius:8px;display:inline-block">%s</a></p>' % (url, label)
+def agenda_html(agenda): return p('<b>What you will learn</b>') + '<ul style="padding-left:20px">%s</ul>' % ''.join('<li style="margin:0 0 6px">%s</li>' % html.escape(a) for a in agenda)
+def wrap(inner):
+    return ('<div style="font-family:Arial,sans-serif;font-size:17px;line-height:1.55;color:#222;max-width:560px">%s'
+            '<p style="font-size:13px;color:#777;margin-top:28px">Questions? Just reply to this email. %s</p></div>') % (inner, html.escape(ADDR))
+
+def build(kind, name, t, agenda, cname):
+    n = html.escape(name); when = '<b>%s</b>' % fmt(t); sign = p('See you there,<br>Holden and the Riside team')
+    cal = p('Add it to your calendar: <a href="%s">Google</a> &middot; <a href="%s">Outlook</a>' % (gcal(t), ocal(t)))
+    if kind == 'welcome':
+        return ('You are in! Your free AI class is %s' % t.strftime('%A at %-I:%M %p ET'),
+            wrap(p('Hi %s,' % n) + p('Thanks for signing up. Your free seat is saved. Your class:') + p(when) +
+                 cal + agenda_html(agenda) +
+                 p('No experience needed and nothing to prepare. It is small (12 or fewer), so you will get to ask your own questions.') +
+                 p('<b>One quick thing:</b> hit reply and tell us the one thing you would love AI to help you with. We will build it into the class.') +
+                 p('We will email you the Zoom link the day before and again an hour before it starts.') + sign))
+    if kind == 'daybefore':
+        return ('Tomorrow: your free AI class (%s)' % t.strftime('%a %-I:%M %p ET'),
+            wrap(p('Hi %s,' % n) + p('Your free class is tomorrow:') + p(when) + btn(ZOOM, 'Zoom link for tomorrow') + agenda_html(agenda) +
+                 p('Have a phone or laptop with the Zoom app (or just a browser). Cannot make it? Reply and we will move you to another time.') + sign))
+    if kind == 'hour':
+        return ('Starting in 1 hour: your free AI class (Zoom link inside)',
+            wrap(p('Hi %s,' % n) + p('Your free class starts in about an hour, at %s.' % t.strftime('%-I:%M %p ET')) + btn(ZOOM, 'Join on Zoom') +
+                 p('Tip: click it a few minutes early so you are not rushing. Grab a glass of water and bring one question.') + sign))
+    if kind == 'live':
+        return ('We are live now: join your free AI class',
+            wrap(p('Hi %s,' % n) + p('Class is starting. Click here and come right in, even if you are a few minutes late:') + btn(ZOOM, 'Join the class now') + sign))
+    if kind == 'after':
+        nt = next_class(t + dt.timedelta(hours=2))
+        return ('Thanks for stopping by, or we missed you',
+            wrap(p('Hi %s,' % n) + p('If you joined us, thank you, we hope it was useful. If life got in the way, no problem at all.') +
+                 p('Our next free class is:') + p('<b>%s</b>' % fmt(nt)) + btn(ZOOM, 'Join the next class') +
+                 p('Just reply with "yes" and we will keep your seat. Any questions, reply here and a real person will answer.') + sign))
 
 def main():
     if not SKEY or (not RKEY and not DRY):
         print('Secrets not set yet (SUPABASE_SERVICE_KEY, RESEND_API_KEY); nothing sent'); return
+    kinds = ['welcome', 'daybefore', 'hour', 'live', 'after']
     try: st = json.load(open(STATE))
     except Exception: st = None
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=9)).isoformat()
     q = '/rest/v1/signups?select=id,created_at,name,email,slot,source&created_at=gte.%s&order=id' % urllib.parse.quote(since)
     rows = json.loads(http(SB + q, headers={'apikey': SKEY, 'Authorization': 'Bearer ' + SKEY}))
-    rows = [r for r in rows if r.get('source') != 'roofing' and not str(r.get('source', '')).startswith('roof') and '@' in (r.get('email') or '')]
+    rows = [r for r in rows if not str(r.get('source') or '').startswith('roof') and '@' in (r.get('email') or '')]
     if st is None:  # first run: do not email people who signed up before this system existed
-        st = {'welcomed': [r['id'] for r in rows], 'reminded': [r['id'] for r in rows]}
+        st = {k: [r['id'] for r in rows] for k in kinds}
         os.makedirs(os.path.dirname(STATE), exist_ok=True); json.dump(st, open(STATE, 'w')); print('initialised', len(rows)); return
-    now = dt.datetime.now(dt.timezone.utc)
+    for k in kinds: st.setdefault(k, [])
+    now = dt.datetime.now(dt.timezone.utc).astimezone(ET)
+    M = lambda m: dt.timedelta(minutes=m)
     for r in rows:
         created = dt.datetime.fromisoformat(r['created_at'].replace('Z', '+00:00'))
         t = class_time(r['slot'], created)
-        if not t: continue
-        first = (r['name'].split() or ['there'])[0].title()
-        cls = CLASSES.get(t.weekday())
+        cls = CLASSES.get(t.weekday()) if t else None
         if not cls: continue
         _, cname, agenda = cls
-        if r['id'] not in st['welcomed']:
-            body = page(first, 'Thanks for signing up. Your free seat is saved. Your class is:', t, agenda, 'welcome')
-            if send(r['email'], 'You are in! Your free AI class is %s' % t.strftime('%A at %-I:%M %p ET'), body):
-                st['welcomed'].append(r['id'])
-        if r['id'] not in st['reminded'] and t - dt.timedelta(minutes=70) <= now.astimezone(ET) < t:
-            body = page(first, 'Your free class starts in about an hour. Here is your Zoom link:', t, agenda, 'reminder')
-            if send(r['email'], 'Starting in 1 hour: your free AI class (Zoom link inside)', body):
-                st['reminded'].append(r['id'])
-        elif r['id'] not in st['reminded'] and t < now.astimezone(ET):
-            st['reminded'].append(r['id'])
+        first = (r['name'].split() or ['there'])[0].title()
+        # (kind, window start, window end): send once while now is inside the window
+        win = {'welcome': (created.astimezone(ET), t), 'daybefore': (t - M(26 * 60), t - M(22 * 60)),
+               'hour': (t - M(75), t - M(5)), 'live': (t - M(3), t + M(12)), 'after': (t + M(90), t + M(24 * 60))}
+        for k in kinds:
+            if r['id'] in st[k]: continue
+            a, b = win[k]
+            if now >= b or (k == 'daybefore' and created.astimezone(ET) > a):
+                # window missed, or signed up after day-before window opened: never send late
+                if k != 'welcome' or now >= b: st[k].append(r['id'])
+                continue
+            if now < a: continue
+            subj, body = build(k, first, t, agenda, cname)
+            if send(r['email'], subj, body): st[k].append(r['id'])
     json.dump(st, open(STATE, 'w'))
     print('done', len(rows), 'rows')
 main()
