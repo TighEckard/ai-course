@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benefits contact center: voice and chat assistant pilot console</title>
+<meta name="description" content="Working demonstration of a voice and chat assistant pilot for a health benefits contact center: approved-answer responses with sources, multi-intent calls, warm transfer with context, separate CSAT for assistant and live-agent calls, equity monitoring, a written assistant/human boundary, knowledge-gap reporting and go/no-go thresholds.">
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#14171a;--mut:#5b626b;--line:#d9dde2;--acc:#0b5cad;--acc2:#e8f1fb;--ok:#1d7a46;--okb:#e6f4ec;--warn:#9a5b00;--warnb:#fdf3e1;--bad:#b42318;--badb:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+header{background:#0f2238;color:#fff;padding:12px 22px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+header b{font-size:17px;font-weight:600}header span{color:#b7c4d3;font-size:13px}
+.banner{max-width:1320px;margin:14px auto 0;padding:0 18px}.banner div{background:var(--warnb);border:1px solid #f0d58a;border-radius:8px;padding:8px 12px;font-size:13.5px;color:#5c4300}
+main{max-width:1320px;margin:0 auto;padding:14px 18px 30px;display:grid;grid-template-columns:minmax(0,0.95fr) minmax(0,1.25fr);gap:14px}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+h2{font-size:16px;margin:0 0 4px;font-weight:600}h3{font-size:14px;margin:16px 0 6px;font-weight:600}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+select,button.b{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:#fff;color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.log{height:470px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:2px}
+.m{max-width:90%;padding:9px 12px;border-radius:10px;font-size:14.5px}
+.c{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:3px}
+.a{align-self:flex-start;background:#f2f4f7;border:1px solid var(--line);border-bottom-left-radius:3px}
+.src{display:block;margin-top:5px;font-size:12.5px;color:var(--mut)}
+.sys{align-self:center;font-size:12.5px;color:#5c4300;background:var(--warnb);border:1px solid #f0d58a;padding:4px 10px;border-radius:12px;text-align:center}
+.hand{align-self:stretch;border:1px solid #b9d3ef;background:var(--acc2);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.hand b{display:block;margin-bottom:4px}
+.intents{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12.5px}
+.pill{border-radius:12px;padding:2px 9px;border:1px solid var(--line);background:#fff}
+.pill.done{background:var(--okb);border-color:#b7dfc6;color:var(--ok)}.pill.hum{background:var(--warnb);border-color:#f0d58a;color:var(--warn)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin:-4px 0 14px}
+.tabs button{font:inherit;font-size:14px;border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+.k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:700px){.k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px}.kpi small{color:var(--mut);font-size:12.5px;display:block;line-height:1.3}.kpi b{font-size:22px;font-weight:600}.kpi i{font-style:normal;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;font-weight:600}
+.g{background:var(--okb);color:var(--ok)}.y{background:var(--warnb);color:var(--warn)}.r{background:var(--badb);color:var(--bad)}
+.bar{height:8px;background:#e7eaee;border-radius:4px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--acc)}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.sw{position:relative;display:inline-block;width:36px;height:20px}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#c9ced5;border-radius:10px;cursor:pointer;transition:.15s}.sw span:before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s}.sw input:checked+span{background:var(--ok)}.sw input:checked+span:before{transform:translateX(16px)}
+.hidden{display:none}
+</style></head><body>
+<header><div><b>Benefits Contact Center Assistant</b> <span>Voice and chat pilot · approved answers · warm transfer</span></div><span>Pilot lane: 6 informational intents · Week 6 of 16</span></header>
+<div class="banner"><div>Demonstration with sample data. Articles, calls and metrics are illustrative and are not CMS, Medicare or Marketplace data. The assistant answers only from approved articles and transfers everything else to a person.</div></div>
+<main>
+<section class="card">
+  <h2>Caller simulation</h2>
+  <p class="sub">Pick a sample call and play it. Every answer cites the approved article it came from.</p>
+  <div class="ctl">
+    <select id="callSel"></select>
+    <button class="b p" id="play">Play call</button>
+    <button class="b" id="step">Next turn</button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="intents" id="intents"></div>
+</section>
+<section class="card">
+  <div class="tabs" id="tabs">
+    <button data-t="dash" class="on">Pilot dashboard</button>
+    <button data-t="eq">Equity and access</button>
+    <button data-t="bd">Assistant / human boundary</button>
+    <button data-t="gap">Knowledge gaps</button>
+    <button data-t="go">Go / no-go</button>
+  </div>
+  <div id="t-dash"></div>
+  <div id="t-eq" class="hidden"></div>
+  <div id="t-bd" class="hidden"></div>
+  <div id="t-gap" class="hidden"></div>
+  <div id="t-go" class="hidden"></div>
+</section>
+</main>
+<script>
+const KB={
+ "KB-201":{t:"Open Enrollment dates",own:"Marketplace policy",eff:"Nov 1, 2026"},
+ "KB-214":{t:"Why a monthly premium changed",own:"Marketplace eligibility",eff:"Oct 15, 2026"},
+ "KB-118":{t:"Requesting a replacement Medicare card",own:"Medicare enrollment",eff:"Jan 1, 2026"},
+ "KB-233":{t:"Documents to resolve a data-matching notice",own:"Marketplace eligibility",eff:"Sep 2, 2026"},
+ "KB-140":{t:"Finding a plan's drug list",own:"Medicare plan choice",eff:"Oct 1, 2026"},
+ "KB-152":{t:"Reporting a change of address",own:"Medicare enrollment",eff:"Mar 3, 2026"}
+};
+const CALLS=[
+ {id:"A",label:"Marketplace caller: two questions, then an appeal",ch:"Voice · English",turns:[
+  ["c","Hi, when does open enrollment end? And I got a letter saying my premium went up."],
+  ["sys","Two requests noted: enrollment dates, premium change"],
+  ["a","Open Enrollment for 2027 coverage runs through January 15. If you enroll or change plans by December 15, coverage starts January 1.","KB-201","Enrollment dates"],
+  ["a","On your premium: a change usually follows an update to your expected income or household, or a change in the plan's price for the new year. Your letter names the reason in the first paragraph. Would you like me to read the common reasons, or connect you with someone who can look at your account?","KB-214","Premium change"],
+  ["c","I think it's wrong. I want to appeal it."],
+  ["sys","Appeals are human-only by program rule. Warm transfer started."],
+  ["hand","Transferred to Eligibility queue · wait 1m 12s","Caller asked about enrollment dates (answered, KB-201) and a premium increase (general reasons given, KB-214). Caller believes the new premium is wrong and wants to appeal. Identity verified by voice flow. No account changes made.","Appeal"]
+ ]},
+ {id:"B",label:"Medicare caller: replacement card and address change",ch:"Voice · English",turns:[
+  ["c","I lost my Medicare card, and I moved last month."],
+  ["sys","Two requests noted: replacement card, address change"],
+  ["a","I can help with both. Let's start with the address, because the new card will be mailed there. You can report the change to Social Security, which updates Medicare. I can give you their number, or transfer you now.","KB-152","Address change"],
+  ["c","Just give me the number, I'll call them."],
+  ["a","Their number is 1-800-772-1213, Monday through Friday, 8 to 7 local time. After your address is updated, you can request a replacement card online or by phone, and it arrives in about 30 days. Would you like me to repeat that?","KB-118","Replacement card"],
+  ["c","No, that's everything. Thank you."],
+  ["sys","Resolved by assistant. Post-call survey offered (assistant CSAT tracked separately)."]
+ ]},
+ {id:"C",label:"Spanish chat: documents for a notice",ch:"Chat · Spanish",turns:[
+  ["c","Recibí un aviso que dice que tengo que enviar documentos. ¿Cuáles?"],
+  ["a","El aviso indica qué dato no coincidió, por ejemplo ingresos o ciudadanía. Para ingresos, sirve un talón de pago reciente o una declaración de impuestos. Puede subirlos en su cuenta o enviarlos por correo antes de la fecha del aviso.","KB-233","Data-matching notice"],
+  ["c","Mi fecha límite ya pasó."],
+  ["sys","Deadline passed: outside approved content. Transfer to a person."],
+  ["hand","Transferred to Spanish-language eligibility queue · wait 2m 05s","Spanish chat. Caller received a data-matching notice and asked which documents to send (answered, KB-233). The deadline on the notice has passed; needs account review. No account changes made.","Missed deadline"]
+ ]},
+ {id:"D",label:"Caller asks for a person right away",ch:"Voice · English",turns:[
+  ["c","Representative."],
+  ["sys","Request for a person honored immediately. No retention attempt."],
+  ["hand","Transferred to General queue · wait 0m 48s","Caller asked for a representative at the first prompt. No questions asked by the assistant.","Asked for a person"]
+ ]}
+];
+let cur=null,ix=0,timer=null;
+const $=s=>document.querySelector(s), log=$("#log");
+CALLS.forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.label+" ("+c.ch+")";$("#callSel").appendChild(o)});
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function reset(){clearInterval(timer);cur=CALLS.find(c=>c.id===$("#callSel").value);ix=0;log.innerHTML="";$("#intents").innerHTML="";}
+function pill(txt,cls){$("#intents").appendChild(el("span","pill "+cls,txt))}
+function next(){
+ if(!cur)reset(); if(ix>=cur.turns.length){clearInterval(timer);return}
+ const t=cur.turns[ix++];
+ if(t[0]==="c")log.appendChild(el("div","m c",t[1]));
+ else if(t[0]==="sys")log.appendChild(el("div","sys",t[1]));
+ else if(t[0]==="a"){const d=el("div","m a",t[1]);const k=KB[t[2]];d.appendChild(el("span","src","Source: "+t[2]+" · "+k.t+" · owner: "+k.own+" · effective "+k.eff));log.appendChild(d);pill("✓ "+t[3],"done")}
+ else if(t[0]==="hand"){const d=el("div","hand");d.appendChild(el("b",null,t[1]));d.appendChild(el("div",null,"Summary sent to the agent: "+t[2]));log.appendChild(d);pill("→ person: "+t[3],"hum")}
+ log.scrollTop=log.scrollHeight;
+}
+$("#callSel").onchange=reset;$("#step").onclick=next;
+$("#play").onclick=()=>{reset();next();timer=setInterval(next,1400)};
+reset();for(let i=0;i<cur.turns.length;i++)next();
+
+/* dashboard */
+function kpi(l,v,s){return '<div class="kpi"><small>'+l+'</small><b>'+v+'</b>'+(s?'<br><i>'+s+'</i>':'')+'</div>'}
+const INT=[["Enrollment dates",4120,71,4.4,4.3],["Premium change (general)",2380,54,4.1,4.2],["Replacement Medicare card",1960,77,4.5,4.4],["Change of address",1310,69,4.3,4.4],["Data-matching documents",1740,49,3.9,4.1],["Plan drug list",1150,63,4.2,4.3]];
+$("#t-dash").innerHTML='<div class="k">'+
+ kpi("Contacts in pilot lane (week)","12,660","8% of eligible traffic")+
+ kpi("Resolved, no repeat in 7 days","64%","not just contained")+
+ kpi("Assistant CSAT / live-agent CSAT","4.3 / 4.3","measured separately")+
+ kpi("Request for a person → agent","41 s","median; 2,214 requests")+'</div>'+
+ '<h3>By intent</h3><table><tr><th>Intent</th><th>Contacts</th><th>Resolved (7-day)</th><th></th><th>CSAT assistant</th><th>CSAT agent</th></tr>'+
+ INT.map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+r[1].toLocaleString()+'</td><td class="n">'+r[2]+'%</td><td><div class="bar"><i style="width:'+r[2]+'%"></i></div></td><td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td></tr>').join("")+'</table>'+
+ '<p class="note">Resolution counts a contact only if the same caller does not contact again about the same topic within 7 days. CSAT uses the same three survey questions for assistant-only, assistant-then-agent and agent-only contacts and reports them separately.</p>';
+
+/* equity */
+const EQ=[["Age 65+ (voice)",62,4.4,9],["Age under 65 (voice)",66,4.3,7],["Spanish (voice and chat)",58,4.2,11],["English (voice and chat)",65,4.3,8],["Chat",68,4.2,5],["TTY / relay",51,4.0,19]];
+$("#t-eq").innerHTML='<p class="sub">Each group is compared with the all-caller rate. A gap of more than 5 points opens a review.</p><table><tr><th>Group</th><th>Resolved (7-day)</th><th>CSAT</th><th>Asked for a person</th><th>Status</th></tr>'+
+ EQ.map(r=>{const gap=64-r[1];const s=gap>5?'<span class="tag r">Review: '+gap+' pts below</span>':gap>3?'<span class="tag y">Watch</span>':'<span class="tag g">Within range</span>';return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'%</td><td class="n">'+r[2]+'</td><td class="n">'+r[3]+'%</td><td>'+s+'</td></tr>'}).join("")+'</table>'+
+ '<h3>Open review</h3><table><tr><th>Finding</th><th>Action</th><th>Owner</th></tr>'+
+ '<tr><td>TTY / relay callers resolve 13 points below average and ask for a person more often.</td><td>Route TTY to a person by default until the relay flow is retested; shorten confirmation prompts.</td><td>Program office + vendor</td></tr>'+
+ '<tr><td>Spanish resolution 6 points below average on data-matching notices.</td><td>Native-speaker review of KB-233 Spanish wording; add an example document list.</td><td>Content owner</td></tr></table>'+
+ '<p class="note">Saying "representative" or pressing 0 reaches a person at any point, with no penalty in queue position.</p>';
+
+/* boundary */
+const BD=[["Enrollment dates","Assistant",true],["Premium change: general reasons","Assistant",true],["Replacement Medicare card","Assistant",true],["Change of address","Assistant",true],["Data-matching documents","Assistant",true],["Plan drug list lookup","Assistant",true],["Appeals and complaints","Person only",false,1],["Coverage determinations","Person only",false,1],["Suspected fraud or identity theft","Person only",false,1],["Missed deadlines and exceptions","Person only",false,1],["Caller in distress","Person only",false,1]];
+function drawBD(){ $("#t-bd").innerHTML='<p class="sub">Written by the program office before launch. Any assistant topic can be switched to person-only at once.</p><table><tr><th>Topic</th><th>Handled by</th><th>Assistant allowed</th></tr>'+
+ BD.map((r,i)=>'<tr><td>'+r[0]+'</td><td>'+(r[2]?'<span class="tag g">Assistant, with sources</span>':'<span class="tag y">Person only</span>')+'</td><td>'+(r[3]?'<span class="note">Fixed by rule</span>':'<label class="sw"><input type="checkbox" data-i="'+i+'" '+(r[2]?'checked':'')+'><span></span></label>')+'</td></tr>').join("")+'</table><p class="note" id="bdmsg">Change log: Dec 4, "Premium change" limited to general reasons; account-specific questions go to a person.</p>';
+ document.querySelectorAll("#t-bd input").forEach(x=>x.onchange=e=>{const r=BD[+e.target.dataset.i];r[2]=e.target.checked;drawBD();$("#bdmsg").textContent="Change log: just now, \""+r[0]+"\" set to "+(r[2]?"assistant with sources":"person only")+". Takes effect on the next call."})}
+drawBD();
+
+/* gaps */
+const GAP=[["Premium went up after a raise: is it my fault?",318,"Premium change","Add article on mid-year income updates","Open"],["Can my daughter call for me?",241,"Proxy / caregiver","Proxy flow article and verification steps","Drafting"],["Does Open Enrollment apply to Medicare too?",187,"Enrollment dates","Clarify Medicare vs Marketplace periods","In review"],["Card shows the wrong name",96,"Replacement card","Route to person; add name-correction article","Open"]];
+$("#t-gap").innerHTML='<p class="sub">Questions the assistant could not answer from approved content, grouped by topic and ranked by volume. Sent weekly to content owners.</p><table><tr><th>Caller question (sample)</th><th>Calls</th><th>Topic</th><th>Proposed fix</th><th>Status</th></tr>'+
+ GAP.map(r=>'<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td><span class="tag '+(r[4]==="Open"?"y":"g")+'">'+r[4]+'</span></td></tr>').join("")+'</table><p class="note">Median time from gap found to approved article in this pilot: 9 days.</p>';
+
+/* go/no-go */
+const GO=[["Resolved with no repeat contact in 7 days","≥ 60%","64%",1],["Assistant CSAT vs live-agent CSAT","≥ agent baseline","4.3 vs 4.3",1],["Answers outside approved content","0","0",1],["Equity: no group more than 5 points below","All groups","TTY −13, Spanish −6",0],["Median time from request to a person","≤ 60 s","41 s",1],["Transfers after long assistant attempt (>3 min)","≤ 3%","2.1%",1]];
+const passN=GO.filter(r=>r[3]).length;
+$("#t-go").innerHTML='<p class="sub">Thresholds set in writing before launch. The program office owns the decision; the vendor supplies data and a recommendation.</p><table><tr><th>Criterion</th><th>Threshold</th><th>Current</th><th>Status</th></tr>'+
+ GO.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[3]?'<span class="tag g">Met</span>':'<span class="tag r">Not met</span>')+'</td></tr>').join("")+'</table>'+
+ '<h3>Recommendation</h3><p style="margin:0">'+passN+' of '+GO.length+' criteria met. Recommend <b>no expansion yet</b>: keep the lane at 8% of traffic, fix the TTY and Spanish findings, and re-check in two weeks. Expansion to more intents waits until every criterion is met for four straight weeks.</p>';
+
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));["dash","eq","bd","gap","go"].forEach(t=>$("#t-"+t).classList.toggle("hidden",t!==b.dataset.t))});
+</script></body></html>
