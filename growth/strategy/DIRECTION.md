@@ -2,35 +2,33 @@
 
 Owner: the weekly strategy review task (Mondays). Worker tasks (daily SEO pages, etc.) read this first and follow it. Workers never edit this file; they may append observations to growth/strategy/worker-notes.md.
 
-Last reviewed: 2026-12-14 (OWNER DIRECTIVE kept)
+Last reviewed: 2026-12-18 (owner switched to authority-first)
 
 ## Where we are
 - Google SEO (city pages /ai-classes/<city>, /guides/*) drives nearly all signups. 12 real signups total (6 this week), 0 paid. Real visitors 28 in 7d, 110 all time. Social sends almost no visitors (YouTube 9.2k views, ~0 visits).
 - ~2,180 URLs in sitemap. Since Dec 13: CA 154, UK 50, AU 25, NZ 25 city pages plus ~30 scam-check guides.
 - No Search Console data since Nov 15 (PC only). Indexing health is unverified, so keep pace at ~50/day, do NOT raise to 100 until a Sunday check logs indexed pages in seo/weekly-log.md.
 
-## OWNER DIRECTIVE (Dec 13, from Ovoa, overrides older guidance; keep it in every review)
-- Method: HIGH VOLUME AND HIGH QUALITY together. Claude labor is cheap, Google trust is not, so make thousands more pages but put heavy effort into each one (real local or topical detail, no name-swapped templates, review passes). Quality bar is not lowered to gain volume, volume is not lowered to gain quality.
-- Pace: about 50 new pages a day (two runs of ~25). Raise to ~100/day if Search Console/indexing holds, halve if it drops or pages show crawled-not-indexed spikes.
-- Markets: ONLY US, Canada, UK, Ireland, Australia, New Zealand. Towns down to ~30k people are fine. Never India, Philippines, South Africa, Singapore.
-- Page sources: (A) city batches (CA done: 154; next UK+IE, AU+NZ, US 30k to 50k) via scripts/build_intl_cities.py; (B) creative families: specific "Is this a scam?" pages, "how to <task> with AI", "AI for <profession>", "AI class for <audience>", AI for life events, glossary, comparisons.
-- Never change URLs or titles of existing ranking pages. Additive links only. Keep signup.js on every page.
-- Owner standing rule: workers merge their own PRs, never ask the owner to merge.
-- Strategy reviews must KEEP this method and tune volume/topics from data, not revert to 3 to 4 pages a day.
+## OWNER DIRECTIVE (updated Dec 18, from Ovoa, supersedes the Dec 13 volume directive)
+- Method: AUTHORITY OVER VOLUME. avg Google position is ~35 and ~2,200 pages on a low-authority domain risks the scaled-content spam penalty. Stop mass page generation. Earn free, legitimate backlinks and improve pages that already get impressions.
+- Pace: NO more daily batches. At most 3 excellent new pages per week. The old twice-daily "SEO growth engine v2" task is deleted.
+- Work: (1) backlinks and citations (library, senior-center and adult-ed resource pages, HARO-style quote sites, partner pages, guest posts, genuine free directories), logged in seo/backlinks-log.md; (2) improve pages with impressions, position 8-30 first: depth, additive internal links, meta only where CTR is low near page 1; (3) weekly Search Console check in seo/weekly-log.md.
+- NEVER Google Business Profile, Bing Places, Apple Maps or Yelp (lead-gen ban). No paid links, swaps or comment spam.
+- Markets: ONLY US, Canada, UK, Ireland, Australia, New Zealand.
+- Never change URLs of existing pages. Keep signup.js on every page. Workers merge their own PRs.
 
 ## Priorities (in order)
-1. Scale excellent pages per the directive. Never thin, duplicate or name-swapped content.
-2. Next city batches: Ireland (real towns: Cork, Limerick, Galway, Waterford, Drogheda, Dundalk, Navan, Bray, Ennis, Kilkenny, Sligo), rest of AU (~25), UK with a lower pop threshold, then US 30k to 50k (geonamescache, skip existing slugs).
-3. Next page families (about half of each run's 25): how-to-with-AI tasks (eulogy, appeal a bill, Medicare compare, resume at 55, landlord letter), AI for professions, AI for life events, glossary, comparisons. Scam-check guides continue (they match real searches) but cap at ~10 a day.
-4. Conversion (0 paid): every new page keeps signup.js; the explorer tests event listings (Eventbrite/Meetup) as a second channel.
-5. Social: maintain only what is automated.
+1. Backlinks and citations from real, relevant sites.
+2. Lift near-page-1 existing pages.
+3. Conversion (0 paid): keep signup.js on every page; event listings as a second channel.
+4. Social: maintain only what is automated.
 
 ## Fix first (quality bug found Dec 14)
 - Capital cities that share a name with their region render "Nelson, Nelson", "Auckland, Auckland", "Wellington, Wellington", "Gisborne, Gisborne" in title, H1 and "only place in <region>" text. Fix in scripts/build_nz_cities.py (and check AU/UK/CA scripts for the same): when region == city, drop the region suffix and use "the <region> region". Regenerate ONLY those 4 brand-new NZ pages, nothing else.
 - Read 3 random pages per run and check for this kind of repeated-name or odd-grammar slip.
 
 ## Guidance for the SEO workers
-- Run trig "Riside SEO growth engine v2 (twice daily)" (old one is disabled). Always link new pages to and from 3+ related pages, additively.
+- Run task "Riside SEO authority builder (weekly)" (Mon/Thu). The twice-daily engine tasks are deleted.
 - IndexNow is blocked in the container; skip it silently.
 
 ## Global rules (all scheduled tasks)
