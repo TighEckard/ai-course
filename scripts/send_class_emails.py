@@ -68,17 +68,18 @@ def wrap(inner):
 
 def build(kind, name, t, agenda, cname):
     n = html.escape(name); when = '<b>%s</b>' % fmt(t); sign = p('See you there,<br>Holden and the Riside team')
+    page_link = p('<a href="https://riside.com/your-class/?t=%d">Your class page</a> (countdown, Zoom link, a 2-minute warm-up)' % int(t.timestamp() * 1000))
     cal = p('Add it to your calendar: <a href="%s">Google</a> &middot; <a href="%s">Outlook</a>' % (gcal(t), ocal(t)))
     if kind == 'welcome':
         return ('You are in! Your free AI class is %s' % t.strftime('%A at %-I:%M %p ET'),
             wrap(p('Hi %s,' % n) + p('Thanks for signing up. Your free seat is saved. Your class:') + p(when) +
-                 cal + agenda_html(agenda) +
+                 cal + page_link + agenda_html(agenda) +
                  p('No experience needed and nothing to prepare. It is small (12 or fewer), so you will get to ask your own questions.') +
                  p('<b>One quick thing:</b> hit reply and tell us the one thing you would love AI to help you with. We will build it into the class.') +
                  p('We will email you the Zoom link the day before and again an hour before it starts.') + sign))
     if kind == 'daybefore':
         return ('Tomorrow: your free AI class (%s)' % t.strftime('%a %-I:%M %p ET'),
-            wrap(p('Hi %s,' % n) + p('Your free class is tomorrow:') + p(when) + btn(ZOOM, 'Zoom link for tomorrow') + agenda_html(agenda) +
+            wrap(p('Hi %s,' % n) + p('Your free class is tomorrow:') + p(when) + btn(ZOOM, 'Zoom link for tomorrow') + page_link + agenda_html(agenda) +
                  p('Have a phone or laptop with the Zoom app (or just a browser). Cannot make it? Reply and we will move you to another time.') + sign))
     if kind == 'hour':
         return ('Starting in 1 hour: your free AI class (Zoom link inside)',

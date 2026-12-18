@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your free AI class | Riside Learning</title><meta name="robots" content="noindex">
+<style>
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#faf6ee;color:#222;line-height:1.55}
+main{max-width:640px;margin:0 auto;padding:1.5rem 1.1rem 3rem}
+h1{font-family:Georgia,serif;color:#14213d;font-size:1.9rem;margin:.2rem 0 .3rem}
+.card{background:#fff;border:1px solid #e6dfd0;border-radius:14px;padding:1.1rem 1.2rem;margin:1rem 0}
+.big{font-size:2rem;font-weight:700;color:#14213d;letter-spacing:.02em}
+.btn{display:inline-block;background:#e8a317;color:#14213d;font-weight:700;text-decoration:none;padding:.8rem 1.2rem;border-radius:10px;margin:.3rem .4rem .3rem 0}
+.btn.alt{background:#fff;border:1.5px solid #14213d}
+li{margin:.35rem 0}h2{font-size:1.15rem;margin:.1rem 0 .5rem;color:#14213d}
+</style></head><body><main>
+<p style="margin:0"><b style="color:#14213d">riside</b> learning</p>
+<h1 id="hi">Your free AI class</h1>
+<div class="card" id="when"><p id="wl" style="margin:0">Loading your seat...</p><div class="big" id="cd"></div></div>
+<div class="card"><h2>Join the class</h2><p style="margin:0 0 .4rem">The same link works every time. We also email it the day before and an hour before.</p>
+<a class="btn" id="zoom" href="https://zoom.us/j/87959078499" target="_blank" rel="noopener">Join on Zoom</a>
+<a class="btn alt" id="gc" target="_blank" rel="noopener">Add to Google Calendar</a><a class="btn alt" id="oc" target="_blank" rel="noopener">Add to Outlook</a></div>
+<div class="card"><h2>What you will learn</h2><ul id="ag"></ul></div>
+<div class="card"><h2>Warm up in 2 minutes (optional)</h2><p style="margin:0">Open a free AI chat (ChatGPT, Gemini or Copilot) and type: <i>"Explain how to boil an egg like I am 10, then give me a 3-item shopping list."</i> Notice what it does well and what you would change. Bring that to class.</p></div>
+<div class="card"><h2>Cannot make it?</h2><p style="margin:0">No problem. <a href="/#reserve">Pick another time</a> or just reply to any of our emails.</p></div>
+</main>
+<script>
+(function(){
+var D={Tuesday:[2,19],Thursday:[4,19],Saturday:[6,10]},AG={
+2:['Meet your teacher and a small, friendly group (12 or fewer)','See what AI like ChatGPT, Gemini and Copilot actually is, in plain English','Try it yourself on real things: an email, a recipe, a question you have','Leave with 3 things you can use tomorrow'],
+6:['How today\'s phone, text and email scams really work','Spot the warning signs, including AI voice and fake-message tricks','Use AI to check a suspicious message in seconds','What to do if you already clicked or replied']};
+var s=null;try{s=JSON.parse(localStorage.getItem('riside_seat'))}catch(e){}
+var q=new URLSearchParams(location.search),t=null;
+function etUTC(y,m,d,h){var t=Date.UTC(y,m-1,d,h+5),p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',hour12:false}).formatToParts(new Date(t)).find(function(x){return x.type==='hour'}).value;if(parseInt(p,10)%24!==h)t-=36e5;return t}
+if(s&&s.t)t=+s.t;else if(q.get('t'))t=+q.get('t');
+if(!t||isNaN(t)||t<Date.now()-36e5){// fall back to the next free class
+var now=new Date(),best=null;[[2,19],[4,19],[6,10]].forEach(function(c){for(var k=0;k<8;k++){var x=new Date(now.getTime()+k*864e5),p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',weekday:'short'}).formatToParts(x).forEach(function(z){p[z.type]=z.value});var wd={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[p.weekday];if(wd===c[0]-0||(c[0]===6&&wd===6)){var u=etUTC(+p.year,+p.month,+p.day,c[1]);if(u>now.getTime()&&(!best||u<best)){best=u}break}}});t=best}
+var dt=new Date(t),tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+if(s&&s.n)document.getElementById('hi').textContent='You are in, '+s.n+'.';
+document.getElementById('wl').innerHTML='Your free class: <b>'+dt.toLocaleString('en-US',{weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})+'</b>';
+var etH=+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',hour12:false}).format(dt)%24;
+var ul=document.getElementById('ag');(AG[etH===10?6:2]).forEach(function(a){var li=document.createElement('li');li.textContent=a;ul.appendChild(li)});
+function f(x){return new Date(x).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'}
+document.getElementById('gc').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Free AI class (Riside)')+'&dates='+f(t)+'/'+f(t+36e5)+'&details='+encodeURIComponent('Join: https://zoom.us/j/87959078499');
+document.getElementById('oc').href='https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject='+encodeURIComponent('Free AI class (Riside)')+'&startdt='+new Date(t).toISOString()+'&enddt='+new Date(t+36e5).toISOString();
+function tick(){var d=t-Date.now(),c=document.getElementById('cd');if(d<=0){c.textContent='Starting now. Join on Zoom!';return}var D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4);c.textContent=(D?D+' days ':'')+H+' hours '+M+' min to go'}
+tick();setInterval(tick,3e4);
+})();
+</script></body></html>
