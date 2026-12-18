@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gift Funds</title>
+
+
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fa,#0f1218);--panel:light-dark(#fff,#18202f);--ink:light-dark(#141a24,#e8ecf2);--mute:light-dark(#5b6575,#9aa6b8);--line:light-dark(#e6e8ec,#262c36);--blue:#1b2a4a;--blue2:light-dark(#1b2a4a,#a9b8d6);--sky:light-dark(#f1f3f6,#1c222c);--silver:light-dark(#c9ced6,#3a4558);--red:light-dark(#b42318,#f0806f);--redbg:light-dark(#fdf1f0,#2e1a18);--ok:light-dark(#067647,#6fd3a0);--okbg:light-dark(#f0f9f4,#14261c);--warn:light-dark(#93370d,#f2b37a);--warnbg:light-dark(#fef6ee,#2c2016)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+button{cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--panel);padding:9px 14px;min-height:40px}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500;font-size:13px;min-height:36px;padding:7px 14px}button.pri:hover{filter:brightness(1.15)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #4f8bff;outline-offset:1px}
+header{background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 max(16px,2vw);height:60px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;flex:none;width:182px}.brand b{display:block;font-size:15px;font-weight:600;line-height:1.15}.brand span{display:block;font-size:12px;color:var(--mute)}
+.logo{width:32px;height:32px;flex:none}
+.hsearch{flex:1;max-width:460px;position:relative}.hsearch svg{position:absolute;left:11px;top:50%;width:16px;height:16px;transform:translateY(-50%);opacity:.7}
+.hsearch input{background:var(--sky);border:1px solid transparent;border-radius:6px;padding:7px 12px 7px 34px;font-size:13px}.hsearch input::placeholder{color:var(--mute)}.hsearch svg{color:var(--mute)}
+.hright{margin-left:auto;display:flex;align-items:center;gap:14px}
+.demo{font-size:11px;font-weight:500;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:2px 8px}
+.bell{background:none;border:0;color:var(--mute);position:relative;padding:6px;min-height:36px}.bell svg{width:20px;height:20px;display:block}
+.bell span{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--red);border-radius:50%;font-size:0;padding:0}.bell span:empty{display:none}
+.me{display:flex;align-items:center;gap:8px}.me b{display:block;font-size:13px;line-height:1.2}.me small{display:block;font-size:11px;color:var(--mute)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--sky);color:var(--ink);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.pop{position:fixed;top:56px;right:max(16px,2vw);width:min(360px,calc(100% - 32px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0003;padding:8px;z-index:6;display:none}.pop.open{display:block}
+.pop a{display:flex;gap:10px;padding:9px 10px;border-radius:8px;color:inherit;text-decoration:none;font-size:14px;cursor:pointer}.pop a:hover{background:var(--sky)}
+.pop a svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--blue2)}.pop h3{font-size:13px;color:var(--mute);margin:6px 10px;font-weight:600}
+nav svg{width:18px;height:18px;flex:none;opacity:.8}nav .lbl{display:flex;align-items:center;gap:10px}
+.navh{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);padding:14px 12px 4px;opacity:.8}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.phead .sub{margin:0}
+.crumb{font-size:12px;color:var(--mute);margin-bottom:6px}
+.stepper{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:4px 0 6px}
+.stepper div{text-align:center;font-size:12px;color:var(--mute);position:relative;padding-top:40px;line-height:1.25}
+.stepper div::before{content:"";position:absolute;top:15px;left:0;right:0;height:1px;background:var(--line)}
+.stepper div:first-child::before{left:50%}.stepper div:last-child::before{right:50%}
+.stepper b{position:absolute;top:0;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff;z-index:1}
+.stepper b.z{background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.feed{list-style:none;margin:0;padding:0}.feed li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:start}.feed li:last-child{border:0}
+.feed .av{width:30px;height:30px;font-size:11px}.feed time{color:var(--mute);font-size:12px;white-space:nowrap}
+.att{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.att:last-child{border:0}.att .chip{flex:none}
+.meter{height:4px;border-radius:2px;background:var(--sky);overflow:hidden;margin-top:5px;min-width:80px}.meter i{display:block;height:100%;background:var(--blue2)}
+.kpi{display:flex;flex-direction:column;gap:2px}.kpi .ic{display:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--sky);color:var(--blue2);margin-bottom:6px}.kpi .ic svg{width:17px;height:17px}.kpi.alert .ic{background:var(--redbg);color:var(--red)}
+.kpi button{all:unset;cursor:pointer;font-size:12px;color:var(--mute);font-weight:500;margin-top:10px}.kpi button:hover{color:var(--ink)}
+footer.foot{font-size:12px;color:var(--mute);margin-top:28px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.wrap{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100% - 60px)}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:6px 10px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+nav button{white-space:nowrap;border:0;background:none;text-align:left;font-weight:500;color:var(--mute);min-height:36px;padding:7px 10px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+nav button[aria-current=page]{background:var(--sky);color:var(--ink);font-weight:600}nav button:hover{color:var(--ink)}
+nav .n{margin-left:8px;flex:none;font-size:12px;color:var(--mute);font-weight:500}
+main{padding:24px max(16px,2.5vw) 32px;max-width:1280px;width:100%}
+h1{font-size:22px;font-weight:600;line-height:1.2;margin:0 0 4px;letter-spacing:-.015em}h2{font-size:14px;font-weight:600;margin:0 0 14px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:16px}
+.kpi{background:var(--panel);border-radius:8px;padding:18px 20px;border:1px solid var(--line)}
+.kpi>div:not(.ic){font-size:26px;font-weight:600;line-height:1.1;letter-spacing:-.02em;order:2;margin:4px 0 2px}.kpi small{order:1;font-weight:500}.kpi button{order:3}.kpi small{color:var(--mute);font-size:13px}
+.kpi.alert>div:not(.ic)::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:8px;vertical-align:middle}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px}
+.bar{display:grid;grid-template-columns:170px minmax(0,1fr) 90px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.bar i{display:block;height:8px;border-radius:2px;background:var(--blue2)}.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pipe{display:flex;gap:6px;flex-wrap:wrap}
+.pipe div{flex:1 1 90px;background:var(--sky);border-radius:8px;padding:10px;text-align:center;font-size:13px}
+.pipe b{display:block;font-size:24px;color:var(--blue2)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:14px}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;border-bottom:1px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--sky)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip{display:inline-block;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:500;white-space:nowrap;background:var(--sky);color:var(--mute);border:1px solid var(--line)}
+td .chip{white-space:normal}
+.chip.bad{background:var(--redbg);color:var(--red);border-color:transparent}.chip.good{background:var(--okbg);color:var(--ok);border-color:transparent}.chip.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tools input{max-width:280px}
+.drawer{position:fixed;inset:60px 0 0 auto;z-index:4;width:min(480px,100%);background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 30px #0003;padding:20px;overflow-y:auto;transform:translateX(105%);transition:transform .2s}
+.drawer.open{transform:none}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+.steps{list-style:none;padding:0;margin:14px 0}
+.steps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:6px 0;font-size:14px}
+.steps li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--silver);margin-top:4px}
+.steps li.done::before{background:var(--blue);border-color:var(--blue)}.steps li.now::before{border-color:var(--blue2);background:var(--sky)}
+.steps small{color:var(--mute);display:block}
+dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 10px;font-size:14px;margin:0}dt{color:var(--mute)}dd{margin:0}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.check{border-radius:8px;padding:10px 12px;margin:12px 0;font-size:14px}
+.check.ok{background:var(--okbg);color:var(--ok)}.check.bad{background:var(--redbg);color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:900px){.me div,.demo{display:none}.brand{width:auto}}@media(max-width:760px){.hsearch{display:none}.wrap{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);position:static;height:auto}nav button{flex:none}.navh{display:none}.stepper div{font-size:11px}.bar{grid-template-columns:90px minmax(0,1fr) 80px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.me select{border:0;background:none;padding:0;font-size:11px;color:var(--mute);width:auto;cursor:pointer}
+.me select:focus-visible{outline:2px solid #4f8bff}
+.modal{position:fixed;inset:0;background:#0b111a66;display:none;place-items:center;z-index:20;padding:16px}
+.modal.open{display:grid}
+.modal>div{background:var(--panel);border-radius:10px;border:1px solid var(--line);width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px;box-shadow:0 20px 50px #0004}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.mhead h2{margin:0;font-size:16px}
+.letter{border:1px solid var(--line);border-radius:6px;padding:36px 44px;font:14px/1.6 Georgia,"Times New Roman",serif;background:#fff;color:#111;white-space:pre-wrap}
+.letter .lh{text-align:center;font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #ccc;padding-bottom:12px;margin-bottom:20px;white-space:normal}
+.btn-s{min-height:32px;padding:4px 10px;font-size:13px}
+.btn-g{background:none;border-color:var(--line)}
+.btn-d{color:var(--red)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;flex-wrap:wrap}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--mute);font-weight:500;padding:8px 12px;min-height:38px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue2)}
+.inbox{display:flex;flex-direction:column}
+.ib{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.ib:last-child{border:0}.ib b{display:block}.ib small{color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:28px 10px;font-size:13px}
+.hist{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.hist li{padding:7px 0 7px 14px;border-left:2px solid var(--line);margin-left:4px;position:relative}
+.hist li::before{content:"";position:absolute;left:-5px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--silver)}
+.hist small{display:block;color:var(--mute)}
+.sec{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:20px 0 6px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
+.drop{border:1px dashed var(--silver);border-radius:8px;padding:18px;text-align:center;color:var(--mute);font-size:13px}
+.right{margin-left:auto}
+.cbar{display:grid;grid-template-columns:150px minmax(0,1fr) 84px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.cbar i{display:block;height:8px;border-radius:2px;background:var(--blue2)}.cbar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.mini{font-size:12px;color:var(--mute)}
+.who{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 7px}
+@media print{header,nav,footer.foot,.noprint,.drawer{display:none!important}.wrap{display:block}main{padding:0}.modal{position:static;display:block;background:none;padding:0}.modal>div{border:0;box-shadow:none;max-height:none;width:auto;padding:0}body.printing .wrap{display:none}}
+.ledger{width:100%;border-collapse:collapse;font-size:13px}.ledger th{text-align:left;font-weight:500;color:var(--mute);border-bottom:1px solid var(--line);padding:6px 8px}.ledger td{padding:6px 8px;border-bottom:1px solid var(--line)}.ledger .num{text-align:right;font-variant-numeric:tabular-nums}.ledger tr.memo td{color:var(--mute);font-style:italic}
+.pub{border-top:4px solid #1b2a4a}
+/* ---- Microsoft 365 / Fluent look, light only ---- */
+:root,:root[data-theme=dark]{color-scheme:light!important;--bg:#f3f2f1;--panel:#fff;--ink:#242424;--mute:#616161;--line:#e0e0e0;--blue:#0f548c;--blue2:#0f548c;--sky:#f5f5f5;--silver:#c7c7c7;--red:#b10e1c;--redbg:#fdf3f4;--ok:#0e700e;--okbg:#f1faf1;--warn:#8a3707;--warnbg:#fff9f5;--suite:#0b2a55;--sel:#ebf3fc;--shadow:0 1.6px 3.6px rgba(0,0,0,.11),0 .3px .9px rgba(0,0,0,.09)}
+body{font:14px/1.45 "Segoe UI","Segoe UI Web (West European)",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);overflow:hidden}
+/* app shell: header fixed, nav and main scroll on their own */
+header{position:relative;top:auto;height:48px;background:var(--suite);color:#fff;border:0;gap:14px;padding:0 12px 0 0}
+.wrap{grid-template-columns:240px minmax(0,1fr);height:calc(100vh - 48px);min-height:0}
+nav{position:static;top:auto;height:100%;background:#fafafa;border-right:1px solid var(--line);padding:8px 0 12px;gap:0}
+main{height:100%;overflow-y:auto;max-width:none;padding:0 0 32px}
+main>*:not(.cmd){margin-left:max(20px,2vw);margin-right:max(20px,2vw);max-width:1240px}
+.drawer{inset:48px 0 0 auto;box-shadow:-6px 0 24px rgba(0,0,0,.14);border-left:1px solid var(--line);padding:20px 24px}
+.pop{top:52px;border-radius:6px;box-shadow:0 6.4px 14.4px rgba(0,0,0,.13),0 1.2px 3.6px rgba(0,0,0,.11);border-color:var(--line)}
+/* suite bar */
+.waffle{width:48px;height:48px;display:grid;place-items:center;flex:none;color:#fff;border:0;background:none;border-radius:0;padding:0;min-height:0}.waffle:hover{background:rgba(255,255,255,.12)}.waffle svg{width:16px;height:16px}
+.brand{width:auto;gap:10px}.brand b{font-size:16px;font-weight:600;color:#fff}.brand span{font-size:14px;color:rgba(255,255,255,.85);border-left:1px solid rgba(255,255,255,.35);padding-left:10px;display:inline}.brand>div{display:flex;align-items:center;gap:10px}
+.logo{width:26px;height:26px}
+.hsearch{max-width:520px;margin:0 auto}.hsearch input{background:rgba(255,255,255,.92);color:#242424;border-radius:4px;height:32px;padding:4px 12px 4px 34px;font-size:14px;border:1px solid transparent}.hsearch svg{color:#424242;opacity:1}.hsearch input::placeholder{color:#616161}
+.hright{margin-left:0;gap:4px}
+.demo{color:#fff;border-color:rgba(255,255,255,.5);font-size:12px;margin-right:6px}
+.hbtn{background:none;border:0;color:#fff;width:40px;height:48px;min-height:0;padding:0;border-radius:0;display:grid;place-items:center;position:relative}.hbtn:hover{background:rgba(255,255,255,.12)}.hbtn svg{width:20px;height:20px}
+.bell{color:#fff;width:40px;height:48px;padding:0;border-radius:0;display:grid;place-items:center}.bell:hover{background:rgba(255,255,255,.12)}.bell span{top:12px;right:9px;background:#f1707b;border:1.5px solid var(--suite);width:9px;height:9px}
+.me{margin-left:6px;gap:8px}.me b{color:#fff;font-weight:600;font-size:13px}
+.me select{background:transparent;color:rgba(255,255,255,.88);border:0;padding:0 18px 0 0;font-size:12px;width:auto;max-width:220px;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='white' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center}
+.me select option{color:#242424;background:#fff}
+.me .av{background:#c7e0f4;color:#0b2a55;border:0;width:32px;height:32px}
+/* left nav, Fluent style */
+.navh{padding:14px 20px 4px;font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;color:#616161;opacity:1}
+nav button{border-radius:0;min-height:40px;padding:0 16px 0 20px;color:#242424;font-weight:400;position:relative}
+nav button:hover{background:#f0f0f0;color:#242424}
+nav button[aria-current=page]{background:var(--sel);font-weight:600;color:#242424}
+nav button[aria-current=page]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--blue)}
+nav svg{width:20px;height:20px;opacity:1;color:#424242}nav button[aria-current=page] svg{color:var(--blue)}
+nav .n{background:#e0e0e0;color:#242424;border-radius:10px;padding:0 7px;font-size:11px;line-height:18px;font-weight:600}
+/* command bar + page head */
+.cmd{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line);height:44px;display:flex;align-items:center;gap:2px;padding:0 max(12px,1.5vw);margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cmd button{border:0;background:none;border-radius:4px;min-height:32px;height:32px;padding:0 10px;font-size:14px;color:#242424;display:inline-flex;align-items:center;gap:6px;font-weight:400}
+.cmd button:hover{background:#f0f0f0}.cmd button svg{width:18px;height:18px;color:var(--blue)}
+.cmd .sp{flex:1}.cmd .crumb{margin:0;font-size:14px;color:#616161;padding:0 6px}.cmd .crumb b{color:#242424;font-weight:600}
+.phead{margin-bottom:16px;align-items:flex-end}.phead h1{font-size:24px;font-weight:600;letter-spacing:0}.sub{font-size:14px;color:#616161}
+/* controls */
+button{border-radius:4px;border:1px solid #d1d1d1;background:#fff;min-height:32px;padding:5px 12px;font-size:14px;font-weight:600}
+button:hover{background:#f5f5f5;border-color:#c7c7c7}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-size:14px;font-weight:600;min-height:32px;padding:5px 14px}button.pri:hover{background:#115ea3;filter:none}
+.btn-s{min-height:28px;padding:3px 10px;font-size:13px}
+input,select,textarea{border:1px solid #d1d1d1;border-bottom-color:#616161;border-radius:4px;font-size:14px;padding:6px 10px;min-height:32px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom:2px solid var(--blue)}
+button:focus-visible,a:focus-visible{outline:2px solid #000;outline-offset:1px}
+label{font-weight:600;font-size:14px;color:#242424}
+/* surfaces */
+.card,.kpi{border:0;border-radius:4px;box-shadow:var(--shadow)}
+.card{padding:18px 20px}.card h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.kpi{padding:16px 18px}.kpi>div:not(.ic){font-size:28px;font-weight:600}.kpi small{font-size:14px;color:#616161;font-weight:400}.kpi button{color:var(--blue);font-weight:600;font-size:13px}.kpi button:hover{text-decoration:underline;color:var(--blue)}
+.kpi.alert{box-shadow:inset 3px 0 0 var(--red),var(--shadow)}.kpi.alert>div:not(.ic)::after{display:none}
+/* tables (details list) */
+table{font-size:14px}th{font-weight:600;color:#616161;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}td{padding:10px 12px;border-bottom:1px solid #f0f0f0}
+tr.click:hover td{background:#f5f5f5}
+.chip{border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid var(--line);background:#f5f5f5;color:#424242}
+.chip.good{background:var(--okbg);color:var(--ok);border-color:#9fd89f}.chip.bad{background:var(--redbg);color:var(--red);border-color:#eeacb2}.chip.warn{background:var(--warnbg);color:var(--warn);border-color:#fdcfb4}
+.tabs button{font-weight:400;color:#424242;min-height:40px}.tabs button[aria-selected=true]{font-weight:600;color:#242424;border-bottom-color:var(--blue)}
+.check{border-radius:4px}.check.ok{border-left:3px solid var(--ok)}.check.bad{border-left:3px solid var(--red)}
+.stepper b{background:var(--blue)}.bar i,.meter i{background:var(--blue)}
+.att a,.feed a{color:var(--blue)!important;text-decoration:none}.att a:hover,.feed a:hover{text-decoration:underline}
+.toast{background:#242424;color:#fff;border-radius:4px}
+.modal>div{border-radius:6px}
+footer.foot{margin-top:28px}
+/* message bar */
+.mbar{display:flex;gap:12px;align-items:flex-start;background:#ebf3fc;border:1px solid #b4d6fa;border-radius:4px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+.mbar svg{width:20px;height:20px;flex:none;color:var(--blue);margin-top:1px}.mbar ol{margin:6px 0 0;padding-left:20px}.mbar li{margin:2px 0}.mbar b{font-weight:600}
+.mbar .x{margin-left:auto;border:0;background:none;min-height:0;padding:2px 6px;font-weight:400;color:#424242}
+.mbar a{color:var(--blue);font-weight:600;cursor:pointer}
+@media(max-width:900px){.brand span{display:none}}
+@media(max-width:760px){body{overflow:auto}.wrap{height:auto;display:block}nav{height:auto;padding:0;border-bottom:1px solid var(--line)}main{height:auto;overflow:visible}nav button[aria-current=page]::before{display:none}.cmd{position:static}.me{display:none}}
+@media print{body{overflow:visible}.wrap{height:auto}main{height:auto;overflow:visible}.cmd,.mbar{display:none!important}}
+.me>div{display:flex;flex-direction:column;justify-content:center;line-height:1.25}.me b{line-height:1.25}
+.me select{min-height:0;height:auto;padding:0 18px 0 0;border:0!important;line-height:1.3}
+.cmd button.pri svg{color:#fff}
+td button{white-space:nowrap}.drawer{width:min(560px,100%)}
+.sec{font-size:12px;font-weight:600;letter-spacing:.04em;color:#616161}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<header><button class="waffle" aria-label="App launcher" data-act="guide"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="14" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/><circle cx="8" cy="14" r="1.5"/><circle cx="14" cy="14" r="1.5"/></svg></button><div class="brand"><div><b>Gift Funds</b><span>USAFA Donor Funds Program</span></div></div>
+<div class="hsearch"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="gq" type="search" placeholder="Search gifts, donors, requests" aria-label="Search everything" autocomplete="off"></div>
+<div class="hright"><span class="demo">Demo · sample data</span><button class="hbtn" data-act="guide" aria-label="Help and demo guide" title="Help"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button><button class="bell" id="bell" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="bellN"></span></button><div class="me"><span class="av" id="meAv">RE</span><div><b id="meName">Maj. R. Ellis</b><select id="role" aria-label="Signed in as (switch role to try each user)"></select></div></div></div></header>
+<div class="wrap">
+<nav id="nav" aria-label="Sections"></nav>
+<main id="main" tabindex="-1"></main>
+</div>
+<aside class="drawer" id="drawer" aria-label="Details"></aside>
+<div class="pop" id="pop" role="dialog" aria-label="Notifications"></div>
+<div class="pop" id="spop" role="listbox" aria-label="Search results" style="left:50%;transform:translateX(-50%);right:auto;width:min(520px,calc(100% - 32px))"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Document"><div id="mbody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="file" accept=".csv,.json,text/csv,application/json" hidden>
+<script>
+{
+const VERSION=4;
+const STAGES=['Offer received','Legal review (JA)','Acceptance','Deposit (DD 1131)','Thank-you letter','Complete'];
+const SHORT=['Offer received','Legal review','Acceptance','Deposit','Thank-you due','Complete'];
+const STEP_HELP=['FMG prepares the acceptance package (staff summary and draft acceptance letter) and sends it to JA','The Judge Advocate reviews the offer for legal sufficiency, conflicts of interest and security concerns','The Superintendent or a designee accepts or declines the gift','FMG deposits cash (DD 1131) and opens a sub-ledger account, or confirms physical receipt of gift-in-kind property','The receiving unit sends a thank-you letter, copying FMG','All steps done. Funds stay available for the donor\'s stated purpose'];
+const MES=['Commandant of Cadets','Dean of Faculty','Athletics','10th Air Base Wing','Prep School','Director of Staff'];
+const CATS=['Travel','Equipment','Academic events','Cadet programs','Supplies','Facilities'];
+const PRI=['Critical','High','Medium','Low'];const TL=['Q1 FY27','Q2 FY27','Q3 FY27','Q4 FY27','Recurring'];
+const TYPES=['Equipment','Honorarium','Meals','Travel','Contract','Supplies'];
+const ROLES={
+ a8d:{name:'Maj. R. Ellis',title:'Donor Funds Officer (FMG)',ini:'RE'},
+ ja:{name:'Capt. L. Jordan',title:'Judge Advocate',ini:'LJ'},
+ supt:{name:'Lt Gen M. Reyes',title:'Superintendent',ini:'MR'},
+ vs:{name:'Brig Gen K. Shaw',title:'Vice Superintendent',ini:'KS'},
+ mec:{name:'Col. D. Brooks',title:'Mission element commander',ini:'DB'},
+ df:{name:'Dr. A. Patel',title:'Resource advisor, Dean of Faculty',ini:'AP',unit:'Dean of Faculty'}};
+const GIFT_ACTOR=['a8d','ja','supt','a8d','unit',null];
+
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const ago=n=>{const d=today();d.setDate(d.getDate()-n);return iso(d)};
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const days=s=>Math.round((today()-parse(s))/864e5);
+const fdate=s=>s?parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+const sdate=s=>parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const csvq=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+
+function seed(){
+ const H=(...a)=>a.map(([d,who,what])=>({t:ago(d),who,what}));
+ const g=(id,donor,amt,me,cat,intent,stage,r,ty,spent,extra={})=>{
+  const hist=[[r,'a8d','Offer logged']];if(stage>0)hist.push([Math.round(r*.9),'a8d','Acceptance package sent to JA']);if(stage>1)hist.push([Math.round(r*.75),'ja','Legal review: no objection']);if(stage>2)hist.push([Math.round(r*.6),'supt','Gift accepted']);if(stage>3)hist.push([Math.round(r*.45),'a8d','Deposited (DD 1131); sub-ledger account opened']);if(ty!==null&&ty!=='')hist.push([ty,'unit','Thank-you letter sent']);
+  return {id,donor,amt,me,cat,intent,stage,status:'active',rcv:ago(r),ty:ty===null||ty===''?'':ago(ty),spent,sub:stage>3?'GGF-'+id.slice(2):'',dep:stage>3?'1131-'+id.slice(2):'',hist:H(...hist).reverse(),...extra}};
+ const BR=(id,me,t,cat,cost,tl,pri,status,why,out,alt,d,x={})=>({id,me,t,cat,cost,tl,pri,status,why,out,alt,t0:ago(d),late:false,...x,hist:H(...[[d,'df','Submitted in Open Season'],...(status!=='Dept review'?[[d-3,'mec','Endorsed by mission element']]:[]),...(status==='Approved'?[[d-6,'a8d','Validated into the funding plan']]:status==='Deferred'?[[d-6,'a8d','Deferred to FY28']]:[])].reverse())});
+ return {v:VERSION,role:'a8d',view:'dash',q:'',rtab:'bal',
+ settings:{honME:5000,honVS:10000,otherME:10000,meal:65,tyDays:14,endowDays:10,rcptDay:28,staleDays:1,osStart:'2026-05-15',osEnd:'2026-08-07'},
+ deams:{last:ago(2),runs:[{t:ago(2),file:'DEAMS_GiftFund_Daily.csv',rows:5,m:3,n:0},{t:ago(3),file:'DEAMS_GiftFund_Daily.csv',rows:5,m:3,n:0},{t:ago(4),file:'DEAMS_GiftFund_Daily.csv',rows:4,m:3,n:0}]},
+ gifts:[
+  g('G-27-021','Aerospace Alumni Circle',12000,'Dean of Faculty','Travel','Astronautics capstone team travel',4,6,'',0),
+  g('G-27-019','Anonymous',5000,'Prep School','Cadet programs','Unrestricted: Prep School',0,3,'',0,{src:'Public web form'}),
+  g('G-27-020','Front Range Makers Guild',8500,'Dean of Faculty','Equipment','Two 3D printers for the cadet makerspace (gift-in-kind)',3,9,'',0,{gik:true,src:'Public web form'}),
+  g('G-27-018','Summit Engineering Partners',120000,'Dean of Faculty','Equipment','Robotics lab equipment',1,14,'',0),
+  g('G-27-017','J. and M. Ortega (memorial)',40000,'Director of Staff','Academic events','Annual memorial award and plaque',2,19,'',0),
+  g('G-26-131','Pikes Peak Rotary',22000,'10th Air Base Wing','Cadet programs','Cadet community service day',4,29,'',4100),
+  g('G-27-016','Rocky Mountain Aero Club',15000,'Athletics','Travel','Parachute team travel',5,35,27,15000),
+  g('G-27-015','Class of 1986 gift committee',86000,'Commandant of Cadets','Academic events','Leadership speaker series',4,43,'',9800),
+  g('G-27-014','Falcon Heritage Foundation',250000,'Dean of Faculty','Cadet programs','Cadet summer research in cyber and space',5,76,65,79600),
+  g('G-26-142','USAFA Endowment',310000,'Athletics','Facilities','Stadium lounge AV upgrade',5,180,172,298400,{endow:true})],
+ reqs:[
+  {id:'R-0454',gift:'G-27-014',type:'Travel',purpose:'Two cadets to the AIAA SciTech conference',cat:'Cadet programs',amt:6200,people:2,by:'df',date:ago(1),status:'Pending',steps:[{role:'a8d',label:'FMG funds certification'},{role:'mec',label:'Commander approval'}],hist:[{t:ago(1),who:'df',what:'Submitted'}]},
+  {id:'R-0453',gift:'G-26-131',type:'Meals',purpose:'Lunch for service day volunteers',cat:'Cadet programs',amt:2400,people:30,by:'a8d',date:ago(4),status:'Rejected',steps:[{role:'a8d',label:'FMG funds certification',done:true},{role:'mec',label:'Commander approval',done:true}],hist:[{t:ago(3),who:'mec',what:'Rejected: $80 a person is over the $65 limit for mentoring meals'},{t:ago(4),who:'a8d',what:'Submitted'}]},
+  {id:'R-0452',gift:'G-27-014',type:'Equipment',purpose:'Software-defined radios for summer research',cat:'Cadet programs',amt:18400,by:'df',date:ago(9),status:'Approved',steps:[{role:'a8d',label:'FMG funds certification',done:true},{role:'mec',label:'Commander approval',done:true}],hist:[{t:ago(7),who:'mec',what:'Approved'},{t:ago(8),who:'a8d',what:'Funds certified'},{t:ago(9),who:'df',what:'Submitted'}]},
+  {id:'R-0451',gift:'G-27-015',type:'Honorarium',purpose:'Leadership series speaker, Feb 2027',cat:'Academic events',amt:7500,by:'a8d',date:ago(6),status:'Pending',steps:[{role:'ja',label:'JA legal review',done:true},{role:'a8d',label:'FMG funds certification',done:true},{role:'vs',label:'Vice Superintendent approval'}],hist:[{t:ago(2),who:'a8d',what:'Funds certified'},{t:ago(4),who:'ja',what:'Legal review: no objection'},{t:ago(6),who:'a8d',what:'Submitted'}]}],
+ recon:[
+  {doc:'GPC statement, Nov',gift:'G-27-014',amt:12650,dfas:12650,rcpt:true},
+  {doc:'GPC statement, Nov',gift:'G-27-015',amt:9800,dfas:9800,rcpt:false},
+  {doc:'Contract FA7000-27-P-0031',gift:'G-26-142',amt:48400,dfas:46400,rcpt:true},
+  {doc:'DTS voucher 7712',gift:'G-27-016',amt:6300,dfas:6300,rcpt:true},
+  {doc:'GPC statement, Nov',gift:'G-26-131',amt:4100,dfas:null,rcpt:false}],
+ plan:[
+  BR('BR-27-001','Dean of Faculty','Cadet summer research travel','Travel',180000,'Q3 FY27','Critical','Approved','Sends 60 cadets to partner labs for summer research','Cadets present at national conferences; feeds capstone pipeline','Appropriated travel funds cover only faculty',70),
+  BR('BR-27-002','Dean of Faculty','Robotics lab collaborative arms','Equipment',120000,'Q2 FY27','High','Approved','Current arms are 11 years old and unsupported','Supports two new robotics courses','Lease option reviewed; costs more over 3 years',66,{concept:'C-024'}),
+  BR('BR-27-003','Commandant of Cadets','Leadership speaker series','Academic events',90000,'Recurring','High','Approved','Six senior leaders a year for the whole wing','Character and leadership outcomes in the cadet survey','Virtual-only format reviewed; lower attendance',64),
+  BR('BR-27-004','Prep School','Tutoring software licenses','Supplies',25000,'Q2 FY27','Medium','FMG review','Math readiness gaps for incoming cadet candidates','Raise Prep School math pass rate','Volunteer tutoring only; not enough capacity',61),
+  BR('BR-27-005','Athletics','Parachute team travel 2027','Travel',45000,'Q3 FY27','High','Approved','National collegiate championship travel','Compete at nationals','Reduce team size; affects scoring',63),
+  BR('BR-27-006','Commandant of Cadets','Honor code case-study library','Academic events',18000,'Q2 FY27','Medium','Dept review','Updated case studies for honor lessons','Used in all four class years','Build in-house; no staff capacity',60),
+  BR('BR-27-007','10th Air Base Wing','Cadet community service day','Cadet programs',26000,'Q4 FY27','Medium','Approved','Annual service day with local partners','Community relations and cadet leadership roles','Smaller event; fewer partners',62),
+  BR('BR-27-008','Dean of Faculty','Astronautics capstone launch fees','Equipment',38000,'Q4 FY27','High','Approved','Launch slot confirmed after the window closed','Cadet-built satellite reaches orbit','Delay to FY28; loses the slot',120,{late:true,lateWhy:'Launch provider confirmed the slot on Sep 3, after the window closed'}),
+  BR('BR-27-009','Athletics','Stadium lounge AV refresh, phase 2','Facilities',60000,'Q4 FY27','Low','Deferred','Phase 2 of the lounge upgrade','Donor and visitor experience','Wait for phase 1 results',58)],
+ snaps:[{t:'2026-08-07',label:'Final baseline at window close',n:8,total:542000,by:'a8d'}],
+ concepts:[
+  {id:'C-031',title:'Cyber range cadet competition',me:'Dean of Faculty',stage:'Developing',deps:'Network approval from 10 CS',files:2,cost:40000,owner:'df',t:ago(12)},
+  {id:'C-030',title:'Prep School STEM summer bridge',me:'Prep School',stage:'Ready for plan',deps:'None',files:3,cost:30000,owner:'df',t:ago(20)},
+  {id:'C-028',title:'Falcon heritage oral history project',me:'Director of Staff',stage:'Idea',deps:'Archives staff time',files:0,cost:12000,owner:'a8d',t:ago(33)},
+  {id:'C-024',title:'Robotics lab modernization',me:'Dean of Faculty',stage:'In budget plan',deps:'Lab power upgrade (done)',files:4,cost:120000,owner:'df',t:ago(190),br:'BR-27-002'}]}}
+
+let S;try{S=JSON.parse(localStorage.getItem('gpat-app'))}catch(e){}
+if(!S||S.v!==VERSION)S=seed();
+const save=()=>{try{localStorage.setItem('gpat-app',JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const R=()=>ROLES[S.role];
+const rname=k=>k==='unit'?'Receiving unit':(ROLES[k]?.name||k);
+const isFMG=()=>S.role==='a8d';
+const myUnit=()=>R().unit||null;
+const giftsV=()=>S.gifts.filter(g=>!myUnit()||g.me===myUnit());
+const reqsV=()=>S.reqs.filter(r=>{const g=gift(r.gift);return !myUnit()||(g&&g.me===myUnit())});
+const gift=id=>S.gifts.find(g=>g.id===id);
+const bal=g=>g.gik?0:g.amt-g.spent;
+const osOpen=()=>{const t=iso(today());return t>=S.settings.osStart&&t<=S.settings.osEnd};
+const br=id=>S.plan.find(x=>x.id===id);
+const canActBR=x=>(x.status==='Dept review'&&S.role==='mec')||(x.status==='FMG review'&&S.role==='a8d');
+const pendingFor=g=>S.reqs.filter(r=>r.gift===g.id&&r.status==='Pending').reduce((a,r)=>a+r.amt,0);
+const tyLimit=g=>g.endow?S.settings.endowDays:S.settings.tyDays;
+const tyDue=g=>g.status==='active'&&g.stage===4;
+const tyDaysLeft=g=>{const acc=g.hist.find(h=>/accepted/i.test(h.what));const base=acc?acc.t:g.rcv;return tyLimit(g)-days(base)};
+const tyLate=g=>tyDue(g)&&tyDaysLeft(g)<0;
+const curStep=r=>r.steps.find(s=>!s.done);
+const canActGift=g=>{if(g.status!=='active'||g.stage>=5)return false;const a=GIFT_ACTOR[g.stage];if(a==='unit')return isFMG()||myUnit()===g.me;return a===S.role};
+const canActReq=r=>r.status==='Pending'&&curStep(r)?.role===S.role;
+const log=(g,what)=>{g.hist.unshift({t:iso(today()),who:S.role,what})};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)};
+function approverFor(type,amt){const s=S.settings;if(type==='Honorarium')return amt<=s.honME?['mec','Commander approval']:amt<=s.honVS?['vs','Vice Superintendent approval']:['supt','Superintendent approval'];return amt<=s.otherME?['mec','Commander approval']:['supt','Superintendent approval']}
+function stepsFor(type,amt){const st=[];if(type==='Honorarium')st.push({role:'ja',label:'JA legal review'});st.push({role:'a8d',label:'FMG funds certification'});const [r,l]=approverFor(type,amt);st.push({role:r,label:l});return st}
+function inbox(){const items=[];
+ S.gifts.forEach(g=>{if(canActGift(g))items.push({kind:'gift',id:g.id,title:g.stage===4?`Send thank-you letter: ${g.donor}`:g.stage===3&&g.gik?`Confirm receipt of gift-in-kind: ${g.donor}`:`${STAGES[g.stage]}: ${g.donor}`,sub:`${g.id} · ${usd(g.amt)} · ${g.me}`,late:g.stage===4&&tyLate(g)})});
+ S.reqs.forEach(r=>{if(canActReq(r)){const g=gift(r.gift);items.push({kind:'req',id:r.id,title:`${curStep(r).label}: ${r.purpose}`,sub:`${r.id} · ${usd(r.amt)} · from ${r.gift}${g?' ('+g.me+')':''}`})}});
+ S.plan.forEach(x=>{if(canActBR(x))items.push({kind:'br',id:x.id,title:`${x.status==='Dept review'?'Endorse':'Validate'} budget requirement: ${x.t}`,sub:`${x.id} · ${usd(x.cost)} · ${x.me}${x.late?' · late entry':''}`})});
+ return items}
+
+const ICONS={dash:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+ inbox:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',
+ gifts:'<path d="M20 12v10H4V12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+ new:'<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>',
+ offer:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+ donors:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ reqs:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+ recon:'<path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+ plan:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ concepts:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
+ reports:'<path d="M18 20V10M12 20V4M6 20v-6"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+ mail:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M22 6l-10 7L2 6"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ warn:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+ dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
+ up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
+ print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+ refresh:'<path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+ camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'};
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]||""}</svg>`;
+const NAV=[['Overview',[['dash','Dashboard'],['inbox','My approvals']]],['Gifts',[['gifts','Gifts'],['new','Log a gift offer'],['offer','Public offer form'],['donors','Donors']]],['Funds',[['reqs','Spending requests'],['recon','DEAMS reconciliation']]],['Planning',[['plan','Budget Open Season'],['concepts','Concepts'],['reports','Reports']]],['Admin',[['settings','Settings']]]];
+
+function chrome(){
+ const ib=inbox().length;
+ const cnt={inbox:ib,gifts:giftsV().filter(g=>g.status==='active'&&g.stage<5).length,reqs:reqsV().filter(r=>r.status==='Pending').length,recon:isFMG()||!myUnit()?S.recon.filter(r=>r.dfas!==r.amt||!r.rcpt).length:0,plan:S.plan.filter(canActBR).length};
+ $('nav').innerHTML=NAV.map(([h,items])=>`<div class="navh">${h}</div>`+items.filter(([k])=>!(k==='recon'&&myUnit())).map(([k,l])=>`<button data-v="${k}" ${S.view===k?'aria-current="page"':''}><span class="lbl">${icon(k)}${l}</span>${cnt[k]?`<span class="n">${cnt[k]}</span>`:''}</button>`).join('')).join('');
+ $('bellN').textContent=ib||'';
+ $('meName').textContent=R().name;$('meAv').textContent=R().ini;
+ $('role').innerHTML=Object.entries(ROLES).map(([k,r])=>`<option value="${k}" ${k===S.role?'selected':''}>${esc(r.title)}</option>`).join('');
+}
+const NAVL=Object.fromEntries(NAV.flatMap(([h,it])=>it.map(([k,l])=>[k,[h,l]])));
+const decorate=h=>h.replace(/(<button[^>]*data-export[^>]*>)/g,'$1'+icon('dl')).replace(/(<button[^>]*data-act="(?:import|restore)"[^>]*>)/g,'$1'+icon('up')).replace(/(<button[^>]*data-act="print"[^>]*>)/g,'$1'+icon('print')).replace(/(<button[^>]*data-act="snap"[^>]*>)/g,'$1'+icon('camera')).replace(/(<button[^>]*data-act="sample"[^>]*>)/g,'$1'+icon('doc')).replace(/(<button[^>]*data-doc="afp:"[^>]*>)/g,'$1'+icon('doc'));
+const phead=(title,sub,btn='')=>{const n=NAVL[S.view];return `<div class="cmd"><span class="crumb">Gift Funds${n?` › ${esc(n[0])}`:''} › <b>${esc(n?n[1]:title)}</b></span><span class="sp"></span>${decorate(btn)}<button data-act="refresh" title="Refresh">${icon('refresh')}Refresh</button></div><div class="phead"><div><h1>${title}</h1><p class="sub">${sub}</p></div></div>`};
+const chipStage=g=>{if(g.status==='declined')return '<span class="chip bad">Declined</span>';if(g.stage>=5)return '<span class="chip good">Complete</span>';if(tyLate(g))return '<span class="chip bad">Thank-you late</span>';if(g.stage===4)return '<span class="chip warn">Thank-you due</span>';return `<span class="chip">${SHORT[g.stage]}</span>`};
+const chipReq=r=>r.status==='Approved'?'<span class="chip good">Approved</span>':r.status==='Rejected'?'<span class="chip bad">Rejected</span>':`<span class="chip warn">Waiting: ${esc(curStep(r)?.label||'')}</span>`;
+
+/* ---------- views ---------- */
+function vDash(){const g=giftsV().filter(x=>x.status==='active'),total=g.filter(x=>x.stage>=4).reduce((a,x)=>a+bal(x),0),pend=g.filter(x=>x.stage<4).length,late=g.filter(tyLate),miss=S.recon.filter(r=>!r.rcpt).length,mis=S.recon.filter(r=>r.dfas!==r.amt).length,ib=inbox();
+ const by=MES.map(m=>[m,g.filter(x=>x.me===m&&x.stage>=4).reduce((a,x)=>a+bal(x),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...by.map(x=>x[1]));
+ const counts=SHORT.map((s,i)=>g.filter(x=>x.stage===i).length);
+ const feed=[];giftsV().forEach(x=>x.hist.forEach(h=>feed.push({...h,ref:x.id,label:x.donor})));reqsV().forEach(r=>r.hist.forEach(h=>feed.push({...h,ref:r.id,label:r.purpose})));feed.sort((a,b)=>b.t.localeCompare(a.t));
+ const pc=planCats(),pl=pc.reduce((a,c)=>a+c.planned,0),src=pc.reduce((a,c)=>a+c.cash+c.ant,0),gaps=pc.filter(c=>c.gap<0).sort((a,b)=>a.gap-b.gap),old=g.filter(x=>x.stage<4).reduce((a,x)=>Math.max(a,days(x.rcv)),0),stale=days(S.deams.last);
+ return phead(myUnit()?`${esc(myUnit())} overview`:'Overview',`${fdate(iso(today()))} · every dollar stays tied to its donor's stated purpose`,`<button class="pri" data-v="new">New gift offer</button>`)+
+ (S.hideGuide?'':guideBar())+`<div class="kpis"><div class="kpi"><div>${usd(total)}</div><small>Available balance</small><button data-v="gifts">${g.filter(x=>x.stage>=4).length} gift sub-accounts</button></div>
+ <div class="kpi ${ib.length?'alert':''}"><div>${ib.length}</div><small>Waiting on you</small><button data-v="inbox">Open my approvals →</button></div>
+ <div class="kpi"><div>${pend}</div><small>Offers in review${pend?` · oldest ${old}d`:''}</small><button data-v="gifts">Review gifts →</button></div>
+ <div class="kpi ${late.length?'alert':''}"><div>${late.length}</div><small>Thank-you letters overdue</small><button data-v="gifts" data-f="late">See which →</button></div>
+ ${myUnit()?'':`<div class="kpi ${mis+miss?'alert':''}"><div>${mis+miss}</div><small>DEAMS variances${stale>S.settings.staleDays?` · data ${stale}d old`:''}</small><button data-v="recon">Open reconciliation →</button></div>`}</div>
+ <div class="card" style="margin-bottom:16px"><h2>Where gifts are in the process</h2><div class="stepper">${SHORT.map((s,i)=>`<div><b class="${counts[i]?'':'z'}">${counts[i]}</b>${s}</div>`).join('')}</div></div>
+ <div class="grid2"><div class="card"><h2>Available balance by mission element</h2>${by.length?by.map(([m,v])=>`<div class="bar"><span>${esc(m)}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><em>${usd(v)}</em></div>`).join(''):'<p class="empty">No available funds yet</p>'}</div>
+ <div class="card"><h2>Needs attention</h2>${ib.slice(0,6).map(x=>`<div class="att"><span class="chip ${x.late?'bad':''}">${x.late?'Late':x.kind==='gift'?'Gift':x.kind==='br'?'Plan':'Request'}</span><a href="#" data-open="${x.kind}:${x.id}" style="color:inherit">${esc(x.title)}</a></div>`).join('')}${myUnit()?'':S.recon.filter(r=>r.dfas!==r.amt).map(r=>`<div class="att"><span class="chip warn">DEAMS</span><span>${esc(r.doc)} · ${r.dfas===null?'not posted':usd(r.amt-r.dfas)+' difference'}</span></div>`).join('')}${!ib.length&&(myUnit()||!S.recon.some(r=>r.dfas!==r.amt))?'<p class="empty">Nothing needs you right now</p>':''}</div>
+ <div class="card"><h2>Recent activity</h2><ul class="feed">${feed.slice(0,6).map(h=>`<li><span class="av">${esc(h.who==='unit'?'U':ROLES[h.who]?.ini||'?')}</span><span><b>${esc(rname(h.who))}</b> ${esc(h.what.charAt(0).toLowerCase()+h.what.slice(1))} · <a href="#" data-open="${h.ref.startsWith('R')?'req':'gift'}:${h.ref}" style="color:inherit">${esc(h.ref)}</a></span><time>${days(h.t)?days(h.t)+'d ago':'today'}</time></li>`).join('')}</ul></div>
+ <div class="card"><h2>Budget Open Season · FY27 plan</h2><div style="font-size:26px;font-weight:600">${usd(pl)}</div><small class="mini">planned requirements · ${usd(src)} in cash and anticipated gifts · ${gaps.length?usd(-gaps.reduce((a,c)=>a+c.gap,0))+' unfunded':'fully covered'}</small><div class="meter" style="height:6px;margin:12px 0"><i style="width:${Math.min(100,src/(pl||1)*100)}%"></i></div>${gaps.slice(0,4).map(c=>`<div class="att"><span style="flex:1">${esc(c.cat)}</span><span class="chip bad">Gap ${usd(-c.gap)}</span></div>`).join('')||'<p class="empty">No funding gaps</p>'}<div class="row"><button class="btn-s btn-g" data-v="plan">Open the plan →</button></div></div></div>`}
+
+function guideBar(){return `<div class="mbar" role="note">${icon('info')}<div><b>Welcome to the Gift Funds demo.</b> It runs on sample data and saves your changes in this browser. Use <b>Signed in as</b> at the top right to act as each person in the process. Things to try:<ol><li><a data-v="inbox">My approvals</a>: certify the SciTech travel request, then switch to the commander to approve it.</li><li><a data-v="offer">Public offer form</a>: offer a gift as a donor, then follow it through legal review and acceptance.</li><li><a data-v="plan">Budget Open Season</a>: see funding gaps by category and generate the Annual Donor Funding Plan.</li><li><a data-v="recon">DEAMS reconciliation</a>: import the sample DEAMS file and assign follow-up on variances.</li></ol></div><button class="x" data-act="hideguide" aria-label="Dismiss">✕</button></div>`}
+function vInbox(){const items=inbox();
+ return phead('My approvals',`Everything waiting on ${esc(R().name)} (${esc(R().title)}). Switch the role at the top right to act as another user.`)+
+ `<div class="card"><div class="inbox">${items.length?items.map(x=>`<div class="ib"><div><b>${esc(x.title)}</b><small>${esc(x.sub)}</small>${x.late?' <span class="chip bad">Overdue</span>':''}</div><button class="pri" data-open="${x.kind}:${x.id}">Open</button></div>`).join(''):'<p class="empty">You\'re all caught up. Nothing is waiting on you.</p>'}</div></div>`}
+
+function vGifts(){const q=(S.q||'').toLowerCase(),f=S.gf||'all';
+ let rows=giftsV().filter(g=>!q||(g.donor+g.id+g.intent+g.me+g.cat).toLowerCase().includes(q));
+ if(f==='open')rows=rows.filter(g=>g.status==='active'&&g.stage<4);if(f==='late')rows=rows.filter(tyLate);if(f==='avail')rows=rows.filter(g=>g.status==='active'&&g.stage>=4);if(f==='closed')rows=rows.filter(g=>g.status!=='active');
+ const tab=(k,l)=>`<button role="tab" data-gf="${k}" aria-selected="${f===k}">${l}</button>`;
+ return phead('Gifts','One record per gift, from offer to thank-you letter. Select a row to open it.',`<span class="row" style="margin:0"><button class="btn-g" data-export="gifts">Export CSV</button><button class="pri" data-v="new">New gift offer</button></span>`)+
+ `<div class="tabs" role="tablist">${tab('all','All')}${tab('open','In review')}${tab('avail','Funds available')}${tab('late','Thank-you overdue')}${tab('closed','Declined')}</div>
+ <div class="tools"><input id="q" type="search" placeholder="Filter by donor, purpose or unit" value="${esc(S.q||'')}" aria-label="Filter gifts"></div><div class="card" style="padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Gift</th><th>Donor</th><th>Donor's purpose</th><th>Unit</th><th>Stage</th><th class="num">Amount</th><th class="num">Available</th></tr></thead><tbody>
+ ${rows.map(g=>`<tr class="click" data-g="${g.id}" tabindex="0"><td style="white-space:nowrap;font-weight:600">${g.id}</td><td>${esc(g.donor)}</td><td>${esc(g.intent)}</td><td>${esc(g.me)}</td><td>${chipStage(g)}</td><td class="num">${usd(g.amt)}</td><td class="num">${g.gik?'<span class="mini">In-kind</span>':g.stage>=4&&g.status==='active'?usd(bal(g))+`<div class="meter"><i style="width:${Math.max(0,bal(g)/g.amt*100).toFixed(0)}%"></i></div>`:'<span class="mini">Not yet</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No gifts match</td></tr>'}</tbody></table></div></div>`}
+
+function ledger(g){const dep=g.hist.find(h=>/Deposited/.test(h.what)),ap=S.reqs.filter(r=>r.gift===g.id&&r.status==='Approved'),pr=S.reqs.filter(r=>r.gift===g.id&&r.status==='Pending'),prior=g.spent-ap.reduce((a,r)=>a+r.amt,0);
+ const rows=[[dep?dep.t:g.rcv,'Deposit',g.dep||'DD 1131',g.amt]];if(prior>0)rows.push(['','Expenditures','Prior obligations (DEAMS)',-prior]);ap.forEach(r=>rows.push([r.hist[0]?.t||r.date,'Commitment',r.id+' · '+r.purpose,-r.amt]));
+ let run=0;return `<div class="sec">Sub-ledger</div><div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Entry</th><th>Reference</th><th class="num">Amount</th><th class="num">Balance</th></tr></thead><tbody>${rows.map(r=>{run+=r[3];return `<tr><td style="white-space:nowrap">${r[0]?sdate(r[0]):'—'}</td><td>${r[1]}</td><td>${esc(r[2])}</td><td class="num">${r[3]<0?'('+usd(-r[3])+')':usd(r[3])}</td><td class="num">${usd(run)}</td></tr>`}).join('')}${pr.map(r=>`<tr class="memo"><td style="white-space:nowrap">${sdate(r.date)}</td><td>Pending</td><td>${esc(r.id+' · '+r.purpose)}</td><td class="num">(${usd(r.amt)})</td><td class="num">memo</td></tr>`).join('')}</tbody></table></div>`}
+function giftDrawer(id){const g=gift(id);if(!g)return;const act=canActGift(g),actor=GIFT_ACTOR[g.stage];
+ const reqs=S.reqs.filter(r=>r.gift===g.id);
+ let action='';
+ if(g.status==='declined')action='<p class="check bad">This gift was declined.</p>';
+ else if(g.stage>=5)action='<p class="check ok">All steps complete. Funds remain available for the donor\'s purpose.</p>';
+ else if(!act)action=`<p class="mini">Waiting on ${esc(actor==='unit'?g.me+' (receiving unit)':rname(actor)+' ('+ROLES[actor].title+')')}. Switch role at top right to act as them.</p>`;
+ else if(g.stage===0)action=`<div class="row"><button class="pri" data-ga="send">Send acceptance package to JA</button><button class="btn-g" data-doc="summary:${g.id}">Preview staff summary</button></div>`;
+ else if(g.stage===1)action=`<label for="gc">Comment (required to return)</label><textarea id="gc" rows="2" placeholder="Optional for approval"></textarea><div class="row"><button class="pri" data-ga="ja-ok">No legal objection</button><button class="btn-g btn-d" data-ga="ja-ret">Return to FMG</button><button class="btn-g" data-doc="summary:${g.id}">View package</button></div>`;
+ else if(g.stage===2)action=`<label for="gc">Comment (required to decline)</label><textarea id="gc" rows="2"></textarea><div class="row"><button class="pri" data-ga="accept">Accept gift</button><button class="btn-g btn-d" data-ga="decline">Decline</button><button class="btn-g" data-doc="accept:${g.id}">Preview acceptance letter</button></div>`;
+ else if(g.stage===3&&g.gik)action=`<p class="mini">Gift-in-kind. Confirm the property arrived and is on the unit's property record. The donor's tracking page updates automatically.</p><div class="fgrid"><div><label for="gkb">Received by</label><input id="gkb" value="${esc(g.me)} property custodian"></div><div><label for="gkl">Location</label><input id="gkl" placeholder="Building and room"></div></div><div class="row"><button class="pri" data-ga="gikrcv">Confirm physical receipt</button></div>`;
+ else if(g.stage===3)action=`<div class="fgrid"><div><label for="gdep">DD 1131 number</label><input id="gdep" value="1131-${g.id.slice(2)}"></div><div><label for="gdd">Deposit date</label><input id="gdd" type="date" value="${iso(today())}"></div></div><div class="row"><button class="pri" data-ga="deposit">Record deposit and open sub-account</button></div>`;
+ else if(g.stage===4)action=`<p class="mini">${tyLate(g)?`<b style="color:var(--red)">${-tyDaysLeft(g)} days overdue.</b>`:`Due in ${tyDaysLeft(g)} days.`} Letters are due within ${tyLimit(g)} days${g.endow?' (Endowment gift)':''}, copying FMG.</p><div class="row"><button class="btn-g" data-doc="thanks:${g.id}">Draft thank-you letter</button><button class="pri" data-ga="thanks">Mark letter sent</button></div>`;
+ $('drawer').innerHTML=`<div class="mhead"><h2>${g.id} · ${esc(g.donor)}</h2><button id="close" class="btn-s btn-g">Close</button></div>${chipStage(g)}
+ <dl style="margin-top:14px"><dt>${g.gik?'Estimated value':'Amount'}</dt><dd>${usd(g.amt)}${g.gik?' <span class="mini">(gift-in-kind)</span>':''}</dd>${g.src?`<dt>Received via</dt><dd>${esc(g.src)}</dd>`:''}${g.gik&&g.stage>=4?`<dt>Received by</dt><dd>${esc(g.rcvBy||g.me)}</dd>`:''}${g.stage>=4&&!g.gik?`<dt>Spent or committed</dt><dd>${usd(g.spent)}</dd><dt>Available</dt><dd><b>${usd(bal(g))}</b>${pendingFor(g)?` <span class="mini">(${usd(pendingFor(g))} in pending requests)</span>`:''}</dd><dt>Sub-account</dt><dd>${esc(g.sub)}</dd><dt>DD 1131</dt><dd>${esc(g.dep)}</dd>`:''}<dt>Donor's purpose</dt><dd>${esc(g.intent)}</dd><dt>Category</dt><dd>${esc(g.cat)}</dd><dt>Unit</dt><dd>${esc(g.me)}</dd><dt>Received</dt><dd>${fdate(g.rcv)}</dd>${g.ty?`<dt>Thank-you sent</dt><dd>${fdate(g.ty)}</dd>`:''}</dl>
+ ${g.stage>=4&&!g.gik?ledger(g):''}
+ <div class="sec">Process</div><ol class="steps">${STAGES.slice(0,5).map((s,i)=>`<li class="${g.stage>i||g.stage>=5?'done':g.stage===i&&g.status==='active'?'now':''}"><span>${s}<small>${STEP_HELP[i]}</small></span></li>`).join('')}</ol>
+ <div class="sec">Next action</div>${action}
+ <div class="sec">Documents</div><div class="row" style="margin-top:4px"><button class="btn-s btn-g" data-doc="summary:${g.id}">Staff summary</button>${g.stage>=2?`<button class="btn-s btn-g" data-doc="accept:${g.id}">Acceptance letter</button>`:''}${g.stage>=4?`<button class="btn-s btn-g" data-doc="thanks:${g.id}">Thank-you letter</button>`:''}</div>
+ ${g.stage>=4?`<div class="sec">Spending requests (${reqs.length})</div>${reqs.length?reqs.map(r=>`<div class="att"><a href="#" data-open="req:${r.id}" style="color:inherit;flex:1">${r.id} · ${esc(r.purpose)}</a><span class="num">${usd(r.amt)}</span>${chipReq(r)}</div>`).join(''):'<p class="mini">None yet.</p>'}${g.status==='active'?`<div class="row"><button class="btn-s btn-g" data-newreq="${g.id}">New request from this gift</button></div>`:''}`:''}
+ <div class="sec">History</div><ul class="hist">${g.hist.map(h=>`<li>${esc(h.what)}<small>${esc(rname(h.who))} · ${fdate(h.t)}</small></li>`).join('')}</ul>`;
+ $('drawer').dataset.g=g.id;$('drawer').dataset.r='';$('drawer').dataset.b='';$('drawer').classList.add('open');$('close').focus()}
+
+function reqDrawer(id){const r=S.reqs.find(x=>x.id===id);if(!r)return;const g=gift(r.gift),cs=curStep(r);
+ $('drawer').innerHTML=`<div class="mhead"><h2>${r.id} · ${esc(r.type)}</h2><button id="close" class="btn-s btn-g">Close</button></div>${chipReq(r)}
+ <dl style="margin-top:14px"><dt>Purpose</dt><dd>${esc(r.purpose)}</dd><dt>Amount</dt><dd>${usd(r.amt)}${r.people?` <span class="mini">(${r.people} people, ${usd(r.amt/r.people)} each)</span>`:''}</dd><dt>Paid from</dt><dd><a href="#" data-open="gift:${r.gift}" style="color:inherit">${r.gift}</a>${g?` · ${esc(g.intent)}`:''}</dd><dt>Unit</dt><dd>${esc(g?.me||'')}</dd><dt>Submitted</dt><dd>${esc(rname(r.by))} · ${fdate(r.date)}</dd></dl>
+ <div class="sec">Routing</div><ol class="steps">${r.steps.map(s=>`<li class="${s.done?'done':s===cs&&r.status==='Pending'?'now':''}"><span>${esc(s.label)}<small>${esc(ROLES[s.role].name)} · ${esc(ROLES[s.role].title)}</small></span></li>`).join('')}</ol>
+ ${canActReq(r)?`<div class="sec">Your decision</div><label for="rcm">Comment (required to reject)</label><textarea id="rcm" rows="2"></textarea><div class="row"><button class="pri" data-ra="ok">${cs.role==='a8d'?'Certify funds':cs.role==='ja'?'No legal objection':'Approve'}</button><button class="btn-g btn-d" data-ra="no">Reject</button><button class="btn-g" data-doc="reqsum:${r.id}">Staff summary</button></div>`:r.status==='Pending'?`<p class="mini">Waiting on ${esc(ROLES[cs.role].name)} (${esc(ROLES[cs.role].title)}).</p><div class="row"><button class="btn-s btn-g" data-doc="reqsum:${r.id}">Staff summary</button></div>`:`<div class="row"><button class="btn-s btn-g" data-doc="reqsum:${r.id}">Staff summary</button></div>`}
+ <div class="sec">History</div><ul class="hist">${r.hist.map(h=>`<li>${esc(h.what)}<small>${esc(rname(h.who))} · ${fdate(h.t)}</small></li>`).join('')}</ul>`;
+ $('drawer').dataset.r=r.id;$('drawer').dataset.g='';$('drawer').dataset.b='';$('drawer').classList.add('open');$('close').focus()}
+
+function vNew(){return phead('Log a gift offer','The intake form FMG or a unit fills in when an offer or check arrives. Saving it starts the acceptance workflow.')+
+ `<form id="nf" class="card" style="max-width:720px"><div class="fgrid"><div><label for="nd">Donor</label><input id="nd" required placeholder="Person, foundation or company" list="donorList"><datalist id="donorList">${[...new Set(S.gifts.map(g=>g.donor))].map(d=>`<option value="${esc(d)}">`).join('')}</datalist></div>
+ <div><label for="na">Amount (USD)</label><input id="na" type="number" min="1" step="1" required></div>
+ <div><label for="nm">Receiving mission element</label><select id="nm">${MES.map(m=>`<option ${myUnit()===m?'selected':''}>${m}</option>`).join('')}</select></div>
+ <div><label for="nc">Category</label><select id="nc">${CATS.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ <div><label for="nr">Date received</label><input id="nr" type="date" value="${iso(today())}" max="${iso(today())}"></div>
+ <div><label for="nf2">Form of gift</label><select id="nf2"><option>Check</option><option>Offer letter</option><option>Endowment transfer</option><option>In-kind (property)</option></select></div></div>
+ <label for="ni">Donor's stated purpose</label><textarea id="ni" rows="2" required placeholder="Exactly as written in the offer letter or the check memo"></textarea>
+ <label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="nk" style="width:auto"> The check memo or letter names a program</label>
+ <div id="nerr"></div><div class="row"><button class="pri" type="submit">Save and start acceptance workflow</button><button type="button" class="btn-g" data-v="gifts">Cancel</button></div></form>`}
+
+function vReqs(){const opts=giftsV().filter(g=>g.status==='active'&&g.stage>=4&&!g.gik).map(g=>`<option value="${g.id}" ${S.newreq===g.id?'selected':''}>${g.id} · ${esc(g.intent)} (${usd(bal(g)-pendingFor(g))} left)</option>`).join('');
+ const rows=reqsV().slice().sort((a,b)=>b.id.localeCompare(a.id));
+ return phead('Spending requests','Each request is checked against the gift\'s purpose and balance, then routed through JA, FMG and the approving authority by USAFAI 51-601 thresholds.',`<button class="btn-g" data-export="reqs">Export CSV</button>`)+
+ `<div class="grid2"><form id="rf" class="card"><h2>New request</h2>${opts?`
+ <label for="rg">Pay from gift</label><select id="rg">${opts}</select>
+ <div class="fgrid"><div><label for="rt">Type</label><select id="rt">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+ <div><label for="rc">Category of use</label><select id="rc">${CATS.map(m=>`<option>${m}</option>`).join('')}</select></div></div>
+ <label for="rp">Purpose</label><input id="rp" required placeholder="e.g. Guest speaker for leadership series">
+ <div class="fgrid"><div><label for="ra">Amount (USD)</label><input id="ra" type="number" min="1" step="1" required></div><div id="rpw" hidden><label for="rn">Number of people</label><input id="rn" type="number" min="1" step="1"></div></div>
+ <div id="rchk"></div><div class="row"><button class="pri" type="submit">Submit for approval</button></div>`:'<p class="empty">No gifts with available funds for your unit yet.</p>'}</form>
+ <div class="card"><h2>Requests</h2><div class="scroll"><table class="stack"><thead><tr><th>Request</th><th>Purpose</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="click" data-r="${r.id}" tabindex="0"><td style="white-space:nowrap"><b>${r.id}</b><br><span class="mini">${r.gift}</span></td><td>${esc(r.purpose)}</td><td class="num">${usd(r.amt)}</td><td>${chipReq(r)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No requests yet</td></tr>'}</tbody></table></div></div></div>`}
+function chk(){const g=gift($('rg')?.value),a=+$('ra')?.value||0,c=$('rc')?.value,t=$('rt')?.value,n=+$('rn')?.value||0;if(!g||!$('rchk'))return null;
+ if($('rpw'))$('rpw').hidden=t!=='Meals';
+ const p=[];const left=bal(g)-pendingFor(g);
+ if(c!==g.cat)p.push(`Doesn't match the donor's purpose (${g.cat}: "${g.intent}")`);
+ if(a>left)p.push(`Only ${usd(left)} left in ${g.id} after pending requests`);
+ if(t==='Meals'&&a&&!n)p.push('Enter the number of people for a meal request');
+ if(t==='Meals'&&n&&a/n>S.settings.meal)p.push(`${usd(a/n)} a person is over the ${usd(S.settings.meal)} limit for mentoring meals`);
+ const route=stepsFor(t,a).map(s=>s.label.replace(' approval','').replace(' funds certification','').replace(' legal review','')).join(' → ');
+ $('rchk').innerHTML=a?(p.length?`<div class="check bad">${p.map(esc).join('<br>')}</div>`:`<div class="check ok">Matches donor intent · balance OK · routes ${esc(route)}</div>`):'';return {g,a,c,t,n,p}}
+
+function vRecon(){const iss=S.recon.filter(r=>r.dfas!==r.amt).length,mr=S.recon.filter(r=>!r.rcpt).length,d=S.settings.rcptDay,age=days(S.deams.last),stale=age>S.settings.staleDays;
+ return phead('DEAMS reconciliation',`Daily cross-check of the gift sub-ledgers against the DEAMS Power BI gift fund export. Last import ${fdate(S.deams.last)}. Receipts are due to FMG by the ${d}th.`,`<span class="row" style="margin:0"><button class="btn-g" data-act="sample">Sample DEAMS file</button><button class="pri" data-act="import">Import DEAMS export (CSV)</button></span>`)+
+ (stale?`<div class="check bad" style="margin-bottom:16px">DEAMS data is ${age} days old. Import today's Power BI export to refresh balances. In production this import runs automatically each morning.</div>`:'')+
+ `<div class="kpis"><div class="kpi"><div>${S.recon.length-iss}/${S.recon.length}</div><small>Charges matched to DEAMS</small></div><div class="kpi ${iss?'alert':''}"><div>${iss}</div><small>Variances</small></div><div class="kpi ${mr?'alert':''}"><div>${mr}</div><small>Missing receipts</small></div><div class="kpi ${stale?'alert':''}"><div>${age?age+'d':'Today'}</div><small>Data age</small></div></div>
+ <div class="card" style="padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Document</th><th>Gift</th><th>Unit</th><th class="num">Sub-ledger</th><th class="num">DEAMS</th><th>Match</th><th>Receipts</th><th>Follow-up</th></tr></thead><tbody>
+ ${S.recon.map((r,i)=>{const g=gift(r.gift);return `<tr><td>${esc(r.doc)}</td><td style="white-space:nowrap">${esc(r.gift)}</td><td>${esc(g?.me||'')}</td><td class="num">${r.amt?usd(r.amt):'—'}</td><td class="num">${r.dfas===null?'—':usd(r.dfas)}</td><td>${r.dfas===r.amt?'<span class="chip good">Matched</span>':r.dfas===null?'<span class="chip warn">Not posted</span>':!r.amt?'<span class="chip bad">Not in sub-ledger</span>':`<span class="chip warn">${usd(Math.abs(r.amt-r.dfas))} variance</span>`}</td><td>${r.rcpt?'<span class="chip good">On file</span>':`<button class="btn-s btn-g" data-rc="${i}">Mark received</button>`}</td><td>${r.dfas===r.amt?'':r.fu?`<span class="mini">${esc(r.fu)}</span>`:isFMG()?`<button class="btn-s btn-g" data-fu="${i}">Assign to unit</button>`:''}</td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="grid2" style="margin-top:16px"><form id="cf" class="card"><h2>Record a charge</h2><div class="fgrid"><div><label for="cd">Document</label><input id="cd" required placeholder="e.g. GPC statement, Dec"></div><div><label for="cg">Gift</label><select id="cg">${S.gifts.filter(g=>g.stage>=4&&!g.gik).map(g=>`<option>${g.id}</option>`).join('')}</select></div><div><label for="ca">Amount (USD)</label><input id="ca" type="number" min="1" step="0.01" required></div></div><div class="row"><button class="pri" type="submit">Add charge</button></div></form>
+ <div class="card"><h2>Import history</h2><p class="mini" style="margin-top:-6px">Every run is kept and cannot be edited.</p><div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>File</th><th class="num">Rows</th><th class="num">Matched</th><th class="num">New</th></tr></thead><tbody>${S.deams.runs.map(x=>`<tr><td>${fdate(x.t)}</td><td>${esc(x.file)}</td><td class="num">${x.rows}</td><td class="num">${x.m}</td><td class="num">${x.n}</td></tr>`).join('')}</tbody></table></div></div></div>
+ <p class="note">Import a CSV with columns <code>document,gift,amount</code>. Rows are matched on document and gift; anything DEAMS shows that the sub-ledger doesn't is flagged. In production, the DEAMS Power BI gift fund export is pulled each morning and this check runs on its own, with alerts to FMG on variances or stale data.</p>`}
+
+function planCats(){const act=S.gifts.filter(g=>g.status==='active');return [...CATS,'Unrestricted'].map(c=>{const inC=g=>c==='Unrestricted'?/^unrestricted/i.test(g.intent):g.cat===c&&!/^unrestricted/i.test(g.intent);
+ const cash=act.filter(g=>inC(g)&&g.stage>=4&&!g.gik).reduce((a,g)=>a+bal(g)-pendingFor(g),0),com=act.filter(g=>inC(g)&&g.stage>=4).reduce((a,g)=>a+pendingFor(g),0),ant=act.filter(g=>inC(g)&&g.stage<4&&!g.gik).reduce((a,g)=>a+g.amt,0),planned=S.plan.filter(x=>x.cat===c&&x.status!=='Deferred').reduce((a,x)=>a+x.cost,0);
+ return {cat:c,cash,com,ant,planned,gap:cash+ant-planned}}).filter(c=>c.cash||c.com||c.ant||c.planned)}
+const chipBR=x=>x.status==='Approved'?'<span class="chip good">In plan</span>':x.status==='Deferred'?'<span class="chip">Deferred</span>':`<span class="chip warn">${x.status}</span>`;
+function vPlan(){const s=S.settings,open=osOpen(),pc=planCats(),T=k=>pc.reduce((a,c)=>a+c[k],0),gapSum=-pc.filter(c=>c.gap<0).reduce((a,c)=>a+c.gap,0),rows=S.plan.filter(x=>!myUnit()||x.me===myUnit());
+ return phead('Budget Open Season',`FY27 window ${fdate(s.osStart)} to ${fdate(s.osEnd)} · <b>${open?'Open now':'Closed'}</b>. Units enter requirements; mission elements endorse; FMG validates them into the Annual Donor Funding Plan.`,`<span class="row" style="margin:0"><button class="btn-g" data-export="plan">Export CSV</button>${isFMG()?'<button class="btn-g" data-act="snap">Take snapshot</button>':''}<button class="pri" data-doc="afp:">Annual Donor Funding Plan</button></span>`)+
+ `<div class="kpis"><div class="kpi"><div>${usd(T('planned'))}</div><small>Planned requirements</small></div><div class="kpi"><div>${usd(T('cash'))}</div><small>Cash available (uncommitted)</small></div><div class="kpi"><div>${usd(T('com'))}</div><small>Committed, pending approval</small></div><div class="kpi"><div>${usd(T('ant'))}</div><small>Anticipated gifts</small></div><div class="kpi ${gapSum?'alert':''}"><div>${usd(gapSum)}</div><small>Unfunded gaps (${pc.filter(c=>c.gap<0).length} categories)</small></div></div>
+ <div class="card" style="padding:4px 8px;margin-bottom:16px"><div class="scroll"><table class="stack"><thead><tr><th>Category</th><th class="num">Cash available</th><th class="num">Committed</th><th class="num">Anticipated</th><th class="num">Planned</th><th class="num">Remaining / gap</th></tr></thead><tbody>${pc.map(c=>`<tr><td><b>${esc(c.cat)}</b>${c.cat==='Unrestricted'?'<br><span class="mini">Can fill any category</span>':''}</td><td class="num">${usd(c.cash)}</td><td class="num">${usd(c.com)}</td><td class="num">${usd(c.ant)}</td><td class="num">${usd(c.planned)}</td><td class="num">${c.gap<0?`<span class="chip bad">Gap ${usd(-c.gap)}</span>`:usd(c.gap)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card" style="padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Requirement</th><th>Unit</th><th>Category</th><th>Priority</th><th>Timeline</th><th class="num">Cost</th><th>Status</th></tr></thead><tbody>
+ ${rows.map(x=>`<tr class="click" data-br="${x.id}" tabindex="0"><td><b>${esc(x.t)}</b><br><span class="mini">${x.id}${x.concept?' · from '+x.concept:''}</span>${x.late?' <span class="chip warn">Late entry</span>':''}</td><td>${esc(x.me)}</td><td>${esc(x.cat)}</td><td>${esc(x.pri)}</td><td>${esc(x.tl)}</td><td class="num">${usd(x.cost)}</td><td>${chipBR(x)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No requirements yet</td></tr>'}</tbody></table></div></div>
+ <form id="brf" class="card" style="margin-top:16px"><h2>Submit a requirement</h2>${open?'':`<div class="check bad" style="margin-bottom:8px">The Open Season window closed ${fdate(s.osEnd)}. You can still submit, but it is flagged as a late entry, needs a justification and is recorded in the audit history.</div>`}
+ <div class="fgrid"><div><label for="bt">Requirement</label><input id="bt" required></div><div><label for="bm">Unit</label><select id="bm">${MES.map(m=>`<option ${myUnit()===m?'selected':''}>${m}</option>`).join('')}</select></div><div><label for="bc">Category</label><select id="bc">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label for="bco">Estimated cost (USD)</label><input id="bco" type="number" min="1" required></div><div><label for="btl">Timeline</label><select id="btl">${TL.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label for="bp">Priority</label><select id="bp">${PRI.map(c=>`<option ${c==='Medium'?'selected':''}>${c}</option>`).join('')}</select></div></div>
+ <label for="bw">Rationale</label><textarea id="bw" rows="2" required></textarea><label for="bo">Expected outcome</label><textarea id="bo" rows="2" required></textarea><label for="ba">Alternatives considered</label><textarea id="ba" rows="2" required></textarea>${open?'':'<label for="bl">Late-entry justification</label><textarea id="bl" rows="2" required></textarea>'}
+ <div class="row"><button class="pri" type="submit">Submit for endorsement</button></div></form>
+ <div class="card" style="margin-top:16px"><h2>Snapshots</h2><p class="mini" style="margin-top:-6px">Read-only copies of the plan, kept for audit. The baseline is taken automatically when the window closes.</p><div class="scroll"><table class="ledger"><thead><tr><th>Date</th><th>Snapshot</th><th class="num">Requirements</th><th class="num">Planned total</th><th>By</th></tr></thead><tbody>${S.snaps.map(x=>`<tr><td>${fdate(x.t)}</td><td>${esc(x.label)}</td><td class="num">${x.n}</td><td class="num">${usd(x.total)}</td><td>${esc(rname(x.by))}</td></tr>`).join('')}</tbody></table></div></div>`}
+function brDrawer(id){const x=br(id);if(!x)return;const cn=x.concept&&S.concepts.find(c=>c.id===x.concept);
+ $('drawer').innerHTML=`<div class="mhead"><h2>${x.id} · ${esc(x.t)}</h2><button id="close" class="btn-s btn-g">Close</button></div>${chipBR(x)}${x.late?' <span class="chip warn">Late entry</span>':''}
+ <dl style="margin-top:14px"><dt>Unit</dt><dd>${esc(x.me)}</dd><dt>Category</dt><dd>${esc(x.cat)}</dd><dt>Cost</dt><dd>${usd(x.cost)}</dd><dt>Timeline</dt><dd>${esc(x.tl)}</dd><dt>Priority</dt><dd>${esc(x.pri)}</dd><dt>Rationale</dt><dd>${esc(x.why)}</dd><dt>Expected outcome</dt><dd>${esc(x.out)}</dd><dt>Alternatives</dt><dd>${esc(x.alt)}</dd>${x.late?`<dt>Late justification</dt><dd>${esc(x.lateWhy)}</dd>`:''}${cn?`<dt>Concept</dt><dd>${cn.id} · ${esc(cn.title)}</dd>`:''}</dl>
+ <div class="sec">Review</div><ol class="steps">${[['Unit submits','Resource advisor'],['Mission element endorses','Mission element commander'],['FMG validates into the plan','Donor Funds Officer']].map((st,i)=>{const lv={'Dept review':1,'FMG review':2,'Approved':3,'Deferred':3}[x.status];return `<li class="${lv>i?'done':lv===i?'now':''}"><span>${st[0]}<small>${st[1]}</small></span></li>`}).join('')}</ol>
+ ${canActBR(x)?`<div class="sec">Your decision</div><label for="bcm">Comment (required to return or defer)</label><textarea id="bcm" rows="2"></textarea><div class="row"><button class="pri" data-ba="ok">${x.status==='Dept review'?'Endorse':'Validate into plan'}</button><button class="btn-g btn-d" data-ba="no">${x.status==='Dept review'?'Return to unit':'Defer to FY28'}</button></div>`:''}
+ <div class="sec">History</div><ul class="hist">${x.hist.map(h=>`<li>${esc(h.what)}<small>${esc(rname(h.who))} · ${fdate(h.t)}</small></li>`).join('')}</ul>`;
+ $('drawer').dataset.b=x.id;$('drawer').dataset.g='';$('drawer').dataset.r='';$('drawer').classList.add('open');$('close').focus()}
+const CST=['Idea','Developing','Ready for plan','In budget plan'];
+function vConcepts(){const rows=S.concepts.filter(c=>!myUnit()||c.me===myUnit());
+ return phead('Concepts','Early ideas, before they are budget requirements. Track maturity and dependencies, then move a ready concept into the Budget Open Season plan with one click.')+
+ `<div class="card" style="padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Concept</th><th>Unit</th><th>Stage</th><th>Dependencies</th><th class="num">Files</th><th class="num">Rough cost</th><th></th></tr></thead><tbody>
+ ${rows.map(c=>`<tr><td><b>${esc(c.title)}</b><br><span class="mini">${c.id} · updated ${fdate(c.t)}</span></td><td>${esc(c.me)}</td><td>${c.br?`<span class="chip good">In plan · ${c.br}</span>`:`<select data-cst="${c.id}" aria-label="Stage" style="padding:4px 6px;font-size:13px">${CST.slice(0,3).map(x=>`<option ${c.stage===x?'selected':''}>${x}</option>`).join('')}</select>`}</td><td>${esc(c.deps)}</td><td class="num">${c.files}</td><td class="num">${usd(c.cost)}</td><td>${c.br?`<button class="btn-s btn-g" data-open="br:${c.br}">Open</button>`:c.stage==='Ready for plan'?`<button class="btn-s pri" data-c2p="${c.id}">Add to budget plan</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>
+ <form id="cnf" class="card" style="margin-top:16px"><h2>New concept</h2><div class="fgrid"><div><label for="ct">Concept</label><input id="ct" required></div><div><label for="cm">Unit</label><select id="cm">${MES.map(m=>`<option ${myUnit()===m?'selected':''}>${m}</option>`).join('')}</select></div><div><label for="cdp">Dependencies</label><input id="cdp" placeholder="e.g. facility approval"></div><div><label for="cc">Rough cost (USD)</label><input id="cc" type="number" min="0"></div></div><div class="row"><button class="pri" type="submit">Save concept</button></div></form>`}
+function vOffer(){const done=S.lastOffer&&gift(S.lastOffer);
+ return phead('Public gift offer form','The page donors use on the Academy website. Each offer lands in Gifts as a new offer for FMG, and the donor gets an automatic acknowledgment.')+
+ `<div class="card pub" style="max-width:760px">${done?`<h2>Thank you, ${esc(done.donor)}</h2><p>Your offer has been received. Reference number <b>${done.id}</b>.</p><p class="mini">An acknowledgment was sent to the email address you gave. The Donor Funds Program reviews each offer, including legal review, before the Academy accepts it. You will receive an acceptance letter once that is complete.</p><div class="row"><button class="btn-g" data-act="offer-again">Submit another offer</button><button class="pri" data-open="gift:${done.id}">See it as FMG</button></div>`:
+ `<h2>Offer a gift to the U.S. Air Force Academy</h2><p class="mini" style="margin-top:-6px">Every offer is reviewed under Department of the Air Force gift rules, and accepted gifts are used only for the purpose you designate.</p><form id="of"><div class="fgrid"><div><label for="ot">I am giving as</label><select id="ot"><option>An individual</option><option>An organization</option></select></div><div><label for="on">Full name or organization</label><input id="on" required></div><div><label for="oe">Email</label><input id="oe" type="email" required></div><div><label for="oph">Phone</label><input id="oph" type="tel"></div><div><label for="ok">Type of gift</label><select id="ok"><option>Cash or check</option><option>Gift-in-kind (property or equipment)</option></select></div><div><label for="oa">Amount or estimated value (USD)</label><input id="oa" type="number" min="1" required></div><div><label for="ou">Academy program to support</label><select id="ou">${MES.map(m=>`<option>${m}</option>`).join('')}</select></div><div><label for="oc">Area</label><select id="oc">${CATS.map(m=>`<option>${m}</option>`).join('')}</select></div></div>
+ <label for="op">Purpose of the gift</label><textarea id="op" rows="2" required placeholder="Describe what you would like your gift to support. For property, describe the item and its condition."></textarea>
+ <label style="font-weight:500;display:flex;gap:8px;align-items:center"><input type="checkbox" id="oan" style="width:auto"> Please list my gift as anonymous</label>
+ <label for="ob">Do you or your organization have a contract, bid or other business pending with the Air Force?</label><select id="ob"><option>No</option><option>Yes</option></select>
+ <label style="font-weight:500;display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="oag" style="width:auto;margin-top:3px" required> I understand the Academy may decline a gift, and that the gift becomes Academy property once accepted.</label>
+ <div class="row"><button class="pri" type="submit">Submit offer</button></div></form>`}</div>`}
+
+function donors(){const m={};S.gifts.forEach(g=>{const d=m[g.donor]||(m[g.donor]={name:g.donor,n:0,total:0,last:'',open:0,late:0});d.n++;if(g.status==='active')d.total+=g.amt;if(g.rcv>d.last)d.last=g.rcv;if(g.stage===4)d.open++;if(tyLate(g))d.late++});return Object.values(m).sort((a,b)=>b.total-a.total)}
+function vDonors(){const D=donors();
+ return phead('Donors','Every donor, what they\'ve given and whether stewardship is up to date. Select a donor to see their gifts.',`<button class="btn-g" data-export="donors">Export CSV</button>`)+
+ `<div class="card" style="padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr><th>Donor</th><th class="num">Gifts</th><th class="num">Total accepted or pending</th><th>Last gift</th><th>Stewardship</th></tr></thead><tbody>
+ ${D.map(d=>`<tr class="click" data-donor="${esc(d.name)}" tabindex="0"><td><b>${esc(d.name)}</b></td><td class="num">${d.n}</td><td class="num">${usd(d.total)}</td><td>${fdate(d.last)}</td><td>${d.late?'<span class="chip bad">Thank-you overdue</span>':d.open?'<span class="chip warn">Thank-you due</span>':'<span class="chip good">Up to date</span>'}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+function reportData(k){const G=giftsV();
+ if(k==='bal')return {title:'Balances by gift',cols:['Gift','Donor','Unit','Purpose','Amount','Spent','Available','Stage'],rows:G.map(g=>[g.id,g.donor,g.me,g.intent,g.amt,g.stage>=4?g.spent:0,g.stage>=4&&g.status==='active'?bal(g):0,g.status==='declined'?'Declined':SHORT[g.stage]]),money:[4,5,6]};
+ if(k==='cat'){const rows=CATS.map(c=>{const gs=G.filter(g=>g.cat===c&&g.status==='active');return [c,gs.length,gs.reduce((a,g)=>a+g.amt,0),gs.filter(g=>g.stage>=4).reduce((a,g)=>a+g.spent,0),gs.filter(g=>g.stage>=4).reduce((a,g)=>a+bal(g),0)]}).filter(r=>r[1]);return {title:'Funds by category',cols:['Category','Gifts','Received','Spent','Available'],rows,money:[2,3,4],chart:[0,4]}}
+ if(k==='unit'){const rows=MES.map(m=>{const gs=G.filter(g=>g.me===m&&g.status==='active');return [m,gs.length,gs.reduce((a,g)=>a+g.amt,0),gs.filter(g=>g.stage>=4).reduce((a,g)=>a+g.spent,0),gs.filter(g=>g.stage>=4).reduce((a,g)=>a+bal(g),0)]}).filter(r=>r[1]);return {title:'Funds by mission element',cols:['Mission element','Gifts','Received','Spent','Available'],rows,money:[2,3,4],chart:[0,4]}}
+ if(k==='stew'){const rows=G.filter(g=>g.stage>=4&&g.status==='active').map(g=>{const acc=g.hist.find(h=>/accepted/i.test(h.what));const base=acc?acc.t:g.rcv;const took=g.ty?Math.round((parse(g.ty)-parse(base))/864e5):null;return [g.id,g.donor,g.me,fdate(base),g.ty?fdate(g.ty):'Not sent',took===null?(tyLate(g)?`Overdue ${-tyDaysLeft(g)}d`:`Due in ${tyDaysLeft(g)}d`):took<=tyLimit(g)?`On time (${took}d)`:`Late (${took}d)`]});return {title:'Stewardship: thank-you letters',cols:['Gift','Donor','Unit','Accepted','Letter sent','Status'],rows,money:[]}}
+ if(k==='don'){return {title:'Donor summary',cols:['Donor','Gifts','Total','Last gift'],rows:donors().map(d=>[d.name,d.n,d.total,fdate(d.last)]),money:[2]}}}
+function vReports(){const k=S.rtab||'bal',d=reportData(k);
+ const tab=(x,l)=>`<button role="tab" data-rt="${x}" aria-selected="${k===x}">${l}</button>`;
+ let chart='';if(d.chart){const mx=Math.max(1,...d.rows.map(r=>r[d.chart[1]]));chart=`<div class="card" style="margin-bottom:16px"><h2>${esc(d.cols[d.chart[1]])} by ${esc(d.cols[0].toLowerCase())}</h2>${d.rows.slice().sort((a,b)=>b[d.chart[1]]-a[d.chart[1]]).map(r=>`<div class="cbar"><span>${esc(r[0])}</span><i style="width:${(r[d.chart[1]]/mx*100).toFixed(1)}%"></i><em>${usd(r[d.chart[1]])}</em></div>`).join('')}</div>`}
+ if(k==='stew'){const sent=d.rows.filter(r=>/On time|Late/.test(r[5])),ot=sent.filter(r=>/On time/.test(r[5])).length;chart=`<div class="kpis"><div class="kpi"><div>${sent.length?Math.round(ot/sent.length*100):0}%</div><small>Letters sent on time</small></div><div class="kpi ${d.rows.some(r=>/Overdue/.test(r[5]))?'alert':''}"><div>${d.rows.filter(r=>/Overdue/.test(r[5])).length}</div><small>Overdue now</small></div><div class="kpi"><div>${d.rows.filter(r=>/Due in/.test(r[5])).length}</div><small>Due soon</small></div></div>`}
+ return phead('Reports','Live reports from the gift records. In the real build these are Power BI reports on the same SharePoint lists.',`<span class="row noprint" style="margin:0"><button class="btn-g" data-act="print">Print</button><button class="pri" data-export="report">Export CSV</button></span>`)+
+ `<div class="tabs noprint" role="tablist">${tab('bal','Balances by gift')}${tab('unit','By mission element')}${tab('cat','By category')}${tab('stew','Stewardship')}${tab('don','Donors')}</div>${chart}
+ <div class="card" style="padding:4px 8px"><div class="scroll"><table class="stack"><thead><tr>${d.cols.map((c,i)=>`<th class="${d.money.includes(i)||typeof d.rows[0]?.[i]==='number'?'num':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${typeof v==='number'?'num':''}">${d.money.includes(i)?usd(v):esc(v)}</td>`).join('')}</tr>`).join('')}
+ ${d.money.length?`<tr>${d.cols.map((c,i)=>`<td class="${d.money.includes(i)?'num':''}" style="font-weight:600">${i===0?'Total':d.money.includes(i)?usd(d.rows.reduce((a,r)=>a+r[i],0)):''}</td>`).join('')}</tr>`:''}</tbody></table></div></div>`}
+
+function vSettings(){const s=S.settings,ro=isFMG()?'':'disabled';
+ const f=(k,l,h)=>`<div><label for="s_${k}">${l}</label><input id="s_${k}" type="number" min="0" value="${s[k]}" ${ro}><small class="mini">${h}</small></div>`;
+ return phead('Settings','Approval thresholds and deadlines from USAFAI 51-601. Only the Donor Funds Program (FMG) can change them.')+
+ `<form id="sf" class="card"><h2>Approval thresholds</h2><div class="fgrid">${f('honME','Honorarium: commander approves up to ($)','Above this goes to the Vice Superintendent')}${f('honVS','Honorarium: Vice Superintendent up to ($)','Above this goes to the Superintendent')}${f('otherME','Other spending: commander approves up to ($)','Above this goes to the Superintendent')}${f('meal','Mentoring meals: limit per person ($)','Requests above this are blocked')}</div>
+ <h2 style="margin-top:20px">Deadlines</h2><div class="fgrid">${f('tyDays','Thank-you letter due (days)','After acceptance')}${f('endowDays','Endowment gifts: thank-you due (days)','After acceptance')}${f('rcptDay','Receipts due by day of month','Funds pulled if late')}${f('staleDays','DEAMS data stale after (days)','Alert FMG when imports stop')}</div>
+ <h2 style="margin-top:20px">Budget Open Season window</h2><div class="fgrid"><div><label for="s_osStart">Opens</label><input id="s_osStart" type="date" value="${s.osStart}" ${ro}></div><div><label for="s_osEnd">Closes</label><input id="s_osEnd" type="date" value="${s.osEnd}" ${ro}><small class="mini">Entries after this are flagged as late</small></div></div>
+ ${isFMG()?'<div class="row"><button class="pri" type="submit">Save settings</button></div>':'<p class="mini" style="margin-top:12px">Switch to the Donor Funds Officer role to edit.</p>'}</form>
+ <div class="card" style="margin-top:16px"><h2>Data</h2><p class="mini" style="margin-top:-6px">Everything is saved in this browser. Back it up or move it to another computer with export and import.</p><div class="row"><button class="btn-g" data-act="backup">Export all data (JSON)</button><button class="btn-g" data-act="restore">Import data</button><button class="btn-g btn-d" data-act="reset">Reset to sample data</button></div></div>`}
+
+/* ---------- documents ---------- */
+const purp=g=>/^unrestricted/i.test(g.intent)?`the ${g.me}`:g.intent.charAt(0).toLowerCase()+g.intent.slice(1);const dear=g=>/^anonymous$/i.test(g.donor)?'Friend of the Academy':g.donor;
+function doc(kind,id){let title='',body='';const lh='Department of the Air Force · United States Air Force Academy · Donor Funds Program (USAFA/FMG)';const d=fdate(iso(today()));
+ if(kind==='reqsum'){const r=S.reqs.find(x=>x.id===id),g=gift(r.gift);title=`Staff summary: ${r.id}`;
+  body=`MEMORANDUM FOR ${ROLES[r.steps[r.steps.length-1].role].title.toUpperCase()}\n\nFROM: ${g.me}\n\nSUBJECT: Request to Use Gift Funds, ${r.id}\n\n1. Request approval to spend ${usd(r.amt)} from gift sub-account ${g.sub} (${g.id}) for: ${r.purpose}.\n\n2. Type of expense: ${r.type}${r.people?`, ${r.people} people (${usd(r.amt/r.people)} per person)`:''}. Category of use: ${r.cat}.\n\n3. The donor's stated purpose for this gift is "${g.intent}". This request is consistent with that purpose. Available balance before this request: ${usd(bal(g))}.\n\n4. Coordination:\n${r.steps.map(s=>`   ${s.done?'[x]':'[ ]'} ${s.label} (${ROLES[s.role].name})`).join('\n')}\n\nGenerated ${d}`}
+ else if(kind==='afp'){const pc=planCats(),ap=S.plan.filter(x=>x.status==='Approved');title='Annual Donor Funding Plan, FY27';
+  body=`MEMORANDUM FOR SUPERINTENDENT\n\nFROM: USAFA/FMG\n\nSUBJECT: Annual Donor Funding Plan, Fiscal Year 2027\n\n1. This plan consolidates requirements submitted during the FY27 Budget Open Season (${fdate(S.settings.osStart)} to ${fdate(S.settings.osEnd)}), endorsed by mission elements and validated by FMG.\n\n2. Funding position by category:\n${pc.map(c=>`   ${c.cat}: planned ${usd(c.planned)}; cash ${usd(c.cash)}; anticipated ${usd(c.ant)}; ${c.gap<0?'gap '+usd(-c.gap):'remaining '+usd(c.gap)}`).join('\n')}\n\n3. Validated requirements, by priority:\n${PRI.flatMap(p=>ap.filter(x=>x.pri===p)).map((x,i)=>`   ${i+1}. ${x.t} (${x.me}), ${usd(x.cost)}, ${x.tl}${x.late?' [late entry]':''}`).join('\n')}\n\n4. Unfunded gaps are recommended for donor outreach in priority order.\n\n5. Requirements still in review: ${S.plan.filter(x=>/review/.test(x.status)).length}. Deferred to FY28: ${S.plan.filter(x=>x.status==='Deferred').length}.\n\nGenerated ${d}`}
+ else{const g=gift(id);
+  if(kind==='summary'){title=`Staff summary: acceptance of ${g.id}`;body=`MEMORANDUM FOR SUPERINTENDENT\n\nFROM: USAFA/FMG\n\nSUBJECT: Acceptance of Gift, ${g.id}\n\n1. ${g.donor} has offered a gift of ${usd(g.amt)} to the United States Air Force Academy, received ${fdate(g.rcv)}.\n\n2. Donor's stated purpose: "${g.intent}". Receiving mission element: ${g.me}. Category: ${g.cat}.\n\n3. FMG recommends acceptance. The gift will be deposited to the General Gift Fund and tracked in its own sub-account so it is used only for the donor's stated purpose.\n\n4. Coordination: USAFA/JA (legal sufficiency), receiving mission element.\n\nAttachments:\n   1. Offer of gift\n   2. Draft acceptance letter\n   3. Stewardship instructions\n\nGenerated ${d}`}
+  if(kind==='accept'){title=`Acceptance letter: ${g.id}`;body=`${d}\n\n${g.donor}\n\nDear ${dear(g)},\n\nOn behalf of the United States Air Force Academy, I am pleased to accept your generous gift of ${usd(g.amt)} for ${purp(g)}.\n\nYour gift will be used solely for the purpose you designated and will directly benefit the ${g.me} and the cadets it serves.\n\nThank you for your support of the Academy and its mission.\n\nSincerely,\n\n\n${ROLES.supt.name}\n${ROLES.supt.title}`}
+  if(kind==='thanks'){title=`Thank-you letter: ${g.id}`;body=`${d}\n\n${g.donor}\n\nDear ${dear(g)},\n\nThank you for your gift of ${usd(g.amt)} in support of ${purp(g)}. Because of your generosity, the ${g.me} can offer our cadets opportunities that appropriated funds alone cannot provide.\n\nWe will keep you informed of the difference your gift makes.\n\nWith appreciation,\n\n\n[Commander or director]\n${g.me}\n\ncc: USAFA/FMG`}}
+ $('mbody').innerHTML=`<div class="mhead noprint"><h2>${esc(title)}</h2><span class="row" style="margin:0"><button class="btn-s btn-g" data-act="copy">Copy text</button><button class="btn-s btn-g" data-act="print-doc">Print</button><button class="btn-s pri" data-act="mclose">Close</button></span></div><div class="letter"><div class="lh">${esc(lh)}</div>${esc(body)}</div>`;
+ $('modal').classList.add('open');$('modal').dataset.text=body}
+
+/* ---------- export ---------- */
+let DL=null;try{window.claude?.use?.('downloads').then(d=>{DL=d},()=>{})}catch(e){}
+function download(name,text,type='text/csv'){if(DL){DL.save({filename:name,data:text}).catch(()=>toast('Download was not saved'));return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const toCSV=(cols,rows)=>[cols,...rows].map(r=>r.map(csvq).join(',')).join('\n');
+function exportCSV(k){if(k==='gifts')return download('gifts.csv',toCSV(['Gift','Donor','Amount','Unit','Category','Purpose','Stage','Received','Thank-you sent','Spent','Available','Sub-account'],giftsV().map(g=>[g.id,g.donor,g.amt,g.me,g.cat,g.intent,g.status==='declined'?'Declined':SHORT[g.stage],g.rcv,g.ty,g.spent,g.stage>=4?bal(g):'',g.sub])));
+ if(k==='reqs')return download('spending-requests.csv',toCSV(['Request','Gift','Type','Purpose','Amount','Status','Submitted'],reqsV().map(r=>[r.id,r.gift,r.type,r.purpose,r.amt,r.status==='Pending'?'Waiting: '+curStep(r).label:r.status,r.date])));
+ if(k==='plan')return download('budget-open-season-fy27.csv',toCSV(['ID','Requirement','Unit','Category','Priority','Timeline','Cost','Status','Late entry','Rationale','Expected outcome','Alternatives'],S.plan.map(x=>[x.id,x.t,x.me,x.cat,x.pri,x.tl,x.cost,x.status,x.late?'Yes':'',x.why,x.out,x.alt])));
+ if(k==='donors')return download('donors.csv',toCSV(['Donor','Gifts','Total','Last gift'],donors().map(d=>[d.name,d.n,d.total,d.last])));
+ if(k==='report'){const d=reportData(S.rtab||'bal');return download(d.title.toLowerCase().replace(/[^a-z]+/g,'-')+'.csv',toCSV(d.cols,d.rows))}}
+
+/* ---------- render ---------- */
+const VIEWS={dash:vDash,inbox:vInbox,gifts:vGifts,new:vNew,donors:vDonors,reqs:vReqs,recon:vRecon,plan:vPlan,concepts:vConcepts,offer:vOffer,reports:vReports,settings:vSettings};
+function render(keepDrawer){if(myUnit()&&S.view==='recon')S.view='dash';if(S.view==='gol')S.view='plan';chrome();$('main').innerHTML=(VIEWS[S.view]||vDash)()+`<footer class="foot"><span>Gift Funds · Microsoft 365 design (SharePoint, Power Apps, Power Automate, Power BI). Process and approval limits follow USAFA Instruction 51-601. Sample data, saved in this browser.</span></footer>`;
+ if(S.view==='reqs')chk();save();
+ if(keepDrawer){const dr=$('drawer');if(dr.classList.contains('open')){if(dr.dataset.g)giftDrawer(dr.dataset.g);else if(dr.dataset.r)reqDrawer(dr.dataset.r);else if(dr.dataset.b)brDrawer(dr.dataset.b)}}}
+const go=v=>{S.view=v;$('drawer').classList.remove('open');render();$('main').focus({preventScroll:true});$('main').scrollTop=0;window.scrollTo(0,0)};
+const openRef=ref=>{const [k,id]=ref.split(':');if(k==='gift')giftDrawer(id);else if(k==='br')brDrawer(id);else reqDrawer(id)};
+
+/* ---------- actions ---------- */
+function giftAction(a){const g=gift($('drawer').dataset.g);if(!g)return;const c=($('gc')?.value||'').trim();
+ if(a==='send'){g.stage=1;log(g,'Acceptance package sent to JA');toast('Sent to JA for legal review')}
+ if(a==='ja-ok'){g.stage=2;log(g,'Legal review: no objection'+(c?' · '+c:''));toast('Sent to the Superintendent for acceptance')}
+ if(a==='ja-ret'){if(!c){toast('Add a comment saying what needs fixing');$('gc').focus();return}g.stage=0;log(g,'Returned to FMG: '+c);toast('Returned to FMG')}
+ if(a==='accept'){g.stage=3;log(g,'Gift accepted'+(c?' · '+c:''));toast('Gift accepted. FMG notified to deposit')}
+ if(a==='decline'){if(!c){toast('Add a reason for declining');$('gc').focus();return}g.status='declined';log(g,'Gift declined: '+c);toast('Gift declined')}
+ if(a==='deposit'){const n=$('gdep').value.trim();if(!n){toast('Enter the DD 1131 number');return}g.dep=n;g.sub='GGF-'+g.id.slice(2);g.stage=4;log(g,`Deposited (DD 1131 ${n}), posted to DEAMS; sub-account ${g.sub} opened`);toast('Funds available. Unit reminded to send the thank-you letter')}
+ if(a==='gikrcv'){const l=$('gkl').value.trim();if(!l){toast('Enter where the property is located');$('gkl').focus();return}g.rcvBy=$('gkb').value.trim();g.sub='GIK-'+g.id.slice(2);g.stage=4;log(g,`Physical receipt confirmed by ${g.rcvBy} (${l}); donor tracking page updated`);toast('Receipt confirmed. Unit reminded to send the thank-you letter')}
+ if(a==='thanks'){g.ty=iso(today());g.stage=5;log(g,'Thank-you letter sent');toast('Thank-you letter recorded')}
+ render(true)}
+function reqAction(a){const r=S.reqs.find(x=>x.id===$('drawer').dataset.r);if(!r)return;const c=($('rcm')?.value||'').trim(),st=curStep(r);
+ if(a==='no'){if(!c){toast('Add a comment explaining the rejection');$('rcm').focus();return}st.done=true;r.status='Rejected';r.hist.unshift({t:iso(today()),who:S.role,what:'Rejected: '+c});toast('Request rejected and requester notified')}
+ else{const g=gift(r.gift);if(st.role==='a8d'&&r.amt>bal(g)){toast('Not enough funds left in this gift to certify');return}st.done=true;r.hist.unshift({t:iso(today()),who:S.role,what:(st.role==='a8d'?'Funds certified':st.role==='ja'?'Legal review: no objection':'Approved')+(c?' · '+c:'')});
+  if(!curStep(r)){r.status='Approved';g.spent+=r.amt;log(g,`Spending approved: ${r.id}, ${usd(r.amt)}`);toast('Approved. Funds committed')}else toast('Sent to '+ROLES[curStep(r).role].title)}
+ render(true)}
+function importDFAS(text){const lines=text.trim().split(/\r?\n/).filter(Boolean);if(!lines.length)return;const start=/document/i.test(lines[0])?1:0;let m=0,n=0,bad=0;
+ for(const ln of lines.slice(start)){const parts=ln.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(s=>s.replace(/,$/,'').replace(/^"|"$/g,'').replace(/""/g,'"').trim());const [docu,gid,amt]=parts;const v=parseFloat(String(amt).replace(/[$,]/g,''));if(!docu||!gid||isNaN(v)){bad++;continue}
+  const row=S.recon.find(r=>r.doc.toLowerCase()===docu.toLowerCase()&&r.gift===gid);if(row){row.dfas=v;m++}else{S.recon.push({doc:docu,gift:gid,amt:0,dfas:v,rcpt:false});n++}}
+ S.deams.last=iso(today());S.deams.runs.unshift({t:iso(today()),file:S.lastFile||'DEAMS export.csv',rows:lines.length-start,m,n});
+ render();toast(`DEAMS import: ${m} matched, ${n} not in the sub-ledger${bad?`, ${bad} rows skipped`:''}`)}
+
+document.addEventListener('click',e=>{
+ const op=e.target.closest('[data-open]');if(op){e.preventDefault();$('pop').classList.remove('open');$('spop').classList.remove('open');openRef(op.dataset.open);return}
+ if(!e.target.closest('#pop,#bell'))$('pop').classList.remove('open');
+ if(!e.target.closest('#spop,#gq'))$('spop').classList.remove('open');
+ if(e.target===$('modal')){$('modal').classList.remove('open');return}
+ const b=e.target.closest('button,tr.click,a[data-v]');if(!b)return;if(b.tagName==='A')e.preventDefault();const d=b.dataset;
+ if(b.id==='bell'){const it=inbox();$('pop').innerHTML=`<h3>${it.length?it.length+' waiting on you':'Nothing waiting on you'}</h3>`+it.map(x=>`<a data-open="${x.kind}:${x.id}" href="#">${icon(x.late?'warn':x.kind==='gift'?'mail':'clock')}<span>${esc(x.title)}<br><small class="mini">${esc(x.sub)}</small></span></a>`).join('')+(it.length?`<a data-v="inbox" href="#" style="justify-content:center;font-weight:500">Open my approvals</a>`:'');$('pop').classList.toggle('open');return}
+ if(d.v){if(d.f)S.gf=d.f;else if(b.closest('.kpi')&&d.v==='gifts')S.gf='all';go(d.v);return}
+ if(d.g&&b.tagName==='TR'){giftDrawer(d.g);return}
+ if(d.r&&b.tagName==='TR'){reqDrawer(d.r);return}
+ if(d.donor){S.q=d.donor;S.gf='all';go('gifts');return}
+ if(b.id==='close'){$('drawer').classList.remove('open');return}
+ if(d.ga){giftAction(d.ga);return}
+ if(d.ra){reqAction(d.ra);return}
+ if(d.doc){const [k,id]=d.doc.split(':');doc(k,id);return}
+ if(d.newreq){S.newreq=d.newreq;go('reqs');return}
+ if(d.gf){S.gf=d.gf;render();return}
+ if(d.rt){S.rtab=d.rt;render();return}
+ if(d.export){exportCSV(d.export);toast('CSV downloaded');return}
+ if(d.rc){S.recon[+d.rc].rcpt=true;render();toast('Receipt marked on file');return}
+ if(d.br&&b.tagName==='TR'){brDrawer(d.br);return}
+ if(d.ba){const x=br($('drawer').dataset.b);const c=($('bcm')?.value||'').trim();if(d.ba==='no'&&!c){toast('Add a comment first');$('bcm').focus();return}
+  if(x.status==='Dept review'){if(d.ba==='ok'){x.status='FMG review';x.hist.unshift({t:iso(today()),who:S.role,what:'Endorsed by mission element'+(c?' · '+c:'')});toast('Endorsed. Sent to FMG')}else{x.status='Returned';x.hist.unshift({t:iso(today()),who:S.role,what:'Returned to unit: '+c});toast('Returned to the unit')}}
+  else{if(d.ba==='ok'){x.status='Approved';x.hist.unshift({t:iso(today()),who:S.role,what:'Validated into the funding plan'+(c?' · '+c:'')});toast('Added to the Annual Donor Funding Plan')}else{x.status='Deferred';x.hist.unshift({t:iso(today()),who:S.role,what:'Deferred to FY28: '+c});toast('Deferred')}}
+  render(true);return}
+ if(d.fu){const r=S.recon[+d.fu],g=gift(r.gift);r.fu=`Assigned to ${g?.me||'unit'} RA · ${fdate(iso(today()))}`;render();toast('Follow-up assigned and the unit notified');return}
+ if(d.c2p){const c=S.concepts.find(x=>x.id===d.c2p);const n=Math.max(...S.plan.map(x=>+x.id.slice(6)))+1,id='BR-27-'+String(n).padStart(3,'0');const late=!osOpen();
+  S.plan.push({id,me:c.me,t:c.title,cat:CATS[0],cost:c.cost,tl:'Q4 FY27',pri:'Medium',status:'Dept review',why:'From concept '+c.id,out:'To be completed by the unit',alt:'To be completed by the unit',concept:c.id,late,lateWhy:late?'Moved from concept after the window closed':'',t0:iso(today()),hist:[{t:iso(today()),who:S.role,what:`Created from concept ${c.id}`+(late?' (late entry)':'')}]});
+  c.br=id;c.stage='In budget plan';c.t=iso(today());go('plan');brDrawer(id);toast(`Added to the plan as ${id}. Sent for endorsement`);return}
+ const act=d.act;if(!act)return;
+ if(act==='hideguide'){S.hideGuide=true;render();return}
+ if(act==='guide'){S.hideGuide=false;go('dash');return}
+ if(act==='refresh'){render(true);toast('Up to date');return}
+ if(act==='snap'){S.snaps.unshift({t:iso(today()),label:'Snapshot',n:S.plan.filter(x=>x.status!=='Deferred').length,total:S.plan.filter(x=>x.status!=='Deferred').reduce((a,x)=>a+x.cost,0),by:S.role});render();toast('Snapshot saved');return}
+ if(act==='offer-again'){S.lastOffer='';render();return}
+ if(act==='mclose'){$('modal').classList.remove('open');return}
+ if(act==='copy'){navigator.clipboard?.writeText($('modal').dataset.text).then(()=>toast('Copied'),()=>toast('Copy not allowed here'));return}
+ if(act==='print-doc'){document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500);return}
+ if(act==='print'){window.print();return}
+ if(act==='sample'){download('deams-gift-fund-export-sample.csv','document,gift,amount\nGPC statement Nov,G-27-014,12650\nGPC statement Nov,G-27-015,9800\nContract FA7000-27-P-0031,G-26-142,48400\nDTS voucher 7712,G-27-016,6300\nGPC statement Nov,G-26-131,4100\n'.replace(/GPC statement Nov/g,'"GPC statement, Nov"'));toast('Sample DEAMS file downloaded');return}
+ if(act==='import'){$('file').dataset.mode='dfas';$('file').click();return}
+ if(act==='restore'){$('file').dataset.mode='json';$('file').click();return}
+ if(act==='backup'){download('gift-funds-backup.json',JSON.stringify(S,null,1),'application/json');toast('Backup downloaded');return}
+ if(act==='reset'){const role=S.role;S=seed();S.role=role;S.view='settings';render();toast('Sample data restored');return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.click'))e.target.click();if(e.key==='Escape'){$('drawer').classList.remove('open');$('pop').classList.remove('open');$('spop').classList.remove('open');$('modal').classList.remove('open')}});
+document.addEventListener('input',e=>{const id=e.target.id;
+ if(id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();$('q').focus();$('q').setSelectionRange(p,p);return}
+ if(id==='gq'){const q=e.target.value.trim().toLowerCase();if(!q){$('spop').classList.remove('open');return}
+  const gs=giftsV().filter(g=>(g.donor+' '+g.id+' '+g.intent+' '+g.me).toLowerCase().includes(q)).slice(0,6),rs=reqsV().filter(r=>(r.id+' '+r.purpose+' '+r.gift).toLowerCase().includes(q)).slice(0,4);
+  $('spop').innerHTML=(gs.length?'<h3>Gifts</h3>'+gs.map(g=>`<a href="#" data-open="gift:${g.id}">${icon('gifts')}<span>${esc(g.donor)}<br><small class="mini">${g.id} · ${esc(g.intent)}</small></span></a>`).join(''):'')+(rs.length?'<h3>Spending requests</h3>'+rs.map(r=>`<a href="#" data-open="req:${r.id}">${icon('reqs')}<span>${esc(r.purpose)}<br><small class="mini">${r.id} · ${usd(r.amt)}</small></span></a>`).join(''):'')||'<p class="empty">No matches</p>';
+  $('spop').classList.add('open');return}
+ if(['rg','rt','rc','ra','rn'].includes(id))chk()});
+document.addEventListener('change',e=>{const id=e.target.id;
+ if(id==='role'){S.role=e.target.value;$('drawer').classList.remove('open');render();toast('Now signed in as '+R().name+', '+R().title);return}
+ if(['rg','rt','rc'].includes(id))chk();
+ if(e.target.dataset.cst!==undefined){const c=S.concepts.find(x=>x.id===e.target.dataset.cst);c.stage=e.target.value;c.t=iso(today());render();toast('Concept stage updated');return}
+ if(id==='file'){const f=e.target.files[0];if(!f)return;const mode=e.target.dataset.mode;S.lastFile=f.name;f.text().then(t=>{if(mode==='json'){try{const d=JSON.parse(t);if(!d.gifts||!d.reqs)throw 0;S=d;S.v=VERSION;render();toast('Data imported')}catch(err){toast('That file is not a Gift Funds backup')}}else importDFAS(t)});e.target.value=''}});
+document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
+ if(id==='nf'){const amt=+$('na').value,form=$('nf2').value;if(form==='Check'&&!$('nk').checked){$('nerr').innerHTML='<div class="check bad">A check is accepted only if its memo or letter names a program. Confirm the box, or contact the donor.</div>';return}
+  const nums=S.gifts.map(g=>+g.id.slice(5)).filter(Boolean),nid='G-27-'+String(Math.max(...nums)+1).padStart(3,'0');
+  const g={id:nid,donor:$('nd').value.trim(),amt,me:$('nm').value,cat:$('nc').value,intent:$('ni').value.trim(),stage:0,status:'active',rcv:$('nr').value||iso(today()),ty:'',spent:0,sub:'',dep:'',endow:form==='Endowment transfer',hist:[{t:iso(today()),who:S.role,what:`Offer logged (${form.toLowerCase()})`}]};
+  S.gifts.unshift(g);S.gf='all';S.q='';go('gifts');giftDrawer(g.id);toast('Gift saved. Next: send the acceptance package to JA');return}
+ if(id==='rf'){const c=chk();if(!c)return;if(c.p.length){toast('Fix the issues shown before submitting');return}
+  const n=Math.max(...S.reqs.map(r=>+r.id.slice(2)))+1,rid='R-'+String(n).padStart(4,'0');
+  S.reqs.push({id:rid,gift:c.g.id,type:c.t,purpose:$('rp').value.trim(),cat:c.c,amt:c.a,people:c.t==='Meals'?c.n:undefined,by:S.role,date:iso(today()),status:'Pending',steps:stepsFor(c.t,c.a),hist:[{t:iso(today()),who:S.role,what:'Submitted'}]});
+  S.newreq='';render();reqDrawer(rid);toast('Submitted. Routed to '+ROLES[stepsFor(c.t,c.a)[0].role].title);return}
+ if(id==='cf'){S.recon.push({doc:$('cd').value.trim(),gift:$('cg').value,amt:+$('ca').value,dfas:null,rcpt:false});render();toast('Charge recorded');return}
+ if(id==='brf'){const n=Math.max(...S.plan.map(x=>+x.id.slice(6)))+1,bid='BR-27-'+String(n).padStart(3,'0'),late=!osOpen();
+  S.plan.push({id:bid,me:$('bm').value,t:$('bt').value.trim(),cat:$('bc').value,cost:+$('bco').value,tl:$('btl').value,pri:$('bp').value,status:'Dept review',why:$('bw').value.trim(),out:$('bo').value.trim(),alt:$('ba').value.trim(),late,lateWhy:late?$('bl').value.trim():'',t0:iso(today()),hist:[{t:iso(today()),who:S.role,what:late?'Submitted after the window closed (late entry)':'Submitted in Open Season'}]});
+  render();brDrawer(bid);toast(late?'Submitted as a late entry and logged':'Submitted for endorsement');return}
+ if(id==='cnf'){const n=Math.max(...S.concepts.map(x=>+x.id.slice(2)))+1;S.concepts.unshift({id:'C-0'+n,title:$('ct').value.trim(),me:$('cm').value,stage:'Idea',deps:$('cdp').value.trim()||'None',files:0,cost:+$('cc').value||0,owner:S.role,t:iso(today())});render();toast('Concept saved');return}
+ if(id==='of'){const nums=S.gifts.map(g=>+g.id.slice(5)).filter(Boolean),nid='G-27-'+String(Math.max(...nums)+1).padStart(3,'0'),gik=/kind/.test($('ok').value),biz=$('ob').value==='Yes';
+  const g={id:nid,donor:$('oan').checked?'Anonymous':$('on').value.trim(),amt:+$('oa').value,me:$('ou').value,cat:$('oc').value,intent:$('op').value.trim(),stage:0,status:'active',rcv:iso(today()),ty:'',spent:0,sub:'',dep:'',gik,src:'Public web form',hist:[{t:iso(today()),who:'unit',what:'Offer received via public web form; acknowledgment emailed to donor'+(biz?'. Donor reports pending Air Force business: flagged for JA':'')}]};
+  S.gifts.unshift(g);S.lastOffer=nid;render();toast('Offer submitted. FMG notified');return}
+ if(id==='sf'){for(const k of Object.keys(S.settings)){const v=$('s_'+k);if(v)S.settings[k]=typeof S.settings[k]==='number'?Math.max(0,+v.value):v.value}render();toast('Settings saved');return}});
+
+const start=d=>{if(d&&d.gifts&&d.v===VERSION)S=d;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
