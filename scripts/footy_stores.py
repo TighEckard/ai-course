@@ -163,7 +163,26 @@ def update(path, users, fo, asc_days, asc_err):
             notes.append(f"iOS downloads tile is from the last App Store Connect check; Analytics counts {n} iOS first opens since {dl['first_opens']['since']}")
     if asc_err:
         notes.append("App Store Connect API failed: " + asc_err)
-    dl["updated"] = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+    stamp = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+    if users is not None:
+        head(data, "Accounts (Firebase)")["as_of"] = stamp
+    if asc_days:
+        head(data, "iOS downloads")["as_of"] = stamp
+    # Extra headline rows for the desktop panel's Footy dropdown, copied from the auto-refreshed sections.
+    extra = [("Players (Firestore)", "On the leaderboard", "On the leaderboard"),
+             ("Players (Firestore)", "Streak 3+ days", "Streak 3+ days"),
+             ("Teams", "Invites sent, 30 days", "Invites sent, 30 days")]
+    hl = data.setdefault("headline", [])
+    for sec, lab, out in extra:
+        t = tile(data, sec, lab)
+        if not t:
+            continue
+        h = head(data, out)
+        if not h:
+            h = {"label": out}
+            hl.insert(len(hl) - 1 if hl and "visits" in hl[-1]["label"] else len(hl), h)
+        h["value"], h["sub"], h["as_of"] = t["value"], t.get("sub", ""), stamp
+    dl["updated"] = stamp
     data["updated"] = dl["updated"]
     base = [x for x in data.get("notes", "").split(" | ") if x and not x.startswith(("iOS downloads tile", "App Store Connect API", "Auto:"))]
     data["notes"] = " | ".join(["Auto: Firebase, Analytics" + (" and App Store Connect" if asc_days else "") + f" refreshed by API {DAY}"] + notes + base[:1])

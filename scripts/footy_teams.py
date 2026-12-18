@@ -50,8 +50,10 @@ def count_group(tok, coll):
 
 
 def players(tok):
-    docs = listdocs(tok, "users", ("bestClassic", "bestRight", "bestLeft", "bestATW", "teamIDs", "name"))
-    s = dict(profiles=len(docs), with_score=0, named=0, on_team=0, best=0, best_atw=0)
+    docs = listdocs(tok, "users", ("bestClassic", "bestRight", "bestLeft", "bestATW", "teamIDs", "name",
+                                       "streak", "longestStreak"))
+    s = dict(profiles=len(docs), with_score=0, named=0, on_team=0, best=0, best_atw=0,
+             streak2=0, streak3=0, streak7=0, best_streak=0, ever3=0)
     for d in docs:
         f = d.get("fields", {})
         v = lambda k: int(f.get(k, {}).get("integerValue", 0))
@@ -61,6 +63,12 @@ def players(tok):
         s["on_team"] += bool(f.get("teamIDs", {}).get("arrayValue", {}).get("values"))
         s["best"] = max(s["best"], v("bestClassic"))
         s["best_atw"] = max(s["best_atw"], v("bestATW"))
+        st = v("streak")  # the app's saved day streak; it is only reset when the player next opens the app
+        s["streak2"] += st >= 2
+        s["streak3"] += st >= 3
+        s["streak7"] += st >= 7
+        s["best_streak"] = max(s["best_streak"], v("longestStreak"), st)
+        s["ever3"] += max(v("longestStreak"), st) >= 3
     for c in ("clips", "assignments", "progress", "reports"):
         s[c] = count_group(tok, c)
     return s
@@ -104,6 +112,8 @@ def players_section(p):
             {"label": "Player profiles", "value": p["profiles"], "sub": f"{p['named']} with a nickname ({day})"},
             {"label": "On the leaderboard", "value": p["with_score"], "sub": "profiles with a juggle score"},
             {"label": "Best juggles", "value": p["best"], "sub": f"top classic score; best Around the World {p['best_atw']}"},
+            {"label": "Streak 3+ days", "value": p["streak3"],
+             "sub": f"{p['streak2']} at 2+ days, {p['streak7']} at 7+; {p['ever3']} ever reached 3+; best {p['best_streak']} days"},
             {"label": "On a team", "value": p["on_team"], "sub": "players who joined or made a team"},
             {"label": "Team clips shared", "value": p["clips"], "sub": "all time"},
             {"label": "Coach assignments", "value": p["assignments"], "sub": f"{p['progress']} player progress records"},
