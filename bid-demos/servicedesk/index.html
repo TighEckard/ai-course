@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service desk assistant: approved-answers chat with human handoff</title>
+<meta name="description" content="A working demo of a service desk assistant for an enterprise business system: users ask questions in chat, the assistant answers only from approved knowledge articles with the source shown, creates tickets, and hands off to a human agent with a summary. Includes an agent console and a weekly gap report.">
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#14171a;--mut:#5b626b;--line:#d9dde2;--acc:#0b5cad;--acc2:#e8f1fb;--ok:#1d7a46;--okb:#e6f4ec;--warn:#9a5b00;--warnb:#fdf3e1;--bad:#b42318;--badb:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+header{background:#0f2238;color:#fff;padding:12px 22px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+header b{font-size:17px;font-weight:600}header span{color:#b7c4d3;font-size:13px}
+main{max-width:1280px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+h2{font-size:16px;margin:0 0 10px;font-weight:600}h3{font-size:14px;margin:14px 0 6px;font-weight:600}
+.chat{display:flex;flex-direction:column;height:560px}
+.log{flex:1;overflow:auto;padding:4px 2px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:9px 12px;border-radius:10px;font-size:14.5px}
+.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:3px}
+.a{align-self:flex-start;background:#f2f4f7;border:1px solid var(--line);border-bottom-left-radius:3px}
+.a ol{margin:6px 0 0;padding-left:20px}
+.src{display:block;margin-top:6px;font-size:12.5px;color:var(--mut)}
+.sys{align-self:center;font-size:12.5px;color:var(--mut);background:var(--warnb);border:1px solid #f0d58a;padding:4px 10px;border-radius:12px}
+form.in{display:flex;gap:8px;margin-top:10px}
+input,select,button.b{font:inherit;font-size:14.5px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink)}
+input{flex:1}button.b{cursor:pointer}button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer}
+.k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px}.kpi small{color:var(--mut);font-size:12.5px;display:block}.kpi b{font-size:22px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px}.tabs button{border:0;background:none;font:inherit;padding:8px 12px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+.mut{color:var(--mut);font-size:13px}
+.sample{grid-column:1/-1;background:#fff7e0;border:1px solid #f0d58a;color:#6b4e00;font-size:13px;padding:6px 10px;border-radius:6px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div><b>Service Desk Assistant</b> <span>Approved answers · human handoff · ticketing</span></div><span>Pilot program: Enterprise Business System help desk</span></header>
+<main>
+<div class="sample">Demonstration. Knowledge articles, tickets and metrics are sample content. The assistant answers only by matching approved articles; it never writes its own policy.</div>
+<section class="card chat" aria-label="User chat">
+<h2>User chat</h2>
+<div class="log" id="log" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<form class="in" id="f"><label for="q" class="mut" hidden>Message</label><input id="q" placeholder="Ask the service desk" autocomplete="off"><button class="b p">Send</button></form>
+</section>
+<section class="card">
+<div class="tabs" role="tablist"><button data-t="con" aria-selected="true">Agent console</button><button data-t="kb">Approved articles</button><button data-t="rep">Weekly report</button></div>
+<div id="con">
+<div class="k4"><div class="kpi"><small>Contacts this week</small><b id="c1"></b></div><div class="kpi"><small>Resolved by assistant</small><b id="c2"></b></div><div class="kpi"><small>Handed to a person</small><b id="c3"></b></div><div class="kpi"><small>Median wait for a person</small><b>1m 40s</b></div></div>
+<h3>Tickets and handoffs</h3>
+<table><thead><tr><th>Ticket</th><th>Channel</th><th>Topic</th><th>Outcome</th><th>Summary for agent</th></tr></thead><tbody id="tk"></tbody></table>
+</div>
+<div id="kb" hidden><p class="mut">Only these program-approved articles can be used in answers. Each has an owner and a review date. Switching a topic to human-only takes effect immediately.</p>
+<table><thead><tr><th>Article</th><th>Owner</th><th>Review by</th><th>Assistant may answer</th></tr></thead><tbody id="kbt"></tbody></table></div>
+<div id="rep" hidden><h3>Questions the assistant could not answer (grouped)</h3><table><thead><tr><th>Topic</th><th>Count</th><th>Example</th><th>Suggested action</th></tr></thead><tbody id="gap"></tbody></table>
+<h3>Resolution by topic</h3><table><thead><tr><th>Topic</th><th>Contacts</th><th>Resolved</th><th>Transfer rate</th></tr></thead><tbody id="rbt"></tbody></table></div>
+</section>
+</main>
+<script>
+const KB=[
+{id:"KB-101",t:"Reset your password",topic:"Account access",owner:"Identity team",rev:"Mar 31, 2027",on:true,k:["password","reset","locked","forgot","expired"],a:["Go to the sign-in page and select <b>Forgot password</b>.","Sign in with your CAC when prompted to verify your identity.","Set a new password that meets the 15-character rule. It works in about 5 minutes."],act:"Started password-reset workflow"},
+{id:"KB-114",t:"Check the status of a request",topic:"Request status",owner:"Operations",rev:"Feb 28, 2027",on:true,k:["status","request","where","submitted","pending","track"],a:["Open <b>My Requests</b> from the home page.","The status column shows the current approval step and who holds it.","If a step has been pending more than 5 business days, the assistant can open a follow-up ticket for you."],act:"Looked up request REQ-48213: pending at step 2 of 3 (Finance review)"},
+{id:"KB-122",t:"Request a new user account",topic:"Account access",owner:"Identity team",rev:"Apr 15, 2027",on:true,k:["new account","access","onboard","new user","role"],a:["Your supervisor submits the access request form (DD 2875 equivalent) in the portal.","After the security manager approves, the account is created within 2 business days.","You will get an email when it is ready."],act:null},
+{id:"KB-130",t:"Export a report to Excel",topic:"How-to",owner:"Training",rev:"Jan 31, 2027",on:true,k:["export","excel","report","download","csv"],a:["Open the report and set your filters.","Select <b>Export</b>, then <b>Excel (.xlsx)</b>.","Large exports are emailed to you when ready."],act:null},
+{id:"KB-140",t:"Travel voucher policy questions",topic:"Policy",owner:"Finance policy office",rev:"Feb 15, 2027",on:false,k:["voucher","travel","reimburse","per diem"],a:[],act:null}];
+const tickets=[["INC-30412","Voice","Account access","Resolved","Password reset completed after CAC verification."],["INC-30409","Chat","Request status","Resolved","REQ-48177 at Finance review; user informed."],["INC-30405","Voice","Policy","Handed off","Asked about per diem for a cancelled trip. Topic is human-only. Transferred to Finance queue."],["INC-30398","Chat","Data correction","Handed off","Wants an obligation amount corrected on REQ-47990. Needs an analyst. Transferred with request ID."]];
+const $=id=>document.getElementById(id);let n=0;
+function add(cls,html){const d=document.createElement("div");d.className="m "+cls;if(cls=="sys")d.className="sys";d.innerHTML=html;$("log").appendChild(d);$("log").scrollTop=1e9}
+function match(q){q=q.toLowerCase();let best=null,sc=0;for(const a of KB){const s=a.k.reduce((t,k)=>t+(q.includes(k)?k.length:0),0);if(s>sc){sc=s;best=a}}return sc?best:null}
+let misses=0;
+function reply(q){const a=match(q);const id="INC-"+(30413+n++);
+if(/person|human|agent|someone/i.test(q)){add("sys","Transferring to a service desk agent · ticket "+id);add("a","I'm connecting you with a person now. I've passed along a short summary so you won't need to repeat yourself.");tickets.unshift([id,"Chat","Requested a person","Handed off","User asked for a person. Context: "+($("log").querySelectorAll(".u").length>1?"prior question on file":"no prior question")+"."]);render();return}
+if(!a){misses++;if(misses>=2){add("sys","No approved answer after two tries · handed off · ticket "+id);add("a","I don't have an approved answer for that, so I've passed you to a service desk agent with your question attached.");tickets.unshift([id,"Chat","Unmatched","Handed off","No approved article matched: \u201c"+q+"\u201d"]);render();misses=0;return}add("a","I don't have an approved answer for that yet. Could you rephrase, or type <b>agent</b> to reach a person?");return}
+misses=0;
+if(!a.on){add("sys","Topic set to human-only by the program office · ticket "+id);add("a","Questions about "+a.topic.toLowerCase()+" are handled by a person. I'm transferring you now with your question attached.");tickets.unshift([id,"Chat",a.topic,"Handed off","Human-only topic ("+a.t+"). Question: \u201c"+q+"\u201d"]);render();return}
+add("a","<b>"+a.t+"</b><ol>"+a.a.map(x=>"<li>"+x+"</li>").join("")+"</ol>"+(a.act?"<span class=src>Action: "+a.act+"</span>":"")+"<span class=src>Source: "+a.id+" · approved by "+a.owner+"</span>");
+tickets.unshift([id,"Chat",a.topic,"Resolved",a.t+(a.act?". "+a.act:"")+"."]);render()}
+function render(){const tot=1248+tickets.length-4,res=tickets.filter(t=>t[3]=="Resolved").length+781;$("c1").textContent=tot.toLocaleString();$("c2").textContent=Math.round(res/tot*100)+"%";$("c3").textContent=Math.round((tot-res)/tot*100)+"%";
+$("tk").innerHTML=tickets.slice(0,7).map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td><span class="pill ${t[3]=="Resolved"?"ok":"warn"}">${t[3]}</span></td><td>${t[4].replace(/</g,"&lt;")}</td></tr>`).join("");
+$("kbt").innerHTML=KB.map((a,i)=>`<tr><td><b>${a.id}</b> ${a.t}</td><td>${a.owner}</td><td>${a.rev}</td><td><label><input type="checkbox" data-k="${i}" ${a.on?"checked":""} style="flex:none"> ${a.on?"Yes":"Human-only"}</label></td></tr>`).join("");
+$("gap").innerHTML=[["Obligation corrections",37,"Can you fix the amount on my request?","Write article; add correction form"],["Role changes",22,"How do I get approver rights?","Extend KB-122"],["Report errors",14,"My report shows last month's data","Check data refresh; add status banner"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>\u201c${r[2]}\u201d</td><td>${r[3]}</td></tr>`).join("");
+$("rbt").innerHTML=[["Account access",412,"91%","9%"],["Request status",356,"88%","12%"],["How-to",214,"79%","21%"],["Policy (human-only)",96,"0%","100%"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}
+$("f").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;add("u",q.replace(/</g,"&lt;"));$("q").value="";setTimeout(()=>reply(q),250)};
+["I forgot my password","Where is my request?","Can I get per diem for a cancelled trip?","Talk to a person"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{$("q").value=t;$("f").requestSubmit()};$("chips").appendChild(b)});
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",x==b));["con","kb","rep"].forEach(id=>$(id).hidden=id!=b.dataset.t)};
+document.body.addEventListener("change",e=>{if(e.target.dataset.k!=null){KB[e.target.dataset.k].on=e.target.checked;render()}});
+add("a","Hi, I'm the help desk assistant for the Enterprise Business System. I can help with sign-in, request status and how-to questions. Type <b>agent</b> at any time to reach a person.");
+render();
+</script></body></html>

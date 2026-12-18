@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activity audit screening</title>
+<meta name="description" content="A working demo of an audit screening console for web research tool activity. Auditors see every session screened, a ranked queue of sessions needing review with the reasons and evidence, and can adjudicate each one. Looks like a security operations dashboard with a queue, detail panel and coverage metrics.">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#eceef0);--mut:light-dark(#5a5f66,#9aa0a8);--line:light-dark(#d4d6da,#2c2f34);--acc:#ff4f00;--ok:light-dark(#1d7a46,#4cc38a);--warn:light-dark(#a35b00,#ffb347)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+header{background:#111;color:#eceef0;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header b{font-weight:600;font-size:17px}header small{color:#9aa0a8}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.kpi span{display:block;color:var(--mut);font-size:13px}.kpi strong{font-size:28px;font-weight:600}
+.scale{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.scale i{display:block;height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+h2{font-size:16px;margin:0 0 10px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+select,button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 10px;min-height:40px;cursor:pointer}
+button:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:13px}
+tbody tr{cursor:pointer}tbody tr.sel{background:light-dark(#fff1ea,#2a1d16)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.h{background:var(--acc)}.m{background:#b07800}.l{background:#6b7280}
+.st{font-size:12px;color:var(--mut)}
+.ev{border-left:3px solid var(--acc);padding:6px 10px;margin:8px 0;background:light-dark(#fafafa,#18191b)}
+.ev code{font-size:13px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button.p{background:var(--ok);color:#fff;border-color:transparent}
+.acts button.v{background:var(--acc);color:#fff;border-color:transparent}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.log{font-size:13px;max-height:180px;overflow:auto}
+</style></head><body>
+<header><div><b>Activity audit screening</b> <small>MAS browser + PAI tool · daily run</small></div><small id="run"></small></header>
+<main>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+<section><h2>Review queue</h2>
+<div class="bar"><select id="fs" aria-label="Filter by priority"><option value="">All priorities</option><option value="h">High</option><option value="m">Medium</option><option value="l">Low</option></select>
+<select id="ft" aria-label="Filter by tool"><option value="">Both tools</option><option>MAS browser</option><option>PAI tool</option></select>
+<select id="fa" aria-label="Filter by status"><option value="open">Open</option><option value="">All</option><option value="done">Adjudicated</option></select></div>
+<div class="scroll"><table><thead><tr><th>Priority</th><th>Session</th><th>User / persona</th><th>Why flagged</th></tr></thead><tbody id="q"></tbody></table></div>
+</section>
+<section id="det"></section>
+</div>
+<section style="margin-top:14px"><h2>Adjudication log</h2><div class="log" id="log"><span class="st">No decisions yet.</span></div></section>
+<p class="note">Demonstration with synthetic data. No real users, personas or activity are shown.</p>
+</main>
+<script>
+{
+const users=['analyst.r','analyst.k','analyst.m','analyst.t','analyst.j','analyst.p'];
+const sessions=[
+{id:'S-24117',u:'analyst.k',p:'Persona 07',tool:'MAS browser',pr:'h',score:0.92,rule:'Personal account sign-in',why:'Signed in to a personal webmail account from a managed persona.',ev:[['09:42','mail.example-personal.com/login','Sign in','2m 10s'],['09:45','mail.example-personal.com/inbox','Inbox','6m 02s']],task:'Tasking: regional logistics reporting',model:'Session content does not match tasking; personal account use is prohibited under the use policy.'},
+{id:'S-24131',u:'analyst.t',p:'Persona 12',tool:'PAI tool',pr:'h',score:0.88,rule:'Out-of-scope subject',why:'Repeated lookups on a U.S. person not named in tasking.',ev:[['13:05','search: "J. Doe Springfield"','People search','3m 40s'],['13:11','record view: J. Doe (address history)','Profile','8m 15s']],task:'Tasking: foreign maritime shipping',model:'Subject and geography fall outside the approved mission; needs supervisor review.'},
+{id:'S-24102',u:'analyst.r',p:'Persona 03',tool:'MAS browser',pr:'m',score:0.64,rule:'Off-hours activity',why:'Long session outside the tasking window.',ev:[['23:18','news.example.org/world','World news','41m 00s']],task:'Tasking: regional open-source news monitoring, 0800-1700',model:'Content matches tasking; timing is unusual. Likely permissible; confirm overtime approval.'},
+{id:'S-24125',u:'analyst.m',p:'Persona 09',tool:'MAS browser',pr:'m',score:0.58,rule:'Prohibited category: social media direct message',why:'Opened direct-message page on a social platform.',ev:[['10:22','social.example.com/messages','Messages','1m 05s']],task:'Tasking: public sentiment tracking',model:'Brief visit, no message sent per page titles. Possibly accidental navigation.'},
+{id:'S-24140',u:'analyst.j',p:'Persona 02',tool:'PAI tool',pr:'l',score:0.31,rule:'New domain',why:'First use of a commercial data source by this user.',ev:[['14:40','vendor.example-data.com/search','Company search','12m 30s']],task:'Tasking: supply-chain entity research',model:'Consistent with tasking. New source flagged for awareness only.'},
+{id:'S-24109',u:'analyst.p',p:'Persona 05',tool:'MAS browser',pr:'l',score:0.27,rule:'Keyword: "weapon"',why:'Keyword match in page title.',ev:[['11:02','news.example.org/defense/procurement','Weapons procurement budget','5m 12s']],task:'Tasking: defense industry news',model:'Keyword is expected for this tasking. Low risk; kept for sampling.'}];
+const st={};let sel=sessions[0].id,log=[];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lbl={h:'High',m:'Medium',l:'Low'};
+function kpis(){const done=Object.keys(st).length;const k=[['Records screened today','18,432',100],['Sessions screened','1,206',100],['Flagged for review',sessions.length,sessions.length/1206*100*20],['Adjudicated',done+' of '+sessions.length,done/sessions.length*100]];
+$('kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><span>${a}</span><strong>${b}</strong><div class="scale"><i style="width:${Math.min(100,c)}%"></i></div></div>`).join('')}
+function queue(){const fs=$('fs').value,ft=$('ft').value,fa=$('fa').value;
+const rows=sessions.filter(s=>(!fs||s.pr==fs)&&(!ft||s.tool==ft)&&(!fa||(fa=='open'?!st[s.id]:st[s.id])));
+$('q').innerHTML=rows.map(s=>`<tr tabindex="0" data-id="${s.id}" class="${s.id==sel?'sel':''}"><td><span class="pill ${s.pr}">${lbl[s.pr]}</span><div class="st">${Math.round(s.score*100)}</div></td><td>${s.id}<div class="st">${esc(s.tool)}</div></td><td>${esc(s.u)}<div class="st">${esc(s.p)}</div></td><td>${esc(s.why)}${st[s.id]?`<div class="st">Decision: ${esc(st[s.id])}</div>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="st">Nothing matches these filters.</td></tr>'}
+function detail(){const s=sessions.find(x=>x.id==sel);if(!s){$('det').innerHTML='';return}
+$('det').innerHTML=`<h2>${s.id} · <span class="pill ${s.pr}">${lbl[s.pr]}</span></h2>
+<div class="st">${esc(s.u)} · ${esc(s.p)} · ${esc(s.tool)}</div>
+<p><b>Rule fired:</b> ${esc(s.rule)}<br><b>${esc(s.task)}</b></p>
+<p><b>Contextual assessment</b> (confidence ${Math.round(s.score*100)}%): ${esc(s.model)}</p>
+<h2>Evidence</h2>${s.ev.map(e=>`<div class="ev"><div class="st">${e[0]} · dwell ${e[3]}</div><code>${esc(e[1])}</code><div>${esc(e[2])}</div></div>`).join('')}
+<div class="st">Session playback link opens in the MAS console.</div>
+<div class="acts"><button class="p" data-d="Permissible">Permissible</button><button data-d="Needs follow-up">Needs follow-up</button><button class="v" data-d="Violation">Violation</button></div>`}
+function draw(){kpis();queue();detail()}
+$('q').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r){sel=r.dataset.id;draw()}});
+$('q').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-id]');if(r&&(e.key=='Enter'||e.key==' ')){e.preventDefault();sel=r.dataset.id;draw()}});
+$('det').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;st[sel]=b.dataset.d;const t=new Date();log.unshift(`${t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · auditor.demo marked ${sel} as ${b.dataset.d}`);$('log').innerHTML=log.map(l=>`<div>${esc(l)}</div>`).join('');const nx=sessions.find(s=>!st[s.id]);if(nx)sel=nx.id;draw()});
+['fs','ft','fa'].forEach(i=>$(i).addEventListener('change',queue));
+$('run').textContent='Last run '+new Date().toLocaleDateString()+' 06:00';
+draw();
+}
+</script></body></html>

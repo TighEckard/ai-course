@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IKN and 311-BABY hotline operations console</title>
+<meta name="description" content="A working demo of an operations console for the Insure Kids Now and 311-BABY hotlines: state contact directory with verification cycles, call completion rates by state from carrier reports, outage log, inquiry queue with response deadlines, and a generated quarterly report package with per-state emails.">
+<style>
+:root{--bg:#eef0f3;--card:#fff;--ink:#14171a;--mut:#5b626b;--line:#d9dde2;--acc:#0b5cad;--acc2:#e8f1fb;--ok:#1d7a46;--okb:#e6f4ec;--warn:#9a5b00;--warnb:#fdf3e1;--bad:#b42318;--badb:#fdecea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+header{background:#0f2238;color:#fff;padding:12px 22px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+header b{font-size:17px;font-weight:600}header span{color:#b7c4d3;font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);padding:0 16px}
+nav button{border:0;background:none;font:inherit;padding:12px 14px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc);font-weight:600}
+main{max-width:1260px;margin:0 auto;padding:18px}
+.grid{display:grid;gap:14px}.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.c2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media(max-width:900px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.c2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.kpi small{color:var(--mut);font-size:13px;display:block}.kpi b{font-size:28px;font-weight:600;display:block;margin-top:2px}.kpi i{font-style:normal;font-size:13px;color:var(--mut)}
+h2{font-size:16px;margin:0 0 12px;font-weight:600}h3{font-size:14px;margin:14px 0 6px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mut);font-weight:500;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6f8fa}tr.sel{background:var(--acc2)!important}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12.5px;font-weight:600}
+.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}
+.bar{height:8px;background:#e5e8ec;border-radius:4px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:6px}.bar>i{display:block;height:100%;background:var(--acc)}
+.mut{color:var(--mut);font-size:13px}
+label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+input,select,textarea,button.b{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;color:var(--ink)}
+button.b{cursor:pointer}button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.tl{border-left:2px solid var(--line);margin:6px 0 0 6px;padding-left:14px;font-size:13.5px}.tl div{position:relative;margin-bottom:6px}.tl div::before{content:"";position:absolute;left:-20px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.mail{white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#f7f8fa;border:1px solid var(--line);border-radius:6px;padding:12px;max-height:420px;overflow:auto}
+.toast{position:fixed;bottom:18px;right:18px;background:#0f2238;color:#fff;padding:10px 14px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s}.toast.on{opacity:1}
+.sample{background:#fff7e0;border:1px solid #f0d58a;color:#6b4e00;font-size:13px;padding:6px 10px;border-radius:6px;margin-bottom:14px}
+[hidden]{display:none!important}
+</style></head><body>
+<header><div><b>Insure Kids Now · 311-BABY</b> <span>Hotline Operations Console</span></div><span id="qlabel"></span></header>
+<nav role="tablist">
+<button role="tab" data-t="ov" aria-selected="true">Overview</button>
+<button role="tab" data-t="st">States &amp; contacts</button>
+<button role="tab" data-t="out">Outage log</button>
+<button role="tab" data-t="inq">Inquiries</button>
+<button role="tab" data-t="rep">Quarterly package</button>
+</nav>
+<main>
+<div class="sample">Demonstration with sample data. Numbers, names and phone numbers are illustrative, not HRSA data.</div>
+
+<section id="ov">
+<div class="grid k4">
+<div class="card kpi"><small>National call completion (IKN, quarter)</small><b id="k1"></b><i id="k1s"></i></div>
+<div class="card kpi"><small>States below 90% completion</small><b id="k2"></b><i>flagged for follow-up</i></div>
+<div class="card kpi"><small>Open routing outages</small><b id="k3"></b><i id="k3s"></i></div>
+<div class="card kpi"><small>Contacts due for verification</small><b id="k4"></b><i>within 30 days</i></div>
+</div>
+<div class="grid c2" style="margin-top:14px">
+<div class="card"><h2>Lowest completion this quarter</h2><table><thead><tr><th>State</th><th>Hotline</th><th class="num">Calls</th><th>Completion</th><th></th></tr></thead><tbody id="low"></tbody></table></div>
+<div class="card"><h2>Work queue</h2><div id="queue"></div></div>
+</div>
+</section>
+
+<section id="st" hidden>
+<div class="grid c2">
+<div class="card"><div class="row" style="margin-bottom:10px"><label>Search<input id="q" placeholder="State or contact"></label><label>Hotline<select id="hl"><option value="IKN">IKN 1-877-KIDS-NOW</option><option value="BABY">311-BABY</option></select></label><label>Show<select id="flt"><option value="all">All states</option><option value="low">Below 90%</option><option value="due">Verification due</option></select></label></div>
+<table><thead><tr><th>State</th><th>Primary contact</th><th>Last verified</th><th>Completion</th></tr></thead><tbody id="stt"></tbody></table></div>
+<div class="card" id="det"></div>
+</div>
+</section>
+
+<section id="out" hidden>
+<div class="grid c2">
+<div class="card"><h2>Outage log</h2><table><thead><tr><th>State</th><th>Hotline</th><th>Found</th><th>Cause</th><th>Restored</th><th class="num">Hours</th></tr></thead><tbody id="olog"></tbody></table></div>
+<div class="card"><h2>Log a routing problem</h2>
+<form id="of" class="grid" style="gap:10px">
+<label>State<select id="os"></select></label>
+<label>Hotline<select id="oh"><option>IKN</option><option>311-BABY</option></select></label>
+<label>Cause<select id="oc"><option>State number disconnected</option><option>After-hours message misrouted</option><option>Speech recognition mismatch</option><option>Carrier trunk issue</option></select></label>
+<label>Note<input id="on" placeholder="What the test call found"></label>
+<button class="b p" type="submit">Open outage and notify COR</button>
+</form>
+<p class="mut">Daily automated test calls to every state destination open an entry here the same day a route fails, so problems are fixed before they show up in the monthly carrier report.</p></div>
+</div>
+</section>
+
+<section id="inq" hidden>
+<div class="card"><h2>Website inquiries (reply within 2 business days)</h2><table><thead><tr><th>Received</th><th>From</th><th>Topic</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="it"></tbody></table></div>
+</section>
+
+<section id="rep" hidden>
+<div class="grid c2">
+<div class="card"><h2>Quarterly summary</h2><div id="sum"></div></div>
+<div class="card"><h2>State call-completion email</h2><div class="row" style="margin-bottom:10px"><label>State<select id="es"></select></label><button class="b p" id="send">Queue for all states</button></div><div class="mail" id="mail"></div></div>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const S=[["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
+let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const F=["Maria","James","Linda","Robert","Patricia","Michael","Jennifer","David","Susan","Daniel","Karen","Thomas","Lisa","Mark","Angela"],L=["Johnson","Nguyen","Patel","Garcia","Brooks","Turner","Reed","Morales","Hughes","Foster","Bennett","Price","Coleman","Ward","Hayes"];
+const today=new Date("2026-12-18");const fmt=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const st=S.map(([c,n],i)=>{const pop=Math.round(400+r()*9000*(["CA","TX","FL","NY"].includes(c)?3:1));const mk=()=>{let p=.915+r()*.08;if(["NM","WV","MS"].includes(c))p-=.06;return Math.min(.995,p)};const lv=new Date(today-Math.round(r()*200)*864e5);return{c,n,ikn:{calls:pop,rate:mk()},baby:{calls:Math.round(pop*.18),rate:mk()},contact:F[i%15]+" "+L[(i*7)%15],title:["CHIP Outreach Coordinator","Medicaid Eligibility Manager","Title V MCH Program Manager"][i%3],backup:F[(i+5)%15]+" "+L[(i*3+2)%15],route:"(800) 555-"+String(1000+i*37).slice(-4),babyRoute:"(800) 555-"+String(5000+i*41).slice(-4),verified:lv,log:[{d:lv,t:"Contact and routing number confirmed by phone"}]}});
+const outages=[{s:"WV",h:"IKN",f:new Date("2026-12-14"),c:"State number disconnected",r:null,note:"Test call reached disconnect tone"},{s:"NM",h:"311-BABY",f:new Date("2026-12-16"),c:"Speech recognition mismatch",r:null,note:"'New Mexico' routed to Mexico prompt"},{s:"OR",h:"IKN",f:new Date("2026-11-03"),c:"After-hours message misrouted",r:new Date("2026-11-04")},{s:"GA",h:"IKN",f:new Date("2026-10-19"),c:"Carrier trunk issue",r:new Date("2026-10-19")}];
+const inq=[{d:new Date("2026-12-18"),f:"Parent, Ohio",t:"How to apply for CHIP"},{d:new Date("2026-12-17"),f:"Clinic, Texas",t:"Update dental provider listing"},{d:new Date("2026-12-16"),f:"State agency, Kansas",t:"New outreach phone number",done:true},{d:new Date("2026-12-11"),f:"Parent, Florida",t:"Coverage for newborn",done:true}];
+const addBD=(d,n)=>{d=new Date(d);while(n>0){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return d};
+const $=id=>document.getElementById(id);let hl="IKN",cur="WV";
+const rate=s=>hl=="IKN"?s.ikn:s.baby;
+const pill=p=>`<span class="pill ${p>=.95?"ok":p>=.9?"warn":"bad"}">${(p*100).toFixed(1)}%</span>`;
+const barc=p=>`<span class="bar"><i style="width:${(p*100).toFixed(0)}%"></i></span>`;
+const due=s=>(today-s.verified)/864e5>150;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2400)}
+function overview(){const tot=st.reduce((a,s)=>a+s.ikn.calls,0),comp=st.reduce((a,s)=>a+s.ikn.calls*s.ikn.rate,0);$("k1").textContent=(comp/tot*100).toFixed(1)+"%";$("k1s").textContent=tot.toLocaleString()+" calls routed";$("k2").textContent=st.filter(s=>s.ikn.rate<.9||s.baby.rate<.9).length;const op=outages.filter(o=>!o.r);$("k3").textContent=op.length;$("k3s").textContent=op.map(o=>o.s+" "+o.h).join(", ")||"none";$("k4").textContent=st.filter(due).length;
+const low=st.flatMap(s=>[{s,h:"IKN",v:s.ikn},{s,h:"311-BABY",v:s.baby}]).sort((a,b)=>a.v.rate-b.v.rate).slice(0,6);$("low").innerHTML=low.map(x=>`<tr data-s="${x.s.c}"><td>${x.s.n}</td><td>${x.h}</td><td class="num">${x.v.calls.toLocaleString()}</td><td>${barc(x.v.rate)}${pill(x.v.rate)}</td><td class="mut">Open</td></tr>`).join("");
+const q=[...op.map(o=>`<div class="tl"><div><b>Outage, ${o.s} ${o.h}:</b> ${o.c}. Open since ${fmt(o.f)}. State contact called; COR notified.</div></div>`),...inq.filter(i=>!i.done).map(i=>`<div class="tl"><div><b>Inquiry:</b> ${i.t} (${i.f}). Reply due ${fmt(addBD(i.d,2))}.</div></div>`),`<div class="tl"><div><b>Verification cycle:</b> ${st.filter(due).length} state contacts to confirm before the semi-annual deadline.</div></div>`,`<div class="tl"><div><b>Quarterly package:</b> due Jan 15. Draft is ready on the Quarterly package tab.</div></div>`];$("queue").innerHTML=q.join("")}
+function states(){const q=$("q").value.toLowerCase(),f=$("flt").value;const rows=st.filter(s=>(s.n+s.contact).toLowerCase().includes(q)&&(f=="all"||(f=="low"&&rate(s).rate<.9)||(f=="due"&&due(s))));$("stt").innerHTML=rows.map(s=>`<tr data-s="${s.c}" class="${s.c==cur?"sel":""}"><td><b>${s.n}</b></td><td>${s.contact}<div class="mut">${s.title}</div></td><td>${fmt(s.verified)} ${due(s)?'<span class="pill warn">due</span>':""}</td><td>${barc(rate(s).rate)}${pill(rate(s).rate)}</td></tr>`).join("")||'<tr><td colspan="4" class="mut">No states match.</td></tr>';detail()}
+function detail(){const s=st.find(x=>x.c==cur);$("det").innerHTML=`<h2>${s.n}</h2><table><tbody style="cursor:default"><tr><td class="mut">IKN routing number</td><td>${s.route}</td></tr><tr><td class="mut">311-BABY routing number</td><td>${s.babyRoute}</td></tr><tr><td class="mut">Primary contact</td><td>${s.contact}, ${s.title}</td></tr><tr><td class="mut">Back-up contact</td><td>${s.backup}</td></tr><tr><td class="mut">IKN completion</td><td>${pill(s.ikn.rate)} of ${s.ikn.calls.toLocaleString()} calls</td></tr><tr><td class="mut">311-BABY completion</td><td>${pill(s.baby.rate)} of ${s.baby.calls.toLocaleString()} calls</td></tr></tbody></table>
+<h3>Record a verification</h3><form id="vf" class="row"><label>Result<select id="vr"><option>Contact and routing confirmed</option><option>New contact provided</option><option>Routing number changed</option></select></label><label>New contact (if any)<input id="vn" placeholder="Name"></label><button class="b p">Save</button></form>
+<h3>History</h3><div class="tl">${s.log.slice().reverse().map(l=>`<div>${fmt(l.d)}: ${l.t}</div>`).join("")}</div>`;
+$("vf").onsubmit=e=>{e.preventDefault();const n=$("vn").value.trim();if(n)s.contact=n;s.verified=new Date(today);s.log.push({d:new Date(today),t:$("vr").value+(n?": "+n:"")});states();overview();toast(s.n+" verification saved")}}
+function olog(){$("olog").innerHTML=outages.slice().sort((a,b)=>b.f-a.f).map((o,i)=>`<tr style="cursor:default"><td>${o.s}</td><td>${o.h}</td><td>${fmt(o.f)}</td><td>${o.c}${o.note?`<div class="mut">${o.note}</div>`:""}</td><td>${o.r?fmt(o.r):`<button class="b" data-o="${outages.indexOf(o)}">Mark restored</button>`}</td><td class="num">${o.r?Math.max(1,Math.round((o.r-o.f)/36e5)):"open"}</td></tr>`).join("")}
+function inqs(){$("it").innerHTML=inq.map((i,k)=>{const d=addBD(i.d,2);return`<tr style="cursor:default"><td>${fmt(i.d)}</td><td>${i.f}</td><td>${i.t}</td><td>${fmt(d)}</td><td>${i.done?'<span class="pill ok">Answered</span>':d<today?'<span class="pill bad">Late</span>':'<span class="pill warn">Open</span>'}</td><td>${i.done?"":`<button class="b" data-i="${k}">Mark answered</button>`}</td></tr>`}).join("")}
+function report(){const tot=st.reduce((a,s)=>a+s.ikn.calls,0),bt=st.reduce((a,s)=>a+s.baby.calls,0),nat=st.reduce((a,s)=>a+s.ikn.calls*s.ikn.rate,0)/tot;const closed=outages.filter(o=>o.r);
+$("sum").innerHTML=`<table><tbody style="cursor:default"><tr><td class="mut">Period</td><td>Q1 FY2027 (Oct 1 to Dec 31, 2026)</td></tr><tr><td class="mut">IKN calls routed</td><td>${tot.toLocaleString()}</td></tr><tr><td class="mut">311-BABY calls routed</td><td>${bt.toLocaleString()}</td></tr><tr><td class="mut">National IKN completion</td><td>${(nat*100).toFixed(1)}%</td></tr><tr><td class="mut">Website visits</td><td>118,420</td></tr><tr><td class="mut">Contacts verified this quarter</td><td>${st.filter(s=>(today-s.verified)/864e5<=90).length} of ${st.length}</td></tr><tr><td class="mut">Outages restored</td><td>${closed.length}, median ${closed.length?Math.max(1,Math.round(closed.map(o=>(o.r-o.f)/36e5).sort((a,b)=>a-b)[closed.length>>1])):0} hours</td></tr><tr><td class="mut">Inquiries</td><td>${inq.filter(i=>i.done).length} answered within 2 business days, ${inq.filter(i=>!i.done).length} open and on time</td></tr></tbody></table><p class="mut">One quarterly PDF combines call totals, website visits, the summary report and the outage log, with monthly data tables attached.</p><button class="b p" id="exp">Export quarterly package (CSV)</button>`;
+$("exp").onclick=()=>{const csv=["State,IKN calls,IKN completion,311-BABY calls,311-BABY completion,Last verified",...st.map(s=>[s.n,s.ikn.calls,(s.ikn.rate*100).toFixed(1),s.baby.calls,(s.baby.rate*100).toFixed(1),s.verified.toISOString().slice(0,10)].join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="IKN_Q1_FY2027_state_data.csv";a.click()};
+mail()}
+function mail(){const s=st.find(x=>x.c==$("es").value);const tot=st.reduce((a,x)=>a+x.ikn.calls,0),nat=st.reduce((a,x)=>a+x.ikn.calls*x.ikn.rate,0)/tot;
+$("mail").textContent=`To: ${s.contact}, ${s.title}, ${s.n}
+Cc: HRSA Contracting Officer's Representative
+Subject: Insure Kids Now call completion, Q1 FY2027: ${s.n}
+
+Dear ${s.contact.split(" ")[0]},
+
+Here is ${s.n}'s quarterly call-completion summary for the national Insure Kids Now hotline (1-877-KIDS-NOW).
+
+  Calls routed to ${s.n}:      ${s.ikn.calls.toLocaleString()}
+  Completed:                   ${(s.ikn.rate*100).toFixed(1)}%
+  National average:            ${(nat*100).toFixed(1)}%
+  311-BABY calls routed:       ${s.baby.calls.toLocaleString()} (${(s.baby.rate*100).toFixed(1)}% completed)
+
+Routing on file: ${s.route} (IKN), ${s.babyRoute} (311-BABY)
+Contacts on file: ${s.contact} (primary), ${s.backup} (back-up)
+${s.ikn.rate<.9?`
+Your completion rate is below 90% this quarter. Could you confirm the number above still reaches staff during business hours, and tell us your after-hours message? We will place test calls this week and follow up by phone.
+`:`
+No action is needed. If any contact or routing detail above has changed, reply to this email and we will update it within 48 hours.
+`}
+Thank you for helping families reach coverage for their children.
+
+IKN Hotline Support Team`}
+document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x==b));document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=b.dataset.t)};
+document.body.addEventListener("click",e=>{const tr=e.target.closest("tr[data-s]");if(tr){cur=tr.dataset.s;document.querySelector('nav [data-t=st]').click();states()}const o=e.target.closest("[data-o]");if(o){outages[o.dataset.o].r=new Date(today);olog();overview();report();toast("Outage marked restored; COR notified")}const i=e.target.closest("[data-i]");if(i){inq[i.dataset.i].done=true;inqs();overview();report();toast("Inquiry marked answered")}});
+["q","flt"].forEach(id=>$(id).oninput=states);$("hl").onchange=e=>{hl=e.target.value;states()};
+$("os").innerHTML=$("es").innerHTML=st.map(s=>`<option value="${s.c}">${s.n}</option>`).join("");$("es").value="WV";$("es").onchange=mail;
+$("of").onsubmit=e=>{e.preventDefault();outages.push({s:$("os").value,h:$("oh").value,f:new Date(today),c:$("oc").value,r:null,note:$("on").value});olog();overview();toast("Outage opened; state contact and COR notified")};
+$("send").onclick=()=>toast(st.length+" state emails queued for review");
+$("qlabel").textContent="Q1 FY2027 · as of "+fmt(today);
+overview();states();olog();inqs();report();
+</script></body></html>

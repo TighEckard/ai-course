@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forensic toxicology LIMS</title>
+<meta name="description" content="A working demo of a forensic toxicology laboratory information management system. Staff open an accident case, see its specimens with barcodes, log chain-of-custody transfers, review instrument results against cut-offs and release a signed report. Looks like a clean lab software console with a case list, specimen table and custody timeline.">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#eceef0);--mut:light-dark(#5a5f66,#9aa0a8);--line:light-dark(#d4d6da,#2c2f34);--acc:#ff4f00;--ok:light-dark(#1d7a46,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+header{background:#111;color:#eceef0;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+header b{font-size:17px;font-weight:600}header small{color:#9aa0a8}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+section,aside{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+h2{font-size:16px;font-weight:600;margin:0 0 10px}h3{font-size:15px;margin:16px 0 8px;font-weight:600}
+.case{display:block;width:100%;text-align:left;border:1px solid var(--line);background:none;color:inherit;font:inherit;border-radius:6px;padding:10px;margin-bottom:8px;cursor:pointer}
+.case.sel{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.st{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;font-size:13px}
+.pos{color:var(--acc);font-weight:600}.neg{color:var(--ok)}
+.bc{font-family:ui-monospace,monospace;letter-spacing:1px}
+.tl{border-left:2px solid var(--line);margin-left:6px;padding-left:14px}
+.tl div{position:relative;margin-bottom:8px}.tl div::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}
+label{font-size:13px;color:var(--mut);display:grid;gap:2px}
+select,input,button{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 10px;min-height:42px}
+button{cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:transparent}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.steps span{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--line)}.steps span.on{background:var(--acc);color:#fff}
+.rep{border:1px dashed var(--line);border-radius:6px;padding:12px;margin-top:8px;display:none}.rep.show{display:block}
+.note{font-size:13px;color:var(--mut);grid-column:1/-1}
+</style></head><body>
+<header><div><b>Forensic toxicology LIMS</b> <small>Case management · chain of custody · results · reporting</small></div><small>Signed in as lab.analyst (demo)</small></header>
+<main>
+<aside><h2>Open cases</h2><div id="cases"></div></aside>
+<section id="pane"></section>
+<p class="note">Demonstration with synthetic cases. No real accident, person or result data is shown.</p>
+</main>
+<script>
+{
+const cases=[
+{id:'TX-2027-0012',type:'Fatal accident, pilot',rec:'Jan 4',stage:3,spec:[
+ {bc:'0012-01',t:'Blood (femoral)',vol:'10 mL',loc:'Freezer B, rack 2'},{bc:'0012-02',t:'Urine',vol:'25 mL',loc:'Freezer B, rack 2'},{bc:'0012-03',t:'Vitreous',vol:'2 mL',loc:'Refrigerator 1'}],
+ res:[['0012-01','Ethanol','Headspace GC','0.012 g/dL','0.010 g/dL'],['0012-01','Diphenhydramine','LC-MS/MS','0.09 µg/mL','0.025 µg/mL'],['0012-02','Cannabinoids','Immunoassay','Negative','20 ng/mL'],['0012-03','Ethanol','Headspace GC','0.010 g/dL','0.010 g/dL']],
+ cus:[['Jan 4 09:12','Received from courier (seal intact)','lab.intake'],['Jan 4 09:40','Stored Freezer B, rack 2','lab.intake'],['Jan 6 08:05','Aliquot 1 mL blood for LC-MS/MS','lab.analyst']]},
+{id:'TX-2027-0013',type:'Non-fatal accident, pilot',rec:'Jan 6',stage:1,spec:[
+ {bc:'0013-01',t:'Blood (antemortem)',vol:'8 mL',loc:'Refrigerator 2'},{bc:'0013-02',t:'Urine',vol:'40 mL',loc:'Refrigerator 2'}],
+ res:[],cus:[['Jan 6 10:30','Received from hospital (seal intact)','lab.intake']]},
+{id:'TX-2027-0009',type:'Fatal accident, passenger',rec:'Dec 29',stage:4,spec:[{bc:'0009-01',t:'Blood (heart)',vol:'12 mL',loc:'Freezer A, rack 1'}],
+ res:[['0009-01','Ethanol','Headspace GC','Not detected','0.010 g/dL'],['0009-01','Opiates','Immunoassay','Negative','25 ng/mL']],
+ cus:[['Dec 29 14:02','Received from courier (seal intact)','lab.intake'],['Jan 2 08:44','Released report v1','lab.director']]}];
+const steps=['Received','Screening','Confirmation','Review','Released'];
+let sel=cases[0].id;const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>parseFloat(v);
+const flag=(v,c)=>{if(/neg|not/i.test(v))return '<span class="neg">Below cut-off</span>';return num(v)>=num(c)?'<span class="pos">At or above cut-off</span>':'<span class="neg">Below cut-off</span>'};
+function list(){$('cases').innerHTML=cases.map(c=>`<button class="case ${c.id==sel?'sel':''}" data-id="${c.id}"><b>${c.id}</b><div class="st">${esc(c.type)} · received ${c.rec}</div><div class="st">${steps[c.stage]}</div></button>`).join('')}
+function pane(){const c=cases.find(x=>x.id==sel);
+$('pane').innerHTML=`<h2>${c.id} · ${esc(c.type)}</h2><div class="steps">${steps.map((s,i)=>`<span class="${i<=c.stage?'on':''}">${s}</span>`).join('')}</div>
+<h3>Specimens</h3><div class="scroll"><table><thead><tr><th>Barcode</th><th>Specimen</th><th>Volume</th><th>Location</th></tr></thead><tbody>${c.spec.map(s=>`<tr><td class="bc">${s.bc}</td><td>${esc(s.t)}</td><td>${s.vol}</td><td>${esc(s.loc)}</td></tr>`).join('')}</tbody></table></div>
+<h3>Results</h3>${c.res.length?`<div class="scroll"><table><thead><tr><th>Specimen</th><th>Analyte</th><th>Method</th><th>Result</th><th>Cut-off</th><th>Flag</th></tr></thead><tbody>${c.res.map(r=>`<tr><td class="bc">${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}</td><td>${esc(r[3])}</td><td>${r[4]}</td><td>${flag(r[3],r[4])}</td></tr>`).join('')}</tbody></table></div><div class="st">Imported from instrument export files; batch QC passed (calibrators, controls, blanks).</div>`:'<p class="st">Screening batch scheduled. Results appear here when the instrument export is imported.</p>'}
+<h3>Chain of custody</h3><div class="tl" id="tl">${c.cus.map(e=>`<div><b>${e[0]}</b> · ${esc(e[1])} <span class="st">by ${e[2]}</span></div>`).join('')}</div>
+<form id="f"><label>Specimen<select id="fsp">${c.spec.map(s=>`<option>${s.bc}</option>`).join('')}</select></label>
+<label>Action<select id="fac"><option>Transferred to analyst</option><option>Aliquot taken</option><option>Returned to storage</option><option>Sent to reference lab</option></select></label>
+<button class="p" type="submit">Log transfer</button></form>
+<h3>Report</h3><button id="rb">${c.stage>=3?'Preview report':'Preview draft report'}</button>
+<div class="rep" id="rep"><b>Forensic toxicology report · ${c.id}</b><div class="st">${esc(c.type)}</div>
+<p>${c.res.length?c.res.map(r=>`${esc(r[1])} in ${r[0]}: ${esc(r[3])}`).join('<br>'):'No results yet.'}</p>
+<div class="st">Technical review: lab.analyst · Administrative review: pending · Electronic signature applied on release</div>
+${c.stage>=3?'<button class="p" id="rel" style="margin-top:8px">Release report</button>':''}</div>`}
+function draw(){list();pane()}
+$('cases').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){sel=b.dataset.id;draw()}});
+$('pane').addEventListener('submit',e=>{e.preventDefault();const c=cases.find(x=>x.id==sel);const t=new Date();c.cus.push([t.toLocaleDateString([], {month:'short',day:'numeric'})+' '+t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),$('fac').value+' ('+$('fsp').value+')','lab.analyst']);pane()});
+$('pane').addEventListener('click',e=>{if(e.target.id=='rb')$('rep').classList.toggle('show');if(e.target.id=='rel'){const c=cases.find(x=>x.id==sel);c.stage=4;c.cus.push(['Today','Released report v1','lab.director']);draw()}});
+draw();
+}
+</script></body></html>
