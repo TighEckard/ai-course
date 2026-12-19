@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunshade Sustainment Manager</title>
+<meta name="description" content="Command-wide aircraft sunshade sustainment: register, inspections, repairs, warranty and funding forecast, manager continuity. Sample data.">
+<style>
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9dfe5;--bg:#f3f5f7;--card:#fff;--navy:#1d3347;--acc:#2f6b3f;--warn:#a86412;--bad:#a8322b;--good:#2f6b3f;--blue:#1f5f99}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sub{opacity:.75;font-size:12px}header .who{margin-left:auto;font-size:12px;opacity:.85}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:18px 20px;max-width:1280px;margin:0 auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g32{grid-template-columns:1.25fr 1fr}
+@media(max-width:900px){.g4,.g2,.g32{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.kpi .v{font-size:26px;font-weight:650}.kpi .l{color:var(--mut);font-size:12px}.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--good)}.dn{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.p-ok{background:#e3f1e6;color:#245532}.p-warn{background:#fbefd9;color:#7a4a0d}.p-bad{background:#f8e1df;color:#86251f}.p-info{background:#e3edf7;color:#1b4f7f}.p-mut{background:#eceff2;color:#4b5764}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.phone{width:330px;max-width:100%;border:10px solid #222c36;border-radius:26px;background:#fff;margin:0 auto;overflow:hidden}
+.phone .top{background:var(--navy);color:#fff;padding:9px 12px;font-size:13px}
+.phone .body{padding:12px;min-height:420px}
+.scanline{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scanline .n{font-size:12px;color:var(--mut)}
+.mapwrap{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.cell{aspect-ratio:1.4;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;border:0}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bar{height:10px;background:#e6eaee;border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.log{font:12px/1.5 ui-monospace,Consolas,monospace;background:#0f1a24;color:#cfe3d4;border-radius:6px;padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.hidden{display:none}
+.note{background:#eef4fa;border:1px solid #cfdeec;border-radius:6px;padding:8px 10px;font-size:12.5px}
+svg text{font-size:11px;fill:#5b6875}
+
+
+.stars{letter-spacing:1px}
+.chk{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.seg button{border:1px solid var(--line);background:#fff;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
+.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button.on.ok{background:#e3f1e6;border-color:#9cc8a6}.seg button.on.mi{background:#fbefd9;border-color:#e2bf83}.seg button.on.ma{background:#f8e1df;border-color:#dc9b95}
+textarea{font:inherit;width:100%;min-height:200px;border:1px solid var(--line);border-radius:6px;padding:8px}
+input[type=range]{width:220px}
+tr.click{cursor:pointer}tr.click:hover{background:#f6f8fa}tr.sel{background:#eef4fa}
+</style>
+</head>
+<body>
+<header><b>Sunshade Sustainment Manager</b><span class="sub">Command view · aircraft sunshades as support equipment</span><span class="who">Signed in: Command sunshade program lead (sample)</span></header>
+<div class="banner">Demonstration with fictional sample data. Base assignments, sunshade counts, dates, conditions, vendors and costs are invented for illustration and are not Air Force data.</div>
+<nav id="tabs" role="tablist">
+<button class="on" data-t="dash" role="tab">Command dashboard</button>
+<button data-t="reg" role="tab">Sunshade register</button>
+<button data-t="insp" role="tab">Inspection (handheld)</button>
+<button data-t="rep" role="tab">Repairs <span id="repN" class="pill p-warn">0</span></button>
+<button data-t="fund" role="tab">Funding forecast</button>
+<button data-t="cont" role="tab">Manager continuity</button>
+</nav>
+<main>
+<section id="t-dash">
+<div class="grid g4">
+<div class="card kpi"><div class="l">Sunshades tracked</div><div class="v" id="kN">0</div><div class="d muted" id="kNb"></div></div>
+<div class="card kpi"><div class="l">Manufacturer warranty expired today</div><div class="v" id="kW">0%</div><div class="d dn" id="kW30"></div></div>
+<div class="card kpi"><div class="l">Inspections overdue</div><div class="v" id="kI">0</div><div class="d muted">Due every 6 months</div></div>
+<div class="card kpi"><div class="l">Open repair requests</div><div class="v" id="kR">0</div><div class="d muted" id="kRc"></div></div>
+</div>
+<div class="grid g32" style="margin-top:14px">
+<div class="card"><h3>Share of sunshades out of manufacturer warranty, by year (sample data)</h3><svg id="wchart" viewBox="0 0 560 230" width="100%" role="img" aria-label="Bar chart of the share of sunshades out of warranty from 2026 to 2032"></svg><p class="small muted">Warranty end dates come from each sunshade's record. The chart updates when a record changes.</p></div>
+<div class="card"><h3>By base</h3><table id="byBase"><thead><tr><th>Base</th><th>Shades</th><th>Out of warranty</th><th>Overdue insp.</th><th>Open repairs</th><th>Manager</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Needs attention this month</h3><table id="attn"><thead><tr><th>Sunshade</th><th>Base</th><th>Why</th><th>Next step</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="t-reg" class="hidden">
+<div class="grid g32">
+<div class="card"><div class="row" style="margin-bottom:8px"><label class="small">Base <select id="fBase"></select></label><label class="small">Show <select id="fShow"><option value="all">All</option><option value="ow">Out of warranty</option><option value="od">Inspection overdue</option><option value="poor">Condition 2 or lower</option></select></label><span class="small muted" id="regCount"></span></div>
+<div style="max-height:560px;overflow:auto"><table id="reg"><thead><tr><th>ID</th><th>Base</th><th>Location</th><th>Type</th><th>Installed</th><th>Warranty end</th><th>Condition</th><th>Last inspection</th></tr></thead><tbody></tbody></table></div></div>
+<div class="card" id="det"><h3>Sunshade record</h3><p class="small muted">Choose a sunshade to see its record, inspections, repairs and documents.</p></div>
+</div>
+</section>
+
+<section id="t-insp" class="hidden">
+<div class="grid g2">
+<div class="phone"><div class="top">Inspection <span id="iId"></span></div><div class="body" id="iBody"></div></div>
+<div class="card"><h3>How an inspection works</h3><ol class="small"><li>The inspector picks the sunshade (or scans the tag on the column).</li><li>Each checklist item is rated OK, minor or major, with a note and photo where allowed.</li><li>Any major item opens a repair request with the findings attached. Minor items are tracked for the next visit.</li><li>The condition rating and next due date update on submit. Contractor inspections are entered the same way, so the record is complete whoever inspects.</li></ol><div class="note">Try it: pick a sunshade, rate the items, mark one as major and submit. A repair request appears in the Repairs tab.</div><h3 style="margin-top:14px">Result</h3><div id="iRes" class="small muted">No inspection submitted yet.</div></div>
+</div>
+</section>
+
+<section id="t-rep" class="hidden">
+<div class="card"><div class="row" style="margin-bottom:8px"><label class="small">Show <select id="rF"><option value="open">Open</option><option value="all">All</option></select></label></div>
+<table id="repT"><thead><tr><th>Request</th><th>Sunshade</th><th>Base</th><th>Finding</th><th>Estimate</th><th>Status</th><th>Next step</th></tr></thead><tbody></tbody></table></div>
+<div class="card" style="margin-top:14px"><h3>Base sustainment contracts</h3><table id="conT"><thead><tr><th>Base</th><th>Vendor (sample)</th><th>Covers</th><th>Next contractor inspection</th><th>Period ends</th><th>Annual value</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="t-fund" class="hidden">
+<div class="grid g32">
+<div class="card"><h3>Projected sustainment cost by fiscal year (illustrative model, sample data)</h3><svg id="fchart" viewBox="0 0 560 240" width="100%" role="img" aria-label="Stacked bars of projected inspection, repair and out-of-warranty reserve cost by fiscal year"></svg>
+<div class="legend small"><span><i style="background:#1f5f99"></i>Contract inspections</span><span><i style="background:#c27c1a"></i>Open and expected repairs</span><span><i style="background:#a8322b"></i>Out-of-warranty reserve</span></div></div>
+<div class="card"><h3>Assumptions (change to see the effect)</h3>
+<p class="small"><label>Reserve per out-of-warranty sunshade per year: <b id="aRv"></b><br><input id="aR" type="range" min="500" max="6000" step="250" value="2500"></label></p>
+<p class="small"><label>Inspection cost per sunshade per visit: <b id="aIv"></b><br><input id="aI" type="range" min="100" max="800" step="25" value="300"></label></p>
+<p class="small"><label>Expected major repairs per 100 sunshades per year, condition 2 or lower: <b id="aMv"></b><br><input id="aM" type="range" min="5" max="60" step="1" value="25"></label></p>
+<p class="small muted">The model uses each sunshade's warranty end date, its condition and the repair estimates on file. Every figure can be traced to the records behind it.</p>
+<button class="btn" id="fExp">Build budget table</button><pre class="log" id="fOut" style="margin-top:10px">Press "Build budget table" for a per-base, per-year table to paste into a budget request.</pre></div>
+</div>
+</section>
+
+<section id="t-cont" class="hidden">
+<div class="grid g2">
+<div class="card"><h3>Sunshade managers (additional duty)</h3><table id="mgrT"><thead><tr><th>Base</th><th>Manager</th><th>Assigned</th><th>Turnover due</th><th></th></tr></thead><tbody></tbody></table>
+<div class="note" style="margin-top:10px">Manager names are placeholders. When a manager changes, the outgoing manager generates a turnover summary from the live record, and the incoming manager signs the duty guide.</div></div>
+<div class="card"><h3>Turnover summary</h3><div class="row"><label class="small">Base <select id="tBase"></select></label><button class="btn pri" id="tGen">Generate turnover summary</button></div><textarea id="tOut" style="margin-top:10px" aria-label="Turnover summary"></textarea></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Duty guide (same at every base)</h3><ol class="small" id="guide"></ol></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const TODAY=new Date(2026,11,19);
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const BASES=[["Base A",30,"MSgt R. Ortiz (sample)","2026-03"],["Base B",24,"TSgt L. Chen (sample)","2026-08"],["Base C",18,"Capt J. Walsh (sample)","2025-11"],["Base D",27,"SSgt K. Price (sample)","2026-10"],["Base E",22,"Mr. D. Hale (sample)","2024-06"],["Base F",19,"TSgt A. Nunez (sample)","2026-01"]];
+const TYPES=["Single-bay cantilever","Double-bay","Wide-body bay","Single-bay post"];
+const VENDORS=["Northline Structures (sample)","Desert Canopy Svcs (sample)","Allied Shade Co. (sample)"];
+const fmt=d=>d.toISOString().slice(0,10);const addM=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
+let shades=[];BASES.forEach(([b,n],bi)=>{for(let i=1;i<=n;i++){const y=2009+Math.floor(rnd()*14);const inst=new Date(y,Math.floor(rnd()*12),1+Math.floor(rnd()*27));const wy=rnd()<.5?10:12;const cond=Math.max(1,Math.min(5,Math.round(5-(2026-y)/5-rnd()*1.6+.6)));const li=addM(TODAY,-Math.floor(rnd()*9));
+ shades.push({id:"SS-"+String.fromCharCode(65+bi)+String(i).padStart(2,"0"),base:b,loc:"Apron "+(1+Math.floor((i-1)/8))+", spot "+(1+(i-1)%8),type:TYPES[Math.floor(rnd()*4)],inst,wend:new Date(inst.getFullYear()+wy,inst.getMonth(),inst.getDate()),cond,last:li,hist:["Installed "+fmt(inst)],docs:["As-built drawing.pdf","Manufacturer warranty.pdf"]})}});
+const overdue=s=>addM(s.last,6)<TODAY;const ow=(s,d=TODAY)=>s.wend<d;
+let reps=[];let rSeq=301;
+(()=>{const p=shades.filter(s=>s.cond<=2);const out=[];const bs=BASES.map(b=>p.filter(s=>s.base===b[0]));for(let k=0;out.length<9&&k<10;k++)bs.forEach(l=>{if(l[k]&&out.length<9)out.push(l[k])});return out})().forEach((s,i)=>{const st=["Requested","Quote received","Funded","Scheduled"][i%4];reps.push({id:"RR-"+(rSeq++),sid:s.id,base:s.base,finding:["Canopy fabric torn at two panels","Corrosion at column base plate","Anchor bolt loose, grout cracked","Gutter separated, water pooling on apron","Lighting circuit failed"][i%5],est:[8400,12600,3900,6200,2700][i%5],st,hist:["Opened from inspection "+fmt(s.last)]})});
+const CONTRACTS=BASES.map(([b],i)=>[b,VENDORS[i%3],"Biannual inspection; repairs by separate quote",fmt(addM(TODAY,1+i%5)),["2027-03-31","2027-09-30","2027-06-30"][i%3],[18000,15000,12000,16500,14000,12500][i]]);
+const ITEMS=["Canopy fabric or panels","Structural members and welds","Anchor bolts and base plates","Corrosion and coating","Gutters and drainage","Lighting and electrical","Clearances and FOD hazards"];
+// tabs
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hidden",s.id!=="t-"+b.dataset.t));if(b.dataset.t==="fund")fund()}));
+const condTxt=c=>`<span class="stars" aria-label="condition ${c} of 5">${"●".repeat(c)}${"○".repeat(5-c)}</span>`;
+const openReps=()=>reps.filter(r=>r.st!=="Complete");
+function dash(){const n=shades.length;$("#kN").textContent=n;$("#kNb").textContent=BASES.length+" bases";const w=shades.filter(s=>ow(s)).length;$("#kW").textContent=Math.round(w/n*100)+"%";const w30=shades.filter(s=>ow(s,new Date(2030,11,31))).length;$("#kW30").textContent=Math.round(w30/n*100)+"% by end of 2030";
+ $("#kI").textContent=shades.filter(overdue).length;const o=openReps();$("#kR").textContent=o.length;$("#kRc").textContent="$"+o.reduce((a,r)=>a+r.est,0).toLocaleString()+" estimated";$("#repN").textContent=o.length;
+ // chart
+ const yrs=[2026,2027,2028,2029,2030,2031,2032];const W=560,H=230,L=40,B=200,T=14;const bw=(W-L-20)/yrs.length;let s="";
+ for(let v=0;v<=100;v+=25){const y=B-v/100*(B-T);s+=`<line x1="${L}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#e6eaee"/><text x="${L-6}" y="${y+4}" text-anchor="end">${v}%</text>`}
+ yrs.forEach((yr,i)=>{const p=shades.filter(x=>ow(x,new Date(yr,11,31))).length/n*100;const h=p/100*(B-T);const x=L+i*bw+8;s+=`<rect x="${x}" y="${B-h}" width="${bw-16}" height="${h}" fill="${yr===2030?"#a8322b":"#1f5f99"}"><title>${yr}: ${p.toFixed(0)}%</title></rect><text x="${x+(bw-16)/2}" y="${B-h-4}" text-anchor="middle">${p.toFixed(0)}%</text><text x="${x+(bw-16)/2}" y="${B+16}" text-anchor="middle">${yr}</text>`});$("#wchart").innerHTML=s;
+ $("#byBase tbody").innerHTML=BASES.map(([b,,m])=>{const l=shades.filter(x=>x.base===b);return `<tr><td>${b}</td><td>${l.length}</td><td>${l.filter(x=>ow(x)).length}</td><td>${l.filter(overdue).length}</td><td>${o.filter(r=>r.base===b).length}</td><td class="small">${m}</td></tr>`}).join("");
+ const at=[];shades.filter(overdue).slice(0,4).forEach(x=>at.push([x.id,x.base,"Inspection overdue since "+fmt(addM(x.last,6)),"Schedule with the base contractor"]));
+ shades.filter(x=>x.wend>=TODAY&&x.wend<addM(TODAY,6)).slice(0,3).forEach(x=>at.push([x.id,x.base,"Warranty ends "+fmt(x.wend),"File any warranty claim before it ends"]));
+ o.filter(r=>r.st==="Quote received").forEach(r=>at.push([r.sid,r.base,r.id+" quote received, $"+r.est.toLocaleString(),"Decide on funding"]));
+ $("#attn tbody").innerHTML=at.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td><td>${a[3]}</td></tr>`).join("")}
+// register
+$("#fBase").innerHTML='<option value="">All bases</option>'+BASES.map(b=>`<option>${b[0]}</option>`).join("");
+function reg(){const fb=$("#fBase").value,fs=$("#fShow").value;const l=shades.filter(s=>(!fb||s.base===fb)&&(fs==="all"||(fs==="ow"&&ow(s))||(fs==="od"&&overdue(s))||(fs==="poor"&&s.cond<=2)));$("#regCount").textContent=l.length+" shown";
+ $("#reg tbody").innerHTML=l.map(s=>`<tr class="click" data-s="${s.id}"><td>${s.id}</td><td>${s.base}</td><td>${s.loc}</td><td>${s.type}</td><td>${fmt(s.inst)}</td><td>${fmt(s.wend)} ${ow(s)?'<span class="pill p-bad">expired</span>':""}</td><td>${condTxt(s.cond)}</td><td>${fmt(s.last)} ${overdue(s)?'<span class="pill p-warn">overdue</span>':""}</td></tr>`).join("");
+ document.querySelectorAll("#reg tr.click").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll("#reg tr").forEach(x=>x.classList.remove("sel"));t.classList.add("sel");det(t.dataset.s)}))}
+$("#fBase").addEventListener("change",reg);$("#fShow").addEventListener("change",reg);
+function det(id){const s=shades.find(x=>x.id===id);const r=reps.filter(x=>x.sid===id);
+ $("#det").innerHTML=`<h3>${s.id} · ${s.base}</h3><table><tr><th>Location</th><td>${s.loc}</td></tr><tr><th>Type</th><td>${s.type}</td></tr><tr><th>Installed</th><td>${fmt(s.inst)}</td></tr><tr><th>Warranty end</th><td>${fmt(s.wend)} ${ow(s)?'<span class="pill p-bad">expired</span>':'<span class="pill p-ok">active</span>'}</td></tr><tr><th>Condition</th><td>${condTxt(s.cond)} (${s.cond} of 5)</td></tr><tr><th>Next inspection due</th><td>${fmt(addM(s.last,6))}</td></tr></table>
+ <h3 style="margin-top:12px">Repairs</h3>${r.length?r.map(x=>`<p class="small">${x.id}: ${x.finding}, $${x.est.toLocaleString()} · <span class="pill p-info">${x.st}</span></p>`).join(""):'<p class="small muted">None on file.</p>'}
+ <h3>History</h3><ol class="small">${s.hist.map(h=>`<li>${h}</li>`).join("")}</ol><h3>Documents</h3><p class="small">${s.docs.join(" · ")}</p><button class="btn sm" id="goInsp">Start inspection</button>`;
+ $("#goInsp").addEventListener("click",()=>{document.querySelector('#tabs [data-t="insp"]').click();startInsp(id)})}
+// inspection
+let ratings={};let cur=null;
+function inspHome(){$("#iId").textContent="";$("#iBody").innerHTML=`<p class="small muted">Due or overdue at Base A</p>`+shades.filter(s=>s.base==="Base A").sort((a,b)=>a.last-b.last).slice(0,6).map(s=>`<button class="btn" style="width:100%;margin:4px 0;text-align:left" data-i="${s.id}">${s.id} · ${s.loc}${overdue(s)?" · overdue":""}</button>`).join("");$("#iBody").querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>startInsp(b.dataset.i)))}
+function startInsp(id){cur=shades.find(s=>s.id===id);ratings={};$("#iId").textContent="· "+id;
+ $("#iBody").innerHTML=`<p class="small muted">${cur.base} · ${cur.loc} · ${cur.type}</p>`+ITEMS.map((it,k)=>`<div class="chk"><span class="small">${it}</span><span class="seg" data-k="${k}"><button class="ok">OK</button><button class="mi">Minor</button><button class="ma">Major</button></span></div>`).join("")+`<p class="small" style="margin-top:8px"><label>Note on any minor or major item<br><input type="text" id="iNote" style="width:100%" placeholder="e.g. tear at panel 3, about 40 cm"></label></p><div class="row"><button class="btn" id="iBack">Back</button><button class="btn pri" id="iSub">Submit inspection</button></div><div id="iMsg" class="small" style="margin-top:6px"></div>`;
+ $("#iBody").querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{g.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");ratings[g.dataset.k]=b.className.split(" ")[0]})));
+ $("#iBack").addEventListener("click",inspHome);$("#iSub").addEventListener("click",submitInsp)}
+function submitInsp(){if(Object.keys(ratings).length<ITEMS.length){$("#iMsg").innerHTML='<span class="pill p-warn">Rate every item before submitting.</span>';return}
+ const maj=Object.entries(ratings).filter(e=>e[1]==="ma").map(e=>ITEMS[e[0]]);const min=Object.entries(ratings).filter(e=>e[1]==="mi").map(e=>ITEMS[e[0]]);
+ const note=$("#iNote").value.trim();const c=Math.max(1,5-maj.length*2-(min.length>1?1:0));cur.cond=c;cur.last=new Date(TODAY);cur.hist.push(`Inspected ${fmt(TODAY)}: ${maj.length} major, ${min.length} minor${note?" ("+note+")":""}`);
+ let out=`<p><b>${cur.id}</b> updated: condition ${c} of 5, next inspection due ${fmt(addM(TODAY,6))}.</p>`;
+ if(maj.length){const r={id:"RR-"+(rSeq++),sid:cur.id,base:cur.base,finding:maj.join("; ")+(note?" ("+note+")":""),est:0,st:"Requested",hist:["Opened from inspection "+fmt(TODAY)]};reps.unshift(r);out+=`<p>${r.id} opened for: ${maj.join(", ")}. The base contractor is asked for a quote.</p>`}
+ if(min.length)out+=`<p class="muted">Tracked for next visit: ${min.join(", ")}.</p>`;$("#iRes").innerHTML=out;$("#iRes").classList.remove("muted");dash();reg();repT();inspHome()}
+// repairs
+const NEXT={"Requested":"Get vendor quote","Quote received":"Fund or defer","Funded":"Schedule work","Scheduled":"Confirm completion","Complete":"None"};
+function repT(){const f=$("#rF").value;const l=reps.filter(r=>f==="all"||r.st!=="Complete");
+ $("#repT tbody").innerHTML=l.map(r=>`<tr><td>${r.id}</td><td>${r.sid}</td><td>${r.base}</td><td class="small">${r.finding}</td><td>${r.est?"$"+r.est.toLocaleString():"Awaiting quote"}</td><td><span class="pill ${r.st==="Complete"?"p-ok":"p-info"}">${r.st}</span></td><td>${r.st==="Complete"?"":`<button class="btn sm" data-r="${r.id}">${NEXT[r.st]}</button>`}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">No open repairs.</td></tr>';
+ $("#repT").querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{const r=reps.find(x=>x.id===b.dataset.r);const order=["Requested","Quote received","Funded","Scheduled","Complete"];if(r.st==="Requested"&&!r.est)r.est=4500;r.st=order[order.indexOf(r.st)+1];r.hist.push(r.st+" "+fmt(TODAY));if(r.st==="Complete"){const s=shades.find(x=>x.id===r.sid);s.cond=Math.min(5,s.cond+2);s.hist.push(r.id+" completed "+fmt(TODAY)+"; condition now "+s.cond)}repT();dash()}));
+ $("#conT tbody").innerHTML=CONTRACTS.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td class="small">${c[2]}</td><td>${c[3]}</td><td>${c[4]}</td><td>$${c[5].toLocaleString()}</td></tr>`).join("")}
+$("#rF").addEventListener("change",repT);
+// funding
+const FY=[2027,2028,2029,2030,2031];
+function model(){const R=+$("#aR").value,I=+$("#aI").value,M=+$("#aM").value;$("#aRv").textContent="$"+R.toLocaleString();$("#aIv").textContent="$"+I;$("#aMv").textContent=M;
+ return FY.map(fy=>{const end=new Date(fy,8,30);const res={};BASES.forEach(([b])=>{const l=shades.filter(s=>s.base===b);const insp=l.length*2*I;const owN=l.filter(s=>ow(s,end)).length;const poor=l.filter(s=>s.cond<=2).length;const rep=(fy===2027?openReps().filter(r=>r.base===b).reduce((a,r)=>a+(r.est||4500),0):0)+Math.round(poor*M/100*7500);res[b]=[insp,rep,owN*R]});return res})}
+function fund(){const m=model();const tot=m.map(r=>Object.values(r).reduce((a,v)=>[a[0]+v[0],a[1]+v[1],a[2]+v[2]],[0,0,0]));const mx=Math.max(...tot.map(t=>t[0]+t[1]+t[2]))*1.1;const W=560,B=210,T=14,L=56;const bw=(W-L-20)/FY.length;let s="";
+ for(let k=0;k<=4;k++){const v=mx*k/4;const y=B-v/mx*(B-T);s+=`<line x1="${L}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#e6eaee"/><text x="${L-6}" y="${y+4}" text-anchor="end">$${Math.round(v/1000)}K</text>`}
+ tot.forEach((t,i)=>{let y=B;const x=L+i*bw+10;[["#1f5f99",t[0]],["#c27c1a",t[1]],["#a8322b",t[2]]].forEach(([c,v])=>{const h=v/mx*(B-T);y-=h;s+=`<rect x="${x}" y="${y}" width="${bw-20}" height="${h}" fill="${c}"><title>FY${FY[i]}: $${v.toLocaleString()}</title></rect>`});s+=`<text x="${x+(bw-20)/2}" y="${y-4}" text-anchor="middle">$${Math.round((t[0]+t[1]+t[2])/1000)}K</text><text x="${x+(bw-20)/2}" y="${B+16}" text-anchor="middle">FY${String(FY[i]).slice(2)}</text>`});$("#fchart").innerHTML=s}
+["#aR","#aI","#aM"].forEach(id=>$(id).addEventListener("input",fund));
+$("#fExp").addEventListener("click",()=>{const m=model();let t="BASE      "+FY.map(f=>"FY"+String(f).slice(2)).map(x=>x.padStart(10)).join("")+"\n";BASES.forEach(([b])=>{t+=b.padEnd(10)+m.map(r=>("$"+(r[b][0]+r[b][1]+r[b][2]).toLocaleString()).padStart(10)).join("")+"\n"});t+="TOTAL     "+m.map(r=>("$"+Object.values(r).reduce((a,v)=>a+v[0]+v[1]+v[2],0).toLocaleString()).padStart(10)).join("")+"\n\nIllustrative model on sample data. Inspection + repairs + out-of-warranty reserve.";$("#fOut").textContent=t});
+// continuity
+const GUIDE=["Check the register monthly: inspections due, warranties ending, open repairs.","Enter every contractor inspection report within 5 working days.","For each major finding, get a quote within 30 days and record the funding decision.","File warranty claims before the warranty end date shown on the record.","Keep documents on the record: drawings, warranty, contract, inspection reports.","Before leaving the duty, generate the turnover summary and walk the incoming manager through it."];
+$("#guide").innerHTML=GUIDE.map(g=>`<li>${g}</li>`).join("");
+function mgr(){$("#mgrT tbody").innerHTML=BASES.map((b,i)=>{const a=new Date(b[3]+"-01");const due=addM(a,12);return `<tr><td>${b[0]}</td><td>${b[2]}</td><td>${b[3]}</td><td>${fmt(due)} ${due<TODAY?'<span class="pill p-warn">due</span>':""}</td><td><button class="btn sm" data-m="${i}">Reassign</button></td></tr>`}).join("");
+ $("#mgrT").querySelectorAll("[data-m]").forEach(x=>x.addEventListener("click",()=>{const b=BASES[x.dataset.m];$("#tBase").value=b[0];gen();b[2]="New manager (sample)";b[3]=fmt(TODAY).slice(0,7);mgr();dash()}))}
+$("#tBase").innerHTML=BASES.map(b=>`<option>${b[0]}</option>`).join("");
+function gen(){const b=$("#tBase").value;const B_=BASES.find(x=>x[0]===b);const l=shades.filter(s=>s.base===b);const o=openReps().filter(r=>r.base===b);const c=CONTRACTS.find(x=>x[0]===b);
+ $("#tOut").value=`SUNSHADE MANAGER TURNOVER: ${b}  (generated ${fmt(TODAY)} from the live record)\nOutgoing: ${B_[2]}\n\nSUNSHADES: ${l.length} (${l.filter(s=>ow(s)).length} out of warranty; ${l.filter(s=>s.cond<=2).length} at condition 2 or lower)\nINSPECTIONS OVERDUE: ${l.filter(overdue).map(s=>s.id).join(", ")||"none"}\nWARRANTIES ENDING IN 12 MONTHS: ${l.filter(s=>s.wend>=TODAY&&s.wend<addM(TODAY,12)).map(s=>s.id+" ("+fmt(s.wend)+")").join(", ")||"none"}\n\nOPEN REPAIRS:\n${o.map(r=>"  "+r.id+" "+r.sid+": "+r.finding+" | "+(r.est?"$"+r.est.toLocaleString():"awaiting quote")+" | "+r.st+" -> "+NEXT[r.st]).join("\n")||"  none"}\n\nCONTRACT: ${c[1]} | ${c[2]} | next contractor inspection ${c[3]} | period ends ${c[4]}\n\nFIRST 30 DAYS FOR THE INCOMING MANAGER:\n${GUIDE.map((g,i)=>"  "+(i+1)+". "+g).join("\n")}`}
+$("#tGen").addEventListener("click",gen);
+dash();reg();inspHome();repT();mgr();gen();
+</script>
+</body>
+</html>
