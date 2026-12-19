@@ -160,7 +160,7 @@ const STOP=new Set('a an the is are was be to of in on for at by with my our you
 const tok=s=>String(s).toLowerCase().replace(/[^a-z0-9.\- ]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));
 function bestKB(q,includeAll){const qt=tok(q);let best=null;KB.forEach(a=>{if(!includeAll&&a.st!=='Accredited')return;const kw=new Set(tok(a.k+' '+a.t));let sc=0;qt.forEach(w=>{if(kw.has(w))sc+=1;else if([...kw].some(k=>k.length>4&&(k.startsWith(w)||w.startsWith(k))))sc+=0.5;});if(!best||sc>best.sc)best={a,sc};});return best;}
 function route(text){const t=text.toLowerCase();const sc={};QUEUES.forEach(q=>sc[q]=0);const why={};
- KB.forEach(a=>{tok(a.k).forEach(k=>{if(k.length>2&&new RegExp('\\b'+k.replace(/[.\-]/g,'\\$&')).test(t)){sc[a.q]+=1;(why[a.q]=why[a.q]||new Set()).add(k);}})});
+ const WEAK=new Set(['connect','network','new','setup','add','install','move','switch']);KB.forEach(a=>{[...new Set(tok(a.k))].forEach(k=>{if(k.length>2&&!WEAK.has(k)&&new RegExp('\\b'+k.replace(/[.\-]/g,'\\$&')).test(t)){sc[a.q]+=1;(why[a.q]=why[a.q]||new Set()).add(k);}})});
  if(/outage|all users|whole building|everyone|down/.test(t)){sc['Network Operations']+=1.5;(why['Network Operations']=why['Network Operations']||new Set()).add('outage wording');}
  const ranked=Object.entries(sc).sort((a,b)=>b[1]-a[1]);const tot=ranked.reduce((s,x)=>s+x[1],0);
  const top=ranked[0];const conf=tot?Math.round(100*top[1]/tot):0;
