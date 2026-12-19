@@ -151,7 +151,7 @@ def play_installs(key, bucket="pubsite_prod_4752340127569759760", pkg="app.footy
     r.raise_for_status()
     names = sorted(o["name"] for o in r.json().get("items", []) if o["name"].endswith("_overview.csv"))
     days = {}
-    for n in names[-3:]:
+    for n in names:  # all months: Play no longer fills "Total User Installs", so the total is summed
         raw = requests.get(f"https://storage.googleapis.com/storage/v1/b/{bucket}/o/{requests.utils.quote(n, safe='')}",
                            params={"alt": "media"}, headers=hd, timeout=60).content
         txt = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")
@@ -162,7 +162,7 @@ def play_installs(key, bucket="pubsite_prod_4752340127569759760", pkg="app.footy
     last = max(days)
     num = lambda r, k: int(float(r.get(k) or 0))
     l30 = (dt.date.fromisoformat(last) - dt.timedelta(days=29)).isoformat()
-    return {"through": last, "total_user_installs": num(days[last], "Total User Installs"),
+    return {"through": last, "total_user_installs": sum(num(r, "Daily User Installs") for r in days.values()),
             "active_devices": num(days[last], "Active Device Installs"),
             "installs_30d": sum(num(r, "Daily User Installs") for d, r in days.items() if d >= l30),
             "daily": {d: num(r, "Daily User Installs") for d, r in sorted(days.items())}}
@@ -223,7 +223,7 @@ def update(path, users, fo, asc_days, asc_err, play=None):
         h = head(data, "iOS downloads")
         if h:
             h["value"] = tot
-            h["sub"] = f"first-time downloads since launch through {lastday} (App Store Connect API); {f30} in 30 days, {re} redownloads"
+            h["sub"] = f"first-time downloads since launch through {lastday} (App Store Connect API; Apple drops very small segments, so slightly low); {f30} in 30 days, {re} redownloads"
             h["trend"] = [asc_days.get((NOW.date() - dt.timedelta(days=i)).isoformat(), {}).get("first", 0) for i in range(14, 0, -1)]
         t = tile(data, "App stores", "iOS")
         if t:
