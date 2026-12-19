@@ -9,7 +9,9 @@ Sources (each fails soft and keeps the last good value):
       asc.json = {"key_id": "...", "issuer_id": "...", "vendor": "8xxxxxxx", "app_id": "...", "p8": "-----BEGIN PRIVATE KEY-----..."}
     Daily units are kept in footy.json under downloads.ios_days (aggregate counts only), so the
     all-time total keeps growing without re-downloading old days. The key file must never be committed.
-Writes the headline tiles "Accounts (Firebase)", "iOS downloads", the "App stores" section, and a
+  - Support inbox (Gmail API, read-only, via domain-wide delegation of the admin key to admin@joinfooty.com)
+    and in-app reports (Firestore `reports` count). Counts only; no subjects or senders are written.
+Writes the headline tiles "Accounts (Firebase)", "iOS downloads", "Support emails", the "App stores" section, and a
 top-level "downloads" block that other dashboards can read. Needs: pip install google-auth requests pyjwt cryptography.
 """
 import datetime as dt, gzip, json, os, sys, time
@@ -177,13 +179,72 @@ def tile(data, section, label):
     return None
 
 
+SUPPORT_BOX = "admin@joinfooty.com"
+# External mail only: skip Google/Apple/vendor robots so the count is real people writing in.
+SUPPORT_Q = ("in:inbox -category:promotions -category:social -from:google.com -from:apple.com -from:cloudflare.com "
+             "-from:noreply -from:no-reply -from:donotreply -from:mailer-daemon")
+
+
+def support(key):
+    """Support email counts from the joinfooty.com mailbox, plus in-app reports. Counts only."""
+    out = {}
+    try:
+        c = service_account.Credentials.from_service_account_file(
+            key, scopes=["https://www.googleapis.com/auth/gmail.readonly"], subject=SUPPORT_BOX)
+        c.refresh(Request())
+        hdr = {"Authorization": "Bearer " + c.token}
+
+        def count(q):
+            n, page = 0, None
+            while True:
+                r = requests.get("https://gmail.googleapis.com/gmail/v1/users/me/threads", headers=hdr, timeout=60,
+                                 params={"q": q, "maxResults": 500, **({"pageToken": page} if page else {})})
+                r.raise_for_status()
+                j = r.json()
+                n += len(j.get("threads", []))
+                page = j.get("nextPageToken")
+                if not page:
+                    return n
+        out["unread"] = count(SUPPORT_Q + " is:unread")
+        out["30d"] = count(SUPPORT_Q + " newer_than:30d")
+    except Exception as e:
+        out["error"] = str(e)[:150]
+    try:
+        tok = gtoken(key, "https://www.googleapis.com/auth/datastore")
+        r = requests.post(f"https://firestore.googleapis.com/v1/projects/{PROJECT}/databases/(default)/documents:runAggregationQuery",
+                          headers={"Authorization": "Bearer " + tok}, timeout=60,
+                          json={"structuredAggregationQuery": {"structuredQuery": {"from": [{"collectionId": "reports"}]},
+                                                               "aggregations": [{"alias": "n", "count": {}}]}})
+        r.raise_for_status()
+        out["reports"] = int(r.json()[0]["result"]["aggregateFields"]["n"]["integerValue"])
+    except Exception as e:
+        out["reports_error"] = str(e)[:150]
+    return out
+
+
 def head(data, label):
     return next((t for t in data.get("headline", []) if t.get("label") == label), None)
 
 
-def update(path, users, fo, asc_days, asc_err, play=None):
+def update(path, users, fo, asc_days, asc_err, play=None, sup=None):
     data = json.load(open(path))
     notes = []
+    if sup:
+        h = head(data, "Support emails")
+        if not h:
+            h = {"label": "Support emails"}
+            hl = data.setdefault("headline", [])
+            hl.insert(len(hl) - 1 if hl and "visits" in hl[-1]["label"] else len(hl), h)
+        rep = sup.get("reports")
+        rep_txt = f"; {rep} in-app reports" if rep is not None else ""
+        if "unread" in sup:
+            h["value"] = sup["unread"]
+            h["sub"] = f"unread emails from people in the joinfooty.com inbox; {sup['30d']} in 30 days{rep_txt} ({DAY})"
+            h["as_of"] = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+        else:
+            h.setdefault("value", "n/a")
+            h["sub"] = f"inbox not readable yet (Gmail API access pending){rep_txt}"
+            notes.append("Support inbox: " + sup.get("error", "")[:120])
     if play:
         day = dt.date.fromisoformat(play["through"]).strftime("%b %-d")
         h = head(data, "Android installs")
@@ -301,8 +362,10 @@ if __name__ == "__main__":
         play = play_installs(key)
     except Exception as e:
         print("play failed:", str(e)[:200], file=sys.stderr)
+    sup = support(key)
+    print(json.dumps({"support": sup}))
     print(json.dumps({"play": {k: v for k, v in (play or {}).items() if k != "daily"}}))
     print(json.dumps({"users": users, "first_opens": {k: sum(v.values()) for k, v in (fo or {}).items()},
                       "asc_days": len(asc_days or {}), "asc_first_total": sum(v["first"] for v in (asc_days or {}).values())}))
     if path:
-        update(path, users, fo, asc_days, asc_err, play)
+        update(path, users, fo, asc_days, asc_err, play, sup)
