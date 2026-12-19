@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Address Declarations</title>
+<meta name="description" content="Web forms and legacy-file intake that turn hand-made cyber paperwork into checked, machine-readable records. Sample data.">
+<style>
+
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9dfe5;--bg:#f3f5f7;--card:#fff;--navy:#1d3347;--acc:#2f6b3f;--warn:#a86412;--bad:#a8322b;--good:#2f6b3f;--blue:#1f5f99}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sub{opacity:.75;font-size:12px}header .who{margin-left:auto;font-size:12px;opacity:.85}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:18px 20px;max-width:1280px;margin:0 auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g32{grid-template-columns:1.25fr 1fr}
+@media(max-width:900px){.g4,.g2,.g32{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.kpi .v{font-size:26px;font-weight:650}.kpi .l{color:var(--mut);font-size:12px}.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--good)}.dn{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.p-ok{background:#e3f1e6;color:#245532}.p-warn{background:#fbefd9;color:#7a4a0d}.p-bad{background:#f8e1df;color:#86251f}.p-info{background:#e3edf7;color:#1b4f7f}.p-mut{background:#eceff2;color:#4b5764}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.phone{width:330px;max-width:100%;border:10px solid #222c36;border-radius:26px;background:#fff;margin:0 auto;overflow:hidden}
+.phone .top{background:var(--navy);color:#fff;padding:9px 12px;font-size:13px}
+.phone .body{padding:12px;min-height:420px}
+.scanline{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scanline .n{font-size:12px;color:var(--mut)}
+.mapwrap{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.cell{aspect-ratio:1.4;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;border:0}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bar{height:10px;background:#e6eaee;border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.log{font:12px/1.5 ui-monospace,Consolas,monospace;background:#0f1a24;color:#cfe3d4;border-radius:6px;padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.hidden{display:none}
+.note{background:#eef4fa;border:1px solid #cfdeec;border-radius:6px;padding:8px 10px;font-size:12.5px}
+svg text{font-size:11px;fill:#5b6875}
+
+
+.stars{letter-spacing:1px}
+.chk{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.seg button{border:1px solid var(--line);background:#fff;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
+.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button.on.ok{background:#e3f1e6;border-color:#9cc8a6}.seg button.on.mi{background:#fbefd9;border-color:#e2bf83}.seg button.on.ma{background:#f8e1df;border-color:#dc9b95}
+textarea{font:inherit;width:100%;min-height:200px;border:1px solid var(--line);border-radius:6px;padding:8px}
+input[type=range]{width:220px}
+tr.click{cursor:pointer}tr.click:hover{background:#f6f8fa}tr.sel{background:#eef4fa}
+input[type=text]{min-width:0}
+</style>
+</head>
+<body>
+<header><b>Network Address Declarations</b><span class="sub">Web form and legacy-file intake that produces machine-readable records for cyber tools</span><span class="who">Sample role: base network reviewer</span></header>
+<div class="banner">Demonstration with fictional sample data. Bases, units, people, address ranges and form fields are invented for illustration and are not Air Force data or an Air Force form.</div>
+<nav id="tabs" role="tablist">
+<button class="on" data-t="ov" role="tab">Overview</button>
+<button data-t="sub" role="tab">New declaration (web form)</button>
+<button data-t="imp" role="tab">Import a legacy file</button>
+<button data-t="rev" role="tab">Review queue <span id="revN" class="pill p-warn">0</span></button>
+<button data-t="regi" role="tab">Registry and API</button>
+<button data-t="frm" role="tab">Form definitions</button>
+</nav>
+<main>
+<section id="t-ov">
+<div class="grid g4">
+<div class="card kpi"><div class="l">Declarations on file</div><div class="v" id="kD">0</div><div class="d muted" id="kDb"></div></div>
+<div class="card kpi"><div class="l">Waiting for review</div><div class="v" id="kP">0</div><div class="d muted">Submitted, not yet approved</div></div>
+<div class="card kpi"><div class="l">Errors caught before submission</div><div class="v" id="kE">0</div><div class="d muted">This session (form and import checks)</div></div>
+<div class="card kpi"><div class="l">Address space declared</div><div class="v" id="kA">0</div><div class="d muted">Usable host addresses in approved blocks</div></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3>How a declaration moves</h3>
+<ol class="small" style="margin:0;padding-left:18px;line-height:1.7">
+<li><b>Submit</b> on the web form, or <b>import</b> an existing spreadsheet, PDF form or memo. Fields are extracted and shown with where each came from.</li>
+<li><b>Checks run as you type</b>: address format, network boundary, inside the base's allocated range, overlap with every other declaration, gateway inside the block, host count fits.</li>
+<li><b>A reviewer approves or returns</b> it with a comment. Nothing reaches the registry unreviewed.</li>
+<li><b>The registry</b> holds every approved block as structured data, with version history, an IP lookup, and JSON or CSV export through an API for the cyber tools that need it.</li>
+</ol>
+<p class="note" style="margin-top:10px">The same form engine builds other forms that are filled in by hand today (see <i>Form definitions</i>): each form is a field list with validation rules, not custom code.</p></div>
+<div class="card"><h3>By base (sample)</h3><table id="byBase"><thead><tr><th>Base</th><th>Allocated range</th><th>Declarations</th><th>Blocks</th><th>Pending</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Recent activity</h3><table id="act"><thead><tr><th>When</th><th>Declaration</th><th>Event</th><th>By</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="t-sub" class="hidden">
+<div class="grid g32">
+<div class="card"><h3>Network Address Declaration (sample form)</h3>
+<div class="grid g2" style="gap:8px">
+<label class="small">Base<br><select id="fBase"></select></label>
+<label class="small">Requesting unit<br><input type="text" id="fUnit" style="width:100%" placeholder="e.g. Unit 310 (sample)"></label>
+<label class="small">System or network name<br><input type="text" id="fSys" style="width:100%" placeholder="e.g. Hangar 4 test benches"></label>
+<label class="small">Point of contact<br><input type="text" id="fPoc" style="width:100%" placeholder="Rank, name, phone (sample)"></label>
+</div>
+<label class="small" style="display:block;margin-top:8px">Purpose<br><input type="text" id="fPur" style="width:100%" placeholder="What these addresses are for"></label>
+<h3 style="margin-top:14px">Address blocks</h3>
+<table id="blk"><thead><tr><th>Block (CIDR)</th><th>VLAN</th><th>Gateway</th><th>Devices</th><th>Function</th><th></th></tr></thead><tbody></tbody></table>
+<div class="row" style="margin-top:8px"><button class="btn sm" id="addRow">+ Add block</button><button class="btn sm" id="fillEx">Fill an example with mistakes</button><button class="btn sm" id="clrF">Clear</button></div>
+<div id="fChecks" style="margin-top:12px"></div>
+<div class="row" style="margin-top:10px"><button class="btn pri" id="fSubmit" disabled>Submit for review</button><span class="small muted" id="fMsg"></span></div>
+</div>
+<div class="card"><h3>Machine-readable record (updates as you type)</h3><div class="log" id="fJson" style="max-height:520px"></div>
+<p class="small muted">This is what the cyber tools receive. No one re-keys the form.</p></div>
+</div>
+</section>
+
+<section id="t-imp" class="hidden">
+<div class="card"><div class="row"><b>Sample legacy submission:</b>
+<select id="iPick"><option value="0">Spreadsheet export (Base B, weather display network)</option><option value="1">Scanned PDF form text (Base C, maintenance training lab)</option><option value="2">Word memo (Base D, range operations LAN)</option></select>
+<button class="btn pri" id="iRun">Extract fields</button></div>
+<p class="small muted" style="margin:6px 0 0">In this demonstration extraction uses rule-based parsing of the three sample files. The prototype adds a model-assisted extractor for layouts it has not seen; either way, every field shows its source text and confidence, and a person confirms before anything is submitted.</p></div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3>Source as received</h3><div class="log" id="iSrc" style="background:#fbfbf8;color:#17212b;border:1px solid var(--line);max-height:460px"></div></div>
+<div class="card"><h3>Extracted fields</h3><div id="iOut" class="small muted">Choose a sample and press <b>Extract fields</b>.</div></div>
+</div>
+</section>
+
+<section id="t-rev" class="hidden">
+<div class="grid g32">
+<div class="card"><h3>Waiting for review</h3><table id="revT"><thead><tr><th>Declaration</th><th>Base</th><th>Unit / system</th><th>Blocks</th><th>Source</th><th>Checks</th></tr></thead><tbody></tbody></table>
+<h3 style="margin-top:16px">Recently decided</h3><table id="decT"><thead><tr><th>Declaration</th><th>Decision</th><th>Comment</th></tr></thead><tbody></tbody></table></div>
+<div class="card" id="revD"><span class="small muted">Select a declaration to review.</span></div>
+</div>
+</section>
+
+<section id="t-regi" class="hidden">
+<div class="card"><div class="row"><b>Find an address:</b><input type="text" id="ipQ" placeholder="e.g. 10.40.12.77" style="width:180px"><button class="btn" id="ipGo">Look up</button><span id="ipR" class="small"></span></div></div>
+<div class="grid g32" style="margin-top:14px">
+<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Approved address blocks</h3><span class="row"><select id="rBase"><option value="">All bases</option></select><button class="btn sm" id="csvB">Download CSV</button></span></div>
+<table id="regT" style="margin-top:8px"><thead><tr><th>Block</th><th>Declaration</th><th>Base</th><th>Unit / system</th><th>VLAN</th><th>Use</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><h3>API preview</h3><div class="small muted" id="apiQ"></div><div class="log" id="apiOut" style="max-height:330px"></div>
+<h3 style="margin-top:14px">Version history</h3><div id="hist" class="small muted">Select a block to see its declaration's history.</div></div>
+</div>
+</section>
+
+<section id="t-frm" class="hidden">
+<div class="grid g32">
+<div class="card"><h3>Network Address Declaration: field definitions (sample)</h3>
+<table id="schT"><thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Rule checked on entry</th></tr></thead><tbody></tbody></table>
+<p class="small muted">Change a rule here and the web form, the import checks and the API all follow. During the prototype these fields are replaced by the real form's fields, confirmed with the users.</p></div>
+<div class="card"><h3>Other forms the same engine can carry (examples)</h3>
+<table><thead><tr><th>Form filled in by hand today</th><th>Fields</th><th>Status in demo</th></tr></thead><tbody>
+<tr><td>Network Address Declaration</td><td>13</td><td><span class="pill p-ok">Built</span></td></tr>
+<tr><td>Ports, protocols and services request</td><td>~15</td><td><span class="pill p-mut">Example only</span></td></tr>
+<tr><td>Mission system asset list</td><td>~12</td><td><span class="pill p-mut">Example only</span></td></tr>
+<tr><td>Firewall or access rule change request</td><td>~14</td><td><span class="pill p-mut">Example only</span></td></tr>
+<tr><td>Connection approval data sheet</td><td>~20</td><td><span class="pill p-mut">Example only</span></td></tr>
+</tbody></table>
+<p class="small muted">Which forms come next is decided with ACC during the prototype; the list above is illustrative.</p></div>
+</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- IPv4 helpers ----------
+function ip2n(s){const m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(String(s).trim());if(!m)return null;const o=m.slice(1).map(Number);if(o.some(x=>x>255))return null;return((o[0]*256+o[1])*256+o[2])*256+o[3];}
+function n2ip(n){return[Math.floor(n/16777216)%256,Math.floor(n/65536)%256,Math.floor(n/256)%256,n%256].join('.');}
+function parseCidr(s){const m=/^\s*([\d.]+)\s*\/\s*(\d{1,2})\s*$/.exec(String(s||''));if(!m)return null;const ip=ip2n(m[1]);const p=+m[2];if(ip==null||p>32)return null;const size=Math.pow(2,32-p);const net=Math.floor(ip/size)*size;return{ip,p,size,net,last:net+size-1,aligned:ip===net,text:n2ip(net)+'/'+p};}
+function mask2p(m){const n=ip2n(m);if(n==null)return null;let p=0,b=0x80000000,seen0=false;for(let i=0;i<32;i++){const bit=Math.floor(n/Math.pow(2,31-i))%2;if(bit){if(seen0)return null;p++}else seen0=true;}return p;}
+const usable=c=>c.p>=31?c.size:c.size-2;
+const overlap=(a,b)=>a.net<=b.last&&b.net<=a.last;
+// ---------- sample data ----------
+const BASES=[{n:'Base A',r:'10.40.0.0/16'},{n:'Base B',r:'10.41.0.0/16'},{n:'Base C',r:'10.42.0.0/16'},{n:'Base D',r:'10.43.0.0/16'}];
+let seq=1030,errCaught=0;
+const D=[
+{id:'NAD-1001',base:'Base A',unit:'Unit 101 (sample)',sys:'Flightline maintenance terminals',poc:'TSgt R. Ortiz (sample)',pur:'Maintenance laptops and docking stations',blocks:[['10.40.12.0/23',212,'10.40.12.1',380,'Maintenance terminals'],['10.40.14.0/26',214,'10.40.14.1',30,'Printers and scanners']]},
+{id:'NAD-1002',base:'Base A',unit:'Unit 102 (sample)',sys:'Command post displays',poc:'MSgt K. Price (sample)',pur:'Wall displays and status boards',blocks:[['10.40.20.0/25',220,'10.40.20.1',64,'Displays']]},
+{id:'NAD-1003',base:'Base A',unit:'Unit 105 (sample)',sys:'Building 300 office LAN',poc:'SSgt D. Hale (sample)',pur:'Office workstations',blocks:[['10.40.30.0/24',230,'10.40.30.1',190,'Workstations'],['10.40.31.0/27',231,'10.40.31.1',18,'VoIP phones']]},
+{id:'NAD-1004',base:'Base B',unit:'Unit 201 (sample)',sys:'Aircrew flight equipment shop',poc:'TSgt L. Chen (sample)',pur:'Inspection stations and label printers',blocks:[['10.41.4.0/26',104,'10.41.4.1',41,'Inspection stations']]},
+{id:'NAD-1005',base:'Base B',unit:'Unit 203 (sample)',sys:'Vehicle operations dispatch',poc:'SSgt P. Ruiz (sample)',pur:'Dispatch consoles',blocks:[['10.41.10.0/25',110,'10.41.10.1',72,'Dispatch consoles'],['10.41.10.128/26',111,'10.41.10.129',20,'Radios gateway']]},
+{id:'NAD-1006',base:'Base C',unit:'Unit 301 (sample)',sys:'Base library and education center',poc:'Mr. J. Walsh (sample)',pur:'Public-area workstations',blocks:[['10.42.40.0/24',240,'10.42.40.1',150,'Workstations']]},
+{id:'NAD-1007',base:'Base C',unit:'Unit 304 (sample)',sys:'Fuels lab',poc:'TSgt A. Nunez (sample)',pur:'Lab instruments',blocks:[['10.42.8.0/27',108,'10.42.8.1',22,'Instruments']]},
+{id:'NAD-1008',base:'Base D',unit:'Unit 401 (sample)',sys:'Range operations LAN',poc:'MSgt E. Ford (sample)',pur:'Range control consoles',blocks:[['10.43.12.0/24',412,'10.43.12.1',160,'Range consoles']]},
+{id:'NAD-1009',base:'Base D',unit:'Unit 402 (sample)',sys:'Dormitory management office',poc:'SSgt T. Bell (sample)',pur:'Office workstations',blocks:[['10.43.50.0/26',450,'10.43.50.1',38,'Workstations']]}
+].map((d,i)=>({...d,ver:1,status:'Approved',src:'Web form',sub:'2026-1'+(i%2)+'-'+String(3+i*3).padStart(2,'0'),blocks:d.blocks.map(b=>({cidr:b[0],vlan:b[1],gw:b[2],dev:b[3],fn:b[4]})),hist:[{v:1,when:'2026-1'+(i%2)+'-'+String(4+i*3).padStart(2,'0'),what:'Approved (version 1)',by:'Base network reviewer (sample)'}]}));
+D[0].ver=2;D[0].hist.push({v:2,when:'2026-12-02',what:'Version 2: added 10.40.14.0/26 for printers and scanners',by:'Base network reviewer (sample)'});
+// two pending
+D.push({id:'NAD-1021',base:'Base A',unit:'Unit 106 (sample)',sys:'Hangar 4 test benches',poc:'TSgt S. Grant (sample)',pur:'Avionics test benches',status:'Submitted',src:'Web form',sub:'2026-12-17',ver:1,blocks:[{cidr:'10.40.40.0/26',vlan:240,gw:'10.40.40.1',dev:24,fn:'Test benches'}],hist:[]});
+D.push({id:'NAD-1022',base:'Base C',unit:'Unit 306 (sample)',sys:'Security forces armory',poc:'SSgt N. Ward (sample)',pur:'Weapons tracking terminals',status:'Submitted',src:'Spreadsheet',sub:'2026-12-18',ver:1,blocks:[{cidr:'10.42.8.16/28',vlan:116,gw:'10.42.8.17',dev:9,fn:'Tracking terminals'}],hist:[]});
+const lc=s=>s==='Spreadsheet'?'spreadsheet':s;
+const ACT=[{w:'2026-12-18',d:'NAD-1022',e:'Imported from spreadsheet, submitted',b:'SSgt N. Ward (sample)'},{w:'2026-12-17',d:'NAD-1021',e:'Submitted on web form',b:'TSgt S. Grant (sample)'},{w:'2026-12-02',d:'NAD-1001',e:'Version 2 approved',b:'Base network reviewer (sample)'}];
+const DEC=[];
+// ---------- validation ----------
+function check(d){const out=[];const add=(lvl,msg,row)=>out.push({lvl,msg,row});
+ [['base','Base'],['unit','Requesting unit'],['sys','System or network name'],['poc','Point of contact'],['pur','Purpose']].forEach(([k,l])=>{if(!String(d[k]||'').trim())add('err',l+' is required.');});
+ if(!d.blocks.length)add('err','At least one address block is required.');
+ const base=BASES.find(b=>b.n===d.base);const alloc=base?parseCidr(base.r):null;const parsed=[];
+ d.blocks.forEach((b,i)=>{const r=i+1;const c=parseCidr(b.cidr);
+  if(!c){add('err','Block '+r+': "'+(b.cidr||'')+'" is not a valid address block. Use the form 10.40.12.0/24.',i);parsed.push(null);return;}
+  if(!c.aligned)add('err','Block '+r+': '+b.cidr+' does not start on a network boundary. Did you mean '+c.text+'?',i);
+  parsed.push(c);
+  if(alloc&&!(c.net>=alloc.net&&c.last<=alloc.last))add('err','Block '+r+': '+c.text+' is outside '+d.base+"'s allocated range "+base.r+'.',i);
+  D.forEach(o=>{if(o.id===d.id||o.status==='Returned')return;o.blocks.forEach(ob=>{const oc=parseCidr(ob.cidr);if(oc&&overlap(c,oc))add('err','Block '+r+': '+c.text+' overlaps '+o.id+' ('+o.sys+', '+ob.cidr+(o.status==='Submitted'?', pending':'')+').',i);});});
+  const v=Number(b.vlan);if(!(Number.isInteger(v)&&v>=1&&v<=4094))add('err','Block '+r+': VLAN must be a whole number from 1 to 4094.',i);
+  const g=ip2n(b.gw);if(g==null)add('err','Block '+r+': gateway "'+(b.gw||'')+'" is not a valid address.',i);
+  else if(g<c.net||g>c.last)add('err','Block '+r+': gateway '+b.gw+' is not inside '+c.text+'.',i);
+  else if(c.p<31&&(g===c.net||g===c.last))add('err','Block '+r+': gateway cannot be the network or broadcast address.',i);
+  const n=Number(b.dev);if(!(Number.isInteger(n)&&n>0))add('err','Block '+r+': device count must be a whole number.',i);
+  else if(n>usable(c)-1)add('err','Block '+r+': '+n+' devices do not fit in '+c.text+' ('+(usable(c)-1)+' usable after the gateway).',i);
+  else if(n>0.8*(usable(c)-1))add('warn','Block '+r+': '+n+' devices fill more than 80% of '+c.text+'; little room to grow.',i);
+  if(!String(b.fn||'').trim())add('warn','Block '+r+': function is blank.',i);
+ });
+ for(let i=0;i<parsed.length;i++)for(let j=i+1;j<parsed.length;j++)if(parsed[i]&&parsed[j]&&overlap(parsed[i],parsed[j]))add('err','Blocks '+(i+1)+' and '+(j+1)+' overlap each other.',j);
+ return out;}
+function checksHtml(ch){if(!ch.length)return'<div class="note" style="background:#e3f1e6;border-color:#9cc8a6">All checks pass.</div>';
+ return ch.map(c=>'<div class="small" style="padding:3px 0"><span class="pill '+(c.lvl==='err'?'p-bad':'p-warn')+'">'+(c.lvl==='err'?'Fix':'Check')+'</span> '+esc(c.msg)+'</div>').join('');}
+function record(d){return{declaration_id:d.id||'(assigned on submit)',version:d.ver||1,status:d.status||'Draft',base:d.base,requesting_unit:d.unit,system:d.sys,point_of_contact:d.poc,purpose:d.pur,blocks:d.blocks.map(b=>{const c=parseCidr(b.cidr);return{cidr:c&&c.aligned?c.text:b.cidr,first_usable:c&&c.p<31?n2ip(c.net+1):null,last_usable:c&&c.p<31?n2ip(c.last-1):null,vlan:Number(b.vlan)||null,gateway:b.gw,devices:Number(b.dev)||null,function:b.fn};})};}
+// ---------- tabs ----------
+$$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('main>section').forEach(s=>s.classList.add('hidden'));$('#t-'+b.dataset.t).classList.remove('hidden');render();});
+// ---------- overview ----------
+function render(){
+ const ap=D.filter(d=>d.status==='Approved'),pe=D.filter(d=>d.status==='Submitted');
+ $('#kD').textContent=ap.length;$('#kDb').textContent=ap.reduce((s,d)=>s+d.blocks.length,0)+' blocks across '+BASES.length+' bases';
+ $('#kP').textContent=pe.length;$('#revN').textContent=pe.length;$('#kE').textContent=errCaught;
+ $('#kA').textContent=ap.reduce((s,d)=>s+d.blocks.reduce((t,b)=>{const c=parseCidr(b.cidr);return t+(c?usable(c):0)},0),0).toLocaleString();
+ $('#byBase tbody').innerHTML=BASES.map(b=>{const ds=D.filter(d=>d.base===b.n);return'<tr><td>'+b.n+'</td><td>'+b.r+'</td><td>'+ds.filter(d=>d.status==='Approved').length+'</td><td>'+ds.filter(d=>d.status==='Approved').reduce((s,d)=>s+d.blocks.length,0)+'</td><td>'+ds.filter(d=>d.status==='Submitted').length+'</td></tr>'}).join('');
+ $('#act tbody').innerHTML=ACT.slice(0,8).map(a=>'<tr><td>'+a.w+'</td><td>'+a.d+'</td><td>'+esc(a.e)+'</td><td>'+esc(a.b)+'</td></tr>').join('');
+ renderRev();renderReg();}
+const today='2026-12-19';
+// ---------- web form ----------
+BASES.forEach(b=>{$('#fBase').insertAdjacentHTML('beforeend','<option>'+b.n+'</option>');$('#rBase').insertAdjacentHTML('beforeend','<option>'+b.n+'</option>');});
+let F={base:'Base A',unit:'',sys:'',poc:'',pur:'',blocks:[{cidr:'',vlan:'',gw:'',dev:'',fn:''}]};
+let lastErrSig='';
+function drawRows(){$('#blk tbody').innerHTML=F.blocks.map((b,i)=>'<tr data-i="'+i+'"><td><input type="text" data-k="cidr" value="'+esc(b.cidr)+'" style="width:140px" aria-label="Block '+(i+1)+' CIDR"></td><td><input type="text" data-k="vlan" value="'+esc(b.vlan)+'" style="width:60px" aria-label="VLAN"></td><td><input type="text" data-k="gw" value="'+esc(b.gw)+'" style="width:120px" aria-label="Gateway"></td><td><input type="text" data-k="dev" value="'+esc(b.dev)+'" style="width:60px" aria-label="Devices"></td><td><input type="text" data-k="fn" value="'+esc(b.fn)+'" style="width:140px" aria-label="Function"></td><td><button class="btn sm" data-del="'+i+'" aria-label="Remove block">×</button></td></tr>').join('');}
+function syncForm(){F.base=$('#fBase').value;F.unit=$('#fUnit').value;F.sys=$('#fSys').value;F.poc=$('#fPoc').value;F.pur=$('#fPur').value;
+ const ch=check(F);$('#fChecks').innerHTML=checksHtml(ch);const errs=ch.filter(c=>c.lvl==='err');
+ $('#fSubmit').disabled=errs.length>0;$('#fJson').textContent=JSON.stringify(record(F),null,2);
+ $$('#blk tbody tr').forEach(tr=>{const i=+tr.dataset.i;tr.style.background=errs.some(c=>c.row===i)?'#fdf1f0':'';});}
+$('#blk').addEventListener('input',e=>{const tr=e.target.closest('tr');if(!tr||!e.target.dataset.k)return;F.blocks[+tr.dataset.i][e.target.dataset.k]=e.target.value;syncForm();});
+$('#blk').addEventListener('change',()=>countErrs());
+$('#blk').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;F.blocks.splice(+i,1);if(!F.blocks.length)F.blocks.push({cidr:'',vlan:'',gw:'',dev:'',fn:''});drawRows();syncForm();});
+['#fBase','#fUnit','#fSys','#fPoc','#fPur'].forEach(s=>$(s).addEventListener('input',syncForm));
+function countErrs(){const sig=check(F).filter(c=>c.lvl==='err'&&c.row!=null).map(c=>c.msg).join('|');if(sig&&sig!==lastErrSig){const prev=new Set(lastErrSig.split('|'));errCaught+=sig.split('|').filter(m=>!prev.has(m)).length;}lastErrSig=sig;render();}
+$('#addRow').onclick=()=>{F.blocks.push({cidr:'',vlan:'',gw:'',dev:'',fn:''});drawRows();syncForm();};
+$('#clrF').onclick=()=>{F={base:'Base A',unit:'',sys:'',poc:'',pur:'',blocks:[{cidr:'',vlan:'',gw:'',dev:'',fn:''}]};loadForm();$('#fMsg').textContent='';};
+$('#fillEx').onclick=()=>{F={base:'Base A',unit:'Unit 110 (sample)',sys:'Munitions storage area sensors',poc:'TSgt C. Moore (sample)',pur:'Environmental sensors and gate readers',blocks:[{cidr:'10.40.13.0/24',vlan:'260',gw:'10.40.13.1',dev:'40',fn:'Sensors'},{cidr:'10.40.60.9/27',vlan:'261',gw:'10.40.61.1',dev:'31',fn:'Gate readers'}]};loadForm();countErrs();};
+function loadForm(){$('#fBase').value=F.base;$('#fUnit').value=F.unit;$('#fSys').value=F.sys;$('#fPoc').value=F.poc;$('#fPur').value=F.pur;drawRows();syncForm();}
+function submitDecl(d,src){d.id='NAD-'+(++seq);d.status='Submitted';d.src=src;d.sub=today;d.ver=1;d.hist=[];d.blocks=d.blocks.map(b=>{const c=parseCidr(b.cidr);return{...b,cidr:c.text,vlan:Number(b.vlan),dev:Number(b.dev)}});D.push(d);ACT.unshift({w:today,d:d.id,e:(src==='Web form'?'Submitted on web form':'Imported from '+lc(src)+', submitted'),b:d.poc});return d.id;}
+$('#fSubmit').onclick=()=>{if(check(F).some(c=>c.lvl==='err'))return;const id=submitDecl(JSON.parse(JSON.stringify(F)),'Web form');$('#fMsg').innerHTML='Submitted as <b>'+id+'</b>. It is now in the review queue.';F={base:F.base,unit:'',sys:'',poc:'',pur:'',blocks:[{cidr:'',vlan:'',gw:'',dev:'',fn:''}]};const m=$('#fMsg').innerHTML;loadForm();$('#fMsg').innerHTML=m;render();};
+// ---------- import ----------
+const SAMPLES=[
+{src:'Spreadsheet',text:`NETWORK ADDRESS DECLARATION WORKSHEET (sample)
+Unit:,Unit 204 (sample)
+Installation:,Base B
+System Name:,Weather display network
+POC:,SSgt M. Lee (sample) x5-1234
+Purpose:,Weather briefing displays and sensors
+
+Subnet,Mask,Def GW,VLAN ID,# Hosts,Purpose
+10.41.20.0,255.255.255.128,10.41.20.1,120,48,Briefing displays
+10.41.20.128,255.255.255.192,10.41.21.1,121,20,Field sensors`},
+{src:'Scanned PDF',text:`NETWORK ADDRESS DECLARATION (sample form, scanned)
+1. Requesting Unit: Unit 308 (sample)
+2. Installation: Base C
+3. System/Network Name: Maintenance training lab
+4. POC (Rank/Name/Phone): TSgt R. Diaz (sample) DSN 555-0142
+5. Justification: Classroom trainers and instructor stations
+6. Address Block(s):
+   a. 10.42.3l.0/25   VLAN 331   GW 10.42.31.1   Devices 70   Trainers
+   b. 10.42.31.128/27  VLAN 332  GW 10.42.31.129  Devices 12  Instructor stations
+7. Signature: ______________  Date: 12 Dec 26`},
+{src:'Word memo',text:`MEMORANDUM FOR BASE NETWORK CONTROL CENTER (sample)
+FROM: Unit 405 (sample)
+SUBJECT: Network Address Declaration, Range Operations Expansion, Base D
+
+1. Request the following address space be declared for the range operations expansion: 10.43.12.128/25 on VLAN 413, gateway 10.43.12.129, approximately 90 hosts (range displays).
+2. Point of contact for this request is MSgt J. Ortega (sample), DSN 555-0177.`}];
+let IX=null;
+$('#iPick').onchange=()=>{$('#iSrc').textContent=SAMPLES[+$('#iPick').value].text;$('#iOut').innerHTML='<span class="small muted">Press <b>Extract fields</b>.</span>';IX=null;};
+$('#iSrc').textContent=SAMPLES[0].text;
+function grab(t,keys){for(const k of keys){const re=new RegExp('^\\s*(?:\\d+\\.\\s*)?'+k+'[^:\\n]*:[,\\s]*(.+)$','im');const m=re.exec(t);if(m)return{v:m[1].replace(/^,|,$/g,'').trim(),src:m[0].trim(),conf:'High'};}return null;}
+function extract(t,src){const f={};const fields={};
+ const set=(k,r)=>{fields[k]=r||{v:'',src:'(not found)',conf:'Missing'};};
+ set('unit',grab(t,['Requesting Unit','Unit','FROM']));
+ let b=grab(t,['Installation','Base']);if(!b){const m=/\b(Base [A-D])\b/.exec(t);if(m)b={v:m[1],src:'"'+m[0]+'" in subject line',conf:'Medium'};}set('base',b);
+ let s=grab(t,['System Name','System/Network Name','System']);if(!s){const m=/declared for the ([^:]+?):/i.exec(t);if(m)s={v:m[1].replace(/^./,c=>c.toUpperCase()),src:'"'+m[0]+'"',conf:'Medium'};}set('sys',s);
+ let p=grab(t,['POC','Point of contact']);if(!p){const m=/Point of contact for this request is ([^.]+(?:\.[^.\n]+)?)\./i.exec(t);if(m)p={v:m[1].replace(/,\s*$/,''),src:'"'+m[0]+'"',conf:'Medium'};}set('poc',p);
+ let u=grab(t,['Purpose','Justification']);if(!u){const m=/\(([^)]+)\)\.?\s*$/m.exec(t.split('\n').find(l=>/hosts/.test(l))||'');if(m)u={v:m[1].replace(/^./,c=>c.toUpperCase()),src:'"('+m[1]+')"',conf:'Medium'};}set('pur',u);
+ const blocks=[];
+ // spreadsheet rows: ip,mask,gw,vlan,hosts,purpose
+ t.split('\n').forEach(l=>{const c=l.split(',');if(c.length>=6&&ip2n(c[0])!=null&&mask2p(c[1])!=null){blocks.push({cidr:c[0].trim()+'/'+mask2p(c[1]),vlan:c[3].trim(),gw:c[2].trim(),dev:c[4].trim(),fn:c.slice(5).join(',').trim(),src:l.trim(),conf:'High',note:'Mask '+c[1].trim()+' converted to /'+mask2p(c[1])});}});
+ // form rows: a. CIDR VLAN n GW ip Devices n text
+ t.split('\n').forEach(l=>{const m=/^\s*[a-z]\.\s+(\S+)\s+VLAN\s+(\d+)\s+GW\s+(\S+)\s+Devices\s+(\d+)\s+(.+)$/i.exec(l);if(m){let ci=m[1],conf='High',note='';if(/[lIO]/.test(ci)){const fx=ci.replace(/[lI]/g,'1').replace(/O/g,'0');note='Scan read "'+ci+'"; corrected to '+fx+'. Please confirm.';ci=fx;conf='Low';}blocks.push({cidr:ci,vlan:m[2],gw:m[3],dev:m[4],fn:m[5].trim(),src:l.trim(),conf,note});}});
+ // prose
+ if(!blocks.length){const m=/(\d+\.\d+\.\d+\.\d+\/\d+)[^.]*?VLAN (\d+), gateway ([\d.]+), (?:approximately )?(\d+) hosts(?: \(([^)]+)\))?/i.exec(t);if(m)blocks.push({cidr:m[1],vlan:m[2],gw:m[3],dev:m[4],fn:(m[5]||'').replace(/^./,c=>c.toUpperCase()),src:m[0],conf:'Medium',note:'"approximately" taken as the device count'});}
+ return{fields,blocks,src};}
+const confPill=c=>'<span class="pill '+({High:'p-ok',Medium:'p-info',Low:'p-warn',Missing:'p-bad'}[c])+'">'+c+'</span>';
+function drawImport(){const x=IX;const labels={unit:'Requesting unit',base:'Base',sys:'System or network name',poc:'Point of contact',pur:'Purpose'};
+ const d={base:x.fields.base.v,unit:x.fields.unit.v,sys:x.fields.sys.v,poc:x.fields.poc.v,pur:x.fields.pur.v,blocks:x.blocks.map(b=>({cidr:b.cidr,vlan:b.vlan,gw:b.gw,dev:b.dev,fn:b.fn}))};
+ const ch=check(d);
+ let h='<table><thead><tr><th>Field</th><th>Value (edit to correct)</th><th>Confidence</th></tr></thead><tbody>';
+ for(const k in labels){const f=x.fields[k];h+='<tr><td>'+labels[k]+'</td><td><input type="text" data-f="'+k+'" value="'+esc(f.v)+'" style="width:100%"><div class="muted" style="font-size:11px">From: '+esc(f.src)+'</div></td><td>'+confPill(f.conf)+'</td></tr>';}
+ h+='</tbody></table><h3 style="margin-top:12px">Address blocks found: '+x.blocks.length+'</h3><table><thead><tr><th>Block</th><th>VLAN</th><th>Gateway</th><th>Devices</th><th>Confidence</th></tr></thead><tbody>';
+ x.blocks.forEach((b,i)=>{h+='<tr><td><input type="text" data-b="'+i+'" data-k="cidr" value="'+esc(b.cidr)+'" style="width:130px"></td><td><input type="text" data-b="'+i+'" data-k="vlan" value="'+esc(b.vlan)+'" style="width:52px"></td><td><input type="text" data-b="'+i+'" data-k="gw" value="'+esc(b.gw)+'" style="width:110px"></td><td><input type="text" data-b="'+i+'" data-k="dev" value="'+esc(b.dev)+'" style="width:52px"></td><td>'+confPill(b.conf)+'</td></tr><tr><td colspan="5" class="muted" style="font-size:11px;border-bottom:1px solid var(--line)">From: '+esc(b.src)+(b.note?'<br><b>Note:</b> '+esc(b.note):'')+'</td></tr>';});
+ h+='</tbody></table><h3 style="margin-top:12px">Checks</h3><div id="iChk">'+checksHtml(ch)+'</div>'+(x.blocks.some(b=>b.conf==='Low')?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="iLow"> I compared the low-confidence values with the original document.</label>':'')+'<div class="row" style="margin-top:10px"><button class="btn pri" id="iSend" '+(ch.some(c=>c.lvl==='err')||x.blocks.some(b=>b.conf==='Low')?'disabled':'')+'>Confirm and submit for review</button><span class="small muted" id="iMsg">'+(ch.some(c=>c.lvl==='err')?'Fix the items above first. The person who sent the file can be asked to correct it, or the reviewer can correct it here.':'')+'</span></div>';
+ $('#iOut').innerHTML=h;$('#iOut').classList.remove('muted');
+ $('#iOut').oninput=e=>{const t=e.target;if(t.dataset.f){x.fields[t.dataset.f].v=t.value;}else if(t.dataset.b!=null){x.blocks[+t.dataset.b][t.dataset.k]=t.value;}const d2={base:x.fields.base.v,unit:x.fields.unit.v,sys:x.fields.sys.v,poc:x.fields.poc.v,pur:x.fields.pur.v,blocks:x.blocks.map(b=>({cidr:b.cidr,vlan:b.vlan,gw:b.gw,dev:b.dev,fn:b.fn}))};const c2=check(d2);$('#iChk').innerHTML=checksHtml(c2);const bad=c2.some(c=>c.lvl==='err');const low=$('#iLow')&&!$('#iLow').checked;$('#iSend').disabled=bad||low;$('#iMsg').textContent=bad?'Fix the items above first.':low?'Confirm the low-confidence values first.':'';};
+ $('#iOut').onchange=e=>{if(e.target.id==='iLow')$('#iOut').oninput({target:e.target});};
+ $('#iSend').onclick=()=>{if($('#iLow')&&!$('#iLow').checked)return;const d2={base:x.fields.base.v,unit:x.fields.unit.v,sys:x.fields.sys.v,poc:x.fields.poc.v,pur:x.fields.pur.v,blocks:x.blocks.map(b=>({cidr:b.cidr,vlan:b.vlan,gw:b.gw,dev:b.dev,fn:b.fn}))};if(check(d2).some(c=>c.lvl==='err'))return;const id=submitDecl(d2,x.src);$('#iOut').innerHTML='<div class="note">Submitted as <b>'+id+'</b>. It is now in the review queue, marked as imported from a '+esc(lc(x.src))+'.</div>';IX=null;render();};}
+$('#iRun').onclick=()=>{const s=SAMPLES[+$('#iPick').value];IX=extract(s.text,s.src);const d={base:IX.fields.base.v,unit:IX.fields.unit.v,sys:IX.fields.sys.v,poc:IX.fields.poc.v,pur:IX.fields.pur.v,blocks:IX.blocks};errCaught+=check(d).filter(c=>c.lvl==='err').length;drawImport();render();};
+// ---------- review ----------
+let RSEL=null;
+function renderRev(){const pe=D.filter(d=>d.status==='Submitted');
+ $('#revT tbody').innerHTML=pe.length?pe.map(d=>{const ch=check(d),e=ch.filter(c=>c.lvl==='err').length,w=ch.length-e;return'<tr class="click'+(RSEL===d.id?' sel':'')+'" data-id="'+d.id+'"><td>'+d.id+'<div class="muted small">'+d.sub+'</div></td><td>'+d.base+'</td><td>'+esc(d.unit)+'<div class="muted small">'+esc(d.sys)+'</div></td><td>'+d.blocks.length+'</td><td>'+esc(d.src)+'</td><td>'+(e?'<span class="pill p-bad">'+e+' to fix</span>':w?'<span class="pill p-warn">'+w+' to check</span>':'<span class="pill p-ok">Pass</span>')+'</td></tr>'}).join(''):'<tr><td colspan="6" class="muted">Nothing waiting.</td></tr>';
+ $('#decT tbody').innerHTML=DEC.length?DEC.slice(0,6).map(x=>'<tr><td>'+x.id+'</td><td>'+(x.ok?'<span class="pill p-ok">Approved</span>':'<span class="pill p-warn">Returned</span>')+'</td><td>'+esc(x.c||'')+'</td></tr>').join(''):'<tr><td colspan="3" class="muted">None this session.</td></tr>';
+ const d=D.find(x=>x.id===RSEL&&x.status==='Submitted');
+ if(!d){$('#revD').innerHTML='<span class="small muted">Select a declaration to review.</span>';return;}
+ const ch=check(d);
+ $('#revD').innerHTML='<h3>'+d.id+': '+esc(d.sys)+'</h3><table class="small"><tr><td class="muted">Base</td><td>'+d.base+'</td></tr><tr><td class="muted">Unit</td><td>'+esc(d.unit)+'</td></tr><tr><td class="muted">Point of contact</td><td>'+esc(d.poc)+'</td></tr><tr><td class="muted">Purpose</td><td>'+esc(d.pur)+'</td></tr><tr><td class="muted">Source</td><td>'+esc(d.src)+', submitted '+d.sub+'</td></tr></table><table style="margin-top:8px"><thead><tr><th>Block</th><th>VLAN</th><th>Gateway</th><th>Devices</th><th>Function</th></tr></thead><tbody>'+d.blocks.map(b=>'<tr><td>'+b.cidr+'</td><td>'+b.vlan+'</td><td>'+b.gw+'</td><td>'+b.dev+'</td><td>'+esc(b.fn)+'</td></tr>').join('')+'</tbody></table><h3 style="margin-top:10px">Checks (run again now against the current registry)</h3>'+checksHtml(ch)+'<label class="small" style="display:block;margin-top:10px">Comment to submitter<input type="text" id="rCom" style="width:100%" placeholder="Required when returning"></label><div class="row" style="margin-top:8px"><button class="btn pri" id="rOk" '+(ch.some(c=>c.lvl==='err')?'disabled title="Fix errors first"':'')+'>Approve</button><button class="btn" id="rNo">Return to submitter</button><span class="small muted" id="rMsg"></span></div>';
+ $('#rOk').onclick=()=>{if(check(d).some(c=>c.lvl==='err'))return;d.status='Approved';d.hist.push({v:d.ver,when:today,what:'Approved (version '+d.ver+')',by:'Base network reviewer (sample)'});DEC.unshift({id:d.id,ok:true,c:$('#rCom').value});ACT.unshift({w:today,d:d.id,e:'Approved, added to registry',b:'Base network reviewer (sample)'});RSEL=null;render();};
+ $('#rNo').onclick=()=>{const c=$('#rCom').value.trim();if(!c){$('#rMsg').textContent='Add a comment so the submitter knows what to change.';return;}d.status='Returned';DEC.unshift({id:d.id,ok:false,c});ACT.unshift({w:today,d:d.id,e:'Returned: '+c,b:'Base network reviewer (sample)'});RSEL=null;render();};}
+$('#revT').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;RSEL=tr.dataset.id;renderRev();});
+// ---------- registry ----------
+let GSEL=null;
+function regRows(){const f=$('#rBase').value;const rows=[];D.filter(d=>d.status==='Approved'&&(!f||d.base===f)).forEach(d=>d.blocks.forEach(b=>rows.push({d,b,c:parseCidr(b.cidr)})));rows.sort((a,b)=>a.c.net-b.c.net);return rows;}
+function renderReg(){const rows=regRows();
+ $('#regT tbody').innerHTML=rows.map(r=>{const u=Math.round(100*r.b.dev/(usable(r.c)-1));return'<tr class="click'+(GSEL===r.d.id?' sel':'')+'" data-id="'+r.d.id+'"><td><b>'+r.c.text+'</b></td><td>'+r.d.id+' v'+r.d.ver+'</td><td>'+r.d.base+'</td><td>'+esc(r.d.unit)+'<div class="muted small">'+esc(r.d.sys)+'</div></td><td>'+r.b.vlan+'</td><td style="min-width:90px"><div class="bar"><i style="width:'+Math.min(100,u)+'%;background:'+(u>80?'var(--warn)':'var(--acc)')+'"></i></div><span class="small muted">'+r.b.dev+' of '+(usable(r.c)-1)+'</span></td></tr>'}).join('');
+ const f=$('#rBase').value;$('#apiQ').innerHTML='<code>GET /api/v1/declarations?status=approved'+(f?'&amp;base='+encodeURIComponent(f):'')+'</code> (first 2 shown)';
+ const list=D.filter(d=>d.status==='Approved'&&(!f||d.base===f));$('#apiOut').textContent=JSON.stringify({count:list.length,results:list.slice(0,2).map(record)},null,2);
+ const d=D.find(x=>x.id===GSEL);$('#hist').innerHTML=d?'<b>'+d.id+'</b> ('+esc(d.sys)+')<ul style="margin:6px 0;padding-left:18px">'+d.hist.map(h=>'<li>'+h.when+': '+esc(h.what)+' by '+esc(h.by)+'</li>').join('')+'</ul>':'Select a block to see its declaration\'s history.';}
+$('#rBase').onchange=renderReg;
+$('#regT').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;GSEL=tr.dataset.id;renderReg();});
+function lookup(){const q=$('#ipQ').value.trim();const n=ip2n(q);if(n==null){$('#ipR').innerHTML='<span class="dn">Enter an address like 10.40.12.77.</span>';return;}
+ let hit=null;D.filter(d=>d.status!=='Returned').forEach(d=>d.blocks.forEach(b=>{const c=parseCidr(b.cidr);if(c&&n>=c.net&&n<=c.last)hit={d,b};}));
+ const base=BASES.find(b=>{const c=parseCidr(b.r);return n>=c.net&&n<=c.last;});
+ $('#ipR').innerHTML=hit?'<span class="pill '+(hit.d.status==='Approved'?'p-ok':'p-warn')+'">'+hit.d.status+'</span> '+q+' is in <b>'+hit.b.cidr+'</b>, '+hit.d.id+' ('+esc(hit.d.sys)+', '+esc(hit.d.unit)+'), VLAN '+hit.b.vlan+', POC '+esc(hit.d.poc):base?'<span class="pill p-mut">Not declared</span> '+q+' is in '+base.n+'\'s range '+base.r+' but no declaration covers it.':'<span class="pill p-bad">Unknown</span> '+q+' is outside every sample base range.';
+ if(hit&&hit.d.status==='Approved'){GSEL=hit.d.id;renderReg();}}
+$('#ipGo').onclick=lookup;$('#ipQ').addEventListener('keydown',e=>{if(e.key==='Enter')lookup();});
+$('#csvB').onclick=()=>{const rows=regRows();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const csv=['cidr,declaration_id,version,base,unit,system,vlan,gateway,devices,function,point_of_contact'].concat(rows.map(r=>[r.c.text,r.d.id,r.d.ver,r.d.base,r.d.unit,r.d.sys,r.b.vlan,r.b.gw,r.b.dev,r.b.fn,r.d.poc].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='declarations-sample.csv';a.click();};
+// ---------- schema ----------
+const SCH=[['Base','Choice from allocated ranges','Yes','Must be a base with an allocated range'],['Requesting unit','Text','Yes','Not blank'],['System or network name','Text','Yes','Not blank'],['Point of contact','Text','Yes','Not blank'],['Purpose','Text','Yes','Not blank'],['Block (CIDR)','IPv4 network','Yes','Valid format; starts on a network boundary; inside the base range; no overlap with any other block'],['VLAN','Number','Yes','Whole number 1 to 4094'],['Gateway','IPv4 address','Yes','Inside the block; not network or broadcast address'],['Devices','Number','Yes','Fits the block after the gateway; warn above 80%'],['Function','Text','No','Warn if blank'],['Status','Set by workflow','Auto','Draft, Submitted, Approved, Returned'],['Version','Set by workflow','Auto','Increases when an approved declaration changes'],['Source','Set by intake','Auto','Web form, spreadsheet, scanned PDF or memo']];
+$('#schT tbody').innerHTML=SCH.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="small">'+r[3]+'</td></tr>').join('');
+loadForm();render();
+</script>
+</body>
+</html>
