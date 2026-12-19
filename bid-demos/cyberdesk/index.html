@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Desk Assistant</title>
+<meta name="description" content="Answers from accredited knowledge articles and network records, ticket routing suggestions and knowledge gaps for enterprise cyber units. Sample data.">
+<style>
+
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9dfe5;--bg:#f3f5f7;--card:#fff;--navy:#1d3347;--acc:#2f6b3f;--warn:#a86412;--bad:#a8322b;--good:#2f6b3f;--blue:#1f5f99}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sub{opacity:.75;font-size:12px}header .who{margin-left:auto;font-size:12px;opacity:.85}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:18px 20px;max-width:1280px;margin:0 auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g32{grid-template-columns:1.25fr 1fr}
+@media(max-width:900px){.g4,.g2,.g32{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.kpi .v{font-size:26px;font-weight:650}.kpi .l{color:var(--mut);font-size:12px}.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--good)}.dn{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.p-ok{background:#e3f1e6;color:#245532}.p-warn{background:#fbefd9;color:#7a4a0d}.p-bad{background:#f8e1df;color:#86251f}.p-info{background:#e3edf7;color:#1b4f7f}.p-mut{background:#eceff2;color:#4b5764}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.phone{width:330px;max-width:100%;border:10px solid #222c36;border-radius:26px;background:#fff;margin:0 auto;overflow:hidden}
+.phone .top{background:var(--navy);color:#fff;padding:9px 12px;font-size:13px}
+.phone .body{padding:12px;min-height:420px}
+.scanline{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scanline .n{font-size:12px;color:var(--mut)}
+.mapwrap{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.cell{aspect-ratio:1.4;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;border:0}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bar{height:10px;background:#e6eaee;border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.log{font:12px/1.5 ui-monospace,Consolas,monospace;background:#0f1a24;color:#cfe3d4;border-radius:6px;padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.hidden{display:none}
+.note{background:#eef4fa;border:1px solid #cfdeec;border-radius:6px;padding:8px 10px;font-size:12.5px}
+svg text{font-size:11px;fill:#5b6875}
+
+
+.stars{letter-spacing:1px}
+.chk{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.seg button{border:1px solid var(--line);background:#fff;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer}
+.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button.on.ok{background:#e3f1e6;border-color:#9cc8a6}.seg button.on.mi{background:#fbefd9;border-color:#e2bf83}.seg button.on.ma{background:#f8e1df;border-color:#dc9b95}
+textarea{font:inherit;width:100%;min-height:200px;border:1px solid var(--line);border-radius:6px;padding:8px}
+input[type=range]{width:220px}
+tr.click{cursor:pointer}tr.click:hover{background:#f6f8fa}tr.sel{background:#eef4fa}
+input[type=text]{min-width:0}
+.card{overflow-x:auto}@media(max-width:700px){main{padding:10px}nav button{padding:9px 8px}header{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header><b>Cyber Desk Assistant</b><span class="sub">Answers from accredited articles and network records, ticket routing suggestions, knowledge gaps</span><span class="who">Sample role: Tier 1 cyber technician</span></header>
+<div class="banner">Demonstration with fictional sample data. Bases, buildings, devices, addresses, tickets, people and knowledge articles are invented for illustration and are not Air Force data.</div>
+<nav id="tabs" role="tablist">
+<button class="on" data-t="ask" role="tab">Ask the assistant</button>
+<button data-t="tri" role="tab">Ticket routing <span id="triN" class="pill p-warn">0</span></button>
+<button data-t="kb" role="tab">Knowledge articles</button>
+<button data-t="net" role="tab">Network records</button>
+<button data-t="rep" role="tab">Results</button>
+</nav>
+<main>
+<section id="t-ask">
+<div class="grid g32">
+<div class="card"><h3>Ask a question</h3>
+<div class="row"><input type="text" id="q" style="flex:1;min-width:240px" placeholder="e.g. Which switch serves Building 410?"><button class="btn pri" id="go">Ask</button></div>
+<div class="row small" style="margin-top:8px;gap:6px" id="samples"></div>
+<div id="ans" style="margin-top:14px"></div>
+<div class="log" id="hist" style="margin-top:12px;max-height:200px;background:#fbfbf8;color:#17212b;border:1px solid var(--line)"></div>
+</div>
+<div class="card"><h3>How answers are built</h3>
+<ol class="small" style="margin:0;padding-left:18px;line-height:1.7">
+<li>The question is matched against <b>accredited</b> knowledge articles and the <b>network records</b> (sites, buildings, switches, uplinks, VLANs). Draft and expired articles are never used.</li>
+<li>The answer quotes or summarizes only what those sources say, and lists each source with its version.</li>
+<li>If the sources do not answer the question, the assistant says so, suggests routing, and logs a <b>knowledge gap</b> for the article owner.</li>
+<li>The technician rates each answer. Ratings and corrections go to the knowledge team, not silently into the model.</li>
+</ol>
+<p class="note">In this demonstration, answers are assembled from the sample sources by a rule-based stand-in. The prototype uses a language model hosted inside the authorized environment, held to the same rules: only accredited sources, cited, and "not found" when they are silent.</p></div>
+</div>
+</section>
+
+<section id="t-tri" class="hidden">
+<div class="grid g32">
+<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Incoming tickets (from the ticketing system)</h3><span class="small muted" id="triStat"></span></div>
+<table id="tkT" style="margin-top:8px"><thead><tr><th>Ticket</th><th>Summary</th><th>Suggested queue</th><th>Priority</th><th>Confidence</th></tr></thead><tbody></tbody></table></div>
+<div class="card" id="tkD"><span class="small muted">Select a ticket to see the suggestion and why.</span></div>
+</div>
+</section>
+
+<section id="t-kb" class="hidden">
+<div class="grid g32">
+<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Articles</h3><select id="kbF"><option value="">All statuses</option><option>Accredited</option><option>Draft</option><option>Review overdue</option></select></div>
+<table id="kbT" style="margin-top:8px"><thead><tr><th>Article</th><th>Title</th><th>Status</th><th>Owner</th><th>Next review</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><h3>Article</h3><div id="kbD" class="small muted">Select an article.</div>
+<h3 style="margin-top:14px">Knowledge gaps (questions the sources could not answer)</h3><div id="gaps" class="small"></div></div>
+</div>
+</section>
+
+<section id="t-net" class="hidden">
+<div class="grid g32">
+<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Buildings and access switches</h3><select id="netB"></select></div>
+<table id="netT" style="margin-top:8px"><thead><tr><th>Building</th><th>Access switch</th><th>Uplink to</th><th>Data VLAN</th><th>Voice VLAN</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+<div class="card"><h3>Path for selected building</h3><div id="path" class="small muted">Select a building.</div>
+<p class="note small" style="margin-top:12px">In the prototype these records come from the unit's existing inventory and monitoring tools through their interfaces. Nothing is typed in twice.</p></div>
+</div>
+</section>
+
+<section id="t-rep" class="hidden">
+<div class="grid g4">
+<div class="card kpi"><div class="l">Questions answered from sources</div><div class="v" id="rA">0</div><div class="d muted" id="rAb"></div></div>
+<div class="card kpi"><div class="l">Routing suggestions accepted</div><div class="v" id="rR">0%</div><div class="d muted" id="rRb"></div></div>
+<div class="card kpi"><div class="l">Knowledge gaps logged</div><div class="v" id="rG">0</div><div class="d muted">For article owners to close</div></div>
+<div class="card kpi"><div class="l">Answers rated helpful</div><div class="v" id="rH">-</div><div class="d muted" id="rHb">Rate answers on the Ask tab</div></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3>Routing overrides (what technicians changed, and why)</h3><table id="ovT"><thead><tr><th>Ticket</th><th>Suggested</th><th>Chosen</th><th>Reason</th></tr></thead><tbody></tbody></table><p class="small muted">Overrides are reviewed weekly and used to adjust routing rules and the evaluation set. They do not change the model automatically.</p></div>
+<div class="card"><h3>Measured in the prototype</h3><ul class="small" style="margin:0;padding-left:18px;line-height:1.7"><li>Time from ticket creation to correct queue</li><li>Share of routing suggestions accepted without change</li><li>Answer accuracy on a held-out set of real questions, graded by senior technicians</li><li>Share of answers that cite only accredited sources (target 100%)</li><li>Repeat tickets for the same problem, before and after</li></ul></div>
+</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const QUEUES=['Tier 1 Service Desk','Network Operations','Identity and Accounts','Voice Team','Infrastructure Projects','Cyber Defense'];
+// ---------- network records (sample) ----------
+const CORE={name:'CORE-1',site:'Base A main node'};
+const DIST=[{name:'DS-EAST-1',up:'CORE-1'},{name:'DS-WEST-1',up:'CORE-1'}];
+const BLD=[
+{b:'100',name:'Headquarters',sw:'AS-100-1',up:'DS-WEST-1',dv:100,vv:900,st:'Up'},
+{b:'205',name:'Finance and personnel',sw:'AS-205-1',up:'DS-WEST-1',dv:205,vv:905,st:'Up'},
+{b:'310',name:'Training center',sw:'AS-310-1',up:'DS-WEST-1',dv:310,vv:910,st:'Up'},
+{b:'410',name:'Maintenance hangar',sw:'AS-410-1',up:'DS-EAST-1',dv:410,vv:940,st:'Up'},
+{b:'412',name:'Supply warehouse',sw:'AS-412-1',up:'DS-EAST-1',dv:412,vv:942,st:'Degraded: uplink errors since 06:10 (monitoring alert MA-5521)'},
+{b:'520',name:'Communications squadron',sw:'AS-520-1',up:'DS-EAST-1',dv:520,vv:952,st:'Up'},
+{b:'600',name:'Dormitory',sw:'AS-600-1',up:'DS-WEST-1',dv:600,vv:960,st:'Up'}];
+const NETVER='Network inventory export 2026-12-18 (sample)';
+// ---------- knowledge articles (sample) ----------
+const KB=[
+{id:'KB-101',t:'Printer not reachable after it was moved',st:'Accredited',ow:'Tier 1 lead (sample)',v:3,rev:'2027-04-30',q:'Tier 1 Service Desk',k:'printer print reachable moved move offline queue',s:['Confirm the printer shows an address on its own status page.','Check the wall jack is patched to the building data VLAN on the access switch (see Network records).','If the address changed, update the print queue to the new address.','If the jack is not patched, route to Network Operations with the building and jack number.']},
+{id:'KB-102',t:'Workstation cannot get an IP address',st:'Accredited',ow:'Network Operations (sample)',v:5,rev:'2027-03-15',q:'Network Operations',k:'ip address dhcp workstation computer laptop network connect lease 169.254 no network',s:['Check the address: one starting 169.254 means no lease was received.','Have the user reseat the cable or try another jack; note the jack number.','Check the access switch for the building is Up (Network records) and the port is on the data VLAN.','If other users in the building are affected, open a Network Operations ticket marked as an outage.']},
+{id:'KB-103',t:'VoIP phone shows "No service"',st:'Accredited',ow:'Voice Team (sample)',v:2,rev:'2027-02-28',q:'Voice Team',k:'phone voip voice no service dial tone handset',s:['Confirm the phone is on the building voice VLAN (Network records).','Power-cycle the phone by unplugging the network cable for 10 seconds.','If the screen still shows "No service", route to the Voice Team with the phone extension and building.']},
+{id:'KB-104',t:'Account lockout: unlock request',st:'Accredited',ow:'Identity and Accounts (sample)',v:4,rev:'2027-05-31',q:'Identity and Accounts',k:'account locked lockout unlock password login sign in disabled',s:['Verify the user\'s identity using the unit\'s approved procedure.','Submit the unlock request to Identity and Accounts; do not reset credentials at Tier 1.','Tell the user the expected turnaround from the current service level.']},
+{id:'KB-105',t:'Request a new network drop',st:'Accredited',ow:'Infrastructure Projects (sample)',v:1,rev:'2027-06-30',q:'Infrastructure Projects',k:'new drop jack cable install add port wiring move office',s:['Collect building, room, number of drops and the mission need.','Submit the work request to Infrastructure Projects; new drops are not a Tier 1 task.','Give the user the request number.']},
+{id:'KB-106',t:'Guest wireless setup for visitors',st:'Draft',ow:'Network Operations (sample)',v:0,rev:'-',q:'Network Operations',k:'wifi wireless guest visitor setup',s:['(Draft: not yet accredited)']},
+{id:'KB-107',t:'Recover a switch port shut down by port security',st:'Accredited',ow:'Network Operations (sample)',v:3,rev:'2027-01-31',q:'Network Operations',k:'port security err-disabled errdisabled shut down violation switch port recover',s:['Find the device that caused the violation (usually an unapproved switch or hub at the desk) and remove it.','Ask Network Operations to clear the port; Tier 1 does not change switch configuration.','Record the device type in the ticket for the cyber defense weekly review.']},
+{id:'KB-108',t:'VPN client will not connect',st:'Review overdue',ow:'Network Operations (sample)',v:2,rev:'2026-11-30',q:'Network Operations',k:'vpn remote home telework connect tunnel client',s:['(Review overdue: not used for answers until the owner re-accredits it)']},
+{id:'KB-109',t:'Suspicious e-mail reported by a user',st:'Accredited',ow:'Cyber Defense (sample)',v:6,rev:'2027-03-31',q:'Cyber Defense',k:'phishing suspicious email e-mail link attachment spam clicked',s:['Tell the user not to open links or attachments and not to forward the message except to the reporting address.','If the user clicked a link or opened an attachment, route to Cyber Defense as High priority and ask the user to leave the computer powered on.','Otherwise route to Cyber Defense as Routine.']}];
+const GAPS=[];const RATE={up:0,down:0};let answered=0,asked=0;
+const STOP=new Set('a an the is are was be to of in on for at by with my our your i we it this that what which how do does can cant can\'t not no from and or should be there any problem issue'.split(' '));
+const tok=s=>String(s).toLowerCase().replace(/[^a-z0-9.\- ]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w));
+function bestKB(q,includeAll){const qt=tok(q);let best=null;KB.forEach(a=>{if(!includeAll&&a.st!=='Accredited')return;const kw=new Set(tok(a.k+' '+a.t));let sc=0;qt.forEach(w=>{if(kw.has(w))sc+=1;else if([...kw].some(k=>k.length>4&&(k.startsWith(w)||w.startsWith(k))))sc+=0.5;});if(!best||sc>best.sc)best={a,sc};});return best;}
+function route(text){const t=text.toLowerCase();const sc={};QUEUES.forEach(q=>sc[q]=0);const why={};
+ KB.forEach(a=>{tok(a.k).forEach(k=>{if(k.length>2&&new RegExp('\\b'+k.replace(/[.\-]/g,'\\$&')).test(t)){sc[a.q]+=1;(why[a.q]=why[a.q]||new Set()).add(k);}})});
+ if(/outage|all users|whole building|everyone|down/.test(t)){sc['Network Operations']+=1.5;(why['Network Operations']=why['Network Operations']||new Set()).add('outage wording');}
+ const ranked=Object.entries(sc).sort((a,b)=>b[1]-a[1]);const tot=ranked.reduce((s,x)=>s+x[1],0);
+ const top=ranked[0];const conf=tot?Math.round(100*top[1]/tot):0;
+ let pri='Routine';if(/clicked|opened the attachment|all users|whole building|everyone|flightline|mission/.test(t))pri='High';else if(/several|multiple|cannot work|can't work/.test(t))pri='Elevated';
+ const strong=top[1]>=1.5;return{q:strong?top[0]:'Tier 1 Service Desk',conf:strong?conf:0,pri,why:strong?[...(why[top[0]]||[])]:[],alt:strong&&ranked[1]&&ranked[1][1]>0?ranked[1][0]:null};}
+function findBld(q){const m=/\b(?:building|bldg|b)\s*-?\s*(\d{3})\b/i.exec(q);if(m)return BLD.find(b=>b.b===m[1])||{missing:m[1]};const s=/\bAS-(\d{3})-1\b/i.exec(q);if(s)return BLD.find(b=>b.b===s[1]);return null;}
+function ask(q){q=q.trim();if(!q)return;asked++;const out=[];let html='';
+ const b=findBld(q);const net=/switch|serve|uplink|vlan|path|connected|problem|status|down|degraded|phone|voice/i.test(q);
+ if(b&&b.missing){html='<div class="note" style="background:#fbefd9;border-color:#e2bf83"><b>Not found.</b> There is no network record for Building '+esc(b.missing)+'. Check the building number, or route to Network Operations to add the record.</div>';GAPS.unshift({q,when:'now',why:'No network record for Building '+b.missing});}
+ else if(b&&net&&!/ip address|dhcp|printer/i.test(q)){const voice=/phone|voice/i.test(q);answered++;
+  html='<div class="card" style="background:#f8fbf9"><b>Building '+b.b+' ('+esc(b.name)+')</b> is served by access switch <b>'+b.sw+'</b>, which uplinks to <b>'+b.up+'</b> and then to <b>'+CORE.name+'</b>. '+(voice?'Phones there belong on <b>voice VLAN '+b.vv+'</b>; computers on data VLAN '+b.dv+'.':'Data VLAN <b>'+b.dv+'</b>, voice VLAN '+b.vv+'.')+' Current status: <b>'+esc(b.st)+'</b>.'+(b.st!=='Up'?' <span class="pill p-warn">Known issue</span> Users in this building may see slow or dropped connections; link new tickets to alert MA-5521 instead of troubleshooting each one.':'')+
+  (voice?'<div style="margin-top:6px">See also KB-103 (VoIP phone shows "No service"), version 2.</div>':'')+
+  '<div class="small muted" style="margin-top:8px">Sources: network record '+b.sw+' ('+NETVER+')'+(b.st!=='Up'?'; monitoring alert MA-5521':'')+(voice?'; KB-103 v2 (Accredited)':'')+'</div></div>';}
+ else{const best=bestKB(q,false),any=bestKB(q,true);
+  if(best&&best.sc>=1.5){const a=best.a;answered++;html='<div class="card" style="background:#f8fbf9"><b>'+esc(a.t)+'</b><ol class="small" style="margin:6px 0 0;padding-left:18px">'+a.s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(b?'<div class="small" style="margin-top:6px">Building '+b.b+': access switch '+b.sw+' ('+esc(b.st)+'), data VLAN '+b.dv+'.</div>':'')+'<div class="small muted" style="margin-top:8px">Sources: '+a.id+' v'+a.v+' (Accredited, owner '+esc(a.ow)+')'+(b?'; network record '+b.sw:'')+'</div></div>';}
+  else if(any&&any.sc>=1.5&&any.a.st!=='Accredited'){const a=any.a;const r=route(q);html='<div class="note" style="background:#fbefd9;border-color:#e2bf83"><b>No accredited answer.</b> Article '+a.id+' ("'+esc(a.t)+'") matches but is <b>'+a.st.toLowerCase()+'</b>, so it is not used. Suggested route: <b>'+r.q+'</b>. The article owner has been notified.</div>';GAPS.unshift({q,why:a.id+' is '+a.st.toLowerCase()});}
+  else{const r=route(q);html='<div class="note" style="background:#fbefd9;border-color:#e2bf83"><b>Not found in accredited sources.</b> I will not guess. Suggested route: <b>'+(r.conf?r.q:'Tier 1 lead for a person to triage')+'</b>. Logged as a knowledge gap.</div>';GAPS.unshift({q,why:'No matching accredited article or record'});}}
+ html+='<div class="row small" style="margin-top:8px"><span class="muted">Was this helpful?</span><button class="btn sm" data-r="up">Yes</button><button class="btn sm" data-r="down">No</button><span id="rmsg" class="muted"></span></div>';
+ $('#ans').innerHTML=html;$('#hist').textContent='> '+q+'\n'+$('#hist').textContent;
+ $$('#ans [data-r]').forEach(x=>x.onclick=()=>{RATE[x.dataset.r]++;$$('#ans [data-r]').forEach(y=>y.disabled=true);$('#rmsg').textContent=x.dataset.r==='up'?'Thanks.':'Sent to the article owner for review.';renderRep();});
+ renderKB();renderRep();}
+const SAMPLES=['Which switch serves Building 410?','What VLAN should a phone in Building 205 be on?','Is there a problem with the switch in Building 412?','Workstation in Building 310 cannot get an IP address','How do I recover a port shut down by port security?','How do I set up guest wifi for visitors?','How do I configure the new radar maintenance interface?'];
+$('#samples').innerHTML='<span class="muted">Try:</span>'+SAMPLES.map((s,i)=>'<button class="btn sm" data-s="'+i+'">'+esc(s)+'</button>').join('');
+$$('#samples [data-s]').forEach(b=>b.onclick=()=>{$('#q').value=SAMPLES[+b.dataset.s];ask($('#q').value);});
+$('#go').onclick=()=>ask($('#q').value);$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')ask($('#q').value);});
+// ---------- tickets ----------
+const TK=[
+['TK-24101','Printer in Building 205 room 114 offline since it was moved to the new office'],
+['TK-24102','Several users in Building 412 losing network every few minutes, cannot work'],
+['TK-24103','User reports suspicious e-mail with invoice attachment, says she clicked the link'],
+['TK-24104','Account locked out after password attempts, user needs to sign in for shift'],
+['TK-24105','Desk phone in Building 520 shows no service'],
+['TK-24106','Need 4 new network drops for the reorganized office in Building 100 room 210'],
+['TK-24107','Laptop in Building 310 gets 169.254 address, no network'],
+['TK-24108','Port went dead after user plugged in a small desk switch, Building 600'],
+['TK-24109','VPN client will not connect from home for teleworker'],
+['TK-24110','Flightline maintenance terminals in Building 410 all lost network, whole building down'],
+['TK-24111','Request guest wifi for visiting team next week'],
+['TK-24112','Monitor flickers when docking station is connected']
+].map(([id,s])=>({id,s,r:route(s),done:false}));
+const OV=[];let acc=0,dec=0,TSEL=null;
+function relKB(s){const b=bestKB(s,true);return b&&b.sc>=1.5?b.a:null;}
+function renderTri(){const open=TK.filter(t=>!t.done);$('#triN').textContent=open.length;$('#triStat').textContent=acc+dec?acc+' accepted, '+(dec)+' changed':'';
+ $('#tkT tbody').innerHTML=TK.map(t=>'<tr class="click'+(TSEL===t.id?' sel':'')+'" data-id="'+t.id+'"><td>'+t.id+(t.done?'<div class="small muted">'+esc(t.final)+'</div>':'')+'</td><td>'+esc(t.s)+'</td><td>'+t.r.q+'</td><td><span class="pill '+(t.r.pri==='High'?'p-bad':t.r.pri==='Elevated'?'p-warn':'p-mut')+'">'+t.r.pri+'</span></td><td>'+(t.r.conf?t.r.conf+'%':'<span class="pill p-warn">Needs a person</span>')+'</td></tr>').join('');
+ const t=TK.find(x=>x.id===TSEL);if(!t){$('#tkD').innerHTML='<span class="small muted">Select a ticket to see the suggestion and why.</span>';return;}
+ const a=relKB(t.s);const b=findBld(t.s);const sim=TK.filter(x=>x!==t&&x.r.q===t.r.q).slice(0,2);
+ $('#tkD').innerHTML='<h3>'+t.id+'</h3><p class="small">'+esc(t.s)+'</p><table class="small"><tr><td class="muted">Suggested queue</td><td><b>'+t.r.q+'</b>'+(t.r.alt?' <span class="muted">(next most likely: '+t.r.alt+')</span>':'')+'</td></tr><tr><td class="muted">Priority</td><td>'+t.r.pri+'</td></tr><tr><td class="muted">Why</td><td>'+(t.r.why.length?'Matched: '+t.r.why.map(esc).join(', '):'No strong match; a person should route this.')+'</td></tr><tr><td class="muted">Related article</td><td>'+(a?a.id+' '+esc(a.t)+(a.st!=='Accredited'?' <span class="pill p-warn">'+a.st+'</span>':''):'None')+'</td></tr>'+(b&&!b.missing?'<tr><td class="muted">Network record</td><td>'+b.sw+', '+esc(b.st)+'</td></tr>':'')+'<tr><td class="muted">Similar tickets</td><td>'+(sim.map(x=>x.id).join(', ')||'None')+'</td></tr></table>'+
+ (t.done?'<div class="note" style="margin-top:10px">Routed to <b>'+esc(t.final)+'</b>.</div>':'<div class="row" style="margin-top:10px"><button class="btn pri" id="tOk">Accept suggestion</button><select id="tQ">'+QUEUES.map(q=>'<option'+(q===t.r.q?' selected':'')+'>'+q+'</option>').join('')+'</select><input type="text" id="tWhy" placeholder="Reason for change" style="width:180px"><button class="btn" id="tCh">Route elsewhere</button></div><div class="small muted" id="tMsg"></div>');
+ if(!t.done){$('#tOk').onclick=()=>{t.done=true;t.final=t.r.q;acc++;renderTri();renderRep();};
+  $('#tCh').onclick=()=>{const q=$('#tQ').value,w=$('#tWhy').value.trim();if(q===t.r.q){$('#tMsg').textContent='Choose a different queue, or accept the suggestion.';return;}if(!w){$('#tMsg').textContent='Add a short reason so the routing rules can be reviewed.';return;}t.done=true;t.final=q;dec++;OV.unshift({id:t.id,s:t.r.q,c:q,w});renderTri();renderRep();};}}
+$('#tkT').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;TSEL=tr.dataset.id;renderTri();});
+// ---------- KB tab ----------
+let KSEL=null;
+function renderKB(){const f=$('#kbF').value;$('#kbT tbody').innerHTML=KB.filter(a=>!f||a.st===f).map(a=>'<tr class="click'+(KSEL===a.id?' sel':'')+'" data-id="'+a.id+'"><td>'+a.id+'</td><td>'+esc(a.t)+'</td><td><span class="pill '+(a.st==='Accredited'?'p-ok':'p-warn')+'">'+a.st+'</span></td><td class="small">'+esc(a.ow)+'</td><td>'+a.rev+'</td></tr>').join('');
+ const a=KB.find(x=>x.id===KSEL);$('#kbD').innerHTML=a?'<b>'+a.id+' v'+a.v+': '+esc(a.t)+'</b><div class="muted">Status: '+a.st+' · Owner: '+esc(a.ow)+' · Routes to: '+a.q+'</div><ol style="padding-left:18px">'+a.s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+(a.st!=='Accredited'?'<div class="note">Not used by the assistant until accredited.</div>':''):'Select an article.';$('#kbD').classList.toggle('muted',!a);
+ $('#gaps').innerHTML=GAPS.length?'<table><thead><tr><th>Question</th><th>Why</th></tr></thead><tbody>'+GAPS.slice(0,8).map(g=>'<tr><td>'+esc(g.q)+'</td><td class="muted">'+esc(g.why)+'</td></tr>').join('')+'</tbody></table>':'<span class="muted">None yet. Ask something the articles do not cover.</span>';}
+$('#kbF').onchange=renderKB;$('#kbT').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;KSEL=tr.dataset.id;renderKB();});
+// ---------- network tab ----------
+$('#netB').innerHTML='<option value="">All buildings</option>'+BLD.map(b=>'<option>'+b.b+'</option>').join('');let NSEL=null;
+function renderNet(){const f=$('#netB').value;$('#netT tbody').innerHTML=BLD.filter(b=>!f||b.b===f).map(b=>'<tr class="click'+(NSEL===b.b?' sel':'')+'" data-b="'+b.b+'"><td>'+b.b+' <span class="muted small">'+esc(b.name)+'</span></td><td>'+b.sw+'</td><td>'+b.up+'</td><td>'+b.dv+'</td><td>'+b.vv+'</td><td>'+(b.st==='Up'?'<span class="pill p-ok">Up</span>':'<span class="pill p-warn">Degraded</span>')+'</td></tr>').join('');
+ const b=BLD.find(x=>x.b===NSEL);$('#path').innerHTML=b?'<div class="log" style="background:#fbfbf8;color:#17212b;border:1px solid var(--line)">Building '+b.b+' wall jacks\n  -> '+b.sw+'  (data VLAN '+b.dv+', voice VLAN '+b.vv+')\n  -> '+b.up+'\n  -> '+CORE.name+'</div><div class="small" style="margin-top:6px">Status: '+esc(b.st)+'</div><div class="small muted">Source: '+NETVER+'</div>':'Select a building.';$('#path').classList.toggle('muted',!b);}
+$('#netB').onchange=renderNet;$('#netT').addEventListener('click',e=>{const tr=e.target.closest('tr[data-b]');if(!tr)return;NSEL=tr.dataset.b;renderNet();});
+// ---------- results ----------
+function renderRep(){$('#rA').textContent=answered;$('#rAb').textContent=asked?'of '+asked+' asked this session':'Ask questions on the first tab';const n=acc+dec;$('#rR').textContent=n?Math.round(100*acc/n)+'%':'-';$('#rRb').textContent=n?acc+' of '+n+' routed tickets':'Route tickets on the second tab';$('#rG').textContent=GAPS.length;const r=RATE.up+RATE.down;$('#rH').textContent=r?Math.round(100*RATE.up/r)+'%':'-';$('#rHb').textContent=r?RATE.up+' of '+r+' ratings':'Rate answers on the Ask tab';
+ $('#ovT tbody').innerHTML=OV.length?OV.map(o=>'<tr><td>'+o.id+'</td><td>'+o.s+'</td><td>'+o.c+'</td><td>'+esc(o.w)+'</td></tr>').join(''):'<tr><td colspan="4" class="muted">None yet.</td></tr>';}
+$$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('main>section').forEach(s=>s.classList.add('hidden'));$('#t-'+b.dataset.t).classList.remove('hidden');renderTri();renderKB();renderNet();renderRep();});
+renderTri();renderKB();renderNet();renderRep();
+</script>
+</body>
+</html>
