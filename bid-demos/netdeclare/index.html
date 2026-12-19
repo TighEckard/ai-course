@@ -195,7 +195,7 @@ const DEC=[];
 function check(d){const out=[];const add=(lvl,msg,row)=>out.push({lvl,msg,row});
  [['base','Base'],['unit','Requesting unit'],['sys','System or network name'],['poc','Point of contact'],['pur','Purpose']].forEach(([k,l])=>{if(!String(d[k]||'').trim())add('err',l+' is required.');});
  if(!d.blocks.length)add('err','At least one address block is required.');
- const base=BASES.find(b=>b.n===d.base);const alloc=base?parseCidr(base.r):null;const parsed=[];
+ const base=BASES.find(b=>b.n===d.base);const alloc=base?parseCidr(base.r):null;const parsed=[];if(String(d.base||'').trim()&&!base)add('err','Base "'+d.base+'" has no allocated address range on file.');
  d.blocks.forEach((b,i)=>{const r=i+1;const c=parseCidr(b.cidr);
   if(!c){add('err','Block '+r+': "'+(b.cidr||'')+'" is not a valid address block. Use the form 10.40.12.0/24.',i);parsed.push(null);return;}
   if(!c.aligned)add('err','Block '+r+': '+b.cidr+' does not start on a network boundary. Did you mean '+c.text+'?',i);
@@ -211,7 +211,7 @@ function check(d){const out=[];const add=(lvl,msg,row)=>out.push({lvl,msg,row});
   else if(c.p<31&&(g===c.net||g===c.last))add('err','Block '+r+': gateway cannot be the network or broadcast address.',i);
   const n=/^\d{1,7}$/.test(String(b.dev).trim())?Number(b.dev):NaN;if(!(Number.isInteger(n)&&n>0))add('err','Block '+r+': device count must be a whole number.',i);
   else if(n>usable(c)-1)add('err','Block '+r+': '+n+' devices do not fit in '+c.text+' ('+(usable(c)-1)+' usable after the gateway).',i);
-  else if(n>0.8*(usable(c)-1))add('warn','Block '+r+': '+n+' devices fill more than 80% of '+c.text+'; little room to grow.',i);
+  else if(c.p<31&&n>0.8*(usable(c)-1))add('warn','Block '+r+': '+n+' devices fill more than 80% of '+c.text+'; little room to grow.',i);
   if(!String(b.fn||'').trim())add('warn','Block '+r+': function is blank.',i);
  });
  for(let i=0;i<parsed.length;i++)for(let j=i+1;j<parsed.length;j++)if(parsed[i]&&parsed[j]&&overlap(parsed[i],parsed[j]))add('err','Blocks '+(i+1)+' and '+(j+1)+' overlap each other.',j);
@@ -237,7 +237,7 @@ let F={base:'Base A',unit:'',sys:'',poc:'',pur:'',blocks:[{cidr:'',vlan:'',gw:''
 let lastErrSig='';
 function drawRows(){$('#blk tbody').innerHTML=F.blocks.map((b,i)=>'<tr data-i="'+i+'"><td><input type="text" data-k="cidr" value="'+esc(b.cidr)+'" style="width:140px" aria-label="Block '+(i+1)+' CIDR"></td><td><input type="text" data-k="vlan" value="'+esc(b.vlan)+'" style="width:60px" aria-label="VLAN"></td><td><input type="text" data-k="gw" value="'+esc(b.gw)+'" style="width:120px" aria-label="Gateway"></td><td><input type="text" data-k="dev" value="'+esc(b.dev)+'" style="width:60px" aria-label="Devices"></td><td><input type="text" data-k="fn" value="'+esc(b.fn)+'" style="width:140px" aria-label="Function"></td><td><button class="btn sm" data-del="'+i+'" aria-label="Remove block">×</button></td></tr>').join('');}
 function syncForm(){const md=$('#fMode');if(F.id){md.classList.remove('hidden');md.innerHTML=(F.mode==='amend'?'Amending <b>'+F.id+'</b>: this will be version '+F.ver+'. The approved version stays in effect until the amendment is approved.':'Revising <b>'+F.id+'</b>, which was returned to the submitter.')+' <button class="btn sm" id="fCancel">Cancel</button>';$('#fCancel').onclick=()=>$('#clrF').onclick();}else md.classList.add('hidden');F.base=$('#fBase').value;F.unit=$('#fUnit').value;F.sys=$('#fSys').value;F.poc=$('#fPoc').value;F.pur=$('#fPur').value;
- const ch=check(F);$('#fChecks').innerHTML=checksHtml(ch);const errs=ch.filter(c=>c.lvl==='err');
+ const ch=check(F);const pristine=!F.unit&&!F.sys&&!F.poc&&!F.pur&&F.blocks.every(b=>!b.cidr&&!b.vlan&&!b.gw&&!b.dev&&!b.fn);$('#fChecks').innerHTML=pristine?'<div class="small muted">Fill in the form. Checks run as you type.</div>':checksHtml(ch);const errs=ch.filter(c=>c.lvl==='err');
  $('#fSubmit').disabled=errs.length>0;$('#fJson').textContent=JSON.stringify(record(F),null,2);
  $$('#blk tbody tr').forEach(tr=>{const i=+tr.dataset.i;tr.style.background=errs.some(c=>c.row===i)?'#fdf1f0':'';});}
 $('#blk').addEventListener('input',e=>{$('#fMsg').textContent='';const tr=e.target.closest('tr');if(!tr||!e.target.dataset.k)return;F.blocks[+tr.dataset.i][e.target.dataset.k]=e.target.value;syncForm();});
@@ -328,7 +328,7 @@ function renderRev(){const pe=D.filter(d=>d.status==='Submitted');
  const ch=check(d);
  $('#revD').innerHTML='<h3>'+d.id+': '+esc(d.sys)+(d.amendOf?' <span class="pill p-info">Amendment, version '+d.ver+'</span>':'')+'</h3><table class="small"><tr><td class="muted">Base</td><td>'+d.base+'</td></tr><tr><td class="muted">Unit</td><td>'+esc(d.unit)+'</td></tr><tr><td class="muted">Point of contact</td><td>'+esc(d.poc)+'</td></tr><tr><td class="muted">Purpose</td><td>'+esc(d.pur)+'</td></tr><tr><td class="muted">Source</td><td>'+esc(d.src)+', submitted '+d.sub+'</td></tr></table><table style="margin-top:8px"><thead><tr><th>Block</th><th>VLAN</th><th>Gateway</th><th>Devices</th><th>Function</th></tr></thead><tbody>'+d.blocks.map(b=>'<tr><td>'+b.cidr+'</td><td>'+b.vlan+'</td><td>'+b.gw+'</td><td>'+b.dev+'</td><td>'+esc(b.fn)+'</td></tr>').join('')+'</tbody></table><h3 style="margin-top:10px">Checks (run again now against the current registry)</h3>'+checksHtml(ch)+'<label class="small" style="display:block;margin-top:10px">Comment to submitter<input type="text" id="rCom" style="width:100%" placeholder="Required when returning"></label><div class="row" style="margin-top:8px"><button class="btn pri" id="rOk" '+(ch.some(c=>c.lvl==='err')?'disabled title="Fix errors first"':'')+'>Approve</button><button class="btn" id="rNo">Return to submitter</button><span class="small muted" id="rMsg"></span></div>';
  $('#rOk').onclick=()=>{if(check(d).some(c=>c.lvl==='err'))return;if(d.amendOf){const o=D.find(x=>x.id===d.id&&x.status==='Approved');Object.assign(o,{unit:d.unit,sys:d.sys,poc:d.poc,pur:d.pur,blocks:d.blocks,ver:d.ver});o.hist.push({v:d.ver,when:today,what:'Version '+d.ver+' approved (amendment)',by:'Base network reviewer (sample)'});D.splice(D.indexOf(d),1);}else{d.status='Approved';d.hist.push({v:d.ver,when:today,what:'Approved (version '+d.ver+')',by:'Base network reviewer (sample)'});}DEC.unshift({id:d.id,ok:true,c:$('#rCom').value});ACT.unshift({w:today,d:d.id,e:'Approved, added to registry',b:'Base network reviewer (sample)'});RSEL=null;render();};
- $('#rNo').onclick=()=>{const c=$('#rCom').value.trim();if(!c){$('#rMsg').textContent='Add a comment so the submitter knows what to change.';return;}if(d.amendOf){d.amendOf=false;d.src='Web form (amendment)';}d.status='Returned';d.hist.push({v:d.ver,when:today,what:c,ret:true,by:'Base network reviewer (sample)'});DEC.unshift({id:d.id,ok:false,c});ACT.unshift({w:today,d:d.id,e:'Returned: '+c,b:'Base network reviewer (sample)'});RSEL=null;render();};}
+ $('#rNo').onclick=()=>{const c=$('#rCom').value.trim();if(!c){$('#rMsg').textContent='Add a comment so the submitter knows what to change.';return;}d.status='Returned';d.hist.push({v:d.ver,when:today,what:c,ret:true,by:'Base network reviewer (sample)'});DEC.unshift({id:d.id,ok:false,c});ACT.unshift({w:today,d:d.id,e:'Returned: '+c,b:'Base network reviewer (sample)'});RSEL=null;render();};}
 $('#revT').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;RSEL=tr.dataset.id;renderRev();});
 // ---------- registry ----------
 let GSEL=null;
@@ -341,7 +341,7 @@ function renderReg(){const rows=regRows();
 $('#rBase').onchange=renderReg;$('#hist').addEventListener('click',e=>{if(e.target.id!=='amendB')return;const d=D.find(x=>x.id===GSEL&&x.status==='Approved');if(d)editDecl(d,'amend');});
 $('#regT').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;GSEL=tr.dataset.id;renderReg();});
 function lookup(){const q=$('#ipQ').value.trim();const n=ip2n(q);if(n==null){$('#ipR').innerHTML='<span class="dn">Enter an address like 10.40.12.77.</span>';return;}
- let hit=null;D.filter(d=>d.status!=='Returned').forEach(d=>d.blocks.forEach(b=>{const c=parseCidr(b.cidr);if(c&&n>=c.net&&n<=c.last)hit={d,b};}));
+ let hit=null;D.filter(d=>d.status!=='Returned').forEach(d=>d.blocks.forEach(b=>{const c=parseCidr(b.cidr);if(c&&n>=c.net&&n<=c.last&&(!hit||d.status==='Approved'))hit={d,b};}));
  const base=BASES.find(b=>{const c=parseCidr(b.r);return n>=c.net&&n<=c.last;});
  $('#ipR').innerHTML=hit?'<span class="pill '+(hit.d.status==='Approved'?'p-ok':'p-warn')+'">'+hit.d.status+'</span> '+q+' is in <b>'+hit.b.cidr+'</b>, '+hit.d.id+' ('+esc(hit.d.sys)+', '+esc(hit.d.unit)+'), VLAN '+hit.b.vlan+', POC '+esc(hit.d.poc):base?'<span class="pill p-mut">Not declared</span> '+q+' is in '+base.n+'\'s range '+base.r+' but no declaration covers it.':'<span class="pill p-bad">Unknown</span> '+q+' is outside every sample base range.';
  if(hit&&hit.d.status==='Approved'){GSEL=hit.d.id;renderReg();}}
