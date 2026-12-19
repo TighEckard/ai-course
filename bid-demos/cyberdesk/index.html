@@ -92,7 +92,7 @@ input[type=text]{min-width:0}
 <section id="t-tri" class="hidden">
 <div class="grid g32">
 <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Incoming tickets (from the ticketing system)</h3><span class="small muted" id="triStat"></span></div>
-<table id="tkT" style="margin-top:8px"><thead><tr><th>Ticket</th><th>Summary</th><th>Suggested queue</th><th>Priority</th><th>Confidence</th></tr></thead><tbody></tbody></table></div>
+<table id="tkT" style="margin-top:8px"><thead><tr><th>Ticket</th><th>Summary</th><th>Suggested queue</th><th>Priority</th><th>Match</th></tr></thead><tbody></tbody></table></div>
 <div class="card" id="tkD"><span class="small muted">Select a ticket to see the suggestion and why.</span></div>
 </div>
 </section>
@@ -205,7 +205,7 @@ const TK=[
 const OV=[];let acc=0,dec=0,TSEL=null;
 function relKB(s){const b=bestKB(s,true);return b&&b.sc>=1.5?b.a:null;}
 function renderTri(){const open=TK.filter(t=>!t.done);$('#triN').textContent=open.length;$('#triStat').textContent=acc+dec?acc+' accepted, '+(dec)+' changed':'';
- $('#tkT tbody').innerHTML=TK.map(t=>'<tr class="click'+(TSEL===t.id?' sel':'')+'" data-id="'+t.id+'"><td>'+t.id+(t.done?'<div class="small muted">'+esc(t.final)+'</div>':'')+'</td><td>'+esc(t.s)+'</td><td>'+t.r.q+'</td><td><span class="pill '+(t.r.pri==='High'?'p-bad':t.r.pri==='Elevated'?'p-warn':'p-mut')+'">'+t.r.pri+'</span></td><td>'+(t.r.conf?t.r.conf+'%':'<span class="pill p-warn">Needs a person</span>')+'</td></tr>').join('');
+ $('#tkT tbody').innerHTML=TK.map(t=>'<tr class="click'+(TSEL===t.id?' sel':'')+'" data-id="'+t.id+'"><td>'+t.id+(t.done?'<div class="small muted">'+esc(t.final)+'</div>':'')+'</td><td>'+esc(t.s)+'</td><td>'+t.r.q+'</td><td><span class="pill '+(t.r.pri==='High'?'p-bad':t.r.pri==='Elevated'?'p-warn':'p-mut')+'">'+t.r.pri+'</span></td><td>'+(t.r.conf?(t.r.conf>=90?'High':'Medium'):'<span class="pill p-warn">Needs a person</span>')+'</td></tr>').join('');
  const t=TK.find(x=>x.id===TSEL);if(!t){$('#tkD').innerHTML='<span class="small muted">Select a ticket to see the suggestion and why.</span>';return;}
  const a=relKB(t.s);const b=findBld(t.s);const sim=TK.filter(x=>x!==t&&x.r.q===t.r.q).slice(0,2);
  $('#tkD').innerHTML='<h3>'+t.id+'</h3><p class="small">'+esc(t.s)+'</p><table class="small"><tr><td class="muted">Suggested queue</td><td><b>'+t.r.q+'</b>'+(t.r.alt?' <span class="muted">(next most likely: '+t.r.alt+')</span>':'')+'</td></tr><tr><td class="muted">Priority</td><td>'+t.r.pri+'</td></tr><tr><td class="muted">Why</td><td>'+(t.r.why.length?'Matched: '+t.r.why.map(esc).join(', '):'No strong match; a person should route this.')+'</td></tr><tr><td class="muted">Related article</td><td>'+(a?a.id+' '+esc(a.t)+(a.st!=='Accredited'?' <span class="pill p-warn">'+a.st+'</span>':''):'None')+'</td></tr>'+(b&&!b.missing?'<tr><td class="muted">Network record</td><td>'+b.sw+', '+esc(b.st)+'</td></tr>':'')+'<tr><td class="muted">Similar tickets</td><td>'+(sim.map(x=>x.id).join(', ')||'None')+'</td></tr></table>'+
