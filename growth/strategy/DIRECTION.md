@@ -2,17 +2,18 @@
 
 Owner: the weekly strategy review task (Mondays). Worker tasks (daily SEO pages, etc.) read this first and follow it. Workers never edit this file; they may append observations to growth/strategy/worker-notes.md.
 
-Last reviewed: 2026-12-18 (owner switched to authority-first)
+Last reviewed: 2026-12-20 (owner resumed daily page batches)
 
 ## Where we are
 - Google SEO (city pages /ai-classes/<city>, /guides/*) drives nearly all signups. 12 real signups total (6 this week), 0 paid. Real visitors 28 in 7d, 110 all time. Social sends almost no visitors (YouTube 9.2k views, ~0 visits).
 - ~2,180 URLs in sitemap. Since Dec 13: CA 154, UK 50, AU 25, NZ 25 city pages plus ~30 scam-check guides.
 - No Search Console data since Nov 15 (PC only). Indexing health is unverified, so keep pace at ~50/day, do NOT raise to 100 until a Sunday check logs indexed pages in seo/weekly-log.md.
 
-## OWNER DIRECTIVE (updated Dec 18, from Ovoa, supersedes the Dec 13 volume directive)
-- Method: AUTHORITY OVER VOLUME. avg Google position is ~35 and ~2,200 pages on a low-authority domain risks the scaled-content spam penalty. Stop mass page generation. Earn free, legitimate backlinks and improve pages that already get impressions.
-- Pace: NO more daily batches. At most 3 excellent new pages per week. The old twice-daily "SEO growth engine v2" task is deleted.
-- Work: (1) backlinks and citations (library, senior-center and adult-ed resource pages, HARO-style quote sites, partner pages, guest posts, genuine free directories), logged in seo/backlinks-log.md; (2) improve pages with impressions, position 8-30 first: depth, additive internal links, meta only where CTR is low near page 1; (3) weekly Search Console check in seo/weekly-log.md.
+## OWNER DIRECTIVE (updated Dec 20, from Ovoa, supersedes the Dec 18 authority-first pause)
+- Dec 20: after the Dec 6-14 signup run (about 6 people, mostly from new city/state/guide pages found via Bing/Yahoo/ChatGPT plus one Craigslist post), Ovoa said "scale what's working" and "ok go" to turning the daily page batches back on.
+- Pace: daily page batches RESUME at ~30 unique pages/day, up to ~50/day only if a weekly Search Console check in seo/weekly-log.md shows no crawled-not-indexed spike. Every page needs real local data or genuinely unique content, reviewed twice. Pause immediately if indexing drops.
+- Keep the authority work running alongside (Mon/Thu "SEO authority builder"): free legitimate backlinks, improve pages with impressions, Search Console check.
+- Also push listings with their own ?src tags (Craigslist weekly in a few cities, Eventbrite, Patch, AllEvents) and Bing sitemap submission. IndexNow is blocked in the container, skip silently.
 - NEVER Google Business Profile, Bing Places, Apple Maps or Yelp (lead-gen ban). No paid links, swaps or comment spam.
 - Markets: ONLY US, Canada, UK, Ireland, Australia, New Zealand.
 - Never change URLs of existing pages. Keep signup.js on every page. Workers merge their own PRs.
@@ -28,7 +29,7 @@ Last reviewed: 2026-12-18 (owner switched to authority-first)
 - Read 3 random pages per run and check for this kind of repeated-name or odd-grammar slip.
 
 ## Guidance for the SEO workers
-- Run task "Riside SEO authority builder (weekly)" (Mon/Thu). The twice-daily engine tasks are deleted.
+- Run task "Riside SEO authority builder (weekly)" (Mon/Thu) and the daily "Riside SEO page batch" task (resumed Dec 20).
 - IndexNow is blocked in the container; skip it silently.
 
 ## Global rules (all scheduled tasks)
