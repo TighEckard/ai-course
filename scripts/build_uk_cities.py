@@ -85,6 +85,46 @@ NOTES.update({
 'wakefield-uk':'Wakefield is a West Yorkshire cathedral city and the home of The Hepworth Wakefield art gallery.',
 'watford-uk':'Watford is a Hertfordshire town north-west of London, close to the Warner Bros. Studio Tour at Leavesden.',
 })
+NOTES.update({
+'worthing-uk':'Worthing is a West Sussex seaside town with a Victorian pier and a long, flat shingle beach, popular with retired residents and day visitors from Brighton.',
+'woking-uk':'Woking is a Surrey commuter town on the Basingstoke Canal, and its Shah Jahan Mosque, built in 1889, was the first purpose-built mosque in Britain.',
+'worcester-uk':'Worcester is a cathedral city on the River Severn, the home of Worcestershire sauce and the site of the final battle of the English Civil War in 1651.',
+'bath-uk':'Bath is a Somerset city known for its Roman baths and Georgian crescents, and the whole city is a World Heritage Site.',
+'rochdale-uk':'Rochdale is a Greater Manchester town on the edge of the Pennines, and it is where the Rochdale Pioneers opened the first modern co-operative shop in 1844.',
+'hemel-hempstead-uk':'Hemel Hempstead is a Hertfordshire town designated as a new town in 1947, with the Gade valley and the Grand Union Canal running through it.',
+'harlow-uk':'Harlow is an Essex new town designated in 1947, known for its public sculptures and its original post-war town centre.',
+'hastings-uk':'Hastings is an East Sussex seaside town with a working fishing fleet launched from the beach and a historic Old Town, and the 1066 battle was fought at nearby Battle.',
+'darlington-uk':'Darlington is a County Durham town that was the end of the Stockton and Darlington Railway, the first public steam passenger railway, which opened in 1825.',
+'southport-uk':'Southport is a Merseyside seaside town known for Lord Street, its tree-lined boulevard of shops, and for one of the longest piers in the country.',
+'chester-uk':'Chester is a Cheshire city with Roman walls that can still be walked all the way round, a cathedral, and a medieval shopping area called the Rows.',
+'harrogate-uk':'Harrogate is a North Yorkshire spa town known for its mineral springs, the Royal Pump Room, and its flower shows.',
+'hartlepool-uk':'Hartlepool is a County Durham port town on the North Sea coast, home to the museum ship HMS Trincomalee, one of the oldest warships still afloat.',
+'grimsby-uk':'Grimsby is a port town on the Humber estuary in Lincolnshire, once home to one of the largest fishing fleets in the world.',
+'st-albans-uk':'St Albans is a Hertfordshire cathedral city built beside the Roman town of Verulamium, and it has a well-known street market.',
+'weston-super-mare-uk':'Weston-super-Mare is a Somerset seaside resort on the Bristol Channel, with a Grand Pier and a very wide sandy beach with big tides.',
+'halifax-uk':'Halifax is a West Yorkshire town in the Calder valley, known for the Piece Hall, a Georgian cloth hall, and for the Halifax building society.',
+'carlisle-uk':'Carlisle is a Cumbrian border city with a medieval castle, close to the line of Hadrian\'s Wall and the Scottish border.',
+'shrewsbury-uk':'Shrewsbury is the county town of Shropshire, set in a loop of the River Severn, with many timber-framed buildings, and it was the birthplace of Charles Darwin.',
+'derry-uk':'Derry, also called Londonderry, is a Northern Ireland city on the River Foyle with complete 17th-century walls, and the Peace Bridge links the two sides of the river.',
+'paisley-uk':'Paisley is the largest town in Renfrewshire, a short train ride from Glasgow, and gave its name to the paisley pattern once woven there.',
+'east-kilbride-uk':'East Kilbride is a South Lanarkshire town that became Scotland\'s first new town in 1947.',
+'guildford-uk':'Guildford is a Surrey county town on the River Wey, with a steep cobbled High Street, a castle keep and a university.',
+'canterbury-uk':'Canterbury is a Kent cathedral city and the seat of the Archbishop of Canterbury, with a World Heritage Site that includes its cathedral and St Augustine\'s Abbey.',
+'taunton-uk':'Taunton is the county town of Somerset, home to Somerset County Cricket Club and the Somerset Heritage Centre.',
+'hereford-uk':'Hereford is a cathedral city on the River Wye, home to the Mappa Mundi, a medieval map of the world, and to a long cider-making tradition.',
+'wrexham-uk':'Wrexham is the largest settlement in north Wales, was given city status in 2022, and is home to Wrexham AFC, the oldest football club in Wales and one of the oldest in the world.',
+'maidenhead-uk':'Maidenhead is a Berkshire town on the River Thames, known for the Maidenhead Railway Bridge designed by Brunel, which has some of the flattest brick arches ever built.',
+'royal-tunbridge-wells-uk':'Royal Tunbridge Wells is a Kent spa town known for the Pantiles, a colonnaded Georgian walkway beside the old chalybeate spring.',
+'scarborough-uk':'Scarborough is a North Yorkshire seaside resort with two bays, a castle on the headland, and a claim to be Britain\'s first seaside resort.',
+'dunfermline-uk':'Dunfermline is a Fife city that was once the capital of Scotland, with a ruined abbey, and it was the birthplace of Andrew Carnegie.',
+'kirkcaldy-uk':'Kirkcaldy is a Fife town on the Firth of Forth known as the Lang Toun for its long seafront, and it was the birthplace of the economist Adam Smith.',
+'ayr-uk':'Ayr is the main town of Ayrshire on the Firth of Clyde, a few miles from Alloway, where the poet Robert Burns was born.',
+'livingston-uk':'Livingston is a West Lothian new town designated in 1962, between Edinburgh and Glasgow.',
+'bangor-uk':'Bangor is a seaside town in County Down, Northern Ireland, on Belfast Lough, with a large marina and a seafront promenade.',
+'lisburn-uk':'Lisburn is a Northern Ireland city on the River Lagan, given city status in 2002, with a long history in linen making and a linen museum.',
+'barry-uk':'Barry is a Vale of Glamorgan seaside town in south Wales, best known for Barry Island and its funfair.',
+'stevenage-uk':'Stevenage is a Hertfordshire town that in 1946 became the first new town designated in Britain.',
+})
 def slugify(n):
     n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n)).strip('-')
@@ -100,6 +140,7 @@ cities=[c for i,c in enumerate(cities) if c['slug'] not in {d['slug'] for d in c
 cities=[c for c in cities if c['slug'] in NOTES or os.path.exists('ai-classes/'+c['slug'])]  # only towns with hand-written local notes (or already built); smaller towns only when hand-written local notes exist
 tpl=open('ai-classes/beaumont-tx/index.html').read()
 head_style=re.search(r'<link rel="icon".*?</head>',tpl,re.S).group(0)  # icons, fonts, style
+head_style=re.sub(r'<script type="application/ld\+json">.*?</script>','',head_style,flags=re.S)  # drop the template city's own JSON-LD so each page only carries its own
 foot=tpl[tpl.index('</main>'):]
 def hav(a,b):
     p=math.pi/180; dl=(b['longitude']-a['longitude'])*p; x=math.sin((b['latitude']-a['latitude'])*p/2)**2+math.cos(a['latitude']*p)*math.cos(b['latitude']*p)*math.sin(dl/2)**2
