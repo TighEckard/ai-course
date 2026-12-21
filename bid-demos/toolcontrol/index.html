@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool Control: tool room and CTK accountability</title>
+<meta name="description" content="Tool room and composite tool kit accountability demo: kiosk check-out, inventory reads, shift turnover, exceptions. Sample data.">
+<style>
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9dfe5;--bg:#f3f5f7;--card:#fff;--navy:#1d3347;--acc:#2f6b3f;--warn:#a86412;--bad:#a8322b;--good:#2f6b3f;--blue:#1f5f99}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sub{opacity:.75;font-size:12px}header .who{margin-left:auto;font-size:12px;opacity:.85}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:18px 20px;max-width:1280px;margin:0 auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g32{grid-template-columns:1.25fr 1fr}
+@media(max-width:900px){.g4,.g2,.g32{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.kpi .v{font-size:26px;font-weight:650}.kpi .l{color:var(--mut);font-size:12px}.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--good)}.dn{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.p-ok{background:#e3f1e6;color:#245532}.p-warn{background:#fbefd9;color:#7a4a0d}.p-bad{background:#f8e1df;color:#86251f}.p-info{background:#e3edf7;color:#1b4f7f}.p-mut{background:#eceff2;color:#4b5764}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.phone{width:330px;max-width:100%;border:10px solid #222c36;border-radius:26px;background:#fff;margin:0 auto;overflow:hidden}
+.phone .top{background:var(--navy);color:#fff;padding:9px 12px;font-size:13px}
+.phone .body{padding:12px;min-height:420px}
+.scanline{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scanline .n{font-size:12px;color:var(--mut)}
+.mapwrap{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.cell{aspect-ratio:1.4;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;border:0}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bar{height:10px;background:#e6eaee;border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.log{font:12px/1.5 ui-monospace,Consolas,monospace;background:#0f1a24;color:#cfe3d4;border-radius:6px;padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.hidden{display:none}
+.note{background:#eef4fa;border:1px solid #cfdeec;border-radius:6px;padding:8px 10px;font-size:12.5px}
+svg text{font-size:11px;fill:#5b6875}
+</style>
+</head>
+<body>
+<header><b>Tool Control</b><span class="sub">Tool room and CTK accountability console</span><span class="who" id="who">Tool room: Bldg 7 Main Tool Crib &middot; Shift: Day</span></header>
+<div class="banner">Demonstration with made-up sample data. No real units, people or tool records. Reads are simulated here; in the pilot they come from UHF RFID readers and 2D barcode scanners.</div>
+<nav id="nav"></nav>
+<main>
+
+<section id="t-kiosk">
+ <div class="grid g32">
+  <div class="card">
+   <h3>Check-out / check-in kiosk</h3>
+   <div class="row" style="margin-bottom:10px">
+    <label>Badge <select id="k-badge"></select></label>
+    <label>Job / tail <select id="k-job"></select></label>
+    <label>Mode <select id="k-mode"><option value="out">Check-out</option><option value="in">Check-in</option></select></label>
+   </div>
+   <div class="row" style="margin-bottom:10px">
+    <label>Kit or tool <select id="k-item"></select></label>
+    <button class="btn pri" id="k-read">Place kit in read zone</button>
+    <span class="small muted" id="k-timer"></span>
+   </div>
+   <div id="k-result"></div>
+  </div>
+  <div class="card">
+   <h3>What the maintainer sees</h3>
+   <div class="phone"><div class="top" id="k-phonetop">Tool Control &middot; scan badge</div><div class="body" id="k-phone"><p class="muted small">Badge in, pick the job, place the kit in the read zone. The screen confirms every item in a few seconds.</p></div></div>
+  </div>
+ </div>
+</section>
+
+<section id="t-inv" class="hidden">
+ <div class="card">
+  <h3>Room or kit inventory (replaces the manual count)</h3>
+  <div class="row" style="margin-bottom:10px">
+   <label>Scope <select id="i-scope"></select></label>
+   <button class="btn pri" id="i-run">Run inventory read</button>
+   <label class="small"><input type="checkbox" id="i-plant" checked> Include a planted missing tool (for the demo)</label>
+  </div>
+  <div class="bar" style="margin:8px 0"><i id="i-bar" style="width:0"></i></div>
+  <div id="i-out" class="small muted">Manual baseline from the topic: up to 30 minutes per inventory, three times per shift change.</div>
+ </div>
+</section>
+
+<section id="t-turn" class="hidden">
+ <div class="grid g2">
+  <div class="card">
+   <h3>Shift turnover</h3>
+   <div class="row" style="margin-bottom:8px"><label>Outgoing <select id="s-out"></select></label><label>Incoming <select id="s-in"></select></label></div>
+   <button class="btn pri" id="s-run">Read room and kits</button>
+   <div id="s-res" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+   <h3>Turnover records</h3>
+   <table><thead><tr><th>Time</th><th>Outgoing</th><th>Incoming</th><th>Read</th><th>Open items</th></tr></thead><tbody id="s-log"></tbody></table>
+  </div>
+ </div>
+</section>
+
+<section id="t-exc" class="hidden">
+ <div class="card">
+  <h3>Missing, overdue and misplaced items</h3>
+  <p class="small muted">Every exception starts with a name and a place: last custodian, last job and tail, and the last reader that saw the item.</p>
+  <table><thead><tr><th>Item</th><th>Type</th><th>Age</th><th>Last custodian</th><th>Job / tail</th><th>Last seen</th><th>Action</th></tr></thead><tbody id="x-body"></tbody></table>
+ </div>
+</section>
+
+<section id="t-dash" class="hidden">
+ <div class="grid g4" id="d-kpi"></div>
+ <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>Time per transaction (pilot target vs baseline)</h3><div id="d-chart"></div></div>
+  <div class="card"><h3>Custody by section right now</h3><table><thead><tr><th>Section</th><th>Kits out</th><th>Tools out</th><th>Open exceptions</th></tr></thead><tbody id="d-sec"></tbody></table></div>
+ </div>
+</section>
+
+<section id="t-log" class="hidden">
+ <div class="card"><h3>Audit record</h3><p class="small muted">Every check-out, check-in, read, turnover and exception decision is kept with time and badge. Export to CSV for inspections.</p>
+ <div class="row" style="margin-bottom:8px"><button class="btn sm" id="l-csv">Export CSV</button></div>
+ <div class="log" id="l-body"></div></div>
+</section>
+
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const TABS=[["kiosk","Kiosk"],["inv","Inventory"],["turn","Shift turnover"],["exc","Exceptions"],["dash","Dashboard"],["log","Audit record"]];
+$("#nav").innerHTML=TABS.map(([k,l],i)=>`<button data-t="${k}" class="${i?'':'on'}">${l}</button>`).join("");
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));TABS.forEach(([k])=>$("#t-"+k).classList.toggle("hidden",k!==b.dataset.t));render()};
+const people=["SSgt R. Alvarez","SrA J. Kim","A1C T. Brooks","TSgt M. Okafor","SrA D. Price","SSgt L. Nguyen"];
+const sections=["Crew Chiefs","Avionics","Engines","Fuels"];
+const jobs=["JCN 27-0412 / tail 60-0011","JCN 27-0415 / tail 61-0020","JCN 27-0419 / tail 60-0034","JCN 27-0421 / tail 61-0002"];
+const toolNames=["Torque wrench 20-150 in-lb","Ratchet 3/8 dr","Socket 7/16 3/8 dr","Socket 1/2 3/8 dr","Extension 6 in","Safety wire pliers","Flashlight (FOD-rated)","Inspection mirror","Screwdriver, flat 6 in","Screwdriver, Phillips #2","Hex key set","Diagonal cutters","Pick tool","Feeler gauge","Multimeter"];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const kits=[];const tools=[];
+for(let k=1;k<=12;k++){const sec=sections[(k-1)%4];const id="CTK-"+String(k).padStart(2,"0");const items=[];
+ toolNames.forEach((n,j)=>{const t={id:id+"-"+String(j+1).padStart(2,"0"),name:n,kit:id,home:id,tag:/Socket|Hex|Pick|Feeler/.test(n)?"2D code":"RFID",status:"in",cust:null,job:null,seen:"Crib shelf "+(Math.ceil(k/3)),since:null};tools.push(t);items.push(t)});
+ kits.push({id,sec,items,status:"in",cust:null,job:null,out:null})}
+for(let j=1;j<=40;j++){tools.push({id:"T-"+String(400+j),name:["Borescope","Hydraulic test gauge","Torque multiplier","Cable tensiometer","Rivet gun"][j%5],kit:null,home:"Crib bin "+j,tag:"RFID",status:"in",cust:null,job:null,seen:"Crib bin "+j,since:null})}
+const log=[];const turns=[];const exc=[];
+const now=()=>new Date();
+const ts=d=>d.toTimeString().slice(0,5);
+function addLog(m){log.unshift(`${now().toISOString().slice(0,19).replace("T"," ")}  ${m}`)}
+// seed history: some kits out, one overdue, one misplaced
+function seedState(){const t0=Date.now();
+ [[1,0,0,95],[2,1,1,40],[5,3,2,250],[7,4,3,15]].forEach(([k,p,j,mins])=>{const K=kits[k-1];K.status="out";K.cust=people[p];K.job=jobs[j];K.out=new Date(t0-mins*60000);K.items.forEach(t=>{t.status="out";t.cust=people[p];t.job=jobs[j];t.since=K.out;t.seen="Kit "+K.id})});
+ exc.push({id:"CTK-06-07",kind:"Missing",since:new Date(t0-38*60000),cust:"SrA D. Price",job:jobs[1],seen:"Dock 2 reader, 38 min ago",open:true});
+ exc.push({id:"CTK-05",kind:"Overdue",since:new Date(t0-250*60000),cust:people[3],job:jobs[2],seen:"Check-out, crib kiosk",open:true});
+ exc.push({id:"T-412",kind:"Misplaced",since:new Date(t0-70*60000),cust:"A1C T. Brooks",job:jobs[0],seen:"Read in Crib bin 19 (home bin 12)",open:true});
+ const m=tools.find(t=>t.id==="CTK-06-07");m.status="missing";
+ addLog("Seeded sample shift: 4 kits out, 3 open exceptions")}
+seedState();
+function opts(sel,arr){$(sel).innerHTML=arr.map(a=>`<option>${a}</option>`).join("")}
+opts("#k-badge",people);opts("#k-job",jobs);opts("#s-out",people);opts("#s-in",people.slice(1).concat(people[0]));
+function kitOpts(){$("#k-item").innerHTML=kits.map(k=>`<option value="${k.id}">${k.id} (${k.sec}) ${k.status==="out"?"&middot; out":""}</option>`).join("")}
+kitOpts();
+opts("#i-scope",["Whole tool crib (all kits and bins)"].concat(kits.map(k=>k.id+" only")));
+function pill(s){const m={in:"p-ok",out:"p-info",missing:"p-bad",Missing:"p-bad",Overdue:"p-warn",Misplaced:"p-warn"};return `<span class="pill ${m[s]||'p-mut'}">${s}</span>`}
+// KIOSK
+$("#k-read").onclick=()=>{const K=kits.find(k=>k.id===$("#k-item").value);const mode=$("#k-mode").value;const who=$("#k-badge").value;const job=$("#k-job").value;
+ if(mode==="out"&&K.status==="out"){$("#k-result").innerHTML=`<div class="note">${K.id} is already checked out to ${K.cust}. Check it in first.</div>`;return}
+ if(mode==="in"&&K.status!=="out"){$("#k-result").innerHTML=`<div class="note">${K.id} is not checked out.</div>`;return}
+ const t0=performance.now();$("#k-phonetop").textContent=who+" · reading "+K.id;$("#k-phone").innerHTML='<p class="small muted">Reading tags...</p>';
+ let n=0;const tick=setInterval(()=>{n+=3;$("#k-phone").innerHTML=`<p class="small muted">Reading tags... ${Math.min(n,K.items.length)} of ${K.items.length}</p>`;if(n>=K.items.length){clearInterval(tick);finish()}},120);
+ function finish(){const secs=((performance.now()-t0)/1000+4).toFixed(0);
+  if(mode==="in"){const drop=$("#i-plant").checked&&K.id==="CTK-02"&&!K.items[3].status.startsWith("miss")?K.items[3]:null;
+   if(drop){drop.status="missing";exc.unshift({id:drop.id,kind:"Missing",since:new Date(),cust:who,job:K.job,seen:"Not read at check-in",open:true})}}
+  const miss=K.items.filter(t=>t.status==="missing");
+  let html=`<table><thead><tr><th>Item</th><th>Tool</th><th>Tag</th><th>Result</th></tr></thead><tbody>`+K.items.map(t=>`<tr><td>${t.id}</td><td>${t.name}</td><td>${t.tag}</td><td>${t.status==="missing"?pill("Missing"):'<span class="pill p-ok">read</span>'}</td></tr>`).join("")+"</tbody></table>";
+  if(mode==="out"){
+   if(miss.length){$("#k-result").innerHTML=`<div class="note"><b>Kit incomplete.</b> ${miss.map(m=>m.id+" "+m.name).join(", ")} is open as a missing-tool exception. The kit cannot be issued until a supervisor clears it or the tool is found.</div>`+html;$("#k-phone").innerHTML=`<p><span class="pill p-bad">Not issued</span></p><p class="small">${miss.length} item missing. Supervisor notified.</p>`;addLog(`${who} attempted check-out of ${K.id}: blocked, ${miss.length} missing`);return}
+   K.status="out";K.cust=who;K.job=job;K.out=new Date();K.items.forEach(t=>{t.status="out";t.cust=who;t.job=job;t.since=K.out;t.seen="Kit "+K.id});
+   $("#k-result").innerHTML=`<div class="note"><b>Issued.</b> ${K.id}, ${K.items.length} items, to ${who} for ${job}. Due back by end of shift. Read and issue took about ${secs} seconds.</div>`+html;
+   $("#k-phone").innerHTML=`<p><span class="pill p-ok">Issued</span></p><p>${K.id} &middot; ${K.items.length}/${K.items.length} items</p><p class="small muted">${job}<br>Due back end of shift</p>`;addLog(`${who} checked out ${K.id} (${K.items.length} items) for ${job}, ${secs}s`)}
+  else{
+   const m2=K.items.filter(t=>t.status==="missing");
+   K.items.forEach(t=>{if(t.status!=="missing"){t.status="in";t.cust=null;t.job=null;t.seen="Crib shelf"}});K.status="in";const prevJob=K.job;K.cust=null;K.job=null;
+   if(m2.length){$("#k-result").innerHTML=`<div class="note"><b>Check-in incomplete.</b> ${m2.map(m=>m.id+" "+m.name).join(", ")} was not read. A missing-tool exception is open, tied to ${prevJob}, and the supervisor is alerted before the maintainer leaves the window.</div>`+html;$("#k-phone").innerHTML=`<p><span class="pill p-bad">${m2.length} missing</span></p><p class="small">Stay at the window. Supervisor notified.</p>`;addLog(`${who} checked in ${K.id}: ${m2.length} missing, exception opened`)}
+   else{$("#k-result").innerHTML=`<div class="note"><b>Kit complete.</b> ${K.id} returned, all ${K.items.length} items read, about ${secs} seconds.</div>`+html;$("#k-phone").innerHTML=`<p><span class="pill p-ok">Complete</span></p><p>${K.id} returned</p>`;addLog(`${who} checked in ${K.id}: complete, ${secs}s`)}}
+  $("#k-timer").textContent=`last transaction: ${secs} s`;kitOpts();$("#k-item").value=K.id}};
+// INVENTORY
+$("#i-run").onclick=()=>{const sc=$("#i-scope").value;const scope=sc.startsWith("Whole")?tools:tools.filter(t=>t.kit===sc.split(" ")[0]);
+ let p=0;$("#i-out").innerHTML="";const iv=setInterval(()=>{p+=5;$("#i-bar").style.width=p+"%";if(p>=100){clearInterval(iv);done()}},60);
+ function done(){const missing=scope.filter(t=>t.status==="missing");const out=scope.filter(t=>t.status==="out");const mis=exc.filter(e=>e.kind==="Misplaced"&&e.open&&scope.some(t=>t.id===e.id));
+  const present=scope.length-missing.length-out.length;const secs=Math.round(20+scope.length*0.18);
+  $("#i-out").innerHTML=`<div class="grid g4" style="margin:10px 0">${[["Items in scope",scope.length],["Present on shelf",present],["Out on custody",out.length],["Missing / misplaced",missing.length+mis.length]].map(([l,v])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("")}</div>
+  <p class="small">Read time about <b>${secs} seconds</b> (simulated) versus up to 30 minutes for a manual count. Items on custody are accounted for by name, so they are not counted as missing.</p>
+  <table><thead><tr><th>Exception</th><th>Tool</th><th>Last custodian</th><th>Last seen</th></tr></thead><tbody>${missing.map(t=>{const e=exc.find(x=>x.id===t.id)||{};return `<tr><td>${pill("Missing")} ${t.id}</td><td>${t.name}</td><td>${e.cust||"-"}</td><td>${e.seen||"-"}</td></tr>`}).join("")}${mis.map(e=>`<tr><td>${pill("Misplaced")} ${e.id}</td><td>${(tools.find(t=>t.id===e.id)||{}).name||""}</td><td>${e.cust}</td><td>${e.seen}</td></tr>`).join("")}</tbody></table>`;
+  addLog(`Inventory read: ${sc}, ${scope.length} items, ${missing.length+mis.length} exceptions, ~${secs}s`)}};
+// TURNOVER
+$("#s-run").onclick=()=>{const o=$("#s-out").value,i=$("#s-in").value;if(o===i){$("#s-res").innerHTML='<div class="note">Outgoing and incoming must be different people.</div>';return}
+ const open=exc.filter(e=>e.open);const outK=kits.filter(k=>k.status==="out");
+ $("#s-res").innerHTML=`<div class="note">Read complete: ${tools.length} items. ${outK.length} kits on custody (${outK.map(k=>k.id+" to "+k.cust).join("; ")}). ${open.length} open exceptions carried forward.</div>
+ <div class="row" style="margin-top:8px"><button class="btn pri" id="s-sign">Both sign turnover</button></div>`;
+ $("#s-sign").onclick=()=>{turns.unshift({t:ts(now()),o,i,n:tools.length,open:open.length});addLog(`Shift turnover signed: ${o} to ${i}, ${open.length} open items acknowledged`);$("#s-res").innerHTML='<div class="note"><b>Signed.</b> Turnover record saved. The incoming custodian acknowledged every open item by name.</div>';render()}};
+// EXCEPTIONS
+function age(d){const m=Math.round((Date.now()-d)/60000);return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min"}
+function renderExc(){$("#x-body").innerHTML=exc.map((e,ix)=>`<tr><td><b>${e.id}</b> ${(tools.find(t=>t.id===e.id)||{}).name||"(whole kit)"}</td><td>${pill(e.kind)}</td><td>${age(e.since)}</td><td>${e.cust}</td><td>${e.job}</td><td>${e.seen}</td><td>${e.open?`<button class="btn sm" data-f="${ix}">Found / returned</button> <button class="btn sm" data-l="${ix}">Start lost-tool procedure</button>`:`<span class="pill p-mut">${e.res}</span>`}</td></tr>`).join("")}
+$("#x-body").onclick=e=>{const f=e.target.dataset.f,l=e.target.dataset.l;const ix=f??l;if(ix==null)return;const X=exc[ix];X.open=false;X.res=f!=null?"Closed: found":"Lost-tool procedure started";const t=tools.find(t=>t.id===X.id);if(t&&f!=null){t.status="in";t.seen="Crib shelf"}addLog(`Exception ${X.id} (${X.kind}): ${X.res}`);render()};
+// DASH
+function renderDash(){const open=exc.filter(e=>e.open).length;const outK=kits.filter(k=>k.status==="out").length;
+ $("#d-kpi").innerHTML=[["Items tracked",tools.length,""],["Kits on custody",outK,""],["Open exceptions",open,open?"dn":"up"],["Median check-out (sample)","42 s","up"]].map(([l,v,c])=>`<div class="card kpi"><div class="v ${c}">${v}</div><div class="l">${l}</div></div>`).join("");
+ const bars=[["Kit check-out, baseline (topic: up to 60 min)",60,"#a8322b"],["Kit check-out, target",1,"#2f6b3f"],["Room inventory, baseline (up to 30 min)",30,"#a8322b"],["Room inventory, target",2,"#2f6b3f"]];
+ $("#d-chart").innerHTML=`<svg viewBox="0 0 460 170" width="100%">${bars.map(([l,v,c],i)=>`<text x="0" y="${22+i*40}">${l}</text><rect x="0" y="${28+i*40}" width="${Math.max(4,v*7)}" height="12" fill="${c}" rx="2"/><text x="${Math.max(4,v*7)+6}" y="${39+i*40}">${v} min</text>`).join("")}</svg><p class="small muted">Baselines are the worst cases named in the topic. Targets are what the pilot will measure against, not claimed results.</p>`;
+ $("#d-sec").innerHTML=sections.map(s=>{const ks=kits.filter(k=>k.sec===s&&k.status==="out");return `<tr><td>${s}</td><td>${ks.length}</td><td>${ks.reduce((a,k)=>a+k.items.length,0)}</td><td>${exc.filter(e=>e.open&&kits.some(k=>k.sec===s&&e.id.startsWith(k.id))).length}</td></tr>`}).join("")}
+function render(){renderExc();renderDash();$("#s-log").innerHTML=turns.map(t=>`<tr><td>${t.t}</td><td>${t.o}</td><td>${t.i}</td><td>${t.n}</td><td>${t.open}</td></tr>`).join("")||'<tr><td colspan="5" class="muted">None yet this shift.</td></tr>';$("#l-body").textContent=log.join("\n")}
+$("#l-csv").onclick=()=>{const b=new Blob(["time,event\n"+log.map(l=>l.slice(0,19)+',"'+l.slice(21).replace(/"/g,"'")+'"').join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="tool-audit.csv";a.click()};
+$("#k-item").value="CTK-02";$("#k-mode").value="in";
+render();
+</script>
+</body>
+</html>

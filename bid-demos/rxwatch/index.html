@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy Event Monitor: daily worklist</title>
+<meta name="description" content="Population pharmacy event monitor demo: daily feeds, prioritized worklist with reasons, role-based access, leadership aggregate view. Sample data.">
+<style>
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9dfe5;--bg:#f3f5f7;--card:#fff;--navy:#1d3347;--acc:#2f6b3f;--warn:#a86412;--bad:#a8322b;--good:#2f6b3f;--blue:#1f5f99}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sub{opacity:.75;font-size:12px}header .who{margin-left:auto;font-size:12px;opacity:.85}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:18px 20px;max-width:1280px;margin:0 auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g32{grid-template-columns:1.25fr 1fr}
+@media(max-width:900px){.g4,.g2,.g32{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.kpi .v{font-size:26px;font-weight:650}.kpi .l{color:var(--mut);font-size:12px}.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--good)}.dn{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.p-ok{background:#e3f1e6;color:#245532}.p-warn{background:#fbefd9;color:#7a4a0d}.p-bad{background:#f8e1df;color:#86251f}.p-info{background:#e3edf7;color:#1b4f7f}.p-mut{background:#eceff2;color:#4b5764}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}
+.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.sm{padding:3px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.muted{color:var(--mut)}.small{font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.phone{width:330px;max-width:100%;border:10px solid #222c36;border-radius:26px;background:#fff;margin:0 auto;overflow:hidden}
+.phone .top{background:var(--navy);color:#fff;padding:9px 12px;font-size:13px}
+.phone .body{padding:12px;min-height:420px}
+.scanline{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scanline .n{font-size:12px;color:var(--mut)}
+.mapwrap{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.cell{aspect-ratio:1.4;border-radius:4px;font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;border:0}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bar{height:10px;background:#e6eaee;border-radius:5px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--acc)}
+.log{font:12px/1.5 ui-monospace,Consolas,monospace;background:#0f1a24;color:#cfe3d4;border-radius:6px;padding:10px;max-height:240px;overflow:auto;white-space:pre-wrap}
+.hidden{display:none}
+.note{background:#eef4fa;border:1px solid #cfdeec;border-radius:6px;padding:8px 10px;font-size:12.5px}
+svg text{font-size:11px;fill:#5b6875}
+</style>
+<style>.reason{display:block;font-size:12px;margin:2px 0}.src{font-size:10.5px;padding:0 6px;border-radius:8px;background:#eceff2;color:#4b5764;margin-left:4px}.sel{background:#f1f7f2}.score{font-weight:700;font-size:15px}tr.click{cursor:pointer}</style>
+</head>
+<body>
+<header><b>Pharmacy Event Monitor</b><span class="sub">Daily population worklist for the pharmacy flight</span><span class="who">Role <select id="role" style="font-size:12px;padding:2px 4px"><option value="rph">Pharmacist</option><option value="tech">Pharmacy technician</option><option value="lead">Leadership (aggregate only)</option></select></span></header>
+<div class="banner">Demonstration with made-up sample patients and records. No real patient data. In operation the daily feeds would come from authorized MHS GENESIS (PharmNet) extracts and TRICARE retail claims, inside an approved DoD environment.</div>
+<nav id="nav"></nav>
+<main>
+<section id="t-work">
+ <div class="grid g4" id="w-kpi" style="margin-bottom:14px"></div>
+ <div class="grid g32">
+  <div class="card"><h3>Today's worklist <span class="small muted" id="w-date"></span></h3>
+   <div class="row small" style="margin-bottom:8px"><label>Show <select id="w-filter"><option value="all">All open</option><option value="ready">Deploying within 60 days</option><option value="safety">Safety (allergy, interaction)</option><option value="access">Access (refill, supply, prior auth)</option></select></label><span class="muted" id="w-supp"></span></div>
+   <table><thead><tr><th>Priority</th><th>Patient</th><th>Why this patient needs attention</th><th>Status</th></tr></thead><tbody id="w-body"></tbody></table></div>
+  <div class="card" id="w-detail"><h3>Patient detail</h3><p class="muted small">Pick a row.</p></div>
+ </div>
+</section>
+<section id="t-feeds" class="hidden">
+ <div class="card"><h3>Daily data feeds</h3><table><thead><tr><th>Source</th><th>Last load</th><th>Records</th><th>Lag</th><th>Used for</th><th>Dependency / limit</th></tr></thead><tbody id="f-body"></tbody></table></div>
+ <div class="card" style="margin-top:14px"><h3>Patient self-report (optional)</h3><p class="small muted">A short form a member can fill from a phone: running low, got a medication off base, side effects, upcoming TDY or deployment. Entries join the next worklist run; nothing is changed in the clinical record.</p>
+  <div class="row"><select id="sr-pt"></select><select id="sr-type"><option>Running low on a medication</option><option>Filled a prescription off base</option><option>Side effect or problem</option><option>Leaving for TDY / deployment soon</option></select><input type="text" id="sr-note" placeholder="Note (optional)" style="width:260px"><button class="btn pri" id="sr-go">Submit</button></div><div id="sr-msg" class="small" style="margin-top:8px"></div></div>
+</section>
+<section id="t-rules" class="hidden">
+ <div class="card"><h3>What raises a flag, and what does not</h3><table><thead><tr><th>Event</th><th>Rule (pharmacy flight can tune)</th><th>Weight</th></tr></thead><tbody id="r-body"></tbody></table>
+ <div class="note" style="margin-top:10px">Duplicate control: an interaction or allergy flag is held back when the same pair was already reviewed at the point of care and documented in the last 30 days, unless something new happened (a new outside fill, a dose change). The monitor adds a population view and a follow-up list; it does not replace PharmNet alerts or the pharmacist's judgment.</div></div>
+</section>
+<section id="t-lead" class="hidden">
+ <div class="grid g4" id="l-kpi"></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Open items by type</h3><div id="l-chart"></div></div><div class="card"><h3>Readiness view</h3><table><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody id="l-tab"></tbody></table><p class="small muted">Counts only. Leadership never sees names, drugs or diagnoses. Groups smaller than 5 are shown as "under 5".</p></div></div>
+</section>
+<section id="t-audit" class="hidden"><div class="card"><h3>Access and action record</h3><p class="small muted">Who opened which record, and what was done. Kept for privacy review.</p><div class="log" id="a-body"></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const TODAY=new Date("2027-02-08T07:00:00");const day=86400000;const d=n=>new Date(TODAY.getTime()+n*day);const fmt=x=>x.toISOString().slice(0,10);
+const TABS=[["work","Worklist"],["feeds","Data feeds"],["rules","Rules"],["lead","Leadership view"],["audit","Access record"]];
+function nav(){const r=$("#role").value;const allowed=r==="lead"?["lead"]:r==="tech"?["work","feeds","audit"]:TABS.map(t=>t[0]);
+ $("#nav").innerHTML=TABS.filter(t=>allowed.includes(t[0])).map(([k,l],i)=>`<button data-t="${k}" class="${i?'':'on'}">${l}</button>`).join("");show(allowed[0])}
+function show(k){document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.t===k));TABS.forEach(([t])=>$("#t-"+t).classList.toggle("hidden",t!==k));render()}
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)};
+const audit=[];const A=m=>audit.unshift(`${new Date().toISOString().slice(0,19).replace("T"," ")}  [${$("#role").selectedOptions[0].text}] ${m}`);
+// sample patients
+const P=[
+ {id:"P-1042",nm:"Member A (sample)",unit:"Sqn 1",deploy:24,allergy:["penicillins"],meds:[{n:"sertraline 50 mg",src:"MTF",last:-41,days:30,refills:3},{n:"tramadol 50 mg",src:"Retail",last:-5,days:10}],pa:null,self:null,poc:false},
+ {id:"P-1107",nm:"Member B (sample)",unit:"Sqn 2",deploy:null,allergy:["penicillins"],meds:[{n:"amoxicillin 500 mg",src:"Retail",last:-2,days:10}],pa:null,self:null,poc:false},
+ {id:"P-1133",nm:"Member C (sample)",unit:"Sqn 1",deploy:45,allergy:[],meds:[{n:"methylphenidate ER 36 mg",src:"MTF",last:-26,days:30,refills:0}],pa:{drug:"methylphenidate ER",exp:12},self:null,poc:false},
+ {id:"P-1188",nm:"Member D (sample)",unit:"Sqn 3",deploy:null,allergy:[],meds:[{n:"lisinopril 10 mg",src:"MTF",last:-52,days:30,refills:2}],pa:null,self:null,poc:false},
+ {id:"P-1204",nm:"Member E (sample)",unit:"Sqn 2",deploy:58,allergy:[],meds:[{n:"montelukast 10 mg",src:"MTF",last:-24,days:30,refills:5},{n:"albuterol HFA",src:"MTF",last:-80,days:90,refills:1}],pa:null,self:"Running low on inhaler",poc:false},
+ {id:"P-1231",nm:"Member F (sample)",unit:"Sqn 3",deploy:null,allergy:[],meds:[{n:"simvastatin 40 mg",src:"MTF",last:-10,days:90,refills:3},{n:"clarithromycin 500 mg",src:"Retail",last:-1,days:7}],pa:null,self:null,poc:false},
+ {id:"P-1265",nm:"Member G (sample)",unit:"Sqn 1",deploy:null,allergy:[],meds:[{n:"sertraline 100 mg",src:"MTF",last:-8,days:30,refills:4},{n:"sumatriptan 50 mg",src:"MTF",last:-8,days:30}],pa:null,self:null,poc:true},
+ {id:"P-1290",nm:"Member H (sample)",unit:"Sqn 4",deploy:null,allergy:[],meds:[{n:"adalimumab pen",src:"MTF",last:-12,days:28,refills:2}],pa:{drug:"adalimumab",exp:19},self:null,poc:false},
+ {id:"P-1302",nm:"Member I (sample)",unit:"Sqn 4",deploy:33,allergy:[],meds:[{n:"levothyroxine 75 mcg",src:"MTF",last:-36,days:30,refills:6}],pa:null,self:null,poc:false},
+ {id:"P-1317",nm:"Member J (sample)",unit:"Sqn 2",deploy:null,allergy:["sulfonamides"],meds:[{n:"sulfamethoxazole-trimethoprim DS",src:"Retail",last:-3,days:14}],pa:null,self:null,poc:false}
+];
+const PAIRS=[["sertraline","tramadol","serotonergic combination; review"],["simvastatin","clarithromycin","statin level increase; review"],["sertraline","sumatriptan","serotonergic combination; review"]];
+const ALLERGY={penicillins:/amoxicillin|penicillin|ampicillin/,sulfonamides:/sulfamethoxazole/};
+const state={};let suppressed=0;
+function evaluate(p){const R=[];let s=0;
+ p.meds.forEach(m=>{const end=m.last+m.days;
+  if(m.src==="MTF"&&end< -3){R.push({c:"access",t:`Refill overdue: ${m.n} ran out about ${-end} days ago`,src:"PharmNet",w:30});s+=30}
+  else if(m.src==="MTF"&&end<=7&&end>=-3&&(m.refills??0)===0){R.push({c:"access",t:`Will run out in ${Math.max(end,0)} days, no refills left: ${m.n}`,src:"PharmNet",w:25});s+=25}
+  else if(m.src==="MTF"&&end<=7&&end>=-3){R.push({c:"access",t:`Supply ends in ${Math.max(end,0)} days: ${m.n}`,src:"PharmNet",w:12});s+=12}
+  if(m.src==="Retail"&&!p.meds.some(x=>x!==m&&x.src==="MTF"&&x.n.split(" ")[0]===m.n.split(" ")[0])){R.push({c:"info",t:`Filled off base: ${m.n} (${-m.last} days ago)`,src:"TRICARE retail",w:8});s+=8}
+  p.allergy.forEach(a=>{if(ALLERGY[a]&&ALLERGY[a].test(m.n)){R.push({c:"safety",t:`Documented ${a} allergy, active fill of ${m.n}`,src:m.src==="Retail"?"TRICARE retail":"PharmNet",w:45});s+=45}})});
+ PAIRS.forEach(([a,b,why])=>{const A1=p.meds.find(m=>m.n.startsWith(a)),B1=p.meds.find(m=>m.n.startsWith(b));if(A1&&B1){if(p.poc&&A1.src==="MTF"&&B1.src==="MTF"){suppressed++;return}R.push({c:"safety",t:`Possible interaction: ${a} + ${b} (${why})${A1.src!==B1.src?", one filled outside the MTF":""}`,src:"PharmNet + retail",w:35});s+=35}});
+ if(p.pa&&p.pa.exp<=30){R.push({c:"access",t:`Prior authorization for ${p.pa.drug} expires in ${p.pa.exp} days`,src:"PA record",w:p.pa.exp<=14?22:14});s+=p.pa.exp<=14?22:14}
+ if(p.self){R.push({c:"access",t:`Member reported: "${p.self}"`,src:"Self-report",w:15});s+=15}
+ if(p.deploy!=null&&R.length){R.push({c:"ready",t:`Deployment or TDY in ${p.deploy} days`,src:"Unit roster",w:20});s+=20}
+ return {R,s}}
+let rows=[];
+function build(){suppressed=0;rows=P.map(p=>({p,...evaluate(p)})).filter(r=>r.R.length).sort((a,b)=>b.s-a.s);rows.forEach(r=>{state[r.p.id]=state[r.p.id]||{st:"Open"}})}
+build();
+function pr(s){return s>=60?'<span class="pill p-bad">High</span>':s>=30?'<span class="pill p-warn">Medium</span>':'<span class="pill p-info">Routine</span>'}
+let selId=null;
+function renderWork(){const f=$("#w-filter").value;const tech=$("#role").value==="tech";
+ const vis=rows.filter(r=>f==="all"||r.R.some(x=>x.c===(f==="ready"?"ready":f)));
+ $("#w-date").textContent="run "+fmt(TODAY)+" 04:00";$("#w-supp").textContent=`${suppressed} duplicate flag held back (already reviewed at point of care)`;
+ const open=rows.filter(r=>state[r.p.id].st==="Open").length;
+ $("#w-kpi").innerHTML=[["Patients flagged today",rows.length],["Still open",open],["Safety flags",rows.filter(r=>r.R.some(x=>x.c==="safety")).length],["Deploying within 60 days",rows.filter(r=>r.R.some(x=>x.c==="ready")).length]].map(([l,v])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+ $("#w-body").innerHTML=vis.map(r=>`<tr class="click ${r.p.id===selId?'sel':''}" data-id="${r.p.id}"><td>${pr(r.s)}<div class="score">${r.s}</div></td><td><b>${r.p.nm}</b><div class="small muted">${r.p.id} &middot; ${r.p.unit}</div></td><td>${r.R.map(x=>`<span class="reason">${x.t}<span class="src">${x.src}</span></span>`).join("")}</td><td><span class="pill ${state[r.p.id].st==="Open"?'p-warn':'p-ok'}">${state[r.p.id].st}</span></td></tr>`).join("");
+ if(selId)detail(selId,false)}
+$("#w-body").onclick=e=>{const tr=e.target.closest("tr");if(tr){selId=tr.dataset.id;detail(selId,true);renderWork()}};
+function detail(id,log){const r=rows.find(x=>x.p.id===id);if(!r)return;const tech=$("#role").value==="tech";if(log)A(`opened ${id}`);
+ const meds=r.p.meds.map(m=>`<tr><td>${m.n}</td><td>${m.src}</td><td>${fmt(d(m.last))}</td><td>${m.days} d</td><td>${m.refills??"-"}</td></tr>`).join("");
+ $("#w-detail").innerHTML=`<h3>${r.p.nm} <span class="small muted">${r.p.id}</span></h3>
+ <p class="small">${r.R.map(x=>"&bull; "+x.t).join("<br>")}</p>
+ <table><thead><tr><th>Medication</th><th>Source</th><th>Last fill</th><th>Supply</th><th>Refills</th></tr></thead><tbody>${meds}</tbody></table>
+ <p class="small muted">Allergies: ${r.p.allergy.join(", ")||"none documented"}</p>
+ ${tech&&r.R.some(x=>x.c==="safety")?'<div class="note">Safety flags go to a pharmacist for clinical review. Technicians handle refills, supply and prior-auth follow-up.</div>':""}
+ <div class="row" style="margin-top:8px"><select id="d-out"><option>Reached member, refill started</option><option>Reached member, prior auth renewal started</option>${tech?"":"<option>Pharmacist reviewed, contacted prescriber</option><option>Pharmacist reviewed, no change needed (documented)</option>"}<option>Left message, try again tomorrow</option></select><button class="btn pri" id="d-save">Record outcome</button></div>
+ <p class="small muted" id="d-msg">Last action: ${state[id].st==="Open"?"none":state[id].st}</p>`;
+ $("#d-save").onclick=()=>{const o=$("#d-out").value;state[id].st=o.startsWith("Left")?"Open":"Done";A(`${id}: ${o}`);renderWork();$("#d-msg").textContent="Saved: "+o}}
+function renderFeeds(){$("#f-body").innerHTML=[["MHS GENESIS (PharmNet) extract",fmt(TODAY)+" 04:00","412 active profiles / 1,286 Rx","Same day","Refill timing, supply, allergies, MTF-to-MTF interactions","Needs an approved data extract or interface from the DHA data team; scope set in the pilot"],["TRICARE retail pharmacy claims",fmt(d(-1))+" 22:10","38 new claims","1-3 days","Outside fills, retail interactions, retail allergy conflicts","Authorized feed via DHA/TRICARE pharmacy data; claims lag a few days and miss cash purchases"],["Prior authorization records",fmt(TODAY)+" 04:00","57 active PAs","Same day","Expiring authorizations","Source to confirm during pilot (PharmNet or TRICARE PA data)"],["Unit deployment / TDY roster",fmt(d(-2)),"61 members with dates","Weekly","Readiness priority","Dates only, no mission data; provided by the unit"],["Member self-report","live",String(P.filter(p=>p.self).length)+" open","Real time","Running low, off-base fills, side effects","Optional; never changes the clinical record"]].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("");
+ $("#sr-pt").innerHTML=P.map(p=>`<option value="${p.id}">${p.nm}</option>`).join("")}
+$("#sr-go").onclick=()=>{const p=P.find(x=>x.id===$("#sr-pt").value);p.self=$("#sr-type").value+($("#sr-note").value?": "+$("#sr-note").value:"");build();A(`self-report received for ${p.id}`);$("#sr-msg").textContent=`Received. ${p.nm} is on the worklist with the new reason.`;render()};
+function renderRules(){$("#r-body").innerHTML=[["Overdue refill","Last MTF fill plus days supplied passed by more than 3 days",30],["Running out, no refills","Supply ends within 7 days and no refills remain",25],["Prior authorization expiring","PA ends within 30 days (higher inside 14)","14 / 22"],["Allergy conflict","Active fill in a class the member has a documented allergy to",45],["Possible interaction","Pair on the pharmacy flight's interaction list, active at the same time, from any source",35],["Filled off base","Retail claim for a drug not on the MTF profile",8],["Member self-report","Any report from the self-report form",15],["Readiness","Member has a deployment or TDY date within 60 days (adds to any other flag)",20]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
+function renderLead(){const cnt=c=>rows.filter(r=>r.R.some(x=>x.c===c)).length;const done=rows.filter(r=>state[r.p.id].st==="Done").length;const u=n=>n<5&&n>0?"under 5":n;
+ $("#l-kpi").innerHTML=[["Members flagged this week",u(rows.length)],["Closed by pharmacy",u(done)],["Median days to first contact (sample)","1.4"],["Members deploying with open med issue",u(rows.filter(r=>r.R.some(x=>x.c==="ready")&&state[r.p.id].st!=="Done").length)]].map(([l,v])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+ const bars=[["Access (refill, supply, PA)",cnt("access")],["Safety (allergy, interaction)",cnt("safety")],["Filled off base",cnt("info")]];
+ $("#l-chart").innerHTML=`<svg viewBox="0 0 420 120" width="100%">${bars.map(([l,v],i)=>`<text x="0" y="${16+i*36}">${l}</text><rect x="0" y="${22+i*36}" width="${v<5?160:v*40}" height="12" rx="2" fill="#1f5f99"/><text x="${(v<5?160:v*40)+6}" y="${33+i*36}">${u(v)}</text>`).join("")}</svg>`;
+ $("#l-tab").innerHTML=[["Population monitored","412 members"],["Data feeds current","5 of 5"],["Flags held back as duplicates",suppressed],["Sample median days to first contact (illustrative)","1.4"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}
+function render(){renderWork();renderFeeds();renderRules();renderLead();$("#a-body").textContent=audit.join("\n")||"No access yet this session."}
+$("#role").onchange=()=>{selId=null;$("#w-detail").innerHTML='<h3>Patient detail</h3><p class="muted small">Pick a row.</p>';A("role switched");nav()};
+nav();
+</script>
+</body>
+</html>
