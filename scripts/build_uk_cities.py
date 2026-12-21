@@ -125,6 +125,40 @@ NOTES.update({
 'barry-uk':'Barry is a Vale of Glamorgan seaside town in south Wales, best known for Barry Island and its funfair.',
 'stevenage-uk':'Stevenage is a Hertfordshire town that in 1946 became the first new town designated in Britain.',
 })
+NOTES.update({
+'nuneaton-uk':'Nuneaton is a Warwickshire market town that the novelist George Eliot, who was born on the nearby Arbury estate, used as the model for the setting of several of her books.',
+'redditch-uk':'Redditch is a Worcestershire town designated as a new town in 1964, historically the world centre of needle making, with the Forge Mill Needle Museum telling that story.',
+'south-shields-uk':'South Shields is a seaside town at the mouth of the River Tyne in Tyne and Wear, with the remains of the Roman fort of Arbeia and a long sandy beach at Sandhaven.',
+'tamworth-uk':'Tamworth is a Staffordshire town that was a capital of the Anglo-Saxon kingdom of Mercia, and it has a Norman castle in the town centre.',
+'gosport-uk':'Gosport is a Hampshire town on the western side of Portsmouth Harbour, linked to Portsmouth by a short ferry, and it is home to the Royal Navy Submarine Museum.',
+'stockton-on-tees-uk':'Stockton-on-Tees is a Teesside town on the River Tees, where the Stockton and Darlington Railway began in 1825, and its High Street is one of the widest in the country.',
+'rugby-uk':'Rugby is a Warwickshire market town best known for Rugby School, where the game of rugby football is said to have originated in the early 1800s.',
+'gateshead-uk':'Gateshead is a Tyne and Wear town on the south bank of the River Tyne, home to the Angel of the North sculpture, the Baltic art gallery and the Sage concert hall.',
+'crewe-uk':'Crewe is a Cheshire town that grew around its railway junction and works, and it is still home to the Bentley car factory.',
+'aylesbury-uk':'Aylesbury is the county town of Buckinghamshire, known for its Market Square, the Bucks County Museum, and the Aylesbury duck, and Waddesdon Manor is a short drive away.',
+'lowestoft-uk':'Lowestoft is a Suffolk port and seaside town, and Ness Point there is the most easterly point in the United Kingdom.',
+'stafford-uk':'Stafford is the county town of Staffordshire, with a ruined Norman-style castle on a hill above the town and a long history of shoemaking.',
+'torquay-uk':'Torquay is a Devon seaside resort on the English Riviera, with a palm-lined harbour, and it was the birthplace of the crime writer Agatha Christie.',
+'folkestone-uk':'Folkestone is a Kent port town on the English Channel, with a restored Harbour Arm, the Leas clifftop promenade, and the Channel Tunnel terminal nearby.',
+'loughborough-uk':"Loughborough is a Leicestershire market town with a university known for sport, and Taylor's Bell Foundry there cast Great Paul, the bell of St Paul's Cathedral.",
+'great-yarmouth-uk':'Great Yarmouth is a Norfolk seaside resort with a Golden Mile of attractions, a long sandy beach and a Pleasure Beach, close to the Norfolk Broads.',
+'margate-uk':'Margate is a Kent seaside town with a wide sandy bay, the Dreamland amusement park and the Turner Contemporary gallery, which stands on the site where the painter J. M. W. Turner once stayed.',
+'bury-uk':'Bury is a Greater Manchester town best known for Bury Market, a large traditional market, and for its black pudding.',
+'macclesfield-uk':'Macclesfield is a Cheshire town on the edge of the Peak District that was once a major centre of silk making, and its Silk Museum tells that history.',
+'weymouth-uk':'Weymouth is a Dorset seaside resort with a sandy bay and a Georgian esplanade, at the eastern end of the Jurassic Coast, and it hosted the sailing events of the 2012 Olympics.',
+'horsham-uk':'Horsham is a West Sussex market town with an old central square called the Carfax, and the poet Percy Bysshe Shelley was born at Field Place nearby.',
+'royal-leamington-spa-uk':'Royal Leamington Spa is a Warwickshire spa town known for its Regency architecture, the Pump Rooms and the Jephson Gardens.',
+'yeovil-uk':'Yeovil is a Somerset town with a long history of glove making and a leading helicopter and aerospace industry.',
+'keighley-uk':'Keighley is a West Yorkshire town where the preserved Keighley and Worth Valley Railway starts, with the Brontë village of Haworth a few miles up the valley.',
+'altrincham-uk':'Altrincham is a Greater Manchester market town with an award-winning food market in a restored market hall, on the Metrolink tram line.',
+'cwmbran-uk':'Cwmbran is a Torfaen town in south Wales that was designated as a new town in 1949 and is one of the largest towns in the south Wales valleys.',
+'kilmarnock-uk':"Kilmarnock is the largest town in East Ayrshire, where Robert Burns's first book of poems, the Kilmarnock Edition, was printed in 1786, and where Johnnie Walker whisky began.",
+'hamilton-uk':'Hamilton is the main town of South Lanarkshire, home to the Hamilton Mausoleum, which is known for having one of the longest echoes of any building in the world.',
+'cumbernauld-uk':'Cumbernauld is a North Lanarkshire town designated as a new town in 1955, with a stretch of the Roman Antonine Wall nearby.',
+'greenock-uk':'Greenock is the main town of Inverclyde, on the south bank of the Firth of Clyde, with a long shipbuilding history, and it was the birthplace of the engineer James Watt.',
+'kidderminster-uk':"Kidderminster is a Worcestershire town on the River Stour that was long famous for carpet making, and it is the home of the Severn Valley Railway's northern terminus.",
+'barrow-in-furness-uk':'Barrow-in-Furness is a Cumbrian town at the end of the Furness peninsula, long known for shipbuilding, including submarines, and for the ruins of Furness Abbey nearby.',
+})
 def slugify(n):
     n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n)).strip('-')
@@ -187,7 +221,7 @@ for c in cities:
         {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]},
         {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://riside.com/"},{"@type":"ListItem","position":2,"name":"Classes by city","item":"https://riside.com/ai-classes/"},{"@type":"ListItem","position":3,"name":cfg['name'],"item":"https://riside.com/ai-classes/%s/"%cfg['slug']},{"@type":"ListItem","position":4,"name":"%s, %s"%(n,r),"item":url}]}]
     import json
-    li=''.join('<li><a href="/ai-classes/%s/">%s, %s</a> <small>(%d miles)</small></li>'%(x['slug'],e(x['name']),e(x['region']),round(hav(c,x)*0.621)) for x in near)
+    li=''.join('<li><a href="/ai-classes/%s/">%s, %s</a> <small>(%d mile%s)</small></li>'%(x['slug'],e(x['name']),e(x['region']),round(hav(c,x)*0.621),'' if round(hav(c,x)*0.621)==1 else 's') for x in near)
     sc=''.join('<li><b>%s</b> %s</li>'%s for s in cfg['scams'])
     hp=''.join('<li><b>%s</b> %s</li>'%(a,b.format(c=e(n))) for a,b in cfg['help'])
     fq=''.join('<details><summary>%s</summary><p>%s</p></details>'%(e(q),e(a)) for q,a in faq)
@@ -196,7 +230,7 @@ for c in cities:
     big=min(bigger,key=lambda x:hav(c,x)) if bigger else None
     gl=[]
     if pop>=50000 and d not in NOTES: gl.append(('%s is the largest of the %d places in %s with 50,000 or more people.'%(e(n),nreg,e(r)) if rk==1 else '%s is number %d of the %d places in %s with 50,000 or more people, ranked by size.'%(e(n),rk,nreg,e(r))))
-    if big and hav(c,big)<400: gl.append('The nearest larger place in %s is <a href="/ai-classes/%s/">%s</a>, about %d miles away.'%(e(r),big['slug'],e(big['name']),round(hav(c,big)*0.621)))
+    if big and hav(c,big)<400: gl.append('The nearest larger place in %s is <a href="/ai-classes/%s/">%s</a>, about %d mile%s away.'%(e(r),big['slug'],e(big['name']),round(hav(c,big)*0.621),'' if round(hav(c,big)*0.621)==1 else 's'))
     elif rk>1: gl.append('Its nearest cities of similar size are listed at the bottom of this page.')
     if d in NOTES: gl.insert(0,NOTES[d])
     gl.append('Class times convert to your local time (%s) so you never have to do the math.'%tn)
