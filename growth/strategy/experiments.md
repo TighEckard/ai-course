@@ -32,3 +32,7 @@ Each row: idea, how it brings traffic or sales, success signal.
 ## Added by Dec 14 review (explorer queue, $0)
 11. "Free AI scam check" one-pager for local news and Patch tip lines: pitch each outlet one real scam from our guides (e.g. USPS toll text) with a link to the matching guide, ?src=press. Signal: referral visits or a link.
 12. Reply-with-value on public local-government and library Facebook event posts is out (comments policy), so instead submit the Sat 10am class to library virtual-event calendars (LibCal forms need no login) tagged ?src=libcal, one city per run, starting with the cities that already have a page.
+
+## Added by Dec 21 review ($0)
+13. Holiday scam-alert guides: Dec package, gift card, charity and "grandchild in trouble" scams get seasonal search spikes. Ship 3 sharply useful seasonal guides, share on the Eventbrite/Patch listings with ?src=seasonal. Signal: impressions and any signup with guide src within 2 weeks.
+14. "Is this message a scam?" 8-question checklist page (client-side, no data stored) as a linkable asset, then pitch it to library and senior-center resource pages (ties to authority builder). Signal: backlinks logged in seo/backlinks-log.md plus src=scamcheck signups.
