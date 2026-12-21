@@ -32,7 +32,8 @@ returns jsonb language sql stable security definer set search_path = public as $
   with tst as (select email from dash_test_emails),
   sg as (select * from signups where lower(email) not in (select email from tst) and email not ilike '%@example.com' and name not ilike '%test%'),
   mb as (select * from members where lower(email) not in (select email from tst)),
-  a as (select * from analytics_events),
+  a as (select * from analytics_events where path not like '/roofing%'),
+  ar as (select * from analytics_events where path like '/roofing%'),
   bad as (select distinct sid from a where (city='San Jose' and os='Android' and device='mobile' and vw in (412,1024)) or src in ('selftest','internal','funneltest')),
   ses as (select sid, max(vid) vid, min(created_at) t, max(created_at) t2, max(coalesce(depth,0)) d, max(coalesce(dur,0)) du, bool_or(type='click') ck,
             count(*) filter (where type='view') pv, bool_or(type='signup') su, bool_or(type='view' and path like '/join%') jn,
@@ -98,7 +99,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     'messages_unanswered', (select count(*) from (select thread_email, max(created_at) filter (where sender='member') m, max(created_at) filter (where sender='instructor') i from messages where lower(thread_email) not in (select email from tst) group by 1) q where m is not null and (i is null or i < m)),
     'roofing_total', (select count(*) from sg where slot = 'roofing'),
     'roofing_7d', (select count(*) from sg where slot = 'roofing' and created_at >= now() - interval '7 days'),
-    'roofing_real_visitors_7d', (select count(distinct vid) from rv where type='view' and path like '/roofing%' and created_at >= now() - interval '7 days')
+    'roofing_real_visitors_7d', (select count(distinct vid) from ar where type='view' and created_at >= now() - interval '7 days' and sid in (select sid from ar group by sid having max(coalesce(depth,0)) >= 25 or max(coalesce(dur,0)) >= 10000 or bool_or(type='click')))
   );
 $$;
 revoke all on function public.dash_stats() from public;
