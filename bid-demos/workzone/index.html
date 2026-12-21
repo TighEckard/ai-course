@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Zone Twin: live safety model of a highway work zone</title>
+<meta name="description" content="Work-zone safety digital twin demo: fused tracks of workers, equipment and traffic, conflict prediction, graded alerts, near-miss log, WZDx export. Simulated data.">
+<style>
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9dfe5;--bg:#f3f5f7;--card:#fff;--navy:#1f2d3a;--acc:#c35a12;--bad:#a8322b;--good:#2f6b3f;--blue:#1f5f99;--warn:#a86412}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sub{opacity:.75;font-size:12px}header .who{margin-left:auto;font-size:12px;opacity:.85}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+main{padding:18px 20px;max-width:1320px;margin:0 auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g31{grid-template-columns:2.2fr 1fr}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:960px){.g4,.g31,.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.card h3{margin:0 0 10px;font-size:14px}
+.kpi .v{font-size:26px;font-weight:650}.kpi .l{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.p-ok{background:#e3f1e6;color:#245532}.p-warn{background:#fbefd9;color:#7a4a0d}.p-bad{background:#f8e1df;color:#86251f}.p-info{background:#e3edf7;color:#1b4f7f}.p-mut{background:#eceff2;color:#4b5764}
+.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;font:inherit;cursor:pointer}.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.muted{color:var(--mut)}.small{font-size:12px}
+canvas{width:100%;background:#2b3138;border-radius:6px;display:block}
+.alerts{max-height:430px;overflow:auto}
+.al{border-left:4px solid var(--line);padding:6px 8px;margin:0 0 6px;background:#fafbfc;border-radius:4px;font-size:12.5px}
+.al.l1{border-color:#d8a73a}.al.l2{border-color:var(--acc)}.al.l3{border-color:var(--bad);background:#fdf1f0}
+.log{font:12px/1.5 ui-monospace,Consolas,monospace;background:#0f1a24;color:#cfe3d4;border-radius:6px;padding:10px;max-height:460px;overflow:auto;white-space:pre}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px}.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.hidden{display:none}
+.note{background:#eef4fa;border:1px solid #cfdeec;border-radius:6px;padding:8px 10px;font-size:12.5px}
+label{font-size:13px}
+</style>
+</head>
+<body>
+<header><b>Work Zone Twin</b><span class="sub">Live safety model of one highway work zone</span><span class="who">Zone WZ-14 &middot; I-69 NB MM 118.2-118.9 &middot; right lane closed &middot; night shift</span></header>
+<div class="banner">Demonstration with simulated tracks and a made-up zone. No real workers, vehicles or agency data. In a pilot the tracks come from trailer-mounted camera + radar units, equipment-mounted sensors and worker tags.</div>
+<nav id="nav"></nav>
+<main>
+
+<section id="t-live">
+ <div class="grid g4" style="margin-bottom:14px">
+  <div class="card kpi"><div class="v" id="k-workers">0</div><div class="l">workers tracked</div></div>
+  <div class="card kpi"><div class="v" id="k-speed">0</div><div class="l">approach speed, 85th pct (mph)</div></div>
+  <div class="card kpi"><div class="v" id="k-alerts">0</div><div class="l">alerts this shift</div></div>
+  <div class="card kpi"><div class="v" id="k-near">0</div><div class="l">near misses logged</div></div>
+ </div>
+ <div class="grid g31">
+  <div class="card">
+   <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <h3 style="margin:0">Live twin (top view, traffic flows left to right)</h3>
+    <div class="row">
+     <button class="btn" id="b-pause">Pause</button>
+     <button class="btn" id="b-intrude">Simulate intrusion</button>
+     <button class="btn" id="b-reverse">Simulate loader reversing</button>
+    </div>
+   </div>
+   <canvas id="cv" width="1100" height="330" aria-label="Top view of the work zone"></canvas>
+   <div class="legend row" style="margin-top:8px">
+    <span><i style="background:#ffd23f"></i>worker (tag + camera)</span>
+    <span><i style="background:#4fb3ff"></i>equipment</span>
+    <span><i style="background:#e6e6e6"></i>vehicle</span>
+    <span><i style="background:#ff5a4f"></i>predicted conflict</span>
+    <span class="muted">Dashed line = buffer edge. Arrows = 3-second predicted path.</span>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Alerts (graded)</h3>
+   <div class="small muted" style="margin-bottom:8px">Level 1 = log only. Level 2 = worker wearable + in-cab buzz. Level 3 = all wearables, horn on the attenuator truck, equipment slow-stop request.</div>
+   <div class="alerts" id="alerts"><div class="muted small">Watching...</div></div>
+  </div>
+ </div>
+</section>
+
+<section id="t-near" class="hidden">
+ <div class="card">
+  <h3>Near-miss and event log (no images kept by default)</h3>
+  <table><thead><tr><th>Time</th><th>Type</th><th>Level</th><th>Min gap</th><th>Time to conflict</th><th>Objects</th><th>Response</th></tr></thead><tbody id="neartb"></tbody></table>
+  <p class="small muted">Each row stores object tracks for 10 s around the event (positions, speeds, headings), not video. Crews review the week's list at the Monday tailgate meeting.</p>
+ </div>
+</section>
+
+<section id="t-wzdx" class="hidden">
+ <div class="grid g2">
+  <div class="card">
+   <h3>Published zone status (WZDx 4.2 feature, live)</h3>
+   <div class="note small" style="margin-bottom:8px">The twin publishes the zone's actual state (workers present, lanes closed, start and end as placed today) so navigation apps and the DOT see the live zone, not the planned one.</div>
+   <div class="log" id="wzdx"></div>
+  </div>
+  <div class="card">
+   <h3>Inputs the twin reads</h3>
+   <table>
+    <tr><th>Source</th><th>Used for</th><th>Status</th></tr>
+    <tr><td>Traffic control plan (TCP sheet TC-21)</td><td>taper, buffer, work area geometry</td><td><span class="pill p-ok">loaded</span></td></tr>
+    <tr><td>WZDx feed (state DOT)</td><td>planned zone, schedule</td><td><span class="pill p-ok">synced 2 min ago</span></td></tr>
+    <tr><td>3D design model (ADCMS / IFC)</td><td>barrier and structure positions</td><td><span class="pill p-info">optional</span></td></tr>
+    <tr><td>Sensor trailer A (camera + radar)</td><td>approach traffic, taper</td><td><span class="pill p-ok">online</span></td></tr>
+    <tr><td>Sensor trailer B (thermal + LiDAR)</td><td>work area, workers at night</td><td><span class="pill p-ok">online</span></td></tr>
+    <tr><td>Loader + roller (blind-spot radar, CAN)</td><td>equipment pose, reverse gear</td><td><span class="pill p-ok">online</span></td></tr>
+    <tr><td>Worker tags (UWB)</td><td>worker ID-free position</td><td><span class="pill p-warn">2 of 6 low battery</span></td></tr>
+   </table>
+   <p class="small muted">Safety decisions run on an edge box in the attenuator truck; the cloud link only carries the log and WZDx updates, so a dropped rural cell link does not stop alerts.</p>
+  </div>
+ </div>
+</section>
+
+<section id="t-setup" class="hidden">
+ <div class="grid g2">
+  <div class="card">
+   <h3>Zone and alert settings</h3>
+   <div class="grid" style="gap:10px">
+    <label>Buffer length (ft) <input type="range" id="s-buf" min="100" max="500" step="25" value="250"> <span id="v-buf">250</span></label>
+    <label>Prediction horizon (s) <input type="range" id="s-hor" min="1" max="5" step="0.5" value="3"> <span id="v-hor">3</span></label>
+    <label>Worker-equipment level 3 gap (ft) <input type="range" id="s-gap" min="5" max="25" step="1" value="10"> <span id="v-gap">10</span></label>
+    <label>Approach speed alert (mph over posted 45) <input type="range" id="s-spd" min="5" max="25" step="1" value="15"> <span id="v-spd">15</span></label>
+   </div>
+   <p class="small muted">Changes apply to the live twin at once. Field crews see the same numbers on the foreman tablet.</p>
+  </div>
+  <div class="card">
+   <h3>How it decides</h3>
+   <ol class="small" style="padding-left:18px;margin:0">
+    <li>Fuse detections from each sensor into one track per object (position, speed, heading).</li>
+    <li>Place tracks in the zone model: lane, taper, buffer, work area.</li>
+    <li>Predict each track forward over the horizon and check pairs: worker vs. equipment path, vehicle vs. buffer edge, vehicle speed vs. posted.</li>
+    <li>Grade by time to conflict and minimum gap; suppress repeats for 5 s so alerts stay rare and believed.</li>
+    <li>Log every level 2+ event with its tracks as a near miss.</li>
+   </ol>
+  </div>
+ </div>
+</section>
+</main>
+<script>
+const tabs=[["t-live","Live twin"],["t-near","Near misses"],["t-wzdx","Zone data (WZDx)"],["t-setup","Settings"]];
+const nav=document.getElementById('nav');
+tabs.forEach(([id,l],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='on';b.onclick=()=>{tabs.forEach(([t])=>document.getElementById(t).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');[...nav.children].forEach(x=>x.classList.remove('on'));b.classList.add('on')};nav.appendChild(b)});
+const S={buf:250,hor:3,gap:10,spd:15};
+[['buf','s-buf','v-buf'],['hor','s-hor','v-hor'],['gap','s-gap','v-gap'],['spd','s-spd','v-spd']].forEach(([k,s,v])=>{const e=document.getElementById(s);e.oninput=()=>{S[k]=+e.value;document.getElementById(v).textContent=e.value}});
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+// world: x in ft along road (0..1400), y in ft across (0..24; lane 0 = 0-12 open, lane 1 = 12-24 closed)
+const W=1400,PX=cv.width/W,PY=10,Y0=28,LANE=12;
+const laneY=i=>LANE*(i+0.5);
+const sy=y=>Y0+y*PY;
+const TAPER0=300,TAPERL=180,WORK0=()=>TAPER0+TAPERL+S.buf,WORK1=1320;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+let t=0,paused=false,objs=[],alerts=[],near=[],nAl=0,speeds=[],last={};
+function addWorker(x,y,id){objs.push({k:'w',id,x,y,vx:0,vy:0,tx:x,ty:y})}
+addWorker(WORK0()+120,17,'W1');addWorker(WORK0()+260,15,'W2');addWorker(WORK0()+430,20,'W3');addWorker(WORK0()+560,18,'W4');addWorker(WORK0()+40,21,'W5');
+objs.push({k:'e',id:'Loader L-2',x:WORK0()+360,y:18,vx:0,vy:0,mode:'work'});
+objs.push({k:'e',id:'Roller R-1',x:WORK0()+520,y:17,vx:3,vy:0,mode:'roll'});
+objs.push({k:'t',id:'TMA truck',x:TAPER0+TAPERL+30,y:18,vx:0,vy:0});
+function spawnCar(force){const sp=(force?62:40+rnd()*16)*1.4667;objs.push({k:'v',id:'V'+Math.floor(rnd()*900+100),x:-30,y:force?15:6,vx:sp,vy:0,intr:!!force})}
+function pred(o,h){if(o.k==='w'){const d=Math.hypot(o.tx-o.x,o.ty-o.y),m=Math.min(h*4,d);return d<0.01?{x:o.x,y:o.y}:{x:o.x+(o.tx-o.x)/d*m,y:o.y+(o.ty-o.y)/d*m}}return{x:o.x+o.vx*h,y:o.y+o.vy*h}}
+function alert(lv,key,type,msg,gap,ttc,objsTxt,resp){const now=t;if(last[key]&&now-last[key]<5)return;last[key]=now;nAl++;const ts=clock();alerts.unshift({lv,ts,msg,t:now});alerts=alerts.slice(0,40);
+ if(lv>=2){near.unshift({ts,type,lv,gap:gap.toFixed(0)+' ft',ttc:ttc==null?'-':ttc.toFixed(1)+' s',o:objsTxt,resp})}renderSide()}
+function clock(){const s=Math.floor(22*3600+14*60+t);const h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60,ss=s%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')}
+function step(dt){t+=dt;
+ if(rnd()<dt*0.55)spawnCar(false);
+ for(const o of objs){
+  if(o.k==='w'){if(rnd()<dt*0.2){o.tx=Math.min(WORK1-20,Math.max(WORK0()+10,o.x+(rnd()-0.5)*120));o.ty=14+rnd()*8}const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d>1){o.vx=dx/d*4;o.vy=dy/d*4}else{o.vx=o.vy=0}}
+  if(o.k==='e'&&o.mode==='roll'){if(o.x>WORK1-60)o.vx=-3;if(o.x<WORK0()+420)o.vx=3}
+  if(o.k==='e'&&o.mode==='rev'){o.vx=-6;if(o.x<o.stop){o.vx=0;o.mode='work'}}
+  if(o.k==='v'&&o.intr&&o.x>TAPER0+120){o.vx*=0.985}
+  o.x+=o.vx*dt;o.y+=o.vy*dt;
+ }
+ objs=objs.filter(o=>!(o.k==='v'&&(o.x>W+40||(o.intr&&o.vx<4))));
+ // speeds
+ for(const o of objs)if(o.k==='v'&&o.x>TAPER0-300&&o.x<TAPER0-250)speeds.push(o.vx/1.4667);speeds=speeds.slice(-60);
+ // conflicts
+ const ws=objs.filter(o=>o.k==='w'),es=objs.filter(o=>o.k==='e'),vs=objs.filter(o=>o.k==='v');
+ for(const e of es){if(Math.abs(e.vx)<0.5)continue;for(const w of ws){let best=1e9,bt=null;for(let h=0;h<=S.hor;h+=0.25){const a=pred(e,h),b=pred(w,h),d=Math.hypot(a.x-b.x,a.y-b.y);if(d<best){best=d;bt=h}}
+  if(best<S.gap){alert(3,e.id+w.id,'Equipment path crosses worker',`${e.id} ${e.vx<0?'reversing':'moving'} toward ${w.id}: ${best.toFixed(0)} ft in ${bt.toFixed(1)} s`,best,bt,`${e.id}, ${w.id}`,'Wearable + in-cab alarm, slow-stop sent')}
+  else if(best<S.gap*2.2){alert(2,e.id+w.id+'b','Equipment close to worker',`${e.id} within ${best.toFixed(0)} ft of ${w.id} (predicted)`,best,bt,`${e.id}, ${w.id}`,'Wearable + in-cab buzz')}}}
+ for(const v of vs){const p=pred(v,S.hor);
+  if(v.y>LANE&&p.x>TAPER0+TAPERL*0.5){const ttc=Math.max(0,(WORK0()-v.x)/Math.max(v.vx,1));alert(3,v.id,'Vehicle intrusion into closed lane',`${v.id} heading into closed lane at ${(v.vx/1.4667).toFixed(0)} mph; ${ttc.toFixed(1)} s to work area`,Math.max(0,WORK0()-v.x),ttc,`${v.id}, all workers`,'All wearables, TMA horn, crew alert')}
+  else if(v.x<TAPER0&&v.vx/1.4667>45+S.spd){alert(1,v.id+'s','Speeding approach',`${v.id} at ${(v.vx/1.4667).toFixed(0)} mph approaching taper (posted 45)`,0,null,v.id,'Logged; speed sign flashes')}}
+}
+function draw(){cx.clearRect(0,0,cv.width,cv.height);
+ cx.fillStyle='#3a4149';cx.fillRect(0,sy(0),cv.width,24*PY);
+ cx.strokeStyle='#f4f4f4';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,sy(0));cx.lineTo(cv.width,sy(0));cx.moveTo(0,sy(24));cx.lineTo(cv.width,sy(24));cx.stroke();
+ cx.strokeStyle='#e8e8e8';cx.setLineDash([14,14]);cx.beginPath();cx.moveTo(0,sy(12));cx.lineTo(cv.width,sy(12));cx.stroke();cx.setLineDash([]);
+ // buffer + work area
+ cx.fillStyle='rgba(255,210,63,.10)';cx.fillRect((TAPER0+TAPERL)*PX,sy(12.5),S.buf*PX,11*PY);
+ cx.strokeStyle='#ffd23f';cx.setLineDash([6,6]);cx.strokeRect((TAPER0+TAPERL)*PX,sy(12.5),S.buf*PX,11*PY);cx.setLineDash([]);
+ cx.fillStyle='rgba(255,122,26,.16)';cx.fillRect(WORK0()*PX,sy(12.5),(WORK1-WORK0())*PX,11*PY);
+ // taper cones: from right edge (y=24) at TAPER0 to lane line (y=12) at TAPER0+TAPERL, then along lane line
+ for(let i=0;i<=12;i++){const x=(TAPER0+i*TAPERL/12)*PX,y=sy(24-12*(i/12));cone(x,y)}
+ for(let x=TAPER0+TAPERL;x<WORK1;x+=40)cone(x*PX,sy(12.4));
+ cx.fillStyle='#cfd6dd';cx.font='12px sans-serif';
+ cx.fillText('taper',TAPER0*PX,sy(24)+18);cx.fillText('buffer '+S.buf+' ft',(TAPER0+TAPERL+8)*PX,sy(24)+18);cx.fillText('work area (lane 2 closed)',WORK0()*PX+6,sy(24)+18);
+ cx.fillText('open lane',cv.width-70,sy(1.6));cx.fillText('closed lane',cv.width-78,sy(13.6));
+ cx.fillStyle='#8fa3b6';cx.fillRect((TAPER0-280)*PX,sy(24)+28,16,10);cx.fillRect((WORK0()+200)*PX,sy(24)+28,16,10);
+ cx.fillStyle='#cfd6dd';cx.fillText('Trailer A: camera + radar (approach)',(TAPER0-280)*PX+22,sy(24)+37);cx.fillText('Trailer B: thermal + LiDAR (work area)',(WORK0()+200)*PX+22,sy(24)+37);
+ const recent=alerts.filter(a=>a.lv>=2&&t-a.t<4).map(a=>a.msg);
+ for(const o of objs){const X=o.x*PX,Yy=sy(o.y);const p=pred(o,S.hor);
+  if(Math.hypot(o.vx,o.vy)>0.5){cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X,Yy);cx.lineTo(p.x*PX,sy(p.y));cx.stroke()}
+  const hot=recent.some(m=>m.includes(o.id+' ')||m.endsWith(o.id)||m.includes(o.id+':'));
+  if(o.k==='w'){cx.fillStyle=hot?'#ff5a4f':'#ffd23f';cx.beginPath();cx.arc(X,Yy,6,0,7);cx.fill();cx.fillStyle='#fff';cx.font='11px sans-serif';cx.fillText(o.id,X+8,Yy-7)}
+  if(o.k==='e'){cx.fillStyle=hot?'#ff5a4f':'#4fb3ff';cx.fillRect(X-16,Yy-11,32,22);cx.fillStyle='#fff';cx.font='11px sans-serif';cx.fillText(o.id,X-16,Yy-15)}
+  if(o.k==='t'){cx.fillStyle='#9aa7b3';cx.fillRect(X-20,Yy-11,40,22);cx.fillStyle='#fff';cx.font='11px sans-serif';cx.fillText('TMA truck + edge box',X-30,Yy-15)}
+  if(o.k==='v'){cx.fillStyle=o.intr?'#ff5a4f':'#e6e6e6';cx.fillRect(X-13,Yy-8,26,16)}
+ }
+ const ws=objs.filter(o=>o.k==='w');document.getElementById('k-workers').textContent=ws.length;
+ const sp=[...speeds].sort((a,b)=>a-b);document.getElementById('k-speed').textContent=sp.length?Math.round(sp[Math.floor(sp.length*0.85)]):'-';
+ document.getElementById('k-alerts').textContent=nAl;document.getElementById('k-near').textContent=near.length;
+}
+function cone(x,y){cx.fillStyle='#ff7a1a';cx.beginPath();cx.moveTo(x,y-6);cx.lineTo(x-4,y+4);cx.lineTo(x+4,y+4);cx.closePath();cx.fill()}
+function renderSide(){document.getElementById('alerts').innerHTML=alerts.map(a=>`<div class="al l${a.lv}"><b>L${a.lv}</b> <span class="muted">${a.ts}</span><br>${a.msg}</div>`).join('');
+ document.getElementById('neartb').innerHTML=near.map(n=>`<tr><td>${n.ts}</td><td>${n.type}</td><td><span class="pill ${n.lv==3?'p-bad':'p-warn'}">L${n.lv}</span></td><td>${n.gap}</td><td>${n.ttc}</td><td>${n.o}</td><td>${n.resp}</td></tr>`).join('')||'<tr><td colspan=7 class="muted">None yet</td></tr>';
+ renderWzdx()}
+function renderWzdx(){const f={type:"Feature",id:"WZ-14-2026-12-21",properties:{core_details:{event_type:"work-zone",data_source_id:"twin-edge-01",road_names:["I-69"],direction:"northbound",description:"Right lane closed, paving",update_date:new Date(Date.UTC(2026,11,22,3,14)+t*1000).toISOString()},start_date:"2026-12-21T21:00:00Z",end_date:"2026-12-22T05:00:00Z",location_method:"channel-device-method",vehicle_impact:"some-lanes-closed",worker_presence:{are_workers_present:true,method:"sensor-detected",confidence:"high",definition:["workers-in-work-zone-working"]},lanes:[{order:1,type:"general",status:"open"},{order:2,type:"general",status:"closed"}],beginning_milepost:118.2,ending_milepost:118.9},geometry:{type:"LineString",coordinates:[[-86.5301,39.1702],[-86.5266,39.1781]]}};
+ document.getElementById('wzdx').textContent=JSON.stringify(f,null,2)}
+document.getElementById('b-pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause'};
+document.getElementById('b-intrude').onclick=()=>spawnCar(true);
+document.getElementById('b-reverse').onclick=()=>{const l=objs.find(o=>o.id==='Loader L-2');const w=objs.find(o=>o.id==='W1');w.x=l.x-60;w.y=l.y+1;w.tx=w.x;w.ty=w.y;l.mode='rev';l.stop=l.x-150};
+let lt=performance.now();function loop(n){const dt=Math.min(0.1,(n-lt)/1000);lt=n;if(!paused)step(dt);draw();requestAnimationFrame(loop)}
+renderSide();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
