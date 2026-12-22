@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mass Rescue Picture: search, accountability and recovery priority at scale</title>
+<style>
+:root{--ink:#16212b;--mut:#5a6774;--line:#d8dee4;--bg:#f2f5f7;--navy:#0f2a40;--acc:#0b7a75;--bad:#b3362c;--warn:#a5650f}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}header b{font-size:16px}header span{opacity:.75;font-size:12px}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+main{padding:16px 20px;max-width:1340px;margin:0 auto}.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(5,1fr)}.g2{grid-template-columns:1.45fr 1fr}
+@media(max-width:960px){.g4,.g2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}.card h3{margin:0 0 8px;font-size:14px}
+.kpi .v{font-size:24px;font-weight:650}.kpi .l{color:var(--mut);font-size:12px}
+canvas{width:100%;display:block;border-radius:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}.btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:11.5px;background:#fafbfc}
+.pill{padding:1px 7px;border-radius:9px;font-size:11px;font-weight:600}.hi{background:#f8e1df;color:#86251f}.md{background:#fbefd9;color:#7a4a0d}.lo{background:#e3f1e6;color:#245532}
+.small{font-size:12px;color:var(--mut)}
+</style></head><body>
+<header><b>Mass Rescue Picture</b><span>Search, accountability and recovery priority for hundreds to thousands of people in the water</span></header>
+<div class="banner">Simulation with made-up people, drift and vehicles. Drift, detection and survival numbers are illustrative assumptions, not validated models.</div>
+<main>
+<div class="row" style="margin-bottom:10px">
+ <span class="small">Search plan:</span><button class="btn on" id="s-drift">Drift-aware (probability map)</button><button class="btn" id="s-mow">Fixed lawnmower box</button>
+ <span class="small" style="margin-left:12px">Drones</span><select id="nd"><option>4</option><option selected>8</option><option>16</option></select>
+ <span class="small">Beacons worn</span><select id="bf"><option value="0.1">10%</option><option value="0.3" selected>30%</option><option value="0.7">70%</option></select>
+ <span class="small">Water</span><select id="wt"><option value="8">8 C</option><option value="16" selected>16 C</option><option value="24">24 C</option></select>
+ <button class="btn" id="restart">Restart</button><span class="small" id="clock"></span>
+</div>
+<div class="grid g4" style="margin-bottom:12px">
+ <div class="card kpi"><div class="v" id="k1">0</div><div class="l">people in the water</div></div>
+ <div class="card kpi"><div class="v" id="k2">0</div><div class="l">located (tracked)</div></div>
+ <div class="card kpi"><div class="v" id="k3">0</div><div class="l">located via beacon</div></div>
+ <div class="card kpi"><div class="v" id="k4">0</div><div class="l">unaccounted for</div></div>
+ <div class="card kpi"><div class="v" id="k5">0</div><div class="l">high-risk located, awaiting pickup</div></div>
+</div>
+<div class="grid g2">
+ <div class="card"><h3>Search area, 40 x 40 km (shading = where unlocated people are most likely now)</h3><canvas id="cv" width="760" height="760"></canvas>
+ <div class="small">Yellow = located, white = not yet located (shown for the simulation only; the operator never sees these), cyan = drones, red ring = last known position.</div></div>
+ <div class="grid" style="align-content:start">
+  <div class="card"><h3>Located over time: drift-aware vs. fixed box (same scenario)</h3><canvas id="ch" width="520" height="220"></canvas><div class="small" id="chnote"></div></div>
+  <div class="card"><h3>Recovery priority queue (located, not yet recovered)</h3><table><thead><tr><th>ID</th><th>Status</th><th>Located</th><th>Est. survival left</th><th>Priority</th></tr></thead><tbody id="q"></tbody></table>
+  <div class="small">Priority = time in water vs. expected survival window for the water temperature, raised for injured, lowered for people in rafts. The list goes to recovery vessels and rafts in order.</div></div>
+ </div>
+</div>
+</main>
+<script>// Maritime MASCAL search simulation (shared by the page and the node benchmark). Simulated data only.
+(function(root){
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+// Area: 20 km x 20 km, meters. Current drifts east-northeast; wind leeway adds to people (PIW) differently from rafts.
+const AREA=40000, CELL=1000, G=AREA/CELL;
+function make(opts){
+  const o=Object.assign({n:1000,drones:8,strategy:'drift',seed:7,beaconFrac:0.3,beaconRange:1500,waterC:16,swath:150,speed:22,raftFrac:0.1,pd:0.5,delayH:3},opts);
+  const r=rng(o.seed);
+  const cur={x:0.32,y:0.12}, wind={x:0.10,y:0.18}; // m/s
+  const people=[];
+  for(let i=0;i<o.n;i++){
+    const along=r()*900; // ship track ~900 m
+    const raft=r()<o.raftFrac;
+    const injured=r()<0.25;
+    people.push({id:i+1,x:7000+along*0.9+gauss(r)*60,y:9000+along*0.4+gauss(r)*60,raft,injured,
+      beacon:r()<o.beaconFrac,lee:raft?0.06:0.02,sx:gauss(r)*0.12,sy:gauss(r)*0.12,
+      found:-1,recovered:-1,risk:0});
+  }
+  // probability grid seeded around last known position
+  const P=new Float64Array(G*G);
+  const lkp={x:7400,y:9200};
+  for(let gy=0;gy<G;gy++)for(let gx=0;gx<G;gx++){const cx=(gx+.5)*CELL,cy=(gy+.5)*CELL;const d2=(cx-lkp.x)**2+(cy-lkp.y)**2;P[gy*G+gx]=Math.exp(-d2/(2*1000*1000))}
+  norm(P);
+  const drones=[];
+  for(let k=0;k<o.drones;k++)drones.push({x:500,y:500+k*150,tx:null,ty:null,lane:k});
+  return {o,r,cur,wind,people,P,drones,t:0,found:0,beaconFound:0,log:[],G,CELL,AREA,lkp,mow:{}};
+}
+function norm(P){let s=0;for(const v of P)s+=v;if(s>0)for(let i=0;i<P.length;i++)P[i]/=s}
+function survivalHours(p,waterC){ // rough expected survival window by water temp (illustrative curve), shorter if injured, longer in raft
+  const base=waterC>=20?24:waterC>=15?12:waterC>=10?6:3; return base*(p.raft?3:1)*(p.injured?0.6:1)}
+function step(S,dt){
+  const {o,r,cur,wind,people,P,drones}=S; S.t+=dt;
+  for(const p of people){ if(p.recovered>=0)continue;
+    p.x+=(cur.x+wind.x*p.lee/0.03+p.sx)*dt; p.y+=(cur.y+wind.y*p.lee/0.03+p.sy)*dt;
+    p.risk=(S.t/3600)/survivalHours(p,o.waterC)+(p.injured?0.2:0); }
+  // advect probability grid by mean drift (people) every 60 s
+  S.acc=(S.acc||0)+dt;
+  if(o.strategy==='drift'&&S.acc>=60){const vx=cur.x+wind.x*0.67,vy=cur.y+wind.y*0.67;const sh=Math.round(vx*S.acc/CELL),shy=Math.round(vy*S.acc/CELL);
+    S.fx=(S.fx||0)+vx*S.acc-sh*CELL;S.fy=(S.fy||0)+vy*S.acc-shy*CELL;let ex=sh,ey=shy;if(Math.abs(S.fx)>=CELL){ex+=Math.sign(S.fx);S.fx-=Math.sign(S.fx)*CELL}if(Math.abs(S.fy)>=CELL){ey+=Math.sign(S.fy);S.fy-=Math.sign(S.fy)*CELL}
+    if(ex||ey){const Q=new Float64Array(P.length);for(let gy=0;gy<S.G;gy++)for(let gx=0;gx<S.G;gx++){const nx=gx+ex,ny=gy+ey;if(nx>=0&&ny>=0&&nx<S.G&&ny<S.G)Q[ny*S.G+nx]+=P[gy*S.G+gx]}
+      // diffuse a little
+      const D=new Float64Array(P.length);for(let gy=0;gy<S.G;gy++)for(let gx=0;gx<S.G;gx++){let v=Q[gy*S.G+gx]*0.8;let n=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=gx+a,Y=gy+b;if(X>=0&&Y>=0&&X<S.G&&Y<S.G){v+=Q[Y*S.G+X]*0.05;n++}}D[gy*S.G+gx]=v}
+      P.set(D);norm(P)}
+    S.acc=0}
+  if(o.strategy!=='drift')S.acc=0;
+  if(S.t<o.delayH*3600){norm(P);return}
+  // beacons: detected by any drone within 3 km (radio), position exact
+  for(const d of drones){
+    if(d.tx===null||Math.hypot(d.tx-d.x,d.ty-d.y)<50)assign(S,d);
+    const dx=d.tx-d.x,dy=d.ty-d.y,dd=Math.hypot(dx,dy)||1,m=Math.min(dd,o.speed*dt);d.x+=dx/dd*m;d.y+=dy/dd*m;
+    for(const p of people){ if(p.found>=0)continue;
+      const dist=Math.hypot(p.x-d.x,p.y-d.y);
+      if(p.beacon&&dist<o.beaconRange){p.found=S.t;S.found++;S.beaconFound++;continue}
+      if(dist<o.swath/2&&r()<(p.raft?0.9:o.pd)){p.found=S.t;S.found++}
+    }
+    // search effort lowers probability where the drone looked (Bayesian miss update, pd ~0.7)
+    const gx=Math.floor(d.x/CELL),gy=Math.floor(d.y/CELL);if(gx>=0&&gy>=0&&gx<S.G&&gy<S.G){const i=gy*S.G+gx;P[i]*=Math.pow(1-o.pd,(o.swath*o.speed*dt)/(CELL*CELL));}
+  }
+  norm(P);
+}
+function assign(S,d){
+  const {o,P}=S;
+  if(o.strategy==='lawnmower'){ // fixed parallel tracks over a 10x10 km box around LKP, split by drone
+    const k=d.lane,n=S.drones.length,x0=2400,x1=22400,y0=4200,y1=24200;const w=(y1-y0)/n;
+    S.mow[k]=S.mow[k]||{row:0};const st=S.mow[k];const lanes=Math.max(1,Math.floor(w/o.swath));
+    const yy=y0+k*w+(st.row%lanes+0.5)*o.swath;d.tx=(st.row%2)?x0:x1;d.ty=yy;st.row++;return}
+  // drift-aware: go to the highest-probability cell not claimed by another drone, weighted by distance
+  let best=-1,bi=0;for(let i=0;i<P.length;i++){const cx=(i%S.G+.5)*S.CELL,cy=(Math.floor(i/S.G)+.5)*S.CELL;
+    if(S.drones.some(x=>x!==d&&x.tx!==null&&Math.hypot(x.tx-cx,x.ty-cy)<S.CELL*1.5))continue;
+    const v=P[i]/(1+Math.hypot(cx-d.x,cy-d.y)/4000);if(v>best){best=v;bi=i}}
+  d.tx=(bi%S.G+.5)*S.CELL;d.ty=(Math.floor(bi/S.G)+.5)*S.CELL;
+}
+function run(opts,hours){const S=make(opts);const out=[];const dt=5;for(let s=0;s<=hours*3600;s+=dt){step(S,dt);if(s%1800===0)out.push([s/3600,S.found])}return {S,out}}
+root.MascalSim={make,step,run,survivalHours};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script>
+let strategy='drift',S,C,hist=[],histC=[],speed=120;
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),ch=document.getElementById('ch'),hx=ch.getContext('2d');
+function opts(st){return{strategy:st,drones:+nd.value,beaconFrac:+bf.value,waterC:+wt.value,seed:7}}
+function restart(){S=MascalSim.make(opts(strategy));C=MascalSim.make(opts(strategy==='drift'?'lawnmower':'drift'));hist=[];histC=[]}
+document.getElementById('s-drift').onclick=e=>{strategy='drift';e.target.classList.add('on');document.getElementById('s-mow').classList.remove('on');restart()};
+document.getElementById('s-mow').onclick=e=>{strategy='lawnmower';e.target.classList.add('on');document.getElementById('s-drift').classList.remove('on');restart()};
+['nd','bf','wt'].forEach(i=>document.getElementById(i).onchange=restart);document.getElementById('restart').onclick=restart;
+function tick(){for(let i=0;i<speed/5;i++){MascalSim.step(S,5);MascalSim.step(C,5)}
+ if(Math.round(S.t)%600===0||!hist.length||S.t-hist[hist.length-1][0]>=600){hist.push([S.t,S.found]);histC.push([C.t,C.found])}
+ draw();if(S.t<12*3600)requestAnimationFrame(tick);else setTimeout(()=>{restart();requestAnimationFrame(tick)},4000)}
+function draw(){const k=cv.width/S.AREA;cx.fillStyle='#0d2233';cx.fillRect(0,0,cv.width,cv.height);
+ let mx=0;for(const v of S.P)mx=Math.max(mx,v);const c=S.CELL*k;
+ for(let i=0;i<S.P.length;i++){const v=S.P[i]/mx;if(v<0.02)continue;cx.fillStyle=`rgba(255,120,60,${Math.min(.75,v*.8)})`;cx.fillRect((i%S.G)*c,Math.floor(i/S.G)*c,c,c)}
+ cx.strokeStyle='#ff4d4d';cx.lineWidth=2;cx.beginPath();cx.arc(S.lkp.x*k,S.lkp.y*k,10,0,7);cx.stroke();
+ for(const p of S.people){cx.fillStyle=p.found>=0?'#ffd447':'rgba(255,255,255,.55)';cx.fillRect(p.x*k-1,p.y*k-1,2.4,2.4)}
+ for(const d of S.drones){cx.strokeStyle='#4fe0ff';cx.lineWidth=1;cx.beginPath();cx.moveTo(d.x*k,d.y*k);cx.lineTo(d.tx*k,d.ty*k);cx.stroke();cx.fillStyle='#4fe0ff';cx.beginPath();cx.arc(d.x*k,d.y*k,4,0,7);cx.fill()}
+ cx.fillStyle='#cfe';cx.font='12px sans-serif';cx.fillText('current + wind drift  →',cv.width-160,cv.height-12);
+ const h=S.t/3600;document.getElementById('clock').textContent=`T+${Math.floor(h)}h${String(Math.floor(h%1*60)).padStart(2,'0')} · drones launch at T+3h`;
+ k1.textContent=S.people.length;k2.textContent=S.found;k3.textContent=S.beaconFound;k4.textContent=S.people.length-S.found;
+ const q=S.people.filter(p=>p.found>=0).map(p=>({p,left:MascalSim.survivalHours(p,S.o.waterC)-h})).sort((a,b)=>b.p.risk-a.p.risk);
+ k5.textContent=q.filter(x=>x.p.risk>0.6).length;
+ document.getElementById('q').innerHTML=q.slice(0,9).map(({p,left})=>`<tr><td>PIW-${String(p.id).padStart(4,'0')}</td><td>${p.raft?'in raft':'in water'}${p.injured?', injured':''}</td><td>T+${(p.found/3600).toFixed(1)}h</td><td>${left>0?left.toFixed(1)+' h':'past window'}</td><td><span class="pill ${p.risk>0.6?'hi':p.risk>0.35?'md':'lo'}">${p.risk>0.6?'HIGH':p.risk>0.35?'MED':'LOW'}</span></td></tr>`).join('')||'<tr><td colspan=5 class="small">Nobody located yet</td></tr>';
+ hx.clearRect(0,0,ch.width,ch.height);hx.strokeStyle='#ccd';hx.beginPath();hx.moveTo(40,10);hx.lineTo(40,190);hx.lineTo(510,190);hx.stroke();
+ hx.fillStyle='#5a6774';hx.font='11px sans-serif';for(let t=0;t<=12;t+=3)hx.fillText('T+'+t+'h',40+t/12*460-10,205);hx.fillText(S.people.length,4,14);hx.fillText('0',26,190);
+ const line=(H,col)=>{hx.strokeStyle=col;hx.lineWidth=2;hx.beginPath();H.forEach(([t,f],i)=>{const X=40+t/43200*460,Y=190-f/S.people.length*180;i?hx.lineTo(X,Y):hx.moveTo(X,Y)});hx.stroke()};
+ line(hist,'#0b7a75');line(histC,'#b0b8c0');
+ document.getElementById('chnote').textContent=`Teal = ${strategy==='drift'?'drift-aware':'fixed box'} (shown on map), grey = ${strategy==='drift'?'fixed box':'drift-aware'}. Now: ${S.found} vs ${C.found} located.`}
+restart();requestAnimationFrame(tick);
+</script></body></html>
