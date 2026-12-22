@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet COA Workbench: retain, SLEP, modernize, replace, divest</title>
+<meta name="description" content="Fleet course-of-action workbench: compares retain, SLEP, modernize, replace and divest choices by segment over ten years. Synthetic sample data.">
+<style>
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9dfe5;--bg:#f3f5f7;--card:#fff;--navy:#23331f;--acc:#4a6b2f;--warn:#a86412;--bad:#a8322b;--blue:#1f5f99}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sub{opacity:.78;font-size:12px}header .who{margin-left:auto;font-size:12px;opacity:.85}
+.banner{background:#fff6df;border-bottom:1px solid #ecd9a6;padding:6px 20px;font-size:12px;color:#6a5216}
+nav{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{padding:18px 20px;max-width:1280px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:12px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#fafbfc}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff}.kpi .v{font-size:20px;font-weight:650}.kpi .l{font-size:12px;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+select,input[type=number]{font:inherit;padding:4px 6px;border:1px solid #b8c2cc;border-radius:4px;background:#fff}
+input[type=range]{width:100%}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:4px;padding:7px 12px;font:inherit;cursor:pointer}.btn.alt{background:#fff;color:var(--ink);border:1px solid #b8c2cc}
+.muted{color:var(--mut)}.small{font-size:12px}.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:#eef2f5}
+.tag.Retain{background:#eef2f5}.tag.SLEP{background:#e6f0fa}.tag.Modernize{background:#eef6e6}.tag.Replace{background:#fbefe0}.tag.Divest{background:#f8e5e3}
+.bad{color:var(--bad)}.ok{color:var(--acc)}.warn{color:var(--warn)}
+.hide{display:none}svg text{font:11px -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;fill:#5b6875}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px}.legend i{display:inline-block;width:14px;height:3px}
+.why{font-size:12.5px;color:#33404c}
+</style>
+</head>
+<body>
+<header><b>Fleet COA Workbench</b><span class="sub">Retain / SLEP-RECAP / Modernize / Replace / Divest, ten-year view by fleet segment (SLEP and RECAP modeled as one action)</span><span class="who">Kalimba LLC working prototype (synthetic data)</span></header>
+<div class="banner">Synthetic sample fleet. Every count, cost, rate and lead time below is an illustrative assumption, not Army data. The Assumptions tab lists each one and the Government data that would replace it.</div>
+<nav id="tabs">
+<button data-t="fleet" class="on">1. Fleet baseline</button>
+<button data-t="coa">2. Compare courses of action</button>
+<button data-t="parts">3. Parts demand and long-lead risk</button>
+<button data-t="assume">4. Assumptions and data needed</button>
+</nav>
+<main>
+
+<section id="fleet">
+<div class="card"><h2>Fleet baseline (sample)</h2>
+<p class="muted small">Five illustrative segments. Readiness and operating and support (O&amp;S) cost both worsen with age; the slopes are assumptions you can change on tab 4.</p>
+<div class="grid" id="fleetKpi"></div></div>
+<div class="card"><table id="fleetTbl"></table></div>
+<div class="card"><h2>Age distribution</h2><svg id="ageSvg" viewBox="0 0 900 220" width="100%" role="img" aria-label="Age distribution by segment"></svg></div>
+</section>
+
+<section id="coa" class="hide">
+<div class="card"><h2>Set the constraints</h2>
+<div class="grid">
+<label>Annual budget cap ($M)<br><input type="number" id="budget" value="900" step="10" min="50"></label>
+<label>OR-rate floor, every year (%)<br><input type="number" id="rfloor" value="88" step="1" min="60" max="99"></label>
+<label>Coverage floor, each segment (%)<br><input type="number" id="cfloor" value="88" step="1" min="50" max="110"></label>
+<label>Horizon<br><select id="horizon"><option>10</option><option>15</option></select> years</label>
+</div>
+<p style="margin-top:10px"><button class="btn" id="optBtn">Find lowest-cost COA that meets the floors</button> <button class="btn alt" id="resetBtn">Reset COA B to "retain all"</button></p>
+<p class="muted small" id="optNote"></p></div>
+<div class="two">
+<div class="card"><h2>COA A (search result)</h2><table id="coaA"></table></div>
+<div class="card"><h2>COA B (your choices)</h2><table id="coaB"></table></div>
+</div>
+<div class="card"><h2>Results over the horizon</h2><div class="grid" id="cmpKpi"></div>
+<div class="two" style="margin-top:12px">
+<div><h3>Fleet OR rate by year</h3><svg id="rdySvg" viewBox="0 0 560 220" width="100%" role="img" aria-label="Readiness by year"></svg></div>
+<div><h3>Annual spend by year ($M)</h3><svg id="costSvg" viewBox="0 0 560 220" width="100%" role="img" aria-label="Spend by year"></svg></div>
+</div>
+<div class="legend"><span><i style="background:#4a6b2f"></i>COA A</span><span><i style="background:#a86412"></i>COA B</span><span><i style="background:#a8322b;height:1px"></i>floor / cap</span></div></div>
+<div class="card"><h2>How stable is COA A?</h2><p class="muted small">The search is re-run under 9 combinations of O&amp;S cost growth (low/base/high) and new-vehicle price (low/base/high). A segment whose choice changes often is where better data matters most.</p><table id="robTbl"></table></div>
+</section>
+
+<section id="parts" class="hide">
+<div class="card"><h2>Parts demand under COA A (sample)</h2>
+<p class="muted small">Demand = vehicles x annual miles x failure rate per 100,000 miles, scaled by age. Lead times are assumptions. Items where projected demand during the lead time exceeds stock on hand are flagged.</p>
+<label>Segment <select id="partSeg"></select></label> &nbsp; <label>Operating tempo <select id="tempo"><option value="1">Normal</option><option value="1.6">Surge (x1.6)</option><option value="2.2">High tempo (x2.2)</option></select></label>
+<table id="partTbl" style="margin-top:10px"></table></div>
+</section>
+
+<section id="assume" class="hide">
+<div class="card"><h2>Assumptions (editable) and the Government data that would replace each one</h2>
+<p class="muted small">Change a value and the other tabs recompute.</p><table id="asmTbl"></table></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ACTS=["Retain","SLEP","Modernize","Replace","Divest"];
+// Synthetic segments
+const SEG=[
+ {id:"L",name:"Light utility (sample)",n:5200,age:14,req:5000,unit:0.42,os:21,ages:[6,10,18,26,22,12,6]},
+ {id:"M",name:"Medium cargo (sample)",n:3800,age:19,req:3700,unit:0.38,os:28,ages:[2,6,10,18,28,24,12]},
+ {id:"H",name:"Heavy cargo (sample)",n:2100,age:24,req:2000,unit:0.62,os:41,ages:[1,3,6,12,24,32,22]},
+ {id:"T",name:"Heavy tractor (sample)",n:900,age:21,req:880,unit:0.71,os:47,ages:[2,4,9,16,28,26,15]},
+ {id:"W",name:"Recovery / wrecker (sample)",n:600,age:26,req:520,unit:0.85,os:52,ages:[0,2,5,10,22,34,27]}];
+// unit = new unit price $M, os = O&S $K per vehicle-year at age 10
+const A={osGrowth:4.0,rdy0:94,rdySlope:0.55,rdyKnee:12,slepCost:35,slepAgeCut:9,slepYears:3,modCost:14,modRdy:3,modOs:6,repRate:12,divestPct:10,miles:2400,disp:6};
+const ASM=[
+ ["osGrowth","O&S cost growth per year of age (%)","Sustainment baseline: maintenance hours and parts cost by vehicle age (CUI)"],
+ ["rdy0","Operational readiness (OR) rate of a new vehicle (%)","Equipment OR rates by LIN, AR 700-138 reporting (CUI)"],
+ ["rdySlope","Readiness loss per year of age past the knee (pts)","Readiness and failure-rate history by age band (CUI)"],
+ ["rdyKnee","Age where readiness starts to fall (yrs)","Same as above"],
+ ["slepCost","SLEP / RECAP cost as % of new price","Depot overhaul cost history; RECAP program cost data"],
+ ["slepAgeCut","Effective years of age removed by SLEP","Depot overhaul cycles; post-RECAP failure rates"],
+ ["slepYears","Years to SLEP a whole segment","Depot capacity and induction schedule"],
+ ["modCost","Kit modernization cost as % of new price","Kit price quotes, interface specs"],
+ ["modRdy","Readiness gain from a kit (pts)","Test data for the kit (T&E)"],
+ ["modOs","O&S reduction from a kit (%)","Kit sustainment data"],
+ ["repRate","Max share of a segment replaced per year (%)","Production capacity, procurement profile (planning assumption)"],
+ ["divestPct","Share of a segment divested (%)","Force structure decision: authorizations (AAO / MTOE-TDA) by LIN"],
+ ["miles","Miles per vehicle-year","Usage and duty-cycle profiles, OPTEMPO miles (CUI)"],
+ ["disp","Disposal / DEMIL cost per divested vehicle ($K)","Disposition cost data (DLA Disposition Services)"]];
+const PARTS={L:[["Alternator",3.1,90,420],["Brake caliper set",4.2,45,610],["CV axle",1.8,120,25],["Fuel injector set",1.2,150,160],["Display/ECU module",0.6,210,12]],
+ M:[["Air compressor",2.2,110,240],["Transmission control module",0.7,240,9],["Leaf spring pack",2.9,75,380],["Starter",2.4,60,300],["Hydraulic hose kit",3.8,30,700]],
+ H:[["Transfer case",0.9,270,5],["Turbocharger",1.6,180,8],["Brake chamber",4.5,40,520],["Steering gear",1.0,200,60],["Wiring harness, cab",0.8,160,55]],
+ T:[["Fifth-wheel assembly",0.7,190,2],["Turbocharger",1.7,180,40],["Air dryer",2.6,70,120],["Radiator",1.1,150,45],["Wheel hub seal kit",3.9,35,260]],
+ W:[["Boom hydraulic cylinder",0.9,260,10],["Winch cable",3.4,50,70],["PTO assembly",0.8,230,1],["Rotator control valve",0.6,240,6],["Outrigger pad",2.0,60,30]]};
+let B={L:"Retain",M:"Retain",H:"Retain",T:"Retain",W:"Retain"},AC=null;
+const f0=x=>Math.round(x).toLocaleString(),f1=x=>(Math.round(x*10)/10).toLocaleString();
+
+function rdyAt(age,mod){return Math.min(99,A.rdy0-A.rdySlope*Math.max(0,age-A.rdyKnee)+(mod?A.modRdy:0))}
+function osAt(s,age,mod,g){return s.os*Math.pow(1+(g??A.osGrowth)/100,age-10)*(mod?1-A.modOs/100:1)/1000} // $M per vehicle-year
+// Simulate one segment for H years under action. Returns per-year {cap,os,rdyVeh,avail,veh,age}
+function simSeg(s,act,H,v){v=v||{};const g=v.g??A.osGrowth,unit=s.unit*(v.p??1);const out=[];
+ // cohorts: [count, age, mod]
+ let co=[[s.n,s.age,false]],dcap=0;if(act==="Divest"){co=[[Math.round(s.n*(1-A.divestPct/100)),s.age,false]];dcap=Math.round(s.n*A.divestPct/100)*A.disp/1000}
+ for(let y=0;y<H;y++){let cap=y===0?dcap:0;
+  if(act==="SLEP"&&y<A.slepYears){const k=Math.round(s.n/A.slepYears);let left=k;co=co.flatMap(c=>{if(left>0&&!c[3]&&c[1]>=s.age){const t=Math.min(left,c[0]);left-=t;cap+=t*unit*A.slepCost/100;const r=[[t,Math.max(0,c[1]-A.slepAgeCut),c[2],1]];if(c[0]-t>0)r.push([c[0]-t,c[1],c[2],c[3]]);return r}return[c]})}
+  if(act==="Modernize"&&y<2){const k=Math.round(s.n/2);let left=k;co=co.flatMap(c=>{if(left>0&&!c[2]){const t=Math.min(left,c[0]);left-=t;cap+=t*unit*A.modCost/100;const r=[[t,c[1],true,c[3]]];if(c[0]-t>0)r.push([c[0]-t,c[1],false,c[3]]);return r}return[c]})}
+  if(act==="Replace"){const k=Math.round(s.n*A.repRate/100);let left=k;co.sort((a,b)=>b[1]-a[1]);co=co.flatMap(c=>{if(left>0&&c[1]>8){const t=Math.min(left,c[0]);left-=t;cap+=t*unit;const r=[[t,0,false,1]];if(c[0]-t>0)r.push([c[0]-t,c[1],c[2],c[3]]);return r}return[c]})}
+  let veh=0,os=0,rv=0,ag=0;co.forEach(c=>{veh+=c[0];os+=c[0]*osAt(s,c[1],c[2],g);rv+=c[0]*rdyAt(c[1],c[2]);ag+=c[0]*c[1]});
+  out.push({cap,os,rdyVeh:rv,veh,avail:rv/100,age:ag});
+  co=co.map(c=>[c[0],c[1]+1,c[2],c[3]]);}
+ return out}
+function simCOA(coa,H,v){const yrs=[];for(let y=0;y<H;y++)yrs.push({cap:0,os:0,rv:0,veh:0,age:0,cov:1e9});
+ SEG.forEach(s=>{simSeg(s,coa[s.id],H,v).forEach((r,y)=>{const Y=yrs[y];Y.cap+=r.cap;Y.os+=r.os;Y.rv+=r.rdyVeh;Y.veh+=r.veh;Y.age+=r.age;Y.cov=Math.min(Y.cov,100*r.avail/s.req)})});
+ return yrs.map(Y=>({cap:Y.cap,os:Y.os,tot:Y.cap+Y.os,rdy:Y.rv/Y.veh,cov:Y.cov,age:Y.age/Y.veh}))}
+function segCov(coa,H){ // min coverage per segment
+ const r={};SEG.forEach(s=>{r[s.id]=Math.min(...simSeg(s,coa[s.id],H).map(x=>100*x.avail/s.req))});return r}
+function search(v){const H=+$("#horizon").value,cap=+$("#budget").value,rf=+$("#rfloor").value,cf=+$("#cfloor").value;let best=null,n=0,feas=0;
+ const ids=SEG.map(s=>s.id);const rec=(i,c)=>{if(i===ids.length){n++;const r=simCOA(c,H,v);if(r.every(y=>y.tot<=cap&&y.rdy>=rf&&y.cov>=cf)){feas++;const t=r.reduce((a,y)=>a+y.tot,0);if(!best||t<best.t)best={t,c:{...c}}}return}
+  for(const a of ACTS){c[ids[i]]=a;rec(i+1,c)}};rec(0,{});return{best,n,feas}}
+function sum(r,k){return r.reduce((a,y)=>a+y[k],0)}
+
+function renderFleet(){const tot=SEG.reduce((a,s)=>a+s.n,0),req=SEG.reduce((a,s)=>a+s.req,0),os=SEG.reduce((a,s)=>a+s.n*osAt(s,s.age),0),rd=SEG.reduce((a,s)=>a+s.n*rdyAt(s.age),0)/tot;
+ $("#fleetKpi").innerHTML=[["Vehicles",f0(tot)],["Authorized (sample)",f0(req)],["Avg age (yrs)",f1(SEG.reduce((a,s)=>a+s.n*s.age,0)/tot)],["Readiness today",f1(rd)+"%"],["O&S per year",`$${f0(os)}M`]].map(k=>`<div class="kpi"><div class="v">${k[1]}</div><div class="l">${k[0]}</div></div>`).join("");
+ $("#fleetTbl").innerHTML=`<tr><th>Segment</th><th class="n">Vehicles</th><th class="n">Authorized (sample)</th><th class="n">Avg age</th><th class="n">Readiness</th><th class="n">O&amp;S $K / veh-yr</th><th class="n">New price $K</th><th class="n">Coverage</th></tr>`+
+ SEG.map(s=>{const r=rdyAt(s.age),c=100*s.n*r/100/s.req;return`<tr><td>${s.name}</td><td class="n">${f0(s.n)}</td><td class="n">${f0(s.req)}</td><td class="n">${s.age}</td><td class="n">${f1(r)}%</td><td class="n">${f1(osAt(s,s.age)*1000)}</td><td class="n">${f0(s.unit*1000)}</td><td class="n ${c<92?"bad":""}">${f0(c)}%</td></tr>`}).join("");
+ const bands=["0-4","5-9","10-14","15-19","20-24","25-29","30+"],cols=["#4a6b2f","#1f5f99","#a86412","#6b4a8a","#a8322b"];let g="";const W=900,bw=110,x0=50;
+ bands.forEach((b,i)=>{g+=`<text x="${x0+i*bw+bw/2}" y="212" text-anchor="middle">${b} yrs</text>`;SEG.forEach((s,j)=>{const h=s.ages[i]*5;g+=`<rect x="${x0+i*bw+8+j*18}" y="${195-h}" width="16" height="${h}" fill="${cols[j]}"><title>${s.name}: ${s.ages[i]}% of vehicles aged ${b}</title></rect>`})});
+ g+=SEG.map((s,j)=>`<rect x="${60+j*165}" y="6" width="10" height="10" fill="${cols[j]}"/><text x="${74+j*165}" y="15">${s.name.replace(" (sample)","")}</text>`).join("");$("#ageSvg").innerHTML=g}
+
+function coaTable(el,coa,editable){const H=+$("#horizon").value,sc=segCov(coa,H);
+ el.innerHTML=`<tr><th>Segment</th><th>Choice</th><th class="n">Min coverage</th></tr>`+SEG.map(s=>`<tr><td>${s.name}</td><td>${editable?`<select data-s="${s.id}">${ACTS.map(a=>`<option${a===coa[s.id]?" selected":""}>${a}</option>`).join("")}</select>`:`<span class="tag ${coa[s.id]}">${coa[s.id]}</span>`}</td><td class="n ${sc[s.id]<+$("#cfloor").value?"bad":""}">${f1(sc[s.id])}%</td></tr>`).join("");
+ if(editable)el.querySelectorAll("select").forEach(x=>x.onchange=()=>{B[x.dataset.s]=x.value;renderCOA()})}
+function line(svg,series,floor,cap,lo,hi,fmt){const W=560,H=220,l=42,r=10,t=10,b=24,n=series[0].length;const X=i=>l+i*(W-l-r)/(n-1),Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));let g="";
+ for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eceff2"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`}
+ for(let i=0;i<n;i++)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">Y${i+1}</text>`;
+ if(floor!=null)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(floor)}" y2="${Y(floor)}" stroke="#a8322b" stroke-dasharray="4 3"/>`;
+ ["#4a6b2f","#a86412"].forEach((c,j)=>{if(series[j])g+=`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${series[j].map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`+series[j].map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.5" fill="${c}"><title>Y${i+1}: ${fmt(v)}</title></circle>`).join("")});svg.innerHTML=g}
+function renderCOA(){const H=+$("#horizon").value;
+ coaTable($("#coaA"),AC||B,false);coaTable($("#coaB"),B,true);const ra=simCOA(AC||B,H),rb=simCOA(B,H);
+ const k=(r)=>[`$${f0(sum(r,"tot"))}M`,`${f1(Math.min(...r.map(y=>y.rdy)))}%`,`${f1(r[H-1].age)} yrs`,`$${f0(Math.max(...r.map(y=>y.tot)))}M`];const ka=k(ra),kb=k(rb);
+ $("#cmpKpi").innerHTML=["Total spend","Lowest-year OR rate","Avg age at end","Peak year spend"].map((l,i)=>`<div class="kpi"><div class="l">${l}</div><div class="v"><span class="ok">${ka[i]}</span> <span class="muted small">A</span></div><div class="v" style="font-size:16px"><span class="warn">${kb[i]}</span> <span class="muted small">B</span></div></div>`).join("");
+ const rr=[...ra,...rb].map(y=>y.rdy);line($("#rdySvg"),[ra.map(y=>y.rdy),rb.map(y=>y.rdy)],+$("#rfloor").value,null,Math.min(70,...rr),100,v=>f0(v)+"%");
+ const cc=[...ra,...rb].map(y=>y.tot);line($("#costSvg"),[ra.map(y=>y.tot),rb.map(y=>y.tot)],+$("#budget").value,null,0,Math.max(+$("#budget").value*1.15,...cc),v=>f0(v));renderParts()}
+function runSearch(){const t0=performance.now(),r=search();if(!r.best){AC=null;$("#optNote").innerHTML=`<span class="bad">No combination meets all three floors</span> (${f0(r.n)} checked). Raise the budget cap or lower a floor.`;renderCOA();$("#robTbl").innerHTML="";return}
+ AC=r.best.c;$("#optNote").textContent=`Checked ${f0(r.n)} combinations in ${f0(performance.now()-t0)} ms; ${f0(r.feas)} meet the floors. COA A is the cheapest of those over the horizon.`;renderCOA();
+ const vars=[];[A.osGrowth*0.6,A.osGrowth,A.osGrowth*1.4].forEach(g=>[0.85,1,1.2].forEach(p=>vars.push({g,p})));const res=vars.map(v=>search(v).best);
+ $("#robTbl").innerHTML=`<tr><th>Segment</th><th>COA A choice</th><th class="n">Same choice in</th><th>Other choices seen</th></tr>`+SEG.map(s=>{const ch=res.filter(Boolean).map(b=>b.c[s.id]),same=ch.filter(c=>c===AC[s.id]).length,oth=[...new Set(ch.filter(c=>c!==AC[s.id]))];return`<tr><td>${s.name}</td><td><span class="tag ${AC[s.id]}">${AC[s.id]}</span></td><td class="n ${same<6?"warn":""}">${same} of ${ch.length}</td><td>${oth.map(o=>`<span class="tag ${o}">${o}</span>`).join(" ")||'<span class="muted">none</span>'}</td></tr>`}).join("")+(res.some(x=>!x)?`<tr><td colspan="4" class="muted small">${res.filter(x=>!x).length} of 9 variations had no feasible COA under the current floors.</td></tr>`:"")}
+function renderParts(){const sel=$("#partSeg");if(!sel.options.length)sel.innerHTML=SEG.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");const s=SEG.find(x=>x.id===sel.value),coa=AC||B,tempo=+$("#tempo").value;
+ const r=simSeg(s,coa[s.id],3);const yr1=r[0],ageF=Math.pow(1.03,yr1.age/yr1.veh-10);
+ $("#partTbl").innerHTML=`<tr><th>Part (sample)</th><th class="n">Failures per 100,000 mi</th><th class="n">Lead time (days)</th><th class="n">On hand</th><th class="n">Year-1 demand</th><th class="n">Demand during lead time</th><th>Flag</th></tr>`+
+ PARTS[s.id].map(p=>{const d=yr1.veh*A.miles*tempo/100000*p[1]*0.175*ageF,lt=d*p[2]/365,fl=lt>p[3];return`<tr><td>${p[0]}</td><td class="n">${(p[1]*0.175).toFixed(2)}</td><td class="n">${p[2]}</td><td class="n">${f0(p[3])}</td><td class="n">${f0(d)}</td><td class="n">${f0(lt)}</td><td>${fl?`<span class="bad">Short by ${f0(lt-p[3])}: reorder or pre-position</span>`:'<span class="ok">Covered</span>'}</td></tr>`}).join("")+`<tr><td colspan="7" class="muted small">Segment choice under the COA shown: <span class="tag ${coa[s.id]}">${coa[s.id]}</span>. Replacing or SLEPing a segment lowers average age and so lowers projected demand.</td></tr>`}
+function renderAsm(){$("#asmTbl").innerHTML=`<tr><th>Assumption</th><th class="n">Value</th><th>Government data that would replace it</th></tr>`+ASM.map(a=>`<tr><td>${a[1]}</td><td class="n"><input type="number" step="any" data-k="${a[0]}" value="${A[a[0]]}" style="width:80px"></td><td class="small">${a[2]}</td></tr>`).join("")+
+ `<tr><td>Segment counts, ages, prices, O&amp;S, requirements</td><td class="n muted">tab 1</td><td class="small">Fleet baseline: counts, variants, fleet age, service life, required quantities (CUI / limited distribution)</td></tr>`;
+ $$("#asmTbl input").forEach(x=>x.onchange=()=>{A[x.dataset.k]=+x.value;AC=null;renderFleet();renderCOA();$("#robTbl").innerHTML=""})}
+$$("#tabs button").forEach(b=>b.onclick=()=>{$$("#tabs button").forEach(x=>x.classList.toggle("on",x===b));$$("main>section").forEach(s=>s.classList.toggle("hide",s.id!==b.dataset.t))});
+$("#optBtn").onclick=runSearch;$("#optNote").textContent="Press the button to search all 3,125 combinations.";$("#resetBtn").onclick=()=>{B={L:"Retain",M:"Retain",H:"Retain",T:"Retain",W:"Retain"};renderCOA()};
+["#budget","#rfloor","#cfloor","#horizon"].forEach(s=>$(s).onchange=()=>{AC=null;$("#optNote").textContent="Constraints changed. Press the button to search again.";renderCOA();$("#robTbl").innerHTML=""});$("#partSeg").onchange=renderParts;$("#tempo").onchange=renderParts;
+renderFleet();renderAsm();renderCOA();runSearch();
+</script>
+</body>
+</html>
