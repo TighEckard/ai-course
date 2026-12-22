@@ -192,7 +192,7 @@ function submit(list){let out=[],n=0;list.forEach(i=>{const c=counts[i[0]]||0,r=
 const stPill=s=>({"Recount due":"p-warn","Found elsewhere":"p-info","Awaiting approval":"p-info","Closed":"p-ok"}[s]||"p-mut");
 const next=s=>({"Recount due":"Second counter recounts","Found elsewhere":"Confirm and move record","Awaiting approval":"Supervisor approves adjustment","Closed":"None"}[s]);
 function renderExc(){if($("#mapW").innerHTML)renderMap();const f=$("#excF").value;const rows=exc.filter(e=>f==="all"||e.st!=="Closed");
- $("#excTbl").innerHTML=rows.map(e=>`<tr><td><button class="btn sm" data-x="${e.id}">${e.id}</button></td><td>${e.loc}</td><td>${e.item}</td><td>${e.type}</td><td>${e.rec} / ${e.cnt}</td><td><span class="pill ${stPill(e.st)}">${e.st}</span></td><td class="small">${next(e.st)}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">No open exceptions.</td></tr>';
+ $("#excTbl").innerHTML=rows.map(e=>`<tr><td><button class="btn sm" data-x="${e.id}">${e.id}</button></td><td>${e.loc}</td><td>${e.item}</td><td>${e.type}</td><td>${e.rec} / ${e.st==="Recount due"?"hidden":e.cnt}</td><td><span class="pill ${stPill(e.st)}">${e.st}</span></td><td class="small">${next(e.st)}</td></tr>`).join("")||'<tr><td colspan="7" class="muted">No open exceptions.</td></tr>';
  $("#excTbl").querySelectorAll("[data-x]").forEach(b=>b.addEventListener("click",()=>detail(b.dataset.x)));kpis();renderAdj()}
 $("#excF").addEventListener("change",renderExc);
 function detail(id){const e=exc.find(x=>x.id===id);const reasons=causes.map(c=>`<option>${c[0]}</option>`).join("")+"<option>Count error (no adjustment)</option>";
