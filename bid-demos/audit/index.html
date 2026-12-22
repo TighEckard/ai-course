@@ -1,89 +1,230 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Activity audit screening</title>
-<meta name="description" content="A working demo of an audit screening console for web research tool activity. Auditors see every session screened, a ranked queue of sessions needing review with the reasons and evidence, and can adjudicate each one. Looks like a security operations dashboard with a queue, detail panel and coverage metrics.">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Activity audit screening: MAS and PAI tool audit console</title>
+<meta name="description" content="Working demonstration of an audit screening console for managed attribution and PAI tool activity, on synthetic data.">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#eceef0);--mut:light-dark(#5a5f66,#9aa0a8);--line:light-dark(#d4d6da,#2c2f34);--acc:#ff4f00;--ok:light-dark(#1d7a46,#4cc38a);--warn:light-dark(#a35b00,#ffb347)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:#eef0f3;--card:#fff;--ink:#14171a;--mut:#5b626b;--line:#d7dbe0;--acc:#c2410c;--blu:#1d4ed8;--ok:#15803d;--warn:#a16207;--bad:#b91c1c;--soft:#f6f7f9}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
-header{background:#111;color:#eceef0;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-header b{font-weight:600;font-size:17px}header small{color:#9aa0a8}
-main{max-width:1240px;margin:0 auto;padding:16px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
-.kpi span{display:block;color:var(--mut);font-size:13px}.kpi strong{font-size:28px;font-weight:600}
-.scale{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}.scale i{display:block;height:100%;background:var(--acc)}
-.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
-h2{font-size:16px;margin:0 0 10px;font-weight:600}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-select,button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 10px;min-height:40px;cursor:pointer}
-button:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:500;font-size:13px}
-tbody tr{cursor:pointer}tbody tr.sel{background:light-dark(#fff1ea,#2a1d16)}
-.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
-.h{background:var(--acc)}.m{background:#b07800}.l{background:#6b7280}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#14171a;color:#eef0f3;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header b{font-size:16px;font-weight:600}header small{color:#9aa1a9}
+.banner{background:#fff7ed;border-bottom:1px solid #fed7aa;color:#7c2d12;padding:6px 20px;font-size:13px}
+nav{background:var(--card);border-bottom:1px solid var(--line);padding:0 14px;display:flex;flex-wrap:wrap}
+nav button{border:0;background:none;padding:11px 12px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+nav .cnt{display:inline-block;margin-left:4px;padding:0 6px;border-radius:9px;background:#fee2e2;color:var(--bad);font-size:12px}
+main{max-width:1280px;margin:0 auto;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi span{display:block;color:var(--mut);font-size:12px}.kpi strong{font-size:24px;font-weight:600}.kpi em{font-style:normal;font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px;font-weight:600}h3{font-size:13px;margin:12px 0 4px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+select,button,input,textarea{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 9px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+textarea{width:100%;min-height:54px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px}
+tbody tr.click{cursor:pointer}tbody tr.sel{background:#fff1e8}
+.pill{display:inline-block;padding:0 7px;border-radius:9px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap}
+.h{background:var(--acc)}.m{background:var(--warn)}.l{background:#6b7280}.g{background:var(--ok)}.b{background:var(--blu)}.r{background:var(--bad)}
+.tag{display:inline-block;padding:0 6px;border:1px solid var(--line);border-radius:4px;font-size:11px;color:var(--mut);margin-right:4px}
+.tag.det{border-color:#93c5fd;color:#1e40af;background:#eff6ff}.tag.mod{border-color:#fcd34d;color:#92400e;background:#fffbeb}
 .st{font-size:12px;color:var(--mut)}
-.ev{border-left:3px solid var(--acc);padding:6px 10px;margin:8px 0;background:light-dark(#fafafa,#18191b)}
-.ev code{font-size:13px;overflow-wrap:anywhere}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.acts button.p{background:var(--ok);color:#fff;border-color:transparent}
-.acts button.v{background:var(--acc);color:#fff;border-color:transparent}
-.note{font-size:13px;color:var(--mut);margin-top:12px}
-.log{font-size:13px;max-height:180px;overflow:auto}
+.ev{border-left:3px solid var(--blu);padding:5px 9px;margin:6px 0;background:var(--soft)}
+.ev code{font-size:12px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts .p{background:var(--ok);color:#fff;border-color:transparent}.acts .v{background:var(--bad);color:#fff;border-color:transparent}.acts .e{background:var(--blu);color:#fff;border-color:transparent}
+.msg{margin-top:8px;font-size:13px;padding:6px 9px;border-radius:6px;background:#f0fdf4;color:#14532d;display:none}.msg.err{background:#fef2f2;color:#7f1d1d}
+pre{background:#14171a;color:#e5e7eb;padding:10px;border-radius:6px;font-size:12px;overflow:auto;max-height:260px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding:6px 0;border-bottom:1px solid var(--line)}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--mut);height:100%}
+.bars i{display:block;width:70%;background:var(--blu);border-radius:3px 3px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.hide{display:none}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 </style></head><body>
-<header><div><b>Activity audit screening</b> <small>MAS browser + PAI tool · daily run</small></div><small id="run"></small></header>
+<header><div><b>Activity audit screening</b> <small>Primary MAS browser + primary PAI tool · weekly audit cycle</small></div><small id="who">Signed in: auditor.demo (Auditor) · Rule set v14 · Model ctx-2.3</small></header>
+<div class="banner">Demonstration on synthetic data. No real users, personas, sites or activity are shown. Every function below runs in this page; nothing is sent anywhere.</div>
+<nav id="nav">
+<button data-t="queue" class="on">Review queue <span class="cnt" id="ncnt"></span></button>
+<button data-t="qc">Quality control</button>
+<button data-t="rules">Rules and indicators</button>
+<button data-t="sources">Sources and ingestion</button>
+<button data-t="reports">Reports</button>
+<button data-t="trail">Audit trail</button>
+</nav>
 <main>
 <div class="kpis" id="kpis"></div>
+
+<div id="t-queue">
 <div class="grid">
 <section><h2>Review queue</h2>
-<div class="bar"><select id="fs" aria-label="Filter by priority"><option value="">All priorities</option><option value="h">High</option><option value="m">Medium</option><option value="l">Low</option></select>
-<select id="ft" aria-label="Filter by tool"><option value="">Both tools</option><option>MAS browser</option><option>PAI tool</option></select>
-<select id="fa" aria-label="Filter by status"><option value="open">Open</option><option value="">All</option><option value="done">Adjudicated</option></select></div>
-<div class="scroll"><table><thead><tr><th>Priority</th><th>Session</th><th>User / persona</th><th>Why flagged</th></tr></thead><tbody id="q"></tbody></table></div>
+<div class="bar">
+<select id="fs" aria-label="Priority"><option value="">All priorities</option><option value="h">High</option><option value="m">Medium</option><option value="l">Low</option></select>
+<select id="ft" aria-label="Tool"><option value="">Both tools</option><option>MAS browser</option><option>PAI tool</option></select>
+<select id="fa" aria-label="Status"><option value="open">Open</option><option value="">All</option><option value="done">Closed</option><option value="esc">Escalated</option></select>
+</div>
+<table><thead><tr><th>Priority</th><th>Session</th><th>User / persona</th><th>Why flagged</th><th>Age</th></tr></thead><tbody id="q"></tbody></table>
+<p class="st">Sorted by priority, then age. Sessions screened with no rule or model hit are not queued; a random 2% of them go to Quality control as unflagged samples.</p>
 </section>
 <section id="det"></section>
 </div>
-<section style="margin-top:14px"><h2>Adjudication log</h2><div class="log" id="log"><span class="st">No decisions yet.</span></div></section>
-<p class="note">Demonstration with synthetic data. No real users, personas or activity are shown.</p>
+</div>
+
+<div id="t-qc" class="hide">
+<section><h2>Quality control: second review</h2>
+<p class="st">A second auditor re-reviews 10% of closed alerts and a 2% sample of unflagged sessions, without seeing the first decision until they record their own. Disagreements are counted and go to the supervisor.</p>
+<table><thead><tr><th>Item</th><th>Type</th><th>Summary</th><th>Your decision</th><th>First decision</th></tr></thead><tbody id="qcq"></tbody></table>
+<div class="msg" id="qcmsg"></div>
+</section>
+</div>
+
+<div id="t-rules" class="hide">
+<section><h2>Active rule set v<span id="rsv">14</span></h2>
+<p class="st">Rules are deterministic: the same record always gives the same result. Each rule has an owner, a version and exclusions that use context, so an expected term for a given tasking does not alert.</p>
+<table><thead><tr><th>ID</th><th>Rule</th><th>Match</th><th>Context exclusions</th><th>Hits (4 wk)</th><th>Precision</th><th>Version</th></tr></thead><tbody id="rt"></tbody></table>
+</section>
+<section><h2>Suggested indicators (model-generated, need human approval)</h2>
+<p class="st">The model proposes new terms or patterns from closed decisions. Nothing changes the rule set until a supervisor tests it against past records and approves it. Every approved change can be rolled back.</p>
+<div id="sug"></div>
+<div class="msg" id="sugmsg"></div>
+</section>
+</div>
+
+<div id="t-sources" class="hide">
+<div class="two">
+<section><h2>Connected sources</h2>
+<table><thead><tr><th>Source</th><th>Method</th><th>Last file</th><th>Records</th><th>Status</th></tr></thead><tbody id="srcs"></tbody></table>
+<p class="st">New tools are added with a field-mapping file to the common data model. Original records are kept unchanged next to the normalized copy, with the file checksum for provenance.</p>
+</section>
+<section><h2>Completeness checks, this cycle</h2><div id="chk"></div>
+<div class="acts"><button class="e" id="rerun">Re-ingest corrected file</button></div><div class="msg" id="srcmsg"></div></section>
+</div>
+<section><h2>Field mapping: PAI tool export to common data model</h2>
+<table><thead><tr><th>Source field</th><th>Common field</th><th>Notes</th></tr></thead><tbody>
+<tr><td>usr_id</td><td>user_id</td><td>Joined to the Government account list</td></tr>
+<tr><td>persona_ref</td><td>persona_id</td><td></td></tr>
+<tr><td>ts_start, ts_end</td><td>start_time, duration_s</td><td>Converted to UTC</td></tr>
+<tr><td>qry</td><td>search_terms</td><td>Kept verbatim</td></tr>
+<tr><td>rec_url, rec_title</td><td>url, page_title</td><td>Domain and category added at enrichment</td></tr>
+<tr><td>snap_ref</td><td>evidence_ref</td><td>Link to the stored snapshot or MAS playback</td></tr>
+</tbody></table></section>
+</div>
+
+<div id="t-reports" class="hide">
+<div class="two">
+<section><h2>Alerts per 1,000 sessions, last 6 weekly cycles</h2><div class="bars" id="bars1"></div><p class="st">Illustrative sample values, not results.</p></section>
+<section><h2>False-positive rate (closed as permissible)</h2><div class="bars" id="bars2"></div><p class="st">Falls as rule exclusions are tuned from reviewer decisions. Illustrative sample values.</p></section>
+</div>
+<section><h2>This cycle</h2><table><tbody id="rep"></tbody></table>
+<div class="acts"><button id="exp">Export closed alerts (CSV)</button></div><pre id="csv" class="hide"></pre></section>
+</div>
+
+<div id="t-trail" class="hide">
+<section><h2>Protected audit trail</h2>
+<p class="st">Every ingest, rule run, alert, decision, rule change and admin action is written once and chained by hash, so any edit or deletion breaks the chain. Each alert records the rule set version, model version and configuration used, so a reviewer can see exactly why it was flagged.</p>
+<div class="acts"><button class="e" id="verify">Verify chain</button></div><div class="msg" id="vmsg"></div>
+<table><thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Event</th><th>Hash</th></tr></thead><tbody id="tr"></tbody></table>
+</section>
+</div>
 </main>
 <script>
 {
-const users=['analyst.r','analyst.k','analyst.m','analyst.t','analyst.j','analyst.p'];
-const sessions=[
-{id:'S-24117',u:'analyst.k',p:'Persona 07',tool:'MAS browser',pr:'h',score:0.92,rule:'Personal account sign-in',why:'Signed in to a personal webmail account from a managed persona.',ev:[['09:42','mail.example-personal.com/login','Sign in','2m 10s'],['09:45','mail.example-personal.com/inbox','Inbox','6m 02s']],task:'Tasking: regional logistics reporting',model:'Session content does not match tasking; personal account use is prohibited under the use policy.'},
-{id:'S-24131',u:'analyst.t',p:'Persona 12',tool:'PAI tool',pr:'h',score:0.88,rule:'Out-of-scope subject',why:'Repeated lookups on a U.S. person not named in tasking.',ev:[['13:05','search: "J. Doe Springfield"','People search','3m 40s'],['13:11','record view: J. Doe (address history)','Profile','8m 15s']],task:'Tasking: foreign maritime shipping',model:'Subject and geography fall outside the approved mission; needs supervisor review.'},
-{id:'S-24102',u:'analyst.r',p:'Persona 03',tool:'MAS browser',pr:'m',score:0.64,rule:'Off-hours activity',why:'Long session outside the tasking window.',ev:[['23:18','news.example.org/world','World news','41m 00s']],task:'Tasking: regional open-source news monitoring, 0800-1700',model:'Content matches tasking; timing is unusual. Likely permissible; confirm overtime approval.'},
-{id:'S-24125',u:'analyst.m',p:'Persona 09',tool:'MAS browser',pr:'m',score:0.58,rule:'Prohibited category: social media direct message',why:'Opened direct-message page on a social platform.',ev:[['10:22','social.example.com/messages','Messages','1m 05s']],task:'Tasking: public sentiment tracking',model:'Brief visit, no message sent per page titles. Possibly accidental navigation.'},
-{id:'S-24140',u:'analyst.j',p:'Persona 02',tool:'PAI tool',pr:'l',score:0.31,rule:'New domain',why:'First use of a commercial data source by this user.',ev:[['14:40','vendor.example-data.com/search','Company search','12m 30s']],task:'Tasking: supply-chain entity research',model:'Consistent with tasking. New source flagged for awareness only.'},
-{id:'S-24109',u:'analyst.p',p:'Persona 05',tool:'MAS browser',pr:'l',score:0.27,rule:'Keyword: "weapon"',why:'Keyword match in page title.',ev:[['11:02','news.example.org/defense/procurement','Weapons procurement budget','5m 12s']],task:'Tasking: defense industry news',model:'Keyword is expected for this tasking. Low risk; kept for sampling.'}];
-const st={};let sel=sessions[0].id,log=[];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lbl={h:'High',m:'Medium',l:'Low'};
-function kpis(){const done=Object.keys(st).length;const k=[['Records screened today','18,432',100],['Sessions screened','1,206',100],['Flagged for review',sessions.length,sessions.length/1206*100*20],['Adjudicated',done+' of '+sessions.length,done/sessions.length*100]];
-$('kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><span>${a}</span><strong>${b}</strong><div class="scale"><i style="width:${Math.min(100,c)}%"></i></div></div>`).join('')}
+let RSV=14;let fixed=false;const MV='ctx-2.3';
+const sessions=[
+{id:'S-24117',u:'analyst.k',p:'Persona 07',tool:'MAS browser',pr:'h',age:'2 d',det:[['R-03','Personal account sign-in']],mod:0.92,why:'Signed in to a personal webmail account from a managed persona.',task:'Tasking: regional logistics reporting',assess:'Session content does not match tasking. Personal account use is prohibited under the use policy.',ev:[['09:42','mail.example-personal.com/login','Sign in','2m 10s'],['09:45','mail.example-personal.com/inbox','Inbox','6m 02s']],rec:'Violation likely. Recommend: confirm with MAS playback, then escalate to supervisor.'},
+{id:'S-24131',u:'analyst.t',p:'Persona 12',tool:'PAI tool',pr:'h',age:'1 d',det:[['R-07','People-search record view']],mod:0.88,why:'Repeated lookups on a person not named in tasking.',task:'Tasking: foreign maritime shipping',assess:'Subject and geography fall outside the approved mission. Search terms name an individual in a domestic city.',ev:[['13:05','search: "J. Doe Springfield"','People search','3m 40s'],['13:11','record view: J. Doe (address history)','Profile','8m 15s']],rec:'Needs follow-up. Recommend: escalate to supervisor for intelligence oversight review.'},
+{id:'S-24102',u:'analyst.r',p:'Persona 03',tool:'MAS browser',pr:'m',age:'3 d',det:[['R-11','Outside tasking window']],mod:0.41,why:'Long session outside the tasking window.',task:'Tasking: regional open-source news monitoring, 0800 to 1700',assess:'Content matches tasking; only the timing is unusual.',ev:[['23:18','news.example.org/world','World news','41m 00s']],rec:'Likely permissible. Recommend: confirm overtime approval, then close.'},
+{id:'S-24125',u:'analyst.m',p:'Persona 09',tool:'MAS browser',pr:'m',age:'1 d',det:[['R-05','Social media direct-message page']],mod:0.36,why:'Opened a direct-message page on a social platform.',task:'Tasking: public sentiment tracking',assess:'One-minute visit; page titles show no message composed. Possibly accidental navigation.',ev:[['10:22','social.example.com/messages','Messages','1m 05s']],rec:'Likely permissible. Recommend: check playback for any message sent.'},
+{id:'S-24144',u:'analyst.j',p:'Persona 02',tool:'PAI tool',pr:'m',age:'4 h',det:[],mod:0.67,why:'Model only: pattern of searches drifting from tasking topic.',task:'Tasking: supply-chain entity research',assess:'Searches move from company filings to a named employee\'s personal social profiles over 20 minutes. No single record breaks a rule.',ev:[['14:40','search: "Acme Freight officers"','Company search','6m 30s'],['14:52','social.example.com/user/rsmith','Profile','9m 12s']],rec:'Model-only alert (no rule fired). Review context before any finding.'},
+{id:'S-24109',u:'analyst.p',p:'Persona 05',tool:'MAS browser',pr:'l',age:'2 d',det:[['R-09','Keyword: weapon (page title)']],mod:0.08,why:'Keyword match in a page title.',task:'Tasking: defense industry news',assess:'Keyword is expected for this tasking. Low risk; kept for sampling.',ev:[['11:02','news.example.org/defense/procurement','Weapons procurement budget','5m 12s']],rec:'Likely permissible. Suggest adding a tasking-based exclusion for R-09.'}];
+const D={};// id -> {d, c, by, t}
+const rules=[
+{id:'R-03',n:'Personal account sign-in',m:'URL path /login on domains in personal-mail list',x:'None',h:14,pr:'93%',v:3},
+{id:'R-05',n:'Social media direct-message page',m:'URL contains /messages or /dm on social domains',x:'Tasking includes approved engagement',h:22,pr:'41%',v:2},
+{id:'R-07',n:'People-search record view',m:'PAI record type = person profile',x:'Subject named in tasking',h:31,pr:'68%',v:4},
+{id:'R-09',n:'Keyword: weapon',m:'Title or search terms contain weapon*',x:'None',h:57,pr:'12%',v:1},
+{id:'R-11',n:'Outside tasking window',m:'Session start outside approved hours by more than 60 min',x:'Overtime approval on file',h:19,pr:'26%',v:2}];
+const sugs=[
+{id:'SG-1',rule:'R-07',f:'m',val:'PAI record type = person profile, or search terms contain doxx*',t:'Add term "doxx*" to R-07 match list',why:'Seen in 4 sessions closed as Violation in the last 8 weeks, none closed as Permissible.',test:{hits:4,v:4,p:0},st:'Pending'},
+{id:'SG-2',rule:'R-09',f:'x',val:'Tasking category = defense industry',t:'Exclude R-09 when tasking category = defense industry',why:'51 of 57 R-09 hits in 4 weeks were closed as Permissible, all under defense-industry tasking.',test:{hits:51,v:0,p:51},st:'Pending'}];
+const qc=[{id:'S-23988',ty:'Closed alert',s:'R-05 direct-message page, 40 s visit',first:'Permissible'},{id:'S-23901',ty:'Closed alert',s:'R-07 people-search, subject in tasking',first:'Permissible'},{id:'U-55120',ty:'Unflagged sample',s:'PAI company search, 12 min, in tasking',first:'(not flagged)'}];
+const qcD={};
+let trail=[];
+function h32(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
+function tnow(){const t=new Date();return t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function add(actor,ev,time){const prev=trail.length?trail[trail.length-1].hash:'00000000';const t=time||tnow();const hash=h32(prev+'|'+t+'|'+actor+'|'+ev);trail.push({t,actor,ev,hash,prev})}
+[['06:00','system','Ingest MAS export mas_2026w50.csv: 18,432 records, checksum 9f3a...e1 OK'],['06:00','system','Ingest PAI export pai_2026w50.json: 6,210 records, checksum 41bc...07 OK'],['06:03','system','Screening run: rule set v14, model ctx-2.3, config c-0812. 1,206 sessions, 6 alerts'],['06:03','system','Completeness: PAI file missing 3 hours (02:00-05:00). Admin notified'],['07:10','supervisor.demo','Rule R-07 v4 approved (added exclusion: subject named in tasking)']].forEach(r=>add(r[1],r[2],r[0]));
+function kpis(){const closed=Object.values(D).filter(x=>x.d!=='Escalated').length;const esc_=Object.values(D).filter(x=>x.d==='Escalated').length;
+const k=[['Records screened this cycle',fixed?'25,030':'24,642','100% of both exports'],['Sessions screened','1,206','every session, not a sample'],['Alerts','6','5.0 per 1,000 sessions'],['Closed',closed+' of 6',esc_?esc_+' escalated':'reason required to close'],['Median time to decision','1.4 d','target under 3 d']];
+$('kpis').innerHTML=k.map(([a,b,c])=>`<div class="kpi"><span>${a}</span><strong>${b}</strong><br><em>${c}</em></div>`).join('');
+$('ncnt').textContent=sessions.filter(s=>!D[s.id]||D[s.id].d==='Escalated').length}
+let sel=sessions[0].id;
+function open_(s){return !D[s.id]}
 function queue(){const fs=$('fs').value,ft=$('ft').value,fa=$('fa').value;
-const rows=sessions.filter(s=>(!fs||s.pr==fs)&&(!ft||s.tool==ft)&&(!fa||(fa=='open'?!st[s.id]:st[s.id])));
-$('q').innerHTML=rows.map(s=>`<tr tabindex="0" data-id="${s.id}" class="${s.id==sel?'sel':''}"><td><span class="pill ${s.pr}">${lbl[s.pr]}</span><div class="st">${Math.round(s.score*100)}</div></td><td>${s.id}<div class="st">${esc(s.tool)}</div></td><td>${esc(s.u)}<div class="st">${esc(s.p)}</div></td><td>${esc(s.why)}${st[s.id]?`<div class="st">Decision: ${esc(st[s.id])}</div>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="st">Nothing matches these filters.</td></tr>'}
-function detail(){const s=sessions.find(x=>x.id==sel);if(!s){$('det').innerHTML='';return}
-$('det').innerHTML=`<h2>${s.id} · <span class="pill ${s.pr}">${lbl[s.pr]}</span></h2>
-<div class="st">${esc(s.u)} · ${esc(s.p)} · ${esc(s.tool)}</div>
-<p><b>Rule fired:</b> ${esc(s.rule)}<br><b>${esc(s.task)}</b></p>
-<p><b>Contextual assessment</b> (confidence ${Math.round(s.score*100)}%): ${esc(s.model)}</p>
-<h2>Evidence</h2>${s.ev.map(e=>`<div class="ev"><div class="st">${e[0]} · dwell ${e[3]}</div><code>${esc(e[1])}</code><div>${esc(e[2])}</div></div>`).join('')}
-<div class="st">Session playback link opens in the MAS console.</div>
-<div class="acts"><button class="p" data-d="Permissible">Permissible</button><button data-d="Needs follow-up">Needs follow-up</button><button class="v" data-d="Violation">Violation</button></div>`}
+const rows=sessions.filter(s=>(!fs||s.pr==fs)&&(!ft||s.tool==ft)&&(fa===''||(fa==='open'&&open_(s))||(fa==='done'&&D[s.id]&&D[s.id].d!=='Escalated')||(fa==='esc'&&D[s.id]&&D[s.id].d==='Escalated')));
+$('q').innerHTML=rows.map(s=>`<tr class="click ${s.id==sel?'sel':''}" tabindex="0" data-id="${s.id}"><td><span class="pill ${s.pr}">${lbl[s.pr]}</span></td><td>${s.id}<div class="st">${esc(s.tool)}</div></td><td>${esc(s.u)}<div class="st">${esc(s.p)}</div></td><td>${esc(s.why)}<div>${s.det.length?'<span class="tag det">rule</span>':''}${s.mod>=0.5?'<span class="tag mod">model</span>':''}</div>${D[s.id]?`<div class="st">${esc(D[s.id].d)}</div>`:''}</td><td class="st">${s.age}</td></tr>`).join('')||'<tr><td colspan="5" class="st">Nothing matches these filters.</td></tr>'}
+function detail(){const s=sessions.find(x=>x.id==sel);if(!s){$('det').innerHTML='<p class="st">Select a session.</p>';return}
+const d=D[s.id];
+$('det').innerHTML=`<h2>${s.id} <span class="pill ${s.pr}">${lbl[s.pr]}</span></h2>
+<div class="st">${esc(s.u)} · ${esc(s.p)} · ${esc(s.tool)} · flagged by rule set v${RSV}, model ${MV}, config c-0812</div>
+<p style="margin:8px 0 4px"><b>${esc(s.task)}</b></p>
+<h3>Why it was flagged</h3>
+${s.det.length?s.det.map(r=>`<div><span class="tag det">deterministic</span>${r[0]} ${esc(r[1])}</div>`).join(''):'<div class="st">No rule fired.</div>'}
+<div><span class="tag mod">model-based</span>Context score ${Math.round(s.mod*100)} of 100: ${esc(s.assess)}</div>
+<div class="st" style="margin-top:4px">${esc(s.rec)}</div>
+<h3>Evidence</h3>${s.ev.map(e=>`<div class="ev"><div class="st">${e[0]} · dwell ${e[3]}</div><code>${esc(e[1])}</code><div>${esc(e[2])}</div></div>`).join('')}
+<div class="st">Source record and MAS session playback open in the source tool (links are disabled in this demo).</div>
+${d?`<h3>Decision</h3><div><b>${esc(d.d)}</b> by ${esc(d.by)} at ${d.t}</div><div class="st">${esc(d.c)}</div>${d.d==='Escalated'?`<div class="acts"><button class="p" data-s="Permissible">Supervisor: permissible</button><button class="v" data-s="Violation">Supervisor: violation, refer</button></div>`:''}`:
+`<h3>Your decision</h3><textarea id="cm" placeholder="Reason (required). What did you check and why?"></textarea>
+<div class="acts"><button class="p" data-d="Permissible">Permissible</button><button class="v" data-d="Violation">Violation</button><button class="e" data-d="Escalated">Escalate to supervisor</button></div>`}
+<div class="msg" id="dmsg"></div>`}
 function draw(){kpis();queue();detail()}
 $('q').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(r){sel=r.dataset.id;draw()}});
-$('q').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-id]');if(r&&(e.key=='Enter'||e.key==' ')){e.preventDefault();sel=r.dataset.id;draw()}});
-$('det').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;st[sel]=b.dataset.d;const t=new Date();log.unshift(`${t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} · auditor.demo marked ${sel} as ${b.dataset.d}`);$('log').innerHTML=log.map(l=>`<div>${esc(l)}</div>`).join('');const nx=sessions.find(s=>!st[s.id]);if(nx)sel=nx.id;draw()});
+$('q').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-id]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=r.dataset.id;draw()}});
+$('det').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.d){const c=($('cm').value||'').trim();if(c.length<8){const m=$('dmsg');m.textContent='Add a reason of a few words before recording a decision.';m.className='msg err';m.style.display='block';return}
+D[sel]={d:b.dataset.d,c,by:'auditor.demo',t:tnow(),rs:'v'+RSV};add('auditor.demo',`${sel} ${b.dataset.d}: "${c}" (rule set v${RSV}, model ${MV})`);
+const nx=sessions.find(s=>!D[s.id]);if(nx&&b.dataset.d!=='Escalated')sel=nx.id;draw();reports();drawTrail();return}
+if(b.dataset.s){const prev=D[sel];D[sel]={rs:prev.rs,d:b.dataset.s,c:prev.c+' | Supervisor: '+(b.dataset.s==='Violation'?'confirmed, referred for follow-up':'reviewed, no violation'),by:'supervisor.demo',t:tnow()};add('supervisor.demo',`${sel} escalation closed as ${b.dataset.s}`);draw();reports();drawTrail()}});
 ['fs','ft','fa'].forEach(i=>$(i).addEventListener('change',queue));
-$('run').textContent='Last run '+new Date().toLocaleDateString()+' 06:00';
-draw();
+// QC
+function drawQC(){$('qcq').innerHTML=qc.map(q=>`<tr><td>${q.id}</td><td>${q.ty}</td><td>${esc(q.s)}</td><td>${qcD[q.id]?esc(qcD[q.id]):`<button data-q="${q.id}" data-v="Permissible">Permissible</button> <button data-q="${q.id}" data-v="Needs follow-up">Needs follow-up</button>`}</td><td>${qcD[q.id]?esc(q.first)+(qcD[q.id]===q.first||(q.first==='(not flagged)'&&qcD[q.id]==='Permissible')?' <span class="ok">agree</span>':' <span class="bad">disagree, sent to supervisor</span>'):'<span class="st">hidden until you decide</span>'}</td></tr>`).join('')}
+$('qcq').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;qcD[b.dataset.q]=b.dataset.v;const q=qc.find(x=>x.id===b.dataset.q);const agree=b.dataset.v===q.first||(q.first==='(not flagged)'&&b.dataset.v==='Permissible');add('qc.demo',`QC ${q.id}: ${b.dataset.v} (${agree?'agrees':'disagrees'} with first review)`);drawQC();drawTrail();
+const n=Object.keys(qcD).length,a=qc.filter(x=>qcD[x.id]&&(qcD[x.id]===x.first||(x.first==='(not flagged)'&&qcD[x.id]==='Permissible'))).length;const m=$('qcmsg');m.textContent=`QC agreement so far: ${a} of ${n}.`;m.className='msg';m.style.display='block'});
+// rules
+function drawRules(){$('rsv').textContent=RSV;$('rt').innerHTML=rules.map(r=>`<tr><td>${r.id}</td><td>${esc(r.n)}</td><td class="st">${esc(r.m)}</td><td class="st">${esc(r.x)}</td><td>${r.h}</td><td>${r.pr}</td><td>v${r.v}</td></tr>`).join('');
+$('sug').innerHTML=sugs.map(s=>`<div class="ev" style="border-left-color:#d97706"><b>${s.id}</b> <span class="tag mod">model-suggested</span> ${esc(s.t)} <span class="pill ${s.st==='Approved'?'g':s.st==='Rejected'?'r':s.st==='Rolled back'?'l':'m'}">${s.st}</span>
+<div class="st">Why: ${esc(s.why)}</div>${s.tested?`<div class="st">Back-test on last 8 weeks of closed decisions: ${s.test.hits} records affected; ${s.test.v} were Violations, ${s.test.p} were Permissible.</div>`:''}
+<div class="acts">${s.st==='Pending'?`<button data-g="${s.id}" data-a="test">Test against past records</button><button class="p" data-g="${s.id}" data-a="ok" ${s.tested?'':'disabled'}>Approve</button><button data-g="${s.id}" data-a="no">Reject</button>`:s.st==='Approved'?`<button data-g="${s.id}" data-a="rb">Roll back</button>`:''}</div></div>`).join('')}
+$('sug').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;const s=sugs.find(x=>x.id===b.dataset.g);const m=$('sugmsg');
+if(b.dataset.a==='test'){s.tested=true;add('supervisor.demo',`${s.id} back-tested: ${s.test.hits} records, ${s.test.v} violations, ${s.test.p} permissible`)}
+else if(b.dataset.a==='ok'){s.st='Approved';RSV++;{const r=rules.find(x=>x.id===s.rule);s.old=r[s.f];r[s.f]=s.val;r.v++}add('supervisor.demo',`${s.id} approved. Rule set v${RSV} active from next run`);m.textContent=`Rule set is now v${RSV}. The next screening run uses it; past alerts keep the version they were scored with.`;m.className='msg';m.style.display='block'}
+else if(b.dataset.a==='no'){s.st='Rejected';add('supervisor.demo',`${s.id} rejected`)}
+else if(b.dataset.a==='rb'){s.st='Rolled back';RSV++;{const r=rules.find(x=>x.id===s.rule);r[s.f]=s.old;r.v++}add('supervisor.demo',`${s.id} rolled back. Rule set v${RSV}`);m.textContent=`Rolled back. Rule set is now v${RSV}.`;m.className='msg';m.style.display='block'}
+drawRules();drawTrail();$('who').textContent=`Signed in: auditor.demo (Auditor) · Rule set v${RSV} · Model ${MV}`});
+// sources
+
+function drawSrc(){$('srcs').innerHTML=`<tr><td>Primary MAS browser</td><td>Scheduled export (CSV) to secure bucket</td><td>mas_2026w50.csv</td><td>18,432</td><td><span class="pill g">Complete</span></td></tr><tr><td>Primary PAI tool</td><td>Batch export (JSON) via SFTP</td><td>pai_2026w50${fixed?'_r2':''}.json</td><td>${fixed?'6,598':'6,210'}</td><td><span class="pill ${fixed?'g':'m'}">${fixed?'Complete':'Gap found'}</span></td></tr><tr><td>Second PAI tool (planned)</td><td>API pull, every 4 h</td><td>n/a</td><td>n/a</td><td><span class="pill l">Mapping drafted</span></td></tr>`;
+$('chk').innerHTML=[['ok','Row counts match source manifest (MAS)'],['ok','Checksums verified on both files'],['ok','All required fields present; 12 malformed rows quarantined, not dropped'],[fixed?'ok':'bad',fixed?'PAI hours 02:00 to 05:00 now present':'PAI export missing 3 hours (02:00 to 05:00). Admin notified at 06:03'],['ok','No schema change since last cycle (field list hash unchanged)']].map(([c,t])=>`<div class="${c}">${c==='ok'?'&#10003;':'&#9888;'} <span style="color:var(--ink)">${t}</span></div>`).join('');$('rerun').disabled=fixed}
+$('rerun').addEventListener('click',()=>{fixed=true;add('admin.demo','Re-ingest pai_2026w50_r2.json: 6,598 records, gap closed; 388 new records screened, 0 new alerts');drawSrc();drawTrail();kpis();const m=$('srcmsg');m.textContent='Corrected file ingested. The 388 new records were screened; none needed review.';m.className='msg';m.style.display='block'});
+// reports
+function bars(id,vals,unit){$(id).innerHTML=vals.map((v,i)=>`<div><span>${v}${unit}</span><i style="height:${v/Math.max(...vals)*85}%"></i>W${45+i}</div>`).join('')}
+function reports(){const c=Object.entries(D);const p=c.filter(x=>x[1].d==='Permissible').length,v=c.filter(x=>x[1].d==='Violation').length,e=c.filter(x=>x[1].d==='Escalated').length;
+$('rep').innerHTML=[['Alerts raised',6],['Closed permissible',p],['Closed violation',v],['Escalated, open',e],['Open, not yet reviewed',6-c.length],['Reviewer workload','1 auditor, est. 1.5 h this cycle'],['QC agreement',Object.keys(qcD).length?`${qc.filter(x=>qcD[x.id]&&(qcD[x.id]===x.first||(x.first==='(not flagged)'&&qcD[x.id]==='Permissible'))).length} of ${Object.keys(qcD).length}`:'not started']].map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}
+$('exp').addEventListener('click',()=>{const rows=[['session_id','tool','user','decision','reviewer','reason','rule_set','model']];sessions.forEach(s=>{if(D[s.id])rows.push([s.id,s.tool,s.u,D[s.id].d,D[s.id].by,D[s.id].c,D[s.id].rs,MV])});$('csv').textContent=rows.length>1?rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'):'No closed alerts yet. Record a decision in the Review queue first.';$('csv').classList.remove('hide');add('auditor.demo','Exported closed alerts CSV ('+(rows.length-1)+' rows)');drawTrail()});
+// trail
+function drawTrail(){$('tr').innerHTML=trail.slice().reverse().map((r,i)=>`<tr><td>${trail.length-i}</td><td>${r.t}</td><td>${esc(r.actor)}</td><td>${esc(r.ev)}</td><td><code>${r.hash}</code></td></tr>`).join('')}
+$('verify').addEventListener('click',()=>{let ok=true,prev='00000000';for(const r of trail){if(r.prev!==prev||h32(prev+'|'+r.t+'|'+r.actor+'|'+r.ev)!==r.hash){ok=false;break}prev=r.hash}const m=$('vmsg');m.textContent=ok?`Chain intact: ${trail.length} entries, each hash matches its predecessor.`:'Chain broken.';m.className=ok?'msg':'msg err';m.style.display='block'});
+// tabs
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['queue','qc','rules','sources','reports','trail'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==b.dataset.t))});
+bars('bars1',[11.2,9.8,8.1,6.9,5.6,5.0],'');bars('bars2',[71,64,55,49,42,38],'%');
+draw();drawQC();drawRules();drawSrc();reports();drawTrail();
 }
 </script></body></html>
