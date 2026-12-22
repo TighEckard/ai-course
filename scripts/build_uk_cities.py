@@ -159,6 +159,38 @@ NOTES.update({
 'kidderminster-uk':"Kidderminster is a Worcestershire town on the River Stour that was long famous for carpet making, and it is the home of the Severn Valley Railway's northern terminus.",
 'barrow-in-furness-uk':'Barrow-in-Furness is a Cumbrian town at the end of the Furness peninsula, long known for shipbuilding, including submarines, and for the ruins of Furness Abbey nearby.',
 })
+NOTES.update({
+'scunthorpe-uk':'Scunthorpe is a North Lincolnshire town that grew around its steelworks after iron ore was found there in the 1860s, and it is still one of the best-known steel towns in England.',
+'bracknell-uk':'Bracknell is a Berkshire town that was designated as a new town in 1949 and has grown into a business and shopping centre on the edge of Windsor Great Park and the Thames Valley.',
+'barnsley-uk':'Barnsley is a South Yorkshire market town with a long coal-mining history, and its large covered market and the Cannon Hall Museum and parkland nearby are popular with visitors.',
+'corby-uk':'Corby is a Northamptonshire town that was designated as a new town in 1950 around its steelworks, and many Scottish steelworkers moved there, so it still holds its own Highland Gathering.',
+'paignton-uk':'Paignton is a Devon seaside town on the English Riviera, with a sandy beach, a Victorian pier and Paignton Zoo, and the Dartmouth Steam Railway starts there.',
+'widnes-uk':'Widnes is a Halton town on the north bank of the River Mersey with a history in the chemical industry, and the Mersey Gateway Bridge now links it with Runcorn.',
+'runcorn-uk':'Runcorn is a Cheshire town on the south bank of the River Mersey that was designated as a new town in 1964, and Norton Priory Museum and Gardens is on its edge.',
+'dewsbury-uk':'Dewsbury is a West Yorkshire town in the old heavy woollen district, known for recycling wool into cloth, and its Minster dates back to Anglo-Saxon times.',
+'stroud-uk':'Stroud is a Gloucestershire market town in the Cotswolds, once a centre of the wool cloth trade, and it is known for its weekly farmers market.',
+'kettering-uk':'Kettering is a Northamptonshire town whose boot and shoe trade shaped its growth, and it is home to the Alfred East Art Gallery and Wicksteed Park, one of the oldest leisure parks in the country.',
+'gravesend-uk':'Gravesend is a Kent town on the south bank of the Thames, where Pocahontas was buried in 1617 at St George\'s Church, and a foot ferry still crosses the river to Tilbury.',
+'eastleigh-uk':'Eastleigh is a Hampshire town that grew around its railway works, and Southampton Airport is located there.',
+'dartford-uk':'Dartford is a Kent town beside the Dartford Crossing over the Thames, and it was the home town of Mick Jagger and Keith Richards of the Rolling Stones.',
+'morecambe-uk':'Morecambe is a Lancashire seaside town on Morecambe Bay, with a statue of the comedian Eric Morecambe on the promenade and the Art Deco Midland Hotel.',
+'bridgend-uk':'Bridgend is a county borough town in south Wales, with the ruined Newcastle Castle and a large designer outlet, and Ogmore Castle and the Glamorgan Heritage Coast are close by.',
+'neath-uk':'Neath is a town in Neath Port Talbot in south Wales, with the ruins of Neath Abbey and the remains of the Roman fort of Nidum, and waterfall country starts a short way up the valley.',
+'northwich-uk':'Northwich is a Cheshire town built on the salt industry, and the Anderton Boat Lift, which lifts boats between two waterways, is just outside the town.',
+'bexhill-on-sea-uk':'Bexhill-on-Sea is an East Sussex seaside town with the modernist De La Warr Pavilion, and it hosted some of the first motor races in Britain in 1902.',
+'ashton-under-lyne-uk':'Ashton-under-Lyne is the main town of Tameside in Greater Manchester, with a large market hall and the Portland Basin Museum beside the canal.',
+'newark-on-trent-uk':'Newark-on-Trent is a Nottinghamshire market town on the River Trent, where King John died at Newark Castle in 1216, and it hosts large antiques fairs.',
+'bridgwater-uk':'Bridgwater is a Somerset town on the River Parrett, known for its Guy Fawkes Carnival each November, which is one of the largest illuminated carnivals in the world.',
+'chippenham-uk':'Chippenham is a Wiltshire market town on the River Avon that the Great Western Railway reached in 1841, and Lacock Abbey and village are just south of it.',
+'trowbridge-uk':'Trowbridge is the county town of Wiltshire, once a centre of the West of England woollen cloth trade, and the Kennet and Avon Canal passes nearby.',
+'aldershot-uk':'Aldershot is a Hampshire town known as the Home of the British Army, and the Aldershot Military Museum tells the story of the garrison.',
+'cleethorpes-uk':'Cleethorpes is a seaside resort in North East Lincolnshire on the Humber estuary, with a long sandy beach, a pier and the Cleethorpes Coast Light Railway.',
+'glenrothes-uk':'Glenrothes is a Fife town designated as a new town in 1948, and it is the administrative centre of Fife with Riverside Park at its heart.',
+'airdrie-uk':'Airdrie is a North Lanarkshire town with a public library and observatory dating from the 1890s, and it grew with local coal and iron.',
+'coatbridge-uk':'Coatbridge is a North Lanarkshire town known as the iron burgh, and the Summerlee Museum of Scottish Industrial Life stands on the site of old ironworks.',
+'motherwell-uk':'Motherwell is the main town of North Lanarkshire, long known for its steelworks, and it has Dalzell Estate and the Motherwell Heritage Centre.',
+'irvine-uk':'Irvine is a North Ayrshire coastal town designated as a new town in 1966, with the Scottish Maritime Museum in the harbour and Eglinton Country Park nearby.',
+})
 def slugify(n):
     n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n)).strip('-')
