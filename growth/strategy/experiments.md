@@ -22,6 +22,7 @@ Each row: idea, how it brings traffic or sales, success signal.
 | 2026-12-13 | Eventbrite | Checked Browser 1: logged out (accounts.eventbrite.com) | n/a | n/a | Waiting on login |
 | 2026-12-13 | Meetup | Checked Browser 1: logged out | n/a | n/a | Waiting on login |
 | 2026-12-16 | Lead magnet (#6) | Browser run BLOCKED: only Thomas's Chrome is connected (Google account thomaslancheros06), so no listings submitted and nothing done in it. Cloud-only instead: found /ai-cheat-sheet/ (printable, src=cheatsheet links) existed but was not in the sitemap; added it. | https://riside.com/ai-cheat-sheet/ | Eventbrite event live since Dec 13, no src=eventbrite data yet; 13 signups total, 0 paid | Pending; next run needs eckartig Chrome (Browser 1 deviceId 1226a35e) for libcal/Patch/AllEvents |
+| 2026-12-23 | AllEvents (#1) + checklist asset (#14) | Browser 1 verified as eckartig0. AllEvents create-event redirects to Sign in, so BLOCKED (login needed; Patch same pattern, not tried). Cloud-only instead: built /scam-check/ (8-question client-side checklist, nothing stored, printable, in sitemap) as a linkable asset for library/senior-center resource pages and the authority builder. | https://riside.com/?src=scamcheck#reserve | New today, no data yet; 13 signups total, 0 paid | Pending: check src=scamcheck and backlinks in 1-2 weeks |
 
 ## Ready-to-paste Eventbrite listing
 - Title: Free Live AI Class for Beginners (Zoom, small group)
