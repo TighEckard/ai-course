@@ -72,20 +72,34 @@ code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.b{background:var(--badbg);color:var(--bad)}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#102a36;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
-@media print{header,nav,.banner,.noprint,.toast{display:none!important}.tab{display:none!important}.tab.printme{display:block!important}.doc{box-shadow:none;border:0}main{padding:0}.grid{display:block}.grid>.card:first-child{display:none}}
+header .aisw{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:#d6e6ea}
+.sw{position:relative;width:42px;height:22px;border-radius:11px;background:#5b6b78;border:0;cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:#2fb39f}.sw.on::after{left:23px}
+body.noai .aiOnly{display:none!important}
+.aibox{border:1px solid #b9d7f0;background:#f2f8fd;border-radius:8px;padding:10px;margin-top:8px;font-size:13px}
+.aibox .hd{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:#2a5a86;margin-bottom:6px}
+.aitag{background:#dcebf8;color:#1f4f7a;border-radius:10px;padding:1px 7px;font-size:11px}
+.prep{background:#fff4e0;color:#9a5b00;border-radius:10px;padding:1px 7px;font-size:11px}
+.btn.ai{background:#1f5f99}.btn.ai.sec{background:#fff;color:#1f5f99;border:1px solid #1f5f99}
+.rec{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.55}}
+canvas.scan{width:100%;border:1px solid var(--line);border-radius:6px;background:#f6f3ea}
+@media print{#t-batch.printme>.card>*:not(#printArea){display:none!important}header,nav,.banner,.noprint,.toast{display:none!important}.tab{display:none!important}.tab.printme{display:block!important}.doc{box-shadow:none;border:0}main{padding:0}.grid{display:block}.grid>.card:first-child{display:none}}
 </style>
 </head>
 <body>
 <header>
   <h1>Kalimba Field &amp; Forms</h1>
   <span class="sub">Offline-first field work and document automation modules for a modular child welfare system</span>
+  <span class="aisw" title="State administrator setting">AI assistance (State setting) <button class="sw on" id="aiSw" aria-label="Turn AI assistance on or off"></button> <b id="aiSwTxt">On</b> <button class="btn sec sm" id="resetBtn" style="margin-left:10px;background:transparent;color:#d6e6ea;border-color:#6d8793">Reset demo</button></span>
 </header>
-<div class="banner">Working demonstration on invented sample data. No real person, case or agency record is shown. Everything runs in this browser; nothing is sent anywhere.</div>
+<div class="banner">Working demonstration on invented sample data. No real person, case or agency record is shown. Everything runs in this browser. AI drafts marked "prepared sample" are pre-written examples of what the production model returns for the sample notes; live dictation uses your browser's own speech service.</div>
 <nav>
   <button data-t="field" class="on">1. Field app (offline)</button>
   <button data-t="sync">2. Sync, conflicts and audit</button>
   <button data-t="forms">3. Forms, redaction and e-signature</button>
   <button data-t="batch">4. Batch documents</button>
+  <button data-t="scan" class="aiOnly">5. Read scanned papers (AI)</button>
 </nav>
 <main>
 
@@ -106,7 +120,7 @@ code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
    <h3>Try it</h3>
    <ol class="mut" style="padding-left:18px;margin:0">
     <li>Tap <b>Online</b> on the phone to go offline.</li>
-    <li>Open a visit, fill it in, add a photo and signature, save.</li>
+    <li>Open a visit, tap <b>Use sample recording</b> (or dictate), then <b>Draft visit summary</b> and approve it.</li><li>Add a photo and signature, save.</li>
     <li>Open tab 2 to see the queue, the encrypted copy on the device, and the sync.</li>
    </ol>
    <h3>Encrypted copy stored on this device right now</h3>
@@ -117,6 +131,7 @@ code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
     <tr><td>Works with no signal</td><td class="mut">Visit lists, case summaries and forms are cached for the worker's assigned cases only.</td></tr>
     <tr><td>Photos and documents</td><td class="mut">Captured straight from the camera, stored encrypted, kept out of the phone's photo gallery.</td></tr>
     <tr><td>Time and place stamp</td><td class="mut">Each contact records start and end time and location (if the worker allows it), for contact-timeliness measures.</td></tr>
+    <tr class="aiOnly"><td>Voice notes and draft summaries</td><td class="mut">The worker talks, the app transcribes, and an AI draft turns it into a clean visit summary. Nothing is saved until the worker approves it. Runs on closed models in the State's government cloud; the State can switch it off at the top of the page.</td></tr>
     <tr><td>Safety first</td><td class="mut">A "safety concern" answer flags the supervisor immediately once any signal returns.</td></tr>
    </table>
   </div>
@@ -183,8 +198,18 @@ code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
  <div class="card">
   <h2>Batch generation: foster home licenses due this month</h2>
   <p class="mut" style="margin-top:0">Licensing staff currently prepare these one at a time. Here every approved home with a license due is filled from the licensing record, checked, and queued for signature in one step. Problems are stopped before printing, not after.</p>
-  <div class="row"><button class="btn" id="batchBtn">Generate all due licenses</button><span class="mut" id="batchNote"></span></div>
+  <div class="row"><button class="btn" id="batchBtn">Generate all due licenses</button><button class="btn sec" id="batchSign" disabled>Sign all ready (supervisor)</button><button class="btn sec" id="batchPrint" disabled>Print all signed</button><span class="mut" id="batchNote"></span></div>
   <table style="margin-top:12px" id="batchTable"><thead><tr><th>#</th><th>Home (sample)</th><th>County</th><th>Capacity</th><th>Ages</th><th>Effective</th><th>Check</th></tr></thead><tbody></tbody></table>
+  <div id="printArea" style="display:none"></div>
+ </div>
+</section>
+<section class="tab" id="t-scan">
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="card"><h2>Scanned court order (sample)</h2>
+   <div class="mut">Court orders and provider paperwork still arrive on paper. The reader pulls the key details into fields, each boxed where it came from, for a person to confirm. In production it runs on closed models inside the State's government cloud.</div>
+   <canvas class="scan" id="scanCv" width="560" height="330" style="margin-top:8px"></canvas>
+   <div class="row" style="margin-top:8px"><button class="btn ai" id="extractBtn">Extract details</button></div></div>
+  <div class="card"><h2>Details found</h2><div id="extractOut" class="mut">Press "Extract details".</div></div>
  </div>
 </section>
 </main>
@@ -205,6 +230,28 @@ const CASES=[
  {id:"C-25-03390",family:"Bell family",child:"A. Bell (age 2)",sib:"R. Bell (age 9)",caregiver:"Sam Bell",type:"Informal adjustment",county:"Greene",addr:"77 County Rd 400 S, Bloomfield",due:"Safety plan review",ssn:"XXX-XX-1158",dob:"2024-05-30",reporter:"Hospital social worker",court:"(informal, no petition)",cause:"n/a",goal:"Close informal adjustment by Mar 2027",svc:["Safe sleep education","Home visiting (HFI referral)"],hearing:""}
 ];
 const HOMES=["Alder","Brookside","Carver","Dunmore","Ellison","Fairchild","Garrow","Hollis","Ingram","Jessup","Kendrick","Lowell","Marsh","Northcott","Oakes","Prentice","Quill","Ridley","Stanton","Thorne","Upton","Vance","Whitlock","Yardley"].map((n,i)=>({name:n+" foster home",county:["Monroe","Owen","Greene","Lawrence","Brown","Morgan"][i%6],cap:[2,3,4,2,5,3][i%6],ages:["0-5","0-12","6-17","0-17","0-5","12-17"][i%6],bg:i===6?"expired":"current",train:i===15?"short 4 hrs":"complete",lic:"FH-"+(40210+i*7)}));
+
+/* ---------- AI samples (prepared examples, invented) ---------- */
+const DICT={
+"C-24-10871":"okay so home visit with Dana and both kids, J and M. house was clean, fridge had food, kids' beds set up in the back room. talked to J alone on the porch for about ten minutes, J said school is going good and mom has been taking them to the library on saturdays. no marks or injuries I could see on either child. Dana finished week three of the parenting class and showed me the certificate. still waiting on the substance use assessment results from the provider, Dana says she signed the release. plan is to see them again the week of the eighteenth and I'll call the provider about the results before then.",
+"C-25-02214":"placement visit at Grace Mensah's house, T is thirteen. T has his own room, it's tidy. we talked privately in his room, he says he likes living with his aunt but misses his mom, the supervised visits are twice a week and he wants more time. therapy is still weekly, he says it helps sometimes. Grace asked about the kinship stipend because the payment was late in December. no safety concerns. next visit planned for early January.",
+"C-25-03390":"visit with Sam Bell, A is two and R is nine. A was napping in the crib when I got there, crib was clear, no blankets or pillows, so that's good. R was home from school sick, said he's fine. Sam has the HFI home visitor coming every other week now. Sam asked if the informal adjustment can close in March like we talked about. home was fine, no hazards seen. I reviewed the safety plan with Sam and he signed it."};
+const DRAFT={
+"C-24-10871":"Face-to-face home visit with caregiver Dana Harlow and both children. Home was clean with adequate food; children's sleeping arrangements were observed. J. Harlow was interviewed privately for about 10 minutes and reported school is going well and that the caregiver takes the children to the library on Saturdays. No marks or injuries observed on either child. Caregiver completed week 3 of parenting education and showed the certificate. Substance use assessment results are pending from the provider; caregiver reports signing the release.\n\nFollow-up: contact the provider for assessment results before the next visit. Next visit: week of Jan 18.",
+"C-25-02214":"Placement visit at the kinship home of Grace Mensah. T. Okafor (13) has his own room, which was tidy. T. was interviewed privately; he reports liking the placement, missing his mother, and wanting more than the current twice-weekly supervised parenting time. Weekly therapy continues; T. reports it helps at times. Caregiver reported the December kinship stipend payment was late. No safety concerns observed.\n\nFollow-up: check the December stipend payment status; discuss parenting time with the team. Next visit: early January.",
+"C-25-03390":"Home visit with caregiver Sam Bell. A. Bell (2) was asleep in a crib with no loose bedding, consistent with the safe sleep plan. R. Bell (9) was home from school ill and reported feeling fine. HFI home visiting now occurs every other week. No hazards observed. Safety plan reviewed with the caregiver and signed. Caregiver asked about closing the informal adjustment in March as discussed.\n\nFollow-up: assess readiness for closure at the next review."};
+let AI=true;
+function aiAudit(m){audit("[AI] "+m)}
+$("#aiSw").onclick=()=>{AI=!AI;$("#aiSw").classList.toggle("on",AI);$("#aiSwTxt").textContent=AI?"On":"Off";document.body.classList.toggle("noai",!AI);if(!AI&&$("#t-scan").classList.contains("on"))$("nav button[data-t=field]").click();audit(`State administrator turned AI assistance ${AI?"ON":"OFF"}; all other functions unchanged`);toast(AI?"AI assistance on":"AI assistance off. Everything else works the same.")};
+/* scanned document */
+function drawScan(){const cv=$("#scanCv"),g=cv.getContext("2d");g.fillStyle="#f6f3ea";g.fillRect(0,0,cv.width,cv.height);
+ g.save();g.translate(280,165);g.rotate(-0.012);g.translate(-280,-165);g.fillStyle="#2b2b2b";
+ g.font="bold 15px Georgia";g.textAlign="center";g.fillText("IN THE OWEN CIRCUIT COURT (SAMPLE)",280,34);g.font="13px Georgia";g.fillText("ORDER ON PERIODIC CASE REVIEW",280,54);
+ g.textAlign="left";g.font="12.5px Georgia";
+ const L=["Cause No. 60C01-2511-JC-000041","In the matter of: T.O., a child (DOB on file)","","The Court, having reviewed the report of the Department,","now FINDS and ORDERS:","1. The child shall remain in relative care with Grace Mensah.","2. Parenting time with the mother shall be increased to three","   supervised visits per week, effective immediately.","3. The Department shall file a progress report by 02/04/2027.","4. Next review hearing: February 11, 2027 at 9:00 a.m.","","SO ORDERED this 16th day of December, 2026.        Judge (sample)"];
+ L.forEach((t,i)=>g.fillText(t,40,86+i*19));g.restore();
+ const id=g.getImageData(0,0,cv.width,cv.height);for(let i=0;i<id.data.length;i+=4){const n=(Math.random()-.5)*26;id.data[i]+=n;id.data[i+1]+=n;id.data[i+2]+=n}g.putImageData(id,0,0);}
+const EXTRACT=[["Cause number","60C01-2511-JC-000041",.99,86],["Placement","Relative care: Grace Mensah",.97,181],["Parenting time","3 supervised visits per week, effective now",.94,200],["Report due","02/04/2027",.98,238],["Next hearing","02/11/2027, 9:00 AM",.98,257],["Order date","12/16/2026",.96,295]];
 
 /* ---------- crypto ---------- */
 let KEY=null;
@@ -233,7 +280,10 @@ function renderPhone(){
   $$("#pbody .visit").forEach(v=>v.onclick=()=>{curCase=CASES.find(c=>c.id===v.dataset.id);view="form";photos=[];renderPhone();});
  } else {
   const c=curCase;$("#pTitle").textContent=c.family;
+  const hist=synced.filter(x=>x.caseId===c.id);
   p.innerHTML=`<div class="mut">${esc(c.child)}${c.sib?", "+esc(c.sib):""} · caregiver ${esc(c.caregiver)}</div>
+  <div class="mut" style="margin-top:4px">Goal: ${esc(c.goal)}${c.hearing?" · Next hearing "+esc(c.hearing):""}</div>
+  <details style="margin-top:6px;font-size:13px"><summary>Case history (${hist.length+1} contacts)</summary>${hist.map(x=>`<div class="mut" style="margin:4px 0">${esc(new Date(x.captured).toLocaleDateString())}: ${esc(x.type)}. ${esc(x.note.slice(0,120))}${x.note.length>120?"…":""}</div>`).join("")}<div class="mut" style="margin:4px 0">12/16/2026: Home visit, face to face. Services on track; children observed safe.</div></details>
   <label>Contact type</label><select id="fType"><option>Home visit, face to face</option><option>Placement visit</option><option>Unannounced visit</option><option>Attempted contact, no one home</option></select>
   <label>Children seen</label>
   <div class="chk"><input type="checkbox" id="seen1" checked><span>${esc(c.child)}: seen and spoken with privately</span></div>
@@ -243,7 +293,9 @@ function renderPhone(){
   <div class="chk"><input type="checkbox" class="sf" checked><span>Safe sleep arrangements observed</span></div>
   <div class="chk"><input type="checkbox" class="sf" checked><span>No new injuries observed or reported</span></div>
   <div class="chk"><input type="checkbox" id="concern"><span><b>Safety concern found</b> (alerts supervisor)</span></div>
-  <label>Notes</label><textarea id="fNote">Visited with caregiver and children. Reviewed progress on case plan services. Caregiver attended parenting class this week.</textarea>
+  <label>Notes</label><textarea id="fNote" placeholder="Type, or dictate below"></textarea>
+  <div class="aiOnly"><div class="row" style="margin-top:6px"><button class="btn ai sec sm" id="micBtn">Dictate notes</button><button class="btn ai sec sm" id="sampleDict">Use sample recording</button><button class="btn ai sm" id="draftBtn">Draft visit summary</button></div>
+  <div id="aiDraft"></div></div>
   <label>Next visit plan</label><input type="text" id="fNext" value="Monthly visit, week of Jan 18">
   <label>Photos or documents</label><input type="file" id="fPhoto" accept="image/*" capture="environment" multiple>
   <div class="row" style="margin-top:4px"><button class="btn sec sm" id="samplePhoto">Add sample photo</button></div>
@@ -257,6 +309,10 @@ function renderPhone(){
   $("#fPhoto").onchange=e=>{[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=()=>{photos.push(r.result);thumbs()};r.readAsDataURL(f)})};
   $("#samplePhoto").onclick=()=>{const cv=document.createElement("canvas");cv.width=160;cv.height=160;const g=cv.getContext("2d");g.fillStyle="#cfe3e1";g.fillRect(0,0,160,160);g.fillStyle="#0b6e69";g.fillRect(30,70,100,70);g.beginPath();g.moveTo(20,75);g.lineTo(80,25);g.lineTo(140,75);g.fill();g.fillStyle="#fff";g.font="12px sans-serif";g.fillText("sample "+(photos.length+1),52,110);photos.push(cv.toDataURL("image/jpeg",.7));thumbs()};
   $("#saveBtn").onclick=saveContact;
+  c.aiUsed=false;
+  $("#sampleDict").onclick=()=>typeInto($("#fNote"),DICT[c.id],()=>aiAudit(`Speech transcribed for ${c.id} (sample recording)`));
+  $("#micBtn").onclick=()=>liveDictate(c);
+  $("#draftBtn").onclick=()=>draftSummary(c);
  }
 }
 function thumbs(){$("#thumbs").innerHTML=photos.map(s=>`<img src="${s}" alt="captured photo">`).join("")}
@@ -267,11 +323,33 @@ function pad(cv){const g=cv.getContext("2d");g.lineWidth=2.4;g.lineCap="round";g
  cv.onpointerup=()=>d=false;}
 function clearPad(cv){cv.getContext("2d").clearRect(0,0,cv.width,cv.height);cv._ink=false;if(cv.onink)cv.onink()}
 
+function typeInto(el,text,done){el.value="";let i=0;const t=setInterval(()=>{el.value=text.slice(0,i+=4);el.scrollTop=el.scrollHeight;if(i>=text.length){clearInterval(t);el.value=text;done&&done()}},12)}
+let recog=null;
+function liveDictate(c){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const b=$("#micBtn");
+ if(!SR){toast("This browser has no built-in speech recognition. Use the sample recording.");return}
+ if(recog){recog.stop();return}
+ recog=new SR();recog.continuous=true;recog.interimResults=true;recog.lang="en-US";const base=$("#fNote").value?$("#fNote").value+" ":"";
+ recog.onresult=e=>{let t="";for(const r of e.results)t+=r[0].transcript;$("#fNote").value=base+t};
+ recog.onend=()=>{recog=null;b.textContent="Dictate notes";b.classList.remove("rec");aiAudit(`Live dictation captured for ${c.id}`)};
+ recog.onerror=()=>toast("Microphone not available. Use the sample recording.");
+ recog.start();b.textContent="Stop dictation";b.classList.add("rec");toast("Listening. In production, speech is transcribed inside the State's government cloud.")}
+function draftSummary(c){const box=$("#aiDraft");const notes=$("#fNote").value.trim();
+ if(!notes){toast("Add notes first (type, dictate, or use the sample recording)");return}
+ const prepared=notes===DICT[c.id];
+ box.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI draft: needs your approval</span><span class="prep">${prepared?"prepared sample output":"prepared sample (demo drafts are pre-written for the sample recordings)"}</span></div><div class="mut">Drafting…</div></div>`;
+ setTimeout(()=>{const d=DRAFT[c.id];
+  box.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI draft: needs your approval</span><span class="prep">prepared sample output</span></div>
+  <textarea id="draftTxt" style="min-height:150px">${esc(d)}</textarea>
+  <div class="mut" style="margin:4px 0">Built only from the notes above. Edit anything before approving.</div>
+  <div class="row"><button class="btn sm" id="apprBtn">Approve and use</button><button class="btn sec sm" id="discBtn">Discard</button></div></div>`;
+  $("#apprBtn").onclick=()=>{$("#fNote").value=$("#draftTxt").value;c.aiUsed=true;box.innerHTML=`<div class="aibox"><span class="pill ok">Approved by A. Rivera</span> <span class="mut">The summary replaced the raw notes; the original dictation is kept with the record.</span></div>`;aiAudit(`Visit summary draft for ${c.id} approved by A. Rivera (edited before approval: ${$("#fNote").value!==d?"yes":"no"})`)};
+  $("#discBtn").onclick=()=>{box.innerHTML="";aiAudit(`Visit summary draft for ${c.id} discarded`)};
+  aiAudit(`Visit summary drafted for ${c.id}; waiting for caseworker approval`);},900)}
 async function saveContact(){
  const c=curCase;const sig=$("#sigPad");
  const rec={caseId:c.id,family:c.family,type:$("#fType").value,note:$("#fNote").value,next:$("#fNext").value,concern:$("#concern").checked,
   safety:$$(".sf").map(x=>x.checked),photos:photos.length,signed:!!sig._ink,captured:new Date().toISOString(),capturedLabel:now(),by:"A. Rivera",
-  loc:$("#geo").checked?"39.17N, 86.53W (sample)":"not recorded"};
+  aiAssisted:!!c.aiUsed,loc:$("#geo").checked?"39.17N, 86.53W (sample)":"not recorded"};
  const encd=await enc({...rec,photoData:photos,sig:sig._ink?sig.toDataURL():null});
  queue.push({caseId:c.id,family:c.family,captured:rec.capturedLabel,concern:rec.concern,next:rec.next,blob:encd,size:encd.ct.length});
  audit(`Contact saved on device for ${c.id} (${rec.photos} photo(s), signature ${rec.signed?"yes":"no"}), encrypted`);
@@ -286,7 +364,8 @@ function renderQ(){
  $("#queueList").innerHTML=queue.length?`<table><tr><th>Case</th><th>Captured</th><th>Encrypted size</th><th></th></tr>`+queue.map(q=>`<tr><td>${esc(q.family)}<br><span class="mono mut">${q.caseId}</span></td><td>${q.captured}</td><td>${(q.size/1024).toFixed(1)} KB</td><td>${q.concern?'<span class="pill b">safety, priority</span>':""}</td></tr>`).join("")+"</table>":"Nothing waiting.";
  $("#syncNote").textContent=online?"":"Device is offline. Switch it online on the phone (tab 1).";
  $("#syncBtn").disabled=!online||!queue.length;
- const tb=$("#sorTable tbody");tb.innerHTML=synced.map(s=>`<tr><td>${esc(s.family)}<br><span class="mono mut">${s.caseId}</span></td><td>${esc(s.type)}<br><span class="mut">${s.photos} photo(s), ${s.signed?"signed":"unsigned"}</span></td><td>${s.capturedLabel}</td><td>${s.syncedLabel}</td><td>${s.concern?'<span class="pill b">safety</span>':'<span class="pill ok">none</span>'}</td></tr>`).join("")||`<tr><td colspan=5 class="mut">No field contacts synced yet.</td></tr>`;
+ const tb=$("#sorTable tbody");tb.innerHTML=synced.map(s=>`<tr><td>${esc(s.family)}<br><span class="mono mut">${s.caseId}</span></td><td>${esc(s.type)}<br><span class="mut">${s.photos} photo(s), ${s.signed?"signed":"unsigned"}${s.aiAssisted?", AI-drafted summary approved by worker":""}</span></td><td>${s.capturedLabel}</td><td>${s.syncedLabel}</td><td>${s.concern?(s.ack?`<span class="pill ok">safety: acknowledged ${s.ack}</span>`:`<span class="pill b">safety</span> <button class="btn sm" data-ack="${s.caseId}|${s.captured}">Acknowledge (supervisor)</button>`):'<span class="pill ok">none</span>'}</td></tr>`).join("")||`<tr><td colspan=5 class="mut">No field contacts synced yet.</td></tr>`;
+ $$("[data-ack]").forEach(b=>b.onclick=()=>{const [id,cap]=b.dataset.ack.split("|");const r=synced.find(x=>x.caseId===id&&x.captured===cap);r.ack=now();audit(`Supervisor K. Lin acknowledged safety flag on ${id}; follow-up visit assigned within 24 hours`);renderQ();toast("Safety flag acknowledged")});
  renderConf();
 }
 function autoSync(){setTimeout(doSync,700)}
@@ -377,14 +456,33 @@ $("#signBtn").onclick=()=>{const d=docState;const i=d.signed.length;d.signed.pus
 $("#printBtn").onclick=()=>{if(!docState){toast("Generate a document first");return}$("#t-forms").classList.add("printme");window.print();$("#t-forms").classList.remove("printme")};
 
 /* ---------- batch ---------- */
-$("#batchBtn").onclick=async()=>{const tb=$("#batchTable tbody");tb.innerHTML="";let ok=0,held=0;
- for(let i=0;i<HOMES.length;i++){const h=HOMES[i];await new Promise(r=>setTimeout(r,60));
-  const prob=h.bg!=="current"?"Background check expired: held":h.train!=="complete"?"Training hours short (4 hrs): held":"";
-  prob?held++:ok++;
-  tb.insertAdjacentHTML("beforeend",`<tr><td>${i+1}</td><td>${esc(h.name)}<br><span class="mono mut">${h.lic}</span></td><td>${h.county}</td><td>${h.cap}</td><td>${h.ages}</td><td>01/01/2027</td><td>${prob?`<span class="pill b">${prob}</span>`:'<span class="pill ok">Ready for signature</span>'}</td></tr>`);
-  $("#batchNote").textContent=`${ok} ready, ${held} held for review`;}
- audit(`Batch: ${ok} foster home licenses generated and routed for signature; ${held} held`);toast(`${ok} licenses ready, ${held} held for staff review`);};
+let batchSigned=false;
+function probOf(h){return h.bg!=="current"?"Background check expired":h.train!=="complete"?"Training hours short (4 hrs)":""}
+function renderBatch(){const tb=$("#batchTable tbody");let ok=0,held=0;
+ tb.innerHTML=HOMES.map((h,i)=>{const pr=probOf(h);pr?held++:ok++;
+  return `<tr><td>${i+1}</td><td>${esc(h.name)}<br><span class="mono mut">${h.lic}</span></td><td>${h.county}</td><td>${h.cap}</td><td>${h.ages}</td><td>01/01/2027</td><td>${pr?`<span class="pill b">${pr}: held</span> <button class="btn sec sm" data-fix="${i}">${h.bg!=="current"?"Record renewed check":"Record completed hours"}</button>`:batchSigned?'<span class="pill ok">Signed, ready to print</span>':'<span class="pill ok">Ready for signature</span>'}</td></tr>`}).join("");
+ $("#batchNote").textContent=`${ok} ready, ${held} held for review`;
+ $("#batchSign").disabled=!ok||batchSigned;$("#batchPrint").disabled=!batchSigned;
+ $$("[data-fix]").forEach(b=>b.onclick=()=>{const h=HOMES[+b.dataset.fix];if(h.bg!=="current"){h.bg="current";audit(`Licensing: renewed background check recorded for ${h.name} (sample)`)}else{h.train="complete";audit(`Licensing: completed training hours recorded for ${h.name} (sample)`)}batchSigned=false;renderBatch();toast(`${h.name} cleared and ready for signature`)});
+ return {ok,held}}
+$("#batchBtn").onclick=async()=>{const tb=$("#batchTable tbody");tb.innerHTML="";batchSigned=false;
+ for(let i=1;i<=HOMES.length;i++){await new Promise(r=>setTimeout(r,40));$("#batchNote").textContent=`Checking ${i} of ${HOMES.length}…`}
+ const {ok,held}=renderBatch();audit(`Batch: ${ok} foster home licenses generated and routed for signature; ${held} held`);toast(`${ok} licenses ready, ${held} held for staff review`);};
+$("#batchSign").onclick=()=>{batchSigned=true;const {ok}=renderBatch();audit(`Licensing supervisor signed ${ok} licenses in one batch`);toast(`${ok} licenses signed`)};
+$("#batchPrint").onclick=()=>{const ready=HOMES.filter(h=>!probOf(h));const w=$("#printArea");
+ w.innerHTML=ready.map(x=>`<div class="doc" style="page-break-after:always;min-height:0;margin-bottom:14px"><h4>FOSTER FAMILY HOME LICENSE</h4><div class="c">Sample state child services agency · Licensing unit (demonstration)</div><br><p>License No. <b>${x.lic}</b> is issued to <b>${esc(x.name)}</b> in ${x.county} County, having met the requirements for a foster family home.</p><p>Capacity: ${x.cap} children · Ages: ${x.ages} · Effective 01/01/2027 · Expires 12/31/2030</p><p>Signed: Licensing supervisor (electronic signature on file)</p></div>`).join("");
+ $("#t-batch").classList.add("printme");w.style.display="block";window.print();w.style.display="none";$("#t-batch").classList.remove("printme");audit(`Printed ${ready.length} licenses`)};
 
+$("#resetBtn").onclick=()=>location.reload();
+drawScan();
+$("#extractBtn").onclick=()=>{const o=$("#extractOut");o.innerHTML='<div class="aibox mut">Reading…</div>';
+ setTimeout(()=>{o.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI extraction: confirm before saving</span><span class="prep">prepared sample output</span></div>
+ <table><tr><th></th><th>Field</th><th>Found</th><th>Confidence</th></tr>${EXTRACT.map((r,i)=>`<tr><td><input type="checkbox" checked data-x="${i}"></td><td>${r[0]}</td><td><input type="text" value="${esc(r[1])}" style="padding:3px 5px"></td><td>${Math.round(r[2]*100)}%</td></tr>`).join("")}</table>
+ <div class="row" style="margin-top:6px"><button class="btn sm" id="acceptX">Confirm checked fields into case C-25-02214</button></div></div>`;
+ const g=$("#scanCv").getContext("2d");g.strokeStyle="rgba(31,95,153,.85)";g.lineWidth=2;EXTRACT.forEach(r=>g.strokeRect(34,r[3]-14,492,19));
+ $("#acceptX").onclick=()=>{const n=$$("[data-x]").filter(x=>x.checked).length;const okc=$$("[data-x]").map(x=>x.checked);const c=CASES[1];
+ if(okc[4])c.hearing="2027-02-11 9:00 AM";if(okc[2])c.svc=c.svc.map(v=>v.startsWith("Supervised parenting time")?"Supervised parenting time (3x week, per order of 12/16/2026)":v);if(okc[3])c.svc.push("Progress report due to court 02/04/2027");aiAudit(`${n} fields from scanned court order confirmed into C-25-02214 by A. Rivera`);o.innerHTML=`<div class="aibox"><span class="pill ok">${n} fields confirmed by A. Rivera</span> <span class="mut">Case C-25-02214 updated: next hearing, parenting time and report due date. Open tab 3 and fill a court report for the Okafor family to see them.</span></div>`;toast("Fields confirmed into the case")};
+ aiAudit("Scanned court order read; fields waiting for confirmation");},900)};
 renderPhone();renderQ();audit("Session started for FCM A. Rivera (sample). Device enrolled; cache limited to assigned cases.");
 </script>
 </body>
