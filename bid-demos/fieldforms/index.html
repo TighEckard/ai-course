@@ -93,7 +93,7 @@ canvas.scan{width:100%;border:1px solid var(--line);border-radius:6px;background
   <span class="sub">Offline-first field work and document automation modules for a modular child welfare system</span>
   <span class="aisw" title="State administrator setting">AI assistance (State setting) <button class="sw on" id="aiSw" aria-label="Turn AI assistance on or off"></button> <b id="aiSwTxt">On</b> <button class="btn sec sm" id="resetBtn" style="margin-left:10px;background:transparent;color:#d6e6ea;border-color:#6d8793">Reset demo</button></span>
 </header>
-<div class="banner">Working demonstration on invented sample data. No real person, case or agency record is shown. Everything runs in this browser. AI drafts marked "prepared sample" are pre-written examples of what the production model returns for the sample notes; live dictation uses your browser's own speech service.</div>
+<div class="banner">Working demonstration on invented sample data. No real person, case or agency record is shown. Everything runs in this browser. Use made-up information only: notes you type or say are sent to a demonstration AI model to draft the summary. Production AI runs on closed models in the State's government cloud. If the demo model is busy, a clearly marked prepared sample is shown instead.</div>
 <nav>
   <button data-t="field" class="on">1. Field app (offline)</button>
   <button data-t="sync">2. Sync, conflicts and audit</button>
@@ -240,7 +240,9 @@ const DRAFT={
 "C-24-10871":"Face-to-face home visit with caregiver Dana Harlow and both children. Home was clean with adequate food; children's sleeping arrangements were observed. J. Harlow was interviewed privately for about 10 minutes and reported school is going well and that the caregiver takes the children to the library on Saturdays. No marks or injuries observed on either child. Caregiver completed week 3 of parenting education and showed the certificate. Substance use assessment results are pending from the provider; caregiver reports signing the release.\n\nFollow-up: contact the provider for assessment results before the next visit. Next visit: week of Jan 18.",
 "C-25-02214":"Placement visit at the kinship home of Grace Mensah. T. Okafor (13) has his own room, which was tidy. T. was interviewed privately; he reports liking the placement, missing his mother, and wanting more than the current twice-weekly supervised parenting time. Weekly therapy continues; T. reports it helps at times. Caregiver reported the December kinship stipend payment was late. No safety concerns observed.\n\nFollow-up: check the December stipend payment status; discuss parenting time with the team. Next visit: early January.",
 "C-25-03390":"Home visit with caregiver Sam Bell. A. Bell (2) was asleep in a crib with no loose bedding, consistent with the safe sleep plan. R. Bell (9) was home from school ill and reported feeling fine. HFI home visiting now occurs every other week. No hazards observed. Safety plan reviewed with the caregiver and signed. Caregiver asked about closing the informal adjustment in March as discussed.\n\nFollow-up: assess readiness for closure at the next review."};
-let AI=true;
+let AI=true;const AIURL="https://fieldforms-ai.ovoa.workers.dev";
+async function aiCall(path,body){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
+ try{const r=await fetch(AIURL+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctl.signal});const d=await r.json().catch(()=>({}));return r.ok?d:{error:d.error||"http",cap:d.cap}}catch(e){return {error:"offline"}}finally{clearTimeout(t)}}
 function aiAudit(m){audit("[AI] "+m)}
 $("#aiSw").onclick=()=>{AI=!AI;$("#aiSw").classList.toggle("on",AI);$("#aiSwTxt").textContent=AI?"On":"Off";document.body.classList.toggle("noai",!AI);if(!AI&&$("#t-scan").classList.contains("on"))$("nav button[data-t=field]").click();audit(`State administrator turned AI assistance ${AI?"ON":"OFF"}; all other functions unchanged`);toast(AI?"AI assistance on":"AI assistance off. Everything else works the same.")};
 /* scanned document */
@@ -333,18 +335,21 @@ function liveDictate(c){const SR=window.SpeechRecognition||window.webkitSpeechRe
  recog.onend=()=>{recog=null;b.textContent="Dictate notes";b.classList.remove("rec");aiAudit(`Live dictation captured for ${c.id}`)};
  recog.onerror=()=>toast("Microphone not available. Use the sample recording.");
  recog.start();b.textContent="Stop dictation";b.classList.add("rec");toast("Listening. In production, speech is transcribed inside the State's government cloud.")}
-function draftSummary(c){const box=$("#aiDraft");const notes=$("#fNote").value.trim();
+async function draftSummary(c){const box=$("#aiDraft");const notes=$("#fNote").value.trim();
  if(!notes){toast("Add notes first (type, dictate, or use the sample recording)");return}
- const prepared=notes===DICT[c.id];
- box.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI draft: needs your approval</span><span class="prep">${prepared?"prepared sample output":"prepared sample (demo drafts are pre-written for the sample recordings)"}</span></div><div class="mut">Drafting…</div></div>`;
- setTimeout(()=>{const d=DRAFT[c.id];
-  box.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI draft: needs your approval</span><span class="prep">prepared sample output</span></div>
+ box.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI draft: needs your approval</span></div><div class="mut">Drafting from your notes…</div></div>`;
+ const r=online?await aiCall("/summarize",{notes}):{error:"offline"};
+ let d,label;
+ if(r.text&&r.text!=="NOT_A_VISIT_NOTE"){d=r.text;label="live demonstration model"}
+ else if(r.text==="NOT_A_VISIT_NOTE"){box.innerHTML=`<div class="aibox mut">These notes don't read like a visit note, so no summary was drafted. Add what you saw and heard on the visit.</div>`;return}
+ else{d=DRAFT[c.id];label=r.error==="offline"&&!online?"prepared sample: no signal, the live draft runs once you're back online":r.error==="cap"?"prepared sample: today's live demo limit reached":"prepared sample: live model unavailable right now";}
+ box.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI draft: needs your approval</span><span class="prep">${esc(label)}</span></div>
   <textarea id="draftTxt" style="min-height:150px">${esc(d)}</textarea>
-  <div class="mut" style="margin:4px 0">Built only from the notes above. Edit anything before approving.</div>
+  <div class="mut" style="margin:4px 0">${label.startsWith("live")?"Written only from the notes above. Check it against what happened and edit before approving.":"This is a pre-written example for the sample recording, not a summary of your notes."}</div>
   <div class="row"><button class="btn sm" id="apprBtn">Approve and use</button><button class="btn sec sm" id="discBtn">Discard</button></div></div>`;
-  $("#apprBtn").onclick=()=>{$("#fNote").value=$("#draftTxt").value;c.aiUsed=true;box.innerHTML=`<div class="aibox"><span class="pill ok">Approved by A. Rivera</span> <span class="mut">The summary replaced the raw notes; the original dictation is kept with the record.</span></div>`;aiAudit(`Visit summary draft for ${c.id} approved by A. Rivera (edited before approval: ${$("#fNote").value!==d?"yes":"no"})`)};
-  $("#discBtn").onclick=()=>{box.innerHTML="";aiAudit(`Visit summary draft for ${c.id} discarded`)};
-  aiAudit(`Visit summary drafted for ${c.id}; waiting for caseworker approval`);},900)}
+ $("#apprBtn").onclick=()=>{const orig=d;$("#fNote").value=$("#draftTxt").value;c.aiUsed=true;box.innerHTML=`<div class="aibox"><span class="pill ok">Approved by A. Rivera</span> <span class="mut">The summary replaced the raw notes; the original dictation is kept with the record.</span></div>`;aiAudit(`Visit summary draft for ${c.id} approved by A. Rivera (edited before approval: ${$("#fNote").value!==orig?"yes":"no"})`)};
+ $("#discBtn").onclick=()=>{box.innerHTML="";aiAudit(`Visit summary draft for ${c.id} discarded`)};
+ aiAudit(`Visit summary drafted for ${c.id} (${label}); waiting for caseworker approval`);}
 async function saveContact(){
  const c=curCase;const sig=$("#sigPad");
  const rec={caseId:c.id,family:c.family,type:$("#fType").value,note:$("#fNote").value,next:$("#fNext").value,concern:$("#concern").checked,
@@ -475,14 +480,17 @@ $("#batchPrint").onclick=()=>{const ready=HOMES.filter(h=>!probOf(h));const w=$(
 
 $("#resetBtn").onclick=()=>location.reload();
 drawScan();
-$("#extractBtn").onclick=()=>{const o=$("#extractOut");o.innerHTML='<div class="aibox mut">Reading…</div>';
- setTimeout(()=>{o.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI extraction: confirm before saving</span><span class="prep">prepared sample output</span></div>
- <table><tr><th></th><th>Field</th><th>Found</th><th>Confidence</th></tr>${EXTRACT.map((r,i)=>`<tr><td><input type="checkbox" checked data-x="${i}"></td><td>${r[0]}</td><td><input type="text" value="${esc(r[1])}" style="padding:3px 5px"></td><td>${Math.round(r[2]*100)}%</td></tr>`).join("")}</table>
+$("#extractBtn").onclick=async()=>{const o=$("#extractOut");o.innerHTML='<div class="aibox mut">Reading…</div>';
+ const r=await aiCall("/extract",{image:$("#scanCv").toDataURL("image/jpeg",.85)});const F=r.fields;const K=["cause_number","placement","parenting_time","report_due","next_hearing","order_date"];
+ const live=F&&K.filter(k=>F[k]).length>=4;const lbl=live?"live demonstration model":r.error==="cap"?"prepared sample: today's live demo limit reached":"prepared sample: live model unavailable right now";
+ if(live)K.forEach((k,i)=>{EXTRACT[i][1]=F[k]||"";EXTRACT[i][2]=F[k]?.9:0});
+ {o.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI extraction: confirm before saving</span><span class="prep">${lbl}</span></div>
+ <table><tr><th></th><th>Field</th><th>Found</th><th>Confidence</th></tr>${EXTRACT.map((r,i)=>`<tr><td><input type="checkbox" checked data-x="${i}"></td><td>${r[0]}</td><td><input type="text" value="${esc(r[1])}" style="padding:3px 5px"></td><td>${live?(r[2]?"found":"not found"):Math.round(r[2]*100)+"%"}</td></tr>`).join("")}</table>
  <div class="row" style="margin-top:6px"><button class="btn sm" id="acceptX">Confirm checked fields into case C-25-02214</button></div></div>`;
  const g=$("#scanCv").getContext("2d");g.strokeStyle="rgba(31,95,153,.85)";g.lineWidth=2;EXTRACT.forEach(r=>g.strokeRect(34,r[3]-14,492,19));
  $("#acceptX").onclick=()=>{const n=$$("[data-x]").filter(x=>x.checked).length;const okc=$$("[data-x]").map(x=>x.checked);const c=CASES[1];
  if(okc[4])c.hearing="2027-02-11 9:00 AM";if(okc[2])c.svc=c.svc.map(v=>v.startsWith("Supervised parenting time")?"Supervised parenting time (3x week, per order of 12/16/2026)":v);if(okc[3])c.svc.push("Progress report due to court 02/04/2027");aiAudit(`${n} fields from scanned court order confirmed into C-25-02214 by A. Rivera`);o.innerHTML=`<div class="aibox"><span class="pill ok">${n} fields confirmed by A. Rivera</span> <span class="mut">Case C-25-02214 updated: next hearing, parenting time and report due date. Open tab 3 and fill a court report for the Okafor family to see them.</span></div>`;toast("Fields confirmed into the case")};
- aiAudit("Scanned court order read; fields waiting for confirmation");},900)};
+ aiAudit(`Scanned court order read (${lbl}); fields waiting for confirmation`);}};
 renderPhone();renderQ();audit("Session started for FCM A. Rivera (sample). Device enrolled; cache limited to assigned cases.");
 </script>
 </body>
