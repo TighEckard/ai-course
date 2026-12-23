@@ -31,14 +31,14 @@ button.alt{background:#fff;color:#0d2a45}table{border-collapse:collapse;width:10
 <label>Mean time between arrivals (s) <input id="am" type="number" value="240" min="60" step="30" style="width:70px"></label>
 <label>Hours per policy <select id="hrs"><option>50</option><option selected>100</option><option>200</option></select></label>
 <button id="run">Run comparison</button></div>
-<table id="cmp"><thead><tr><th>Policy</th><th class="n">Movement-area conflicts per 1,000 vehicle-hours</th><th class="n">Uncleared runway crossings</th><th class="n">Nuisance stops (outages under 2 s)</th><th class="n">Share of time on task</th><th class="n">Link losses (over 1 min)</th></tr></thead><tbody><tr><td colspan="6" class="muted">Press "Run comparison". Same random seeds for every policy.</td></tr></tbody></table>
-<p class="small muted">Conflict = a vehicle inside the RSA when an aircraft arrives, or inside the taxiway OFA while it taxis past. With the link always up, every policy has zero conflicts, so every conflict here comes from lost-link behavior. Policy C uses the shortest route home, which for vehicles north of the runway crosses it. All rates and the layout are assumptions to be replaced by measured link logs and a real airport layout.</p></section>
+<table id="cmp"><thead><tr><th>Policy</th><th class="n">Movement-area conflicts per 1,000 vehicle-hours</th><th class="n">Uncleared runway crossings</th><th class="n">Nuisance stops, whole fleet (outages under 2 s)</th><th class="n">Share of time on task</th><th class="n">Link losses (over 1 min)</th></tr></thead><tbody><tr><td colspan="6" class="muted">Press "Run comparison". Same random seeds for every policy.</td></tr></tbody></table>
+<p class="small muted">Conflict = a vehicle inside the RSA when an aircraft arrives, or inside the taxiway OFA while it taxis past. With the link always up, every policy has zero conflicts, so every conflict here comes from lost-link behavior. All rates and the layout are assumptions to be replaced by measured link logs and a real airport layout.</p></section>
 </main>
 <script>// Lost-link policy simulator for autonomous ground vehicles at an airport (synthetic layout).
 // Units: meters, seconds. All numbers are illustrative assumptions, editable in P.
 (function(root){
 const P={dt:0.5,lossRate:6,deadMult:4,shortMed:1.5,midMed:20,longMed:300,midShare:0.17,longShare:0.03,
- arrMean:240,dExit:1,dReentry:1,warn:90,grace:2,rtbAfter:120,ackMed:20,taxiWin:60,clearHold:30};
+ arrMean:240,dExit:1,dReentry:1,exitFail:0,warn:90,grace:2,rtbAfter:120,ackMed:20,taxiWin:60,clearHold:30};
 // Layout
 const RWY={x0:400,x1:1600,y0:560,y1:600},RSA={x0:250,x1:1750,y0:505,y1:655},TOFA={x0:250,x1:1750,y0:740,y1:820},
  APRON={x0:600,x1:1400,y0:850,y1:1000},HOME={x:1800,y:1100};
@@ -57,8 +57,8 @@ const VT=[
 const POL={
  continue:{name:"A. Continue task",desc:"Keeps working on the last plan; picks up queued commands when the link returns."},
  stop:{name:"B. Stop in place",desc:"Stops immediately; resumes the task automatically when the link returns."},
- rtb:{name:"C. Stop, then return home",desc:"Stops; after 30 s of lost link drives the shortest path home; resumes automatically when the link returns."},
- zone:{name:"D. Zone-aware (proposed)",desc:"2 s grace; if in a runway safety area or taxiway OFA, leaves by a pre-surveyed exit to the nearest safe pocket, never crossing a runway; elsewhere stops. After 120 s returns home by service roads only. When the link returns: holds until the operator acknowledges, and re-enters the movement area only with no arrival due in the next 90 s."}};
+ rtb:{name:"C. Stop, then return home",desc:"Stops; after 30 s of lost link drives home by service roads; resumes automatically when the link returns."},
+ zone:{name:"D. Zone-aware (proposed)",desc:"2 s grace; if in a runway safety area or taxiway OFA, leaves by the shortest path to the nearest point outside it on its own side, never crossing a runway; elsewhere stops. After 120 s returns home by service roads only. When the link returns: holds until the operator acknowledges, and re-enters the movement area only with no arrival due in the next 90 s."}};
 function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
 function lognorm(r,med,sig){const u=Math.max(1e-9,r()),v=r();return med*Math.exp(sig*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -97,14 +97,14 @@ function step(S){const o=S.opt,dt=o.dt,r=S.r;S.t+=dt;const t=S.t;
 function lostBehavior(S,v,t){const pol=S.policy,el=t-v.llStart;
  if(pol==="continue")return;
  if(pol==="stop"){if(v.mode!=="stopped"){v.saved=v.mode;v.mode="stopped"}return}
- if(pol==="rtb"){if(el<30){if(v.mode!=="stopped"&&v.mode!=="home"&&v.mode!=="rtb"){v.saved=v.mode;v.mode="stopped"}}else if(v.mode!=="home"&&v.mode!=="rtb"){v.mode="rtb";v.path=[{x:HOME.x,y:HOME.y}]}return}
+ if(pol==="rtb"){if(el<30){if(v.mode!=="stopped"&&v.mode!=="home"&&v.mode!=="rtb"){v.saved=v.mode;v.mode="stopped"}}else if(v.mode!=="home"&&v.mode!=="rtb"){v.mode="rtb";v.path=chain(v.p,v.def.road.map(q=>({x:q.x==null?v.p.x:q.x,y:q.y})))}return}
  if(pol==="zone"){if(el<S.opt.grace)return;
-  if(!v.reacted){v.reacted=true;v.saved=v.mode;if(S.opt.dExit&&movement(zone(v.p))&&v.def.pockets.length){v.mode="exit";v.path=[nearestPocket(v)]}else{v.mode="stopped"}}
+  if(!v.reacted){v.reacted=true;v.saved=v.mode;if(S.opt.dExit&&movement(zone(v.p))&&v.def.pockets.length&&!(S.r()<S.opt.exitFail)){v.mode="exit";v.path=[nearestPocket(v)]}else{v.mode="stopped"}}
   if(el>=S.opt.rtbAfter&&v.mode!=="rtb"&&v.mode!=="home"&&!(v.mode==="exit"&&v.path&&v.path.length)){v.mode="rtb";v.path=chain(v.p,v.def.road.map(q=>({x:q.x==null?v.p.x:q.x,y:q.y})))}}}
 function onRegain(S,v,dur){const pol=S.policy;
  if(dur<2&&pol!=="continue"&&pol!=="zone")S.m.nuis++;
  if(pol==="zone"){if(!v.reacted||v.mode==="work"||v.mode==="clear")return;v.hold=true;v.ackAt=S.t+lognorm(S.r,S.opt.ackMed,0.5);return}
- if(pol==="stop"||pol==="rtb"){if(v.mode==="stopped"||v.mode==="rtb"||v.mode==="home")resume(S,v,false)}}
+ if(pol==="stop"||pol==="rtb"){if(v.mode==="stopped"||v.mode==="rtb"||v.mode==="home")resume(S,v,true)}}
 function chain(a,pts){const out=[];let c=a;pts.forEach(b=>{if(segCrossesRunway(c,b)){const ya=c.y<RWY.y0?150:1150,yb=b.y<RWY.y0?150:1150;out.push({x:c.x,y:ya},{x:1900,y:ya},{x:1900,y:yb},{x:b.x,y:yb})}out.push(b);c=b});return out}
 function pathTo(v,tgt){return chain(v.p,[tgt])}
 function pathToOld(v,tgt){const north=q=>q.y<RWY.y0,south=q=>q.y>RWY.y1;if((north(v.p)&&south(tgt))||(south(v.p)&&north(tgt))){const a=north(v.p)?150:Math.max(v.p.y,700),b=north(tgt)?150:Math.max(tgt.y,700);return[{x:v.p.x,y:a},{x:1900,y:a},{x:1900,y:b},{x:tgt.x,y:b},{x:tgt.x,y:tgt.y}].filter(q=>!(q.y===700&&false))}return[{x:tgt.x,y:tgt.y}]}
