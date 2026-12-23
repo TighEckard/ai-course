@@ -9,12 +9,14 @@ const MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 
 const SUM_SYS = `You turn a child welfare caseworker's rough visit notes into a clear, professional case-note summary.
 Rules:
-- Use ONLY facts stated in the notes. Never add names, ages, dates, services, findings or conclusions that are not in the notes.
-- If something is unclear, keep it vague rather than guessing.
+- Use ONLY facts stated in the notes. Never add names, ages, dates, times, services, findings, plans or conclusions that are not in the notes.
+- Keep every name, initial and relationship exactly as written in the notes (for example "Dana", "J.", "the aunt"). Do not replace names with generic words.
+- Attempted contacts (no one home, no answer, left a card) are valid notes: summarize them as an attempted contact.
+- Keep uncertainty as written ("possible", "not sure"). Do not soften or strengthen concerns.
 - Third person, past tense, plain professional language, no headings, no bullet points.
-- One paragraph of findings (who was seen, where, what was observed, what was said, any concerns).
-- Then a blank line and "Follow-up: ..." only if the notes mention a follow-up task, and "Next visit: ..." only if the notes mention one.
-- If the notes are not about a home or placement visit, reply exactly: NOT_A_VISIT_NOTE
+- One paragraph of what happened.
+- Then, only if the notes state them: a blank line, "Follow-up: ..." with the tasks the notes mention, and "Next visit: ..." with the timing exactly as the notes give it. If the notes give no next visit timing, do not write a Next visit line.
+- If the notes are clearly not about a caseworker contact at all, reply exactly: NOT_A_VISIT_NOTE
 - Output only the summary text.`;
 
 const EXT_PROMPT = `This is a scanned court order. Read it and return ONLY a JSON object with these keys, using exact text from the page, or null if not present:
@@ -52,8 +54,11 @@ export default {
         const notes = String(body.notes || "").slice(0, 3000).trim();
         if (notes.length < 20) return j({ error: "too short" }, 400, h);
         const cap = await take(env, "summarize", ip); if (cap) return j({ error: "cap", cap }, 429, h);
-        const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: SUM_SYS }, { role: "user", content: "Visit notes:\n" + notes }], max_tokens: 450, temperature: 0.2 });
-        return j({ text: txt(r).trim(), model: "demonstration model" }, 200, h);
+        const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: SUM_SYS }, { role: "user", content: "Visit notes:\n" + notes }], max_tokens: 450, temperature: 0 });
+        let out = txt(r).trim();
+        // Guard: drop a "Next visit" line the notes give no basis for.
+        if (!/\b(next|again|return|come back|see (them|him|her)|visit on|follow[- ]?up|thurs|mon|tues|wed|fri|week|month|tomorrow)/i.test(notes)) out = out.replace(/\n?Next visit:.*$/im, "").trim();
+        return j({ text: out, model: "demonstration model" }, 200, h);
       }
       if (path === "/extract") {
         const b64 = String(body.image || "").replace(/^data:image\/\w+;base64,/, "");
