@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalimba Field &amp; Forms: offline field work and document automation (sample data)</title>
+<style>
+:root{--ink:#14202b;--mut:#5b6b78;--line:#d9e1e7;--bg:#f4f7f9;--card:#fff;--acc:#0b6e69;--acc2:#e9f5f4;--warn:#9a5b00;--warnbg:#fff4e0;--bad:#a12a2a;--badbg:#fdecec;--ok:#1d6b35;--okbg:#e8f5ec}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#102a36;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:650}
+header .sub{color:#b9d0d8;font-size:13px}
+.banner{background:var(--warnbg);color:var(--warn);font-size:13px;padding:6px 22px;border-bottom:1px solid #f1dcb5}
+nav{display:flex;gap:4px;padding:0 22px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+main{padding:20px 22px;max-width:1280px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:16px;margin:0 0 10px}
+.card h3{font-size:14px;margin:14px 0 6px}
+.mut{color:var(--mut);font-size:13px}
+.phone{width:380px;max-width:100%;margin:0 auto;border:10px solid #1b232a;border-radius:34px;background:#fff;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pbar{background:#0b6e69;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.pbar b{font-size:15px}
+.net{border:0;border-radius:14px;padding:4px 10px;font:600 12px system-ui;cursor:pointer}
+.net.online{background:#d7f2e2;color:#145a2c}.net.offline{background:#ffe2e2;color:#8a1f1f}
+.pbody{height:610px;overflow:auto;padding:12px}
+.qbar{font-size:12px;padding:6px 14px;background:#f0f4f6;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.visit{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer}
+.visit:hover{border-color:var(--acc)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#eef2f5;color:var(--mut);margin-right:4px}
+.tag.due{background:var(--warnbg);color:var(--warn)}.tag.done{background:var(--okbg);color:var(--ok)}.tag.q{background:#e8eefc;color:#2a4a9a}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}
+input[type=text],select,textarea{width:100%;font:inherit;padding:7px 8px;border:1px solid #c5d0d8;border-radius:6px;background:#fff}
+textarea{min-height:80px}
+.chk{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:4px 0}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 12px;font:600 13px system-ui;cursor:pointer}
+.btn.sec{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.sm{padding:4px 8px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+canvas.sig{border:1px dashed #9fb0bc;border-radius:6px;width:100%;height:110px;touch-action:none;background:#fbfcfd}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.cipher{word-break:break-all;background:#0f1a22;color:#9fe3c9;padding:8px;border-radius:6px;font:11px ui-monospace,Consolas,monospace;max-height:90px;overflow:auto}
+.conf{border:1px solid #e6c58a;background:var(--warnbg);border-radius:8px;padding:10px;margin:8px 0}
+.conf .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.conf .opts div{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px}
+.doc{background:#fff;border:1px solid #c9d3da;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:34px 40px;font-family:Georgia,"Times New Roman",serif;font-size:14px;min-height:560px}
+.doc h4{text-align:center;margin:0 0 2px;font-size:16px;letter-spacing:.3px}
+.doc .c{text-align:center;font-size:12px;color:#444}
+.doc .f{border-bottom:1px solid #999;display:inline-block;min-width:160px;padding:0 4px}
+.red{background:#111;color:#111;border-radius:2px;user-select:none}
+.redc{background:#ffe08a;outline:1px dashed #b88a00}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.steps span{font-size:12px;padding:3px 8px;border-radius:12px;background:#eef2f5;color:var(--mut)}
+.steps span.on{background:var(--acc);color:#fff}.steps span.dn{background:var(--okbg);color:var(--ok)}
+.log{font:12px ui-monospace,Consolas,monospace;max-height:260px;overflow:auto;background:#f7f9fa;border:1px solid var(--line);border-radius:6px;padding:8px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}
+.kpi b{display:block;font-size:22px}
+.kpi span{font-size:12px;color:var(--mut)}
+.pill{font-size:11px;padding:1px 7px;border-radius:10px}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.b{background:var(--badbg);color:var(--bad)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#102a36;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media print{header,nav,.banner,.noprint,.toast{display:none!important}.tab{display:none!important}.tab.printme{display:block!important}.doc{box-shadow:none;border:0}main{padding:0}.grid{display:block}.grid>.card:first-child{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kalimba Field &amp; Forms</h1>
+  <span class="sub">Offline-first field work and document automation modules for a modular child welfare system</span>
+</header>
+<div class="banner">Working demonstration on invented sample data. No real person, case or agency record is shown. Everything runs in this browser; nothing is sent anywhere.</div>
+<nav>
+  <button data-t="field" class="on">1. Field app (offline)</button>
+  <button data-t="sync">2. Sync, conflicts and audit</button>
+  <button data-t="forms">3. Forms, redaction and e-signature</button>
+  <button data-t="batch">4. Batch documents</button>
+</nav>
+<main>
+
+<!-- ============ FIELD APP ============ -->
+<section class="tab on" id="t-field">
+ <div class="grid">
+  <div>
+   <div class="phone">
+    <div class="pbar"><span><b id="pTitle">Today's visits</b><br><span id="pUser">FCM A. Rivera, Region 3 (sample)</span></span>
+      <button class="net online" id="netBtn" title="Simulate losing signal">Online</button></div>
+    <div class="pbody" id="pbody"></div>
+    <div class="qbar"><span id="qText">Nothing waiting to sync</span><span id="lockTxt">Device data encrypted</span></div>
+   </div>
+  </div>
+  <div class="card">
+   <h2>What this shows</h2>
+   <p class="mut" style="margin-top:0">A family case manager's phone during a home visit. Switch the signal off at the top of the phone, record a visit (checklist, notes, photos, caregiver signature, location), and save it. The record is encrypted on the device and queued. Switch back online and it syncs to the case system, with any edit made in the office meanwhile shown side by side.</p>
+   <h3>Try it</h3>
+   <ol class="mut" style="padding-left:18px;margin:0">
+    <li>Tap <b>Online</b> on the phone to go offline.</li>
+    <li>Open a visit, fill it in, add a photo and signature, save.</li>
+    <li>Open tab 2 to see the queue, the encrypted copy on the device, and the sync.</li>
+   </ol>
+   <h3>Encrypted copy stored on this device right now</h3>
+   <div class="mut">AES-256-GCM via the browser's built-in crypto. The key stays in memory for the signed-in session; in production it is bound to the user's sign-in and device management policy, so a lost phone shows only this:</div>
+   <div class="cipher" id="cipherView">(no queued records)</div>
+   <h3>Built for the field</h3>
+   <table>
+    <tr><td>Works with no signal</td><td class="mut">Visit lists, case summaries and forms are cached for the worker's assigned cases only.</td></tr>
+    <tr><td>Photos and documents</td><td class="mut">Captured straight from the camera, stored encrypted, kept out of the phone's photo gallery.</td></tr>
+    <tr><td>Time and place stamp</td><td class="mut">Each contact records start and end time and location (if the worker allows it), for contact-timeliness measures.</td></tr>
+    <tr><td>Safety first</td><td class="mut">A "safety concern" answer flags the supervisor immediately once any signal returns.</td></tr>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SYNC ============ -->
+<section class="tab" id="t-sync">
+ <div class="kpis">
+  <div class="kpi"><b id="kQ">0</b><span>records waiting on the device</span></div>
+  <div class="kpi"><b id="kS">0</b><span>records synced to the case system</span></div>
+  <div class="kpi"><b id="kC">0</b><span>conflicts needing a decision</span></div>
+  <div class="kpi"><b id="kF">0</b><span>safety flags sent to supervisors</span></div>
+ </div>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <div class="card">
+   <h2>Waiting on the device</h2>
+   <div id="queueList" class="mut">Nothing waiting.</div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="syncBtn">Sync now</button><span class="mut" id="syncNote"></span></div>
+   <div id="conflicts"></div>
+  </div>
+  <div class="card">
+   <h2>Case system (office view)</h2>
+   <div class="mut" style="margin-bottom:6px">Contacts received from the field, with the person who entered them and when they were captured versus synced.</div>
+   <table id="sorTable"><thead><tr><th>Case</th><th>Contact</th><th>Captured</th><th>Synced</th><th>Flags</th></tr></thead><tbody></tbody></table>
+   <h3>Audit trail</h3>
+   <div class="log" id="audit"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ FORMS ============ -->
+<section class="tab" id="t-forms">
+ <div class="grid">
+  <div class="card noprint">
+   <h2>Generate a document</h2>
+   <label>Template</label>
+   <select id="tpl">
+    <option value="court">Court report: progress summary</option>
+    <option value="safety">Safety plan</option>
+    <option value="license">Foster home license</option>
+   </select>
+   <label>Case or home</label>
+   <select id="caseSel"></select>
+   <div class="row" style="margin-top:10px"><button class="btn" id="genBtn">Fill from case data</button><button class="btn sec" id="printBtn">Print / save PDF</button></div>
+   <h3>Redaction</h3>
+   <div class="mut">Protected fields are found by rule (reporter identity, Social Security numbers, dates of birth, addresses of protected parties, other children's names). Review, then apply. Redactions are burned into the output, not just covered.</div>
+   <div class="row" style="margin-top:8px"><button class="btn sec sm" id="findBtn">Find protected info</button><button class="btn sm" id="applyBtn" disabled>Apply redactions</button><button class="btn sec sm" id="undoBtn" disabled>Show original</button></div>
+   <div id="redList" class="mut" style="margin-top:6px"></div>
+   <h3>Signatures</h3>
+   <div class="steps" id="sigSteps"></div>
+   <canvas class="sig" id="sigPad2" width="560" height="150"></canvas>
+   <div class="row" style="margin-top:6px"><button class="btn sm" id="signBtn" disabled>Sign as next signer</button><button class="btn sec sm" id="clr2">Clear</button></div>
+   <h3>Document fingerprint</h3>
+   <div class="mut">A SHA-256 fingerprint of the final text and signatures is stored with the audit trail, so any later change is detectable.</div>
+   <div class="cipher" id="hashView">(generate and sign a document)</div>
+  </div>
+  <div><div class="doc" id="docView"><p class="mut" style="font-family:system-ui">Pick a template and case, then "Fill from case data".</p></div></div>
+ </div>
+</section>
+
+<!-- ============ BATCH ============ -->
+<section class="tab" id="t-batch">
+ <div class="card">
+  <h2>Batch generation: foster home licenses due this month</h2>
+  <p class="mut" style="margin-top:0">Licensing staff currently prepare these one at a time. Here every approved home with a license due is filled from the licensing record, checked, and queued for signature in one step. Problems are stopped before printing, not after.</p>
+  <div class="row"><button class="btn" id="batchBtn">Generate all due licenses</button><span class="mut" id="batchNote"></span></div>
+  <table style="margin-top:12px" id="batchTable"><thead><tr><th>#</th><th>Home (sample)</th><th>County</th><th>Capacity</th><th>Ages</th><th>Effective</th><th>Check</th></tr></thead><tbody></tbody></table>
+ </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2600)}
+const now=()=>new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+$$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.classList.toggle("on",x===b));$$(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+b.dataset.t));});
+
+/* ---------- sample data (invented) ---------- */
+const CASES=[
+ {id:"C-24-10871",family:"Harlow family",child:"J. Harlow (age 7)",sib:"M. Harlow (age 4)",caregiver:"Dana Harlow",type:"In-home CHINS",county:"Monroe",addr:"118 Birch Ln, Ellettsville",due:"Monthly contact due today",ssn:"XXX-XX-4471",dob:"2019-03-12",reporter:"School counselor, Ridge Elementary",court:"Monroe Circuit Court 5",cause:"53C05-2604-JC-000219",goal:"Remain safely at home",svc:["Home-based casework (weekly)","Parenting education","Substance use assessment completed"],hearing:"2027-01-21"},
+ {id:"C-25-02214",family:"Okafor family",child:"T. Okafor (age 13)",sib:"",caregiver:"Grace Mensah (kinship)",type:"Out-of-home, kinship",county:"Owen",addr:"4 Quarry Rd, Spencer",due:"Placement visit due Fri",ssn:"XXX-XX-9032",dob:"2013-08-02",reporter:"Anonymous hotline caller",court:"Owen Circuit Court",cause:"60C01-2511-JC-000041",goal:"Reunification",svc:["Kinship support stipend","Therapy (weekly)","Supervised parenting time (2x week)"],hearing:"2027-01-14"},
+ {id:"C-25-03390",family:"Bell family",child:"A. Bell (age 2)",sib:"R. Bell (age 9)",caregiver:"Sam Bell",type:"Informal adjustment",county:"Greene",addr:"77 County Rd 400 S, Bloomfield",due:"Safety plan review",ssn:"XXX-XX-1158",dob:"2024-05-30",reporter:"Hospital social worker",court:"(informal, no petition)",cause:"n/a",goal:"Close informal adjustment by Mar 2027",svc:["Safe sleep education","Home visiting (HFI referral)"],hearing:""}
+];
+const HOMES=["Alder","Brookside","Carver","Dunmore","Ellison","Fairchild","Garrow","Hollis","Ingram","Jessup","Kendrick","Lowell","Marsh","Northcott","Oakes","Prentice","Quill","Ridley","Stanton","Thorne","Upton","Vance","Whitlock","Yardley"].map((n,i)=>({name:n+" foster home",county:["Monroe","Owen","Greene","Lawrence","Brown","Morgan"][i%6],cap:[2,3,4,2,5,3][i%6],ages:["0-5","0-12","6-17","0-17","0-5","12-17"][i%6],bg:i===6?"expired":"current",train:i===15?"short 4 hrs":"complete",lic:"FH-"+(40210+i*7)}));
+
+/* ---------- crypto ---------- */
+let KEY=null;
+(async()=>{KEY=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);})();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+async function enc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},KEY,new TextEncoder().encode(JSON.stringify(obj)));return {iv:b64(iv),ct:b64(ct)}}
+async function dec(rec){const iv=Uint8Array.from(atob(rec.iv),c=>c.charCodeAt(0));const ct=Uint8Array.from(atob(rec.ct),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},KEY,ct)))}
+async function sha(s){const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+
+/* ---------- state ---------- */
+let online=true, queue=[], synced=[], conflicts=[], flags=0, view="list", curCase=null, photos=[];
+const officeEdits={"C-25-02214":{field:"Next visit plan",office:"Supervisor K. Lin changed it at 10:42 AM: \"Joint visit with therapist on Jan 6\"",by:"K. Lin (supervisor)"}};
+function audit(m){const d=$("#audit");d.innerHTML=`<div>${esc(new Date().toLocaleString())}  ${esc(m)}</div>`+d.innerHTML}
+
+$("#netBtn").onclick=()=>{online=!online;const b=$("#netBtn");b.textContent=online?"Online":"Offline";b.className="net "+(online?"online":"offline");toast(online?"Signal back. Queued records can sync.":"No signal. Work continues; records are encrypted and queued.");audit(online?"Device back online":"Device went offline");if(online&&queue.length)autoSync();renderQ();};
+
+function renderPhone(){
+ const p=$("#pbody");
+ if(view==="list"){
+  $("#pTitle").textContent="Today's visits";
+  p.innerHTML=`<div class="mut" style="margin-bottom:8px">${CASES.length} assigned visits. Available offline.</div>`+CASES.map(c=>{
+   const q=queue.some(x=>x.caseId===c.id), s=synced.some(x=>x.caseId===c.id);
+   return `<div class="visit" data-id="${c.id}"><b>${esc(c.family)}</b> <span class="mut mono">${c.id}</span><br>
+   <span class="mut">${esc(c.type)} · ${esc(c.county)} County</span><br>
+   ${s?'<span class="tag done">Synced</span>':q?'<span class="tag q">Saved, waiting to sync</span>':`<span class="tag due">${esc(c.due)}</span>`}</div>`}).join("");
+  $$("#pbody .visit").forEach(v=>v.onclick=()=>{curCase=CASES.find(c=>c.id===v.dataset.id);view="form";photos=[];renderPhone();});
+ } else {
+  const c=curCase;$("#pTitle").textContent=c.family;
+  p.innerHTML=`<div class="mut">${esc(c.child)}${c.sib?", "+esc(c.sib):""} · caregiver ${esc(c.caregiver)}</div>
+  <label>Contact type</label><select id="fType"><option>Home visit, face to face</option><option>Placement visit</option><option>Unannounced visit</option><option>Attempted contact, no one home</option></select>
+  <label>Children seen</label>
+  <div class="chk"><input type="checkbox" id="seen1" checked><span>${esc(c.child)}: seen and spoken with privately</span></div>
+  ${c.sib?`<div class="chk"><input type="checkbox" id="seen2" checked><span>${esc(c.sib)}: seen</span></div>`:""}
+  <label>Safety observations</label>
+  <div class="chk"><input type="checkbox" class="sf" checked><span>Home has working utilities and food</span></div>
+  <div class="chk"><input type="checkbox" class="sf" checked><span>Safe sleep arrangements observed</span></div>
+  <div class="chk"><input type="checkbox" class="sf" checked><span>No new injuries observed or reported</span></div>
+  <div class="chk"><input type="checkbox" id="concern"><span><b>Safety concern found</b> (alerts supervisor)</span></div>
+  <label>Notes</label><textarea id="fNote">Visited with caregiver and children. Reviewed progress on case plan services. Caregiver attended parenting class this week.</textarea>
+  <label>Next visit plan</label><input type="text" id="fNext" value="Monthly visit, week of Jan 18">
+  <label>Photos or documents</label><input type="file" id="fPhoto" accept="image/*" capture="environment" multiple>
+  <div class="row" style="margin-top:4px"><button class="btn sec sm" id="samplePhoto">Add sample photo</button></div>
+  <div class="thumbs" id="thumbs"></div>
+  <label>Caregiver acknowledgment signature</label><canvas class="sig" id="sigPad" width="540" height="150"></canvas>
+  <div class="row" style="margin:6px 0 4px"><button class="btn sec sm" id="clr1">Clear</button></div>
+  <div class="chk"><input type="checkbox" id="geo" checked><span>Attach visit location and time</span></div>
+  <div class="row" style="margin:12px 0 30px"><button class="btn" id="saveBtn">Save contact</button><button class="btn sec" id="backBtn">Back</button></div>`;
+  pad($("#sigPad"));$("#clr1").onclick=()=>clearPad($("#sigPad"));
+  $("#backBtn").onclick=()=>{view="list";renderPhone()};
+  $("#fPhoto").onchange=e=>{[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=()=>{photos.push(r.result);thumbs()};r.readAsDataURL(f)})};
+  $("#samplePhoto").onclick=()=>{const cv=document.createElement("canvas");cv.width=160;cv.height=160;const g=cv.getContext("2d");g.fillStyle="#cfe3e1";g.fillRect(0,0,160,160);g.fillStyle="#0b6e69";g.fillRect(30,70,100,70);g.beginPath();g.moveTo(20,75);g.lineTo(80,25);g.lineTo(140,75);g.fill();g.fillStyle="#fff";g.font="12px sans-serif";g.fillText("sample "+(photos.length+1),52,110);photos.push(cv.toDataURL("image/jpeg",.7));thumbs()};
+  $("#saveBtn").onclick=saveContact;
+ }
+}
+function thumbs(){$("#thumbs").innerHTML=photos.map(s=>`<img src="${s}" alt="captured photo">`).join("")}
+function pad(cv){const g=cv.getContext("2d");g.lineWidth=2.4;g.lineCap="round";g.strokeStyle="#14202b";let d=false;cv._ink=false;
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ cv.onpointerdown=e=>{d=true;cv.setPointerCapture(e.pointerId);g.beginPath();g.moveTo(...pt(e))};
+ cv.onpointermove=e=>{if(!d)return;g.lineTo(...pt(e));g.stroke();cv._ink=true;if(cv.onink)cv.onink()};
+ cv.onpointerup=()=>d=false;}
+function clearPad(cv){cv.getContext("2d").clearRect(0,0,cv.width,cv.height);cv._ink=false;if(cv.onink)cv.onink()}
+
+async function saveContact(){
+ const c=curCase;const sig=$("#sigPad");
+ const rec={caseId:c.id,family:c.family,type:$("#fType").value,note:$("#fNote").value,next:$("#fNext").value,concern:$("#concern").checked,
+  safety:$$(".sf").map(x=>x.checked),photos:photos.length,signed:!!sig._ink,captured:new Date().toISOString(),capturedLabel:now(),by:"A. Rivera",
+  loc:$("#geo").checked?"39.17N, 86.53W (sample)":"not recorded"};
+ const encd=await enc({...rec,photoData:photos,sig:sig._ink?sig.toDataURL():null});
+ queue.push({caseId:c.id,family:c.family,captured:rec.capturedLabel,concern:rec.concern,next:rec.next,blob:encd,size:encd.ct.length});
+ audit(`Contact saved on device for ${c.id} (${rec.photos} photo(s), signature ${rec.signed?"yes":"no"}), encrypted`);
+ if(rec.concern&&!online)audit(`Safety concern on ${c.id} queued as priority; supervisor alerted when signal returns`);
+ toast(online?"Saved. Syncing…":"Saved on this phone, encrypted. Will sync when signal returns.");
+ view="list";renderPhone();renderQ();if(online)autoSync();
+}
+function renderQ(){
+ $("#qText").textContent=queue.length?`${queue.length} waiting to sync${online?"":" (offline)"}`:"Nothing waiting to sync";
+ $("#cipherView").textContent=queue.length?queue.map(q=>q.blob.ct.slice(0,220)+"…").join("\n\n"):"(no queued records)";
+ $("#kQ").textContent=queue.length;$("#kS").textContent=synced.length;$("#kC").textContent=conflicts.length;$("#kF").textContent=flags;
+ $("#queueList").innerHTML=queue.length?`<table><tr><th>Case</th><th>Captured</th><th>Encrypted size</th><th></th></tr>`+queue.map(q=>`<tr><td>${esc(q.family)}<br><span class="mono mut">${q.caseId}</span></td><td>${q.captured}</td><td>${(q.size/1024).toFixed(1)} KB</td><td>${q.concern?'<span class="pill b">safety, priority</span>':""}</td></tr>`).join("")+"</table>":"Nothing waiting.";
+ $("#syncNote").textContent=online?"":"Device is offline. Switch it online on the phone (tab 1).";
+ $("#syncBtn").disabled=!online||!queue.length;
+ const tb=$("#sorTable tbody");tb.innerHTML=synced.map(s=>`<tr><td>${esc(s.family)}<br><span class="mono mut">${s.caseId}</span></td><td>${esc(s.type)}<br><span class="mut">${s.photos} photo(s), ${s.signed?"signed":"unsigned"}</span></td><td>${s.capturedLabel}</td><td>${s.syncedLabel}</td><td>${s.concern?'<span class="pill b">safety</span>':'<span class="pill ok">none</span>'}</td></tr>`).join("")||`<tr><td colspan=5 class="mut">No field contacts synced yet.</td></tr>`;
+ renderConf();
+}
+function autoSync(){setTimeout(doSync,700)}
+async function doSync(){
+ if(!online||!queue.length)return;
+ queue.sort((a,b)=>b.concern-a.concern);
+ const batch=queue.splice(0);
+ for(const q of batch){
+  const r=await dec(q.blob);
+  const oe=officeEdits[q.caseId];
+  if(oe&&!oe.used){oe.used=true;conflicts.push({rec:r,oe});audit(`Conflict on ${q.caseId}: "${oe.field}" changed in office and in field. Held for the worker's decision; nothing overwritten.`);continue;}
+  commit(r);
+ }
+ toast("Sync complete");renderQ();renderPhone();
+}
+function commit(r){r.syncedLabel=now();synced.push(r);if(r.concern){flags++;audit(`SAFETY FLAG for ${r.caseId} sent to supervisor K. Lin`)}audit(`Synced ${r.caseId} to case system; device copy deleted`)}
+function renderConf(){
+ $("#conflicts").innerHTML=conflicts.map((c,i)=>`<div class="conf"><b>Needs a decision: ${esc(c.rec.family)}</b> <span class="mono mut">${c.rec.caseId}</span><div class="mut">"${esc(c.oe.field)}" was changed both in the office and on the phone while it was offline.</div>
+ <div class="opts"><div><b>Office version</b><br>${esc(c.oe.office)}</div><div><b>Field version</b> (captured ${c.rec.capturedLabel})<br>"${esc(c.rec.next)}"</div></div>
+ <div class="row" style="margin-top:8px"><button class="btn sm" data-k="${i}" data-w="o">Keep office version</button><button class="btn sm" data-k="${i}" data-w="f">Keep field version</button><button class="btn sec sm" data-k="${i}" data-w="b">Keep both (add as note)</button></div></div>`).join("");
+ $$("#conflicts button").forEach(b=>b.onclick=()=>{const c=conflicts.splice(+b.dataset.k,1)[0];const w=b.dataset.w;
+  if(w==="o")c.rec.next=c.oe.office.split(": ").slice(1).join(": ").replace(/"/g,"");if(w==="b")c.rec.note+=` [Office plan also kept: ${c.oe.office}]`;
+  audit(`Conflict on ${c.rec.caseId} resolved by A. Rivera: ${w==="o"?"office version kept":w==="f"?"field version kept":"both kept"}`);commit(c.rec);renderQ();renderPhone();});
+}
+$("#syncBtn").onclick=doSync;
+
+/* ---------- forms ---------- */
+const caseSel=$("#caseSel");
+function fillCaseSel(){const t=$("#tpl").value;caseSel.innerHTML=(t==="license"?HOMES.slice(0,6).map((h,i)=>`<option value="h${i}">${esc(h.name)} (${h.county})</option>`):CASES.map(c=>`<option value="${c.id}">${esc(c.family)} ${c.id}</option>`)).join("")}
+$("#tpl").onchange=fillCaseSel;fillCaseSel();
+let docState=null;
+const P=(k,v)=>`<span class="f" data-p="${k}">${esc(v)}</span>`;
+function lastContact(id){const s=[...synced].reverse().find(x=>x.caseId===id);return s?`${s.type}, ${new Date(s.captured).toLocaleDateString()}: ${s.note}`:"Home visit, Dec 16, 2026: caregiver engaged; children observed safe; services on track."}
+function buildDoc(){
+ const t=$("#tpl").value,v=caseSel.value;let h="";
+ if(t==="license"){const x=HOMES[+v.slice(1)];
+  h=`<h4>FOSTER FAMILY HOME LICENSE</h4><div class="c">Sample state child services agency · Licensing unit (demonstration)</div><br>
+  <p>License No. ${P("x",x.lic)} is issued to ${P("x",x.name)} in ${P("x",x.county)} County, having met the requirements for a foster family home.</p>
+  <p>Capacity: ${P("x",x.cap)} children &nbsp; Ages: ${P("x",x.ages)} &nbsp; Effective: ${P("x","01/01/2027")} &nbsp; Expires: ${P("x","12/31/2030")}</p>
+  <p>Home address: ${P("addr","214 Maple St, "+x.county+" County (sample)")}</p>
+  <p>Conditions: none.</p><br>`;
+ } else { const c=CASES.find(x=>x.id===v);
+  if(t==="court"){
+  h=`<h4>PROGRESS REPORT TO THE COURT</h4><div class="c">${esc(c.court)} · Cause No. ${esc(c.cause)}</div><br>
+  <p><b>In the matter of:</b> ${P("child",c.child)}, date of birth ${P("dob",c.dob)}, SSN ${P("ssn",c.ssn)}</p>
+  ${c.sib?`<p><b>Other child in the home:</b> ${P("sib",c.sib)}</p>`:""}
+  <p><b>Caregiver:</b> ${P("cg",c.caregiver)}, residing at ${P("addr",c.addr)}</p>
+  <p><b>Initial report source:</b> ${P("rep",c.reporter)}</p>
+  <p><b>Permanency goal:</b> ${P("g",c.goal)}</p>
+  <p><b>Services in place:</b></p><ul>${c.svc.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+  <p><b>Most recent contact:</b> ${P("lc",lastContact(c.id))}</p>
+  <p><b>Next hearing:</b> ${P("hr",c.hearing||"none scheduled")}</p>
+  <p><b>Recommendation:</b> Continue current services and placement; review at next hearing.</p><br>`;
+  } else {
+  h=`<h4>SAFETY PLAN</h4><div class="c">Case ${esc(c.id)} · ${esc(c.county)} County</div><br>
+  <p><b>Children:</b> ${P("child",c.child)}${c.sib?", "+P("sib",c.sib):""}</p>
+  <p><b>Caregiver:</b> ${P("cg",c.caregiver)}, ${P("addr",c.addr)}</p>
+  <p><b>Safety concern addressed:</b> Supervision and safe sleep for young children.</p>
+  <p><b>Actions agreed:</b></p><ol><li>Caregiver ensures an approved adult supervises children at all times.</li><li>Crib used for every sleep; no co-sleeping.</li><li>Caseworker contact at least weekly until plan review.</li></ol>
+  <p><b>Plan review date:</b> ${P("rv","01/15/2027")}</p><br>`;
+  }
+ }
+ const signers=t==="license"?["Licensing worker","Licensing supervisor"]:t==="court"?["Family case manager","Supervisor","Agency attorney"]:["Family case manager","Caregiver","Supervisor"];
+ docState={t,signers,signed:[],html:h,redacted:false,cands:[]};
+ renderDoc();
+}
+function renderDoc(){
+ const d=docState;
+ $("#docView").innerHTML=d.html+`<div style="margin-top:20px">`+d.signers.map((s,i)=>`<div style="display:flex;align-items:flex-end;gap:10px;margin:10px 0"><span style="width:180px">${esc(s)}:</span>${d.signed[i]?`<img src="${d.signed[i].img}" style="height:40px;border-bottom:1px solid #999"> <span style="font-size:11px;color:#555">signed ${d.signed[i].at}</span>`:`<span class="f" style="min-width:220px">&nbsp;</span>`}</div>`).join("")+`</div>`;
+ $("#sigSteps").innerHTML=d.signers.map((s,i)=>`<span class="${d.signed[i]?"dn":i===d.signed.length?"on":""}">${i+1}. ${esc(s)}</span>`).join("");
+ $("#signBtn").disabled=d.signed.length>=d.signers.length||!$("#sigPad2")._ink;
+ if(d.redacted)$$("#docView [data-p]").forEach(e=>{if(d.cands.includes(e.dataset.p)){e.classList.add("red");e.textContent="█".repeat(Math.max(6,e.textContent.length))}});
+ updHash();
+}
+async function updHash(){if(!docState)return;const txt=$("#docView").innerText+JSON.stringify(docState.signed.map(s=>s.at));const h=await sha(txt);$("#hashView").textContent=`${docState.signed.length}/${docState.signers.length} signatures · sha256 ${h}`}
+$("#genBtn").onclick=()=>{buildDoc();$("#applyBtn").disabled=true;$("#undoBtn").disabled=true;$("#redList").textContent="";toast("Filled from case record")};
+const RULES={ssn:"Social Security number",dob:"Date of birth",rep:"Reporter identity (confidential by law)",addr:"Address of protected party",sib:"Other child's name"};
+$("#findBtn").onclick=()=>{if(!docState)buildDoc();docState.cands=[...new Set($$("#docView [data-p]").map(e=>e.dataset.p).filter(k=>RULES[k]))];
+ $$("#docView [data-p]").forEach(e=>e.classList.toggle("redc",docState.cands.includes(e.dataset.p)));
+ $("#redList").innerHTML=docState.cands.length?"Found: "+docState.cands.map(k=>`<label style="display:inline-block;white-space:nowrap;margin:2px 10px 2px 0"><input type="checkbox" checked data-r="${k}"> ${RULES[k]}</label>`).join(" "):"No protected fields found in this template.";
+ $$("[data-r]").forEach(c=>c.onchange=()=>{docState.cands=$$("[data-r]").filter(x=>x.checked).map(x=>x.dataset.r);$$("#docView [data-p]").forEach(e=>e.classList.toggle("redc",docState.cands.includes(e.dataset.p)))});
+ $("#applyBtn").disabled=!docState.cands.length;};
+$("#applyBtn").onclick=()=>{docState.redacted=true;renderDoc();$("#undoBtn").disabled=false;$("#applyBtn").disabled=true;toast(`${docState.cands.length} field type(s) redacted in output`)};
+$("#undoBtn").onclick=()=>{docState.redacted=false;renderDoc();$("#undoBtn").disabled=true;$("#applyBtn").disabled=false};
+const sp2=$("#sigPad2");pad(sp2);sp2.onink=()=>{if(docState)$("#signBtn").disabled=docState.signed.length>=docState.signers.length||!sp2._ink};
+$("#clr2").onclick=()=>clearPad(sp2);
+$("#signBtn").onclick=()=>{const d=docState;const i=d.signed.length;d.signed.push({img:sp2.toDataURL(),at:new Date().toLocaleString()});audit(`Document signed by ${d.signers[i]} (${d.t})`);clearPad(sp2);renderDoc();toast(i+1<d.signers.length?`Routed to ${d.signers[i+1]}`:"All signatures complete; document locked")};
+$("#printBtn").onclick=()=>{if(!docState){toast("Generate a document first");return}$("#t-forms").classList.add("printme");window.print();$("#t-forms").classList.remove("printme")};
+
+/* ---------- batch ---------- */
+$("#batchBtn").onclick=async()=>{const tb=$("#batchTable tbody");tb.innerHTML="";let ok=0,held=0;
+ for(let i=0;i<HOMES.length;i++){const h=HOMES[i];await new Promise(r=>setTimeout(r,60));
+  const prob=h.bg!=="current"?"Background check expired: held":h.train!=="complete"?"Training hours short (4 hrs): held":"";
+  prob?held++:ok++;
+  tb.insertAdjacentHTML("beforeend",`<tr><td>${i+1}</td><td>${esc(h.name)}<br><span class="mono mut">${h.lic}</span></td><td>${h.county}</td><td>${h.cap}</td><td>${h.ages}</td><td>01/01/2027</td><td>${prob?`<span class="pill b">${prob}</span>`:'<span class="pill ok">Ready for signature</span>'}</td></tr>`);
+  $("#batchNote").textContent=`${ok} ready, ${held} held for review`;}
+ audit(`Batch: ${ok} foster home licenses generated and routed for signature; ${held} held`);toast(`${ok} licenses ready, ${held} held for staff review`);};
+
+renderPhone();renderQ();audit("Session started for FCM A. Rivera (sample). Device enrolled; cache limited to assigned cases.");
+</script>
+</body>
+</html>
