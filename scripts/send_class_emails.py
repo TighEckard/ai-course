@@ -95,6 +95,17 @@ def build(kind, name, t, agenda, cname):
                  p('Our next free class is:') + p('<b>%s</b>' % fmt(nt)) + btn(ZOOM, 'Join the next class') +
                  p('Just reply with "yes" and we will keep your seat. Any questions, reply here and a real person will answer.') + sign))
 
+def send(to, subject, body):
+    if DRY:
+        print('DRY send to', to, '|', subject); return True
+    d = json.dumps({'from': FROM, 'to': [to], 'reply_to': REPLY, 'subject': subject, 'html': body}).encode()
+    try:
+        http('https://api.resend.com/emails', d, {'Authorization': 'Bearer ' + RKEY, 'Content-Type': 'application/json', 'User-Agent': 'riside-class-emails/1.0'})
+        print('sent', subject)
+        return True
+    except urllib.error.HTTPError as e:
+        print('send failed', e.code, e.read()[:200]); return False
+
 def main():
     if not SKEY or (not RKEY and not DRY):
         print('Secrets not set yet (SUPABASE_SERVICE_KEY, RESEND_API_KEY); nothing sent'); return
@@ -133,4 +144,12 @@ def main():
             if send(r['email'], subj, body): st[k].append(r['id'])
     json.dump(st, open(STATE, 'w'))
     print('done', len(rows), 'rows')
-main()
+import time
+if __name__ == '__main__':
+    # GitHub's cron is slow and uneven, so each run keeps checking every 2 minutes for up to ~25 minutes
+    end = time.time() + int(os.environ.get('LOOP_SECONDS', '1500'))
+    while True:
+        try: main()
+        except Exception as e: print('error', repr(e))
+        if time.time() + 120 > end: break
+        time.sleep(120)
