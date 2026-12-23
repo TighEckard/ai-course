@@ -191,6 +191,38 @@ NOTES.update({
 'motherwell-uk':'Motherwell is the main town of North Lanarkshire, long known for its steelworks, and it has Dalzell Estate and the Motherwell Heritage Centre.',
 'irvine-uk':'Irvine is a North Ayrshire coastal town designated as a new town in 1966, with the Scottish Maritime Museum in the harbour and Eglinton Country Park nearby.',
 })
+NOTES.update({
+'west-bromwich-uk':'West Bromwich is a Sandwell town in the West Midlands, home of West Bromwich Albion at The Hawthorns, and Oak House, a timber-framed manor house, is a short way from the centre.',
+'gillingham-uk':"Gillingham is a Medway town in Kent, home of Gillingham Football Club at Priestfield and of the Royal Engineers Museum, and it sits right next to Chatham's historic dockyard.",
+'chatham-uk':'Chatham is a Medway town in Kent whose Royal Navy dockyard built ships for about four hundred years, and Chatham Historic Dockyard is now a museum open to visitors.',
+'cannock-uk':'Cannock is a Staffordshire town on the edge of Cannock Chase, a large area of heath and forest designated an Area of Outstanding Natural Beauty.',
+'hove-uk':'Hove is the seaside neighbour of Brighton, in the city of Brighton and Hove, known for its wide seafront lawns, rows of colourful beach huts and the Hove Museum.',
+'washington-uk':"Washington is a Tyne and Wear town designated as a new town in 1964, and Washington Old Hall nearby was the ancestral home of George Washington's family.",
+'bognor-regis-uk':'Bognor Regis is a West Sussex seaside town that gained the name Regis after King George V recovered there in 1929, and it hosts the Bognor Birdman flying festival.',
+'ashford-uk':'Ashford is a Kent town with a high-speed rail station that connects to London St Pancras, and it sits on the River Stour near the edge of the Weald.',
+'farnborough-uk':'Farnborough is a Hampshire town known for aviation, home to the Farnborough International Airshow held every two years and the FAST Museum of flight.',
+'halesowen-uk':'Halesowen is a Dudley borough town in the West Midlands with the ruins of a medieval abbey, and The Leasowes park was landscaped by the poet William Shenstone.',
+'craigavon-uk':'Craigavon is a County Armagh area planned in the 1960s and named after Lord Craigavon, and it brings together the older towns of Lurgan and Portadown.',
+'wallasey-uk':"Wallasey is a Wirral town facing the mouth of the River Mersey, and its New Brighton seafront has Fort Perch Rock at the water's edge.",
+'littlehampton-uk':'Littlehampton is a West Sussex seaside town at the mouth of the River Arun, and its East Beach Cafe is a well-known modern building designed by Thomas Heatherwick.',
+'morley-uk':'Morley is a town in the City of Leeds with a handsome Victorian town hall, and it was the birthplace of H. H. Asquith, who became prime minister in 1908.',
+'stourbridge-uk':'Stourbridge is a West Midlands town long known for glassmaking, with the Red House Glass Cone at nearby Wordsley, and its Stourbridge Town branch line is one of the shortest in Britain.',
+'sittingbourne-uk':'Sittingbourne is a Kent town on Milton Creek with a long papermaking history, and the Sittingbourne and Kemsley Light Railway runs steam trains on a former paper mill line.',
+'smethwick-uk':"Smethwick is a Sandwell town on the Birmingham Canal, where Thomas Telford's Galton Bridge of 1829 carries a road high above a deep cutting.",
+'brentwood-uk':"Brentwood is an Essex town on the edge of London's commuter belt, with Weald Country Park and Thorndon Country Park close by for walks.",
+'dunstable-uk':'Dunstable is a Bedfordshire town beneath Dunstable Downs, among the highest points of the Chiltern Hills, which are popular for kite flying and gliding.',
+'welwyn-garden-city-uk':'Welwyn Garden City is a Hertfordshire town founded in 1920 on the garden city ideas of Ebenezer Howard, with tree-lined streets and planned neighbourhoods.',
+'clacton-on-sea-uk':'Clacton-on-Sea is an Essex seaside resort founded in the 1870s, with a long sandy beach and a pier that has been a family favourite for generations.',
+'ramsgate-uk':'Ramsgate is a Kent seaside town with the only Royal Harbour in Britain, a title granted by George IV, and the architect Augustus Pugin built his own house, The Grange, there.',
+'worksop-uk':'Worksop is a Nottinghamshire market town at the heart of the area known as the Dukeries, with a medieval priory church and Clumber Park nearby.',
+'pontefract-uk':'Pontefract is a West Yorkshire town with a ruined castle where Richard II died, and it is the home of the liquorice sweets known as Pontefract cakes.',
+'castleford-uk':'Castleford is a West Yorkshire town where the Rivers Aire and Calder meet, on the site of a Roman fort, and it was the birthplace of the sculptor Henry Moore.',
+'leighton-buzzard-uk':'Leighton Buzzard is a Bedfordshire market town on the Grand Union Canal, with a narrow gauge railway that began as a sand quarry line and now carries visitors.',
+'bishops-stortford-uk':"Bishop's Stortford is a Hertfordshire market town on the River Stort, the birthplace of Cecil Rhodes, and it sits close to London Stansted Airport.",
+'wallsend-uk':"Wallsend is a North Tyneside town named for the end of Hadrian's Wall, and Segedunum Roman Fort and Museum there lets visitors see the wall's eastern end.",
+'redruth-uk':'Redruth is a Cornish town at the centre of the old tin and copper mining district, and the Carn Brea hill above it carries a monument and a small castle.',
+'whitley-bay-uk':"Whitley Bay is a North Tyneside seaside town with the Spanish City dome on the seafront and St Mary's Lighthouse just up the coast on its tidal island.",
+})
 def slugify(n):
     n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n)).strip('-')
