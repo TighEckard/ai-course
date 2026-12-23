@@ -240,13 +240,13 @@ if __name__=='__main__':
         if os.path.exists('guides/%s/index.html'%g['slug']): print('skip',g['slug']); continue
         urls.append((g,url))
         h=head
-        h=re.sub(r'<title>.*?</title>','<title>%s | Riside Learning</title>'%e(g['title']),h)
+        h=re.sub(r'<title>.*?</title>','<title>%s | Riside Academy</title>'%e(g['title']),h)
         for pat in [r'(<meta name="description" content=")[^"]*',r'(<meta property="og:description" content=")[^"]*']:
             h=re.sub(pat,'\\g<1>'+e(g['desc']),h)
-        h=re.sub(r'(<meta property="og:title" content=")[^"]*','\\g<1>'+e(g['title'])+' | Riside Learning',h)
+        h=re.sub(r'(<meta property="og:title" content=")[^"]*','\\g<1>'+e(g['title'])+' | Riside Academy',h)
         h=re.sub(r'(rel="canonical" href=")[^"]*','\\g<1>'+url,h)
         h=re.sub(r'(<meta property="og:url" content=")[^"]*','\\g<1>'+url,h)
-        ld=[{"@context":"https://schema.org","@type":"Article","headline":g['title'],"description":g['desc'],"mainEntityOfPage":url,"inLanguage":"en","datePublished":TODAY,"dateModified":TODAY,"author":{"@type":"Organization","name":"Riside Learning"},"publisher":{"@id":"https://riside.com/#org"},"image":"https://riside.com/images/og-image.jpg?v=2"},
+        ld=[{"@context":"https://schema.org","@type":"Article","headline":g['title'],"description":g['desc'],"mainEntityOfPage":url,"inLanguage":"en","datePublished":TODAY,"dateModified":TODAY,"author":{"@type":"Organization","name":"Riside Academy"},"publisher":{"@id":"https://riside.com/#org"},"image":"https://riside.com/images/og-image.jpg?v=2"},
             {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in g['faq']]},
             {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://riside.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://riside.com/guides/"},{"@type":"ListItem","position":3,"name":g['title'],"item":url}]}]
         rl=list(g['related'])+[x['slug'] for x in G if x['slug']!=g['slug'] and x['slug'] not in g['related']][:3]
