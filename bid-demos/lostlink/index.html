@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost-Link Policy Lab: autonomous ground vehicles at an airport</title>
+<style>
+body{margin:0;font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif;color:#1b1f24;background:#f4f6f8}
+header{background:#0d2a45;color:#fff;padding:12px 20px}header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:#c4d3e3;font-size:13px}
+main{display:grid;grid-template-columns:minmax(560px,1.35fr) minmax(380px,1fr);gap:14px;padding:14px 20px}
+.card{background:#fff;border:1px solid #d9dee4;border-radius:8px;padding:12px 14px}
+h2{font-size:15px;margin:0 0 8px}canvas{width:100%;border-radius:6px;background:#dfe9d6}
+label{display:inline-block;margin:3px 12px 3px 0;font-size:13px}select,input[type=number]{font:inherit;padding:2px 4px}
+button{font:inherit;padding:5px 10px;border:1px solid #0d2a45;background:#0d2a45;color:#fff;border-radius:5px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#0d2a45}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #e3e7eb;padding:4px 6px;text-align:left}td.n,th.n{text-align:right}
+.veh{display:grid;grid-template-columns:14px 1fr auto auto;gap:6px;align-items:center;font-size:13px;margin:2px 0}.dot{width:12px;height:12px;border-radius:50%}
+.ok{color:#2e7d32;font-weight:600}.bad{color:#c62828;font-weight:600}.muted{color:#5d6b78}.small{font-size:12px}.best{background:#e8f5e9}
+#log{height:120px;overflow:auto;font-size:12px;background:#fafbfc;border:1px solid #e3e7eb;padding:4px 6px}
+.full{grid-column:1/-1}
+</style></head><body>
+<header><h1>Lost-Link Policy Lab</h1><p>What should an autonomous ground vehicle do when its command-and-control link drops at an airport? Synthetic airport, illustrative numbers.</p></header>
+<main>
+<section class="card"><h2>Live view</h2>
+<canvas id="cv" width="1000" height="600"></canvas>
+<div><label>Policy <select id="pol"></select></label><label>Speed <select id="spd"><option value="10">10x</option><option value="30" selected>30x</option><option value="90">90x</option></select></label>
+<button id="pause" class="alt">Pause</button><button id="reset" class="alt">Restart</button></div>
+<p class="small muted" id="poldesc"></p></section>
+<section class="card"><h2>Vehicles</h2><div id="vehs"></div>
+<p class="small muted">Drop a link on purpose to see what the policy does. Inbound aircraft are shown as a countdown; 90 s before each arrival the operator tells vehicles in the runway safety area (RSA) and taxiway object-free area (OFA) to clear.</p>
+<div class="small" id="clock"></div><h2 style="margin-top:10px">Event log</h2><div id="log"></div></section>
+<section class="card full"><h2>Compare policies (Monte Carlo)</h2>
+<div><label>Link losses per vehicle-hour <input id="lr" type="number" value="6" min="0" step="1" style="width:60px"></label>
+<label>Share of losses over 1 minute (%) <input id="ls" type="number" value="3" min="0" step="1" style="width:60px"></label>
+<label>Dead-zone multiplier <input id="dm" type="number" value="4" min="1" step="1" style="width:60px"></label>
+<label>Mean time between arrivals (s) <input id="am" type="number" value="240" min="60" step="30" style="width:70px"></label>
+<label>Hours per policy <select id="hrs"><option>50</option><option selected>100</option><option>200</option></select></label>
+<button id="run">Run comparison</button></div>
+<table id="cmp"><thead><tr><th>Policy</th><th class="n">Movement-area conflicts per 1,000 vehicle-hours</th><th class="n">Uncleared runway crossings</th><th class="n">Nuisance stops (outages under 2 s)</th><th class="n">Share of time on task</th><th class="n">Link losses (over 1 min)</th></tr></thead><tbody><tr><td colspan="6" class="muted">Press "Run comparison". Same random seeds for every policy.</td></tr></tbody></table>
+<p class="small muted">Conflict = a vehicle inside the RSA when an aircraft arrives, or inside the taxiway OFA while it taxis past. With the link always up, every policy has zero conflicts, so every conflict here comes from lost-link behavior. Policy C uses the shortest route home, which for vehicles north of the runway crosses it. All rates and the layout are assumptions to be replaced by measured link logs and a real airport layout.</p></section>
+</main>
+<script>// Lost-link policy simulator for autonomous ground vehicles at an airport (synthetic layout).
+// Units: meters, seconds. All numbers are illustrative assumptions, editable in P.
+(function(root){
+const P={dt:0.5,lossRate:6,deadMult:4,shortMed:1.5,midMed:20,longMed:300,midShare:0.17,longShare:0.03,
+ arrMean:240,dExit:1,dReentry:1,warn:90,grace:2,rtbAfter:120,ackMed:20,taxiWin:60,clearHold:30};
+// Layout
+const RWY={x0:400,x1:1600,y0:560,y1:600},RSA={x0:250,x1:1750,y0:505,y1:655},TOFA={x0:250,x1:1750,y0:740,y1:820},
+ APRON={x0:600,x1:1400,y0:850,y1:1000},HOME={x:1800,y:1100};
+const DEAD=[{x0:900,x1:1150,y0:1000,y1:1160,n:"Terminal shadow"},{x0:1500,x1:1760,y0:420,y1:560,n:"Hangar shadow (east)"}];
+const inR=(p,r)=>p.x>=r.x0&&p.x<=r.x1&&p.y>=r.y0&&p.y<=r.y1;
+function zone(p){if(inR(p,RWY))return"Runway";if(inR(p,RSA))return"RSA";if(inR(p,TOFA))return"Taxiway OFA";if(inR(p,APRON))return"Apron";return"Other"}
+const movement=z=>z==="Runway"||z==="RSA"||z==="Taxiway OFA";
+function lawn(ys,x0,x1){const w=[];ys.forEach((y,i)=>{if(i%2==0){w.push({x:x0,y},{x:x1,y})}else{w.push({x:x1,y},{x:x0,y})}});return w}
+// Vehicles: route = closed list of waypoints; pockets = safe holding spots; road = service-road route home
+const VT=[
+ {id:"M1",name:"Mower, north RSA grass",speed:2.0,route:lawn([515,535,455,425],450,1550),exitY:470,pockets:[1],road:[{x:null,y:150},{x:1900,y:150},{x:1900,y:1100}],color:"#2e7d32",needs:"RSA"},
+ {id:"M2",name:"Mower, south RSA grass",speed:2.0,route:lawn([625,645],450,1550),exitY:695,pockets:[1],road:[{x:1900,y:695},{x:1900,y:1100}],color:"#558b2f",needs:"RSA"},
+ {id:"S1",name:"FOD sweeper, parallel taxiway",speed:4.0,route:[{x:350,y:780},{x:1650,y:780}],exitY:860,pockets:[1],road:[{x:1900,y:860},{x:1900,y:1100}],color:"#ef6c00",needs:"TOFA"},
+ {id:"T1",name:"Baggage tractor, apron",speed:3.0,route:[{x:650,y:980},{x:1350,y:980},{x:1350,y:880},{x:650,y:880}],pockets:[],road:[{x:1450,y:1100},{x:1800,y:1100}],color:"#1565c0",needs:null},
+ {id:"P1",name:"Perimeter patrol",speed:6.0,route:[{x:100,y:150},{x:1900,y:150},{x:1900,y:1150},{x:100,y:1150}],pockets:[],road:[{x:1900,y:1100}],color:"#6a1b9a",needs:null}];
+const POL={
+ continue:{name:"A. Continue task",desc:"Keeps working on the last plan; picks up queued commands when the link returns."},
+ stop:{name:"B. Stop in place",desc:"Stops immediately; resumes the task automatically when the link returns."},
+ rtb:{name:"C. Stop, then return home",desc:"Stops; after 30 s of lost link drives the shortest path home; resumes automatically when the link returns."},
+ zone:{name:"D. Zone-aware (proposed)",desc:"2 s grace; if in a runway safety area or taxiway OFA, leaves by a pre-surveyed exit to the nearest safe pocket, never crossing a runway; elsewhere stops. After 120 s returns home by service roads only. When the link returns: holds until the operator acknowledges, and re-enters the movement area only with no arrival due in the next 90 s."}};
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function lognorm(r,med,sig){const u=Math.max(1e-9,r()),v=r();return med*Math.exp(sig*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function segCrossesRunway(a,b){// segment vs runway rectangle extended 150 m past each end (Liang-Barsky)
+ const x0=RWY.x0-150,x1=RWY.x1+150,y0=RWY.y0,y1=RWY.y1,dx=b.x-a.x,dy=b.y-a.y;let t0=0,t1=1;const P=[-dx,dx,-dy,dy],Q=[a.x-x0,x1-a.x,a.y-y0,y1-a.y];for(let k=0;k<4;k++){if(P[k]===0){if(Q[k]<0)return false}else{const t=Q[k]/P[k];if(P[k]<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}}return t0<=t1}
+function Sim(policy,seed,opt){opt=Object.assign({},P,opt||{});const r=rng(seed);const S={t:0,policy,opt,veh:[],nextArr:lognorm(r,1,0)*0+(-Math.log(r())*opt.arrMean),arrivals:0,events:[],
+ m:{conf:0,confLL:0,cross:0,llSec:0,llMoveSec:0,workSec:0,planSec:0,nuis:0,losses:0,longLoss:0,stuckMove:0}};
+ VT.forEach(v=>{const w=v.route;S.veh.push({def:v,p:{x:w[0].x,y:w[0].y},wi:1,link:true,llEnd:0,llStart:0,mode:"work",target:null,path:null,clearUntil:-1,cmdPending:false,ackAt:0,stopAt:0,hold:false})});
+ S.r=r;return S}
+function drawLoss(S,v){const o=S.opt,r=S.r;const u=r();const med=u<o.longShare?o.longMed:u<o.longShare+o.midShare?o.midMed:o.shortMed;return Math.max(0.5,lognorm(r,med,0.6))}
+function moveTo(v,tgt,dt){const d=dist(v.p,tgt),s=v.def.speed*dt;if(d<=s){v.p={x:tgt.x,y:tgt.y};return true}v.p={x:v.p.x+(tgt.x-v.p.x)/d*s,y:v.p.y+(tgt.y-v.p.y)/d*s};return false}
+function followPath(S,v,dt){if(!v.path||!v.path.length)return true;const a={...v.p};const done=moveTo(v,v.path[0],dt);if(segCrossesRunway(a,v.p)&&!v.crossed){v.crossed=true;S.m.cross++;S.events.push([S.t,v.def.id,"crossed the runway without clearance"])}if(done)v.path.shift();return !v.path.length}
+function nearestPocket(v){if(v.def.exitY==null)return null;return{x:v.p.x,y:v.def.exitY}}
+function inNeeded(v){const z=zone(v.p);return v.def.needs==="RSA"?(z==="RSA"||z==="Runway"):v.def.needs==="TOFA"?z==="Taxiway OFA":false}
+function step(S){const o=S.opt,dt=o.dt,r=S.r;S.t+=dt;const t=S.t;
+ // arrivals: warn at T-warn, check at T
+ if(!S.arrT){S.arrT=t+(-Math.log(r())*o.arrMean)+o.warn}
+ const warnT=S.arrT-o.warn;
+ S.veh.forEach(v=>{
+  // link process
+  const inDead=DEAD.some(d=>inR(v.p,d));
+  if(v.link){if(r()<o.lossRate/3600*(inDead?o.deadMult:1)*dt){v.link=false;v.llStart=t;v.llEnd=t+drawLoss(S,v);S.m.losses++;if(v.llEnd-t>60)S.m.longLoss++;v.reacted=false;v.crossed=false;v.prevMode=v.mode}}
+  else if(t>=v.llEnd){v.link=true;const dur=t-v.llStart;onRegain(S,v,dur)}
+  if(!v.link){S.m.llSec+=dt;if(movement(zone(v.p)))S.m.llMoveSec+=dt}
+  // command to clear movement area before arrival
+  if(t>=warnT&&t<warnT+dt&&v.def.needs){v.cmdPending=true}
+  if(v.cmdPending&&v.link&&!v.hold){v.cmdPending=false;const cu=S.arrT+o.clearHold+(v.def.needs==="TOFA"?o.taxiWin:0);if(v.mode==="clear"){v.clearUntil=Math.max(v.clearUntil,cu)}else if(v.mode==="work"||v.mode==="resume"||inNeeded(v)){const q=movement(zone(v.p))?nearestPocket(v):{x:v.p.x,y:v.p.y};if(q){v.mode="clear";v.path=pathTo(v,q);v.clearUntil=cu}}}
+  if(!v.link)lostBehavior(S,v,t);
+  act(S,v,dt);
+  S.m.planSec+=dt;if(v.mode==="work"&&!(!v.link&&(S.policy!=="continue")))S.m.workSec+=dt;
+ });
+ if(t>=S.arrT){S.arrivals++;S.veh.forEach(v=>{if(v.def.needs==="RSA"&&inNeeded(v)){S.m.conf++;if(!v.link||v.lostCause)S.m.confLL++;S.events.push([t,v.def.id,"in the RSA when an aircraft arrived"+(v.link?"":" (link lost)")])}});S.taxiCheck=t+o.taxiWin;S.arrT=0}
+ if(S.taxiCheck&&t>=S.taxiCheck-o.taxiWin&&t<=S.taxiCheck){S.veh.forEach(v=>{if(v.def.needs==="TOFA"&&inNeeded(v)&&!v.taxiFlag){v.taxiFlag=true;S.m.conf++;if(!v.link)S.m.confLL++;S.events.push([t,v.def.id,"in the taxiway OFA while an aircraft taxied"+(v.link?"":" (link lost)")])}})}
+ if(S.taxiCheck&&t>S.taxiCheck){S.taxiCheck=0;S.veh.forEach(v=>v.taxiFlag=false)}
+}
+function lostBehavior(S,v,t){const pol=S.policy,el=t-v.llStart;
+ if(pol==="continue")return;
+ if(pol==="stop"){if(v.mode!=="stopped"){v.saved=v.mode;v.mode="stopped"}return}
+ if(pol==="rtb"){if(el<30){if(v.mode!=="stopped"&&v.mode!=="home"&&v.mode!=="rtb"){v.saved=v.mode;v.mode="stopped"}}else if(v.mode!=="home"&&v.mode!=="rtb"){v.mode="rtb";v.path=[{x:HOME.x,y:HOME.y}]}return}
+ if(pol==="zone"){if(el<S.opt.grace)return;
+  if(!v.reacted){v.reacted=true;v.saved=v.mode;if(S.opt.dExit&&movement(zone(v.p))&&v.def.pockets.length){v.mode="exit";v.path=[nearestPocket(v)]}else{v.mode="stopped"}}
+  if(el>=S.opt.rtbAfter&&v.mode!=="rtb"&&v.mode!=="home"&&!(v.mode==="exit"&&v.path&&v.path.length)){v.mode="rtb";v.path=chain(v.p,v.def.road.map(q=>({x:q.x==null?v.p.x:q.x,y:q.y})))}}}
+function onRegain(S,v,dur){const pol=S.policy;
+ if(dur<2&&pol!=="continue"&&pol!=="zone")S.m.nuis++;
+ if(pol==="zone"){if(!v.reacted||v.mode==="work"||v.mode==="clear")return;v.hold=true;v.ackAt=S.t+lognorm(S.r,S.opt.ackMed,0.5);return}
+ if(pol==="stop"||pol==="rtb"){if(v.mode==="stopped"||v.mode==="rtb"||v.mode==="home")resume(S,v,false)}}
+function chain(a,pts){const out=[];let c=a;pts.forEach(b=>{if(segCrossesRunway(c,b)){const ya=c.y<RWY.y0?150:1150,yb=b.y<RWY.y0?150:1150;out.push({x:c.x,y:ya},{x:1900,y:ya},{x:1900,y:yb},{x:b.x,y:yb})}out.push(b);c=b});return out}
+function pathTo(v,tgt){return chain(v.p,[tgt])}
+function pathToOld(v,tgt){const north=q=>q.y<RWY.y0,south=q=>q.y>RWY.y1;if((north(v.p)&&south(tgt))||(south(v.p)&&north(tgt))){const a=north(v.p)?150:Math.max(v.p.y,700),b=north(tgt)?150:Math.max(tgt.y,700);return[{x:v.p.x,y:a},{x:1900,y:a},{x:1900,y:b},{x:tgt.x,y:b},{x:tgt.x,y:tgt.y}].filter(q=>!(q.y===700&&false))}return[{x:tgt.x,y:tgt.y}]}
+function resume(S,v,safe){if(v.saved==="clear"&&v.clearUntil>S.t&&v.def.exitY!=null){v.mode="clear";v.path=safe?pathTo(v,nearestPocket(v)):[nearestPocket(v)];return}v.mode="resume";v.path=safe?pathTo(v,routePt(v)):[routePt(v)]}
+function routePt(v){const w=v.def.route;return w[(v.wi-1+w.length)%w.length]}
+function act(S,v,dt){const o=S.opt,t=S.t;
+ if(v.hold){if(o.dExit&&v.mode!=="exit"&&v.mode!=="rtb"&&movement(zone(v.p))&&v.def.exitY!=null){v.mode="exit";v.path=[nearestPocket(v)]}if(v.mode==="exit"||v.mode==="rtb"){if(followPath(S,v,dt)&&v.mode==="rtb")v.mode="home"}if(v.link&&t>=v.ackAt){const soon=!o.dReentry?false:(S.arrT&&S.arrT-t<o.warn)||v.clearUntil>t||(S.taxiCheck&&v.def.needs==="TOFA");if(v.def.needs&&soon)return;v.hold=false;resume(S,v,true)}else return}
+ switch(v.mode){
+  case"work":{const w=v.def.route;if(moveTo(v,w[v.wi],dt))v.wi=(v.wi+1)%w.length;break}
+  case"clear":{followPath(S,v,dt);if(t>=v.clearUntil&&v.clearUntil>0&&(!S.arrT||S.arrT-t>o.warn)){v.mode="resume";v.path=pathTo(v,routePt(v));v.clearUntil=-1}break}
+  case"exit":followPath(S,v,dt);break;
+  case"rtb":if(followPath(S,v,dt))v.mode="home";break;
+  case"resume":if(followPath(S,v,dt))v.mode="work";break;
+  default:break}}
+function runBatch(policy,hours,seed,opt){const S=Sim(policy,seed,opt);const n=hours*3600/S.opt.dt;for(let i=0;i<n;i++)step(S);const m=S.m,h=hours*VT.length;
+ return{policy,hours,arrivals:S.arrivals,conf:m.conf,confPer1k:m.conf/h*1000,confLL:m.confLL,cross:m.cross,losses:m.losses,longLoss:m.longLoss,work:m.workSec/m.planSec,nuis:m.nuis,llMove:m.llMoveSec/60/hours}}
+const api={P,VT,POL,RWY,RSA,TOFA,APRON,HOME,DEAD,zone,Sim,step,runBatch};
+if(typeof module!=="undefined")module.exports=api;else root.LL=api;
+})(this);
+</script>
+<script>
+const $=s=>document.querySelector(s);const cv=$("#cv"),cx=cv.getContext("2d");const SX=1000/2000,SY=600/1200;
+let S,run=true,logged=0;
+Object.entries(LL.POL).forEach(([k,p])=>$("#pol").insertAdjacentHTML("beforeend",`<option value="${k}" ${k==="zone"?"selected":""}>${p.name}</option>`));
+function reset(){S=LL.Sim($("#pol").value,7);logged=0;$("#log").innerHTML="";$("#poldesc").textContent=LL.POL[$("#pol").value].desc;
+ $("#vehs").innerHTML=S.veh.map((v,i)=>`<div class="veh"><span class="dot" style="background:${v.def.color}"></span><span>${v.def.name}</span><span id="ls${i}"></span><button class="alt" data-i="${i}">Drop link 3 min</button></div>`).join("");
+ document.querySelectorAll("#vehs button").forEach(b=>b.onclick=()=>{const v=S.veh[+b.dataset.i];if(v.link){v.link=false;v.llStart=S.t;v.llEnd=S.t+180;v.reacted=false;v.crossed=false;S.m.losses++}})}
+$("#pol").onchange=reset;$("#reset").onclick=reset;$("#pause").onclick=()=>{run=!run;$("#pause").textContent=run?"Pause":"Play"};
+const R=(r,c)=>{cx.fillStyle=c;cx.fillRect(r.x0*SX,r.y0*SY,(r.x1-r.x0)*SX,(r.y1-r.y0)*SY)};
+function draw(){cx.clearRect(0,0,1000,600);cx.fillStyle="#dfe9d6";cx.fillRect(0,0,1000,600);
+ cx.strokeStyle="#b0a58f";cx.lineWidth=6;cx.strokeRect(100*SX,150*SY,1800*SX,1000*SY);
+ LL.DEAD.forEach(d=>{cx.fillStyle="rgba(120,120,160,.18)";cx.fillRect(d.x0*SX,d.y0*SY,(d.x1-d.x0)*SX,(d.y1-d.y0)*SY);cx.fillStyle="#555";cx.font="11px sans-serif";cx.fillText("RF shadow",d.x0*SX+4,d.y0*SY+12)});
+ R(LL.RSA,"rgba(255,193,7,.22)");R(LL.TOFA,"rgba(255,152,0,.18)");R(LL.APRON,"#c9cdd2");R({x0:600,x1:1400,y0:1000,y1:1060},"#8a96a3");
+ R(LL.RWY,"#5f6670");cx.strokeStyle="#fff";cx.setLineDash([12,10]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(LL.RWY.x0*SX,580*SY);cx.lineTo(LL.RWY.x1*SX,580*SY);cx.stroke();cx.setLineDash([]);
+ cx.fillStyle="#8d939b";cx.fillRect(300*SX,772*SY,1400*SX,16*SY);[500,1000,1500].forEach(x=>cx.fillRect((x-8)*SX,600*SY,16*SX,180*SY));
+ cx.fillStyle="#333";cx.font="12px sans-serif";cx.fillText("Runway 09/27",LL.RWY.x0*SX+6,LL.RWY.y0*SY-4);cx.fillText("Runway safety area",LL.RSA.x0*SX+4,LL.RSA.y0*SY+11);cx.fillText("Taxiway A + OFA",LL.TOFA.x0*SX+4,LL.TOFA.y1*SY-3);cx.fillText("Apron (non-movement)",LL.APRON.x0*SX+6,LL.APRON.y0*SY+14);cx.fillText("Terminal",650*SX,1040*SY);
+ cx.fillStyle="#37474f";cx.fillRect((LL.HOME.x-30)*SX,(LL.HOME.y-20)*SY,60*SX,40*SY);cx.fillStyle="#fff";cx.font="10px sans-serif";cx.fillText("Home",(LL.HOME.x-20)*SX,(LL.HOME.y+4)*SY);
+ S.veh.forEach(v=>{const x=v.p.x*SX,y=v.p.y*SY;cx.beginPath();cx.arc(x,y,7,0,7);cx.fillStyle=v.def.color;cx.fill();cx.lineWidth=v.link?1:3;cx.strokeStyle=v.link?"#fff":"#d50000";cx.stroke();
+  if(!v.link){cx.fillStyle="#d50000";cx.font="bold 11px sans-serif";cx.fillText("LOST LINK "+Math.round(S.t-v.llStart)+" s",x+9,y-8)}else if(v.hold){cx.fillStyle="#6a1b9a";cx.font="bold 11px sans-serif";cx.fillText("holding for operator",x+9,y-8)}});
+ if(S.arrT){const s=S.arrT-S.t;cx.fillStyle=s<90?"#c62828":"#0d2a45";cx.font="bold 13px sans-serif";cx.fillText(`Next arrival in ${Math.max(0,Math.round(s))} s`+(s<90?"  (movement area must be clear)":""),12,22)}}
+function ui(){S.veh.forEach((v,i)=>{$("#ls"+i).innerHTML=v.link?(v.hold?'<span class="muted">holding</span>':'<span class="ok">link up</span>'):'<span class="bad">lost '+Math.round(S.t-v.llStart)+' s</span>'});
+ const hh=S.t/3600;$("#clock").innerHTML=`Simulated time ${Math.floor(hh)} h ${Math.floor(S.t%3600/60)} min. Arrivals ${S.arrivals}. Conflicts <b>${S.m.conf}</b>. Uncleared runway crossings <b>${S.m.cross}</b>.`;
+ while(logged<S.events.length){const e=S.events[logged++];$("#log").insertAdjacentHTML("afterbegin",`<div><span class="muted">${Math.floor(e[0]/60)} min</span> ${e[1]} ${e[2]}</div>`)}}
+let last=performance.now();function loop(now){const dtw=Math.min(0.1,(now-last)/1000);last=now;if(run){const n=Math.round(dtw*+$("#spd").value/S.opt.dt);for(let i=0;i<n;i++)LL.step(S)}draw();ui();requestAnimationFrame(loop)}
+$("#run").onclick=()=>{const o={lossRate:+$("#lr").value,longShare:+$("#ls").value/100,deadMult:+$("#dm").value,arrMean:+$("#am").value};const h=+$("#hrs").value;$("#run").disabled=true;$("#run").textContent="Running...";
+ setTimeout(()=>{const rows=Object.keys(LL.POL).map(k=>{const rs=[11,12].map(sd=>LL.runBatch(k,h/2,sd,o));const sum=f=>rs.reduce((a,b)=>a+b[f],0);return{k,conf:sum("conf")/(h*LL.VT.length)*1000,cross:sum("cross"),nuis:sum("nuis"),work:sum("work")/rs.length,loss:sum("losses"),long:sum("longLoss")}});
+  const best=Math.min(...rows.map(r=>r.conf));
+  $("#cmp tbody").innerHTML=rows.map(r=>`<tr class="${r.conf===best?"best":""}"><td>${LL.POL[r.k].name}</td><td class="n">${r.conf.toFixed(1)}</td><td class="n">${r.cross}</td><td class="n">${r.nuis}</td><td class="n">${(r.work*100).toFixed(1)}%</td><td class="n">${r.loss} (${r.long})</td></tr>`).join("");
+  $("#run").disabled=false;$("#run").textContent="Run comparison"},30)};
+reset();requestAnimationFrame(loop);window.__S=()=>S;
+</script></body></html>
