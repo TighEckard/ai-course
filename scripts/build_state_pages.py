@@ -54,7 +54,7 @@ for ab,name in NAMES.items():
     page=(mkhead(title,desc,url)+'<script type="application/ld+json">'+json.dumps(ld)+'</script>\n'+style+body_open+
      '<p class="crumb"><a href="/">Home</a> / <a href="/ai-classes/">Classes by city</a> / %s</p>\n'%name+
      '<article><h1>AI Classes for Adults in %s</h1>'%name+
-     '<p class="lede">Riside Learning teaches everyday AI to adults in small live groups on Zoom. If you live anywhere in %s, you can join from home. Your first class is free.</p>'%name+
+     '<p class="lede">Riside Academy teaches everyday AI to adults in small live groups on Zoom. If you live anywhere in %s, you can join from home. Your first class is free.</p>'%name+
      '<div class="cta"><h2>Reserve a free seat</h2><p>One hour, small group, no experience needed.</p><a class="btn" href="/?src=state-%s#reserve">Join the free class</a></div>'%slug(name)+
      '<h2>Class times in %s</h2><p>The same live class runs at three times each week. %s</p>'%(name,tz_note)+
      '<table><tr><th>Time zone</th><th>Tuesday and Thursday evening</th><th>Saturday morning</th></tr>%s</table>'%''.join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>'%(z,TIMES[z][0],TIMES[z][1]) for z in zones)+

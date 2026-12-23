@@ -40,7 +40,7 @@ G.append(dict(slug='ai-classes-for-seniors',
 '''+prompt('I am new to AI. Explain in three short sentences what you can help me with, and suggest three simple things I could ask you to do this week.')+'''
 <p>If the answer is helpful, ask a follow-up. If it is confusing, say so and ask for a simpler version. Our guide on <a href="/guides/how-to-write-a-good-prompt/">how to write a good AI prompt</a> shows an easy pattern for better answers.</p>
 <h2>How Riside classes work</h2>
-<p>Riside Learning runs live AI classes for adults on Zoom, taught by Holden Eckard. Groups hold 12 or fewer people. Classes meet Tuesday and Thursday at 7 pm Eastern with a Saturday 10 am Eastern backup. Your first class is free, then membership is $46 a month and you can cancel any time. Every class is recorded for members, so a missed week is never lost.</p>
+<p>Riside Academy runs live AI classes for adults on Zoom, taught by Holden Eckard. Groups hold 12 or fewer people. Classes meet Tuesday and Thursday at 7 pm Eastern with a Saturday 10 am Eastern backup. Your first class is free, then membership is $46 a month and you can cancel any time. Every class is recorded for members, so a missed week is never lost.</p>
 '''+cta('ai-classes-for-seniors')+'''
 <h2>Common questions</h2>
 <details><summary>Are AI classes hard for older adults?</summary><p>No. If you can open a web page or send a text message, you have the skills you need. A good class goes at the pace of the slowest learner in the room.</p></details>
@@ -79,10 +79,10 @@ G.append(dict(slug='free-ai-classes-for-beginners-online',
 <div class="tip"><b>Good to know.</b> Whatever you use, never type passwords, bank numbers or full medical records into a chatbot. Our guide <a href="/guides/what-never-to-type-into-ai-chatbot/">what never to type into an AI chatbot</a> has the complete list.</div>
 '''+cta('free-ai-classes-for-beginners-online','Start with a free live class','Join a free class on Zoom. Small group, no experience needed, no card required.')+'''
 <h2>Common questions</h2>
-<details><summary>Is there really a free AI class?</summary><p>Yes. Riside Learning offers a first class free. If you enjoy it, membership is $46 a month and you can cancel any time.</p></details>
+<details><summary>Is there really a free AI class?</summary><p>Yes. Riside Academy offers a first class free. If you enjoy it, membership is $46 a month and you can cancel any time.</p></details>
 <details><summary>Do I need to download anything?</summary><p>For a Zoom class you need the free Zoom app or a web browser. For a chatbot you can use the website or the free app.</p></details>
 <details><summary>How long does it take to learn the basics?</summary><p>Most beginners feel comfortable asking questions and writing simple requests within a week or two of regular practice.</p></details>''',
- faq=[("Is there really a free AI class?","Yes. Riside Learning offers a first class free. If you enjoy it, membership is $46 a month and you can cancel any time."),("Do I need to download anything?","For a Zoom class you need the free Zoom app or a web browser. For a chatbot you can use the website or the free app."),("How long does it take to learn the basics?","Most beginners feel comfortable asking questions and writing simple requests within a week or two of regular practice.")]))
+ faq=[("Is there really a free AI class?","Yes. Riside Academy offers a first class free. If you enjoy it, membership is $46 a month and you can cancel any time."),("Do I need to download anything?","For a Zoom class you need the free Zoom app or a web browser. For a chatbot you can use the website or the free app."),("How long does it take to learn the basics?","Most beginners feel comfortable asking questions and writing simple requests within a week or two of regular practice.")]))
 
 # ---------- 3
 G.append(dict(slug='what-to-expect-in-your-first-live-ai-class',
@@ -142,13 +142,13 @@ urls=[]
 for g in G:
     url='https://riside.com/guides/%s/'%g['slug']; urls.append((g,url))
     h=head
-    h=re.sub(r'<title>.*?</title>','<title>%s | Riside Learning</title>'%e(g['title']),h)
+    h=re.sub(r'<title>.*?</title>','<title>%s | Riside Academy</title>'%e(g['title']),h)
     for pat in [r'(<meta name="description" content=")[^"]*',r'(<meta property="og:description" content=")[^"]*']:
         h=re.sub(pat,'\\g<1>'+e(g['desc']),h)
-    h=re.sub(r'(<meta property="og:title" content=")[^"]*','\\g<1>'+e(g['title'])+' | Riside Learning',h)
+    h=re.sub(r'(<meta property="og:title" content=")[^"]*','\\g<1>'+e(g['title'])+' | Riside Academy',h)
     h=re.sub(r'(rel="canonical" href=")[^"]*','\\g<1>'+url,h)
     h=re.sub(r'(<meta property="og:url" content=")[^"]*','\\g<1>'+url,h)
-    ld=[{"@context":"https://schema.org","@type":"Article","headline":g['title'],"description":g['desc'],"mainEntityOfPage":url,"inLanguage":"en","datePublished":TODAY,"dateModified":TODAY,"author":{"@type":"Organization","name":"Riside Learning"},"publisher":{"@id":"https://riside.com/#org"},"image":"https://riside.com/images/og-image.jpg?v=2"},
+    ld=[{"@context":"https://schema.org","@type":"Article","headline":g['title'],"description":g['desc'],"mainEntityOfPage":url,"inLanguage":"en","datePublished":TODAY,"dateModified":TODAY,"author":{"@type":"Organization","name":"Riside Academy"},"publisher":{"@id":"https://riside.com/#org"},"image":"https://riside.com/images/og-image.jpg?v=2"},
         {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in g['faq']]},
         {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://riside.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://riside.com/guides/"},{"@type":"ListItem","position":3,"name":g['title'],"item":url}]}]
     rel=''
