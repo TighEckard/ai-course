@@ -99,7 +99,7 @@ const SEG=[
  {id:"T",name:"Heavy tractor (sample)",n:900,age:21,req:880,unit:0.71,os:47,ages:[2,4,9,16,28,26,15]},
  {id:"W",name:"Recovery / wrecker (sample)",n:600,age:26,req:520,unit:0.85,os:52,ages:[0,2,5,10,22,34,27]}];
 // unit = new unit price $M, os = O&S $K per vehicle-year at age 10
-const A={osGrowth:4.0,rdy0:94,rdySlope:0.55,rdyKnee:12,slepCost:35,slepAgeCut:9,slepYears:3,modCost:14,modRdy:3,modOs:6,repRate:12,divestPct:10,miles:2400,disp:6};
+const A={osGrowth:4.0,rdy0:94,rdySlope:0.55,rdyKnee:12,slepCost:35,slepAgeCut:9,slepYears:3,modCost:14,modRdy:3,modOs:6,repRate:12,divestPct:10,miles:2400,disp:6,repLead:2,slepDown:6,disc:0,partsK:0.175,partsAge:3};
 const ASM=[
  ["osGrowth","O&S cost growth per year of age (%)","Sustainment baseline: maintenance hours and parts cost by vehicle age (CUI)"],
  ["rdy0","Operational readiness (OR) rate of a new vehicle (%)","Equipment OR rates by LIN, AR 700-138 reporting (CUI)"],
@@ -114,7 +114,12 @@ const ASM=[
  ["repRate","Max share of a segment replaced per year (%)","Production capacity, procurement profile (planning assumption)"],
  ["divestPct","Share of a segment divested (%)","Force structure decision: authorizations (AAO / MTOE-TDA) by LIN"],
  ["miles","Miles per vehicle-year","Usage and duty-cycle profiles, OPTEMPO miles (CUI)"],
- ["disp","Disposal / DEMIL cost per divested vehicle ($K)","Disposition cost data (DLA Disposition Services)"]];
+ ["disp","Disposal / DEMIL cost per divested vehicle ($K)","Disposition cost data (DLA Disposition Services)"],
+ ["repLead","Production lead time before first replacement deliveries (yrs)","Contract award to first unit equipped; production schedule"],
+ ["slepDown","Months a vehicle is out of service while in SLEP / RECAP","Depot turnaround time by program"],
+ ["disc","Real discount rate for the COA search (%; 0 = constant-year, A-94 rate optional)","OMB Circular A-94 Appendix C real rate (Government choice)"],
+ ["partsK","Parts demand scale (removals per 100,000 miles = base rate x this)","Part removal history by NSN (CUI)"],
+ ["partsAge","Parts demand growth per year of age (%)","Same as above, by age band"]];
 const PARTS={L:[["Alternator",3.1,90,420],["Brake caliper set",4.2,45,610],["CV axle",1.8,120,25],["Fuel injector set",1.2,150,160],["Display/ECU module",0.6,210,12]],
  M:[["Air compressor",2.2,110,240],["Transmission control module",0.7,240,9],["Leaf spring pack",2.9,75,380],["Starter",2.4,60,300],["Hydraulic hose kit",3.8,30,700]],
  H:[["Transfer case",0.9,270,5],["Turbocharger",1.6,180,8],["Brake chamber",4.5,40,520],["Steering gear",1.0,200,60],["Wiring harness, cab",0.8,160,55]],
@@ -128,13 +133,14 @@ function osAt(s,age,mod,g){return s.os*Math.pow(1+(g??A.osGrowth)/100,age-10)*(m
 // Simulate one segment for H years under action. Returns per-year {cap,os,rdyVeh,avail,veh,age}
 function simSeg(s,act,H,v){v=v||{};const g=v.g??A.osGrowth,unit=s.unit*(v.p??1);const out=[];
  // cohorts: [count, age, mod]
- let co=[[s.n,s.age,false]],dcap=0;if(act==="Divest"){co=[[Math.round(s.n*(1-A.divestPct/100)),s.age,false]];dcap=Math.round(s.n*A.divestPct/100)*A.disp/1000}
+ const MID=[2,7,12,17,22,27,32];let co=MID.map((a,i)=>[Math.round(s.n*s.ages[i]/100),a,false]).filter(c=>c[0]>0),dcap=0;
+ if(act==="Divest"){let k=Math.round(s.n*A.divestPct/100);dcap=k*A.disp/1000;co.sort((a,b)=>b[1]-a[1]);co=co.map(c=>{const t=Math.min(k,c[0]);k-=t;return[c[0]-t,c[1],c[2]]}).filter(c=>c[0]>0)}
  for(let y=0;y<H;y++){let cap=y===0?dcap:0;
-  if(act==="SLEP"&&y<A.slepYears){const k=Math.round(s.n/A.slepYears);let left=k;co=co.flatMap(c=>{if(left>0&&!c[3]&&c[1]>=s.age){const t=Math.min(left,c[0]);left-=t;cap+=t*unit*A.slepCost/100;const r=[[t,Math.max(0,c[1]-A.slepAgeCut),c[2],1]];if(c[0]-t>0)r.push([c[0]-t,c[1],c[2],c[3]]);return r}return[c]})}
+  let down=0;if(act==="SLEP"&&y<A.slepYears){const k=Math.round(s.n/A.slepYears);let left=k;co.sort((a,b)=>b[1]-a[1]);co=co.flatMap(c=>{if(left>0&&!c[3]&&c[1]>=10){const t=Math.min(left,c[0]);left-=t;down+=t*A.slepDown/12;cap+=t*unit*A.slepCost/100;const r=[[t,Math.max(0,c[1]-A.slepAgeCut),c[2],1]];if(c[0]-t>0)r.push([c[0]-t,c[1],c[2],c[3]]);return r}return[c]})}
   if(act==="Modernize"&&y<2){const k=Math.round(s.n/2);let left=k;co=co.flatMap(c=>{if(left>0&&!c[2]){const t=Math.min(left,c[0]);left-=t;cap+=t*unit*A.modCost/100;const r=[[t,c[1],true,c[3]]];if(c[0]-t>0)r.push([c[0]-t,c[1],false,c[3]]);return r}return[c]})}
-  if(act==="Replace"){const k=Math.round(s.n*A.repRate/100);let left=k;co.sort((a,b)=>b[1]-a[1]);co=co.flatMap(c=>{if(left>0&&c[1]>8){const t=Math.min(left,c[0]);left-=t;cap+=t*unit;const r=[[t,0,false,1]];if(c[0]-t>0)r.push([c[0]-t,c[1],c[2],c[3]]);return r}return[c]})}
+  if(act==="Replace"&&y>=A.repLead){const k=Math.round(s.n*A.repRate/100);let left=k;co.sort((a,b)=>b[1]-a[1]);co=co.flatMap(c=>{if(left>0&&c[1]>8){const t=Math.min(left,c[0]);left-=t;cap+=t*unit;const r=[[t,0,false,1]];if(c[0]-t>0)r.push([c[0]-t,c[1],c[2],c[3]]);return r}return[c]})}
   let veh=0,os=0,rv=0,ag=0;co.forEach(c=>{veh+=c[0];os+=c[0]*osAt(s,c[1],c[2],g);rv+=c[0]*rdyAt(c[1],c[2]);ag+=c[0]*c[1]});
-  out.push({cap,os,rdyVeh:rv,veh,avail:rv/100,age:ag});
+  rv-=down*rdyAt(20,false);out.push({cap,os,rdyVeh:rv,veh,avail:rv/100,age:ag});
   co=co.map(c=>[c[0],c[1]+1,c[2],c[3]]);}
  return out}
 function simCOA(coa,H,v){const yrs=[];for(let y=0;y<H;y++)yrs.push({cap:0,os:0,rv:0,veh:0,age:0,cov:1e9});
@@ -143,7 +149,7 @@ function simCOA(coa,H,v){const yrs=[];for(let y=0;y<H;y++)yrs.push({cap:0,os:0,r
 function segCov(coa,H){ // min coverage per segment
  const r={};SEG.forEach(s=>{r[s.id]=Math.min(...simSeg(s,coa[s.id],H).map(x=>100*x.avail/s.req))});return r}
 function search(v){const H=+$("#horizon").value,cap=+$("#budget").value,rf=+$("#rfloor").value,cf=+$("#cfloor").value;let best=null,n=0,feas=0;
- const ids=SEG.map(s=>s.id);const rec=(i,c)=>{if(i===ids.length){n++;const r=simCOA(c,H,v);if(r.every(y=>y.tot<=cap&&y.rdy>=rf&&y.cov>=cf)){feas++;const t=r.reduce((a,y)=>a+y.tot,0);if(!best||t<best.t)best={t,c:{...c}}}return}
+ const ids=SEG.map(s=>s.id);const rec=(i,c)=>{if(i===ids.length){n++;const r=simCOA(c,H,v);if(r.every(y=>y.tot<=cap&&y.rdy>=rf&&y.cov>=cf)){feas++;const t=r.reduce((a,y,i)=>a+y.tot/Math.pow(1+A.disc/100,i),0);if(!best||t<best.t)best={t,c:{...c}}}return}
   for(const a of ACTS){c[ids[i]]=a;rec(i+1,c)}};rec(0,{});return{best,n,feas}}
 function sum(r,k){return r.reduce((a,y)=>a+y[k],0)}
 
@@ -174,9 +180,9 @@ function runSearch(){const t0=performance.now(),r=search();if(!r.best){AC=null;$
  const vars=[];[A.osGrowth*0.6,A.osGrowth,A.osGrowth*1.4].forEach(g=>[0.85,1,1.2].forEach(p=>vars.push({g,p})));const res=vars.map(v=>search(v).best);
  $("#robTbl").innerHTML=`<tr><th>Segment</th><th>COA A choice</th><th class="n">Same choice in</th><th>Other choices seen</th></tr>`+SEG.map(s=>{const ch=res.filter(Boolean).map(b=>b.c[s.id]),same=ch.filter(c=>c===AC[s.id]).length,oth=[...new Set(ch.filter(c=>c!==AC[s.id]))];return`<tr><td>${s.name}</td><td><span class="tag ${AC[s.id]}">${AC[s.id]}</span></td><td class="n ${same<6?"warn":""}">${same} of ${ch.length}</td><td>${oth.map(o=>`<span class="tag ${o}">${o}</span>`).join(" ")||'<span class="muted">none</span>'}</td></tr>`}).join("")+(res.some(x=>!x)?`<tr><td colspan="4" class="muted small">${res.filter(x=>!x).length} of 9 variations had no feasible COA under the current floors.</td></tr>`:"")}
 function renderParts(){const sel=$("#partSeg");if(!sel.options.length)sel.innerHTML=SEG.map(s=>`<option value="${s.id}">${s.name}</option>`).join("");const s=SEG.find(x=>x.id===sel.value),coa=AC||B,tempo=+$("#tempo").value;
- const r=simSeg(s,coa[s.id],3);const yr1=r[0],ageF=Math.pow(1.03,yr1.age/yr1.veh-10);
+ const r=simSeg(s,coa[s.id],3);const yr1=r[0],ageF=Math.pow(1+A.partsAge/100,yr1.age/yr1.veh-10);
  $("#partTbl").innerHTML=`<tr><th>Part (sample)</th><th class="n">Failures per 100,000 mi</th><th class="n">Lead time (days)</th><th class="n">On hand</th><th class="n">Year-1 demand</th><th class="n">Demand during lead time</th><th>Flag</th></tr>`+
- PARTS[s.id].map(p=>{const d=yr1.veh*A.miles*tempo/100000*p[1]*0.175*ageF,lt=d*p[2]/365,fl=lt>p[3];return`<tr><td>${p[0]}</td><td class="n">${(p[1]*0.175).toFixed(2)}</td><td class="n">${p[2]}</td><td class="n">${f0(p[3])}</td><td class="n">${f0(d)}</td><td class="n">${f0(lt)}</td><td>${fl?`<span class="bad">Short by ${f0(lt-p[3])}: reorder or pre-position</span>`:'<span class="ok">Covered</span>'}</td></tr>`}).join("")+`<tr><td colspan="7" class="muted small">Segment choice under the COA shown: <span class="tag ${coa[s.id]}">${coa[s.id]}</span>. Replacing or SLEPing a segment lowers average age and so lowers projected demand.</td></tr>`}
+ PARTS[s.id].map(p=>{const d=yr1.veh*A.miles*tempo/100000*p[1]*A.partsK*ageF,lt=d*p[2]/365,fl=lt>p[3];return`<tr><td>${p[0]}</td><td class="n">${(p[1]*A.partsK).toFixed(2)}</td><td class="n">${p[2]}</td><td class="n">${f0(p[3])}</td><td class="n">${f0(d)}</td><td class="n">${f0(lt)}</td><td>${fl?`<span class="bad">Short by ${f0(lt-p[3])}: reorder or pre-position</span>`:'<span class="ok">Covered</span>'}</td></tr>`}).join("")+`<tr><td colspan="7" class="muted small">Segment choice under the COA shown: <span class="tag ${coa[s.id]}">${coa[s.id]}</span>. Replacing or SLEPing a segment lowers average age and so lowers projected demand.</td></tr>`}
 function renderAsm(){$("#asmTbl").innerHTML=`<tr><th>Assumption</th><th class="n">Value</th><th>Government data that would replace it</th></tr>`+ASM.map(a=>`<tr><td>${a[1]}</td><td class="n"><input type="number" step="any" data-k="${a[0]}" value="${A[a[0]]}" style="width:80px"></td><td class="small">${a[2]}</td></tr>`).join("")+
  `<tr><td>Segment counts, ages, prices, O&amp;S, requirements</td><td class="n muted">tab 1</td><td class="small">Fleet baseline: counts, variants, fleet age, service life, required quantities (CUI / limited distribution)</td></tr>`;
  $$("#asmTbl input").forEach(x=>x.onchange=()=>{A[x.dataset.k]=+x.value;AC=null;renderFleet();renderCOA();$("#robTbl").innerHTML=""})}
