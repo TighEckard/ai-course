@@ -1,11 +1,11 @@
 // fieldforms-ai: live demonstration model for fieldforms.ovoa.ai (sample data only).
 // Bindings needed: AI (Workers AI), CAPS (KV namespace). No secrets.
 // Hard caps keep daily use well inside the Workers AI free allocation (10,000 neurons/day).
-const DAILY = { summarize: 200, extract: 40 };   // whole site per day
+const DAILY = { summarize: 180, extract: 40 };   // whole site per day
 const PER_IP = { summarize: 15, extract: 5 };    // per visitor per day
 const ORIGINS = ["https://fieldforms.ovoa.ai", "https://bid-demos.ovoa.workers.dev"];
-const TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
-const VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
+// One open-licensed (Apache 2.0) model for both text and images; no license click-through needed.
+const MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 
 const SUM_SYS = `You turn a child welfare caseworker's rough visit notes into a clear, professional case-note summary.
 Rules:
@@ -24,6 +24,7 @@ function cors(origin) {
   const o = ORIGINS.includes(origin) ? origin : ORIGINS[0];
   return { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
 }
+const txt = r => typeof r?.response === "string" ? r.response : r?.choices?.[0]?.message?.content || (r?.response ? JSON.stringify(r.response) : "");
 const j = (obj, status, h) => new Response(JSON.stringify(obj), { status, headers: { ...h, "Content-Type": "application/json" } });
 
 async function take(env, kind, ip) {
@@ -51,17 +52,16 @@ export default {
         const notes = String(body.notes || "").slice(0, 3000).trim();
         if (notes.length < 20) return j({ error: "too short" }, 400, h);
         const cap = await take(env, "summarize", ip); if (cap) return j({ error: "cap", cap }, 429, h);
-        const r = await env.AI.run(TEXT_MODEL, { messages: [{ role: "system", content: SUM_SYS }, { role: "user", content: "Visit notes:\n" + notes }], max_tokens: 450, temperature: 0.2 });
-        return j({ text: (r.response || "").trim(), model: "demonstration model" }, 200, h);
+        const r = await env.AI.run(MODEL, { messages: [{ role: "system", content: SUM_SYS }, { role: "user", content: "Visit notes:\n" + notes }], max_tokens: 450, temperature: 0.2 });
+        return j({ text: txt(r).trim(), model: "demonstration model" }, 200, h);
       }
       if (path === "/extract") {
         const b64 = String(body.image || "").replace(/^data:image\/\w+;base64,/, "");
         if (!b64 || b64.length > 1400000) return j({ error: "image" }, 400, h);
         const cap = await take(env, "extract", ip); if (cap) return j({ error: "cap", cap }, 429, h);
-        const bytes = [...Uint8Array.from(atob(b64), c => c.charCodeAt(0))];
-        const r = await env.AI.run(VISION_MODEL, { prompt: EXT_PROMPT, image: bytes, max_tokens: 300, temperature: 0 });
-        const m = (r.response || "").match(/\{[\s\S]*\}/);
-        return j({ fields: m ? JSON.parse(m[0]) : null, raw: m ? undefined : r.response, model: "demonstration model" }, 200, h);
+        const r = await env.AI.run(MODEL, { messages: [{ role: "user", content: [{ type: "text", text: EXT_PROMPT }, { type: "image_url", image_url: { url: "data:image/jpeg;base64," + b64 } }] }], max_tokens: 300, temperature: 0 });
+        const m = txt(r).match(/\{[\s\S]*\}/);
+        return j({ fields: m ? JSON.parse(m[0]) : null, raw: m ? undefined : txt(r).slice(0, 300), model: "demonstration model" }, 200, h);
       }
       return j({ error: "not found" }, 404, h);
     } catch (e) { return j({ error: "model", detail: String(e).slice(0, 200) }, 502, h); }
