@@ -11,3 +11,4 @@
 - 2026-12-17: PR 68, 19 guides (batch 9: scam checks, how-tos, glossary, professions).
 2026-12-17 run 2: 62 UK town pages (PR 69), /ai-classes/uk/ hub updated.
 2026-12-20: 38 UK town pages (PR pending), 126 additive nearby links.
+2026-12-23: 30 UK town pages, 41 additive nearby links.
