@@ -15,11 +15,12 @@ Rules for "text":
 - One paragraph, third person, past tense, plain professional language. Use ONLY facts stated in the notes.
 - Keep every name, initial and relationship exactly as written ("Dana", "J.", "the aunt"). Never add names, ages, dates, services or conclusions.
 - Do not guess anyone's gender: if the notes give no pronoun for a person, repeat their name or role instead of he/she/her/him.
+- Keep plain words plain ("food ok" stays "food was okay", not "adequate food").
 - Keep hedged wording as written ("seemed ok" stays "seemed okay", "possible" stays "possible"). Do not soften or strengthen it.
 - Planned actions stay planned ("calling supervisor after" = "planned to call the supervisor after the visit", not "contacted").
 - Attempted contacts (no one home, no answer, left a card) are valid: describe them as an attempted contact.
 Rules for the lists:
-- "followups": every task, call, referral or arrangement the notes say still needs doing, each as a short imperative. Empty list if none. Never write "none".
+- "followups": every task, call, referral or arrangement the notes say still needs doing, each as a short imperative. Each separate task is its own item (for example "set up transport" and "call the provider" are two items). Empty list if none. Never write "none".
 - "next_visit": the next visit timing exactly as the notes state it, or null if the notes do not state one.
 - "safety_mentions": short neutral phrases for anything in the notes that could bear on child safety (substance use, injuries, violence, unsafe sleep, no food or utilities, unknown adults, threats, missed medication). Empty list if none.
 If the notes are clearly not about a caseworker contact, return {"text":"NOT_A_VISIT_NOTE","followups":[],"next_visit":null,"safety_mentions":[]}.
@@ -42,7 +43,9 @@ function parseSummary(raw, notes) {
   let nv = typeof o.next_visit === "string" && o.next_visit.trim() && !/^(none|null|n\/a|not stated)/i.test(o.next_visit.trim()) ? o.next_visit.trim() : null;
   if (!NEXT_BASIS.test(notes)) { nv = null; text = text.replace(/\n?Next visit:.*$/im, "").trim(); }
   const sm = strs(o.safety_mentions);
-  for (const [re, label] of SAFETY_WORDS) if (re.test(notes) && !sm.some(x => re.test(x))) sm.push(label);
+  // Ignore plainly negated mentions ("no marks seen", "no bruises") for the backstop.
+  const plain = notes.replace(/\b(no|not any|without|denies|denied)\s+(visible\s+|new\s+|signs of\s+)?(marks?|bruis\w*|injur\w*|cuts?|burns?|welts?|alcohol|drugs?|weapons?|violence)(\s+(seen|observed|noted|found|reported))?/gi, " ");
+  for (const [re, label] of SAFETY_WORDS) if (re.test(plain) && !sm.some(x => re.test(x))) sm.push(label);
   return { text, followups: strs(o.followups), next_visit: nv, safety_mentions: sm.slice(0, 6) };
 }
 
