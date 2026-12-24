@@ -223,6 +223,38 @@ NOTES.update({
 'redruth-uk':'Redruth is a Cornish town at the centre of the old tin and copper mining district, and the Carn Brea hill above it carries a monument and a small castle.',
 'whitley-bay-uk':"Whitley Bay is a North Tyneside seaside town with the Spanish City dome on the seafront and St Mary's Lighthouse just up the coast on its tidal island.",
 })
+NOTES.update({
+'braintree-uk':'Braintree is an Essex market town with a long textile history, from medieval wool to the Courtauld silk mills, and Braintree Museum and the Warner Textile Archive tell that story.',
+'wellingborough-uk':'Wellingborough is a Northamptonshire town on the River Nene, long associated with boot and shoe making, with the Swanspool Gardens close to the centre.',
+'hinckley-uk':'Hinckley is a Leicestershire town with a long hosiery and knitwear tradition, and the Bosworth Battlefield Heritage Centre, near the site of the 1485 battle, is a short drive away.',
+'andover-uk':'Andover is a Hampshire town on the River Anton, home to the Museum of the Iron Age, with the Danebury hillfort a short way to the south-west.',
+'fareham-uk':'Fareham is a Hampshire town at the north-west end of Portsmouth Harbour, and nearby Portchester Castle is a Roman fort with a medieval castle built inside it.',
+'wokingham-uk':'Wokingham is a Berkshire market town with its Market Place at the centre, and Dinton Pastures Country Park, with its lakes and birdwatching, lies just outside it.',
+'hatfield-uk':'Hatfield is a Hertfordshire town best known for Hatfield House, the Jacobean home where the young Elizabeth I spent part of her childhood, and for the University of Hertfordshire.',
+'lytham-st-annes-uk':'Lytham St Annes is a Lancashire seaside resort on the Fylde coast with a pier, a restored windmill at Lytham Green, and the Royal Lytham and St Annes golf course, a regular Open Championship venue.',
+'waterlooville-uk':'Waterlooville is a Hampshire town on the edge of the South Downs, and it takes its name from a local inn named after the Battle of Waterloo.',
+'redcar-uk':'Redcar is a seaside town on the Tees coast in North Yorkshire, where the Zetland Lifeboat Museum keeps the Zetland, the oldest surviving lifeboat in the world.',
+'newton-abbot-uk':'Newton Abbot is a Devon market town at the head of the Teign estuary, with a racecourse and Bradley Manor, a medieval house in the care of the National Trust.',
+'tonbridge-uk':'Tonbridge is a Kent town on the River Medway, with a Norman castle gatehouse beside the river and a long-established school founded in 1553.',
+'hitchin-uk':"Hitchin is a Hertfordshire market town with a large medieval parish church, St Mary's, and a historic market place at its centre.",
+'bridlington-uk':"Bridlington is an East Yorkshire seaside town with a working harbour and a medieval priory church, and Flamborough Head's chalk cliffs and lighthouse are a short drive along the coast.",
+'bicester-uk':'Bicester is an Oxfordshire town with the Bicester Village shopping outlet and Bicester Heritage, a former RAF airfield now home to classic motoring and aviation workshops.',
+'haywards-heath-uk':"Haywards Heath is a West Sussex town that grew with the arrival of the railway in the 1840s, with Borde Hill Garden and Kew's Wakehurst garden both nearby.",
+'newbury-uk':'Newbury is a Berkshire market town on the Kennet and Avon Canal, with a well-known racecourse, and it was the site of two Civil War battles in 1643 and 1644.',
+'chorley-uk':'Chorley is a Lancashire town famous for the Chorley cake, a flat currant pastry, and Astley Hall, a historic house set in Astley Park, is close to the centre.',
+'accrington-uk':'Accrington is a Lancashire town known for Accrington Stanley Football Club and for its hard NORI bricks, which were used in the foundations of the Empire State Building.',
+'letchworth-garden-city-uk':"Letchworth Garden City is a Hertfordshire town founded in 1903 as the world's first garden city, planned by Ebenezer Howard's followers with open green spaces built into its layout.",
+'bromsgrove-uk':'Bromsgrove is a Worcestershire market town beside the Lickey Hills Country Park, and the Avoncroft Museum of Historic Buildings there rebuilds and displays old buildings from across the Midlands.',
+'exmouth-uk':'Exmouth is a Devon seaside town where the River Exe meets the sea, and its beach marks the western start of the Jurassic Coast World Heritage Site.',
+'great-malvern-uk':'Great Malvern is a Worcestershire spa town at the foot of the Malvern Hills, with a medieval priory church, and the composer Edward Elgar lived and worked in the area.',
+'farnham-uk':'Farnham is a Surrey market town with a Georgian town centre and Farnham Castle, once the residence of the Bishops of Winchester, standing above it.',
+'canvey-island-uk':'Canvey Island is an Essex island in the Thames estuary, reached by a causeway, where the Dutch Cottage Museum is a small octagonal house built in the 1620s by Dutch workers who drained the marshes.',
+'pontypool-uk':'Pontypool is a Torfaen town once known for japanware, a lacquered metalware, and Pontypool Park, with its Shell Grotto, sits at the edge of the town.',
+'ebbw-vale-uk':'Ebbw Vale is a Blaenau Gwent town in the south Wales valleys with a long iron and steel history, hosted the Garden Festival of Wales in 1992, and was the home seat of the politician Aneurin Bevan.',
+'portadown-uk':'Portadown is a County Armagh town on the River Bann and part of the Craigavon area, close to the Oxford Island nature reserve on the shore of Lough Neagh.',
+'darwen-uk':"Darwen is a Lancashire town on the edge of the West Pennine Moors, topped by Darwen Tower, a landmark built in 1898 to mark the town's victory in a right-of-way dispute over the moor.",
+'newtownabbey-uk':'Newtownabbey is a County Antrim borough just north of Belfast, where Mossley Mill, once a large linen mill, now houses council offices and Ulster University has a campus at Jordanstown.',
+})
 def slugify(n):
     n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n)).strip('-')
