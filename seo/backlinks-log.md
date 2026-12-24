@@ -10,3 +10,4 @@ Free, legitimate links only, using Riside-branded identities and support@riside.
 - Library, senior-center, adult-ed and community resource pages (personalized outreach from support@riside.com, a few per run)
 - HARO-style quote sites (Qwoted, Featured, Connectively) for AI-and-scams expert quotes
 - Free genuine education/class directories, partner pages, guest posts
+| 2026-12-24 | none | n/a | BLOCKED | Only a non-eckartig Chrome (def7a32e) connected, so no browser or outreach work. Still 0 backlinks. |

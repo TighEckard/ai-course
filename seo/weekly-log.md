@@ -11,3 +11,8 @@
 - Indexing: 1.41K indexed (1.32K on Nov 15), 844 Discovered - currently not indexed, 127 alternate canonical, 16 404, 13 Crawled - currently not indexed. No crawled-not-indexed spike, but the 844 discovered backlog means Google is not crawling new pages quickly.
 - Read: adding more pages is not being rewarded yet. Recommend holding the daily batch at or below 30/day (do NOT raise to 50) until the discovered backlog shrinks, and spending effort on backlinks.
 - Link outreach: not done this run (needs researched, personalized targets).
+
+## 2026-12-24 (authority run)
+- Browser: only connected Chrome is deviceId def7a32e (macOS), not the eckartig device 1226a35e. Not used. Search Console check and link outreach skipped; no impression data so no existing-page edits.
+- New pages: none this run (daily batch already adds ~30/day; weekly cap of 3 authority pages not used).
+- Dashboard: riside.json is rewritten by the 3-hourly job, so backlinks stay at 0 here.
