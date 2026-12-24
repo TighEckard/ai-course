@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parcel Dynamic Pricing Lab | Kalimba</title>
+<style>
+:root{--ink:#13212e;--mut:#5d6c79;--line:#dbe2e8;--bg:#f5f7f9;--post:#1f4e79;--comp:#b23a3a;--fuel:#b7791f;--ok:#2e7d4f}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c7d2;font-size:13px;max-width:960px}
+main{max-width:1260px;margin:0 auto;padding:20px 24px;display:grid;grid-template-columns:330px 1fr;gap:18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}.panel h3{margin:0 0 8px;font-size:14px}
+label{display:block;font-weight:600;margin:12px 0 4px}.val{float:right;font-weight:400;color:var(--mut)}input[type=range]{width:100%}select{width:100%;padding:6px;font:inherit}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:22px}.kpi span{color:var(--mut);font-size:12px}
+.pos{color:var(--ok)}.neg{color:var(--comp)}canvas{width:100%;height:220px;display:block}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:6px;border-bottom:1px solid var(--line);text-align:left}tr.sel{background:#eef4fa}
+.note{color:var(--mut);font-size:12px}.leg span{display:inline-block;margin-right:14px;font-size:12px}.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+@media(max-width:900px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><h1>Parcel Dynamic Pricing Lab</h1><p>What happens to a national post's parcel margin, volume and contract customers under five pricing strategies, when private carriers already price dynamically and shipping platforms rate-shop every label. One simulated year, 20 random fuel and demand paths per comparison. Parameters are illustrative, not Postal Service data.</p></header>
+<main><div><div class="panel"><h3>Postal pricing strategy</h3>
+<select id="st"></select>
+<label>Competitor discounting on platforms <span class="val" id="cav"></span></label><input type="range" id="ca" min="0" max="2" step="0.25" value="1">
+<label>Fuel price volatility <span class="val" id="fvv"></span></label><input type="range" id="fv" min="0.5" max="2.5" step="0.25" value="1">
+<label>Volume bought through rate-shopping platforms <span class="val" id="psv"></span></label><input type="range" id="ps" min="20" max="60" step="5" value="40">
+<label>Contract shippers' sensitivity to rate swings <span class="val" id="csv"></span></label><input type="range" id="cs" min="0" max="3" step="0.5" value="1">
+<label>Price sensitivity of all shippers <span class="val" id="elv"></span></label><input type="range" id="el" min="0.5" max="1.5" step="0.25" value="1">
+<label>Random year <span class="val" id="sdv"></span></label><input type="range" id="sd" min="1" max="20" step="1" value="3">
+<p class="note">Market: Postal plus two private carriers. Shippers: platform rate-shoppers (re-choose every week, very price sensitive), contract shippers (less sensitive, leave when their rate moves more than 2% a week) and retail. Diesel follows a mean-reverting path with a mid-year spike; weeks 47-52 are peak season with limited Postal capacity.</p></div></div>
+<div><div class="kpis"><div class="kpi"><b id="k1"></b><span>contribution margin vs. annual fixed price</span></div><div class="kpi"><b id="k2"></b><span>parcel volume vs. annual fixed price</span></div><div class="kpi"><b id="k3"></b><span>contract volume kept at year end</span></div><div class="kpi"><b id="k4"></b><span>average weekly move in a contract shipper's rate</span></div></div>
+<div class="panel"><h3>One simulated year: weekly prices for a 2 lb ground parcel</h3><canvas id="cv"></canvas><div class="leg"><span><i style="background:var(--post)"></i>Postal, platform price</span><span><i style="background:#7ea6cf"></i>Postal, contract price</span><span><i style="background:var(--comp)"></i>Cheapest competitor on platforms</span><span><i style="background:var(--fuel)"></i>Diesel ($/gal, right scale)</span></div></div>
+<div class="panel" style="margin-top:14px"><h3>All five strategies under these market conditions (mean of 20 years)</h3><table id="tb"><thead><tr><th>Strategy</th><th>Margin</th><th>Volume</th><th>Contract volume kept</th><th>Weekly rate move</th></tr></thead><tbody></tbody></table>
+<p class="note">Margin and volume are relative to the annual fixed price with one mid-year fuel surcharge. Turn competitor discounting up to see platform matching turn into a price war; turn contract sensitivity up to see real-time pricing for everyone lose its customers.</p></div></div></main>
+<script>
+// Parcel rate-shopping market model for USPS OIG dynamic pricing RFI. Illustrative parameters, not USPS data.
+// 52 weeks; 3 carriers (Postal, Carrier A, Carrier B); 3 shipper segments; Postal strategy is the lever.
+function rng(seed){let s=(seed*2654435761)>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function nrm(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const STRATS={
+ FIXED:   {label:'Annual price, one mid-year fuel surcharge', fuel:'annual', peak:false, match:false, all:false},
+ WEEKLY:  {label:'Weekly fuel-indexed price', fuel:'weekly', peak:false, match:false, all:false},
+ PEAK:    {label:'Weekly fuel index + peak/capacity surcharge', fuel:'weekly', peak:true, match:false, all:false},
+ MATCH:   {label:'Above + real-time matching on rate-shopping platforms only', fuel:'weekly', peak:true, match:true, all:false},
+ REALTIME:{label:'Real-time pricing for every shipper', fuel:'weekly', peak:true, match:true, all:true},
+};
+function simulate(strat, o={}){
+ const P=Object.assign({seed:1,fuelVol:1,platformShare:0.40,contractShare:0.35,compAggr:1,elasticity:1,churnSens:1},o);
+ const r=rng(P.seed), S=STRATS[strat];
+ // diesel index ($/gal), mean-reverting
+ let f=3.8; const fuel=[]; for(let w=0;w<52;w++){f+=0.15*(3.8-f)+0.09*P.fuelVol*nrm(r)+(w===20?0.5*P.fuelVol:0); fuel.push(Math.max(2.5,f))}
+ const demand=w=>1+(w>=46?0.45:0)+(w>=20&&w<=23?0.05:0);   // peak season weeks 47-52
+ const seg=[{name:'platform',share:P.platformShare,beta:6*P.elasticity,weekly:true},{name:'contract',share:P.contractShare,beta:1.2*P.elasticity,weekly:false},{name:'retail',share:1-P.platformShare-P.contractShare,beta:0.6*P.elasticity,weekly:false}];
+ const cap=[1.15,1.0,0.9]; // weekly capacity relative to base share*1M; postal, A, B
+ const base=[9.8,10.2,10.0], fuelSens=[0.35,0.55,0.55], unitCost0=[7.4,8.0,8.0];
+ const brand=[0,0.25,0.2];       // non-price preference (service)
+ let contractStock=1.0, revenue=0, margin=0, vol=0, prev=null, dprices=[], churned=0, share=[]; let annualFuel=fuel[0];
+ let prevPostal=[0,0,0]; const series=[];
+ for(let w=0;w<52;w++){
+  const d=demand(w), fx=fuel[w];
+  // competitors: weekly fuel + peak surcharge + platform discount ~ aggressiveness
+  const comp=[1,2].map(k=>base[k]+fuelSens[k]*(fx-3.8)+(w>=46?0.9:0));
+  // postal base price by strategy
+  if(S.fuel==='annual'&&w===26) annualFuel=fuel[25];
+  const fpost=S.fuel==='annual'?annualFuel:fx;
+  let post=base[0]+fuelSens[0]*(fpost-3.8)*(S.fuel==='annual'?0.8:1)+(S.peak&&w>=46?0.7:0);
+  const cost=k=>unitCost0[k]+fuelSens[k]*0.9*(fx-3.8);
+  let wkRev=0,wkMar=0,wkVol=0,postalPrice=[0,0,0];
+  seg.forEach((g,gi)=>{
+   let n=g.share*d*(gi===1?contractStock:1);
+   const pc=comp.map(p=>p-(g.weekly?0.6*P.compAggr*(1+0.3*nrm(r)):0));
+   let pp=post;
+   if(S.match&&(g.weekly||S.all)){ const best=Math.min(...pc); pp=Math.max(cost(0)*1.08, Math.min(post, best-0.05)); }
+   if(S.all&&!g.weekly){ pp+= (d-1)*0.6 + 0.15*nrm(r); } // demand-based moves for everyone
+   postalPrice[gi]=pp;
+   const u=[-g.beta*pp/10, brand[1]-g.beta*pc[0]/10, brand[2]-g.beta*pc[1]/10];
+   const m=Math.max(...u), e=u.map(x=>Math.exp(x-m)), z=e[0]+e[1]+e[2];
+   let q=n*e[0]/z;
+   // capacity: postal overflow above cap costs extra
+   wkRev+=q*pp; wkMar+=q*(pp-cost(0)); wkVol+=q;
+  });
+  const over=Math.max(0,wkVol-cap[0]*0.45*d/1.0); wkMar-=over*3.0*(S.peak?0.5:1);
+  // contract shippers dislike week-to-week price moves on their own rate
+  if(w>0){const dp=Math.abs(postalPrice[1]-prevPostal[1])/prevPostal[1]; dprices.push(dp); const ch=Math.max(0,dp-0.02)*0.6*P.churnSens; contractStock*=1-ch; churned+=ch;}
+  series.push({w,fuel:fx,postPlat:postalPrice[0],postContract:postalPrice[1],compPlat:Math.min(comp[0],comp[1])-0.6*P.compAggr,compList:Math.min(comp[0],comp[1]),vol:wkVol/d,contract:contractStock});
+  prevPostal=postalPrice;
+  revenue+=wkRev; margin+=wkMar; vol+=wkVol; share.push(wkVol/d);
+ }
+ const vola=dprices.reduce((a,b)=>a+b,0)/Math.max(1,dprices.length);
+ return {revenue,margin,vol,contractKept:contractStock,priceMovePct:vola*100,fuel,series};
+}
+
+
+const $=i=>document.getElementById(i);const K=Object.keys(STRATS);K.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=STRATS[k].label;$('st').appendChild(o)});$('st').value='MATCH';
+function opts(){return{compAggr:+$('ca').value,fuelVol:+$('fv').value,platformShare:+$('ps').value/100,contractShare:Math.min(0.35,0.75-+$('ps').value/100),churnSens:+$('cs').value,elasticity:+$('el').value}}
+function avg(st,o){let a={margin:0,vol:0,contractKept:0,priceMovePct:0};for(let s=1;s<=20;s++){const x=simulate(st,Object.assign({seed:s},o));for(const k in a)a[k]+=x[k]/20}return a}
+const sg=(x,d=1)=>(Math.abs(x)<0.05?"0.0%":(x>=0?'+':'')+x.toFixed(d)+"%");
+function draw(){const o=opts();$('cav').textContent='x'+o.compAggr;$('fvv').textContent='x'+o.fuelVol;$('psv').textContent=Math.round(o.platformShare*100)+'%';$('csv').textContent='x'+o.churnSens;$('elv').textContent='x'+o.elasticity;$('sdv').textContent=$('sd').value;
+ const st=$('st').value,all={};K.forEach(k=>all[k]=avg(k,o));const b=all.FIXED,a=all[st];
+ const m=(a.margin/b.margin-1)*100,v=(a.vol/b.vol-1)*100;$('k1').textContent=sg(m);$('k1').className=m>=0?'pos':'neg';$('k2').textContent=sg(v);$('k3').textContent=(a.contractKept*100).toFixed(1)+'%';$('k4').textContent=a.priceMovePct.toFixed(2)+'%';
+ const tb=document.querySelector('#tb tbody');tb.innerHTML='';K.forEach(k=>{const x=all[k],tr=document.createElement('tr');if(k===st)tr.className='sel';tr.innerHTML=`<td>${STRATS[k].label}</td><td>${sg((x.margin/b.margin-1)*100)}</td><td>${sg((x.vol/b.vol-1)*100)}</td><td>${(x.contractKept*100).toFixed(1)}%</td><td>${x.priceMovePct.toFixed(2)}%</td>`;tb.appendChild(tr)});
+ const S=simulate(st,Object.assign({seed:+$('sd').value},o)).series,cv=$('cv'),R=devicePixelRatio||1;cv.width=cv.clientWidth*R;cv.height=220*R;const c=cv.getContext('2d');c.scale(R,R);const W=cv.clientWidth,H=220,L=44,Rr=44;
+ const lo=8,hi=11.5,px=w=>L+w/51*(W-L-Rr),py=p=>H-24-(p-lo)/(hi-lo)*(H-36),fy=f=>H-24-(f-2.5)/3*(H-36);
+ c.font='11px system-ui';c.strokeStyle='#e3e9ee';c.fillStyle='#5d6c79';for(let p=lo;p<=hi;p+=0.5){c.beginPath();c.moveTo(L,py(p));c.lineTo(W-Rr,py(p));c.stroke();c.fillText("$"+p.toFixed(2),4,py(p)+4)}
+ for(const f of [2.5,3.5,4.5,5.5])c.fillText('$'+f.toFixed(1),W-Rr+6,fy(f)+4);[0,13,26,39,51].forEach(w=>c.fillText('wk '+(w+1),px(w)-12,H-6));
+ c.fillStyle='rgba(183,121,31,.07)';c.fillRect(px(46),12,px(51)-px(46),H-36);
+ const line=(f,col,wd)=>{c.strokeStyle=col;c.lineWidth=wd;c.beginPath();S.forEach((s,i)=>{const y=f(s);i?c.lineTo(px(s.w),y):c.moveTo(px(s.w),y)});c.stroke()};
+ line(s=>fy(s.fuel),'#b7791f',1.5);line(s=>py(s.compPlat),'#b23a3a',2);line(s=>py(s.postContract),'#7ea6cf',2);line(s=>py(s.postPlat),'#1f4e79',2.5);c.lineWidth=1}
+['st','ca','fv','ps','cs','el','sd'].forEach(i=>$(i).addEventListener('input',draw));addEventListener('resize',draw);draw();
+</script></body></html>
