@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workplace Inventory Twin | Kalimba</title>
+<style>
+:root{--ink:#1b2330;--mut:#5e6a7a;--line:#dde3ea;--bg:#f4f6f9;--a:#26508c;--g:#2e7d4f;--y:#b7791f;--r:#b23a3a;--p:#6b4fa0}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#1b2330;color:#fff;padding:16px 26px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+header h1{margin:0;font-size:19px}header p{margin:3px 0 0;color:#c3ccd8;font-size:12.5px;max-width:860px}
+.tabs{display:flex;gap:4px;align-items:flex-end}.tabs button{white-space:nowrap;background:#2c3747;color:#d9e0ea;border:0;padding:8px 14px;border-radius:6px 6px 0 0;cursor:pointer;font-size:13px}.tabs button.on{background:var(--bg);color:var(--ink);font-weight:600}
+.lang{background:#2c3747;color:#fff;border:1px solid #4a5667;border-radius:5px;padding:5px 9px;cursor:pointer;font-size:12px;margin-bottom:6px}
+main{max-width:1380px;margin:0 auto;padding:16px 20px}.hide{display:none}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}.panel h3{margin:0 0 8px;font-size:14px}
+.grid{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;color:var(--mut)}
+table.list{border-collapse:collapse;width:100%;font-size:12.5px}table.list th,table.list td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}table.list th{color:var(--mut);font-weight:600}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;font-weight:600;white-space:nowrap}.ok{background:#e3f1e8;color:#1f5e3a}.wa{background:#fbf0dc;color:#7a5212}.er{background:#f7e1e1;color:#8a2424}.nu{background:#e8edf2;color:#33475b}.pu{background:#eee7f7;color:#4d347a}
+.btn{background:var(--a);color:#fff;border:0;padding:6px 12px;border-radius:5px;cursor:pointer;font-size:12.5px}.btn.s{background:#e9edf2;color:var(--ink)}.btn.r{background:#f3e3e3;color:#8a2424}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:3px 10px;font-size:12.5px}.kv b{color:var(--mut);font-weight:600}
+.note{font-size:12px;color:var(--mut)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+svg .as{cursor:pointer}svg .as:hover{stroke:#000;stroke-width:1.6}svg .sel{stroke:#000;stroke-width:2.4}
+.rv{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.crop{width:90px;height:60px;border-radius:6px;background:#e9edf2;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.crop .blur{position:absolute;right:6px;top:6px;width:34px;height:22px;background:repeating-linear-gradient(45deg,#9aa6b6,#9aa6b6 3px,#b8c2cf 3px,#b8c2cf 6px);border-radius:2px}
+input[type=range]{width:260px}
+pre{background:#f1f4f8;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:11.5px;max-height:260px;overflow:auto}
+select{font-size:12.5px;padding:3px}
+</style></head><body>
+<header><div><h1 data-t="title">Workplace Inventory Twin</h1><p data-t="sub">Concept demonstration for the Canada Revenue Agency digital twin workplace inventory RFI. A capture pass of one floor becomes a navigable floor twin, AI detections carry a confidence score, low-confidence items go to a person, and the result is reconciled against the existing register and exported in open formats. The site, floor, assets and numbers are fictional.</p></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end"><button class="lang" id="lang">Français</button>
+<div class="tabs"><button class="on" data-tab="twin" data-t="t1">Floor twin</button><button data-tab="review" data-t="t2">Review queue</button><button data-tab="recon" data-t="t3">Reconciliation</button><button data-tab="export" data-t="t4">Schema and export</button></div></div></header>
+<main>
+<div class="kpis" id="kpis"></div>
+
+<section id="twin"><div class="grid">
+<div class="panel"><h3><span data-t="floor">Site 0418, Floor 3, fictional office floor</span> <span class="note">(62 m × 30 m)</span></h3>
+<svg id="plan" viewBox="0 0 620 300" style="width:100%;background:#fbfcfd;border:1px solid var(--line);border-radius:6px"></svg>
+<div class="legend"><span><i style="background:#2e7d4f"></i><span data-t="lg1">Confirmed</span></span><span><i style="background:#b7791f"></i><span data-t="lg2">Needs review</span></span><span><i style="background:#6b4fa0"></i><span data-t="lg3">Not in register (new)</span></span><span><i style="background:none;border:2px dashed #b23a3a"></i><span data-t="lg4">In register, not seen</span></span></div>
+<p class="note" data-t="privacy">Capture rules applied on device before upload: screens, papers on desks and faces are detected and blurred, and the raw frames are discarded after the point cloud and asset crops are made. Only blurred crops reach reviewers.</p></div>
+<div class="panel"><h3 data-t="asset">Asset record</h3><div id="rec" class="note" data-t="pick">Select an asset on the floor plan.</div></div>
+</div></section>
+
+<section id="review" class="hide"><div class="grid">
+<div class="panel"><h3 data-t="queue">Detections below the confidence threshold</h3><div id="queue"></div></div>
+<div class="panel"><h3 data-t="thr">Threshold and workload</h3>
+<p><input type="range" id="th" min="50" max="98" value="85"> <b id="thv"></b></p>
+<div id="thstats" class="kv"></div>
+<p class="note" data-t="thnote">Raising the threshold sends more items to people and lowers the chance a wrong class enters the register. Each reviewer decision is logged with who, when and what changed, and corrected crops become test cases for the next model version. CRA data is not used to train shared or vendor models.</p></div>
+</div></section>
+
+<section id="recon" class="hide"><div class="panel"><h3 data-t="rc">Capture pass against the existing site register</h3><div id="rcsum" class="kpis" style="grid-template-columns:repeat(4,1fr)"></div><table class="list" id="rct"></table></div></section>
+
+<section id="export" class="hide"><div class="grid">
+<div class="panel"><h3 data-t="schema">Asset metadata model</h3><table class="list" id="sch"></table></div>
+<div class="panel"><h3 data-t="exp">Export (CRA owns every file)</h3>
+<p><button class="btn" data-x="csv">CSV</button> <button class="btn" data-x="geojson">GeoJSON</button> <button class="btn" data-x="json">JSON (IFC property names)</button></p>
+<pre id="prev"></pre>
+<p class="note" data-t="expnote">Point clouds export as E57 and LAZ, floor geometry as IFC 4 and DXF. Every export includes the data dictionary and the review log, so the inventory can move to another platform without the vendor.</p></div>
+</div></section>
+</main>
+<script>
+// seeded RNG
+let s=4182;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+const T={en:{},fr:{title:"Jumeau numérique de l’inventaire des lieux de travail",sub:"Démonstration de concept pour la DP de l’Agence du revenu du Canada. Une captation d’un étage devient un jumeau navigable; chaque détection IA porte un score de confiance, les éléments à faible confiance vont à une personne, et le résultat est rapproché du registre existant puis exporté en formats ouverts. Le site, l’étage, les biens et les chiffres sont fictifs.",t1:"Jumeau de l’étage",t2:"File de validation",t3:"Rapprochement",t4:"Schéma et exportation",floor:"Site 0418, étage 3, étage de bureaux fictif",lg1:"Confirmé",lg2:"À valider",lg3:"Absent du registre (nouveau)",lg4:"Au registre, non vu",privacy:"Règles de captation appliquées sur l’appareil avant le téléversement : écrans, documents et visages sont détectés et floutés; les images brutes sont supprimées après la création du nuage de points et des extraits. Seuls des extraits floutés sont vus par les validateurs.",asset:"Fiche du bien",pick:"Choisissez un bien sur le plan.",queue:"Détections sous le seuil de confiance",thr:"Seuil et charge de travail",thnote:"Un seuil plus élevé envoie plus d’éléments aux personnes et réduit le risque qu’une mauvaise classe entre au registre. Chaque décision est journalisée (qui, quand, quoi). Les données de l’ARC ne servent pas à entraîner des modèles partagés ou du fournisseur.",rc:"Captation comparée au registre du site",schema:"Modèle de métadonnées des biens",exp:"Exportation (l’ARC est propriétaire de chaque fichier)",expnote:"Les nuages de points s’exportent en E57 et LAZ, la géométrie en IFC 4 et DXF. Chaque exportation inclut le dictionnaire de données et le journal de validation."}};
+let L='en';document.querySelectorAll('[data-t]').forEach(e=>T.en[e.dataset.t]=e.innerHTML);
+const W={en:{acc:'Accept',rec:'Reclassify',rej:'Not an asset',assets:'Assets in twin',conf:'Confirmed',rev:'Needs review',nw:'New (not in register)',miss:'Not seen',auto:'Auto-accepted at threshold',sent:'Sent to people',err:'Estimated wrong classes kept',per:'per 1,000 assets',id:'Asset ID',cls:'Class',room:'Room',cond:'Condition',tag:'Tag',src:'Source',cf:'AI confidence',st:'Status',ver:'Last verified',stw:'Steward',life:'Lifecycle',matched:'Matched',moved:'Moved room',nreg:'Not in register',nseen:'In register, not seen',done:'Queue clear.'},
+fr:{acc:'Accepter',rec:'Reclasser',rej:'Pas un bien',assets:'Biens dans le jumeau',conf:'Confirmés',rev:'À valider',nw:'Nouveaux (hors registre)',miss:'Non vus',auto:'Acceptés automatiquement',sent:'Envoyés aux personnes',err:'Erreurs de classe attendues',per:'par 1 000 biens',id:'No du bien',cls:'Classe',room:'Pièce',cond:'État',tag:'Étiquette',src:'Source',cf:'Confiance IA',st:'Statut',ver:'Dernière vérification',stw:'Responsable',life:'Cycle de vie',matched:'Concordants',moved:'Changé de pièce',nreg:'Hors registre',nseen:'Au registre, non vus',done:'File vide.'}};
+const w=k=>W[L][k];
+const CL={ws:['Workstation (sit-stand)','Poste de travail (assis-debout)'],ch:['Task chair','Fauteuil de travail'],ped:['Mobile pedestal','Caisson mobile'],tb:['Meeting table','Table de réunion'],mc:['Meeting chair','Chaise de réunion'],fc:['Lateral file cabinet','Classeur latéral'],lk:['Personal locker','Casier personnel'],tt:['Training table','Table de formation']};
+const cl=k=>CL[k][L=='en'?0:1];
+const rooms=[{n:'3-100 Open office A',x:10,y:10,w:300,h:180},{n:'3-140 Open office B',x:320,y:10,w:180,h:180},{n:'3-210 Boardroom',x:510,y:10,w:100,h:90},{n:'3-220 Meeting',x:510,y:110,w:100,h:80},{n:'3-300 Training',x:10,y:200,w:220,h:90},{n:'3-320 File room',x:240,y:200,w:120,h:90},{n:'3-330 Lockers',x:370,y:200,w:130,h:90},{n:'3-340 Quiet room',x:510,y:200,w:100,h:90}];
+const A=[];let n=1;const add=(k,x,y,wd,ht,room)=>{A.push({id:'CRA-0418-'+String(n++).padStart(5,'0'),k,x,y,wd,ht,room,conf:0,status:'',tag:'',cond:''})};
+for(let r=0;r<4;r++)for(let c=0;c<8;c++){const x=22+c*36,y=24+r*42;add('ws',x,y,28,14,rooms[0].n);add('ch',x+9,y+17,10,10,rooms[0].n);add('ped',x+20,y+16,8,8,rooms[0].n)}
+for(let r=0;r<4;r++)for(let c=0;c<4;c++){const x=332+c*42,y=24+r*42;add('ws',x,y,28,14,rooms[1].n);add('ch',x+9,y+17,10,10,rooms[1].n)}
+add('tb',530,35,60,30,rooms[2].n);for(let i=0;i<5;i++){add('mc',532+i*12,22,9,9,rooms[2].n);add('mc',532+i*12,69,9,9,rooms[2].n)}
+add('tb',535,130,50,28,rooms[3].n);for(let i=0;i<4;i++)add('mc',537+i*12,162,9,9,rooms[3].n);
+for(let r=0;r<3;r++)for(let c=0;c<4;c++){add('tt',22+c*50,212+r*24,40,12,rooms[4].n)}
+for(let i=0;i<8;i++)add('fc',250+(i%4)*27,212+Math.floor(i/4)*40,22,12,rooms[5].n);
+for(let i=0;i<18;i++)add('lk',380+(i%9)*13,212+Math.floor(i/9)*44,11,14,rooms[6].n);
+add('ch',540,230,10,10,rooms[7].n);add('ch',570,250,10,10,rooms[7].n);
+const conds=['Good','Good','Good','Fair','Fair','Poor'];
+A.forEach(a=>{let base={ws:.95,ch:.9,ped:.83,tb:.96,mc:.89,fc:.9,lk:.86,tt:.93}[a.k];a.conf=Math.min(.995,Math.max(.48,base+.035+(R()-.6)*.2-(R()<.06?.25:0)));a.cond=conds[Math.floor(R()*conds.length)];a.tag=R()<.62?'BC-'+(100000+Math.floor(R()*899999)):'';a.reg=R()<.93;a.moved=a.reg&&R()<.05;a.src='Capture pass 2026-11-30, scan station '+(1+Math.floor(R()*14));a.decided=null});
+// register-only assets not seen
+const ghosts=[{id:'CRA-0418-09012',k:'fc',x:340,y:252,wd:22,ht:12,room:rooms[5].n},{id:'CRA-0418-09031',k:'ws',x:470,y:150,wd:28,ht:14,room:rooms[1].n},{id:'CRA-0418-09044',k:'ch',x:300,y:160,wd:10,ht:10,room:rooms[0].n},{id:'CRA-0418-09102',k:'tt',x:180,y:262,wd:40,ht:12,room:rooms[4].n}];
+let TH=85,sel=null;
+const status=a=>a.decided?(a.decided=='rej'?'rej':'ok'):(a.conf*100>=TH?'ok':'rev');
+const col=a=>{const st=status(a);if(st=='rev')return'#b7791f';if(!a.reg)return'#6b4fa0';return'#2e7d4f'};
+function draw(){const sv=document.getElementById('plan');let h='';
+rooms.forEach(r=>{h+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#fff" stroke="#9aa6b6"/><text x="${r.x+4}" y="${r.y+r.h-5}" font-size="8.5" fill="#7a8696">${r.n}</text>`});
+A.filter(a=>status(a)!='rej').forEach((a,i)=>{h+=`<rect class="as${sel===a?' sel':''}" data-i="${A.indexOf(a)}" x="${a.x}" y="${a.y}" width="${a.wd}" height="${a.ht}" rx="1.5" fill="${col(a)}" fill-opacity=".85"/>`});
+ghosts.forEach(g=>{h+=`<rect x="${g.x}" y="${g.y}" width="${g.wd}" height="${g.ht}" fill="none" stroke="#b23a3a" stroke-width="1.4" stroke-dasharray="3 2"/>`});
+sv.innerHTML=h;sv.querySelectorAll('.as').forEach(e=>e.onclick=()=>{sel=A[+e.dataset.i];draw();rec()})}
+function rec(){if(!sel)return;const a=sel,st=status(a);const lab={ok:a.reg?w('conf'):w('nw'),rev:w('rev')}[st];
+document.getElementById('rec').innerHTML=`<div class="kv"><b>${w('id')}</b><span>${a.id}</span><b>${w('cls')}</b><span>${cl(a.k)}</span><b>${w('room')}</b><span>${a.room}${a.moved?' <span class="pill wa">'+w('moved')+'</span>':''}</span><b>${w('cond')}</b><span>${a.cond}</span><b>${w('tag')}</b><span>${a.tag||'none (tag on next visit)'}</span><b>${w('cf')}</b><span>${(a.conf*100).toFixed(1)}%</span><b>${w('st')}</b><span><span class="pill ${st=='rev'?'wa':a.reg?'ok':'pu'}">${lab}</span>${a.decided?' (reviewed)':''}</span><b>${w('src')}</b><span>${a.src}</span><b>${w('ver')}</b><span>${a.decided||st=='ok'?'2026-11-30':'pending'}</span><b>${w('stw')}</b><span>Site accommodation lead, Region 3</span><b>${w('life')}</b><span>Deployed &rarr; relocation, repair, replacement and disposal events attach to this ID</span><b>Position</b><span>x ${(a.x/10).toFixed(1)} m, y ${(a.y/10).toFixed(1)} m, floor 3</span></div>`}
+function kpis(){const live=A.filter(a=>status(a)!='rej');const c=live.filter(a=>status(a)=='ok'&&a.reg).length,rv=live.filter(a=>status(a)=='rev').length,nw=live.filter(a=>!a.reg).length;
+document.getElementById('kpis').innerHTML=[[live.length,w('assets')],[c,w('conf')],[rv,w('rev')],[nw,w('nw')],[ghosts.length,w('miss')],[A.filter(a=>a.tag).length+' / '+A.length,w('tag')]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}
+function queue(){const q=A.filter(a=>status(a)=='rev').sort((x,y)=>x.conf-y.conf);const el=document.getElementById('queue');if(!q.length){el.innerHTML='<p class="note">'+w('done')+'</p>';return}
+el.innerHTML=q.slice(0,12).map(a=>`<div class="rv"><div class="crop"><svg width="80" height="54" viewBox="0 0 80 54"><rect x="4" y="4" width="72" height="46" fill="#dfe4ea"/><rect x="${40-a.wd}" y="${27-a.ht}" width="${a.wd*2}" height="${a.ht*2}" rx="2" fill="#8d6a3c" opacity=".55"/><rect x="${38-a.wd}" y="${25-a.ht}" width="${a.wd*2+4}" height="${a.ht*2+4}" fill="none" stroke="#b7791f" stroke-width="2"/></svg>${a.k=='ws'?'<div class="blur" title="screen blurred"></div>':''}</div><div><b>${cl(a.k)}</b> <span class="pill wa">${(a.conf*100).toFixed(0)}%</span> <span class="note">${a.id} · ${a.room}</span><br>
+<button class="btn" data-a="acc" data-i="${A.indexOf(a)}">${w('acc')}</button> <select data-i="${A.indexOf(a)}">${Object.keys(CL).map(k=>`<option value="${k}"${k==a.k?' selected':''}>${cl(k)}</option>`).join('')}</select> <button class="btn s" data-a="rec" data-i="${A.indexOf(a)}">${w('rec')}</button> <button class="btn r" data-a="rej" data-i="${A.indexOf(a)}">${w('rej')}</button></div></div>`).join('')+`<p class="note">${q.length>12?'+ '+(q.length-12)+' more':''}</p>`;
+el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=A[+b.dataset.i];if(b.dataset.a=='rec'){a.k=el.querySelector(`select[data-i="${b.dataset.i}"]`).value;a.decided='ok'}else a.decided=b.dataset.a=='rej'?'rej':'ok';all()})}
+function thstats(){const N=A.length;const auto=A.filter(a=>a.conf*100>=TH);
+// expected wrong-class rate among auto-accepted = mean(1-conf) calibrated
+const err=auto.reduce((s,a)=>s+(1-a.conf),0)*0.35;
+document.getElementById('thv').textContent=TH+'%';
+document.getElementById('thstats').innerHTML=`<b>${w('auto')}</b><span>${auto.length} of ${N} (${(100*auto.length/N).toFixed(0)}%)</span><b>${w('sent')}</b><span>${N-auto.length} (${(100*(N-auto.length)/N).toFixed(0)}%)</span><b>${w('err')}</b><span>${(1000*err/N).toFixed(1)} ${w('per')}</span>`}
+function recon(){const live=A.filter(a=>status(a)!='rej');const m=live.filter(a=>a.reg&&!a.moved),mv=live.filter(a=>a.moved),nr=live.filter(a=>!a.reg);
+document.getElementById('rcsum').innerHTML=[[m.length,w('matched')],[mv.length,w('moved')],[nr.length,w('nreg')],[ghosts.length,w('nseen')]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+const rows=[...mv.map(a=>[a.id,cl(a.k),w('moved'),'Register says '+rooms[(rooms.findIndex(r=>r.n==a.room)+1)%rooms.length].n+'; seen in '+a.room,'Update location, keep history']),...nr.map(a=>[a.id+' (provisional)',cl(a.k),w('nreg'),'Seen in '+a.room+', no register line','Steward confirms, then tag']),...ghosts.map(g=>[g.id,cl(g.k),w('nseen'),'Register says '+g.room,'Check storage, then relocation or disposal record'])];
+document.getElementById('rct').innerHTML='<tr><th>'+w('id')+'</th><th>'+w('cls')+'</th><th>Result</th><th>Detail</th><th>Next step</th></tr>'+rows.map(r=>'<tr>'+r.map((c,i)=>i==2?`<td><span class="pill ${c==w('moved')?'wa':c==w('nreg')?'pu':'er'}">${c}</span></td>`:`<td>${c}</td>`).join('')+'</tr>').join('')}
+const schema=[['asset_id','Text','CRA-<site>-<seq>, permanent','Pset_ManufacturerOccurrence.SerialNumber (mapped)'],['class','Code list','CRA workplace asset taxonomy, level 3','IfcFurniture.PredefinedType + ObjectType'],['site_id / floor / room','Codes','From CRA floor plans (.cad)','IfcBuildingStorey / IfcSpace'],['position_m','x, y, z','Twin coordinates, ±5 cm','IfcLocalPlacement'],['tag_barcode','Text','Optional, added on visit','Pset_ConstructionOccurrence.BarCode'],['condition','Code list','Good / Fair / Poor / Disposal','Pset_Condition.AssessmentCondition'],['value_band','Code list','Under or over $10,000 (Q&A 4)','custom Pset_CRA_Asset'],['ai_confidence','0-1','Detection score at capture','custom Pset_CRA_Asset'],['review_state','Code list','auto / accepted / reclassified / rejected','custom Pset_CRA_Asset'],['verified_by / verified_at','Text, date','Reviewer and time, from the log','custom Pset_CRA_Asset'],['lifecycle_events','List','Deploy, relocate, repair, replace, dispose','IfcTask / work orders'],['steward','Role','Accountable site role, not a person','IfcActor (role)']];
+document.getElementById('sch').innerHTML='<tr><th>Field</th><th>Type</th><th>Rule</th><th>IFC 4 mapping</th></tr>'+schema.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+function exp(t){const live=A.filter(a=>status(a)!='rej').slice(0,6);let o='';
+if(t=='csv')o='asset_id,class,room,x_m,y_m,condition,tag_barcode,ai_confidence,review_state\n'+live.map(a=>[a.id,a.k,a.room,(a.x/10).toFixed(1),(a.y/10).toFixed(1),a.cond,a.tag,a.conf.toFixed(3),a.decided?'reviewed':status(a)=='ok'?'auto':'pending'].join(',')).join('\n');
+if(t=='geojson')o=JSON.stringify({type:'FeatureCollection',name:'site0418_floor3_assets',crs:'local floor coordinates, metres',features:live.map(a=>({type:'Feature',geometry:{type:'Point',coordinates:[+(a.x/10).toFixed(1),+(a.y/10).toFixed(1)]},properties:{asset_id:a.id,class:a.k,room:a.room,condition:a.cond}}))},null,1);
+if(t=='json')o=JSON.stringify(live.map(a=>({GlobalId:a.id,IfcClass:'IfcFurniture',ObjectType:cl(a.k),ContainedInStructure:a.room,Pset_Condition:{AssessmentCondition:a.cond},Pset_CRA_Asset:{AiConfidence:+a.conf.toFixed(3)}})),null,1);
+document.getElementById('prev').textContent=o+'\n… ('+A.length+' assets in the full file)'}
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>exp(b.dataset.x));exp('csv');
+document.getElementById('th').oninput=e=>{TH=+e.target.value;all()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));['twin','review','recon','export'].forEach(id=>document.getElementById(id).classList.toggle('hide',id!=b.dataset.tab))});
+document.getElementById('lang').onclick=()=>{L=L=='en'?'fr':'en';document.documentElement.lang=L;document.getElementById('lang').textContent=L=='en'?'Français':'English';document.querySelectorAll('[data-t]').forEach(e=>{const v=T[L][e.dataset.t];if(v)e.innerHTML=v});all()};
+function all(){draw();kpis();queue();thstats();recon();rec()}
+sel=A[5];all();
+</script></body></html>
