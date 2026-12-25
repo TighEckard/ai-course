@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YardSafe AI Safety Monitoring | Kalimba</title>
+<style>
+:root{--ink:#18212b;--mut:#5d6977;--line:#dce2e8;--bg:#f3f5f7;--nav:#12324f;--acc:#d9480f;--ok:#2e7d4f;--warn:#b07a00;--bad:#c0262d}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+header{background:var(--nav);color:#fff;padding:11px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}header b{font-size:16px}header small{opacity:.8}
+header select{margin-left:auto;font-size:12px;padding:3px}
+nav{background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;padding:0 12px}
+nav a{padding:11px 13px;cursor:pointer;font-size:13px;color:var(--mut);border-bottom:3px solid transparent}nav a.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{padding:14px 18px;max-width:1200px;margin:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:13px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:0 0 8px}.note{font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{background:#f0f3f6}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px}.hi{background:#fbe3e3;color:var(--bad)}.md{background:#fff2d4;color:var(--warn)}.lo{background:#e5f2e9;color:var(--ok)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:5px;padding:5px 10px;font-size:12px;cursor:pointer}.btn.s{background:#fff;color:var(--acc)}
+.k{font-size:12px;color:var(--mut)}.v{font-size:24px;font-weight:600}
+canvas{width:100%;border-radius:6px;background:#2b3036;display:block}
+input,select,textarea{font:inherit;font-size:13px;padding:5px;border:1px solid var(--line);border-radius:5px}
+.alert{padding:6px 8px;border-left:3px solid var(--bad);background:#fff6f6;margin-bottom:6px;font-size:12px;cursor:pointer}
+@media(max-width:850px){.g2,.g4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><b>YardSafe</b><small>AI safety monitoring on existing CCTV · illustrative prototype · fictional sites, simulated camera</small>
+<select id="role" onchange="role=this.value;render()"><option>Site safety lead</option><option>National H&amp;S manager</option><option>Supervisor</option></select></header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+let role="Site safety lead",tab="live";
+const TABS=[["live","Live camera"],["inc","Incidents"],["dash","Dashboard"],["ask","Ask the data"],["setup","Cameras and zones"],["roll","Rollout"]];
+const SITES=["Auckland Processing (fictional)","Christchurch Depot (fictional)","Wellington Hub (fictional)","Hamilton Depot (fictional)","Palmerston North (fictional)","Dunedin Depot (fictional)"];
+const TYPES=["Pedestrian to forklift","Forklift to forklift","Vehicle to vehicle","Exclusion zone entry"];
+let rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(42);
+let incidents=[];const now=new Date(2027,5,14,10,0);
+for(let i=0;i<140;i++){const d=new Date(now-rnd()*28*864e5);const t=TYPES[Math.floor(rnd()*4)];const dist=+(0.6+rnd()*2.6).toFixed(1);
+incidents.push({id:1000+i,site:SITES[Math.floor(rnd()*rnd()*6)],cam:"CAM-"+(10+Math.floor(rnd()*30)),type:t,dist,sev:dist<1.2?"High":dist<2?"Medium":"Low",when:d,status:rnd()<.55?"Confirmed":rnd()<.6?"Dismissed":"New",owner:rnd()<.5?"Shift supervisor":"Unassigned",hour:d.getHours()})}
+incidents.sort((a,b)=>b.when-a.when);
+let thr=3,zoneOn=true,live=[],raf;
+function nav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<a class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</a>`).join('')}
+function fmt(d){return d.toLocaleDateString('en-NZ',{day:'numeric',month:'short'})+' '+d.toTimeString().slice(0,5)}
+// ---------- live simulation ----------
+const W=760,H=420,PX=20;// 20 px per metre
+let agents=[];
+function initAgents(){agents=[{k:"fork",x:120,y:300,vx:1.3,vy:0,path:[[120,300],[620,300],[620,120],[120,120]],pi:1},{k:"fork",x:600,y:200,vx:0,vy:1,path:[[600,200],[380,200],[380,360],[600,360]],pi:1},
+{k:"ped",x:300,y:80,path:[[300,80],[300,380],[520,380],[520,80]],pi:1},{k:"ped",x:700,y:340,path:[[700,340],[450,250],[200,340],[450,250]],pi:1},{k:"ped",x:150,y:200,path:[[150,200],[250,140],[150,60],[250,140]],pi:1}]}
+function step(){for(const a of agents){const sp=a.k=="fork"?1.6:0.9;const [tx,ty]=a.path[a.pi];const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d<2){a.pi=(a.pi+1)%a.path.length}else{a.x+=dx/d*sp;a.y+=dy/d*sp}}}
+const zone=[[640,40],[740,40],[740,150],[640,150]];
+function inZone(a){return a.x>640&&a.x<740&&a.y>40&&a.y<150}
+let lastAlert={};
+function draw(){const c=document.getElementById('cv');if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,W,H);
+g.fillStyle="#3a4048";g.fillRect(0,0,W,H);g.strokeStyle="#f2c230";g.lineWidth=2;g.setLineDash([10,8]);[[40,250,700,250],[40,160,700,160]].forEach(l=>{g.beginPath();g.moveTo(l[0],l[1]);g.lineTo(l[2],l[3]);g.stroke()});g.setLineDash([]);
+g.fillStyle="#555c66";[[30,20,80,60],[30,370,90,40],[420,20,160,50]].forEach(r=>g.fillRect(...r));g.fillStyle="#cfd5dc";g.font="11px Segoe UI";g.fillText("Racking",40,55);g.fillText("Dock 3",45,393);g.fillText("Sort belt",470,50);
+if(zoneOn){g.fillStyle="rgba(217,72,15,.18)";g.fillRect(640,40,100,110);g.strokeStyle="#d9480f";g.strokeRect(640,40,100,110);g.fillStyle="#ffb08a";g.fillText("Exclusion zone",648,58)}
+const forks=agents.filter(a=>a.k=="fork"),peds=agents.filter(a=>a.k=="ped");let alerts=[];
+for(const p of peds)for(const f of forks){const dm=Math.hypot(p.x-f.x,p.y-f.y)/PX;if(dm<thr){alerts.push(["Pedestrian to forklift",dm,p,f])}}
+if(Math.hypot(forks[0].x-forks[1].x,forks[0].y-forks[1].y)/PX<thr)alerts.push(["Forklift to forklift",Math.hypot(forks[0].x-forks[1].x,forks[0].y-forks[1].y)/PX,forks[0],forks[1]]);
+if(zoneOn)for(const p of peds)if(inZone(p))alerts.push(["Exclusion zone entry",0,p,null]);
+for(const a of alerts){if(a[3]){g.strokeStyle="#ff3b3b";g.lineWidth=2;g.beginPath();g.moveTo(a[2].x,a[2].y);g.lineTo(a[3].x,a[3].y);g.stroke();g.fillStyle="#ff6b6b";g.fillText(a[1].toFixed(1)+" m",(a[2].x+a[3].x)/2+4,(a[2].y+a[3].y)/2-4)}}
+for(const a of agents){const hot=alerts.some(x=>x[2]===a||x[3]===a);const w=a.k=="fork"?34:18,h=a.k=="fork"?22:30;g.strokeStyle=hot?"#ff3b3b":(a.k=="fork"?"#f2c230":"#4cc9f0");g.lineWidth=2;g.strokeRect(a.x-w/2,a.y-h/2,w,h);
+g.fillStyle=a.k=="fork"?"#f2c230":"#4cc9f0";g.beginPath();a.k=="fork"?g.rect(a.x-8,a.y-6,16,12):g.arc(a.x,a.y,6,0,7);g.fill();g.fillStyle="#fff";g.fillText((a.k=="fork"?"forklift ":"person ")+(0.9+((a.x*7)%9)/100).toFixed(2),a.x-w/2,a.y-h/2-3)}
+g.fillStyle="#fff";g.font="12px Segoe UI";g.fillText("CAM-14 · Auckland Processing (fictional) · simulated feed · "+new Date().toTimeString().slice(0,8),10,H-8);
+for(const a of alerts){const key=a[0];const t=Date.now();if(!lastAlert[key]||t-lastAlert[key]>4000){lastAlert[key]=t;live.unshift({t:new Date(),type:a[0],dist:a[1]});live=live.slice(0,7);
+incidents.unshift({id:2000+incidents.length,site:SITES[0],cam:"CAM-14",type:a[0],dist:+a[1].toFixed(1),sev:a[1]<1.2?"High":a[1]<2?"Medium":"Low",when:new Date(),status:"New",owner:"Unassigned",hour:new Date().getHours()});
+const el=document.getElementById('al');if(el)el.innerHTML=live.map(l=>`<div class="alert" onclick="tab='inc';render()"><b>${l.type}</b> ${l.dist?l.dist.toFixed(1)+' m':''} · ${l.t.toTimeString().slice(0,8)} · clip saved</div>`).join('')}}
+step();raf=requestAnimationFrame(draw)}
+function liveV(){return `<h2>Live camera</h2><div class="g2"><div class="card"><canvas id="cv" width="${W}" height="${H}"></canvas><p class="note">Simulated feed. In production the boxes, labels and confidence would come from the detection model reading the existing RTSP stream, faces would be blurred in saved clips, and footage would stay in the New Zealand or Australian region.</p></div>
+<div class="card"><h3>Rules on this camera</h3><p>Alert distance <input type="range" min="1" max="5" step="0.5" value="${thr}" oninput="thr=+this.value;document.getElementById('tv').textContent=thr"> <b id="tv">${thr}</b> m</p><p><label><input type="checkbox" ${zoneOn?'checked':''} onchange="zoneOn=this.checked"> Exclusion zone (sort belt maintenance)</label></p><h3>Live alerts</h3><div id="al" class="note">Waiting for an event...</div></div></div>`}
+// ---------- incidents ----------
+let f={site:"All",type:"All",status:"All"};
+function incV(){const rows=incidents.filter(i=>(f.site=="All"||i.site==f.site)&&(f.type=="All"||i.type==f.type)&&(f.status=="All"||i.status==f.status)).slice(0,25);
+const sel=(k,arr)=>`<select onchange="f.${k}=this.value;render()"><option>All</option>${arr.map(x=>`<option ${f[k]==x?'selected':''}>${x}</option>`).join('')}</select>`;
+return `<h2>Incidents</h2><div class="card">${sel('site',SITES)} ${sel('type',TYPES)} ${sel('status',["New","Confirmed","Dismissed"])} <span class="note">Review each clip, confirm or dismiss, set severity, assign, add coaching or a task. Every action is audited.</span></div>
+<div class="card"><table><tr><th>#</th><th>When</th><th>Site / camera</th><th>Type</th><th>Closest</th><th>Severity</th><th>Status</th><th>Owner</th><th>Action</th></tr>${rows.map(i=>`<tr><td>${i.id}</td><td>${fmt(i.when)}</td><td>${i.site}<div class="note">${i.cam}</div></td><td>${i.type}</td><td>${i.type=="Exclusion zone entry"?"in zone":i.dist+" m"}</td><td><span class="pill ${i.sev=="High"?"hi":i.sev=="Medium"?"md":"lo"}">${i.sev}</span></td><td>${i.status}</td><td>${i.owner}</td><td>${role=="Supervisor"&&i.status!="New"?'':`<button class="btn s" onclick="act(${i.id},'Confirmed')">Confirm</button> <button class="btn s" onclick="act(${i.id},'Dismissed')">Dismiss</button>`}</td></tr>`).join('')}</table></div>`}
+function act(id,s){const i=incidents.find(x=>x.id==id);i.status=s;if(s=="Confirmed")i.owner="Shift supervisor";render()}
+// ---------- dashboard ----------
+function dashV(){const c=incidents.filter(i=>i.status!="Dismissed");const by=TYPES.map(t=>[t,c.filter(i=>i.type==t).length]);const bs=SITES.map(s=>[s,c.filter(i=>i.site==s).length]).sort((a,b)=>b[1]-a[1]);
+const hours=Array.from({length:24},(_,h)=>c.filter(i=>i.hour==h).length);const mx=Math.max(...hours,1);
+const tile=(k,v,s)=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="note">${s}</div></div>`;
+return `<h2>Safety dashboard, last 28 days</h2><div class="g4">${tile("Near misses (confirmed + new)",c.length,"all sites")}${tile("High severity",c.filter(i=>i.sev=="High").length,"under 1.2 m")}${tile("Exclusion zone entries",c.filter(i=>i.type=="Exclusion zone entry").length,"")}${tile("Review time (median)","14 min","target under 1 hour")}</div>
+<div class="g2"><div class="card"><h3>Events by hour of day</h3><svg viewBox="0 0 480 140" width="100%">${hours.map((v,h)=>`<rect x="${h*20}" y="${120-v/mx*110}" width="16" height="${v/mx*110}" fill="${h>=5&&h<=8?'#d9480f':'#12324f'}"/>${h%3==0?`<text x="${h*20}" y="136" font-size="10">${h}:00</text>`:''}`).join('')}</svg><p class="note">Orange: shift change, where most events cluster in this sample. Predictive risk flags these windows ahead of time.</p></div>
+<div class="card"><h3>By type</h3>${by.map(b=>`<div class="k">${b[0]} · ${b[1]}</div><div style="background:#12324f;height:10px;width:${b[1]*2}%;margin-bottom:6px;border-radius:3px"></div>`).join('')}<h3 style="margin-top:10px">By site</h3><table>${bs.map(b=>`<tr><td>${b[0]}</td><td>${b[1]}</td></tr>`).join('')}</table></div></div>`}
+// ---------- ask ----------
+function askV(){return `<h2>Ask the data</h2><div class="card"><input id="q" style="width:70%" value="How many high severity pedestrian events at Auckland in the last 2 weeks?"> <button class="btn" onclick="ask()">Ask</button>
+<p class="note">Try: "exclusion zone entries by site", "busiest hour for forklift events", "unassigned incidents". Answers are computed from the incident records and show the query used, so they can be checked.</p><div id="ans"></div></div>`}
+function ask(){const q=document.getElementById('q').value.toLowerCase();let rows=incidents.filter(i=>i.status!="Dismissed"),desc=[];
+const site=SITES.find(s=>q.includes(s.split(' ')[0].toLowerCase()));if(site){rows=rows.filter(i=>i.site==site);desc.push("site = "+site)}
+if(q.includes("pedestrian")){rows=rows.filter(i=>i.type==TYPES[0]);desc.push("type = pedestrian to forklift")}else if(q.includes("forklift")){rows=rows.filter(i=>i.type.includes("orklift"));desc.push("type includes forklift")}
+if(q.includes("exclusion")){rows=rows.filter(i=>i.type==TYPES[3]);desc.push("type = exclusion zone")}
+if(q.includes("high")){rows=rows.filter(i=>i.sev=="High");desc.push("severity = High")}
+if(q.includes("unassigned")){rows=rows.filter(i=>i.owner=="Unassigned");desc.push("owner = Unassigned")}
+const m=q.match(/(\d+)\s*week/);if(m){const cut=now-m[1]*7*864e5;rows=rows.filter(i=>i.when>=cut);desc.push("last "+m[1]+" weeks")}
+let out;if(q.includes("by site")){out=SITES.map(s=>[s,rows.filter(i=>i.site==s).length]).filter(x=>x[1]).map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('');out=`<table><tr><th>Site</th><th>Count</th></tr>${out}</table>`}
+else if(q.includes("hour")){const h=Array.from({length:24},(_,i)=>rows.filter(r=>r.hour==i).length);const b=h.indexOf(Math.max(...h));out=`<p><b>${b}:00 to ${b+1}:00</b> has the most events (${h[b]}).</p>`}
+else out=`<p><b>${rows.length}</b> matching events.</p>`;
+document.getElementById('ans').innerHTML=out+`<p class="note">Filters applied: ${desc.join('; ')||'none'} · excludes dismissed events</p>`}
+// ---------- setup ----------
+function setupV(){const cams=[["CAM-14","Auckland Processing","Dome, 1080p","Connected","Calibrated (12 points)"],["CAM-15","Auckland Processing","180 degree","Connected","Calibrated"],["CAM-03","Christchurch Depot","Bullet, 4MP","Connected","Needs check"],["CAM-21","Hamilton Depot","360 fisheye","Not on network","Pending"]];
+return `<h2>Cameras and zones</h2><div class="card"><table><tr><th>Camera</th><th>Site</th><th>Type</th><th>Stream</th><th>Ground calibration</th></tr>${cams.map(c=>`<tr><td>${c[0]}</td><td>${c[1]} (fictional)</td><td>${c[2]}</td><td><span class="pill ${c[3]=="Connected"?"lo":"hi"}">${c[3]}</span></td><td>${c[4]}</td></tr>`).join('')}</table>
+<p class="note">Calibration maps image pixels to floor metres from 4 to 12 marked points per camera, so distance rules work on dome, bullet, 180 and 360 degree cameras. Each camera has its own zones, distances and active hours.</p></div>`}
+function rollV(){const waves=[["Wave 1: Auckland region","1 Apr - 30 Apr",15,100],["Wave 2: Waikato and Bay of Plenty","1 May - 28 May",14,90],["Wave 3: Lower North Island","29 May - 18 Jun",16,110],["Wave 4: South Island","19 Jun - 9 Jul",15,100]];
+return `<h2>Rollout plan (illustrative)</h2><div class="card"><table><tr><th>Wave</th><th>Dates (2027)</th><th>Sites</th><th>Cameras (est.)</th><th>Done when</th></tr>${waves.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]}</td><td>${w[3]}</td><td>All cameras streaming, calibrated, rules tuned, site leads trained</td></tr>`).join('')}</table><p class="note">All sites live by 10 July 2027.</p></div>`}
+function render(){cancelAnimationFrame(raf);nav();document.getElementById('app').innerHTML={live:liveV,inc:incV,dash:dashV,ask:askV,setup:setupV,roll:rollV}[tab]();if(tab=='live'){if(!agents.length)initAgents();draw()}if(tab=='ask')ask()}
+render();
+</script>
+</body>
+</html>
