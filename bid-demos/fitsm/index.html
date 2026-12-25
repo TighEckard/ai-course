@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FITSM Rules Studio · prototype</title>
+<style>
+:root{--ink:#14213d;--blue:#1f4e79;--lb:#e8eef6;--line:#cfd8e3;--ok:#2e7d32;--warn:#b26a00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f5f7fa;font-size:14px}
+header{background:var(--blue);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:16px}
+header b{font-size:16px}header .sp{flex:1}header select{padding:4px 6px;border-radius:4px;border:0}
+.banner{background:#fff4e0;color:#6b4300;padding:6px 18px;font-size:12px;border-bottom:1px solid #f0d9a8}
+main{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 80px)}
+nav{background:#fff;border-right:1px solid var(--line);padding:12px}
+nav h4{margin:10px 0 6px;font-size:11px;text-transform:uppercase;color:#667}
+nav a{display:block;padding:7px 9px;border-radius:5px;color:var(--ink);text-decoration:none;cursor:pointer}
+nav a.on{background:var(--lb);font-weight:bold}
+section{padding:16px 22px}
+h2{margin:0 0 4px;font-size:19px}.sub{color:#556;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px}th{background:var(--lb)}
+td input,td select{width:100%;padding:4px;border:1px solid #b9c5d3;border-radius:4px;font:inherit}
+.chg{background:#fff7d6}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:5px;padding:8px 14px;cursor:pointer;font:inherit}
+.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}
+.Draft{background:#eceff3;color:#445}.InReview{background:#fff1cc;color:#7a5600}.Approved{background:#dff0e0;color:var(--ok)}.Active{background:#d6e8fb;color:var(--blue)}.Scheduled{background:#e9e1fb;color:#5b3aa6}
+.steps{display:flex;gap:0;margin:6px 0 14px}.steps div{flex:1;padding:8px;text-align:center;border:1px solid var(--line);background:#fff;font-size:12px}
+.steps div.done{background:#dff0e0}.steps div.cur{background:#fff1cc;font-weight:bold}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi div{background:var(--lb);border-radius:6px;padding:10px}.kpi b{display:block;font-size:20px}
+.diff-add{color:var(--ok)}.diff-del{color:var(--bad);text-decoration:line-through}
+.mono{font-family:Consolas,monospace;font-size:12px}
+.note{font-size:12px;color:#556}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.flow span{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px}.flow i{color:#889}
+</style>
+</head>
+<body>
+<header><b>FITSM Rules Studio</b><span>Bureau of Firearms · configuration console</span><span class="sp"></span>
+<label>Signed in as <select id="user"><option value="analyst">M. Ortiz (BOF Analyst)</option><option value="super">R. Chen (BOF Supervisor, approver)</option></select></label></header>
+<div class="banner">Working prototype built for DOJ RFI #26-209 by Kalimba LLC. All people, transactions and rules are synthetic examples, not California law or DOJ data.</div>
+<main>
+<nav>
+<h4>Change cycle</h4>
+<a data-v="rule" class="on">1. Decision table</a>
+<a data-v="test">2. What-if test</a>
+<a data-v="review">3. Review and approve</a>
+<a data-v="audit">4. Audit and replay</a>
+<h4>Platform</h4>
+<a data-v="arch">CLETS connection</a>
+</nav>
+<section id="view"></section>
+</main>
+<script>
+const S={status:'Active',ver:7,
+ base:[{cat:'Handgun',minAge:21,wait:10,fee:35.00},{cat:'Long gun',minAge:21,wait:10,fee:35.00},{cat:'Private party transfer',minAge:21,wait:10,fee:35.00},{cat:'Exempt peace officer',minAge:21,wait:0,fee:35.00}],
+ draft:null,bill:'',eff:'2027-07-01',author:null,approver:null,reason:'',tested:false,
+ log:[{t:'2026-11-02 09:14',who:'R. Chen',what:'Published WaitingPeriod v7 (fee schedule update, SB-example 12)'}]};
+const tx=[];(function(){const c=['Handgun','Long gun','Private party transfer','Exempt peace officer'];let seed=7;const r=()=>{seed=(seed*9301+49297)%233280;return seed/233280};for(let i=0;i<500;i++){tx.push({id:'DROS-'+(400100+i),cat:c[Math.floor(r()*3.4)],age:18+Math.floor(r()*50)})}})();
+const $=s=>document.querySelector(s);let view='rule';
+function rows(){return S.draft||S.base}
+function decide(t,tbl){const r=tbl.find(x=>x.cat===t.cat);if(t.age<r.minAge)return{out:'Deny (age)',wait:0,fee:r.fee};return{out:'Approve after wait',wait:r.wait,fee:r.fee}}
+function nav(){document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.onclick=()=>{view=a.dataset.v;render()}})}
+function steps(){const st=['Draft','Tested','Reviewed','Approved','Scheduled'];const i=S.status==='Active'&&!S.draft?-1:S.status==='Draft'?(S.tested?1:0):S.status==='InReview'?2:S.status==='Approved'?3:4;return '<div class="steps">'+st.map((s,k)=>`<div class="${k<i?'done':k===i?'cur':''}">${s}</div>`).join('')+'</div>'}
+function render(){nav();const v=$('#view');const u=$('#user').value;
+if(view==='rule'){const editing=!!S.draft;v.innerHTML=`<h2>Firearm transfer: waiting period and age rules</h2><p class="sub">Decision table <b>WaitingPeriod</b> · version ${S.ver}${editing?' → draft v'+(S.ver+1):''} <span class="pill ${editing?S.status:'Active'}">${editing?S.status.replace('InReview','In review'):'Active'}</span></p>${steps()}
+<div class="card"><table><tr><th>Transaction category (input)</th><th>Minimum age</th><th>Waiting period (days)</th><th>Fee ($)</th></tr>${rows().map((r,i)=>{const b=S.base[i];const ed=editing&&S.status==='Draft';const c=k=>editing&&r[k]!==b[k]?'chg':'';return `<tr><td>${r.cat}</td>${['minAge','wait','fee'].map(k=>`<td class="${c(k)}">${ed?`<input data-i="${i}" data-k="${k}" value="${r[k]}">`:r[k]}</td>`).join('')}</tr>`}).join('')}</table>
+<p class="note">Rule rows are DMN decision-table rows. Staff edit values; engineers are not involved and no code is deployed.</p></div>
+<div class="card">${editing?`<div class="row"><label>Implements: <input id="bill" value="${S.bill}" placeholder="e.g. AB-example 101 (2027)" style="width:240px"></label><label>Effective date: <input id="eff" type="date" value="${S.eff}"></label></div><p class="note">Transactions started before the effective date keep the version they began under.</p><div class="row"><button class="btn" id="totest" ${S.status!=='Draft'?'disabled':''}>Run what-if test →</button><button class="btn sec" id="discard" ${S.status!=='Draft'?'disabled':''}>Discard draft</button></div>`:`<button class="btn" id="new" ${u!=='analyst'?'disabled title="Drafting is an analyst task in this demo"':''}>Start a change (new draft)</button> <span class="note">Try: change the handgun waiting period from 10 to 14 days.</span>`}</div>`;
+ const nb=$('#new');if(nb)nb.onclick=()=>{S.draft=S.base.map(r=>({...r}));S.status='Draft';S.author='M. Ortiz';S.tested=false;S.log.unshift({t:now(),who:'M. Ortiz',what:'Created draft WaitingPeriod v'+(S.ver+1)});render()};
+ v.querySelectorAll('td input').forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.i,k=inp.dataset.k;S.draft[i][k]=k==='fee'?parseFloat(inp.value):parseInt(inp.value,10);S.tested=false;render()});
+ const bi=$('#bill');if(bi)bi.onchange=()=>S.bill=bi.value;const ef=$('#eff');if(ef)ef.onchange=()=>S.eff=ef.value;
+ const tt=$('#totest');if(tt)tt.onclick=()=>{view='test';render()};const ds=$('#discard');if(ds)ds.onclick=()=>{S.draft=null;S.status='Active';S.log.unshift({t:now(),who:'M. Ortiz',what:'Discarded draft'});render()};}
+if(view==='test'){if(!S.draft){v.innerHTML='<h2>What-if test</h2><p class="sub">Start a draft on the Decision table screen first.</p>';return}
+ S.tested=true;
+ let ch=[];tx.forEach(t=>{const a=decide(t,S.base),b=decide(t,S.draft);if(a.out!==b.out||a.wait!==b.wait||a.fee!==b.fee)ch.push({t,a,b})});
+ const cases=[{n:'Age 20 buying a long gun is denied',ok:decide({cat:'Long gun',age:20},S.draft).out==='Deny (age)'},{n:'Exempt peace officer has no waiting period',ok:decide({cat:'Exempt peace officer',age:30},S.draft).wait===0},{n:'Every category has a fee above $0',ok:S.draft.every(r=>r.fee>0)},{n:'Waiting periods are between 0 and 30 days',ok:S.draft.every(r=>r.wait>=0&&r.wait<=30)}];
+ const pass=cases.every(c=>c.ok);
+ v.innerHTML=`<h2>What-if test: draft v${S.ver+1} against last month's transactions</h2><p class="sub">Replays 500 synthetic transactions through the current and draft rules and shows every outcome that would change.</p>${steps()}
+ <div class="kpi"><div><b>500</b>transactions replayed</div><div><b>${ch.length}</b>outcomes change</div><div><b>${cases.filter(c=>c.ok).length}/${cases.length}</b>rule tests pass</div><div><b>${S.eff}</b>effective date</div></div>
+ <div class="card"><b>Built-in rule tests</b><table>${cases.map(c=>`<tr><td>${c.n}</td><td style="width:90px;color:${c.ok?'var(--ok)':'var(--bad)'}"><b>${c.ok?'Pass':'Fail'}</b></td></tr>`).join('')}</table></div>
+ <div class="card"><b>Changed outcomes (first 12)</b><table><tr><th>Transaction</th><th>Category</th><th>Age</th><th>Current rule</th><th>Draft rule</th></tr>${ch.slice(0,12).map(c=>`<tr><td class="mono">${c.t.id}</td><td>${c.t.cat}</td><td>${c.t.age}</td><td>${c.a.out}, ${c.a.wait} days, $${c.a.fee}</td><td>${c.b.out}, ${c.b.wait} days, $${c.b.fee}</td></tr>`).join('')||'<tr><td colspan=5>No outcomes change. Edit a value on the decision table first.</td></tr>'}</table></div>
+ <button class="btn" id="submit" ${!pass||!ch.length||S.status!=='Draft'?'disabled':''}>Submit for review →</button> ${!pass?'<span class="note" style="color:var(--bad)">Fix failing tests before submitting.</span>':''}`;
+ S.tested=true;const sb=$('#submit');if(sb)sb.onclick=()=>{S.status='InReview';S.log.unshift({t:now(),who:'M. Ortiz',what:`Submitted v${S.ver+1} for review: ${ch.length} of 500 replayed outcomes change; ${S.bill||'no bill reference'}`});view='review';render()};}
+if(view==='review'){if(!S.draft){v.innerHTML='<h2>Review and approve</h2><p class="sub">Nothing is waiting for review.</p>';return}
+ const diff=S.draft.map((r,i)=>{const b=S.base[i];return ['minAge','wait','fee'].filter(k=>r[k]!==b[k]).map(k=>`<tr><td>${r.cat}</td><td>${({minAge:'Minimum age',wait:'Waiting period (days)',fee:'Fee ($)'})[k]}</td><td class="diff-del">${b[k]}</td><td class="diff-add">${r[k]}</td></tr>`).join('')}).join('');
+ const canApprove=u==='super'&&S.status==='InReview';
+ v.innerHTML=`<h2>Review: WaitingPeriod v${S.ver} → v${S.ver+1}</h2><p class="sub">Author: ${S.author} · Implements: ${S.bill||'(not given)'} · Effective ${S.eff} <span class="pill ${S.status}">${S.status.replace('InReview','In review')}</span></p>${steps()}
+ <div class="card"><b>Changes</b><table><tr><th>Row</th><th>Field</th><th>Was</th><th>Now</th></tr>${diff||'<tr><td colspan=4>No changes</td></tr>'}</table></div>
+ <div class="card">${S.status==='InReview'?`<label>Approval reason<br><input id="reason" style="width:100%;padding:6px" placeholder="e.g. Matches enrolled bill text; Legal reviewed"></label><div class="row" style="margin-top:8px"><button class="btn" id="approve" ${canApprove?'':'disabled'}>Approve and schedule</button><button class="btn sec" id="return" ${canApprove?'':'disabled'}>Return to author</button></div><p class="note">${u==='analyst'?'Separation of duties: the author cannot approve their own change. Switch user to R. Chen (top right).':'You are the designated approver.'}</p>`:`<p>Approved by ${S.approver} · scheduled for ${S.eff}. <button class="btn" id="pub">Publish now (demo shortcut)</button></p>`}</div>`;
+ const ap=$('#approve');if(ap)ap.onclick=()=>{S.reason=$('#reason').value||'Approved';S.status='Scheduled';S.approver='R. Chen';S.log.unshift({t:now(),who:'R. Chen',what:`Approved v${S.ver+1}, scheduled for ${S.eff}. Reason: ${S.reason}`});render()};
+ const rt=$('#return');if(rt)rt.onclick=()=>{S.status='Draft';S.log.unshift({t:now(),who:'R. Chen',what:'Returned draft to author'});render()};
+ const pb=$('#pub');if(pb)pb.onclick=()=>{S.prev=S.base;S.base=S.draft;S.draft=null;S.ver++;S.status='Active';S.log.unshift({t:now(),who:'System',what:`Published WaitingPeriod v${S.ver}; v${S.ver-1} retained for replay`});view='audit';render()};}
+if(view==='audit'){v.innerHTML=`<h2>Audit trail and decision replay</h2><p class="sub">Every determination stores the rule version used, so any past decision can be explained later.</p>
+ <div class="card"><table><tr><th>When</th><th>Who</th><th>What</th></tr>${S.log.map(l=>`<tr><td class="mono">${l.t}</td><td>${l.who}</td><td>${l.what}</td></tr>`).join('')}</table></div>
+ <div class="card"><b>Replay a decision</b><div class="row"><span class="mono">DROS-400117</span><span>${tx[17].cat}, age ${tx[17].age}</span><span>decided under v${S.prev?S.ver-1:S.ver}: <b>${(()=>{const d=decide(tx[17],S.prev||S.base);return d.out+', '+d.wait+' days'})()}</b></span></div><p class="note">Replay re-runs the original inputs through the original rule version and shows each rule row that fired.</p></div>`;}
+if(view==='arch'){v.innerHTML=`<h2>How the platform reaches CLETS</h2><p class="sub">Cloud platform; every CLETS session still starts inside the DOJ Data Center.</p>
+ <div class="card"><div class="flow"><span>FITSM platform<br><small>government cloud tenancy</small></span><i>→ dedicated private link, IPsec (FIPS 140) →</i><span>CLETS relay API<br><small>DOJ Data Center, allow-listed signed requests</small></span><i>→</i><span>CFIG CLETS component<br><small>retained, on-premises</small></span><i>→</i><span>CLETS<br><small>FBI, DMV, CJIS</small></span></div>
+ <p class="note">No inbound path from the cloud reaches CLETS directly. Every inquiry is logged from request to response.</p></div>`;}
+}
+function now(){const d=new Date();return d.toISOString().slice(0,16).replace('T',' ')}
+$('#user').onchange=render;render();
+</script>
+</body>
+</html>
