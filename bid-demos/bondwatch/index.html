@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Texas School Bond Transparency (prototype) | Kalimba</title>
+<style>
+:root{--ink:#1a2230;--mut:#596577;--line:#d8dee6;--bg:#f4f6f9;--nav:#0b3a63;--acc:#0b6bb5;--ok:#2d7a4b;--warn:#a86a00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+a{color:var(--acc)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:6px;z-index:9}
+header{background:var(--nav);color:#fff;padding:12px 20px}header h1{font-size:18px;margin:0}header p{margin:3px 0 0;font-size:12px;opacity:.85}
+nav{background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;padding:0 12px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 13px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:0 0 8px}.note{font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{background:#eef2f6}
+label{display:block;font-size:13px;margin:8px 0 3px;font-weight:600}
+input,select,textarea{font:inherit;font-size:13px;padding:6px;border:1px solid #9aa6b4;border-radius:5px;width:100%}
+input:focus,select:focus,button:focus,textarea:focus{outline:3px solid #ffbf47;outline-offset:1px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:5px;padding:7px 12px;font-size:13px;cursor:pointer;width:auto}.btn.s{background:#fff;color:var(--acc)}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px}.ok{background:#e2f1e7;color:var(--ok)}.warn{background:#fff1d2;color:var(--warn)}.bad{background:#fbe2e0;color:var(--bad)}
+.w{border-left:4px solid var(--warn);background:#fff8e8;padding:8px;margin:6px 0;font-size:13px}.e{border-left-color:var(--bad);background:#fdf0ef}
+.k{font-size:12px;color:var(--mut)}.v{font-size:22px;font-weight:600}
+svg .dot{cursor:pointer}
+@media(max-width:850px){.g2,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<header><h1>Texas School Bond and Tax Transparency</h1><p>Illustrative prototype for TEA RFO 701-26-015 · fictional districts and figures · Texas Education Code 45.114</p></header>
+<nav id="nav" aria-label="Main"></nav>
+<main id="app" tabindex="-1"></main>
+<script>
+const TABS=[["pub","Public search"],["lea","District / charter detail"],["survey","LEA data submission"],["corr","Corrections"],["rep","TEA reports"]];
+let tab="pub",sel=null,esc="All",q="",fy="FY2025";
+const ESC={1:"Edinburg",2:"Corpus Christi",3:"Victoria",4:"Houston",5:"Beaumont",6:"Huntsville",7:"Kilgore",8:"Mount Pleasant",9:"Wichita Falls",10:"Richardson",11:"Fort Worth",12:"Waco",13:"Austin",14:"Abilene",15:"San Angelo",16:"Amarillo",17:"Lubbock",18:"Midland",19:"El Paso",20:"San Antonio"};
+const ESCXY={1:[-98.2,26.3],2:[-97.6,27.8],3:[-97.0,28.8],4:[-95.4,29.8],5:[-94.2,30.1],6:[-95.6,30.7],7:[-94.9,32.4],8:[-94.9,33.2],9:[-98.5,33.9],10:[-96.7,32.9],11:[-97.4,32.8],12:[-97.1,31.5],13:[-97.7,30.3],14:[-99.7,32.4],15:[-100.4,31.4],16:[-101.8,35.2],17:[-101.9,33.6],18:[-102.1,32.0],19:[-106.4,31.8],20:[-98.5,29.4]};
+const TX=[[-106.6,32.0],[-103.06,32.0],[-103.04,36.5],[-100.0,36.5],[-100.0,34.56],[-99.2,34.4],[-98.1,34.1],[-96.6,33.85],[-95.2,33.95],[-94.04,33.55],[-94.04,31.99],[-93.6,31.0],[-93.85,29.7],[-94.7,29.35],[-95.9,28.6],[-97.0,27.9],[-97.4,27.3],[-97.2,26.0],[-97.6,25.85],[-99.1,26.4],[-99.5,27.5],[-100.3,28.3],[-101.4,29.77],[-102.4,29.8],[-103.1,29.0],[-104.0,29.4],[-104.7,30.2],[-106.6,31.8]];
+const PJ=([x,y])=>[(x+107)*44,(36.8-y)*44];
+let r=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
+const NAMES=["Cedar Creek","Pecan Valley","Bluebonnet","Red Oak Springs","Lone Prairie","Mesquite Flats","Brazos Bend","Live Oak Hills","Caprock","Rio Verde","Post Oak","Prairie View Ridge","Sandhill","Twin Lakes","Copper Canyon","Yucca Mesa","Laguna Vista","Hill Country","Riverbend","Sabine Pines","Trinity Fork","Colorado Bluff","Pinewood","Ranchland","Gulf Breeze","Canyon Rim","Frio Valley","Big Thicket","Plainsview","Llano Springs"];
+let LEAS=NAMES.map((n,i)=>{const e=1+(i*7)%20,ch=i%6==5,[x,y]=ESCXY[e];return {cdn:String(10000+i*3317).padStart(6,'0'),name:n+(ch?" Academy (charter)":" ISD"),type:ch?"Charter":"District",esc:e,x:x+(r()-.5)*1.4,y:y+(r()-.5)*1.1,
+ is:+(0.12+r()*0.36).toFixed(4),mo:+(0.66+r()*0.17).toFixed(4),bonds:ch?[{id:"B1",prop:"Charter facility bonds (issued)",amt:Math.round(8+r()*30)*1e6,result:"Issued",projects:["New campus building","Classroom additions"]}]:
+ [{id:"P-A",prop:"Proposition A: school facilities, buses and technology",amt:Math.round(40+r()*260)*1e6,result:r()<.7?"Passed":"Failed",for:Math.round(2000+r()*18000),against:Math.round(1500+r()*9000),date:r()<.5?"Nov 5, 2024":"May 3, 2025",projects:["New elementary school","High school renovation","Safety and security upgrades"],spent:r()},{id:"P-B",prop:"Proposition B: stadium improvements",amt:Math.round(10+r()*40)*1e6,result:r()<.4?"Passed":"Failed",for:Math.round(1500+r()*9000),against:Math.round(1500+r()*12000),date:"Nov 5, 2024",projects:["Stadium turf and lighting"],spent:0}]}});
+LEAS.forEach(l=>l.bonds.forEach(b=>{if(b.result!="Passed"&&b.result!="Issued")b.spent=0;else if(b.spent==null)b.spent=r()}));
+let corrections=[{id:"C-104",cdn:LEAS[3].cdn,lea:LEAS[3].name,field:"Proposition A votes for",from:"12,480",to:"12,840",by:"Public (email given)",status:"Under district review",date:"Mar 2, 2026"},{id:"C-103",cdn:LEAS[8].cdn,lea:LEAS[8].name,field:"I&S tax rate",from:"0.3120",to:"0.3210",by:"District user",status:"Approved by TEA",date:"Feb 21, 2026"}];
+const $=n=>'$'+(n/1e6).toFixed(1)+'M';
+function nav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button ${tab==t[0]?'aria-current="page"':''} onclick="go('${t[0]}')">${t[1]}</button>`).join('')}
+function go(t){tab=t;render();document.getElementById('app').focus()}
+function filtered(){return LEAS.filter(l=>(esc=="All"||l.esc==esc)&&(q==""||(l.name+" "+l.cdn).toLowerCase().includes(q.toLowerCase())))}
+function pub(){const rows=filtered();const poly=TX.map(PJ).map(p=>p.join(',')).join(' ');
+return `<h2>Find a school district or charter school</h2><div class="g2"><div class="card"><svg viewBox="0 0 620 460" width="100%" role="img" aria-label="Map of Texas with ${rows.length} matching districts and charter schools"><polygon points="${poly}" fill="#e8eef5" stroke="#7a8ca3"/>
+${Object.entries(ESCXY).map(([k,v])=>{const[px,py]=PJ(v);return `<text x="${px}" y="${py-10}" font-size="9" fill="#8796a8" text-anchor="middle">ESC ${k}</text>`}).join('')}
+${rows.map(l=>{const[px,py]=PJ([l.x,l.y]);return `<circle class="dot" cx="${px}" cy="${py}" r="6" fill="${l.type=='Charter'?'#b85c00':'#0b6bb5'}" stroke="#fff" tabindex="0" role="link" aria-label="${l.name}" onclick="sel='${l.cdn}';go('lea')" onkeydown="if(event.key=='Enter'){sel='${l.cdn}';go('lea')}"><title>${l.name}</title></circle>`}).join('')}</svg>
+<p class="note"><span style="color:#0b6bb5">●</span> school district <span style="color:#b85c00">●</span> open-enrollment charter school. Select a dot or use the list.</p></div>
+<div class="card"><label for="q">Name or county-district number (CDN)</label><input id="q" value="${q}" oninput="q=this.value;render();const e=document.getElementById('q');e.focus();e.setSelectionRange(q.length,q.length)">
+<label for="esc">Education Service Center region</label><select id="esc" onchange="esc=this.value;render()"><option>All</option>${Object.entries(ESC).map(([k,v])=>`<option value="${k}" ${esc==k?'selected':''}>Region ${k}: ${v}</option>`).join('')}</select>
+<label for="fy">Fiscal year</label><select id="fy" onchange="fy=this.value;render()">${["FY2025","FY2026"].map(f=>`<option ${fy==f?'selected':''}>${f}</option>`).join('')}</select><p class="note">FY2025 is tax year 2024 (Sept 1, 2024 to Aug 31, 2025).</p>
+<table style="margin-top:8px"><caption class="note" style="text-align:left">${rows.length} results</caption><tr><th>Name</th><th>CDN</th><th>ESC</th></tr>${rows.slice(0,12).map(l=>`<tr><td><a href="#" onclick="sel='${l.cdn}';go('lea');return false">${l.name}</a></td><td>${l.cdn}</td><td>${l.esc}</td></tr>`).join('')}</table>
+<p><button class="btn s" onclick="csv()">Download results (CSV)</button></p></div></div>`}
+function csv(){const rows=filtered();let t="CDN,Name,Type,ESC,I&S rate,M&O rate,Bond propositions,Amount\n";rows.forEach(l=>l.bonds.forEach(b=>t+=`${l.cdn},"${l.name}",${l.type},${l.esc},${l.is},${l.mo},"${b.prop}",${b.amt}\n`));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='bond_transparency_'+fy+'.csv';a.click()}
+function lea(){const l=LEAS.find(x=>x.cdn==sel)||LEAS[0];sel=l.cdn;
+return `<p><a href="#" onclick="go('pub');return false">Back to search</a></p><h2>${l.name}</h2><p class="note">CDN ${l.cdn} · ESC Region ${l.esc} (${ESC[l.esc]}) · ${fy} · ${l.type}</p>
+<div class="g3"><div class="card"><div class="k">Interest and sinking (I&S) tax rate</div><div class="v">$${l.is.toFixed(4)}</div><div class="note">per $100 valuation${l.type=='Charter'?' (not applicable to charters)':''}</div></div>
+<div class="card"><div class="k">Maintenance and operations (M&O) rate</div><div class="v">$${l.mo.toFixed(4)}</div></div><div class="card"><div class="k">Bond propositions on record</div><div class="v">${l.bonds.length}</div></div></div>
+${l.bonds.map(b=>`<div class="card"><h3>${b.prop}</h3><table><tr><th scope="row">Amount</th><td>${$(b.amt)}</td></tr>${b.date?`<tr><th scope="row">Election</th><td>${b.date}: <span class="pill ${b.result=='Passed'?'ok':'bad'}">${b.result}</span> · ${b.for.toLocaleString()} for, ${b.against.toLocaleString()} against</td></tr>`:`<tr><th scope="row">Status</th><td>${b.result}</td></tr>`}
+<tr><th scope="row">Projects</th><td>${b.projects.join('; ')}</td></tr><tr><th scope="row">Proceeds spent to date</th><td>${b.result=="Failed"?"Not issued":Math.round(b.spent*100)+'% ('+$(b.amt*b.spent)+')'}</td></tr></table>
+<p><button class="btn s" onclick="go('corr');document.getElementById('cf').value='${b.prop}: '">Propose a correction</button></p></div>`).join('')}`}
+// survey
+let sv={type:"",bond:"",mo:"",step:1,warn:[]};
+function survey(){return `<h2>LEA data submission (signed in through TEAL)</h2><p class="note">Signed in as: Business Manager, ${LEAS[0].name} (fictional). Questions change with each answer. Warnings appear before submission, using TEA-provided rules.</p>
+<div class="g2"><div class="card"><label for="t">Type of LEA</label><select id="t" onchange="sv.type=this.value;render()"><option value="">Select</option><option ${sv.type=='District'?'selected':''}>District</option><option ${sv.type=='Charter'?'selected':''}>Charter</option></select>
+${sv.type?`<label for="b">${sv.type=='District'?'Did the district plan, propose or issue a bond in '+fy+'?':'Did the charter issue a bond in '+fy+'?'}</label><select id="b" onchange="sv.bond=this.value;render()"><option value="">Select</option><option ${sv.bond=='Yes'?'selected':''}>Yes</option><option ${sv.bond=='No'?'selected':''}>No</option></select>`:''}
+${sv.type=='District'&&sv.bond=='Yes'?`<label for="bl">Ballot proposition language</label><textarea id="bl">Shall the board of trustees be authorized to issue bonds in the amount of $120,000,000 for school facilities...</textarea>
+<label for="ir">Projected I&S tax rate (per $100)</label><input id="ir" value="0.5400" oninput="chk()"><label for="vf">Votes for</label><input id="vf" value="8120" oninput="chk()"><label for="va">Votes against</label><input id="va" value="9033" oninput="chk()"><label for="res">Result</label><select id="res" onchange="chk()"><option>Passed</option><option>Failed</option></select>`:''}
+${sv.type=='Charter'&&sv.bond=='Yes'?`<label for="pl">Projects funded (one per line)</label><textarea id="pl">New campus building</textarea><p class="note">Accounting of proceeds uses FASRG function and object codes (upload template).</p>`:''}
+${sv.type=='District'?`<label for="m">Was an M&O tax rate election held (VATRE)?</label><select id="m" onchange="sv.mo=this.value;render()"><option value="">Select</option><option ${sv.mo=='Yes'?'selected':''}>Yes</option><option ${sv.mo=='No'?'selected':''}>No</option></select>${sv.mo=='Yes'?`<label for="mr">Proposed M&O rate</label><input id="mr" value="0.8100" oninput="chk()"><p class="note">VATREs are held only in November.</p>`:''}`:''}
+${sv.bond=='Yes'?`<label for="f">Upload accounting of bond proceeds (Excel or CSV template)</label><input id="f" type="file" accept=".csv,.xlsx" onchange="up(this)"><p><button class="btn s" onclick="tpl()">Download template</button></p><div id="upr"></div>`:''}
+</div><div class="card"><h3>Checks before submitting</h3><div id="wr" class="note">Answer the questions to see checks.</div><p><button class="btn" onclick="sub()">Submit to TEA</button></p><div id="sr"></div></div></div>`}
+function chk(){const w=[];const g=id=>{const e=document.getElementById(id);return e?e.value:null};const ir=+g('ir'),vf=+g('vf'),va=+g('va'),res=g('res'),mr=+g('mr');
+if(g('ir')!==null&&ir>0.50)w.push(["warn","Projected I&S rate is above $0.50: new debt must pass the Attorney General's 50-cent test. Confirm the rate or attach an explanation."]);
+if(g('res')&&res=="Passed"&&vf<=va)w.push(["e","Result says Passed but votes against are higher than votes for. Check the counts or the result."]);
+if(g('mr')!==null&&(mr<0.5||mr>1.17))w.push(["warn","M&O rate is outside the usual range set by TEA for this year. Please confirm."]);
+document.getElementById('wr').innerHTML=w.length?w.map(x=>`<div class="w ${x[0]=='e'?'e':''}" role="alert">${x[1]}</div>`).join(''):'<span class="pill ok">No issues found</span>';sv.warn=w}
+function tpl(){const t="CDN,Bond ID,Project,FASRG Fund,FASRG Function,FASRG Object,Amount,Date\n"+LEAS[0].cdn+",P-A,New elementary school,699,81,6629,1250000,2025-03-15\n";const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='bond_proceeds_template.csv';a.click()}
+function up(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const lines=rd.result.trim().split(/\r?\n/);const bad=lines.slice(1).filter(l=>l.split(',').length<8).length;document.getElementById('upr').innerHTML=`<p class="note">${lines.length-1} rows read, ${bad} rows with missing columns.</p>`};rd.readAsText(f)}
+function sub(){const e=sv.warn.filter(x=>x[0]=='e').length;document.getElementById('sr').innerHTML=e?'<div class="w e" role="alert">Fix the errors above before submitting.</div>':'<div class="w" style="border-left-color:#2d7a4b;background:#eef8f1" role="status">Submitted. Confirmation #BT-2025-00417 emailed. TEA review status: Pending.</div>'}
+function corr(){return `<h2>Propose an update or correction</h2><div class="g2"><div class="card"><label for="cf">What should change?</label><input id="cf" placeholder="e.g. Proposition A: votes for should be 12,840"><label for="cs">Source (link or document)</label><input id="cs" placeholder="Canvass order, board minutes..."><label for="ce">Your email (for follow-up)</label><input id="ce" type="email"><p><button class="btn" onclick="addC()">Send to the district and TEA</button></p><p class="note">The district reviews first, then TEA approves. Every change keeps the old value and who changed it.</p></div>
+<div class="card"><h3>Recent requests</h3><table><tr><th>ID</th><th>District</th><th>Change</th><th>Status</th></tr>${corrections.map(c=>`<tr><td>${c.id}</td><td>${c.lea}</td><td>${c.field}: ${c.from} to ${c.to}</td><td><span class="pill ${c.status.includes('Approved')?'ok':'warn'}">${c.status}</span></td></tr>`).join('')}</table></div></div>`}
+function addC(){const v=document.getElementById('cf').value;if(!v)return;corrections.unshift({id:"C-"+(105+corrections.length),lea:"(from request)",field:v,from:"",to:"",status:"Received",date:"today"});render()}
+function rep(){const rows=Object.keys(ESC).map(k=>{const ls=LEAS.filter(l=>l.esc==k);const bs=ls.flatMap(l=>l.bonds);return [k,ESC[k],ls.length,bs.length,bs.filter(b=>b.result=="Passed"||b.result=="Issued").reduce((a,b)=>a+b.amt,0)]}).filter(x=>x[2]);
+const sub=LEAS.length,done=Math.round(sub*0.83);
+return `<h2>TEA reports</h2><div class="g3"><div class="card"><div class="k">LEAs submitted for ${fy}</div><div class="v">${done} of ${sub}</div><div class="note">reminders sent automatically to the rest</div></div><div class="card"><div class="k">Open warnings to review</div><div class="v">7</div></div><div class="card"><div class="k">Corrections pending</div><div class="v">${corrections.filter(c=>!c.status.includes('Approved')).length}</div></div></div>
+<div class="card"><h3>Approved bond amounts by ESC region, ${fy}</h3><table><tr><th>Region</th><th>Center</th><th>LEAs</th><th>Propositions</th><th>Approved or issued</th></tr>${rows.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td><td>${$(x[4])}</td></tr>`).join('')}</table><p><button class="btn s" onclick="csv()">Export (CSV, opens in Excel)</button></p></div>`}
+function render(){nav();document.getElementById('app').innerHTML={pub,lea,survey,corr,rep}[tab]();if(tab=='survey'&&sv.bond)chk()}
+render();
+</script>
+</body>
+</html>
