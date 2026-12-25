@@ -255,6 +255,38 @@ NOTES.update({
 'darwen-uk':"Darwen is a Lancashire town on the edge of the West Pennine Moors, topped by Darwen Tower, a landmark built in 1898 to mark the town's victory in a right-of-way dispute over the moor.",
 'newtownabbey-uk':'Newtownabbey is a County Antrim borough just north of Belfast, where Mossley Mill, once a large linen mill, now houses council offices and Ulster University has a campus at Jordanstown.',
 })
+NOTES.update({
+'grays-uk':'Grays is an Essex town on the Thames estuary and the main town of Thurrock, with Thurrock Museum in the centre and the historic Tilbury Fort a short drive away.',
+'sale-uk':'Sale is a Greater Manchester town in Trafford beside the River Mersey, with the Bridgewater Canal running through it and Sale Water Park on its edge.',
+'bootle-uk':'Bootle is a Merseyside town in the borough of Sefton, next to the Liverpool docks on the north side of the Mersey.',
+'staines-uk':'Staines-upon-Thames is a Surrey town on the River Thames, a few miles from Runnymede, where Magna Carta was sealed in 1215.',
+'redhill-uk':'Redhill is a Surrey town that grew after the railway junction opened in the 1840s, and it sits beside Reigate with the North Downs close by.',
+'long-eaton-uk':'Long Eaton is a Derbyshire town beside the River Erewash that was long known for lace making.',
+'havant-uk':'Havant is a Hampshire town near Portsmouth, close to Langstone Harbour, with Staunton Country Park on its northern edge.',
+'leigh-uk':'Leigh is a Greater Manchester town in the Wigan borough, with the Leeds and Liverpool Canal nearby and Leigh Spinners Mill, a restored cotton mill, in the town.',
+'leatherhead-uk':'Leatherhead is a Surrey town on the River Mole, with a theatre in the centre and the National Trust house of Polesden Lacey a few miles away.',
+'ilkeston-uk':'Ilkeston is a Derbyshire town on the Nottinghamshire border, home to the Erewash Museum and a long-running Charter Fair each autumn.',
+'prescot-uk':'Prescot is a Merseyside town with a watchmaking past, and it is home to Shakespeare North Playhouse, which opened in 2022.',
+'batley-uk':'Batley is a West Yorkshire town once known for recycled wool cloth, and the Bagshaw Museum in Wilton Park sits on its edge.',
+'skelmersdale-uk':'Skelmersdale is a Lancashire town designated as a new town in 1961 to take people from Merseyside.',
+'fleet-uk':'Fleet is a Hampshire town with Fleet Pond, a nature reserve and the largest freshwater lake in the county.',
+'coalville-uk':'Coalville is a Leicestershire town that grew from the 1830s around local coal mining, which is where its name comes from.',
+'leyland-uk':'Leyland is a Lancashire town long associated with Leyland Motors, and the British Commercial Vehicle Museum tells that history.',
+'rushden-uk':'Rushden is a Northamptonshire town with a long boot and shoe making history, and the Rushden Lakes shopping and leisure site sits beside it.',
+'blyth-uk':'Blyth is a Northumberland port town on the North Sea coast with a long history of shipping coal.',
+'chester-le-street-uk':'Chester-le-Street is a County Durham town beside the River Wear, home to the Riverside cricket ground of Durham County Cricket Club, with Lumley Castle nearby.',
+'houghton-le-spring-uk':'Houghton-le-Spring is a Tyne and Wear town near Sunderland, with a medieval parish church and the annual Houghton Feast each October.',
+'west-bridgford-uk':'West Bridgford is a Nottinghamshire town on the south bank of the River Trent, home to Trent Bridge cricket ground and the City Ground football stadium.',
+'sutton-in-ashfield-uk':'Sutton in Ashfield is a Nottinghamshire town with a former coal and textile past, with Kings Mill Reservoir on its edge.',
+'billericay-uk':'Billericay is an Essex market town on a long High Street, and it was the home of Christopher Martin, a passenger on the Mayflower in 1620.',
+'borehamwood-uk':'Borehamwood is a Hertfordshire town known as a home of British film and television, with the Elstree Studios in the town.',
+'hyde-uk':'Hyde is a Greater Manchester town in Tameside on the River Tame, with Werneth Low Country Park on the hill above.',
+'billingham-uk':'Billingham is a Teesside town with a chemical industry past, and it hosts the Billingham International Folklore Festival.',
+'hoddesdon-uk':'Hoddesdon is a Hertfordshire town in the Lee Valley, with the Rye House Gatehouse nearby, linked to the 1683 Rye House Plot.',
+'swadlincote-uk':'Swadlincote is a South Derbyshire town with a clay and pottery heritage, and Sharpe\'s Pottery Museum tells that story.',
+'cheshunt-uk':'Cheshunt is a Hertfordshire town on the edge of the Lee Valley Park, close to the site of the Tudor Theobalds Palace.',
+'esher-uk':'Esher is a Surrey town with the National Trust garden at Claremont and the Sandown Park racecourse nearby.',
+})
 def slugify(n):
     n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n)).strip('-')
