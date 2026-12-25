@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dev Team Assessment Workbench | Kalimba</title>
+<style>
+:root{--ink:#1b2430;--mut:#5f6b78;--line:#dde3e9;--bg:#f5f7f9;--nav:#23395b;--acc:#2f6fb2;--ok:#2e7d4f;--warn:#b07a00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+header{background:var(--nav);color:#fff;padding:12px 20px}header b{font-size:16px}header span{font-size:12px;opacity:.85;margin-left:10px}
+nav{background:#fff;border-bottom:1px solid var(--line);padding:0 14px;display:flex;flex-wrap:wrap}
+nav a{padding:11px 13px;cursor:pointer;font-size:13px;color:var(--mut);border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{padding:16px 20px;max-width:1150px;margin:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.k{font-size:12px;color:var(--mut)}.v{font-size:24px;font-weight:600;margin-top:4px}.s{font-size:12px;margin-top:4px}
+h2{font-size:17px;margin:2px 0 10px}h3{font-size:14px;margin:0 0 8px}.note{font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{background:#f1f4f7}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px}
+.g{background:#e3f2e8;color:var(--ok)}.y{background:#fff3d6;color:var(--warn)}.r{background:#fbe4e2;color:var(--bad)}
+.bar{height:16px;border-radius:3px;display:inline-block;vertical-align:middle}
+svg text{font-family:Segoe UI,Arial,sans-serif}
+select,input{font:inherit;font-size:13px;padding:5px;border:1px solid var(--line);border-radius:5px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:5px;padding:6px 11px;font-size:13px;cursor:pointer}
+@media(max-width:800px){.row,.row2{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><b>Software Team Assessment Workbench</b><span>Illustrative prototype · fictional "City of Example" data · team-level only, no individual scoring</span></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+const tabs=[["over","Overview"],["flow","Delivery flow"],["people","Capacity and key-person risk"],["ai","AI tooling and policy"],["intake","Work intake"],["sec","Secure SDLC"],["road","Roadmap and KPIs"]];
+let tab="over";
+const sprints=[["S41",42,30,9],["S42",40,26,12],["S43",44,31,8],["S44",38,22,15],["S45",41,29,10],["S46",43,33,7]];
+const repos=[["permits-portal",1,"High"],["utility-billing-bridge",1,"High"],["gis-sync",2,"Medium"],["citizen-requests",3,"Low"],["hr-forms",2,"Medium"],["fleet-tracker",1,"High"],["public-website",4,"Low"]];
+const tools=[["Google Gemini (Workspace)","Approved in policy 4.2.1","Yes (Workspace terms)","Non-sensitive drafting, research","g"],["Cursor","Not in approved list","Depends on plan and privacy mode","Code (proprietary)","r"],["Second coding assistant","Not in approved list","Yes on business plans","Code, docs","y"],["ChatGPT","Not in approved list","Yes on business plans, no on personal","Mixed","r"]];
+const sec=[["Branch protection on default branches","5 of 9 repos","y"],["Required pull-request review","6 of 9 repos","y"],["Secret scanning and push protection","Off","r"],["Dependency alerts (Dependabot)","On, 61 open alerts, 7 high","y"],["SBOM generated per release","No","r"],["SSO and MFA for GitHub org","Yes","g"],["Least-privilege repo access","3 admins, 2 former staff accounts","r"],["Security requirements in definition of ready","No","r"],["Static analysis in CI","2 of 9 repos","y"]];
+const intake=[["Utility billing export fix","Public Works",5,4,2,"Approved"],["Parks reservation portal","Recreation",4,3,8,"Backlog"],["Police records API","Police",5,5,13,"Needs ISO review"],["Council agenda search","City Recorder",3,4,5,"Backlog"],["Fleet tracker upgrade","Fleet",3,2,8,"Deferred"]];
+function nav(){document.getElementById('nav').innerHTML=tabs.map(t=>`<a class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</a>`).join('')}
+function tile(k,v,s,c){return `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s"><span class="pill ${c}">${s}</span></div></div>`}
+function over(){return `<h2>Overview (illustrative)</h2><div class="row">${tile("Sprint commitment met","68%","Target 80%+","y")}${tile("Unplanned work share","31%","Above 20% guide","r")}${tile("Median cycle time","9.5 days","Target 5 days","y")}${tile("Repos with 1 maintainer","3 of 7","Key-person risk","r")}</div>
+<div class="row2"><div class="card"><h3>Maturity by pillar (1 to 5)</h3>${[["Team structure",2.5],["AI integration and governance",1.5],["Project management and intake",2],["Scrum and Agile execution",2.5],["Secure SDLC",2]].map(p=>`<div style="margin:6px 0"><div class="k">${p[0]} · ${p[1]}</div><span class="bar" style="width:${p[1]*18}%;background:#2f6fb2"></span></div>`).join('')}</div>
+<div class="card"><h3>Top 5 findings</h3><ol style="margin:0;padding-left:18px;line-height:1.6"><li>AI coding tools in daily use are outside the approved list (policy 4.2).</li><li>Unplanned work takes a third of capacity with no reserved lane.</li><li>Three production systems depend on one person each.</li><li>No single intake path: requests arrive by email, Teams and hallway.</li><li>Secret scanning off and two former-staff accounts still active.</li></ol></div></div>`}
+function flow(){const w=560,h=200;let bars=sprints.map((s,i)=>{const x=40+i*85;const c=s[1]*3,d=s[2]*3,u=s[3]*3;return `<rect x="${x}" y="${h-c}" width="24" height="${c}" fill="#b9cde4"/><rect x="${x+26}" y="${h-d}" width="24" height="${d}" fill="#2f6fb2"/><rect x="${x+52}" y="${h-u}" width="14" height="${u}" fill="#c9792c"/><text x="${x+25}" y="${h+14}" font-size="11" text-anchor="middle">${s[0]}</text>`}).join('');
+return `<h2>Delivery flow</h2><div class="card"><h3>Committed vs done points, and unplanned tickets, last 6 sprints</h3><svg viewBox="0 0 ${w} ${h+24}" width="100%" style="max-width:640px">${bars}</svg><div class="note"><span class="bar" style="width:12px;background:#b9cde4"></span> committed <span class="bar" style="width:12px;background:#2f6fb2"></span> done <span class="bar" style="width:12px;background:#c9792c"></span> unplanned tickets. Source: Jira export (read-only).</div></div>
+<div class="card"><table><tr><th>Sprint</th><th>Committed</th><th>Done</th><th>Reliability</th><th>Unplanned</th></tr>${sprints.map(s=>{const r=Math.round(s[2]/s[1]*100);return `<tr><td>${s[0]}</td><td>${s[1]}</td><td>${s[2]}</td><td><span class="pill ${r>=80?'g':r>=65?'y':'r'}">${r}%</span></td><td>${s[3]}</td></tr>`}).join('')}</table></div>`}
+function people(){return `<h2>Capacity and key-person risk</h2><p class="note">Team-level view only. Per policy 4.4.3 the assessment never uses AI, or these metrics, to evaluate individuals.</p>
+<div class="row2"><div class="card"><h3>Where capacity goes (13 staff)</h3>${[["New features",38,"#2f6fb2"],["Support and maintenance",31,"#c9792c"],["Emergency fixes",9,"#b3261e"],["Technical debt",8,"#6b8e23"],["Meetings and ceremonies",14,"#8a8f98"]].map(x=>`<div style="margin:6px 0"><div class="k">${x[0]} · ${x[1]}%</div><span class="bar" style="width:${x[1]*2}%;background:${x[2]}"></span></div>`).join('')}</div>
+<div class="card"><h3>Systems by number of people who can safely change them</h3><table><tr><th>Repository</th><th>Maintainers</th><th>Risk</th></tr>${repos.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill ${r[2]=='High'?'r':r[2]=='Medium'?'y':'g'}">${r[2]}</span></td></tr>`).join('')}</table></div></div>`}
+function ai(){return `<h2>AI tooling and policy fit</h2><div class="card"><table><tr><th>Tool in use</th><th>Status under City AI Policy</th><th>No-training terms</th><th>Data it touches</th><th>Fit</th></tr>${tools.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td>${t[3]}</td><td><span class="pill ${t[4]}">${t[4]=='g'?'Aligned':t[4]=='y'?'Approvable':'Gap'}</span></td></tr>`).join('')}</table></div>
+<div class="card"><h3>Recommended guardrails (draft)</h3><ul style="margin:0;padding-left:18px;line-height:1.6"><li>One approved coding assistant on a City-managed business plan with training off and SSO.</li><li>Code is "proprietary" under policy 4.4.2: allowed only in the approved, licensed tool.</li><li>AI-written code gets the same pull-request review as any code, plus a label for tracking.</li><li>No secrets, citizen data or production data in prompts; secret scanning enforces it.</li><li>Quarterly review of output, defects and time saved before widening use.</li></ul></div>`}
+function intakeV(){return `<h2>Work intake and prioritization</h2><p class="note">One request form, scored the same way for every department. Adjust weights to see the order change.</p>
+<div class="card">Value weight <input type="range" min="1" max="5" value="3" id="wv" oninput="render2()"> Urgency weight <input type="range" min="1" max="5" value="2" id="wu" oninput="render2()"><div id="itab" style="margin-top:10px"></div></div>`}
+function render2(){const wv=+document.getElementById('wv').value,wu=+document.getElementById('wu').value;const rows=intake.map(r=>[...r,Math.round((r[2]*wv+r[3]*wu)/Math.sqrt(r[4])*10)/10]).sort((a,b)=>b[6]-a[6]);
+document.getElementById('itab').innerHTML=`<table><tr><th>Request</th><th>Department</th><th>Value</th><th>Urgency</th><th>Size (pts)</th><th>Score</th><th>Status</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td><b>${r[6]}</b></td><td>${r[5]}</td></tr>`).join('')}</table>`}
+function secV(){return `<h2>Secure SDLC and supply chain</h2><div class="card"><table><tr><th>Control</th><th>Finding</th><th>Status</th></tr>${sec.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td><span class="pill ${s[2]}">${s[2]=='g'?'In place':s[2]=='y'?'Partial':'Missing'}</span></td></tr>`).join('')}</table><p class="note">Checked read-only through the GitHub organization settings and repository configuration, mapped to NIST SSDF (SP 800-218) practices.</p></div>`}
+function road(){return `<h2>Roadmap and KPIs</h2><div class="card"><table><tr><th>When</th><th>Actions</th><th>KPI</th></tr>
+<tr><td><b>30 days</b></td><td>Turn on secret scanning and branch protection everywhere; remove stale accounts; one intake form; reserve 25% sprint capacity for unplanned work</td><td>0 repos without protection; 100% requests through intake</td></tr>
+<tr><td><b>60 days</b></td><td>Approve one AI coding assistant under the policy; pair maintainers on the 3 single-person systems; switch support work to a Kanban lane</td><td>Sprint reliability 75%+; 0 single-maintainer systems in progress</td></tr>
+<tr><td><b>90 days</b></td><td>Monthly portfolio review with department heads; Dependabot high alerts cleared; definition of ready includes security</td><td>Median cycle time under 7 days; 0 high dependency alerts older than 30 days</td></tr>
+<tr><td><b>12 months</b></td><td>AI use widened after quarterly reviews; SBOM per release; runbooks for every production system</td><td>Reliability 80%+, unplanned share under 20%, cycle time 5 days</td></tr></table></div>`}
+function render(){nav();document.getElementById('app').innerHTML={over,flow,people,ai,intake:intakeV,sec:secV,road}[tab]();if(tab=='intake')render2()}
+render();
+</script>
+</body>
+</html>
