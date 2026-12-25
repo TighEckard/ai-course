@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Institutional Effectiveness Hub | Kalimba demo for TSTC RFP #67</title>
+<style>
+:root{--ink:#14202e;--mut:#5b6b7c;--line:#d9e0e7;--bg:#f5f7f9;--card:#fff;--acc:#0b5394;--acc2:#e8f0f9;--ok:#1d7a46;--okb:#e6f4ec;--warn:#a15c00;--warnb:#fdf1df;--bad:#b3261e;--badb:#fbe9e7}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0d2a45;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:16px}header .sp{flex:1}header select{background:#163d61;color:#fff;border:1px solid #2f5a82;border-radius:6px;padding:4px 8px}
+nav{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 14px;overflow-x:auto}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:18px 20px;max-width:1280px;margin:auto}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 10px;font-size:14px}.kpi .v{font-size:26px;font-weight:700}.kpi .l{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.info{background:var(--acc2);color:var(--acc)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}.btn.s{background:#fff;color:var(--acc)}
+.bar{height:8px;background:#e9edf1;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.muted{color:var(--mut)}.small{font-size:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.narr{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff;min-height:160px}.narr a{color:var(--acc);font-weight:600;cursor:pointer;text-decoration:underline dotted}
+.narr a.broken{color:var(--bad)}
+.side{border-left:3px solid var(--acc);padding-left:10px}
+.hide{display:none}.foot{color:var(--mut);font-size:12px;text-align:center;padding:20px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}.chart div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.chart div i{display:block;background:var(--acc);border-radius:4px 4px 0 0;margin:0 auto 4px;width:70%}
+.lineage{background:#f8fafc;border:1px dashed #b9c6d3;border-radius:8px;padding:10px;font-size:12.5px;margin-top:10px}
+input[type=range]{width:160px}
+</style>
+</head>
+<body>
+<header><b>Institutional Effectiveness Hub</b><span class="small" style="opacity:.8">Kalimba working demo for Texas State Technical College RFP #67. Sample data only.</span><span class="sp"></span>
+<label class="small">Campus <select id="campus"><option>All campuses</option></select></label>
+<label class="small">Signed in as <select id="role"><option value="ie">IE Director</option><option value="chair">Program Chair</option><option value="reviewer">External Reviewer (read-only)</option></select></label></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div class="foot">Demo built by Kalimba LLC for TSTC RFP #67. All names, numbers and records are illustrative.</div>
+<script>
+const CAMPUSES=['Waco','Harlingen','Marshall','West Texas (Sweetwater)','Fort Bend','North Texas','Williamson County'];
+CAMPUSES.forEach(c=>campus.insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+const PROGRAMS=[['Welding Technology','WLDG'],['Cybersecurity','ITSY'],['Aircraft Airframe Technology','AERM'],['Diesel Equipment Technology','DEMR'],['Industrial Systems','INMT'],['Vocational Nursing','VNSG'],['HVAC Technology','HART'],['Precision Machining','MCHN']];
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const PSLO=[];PROGRAMS.forEach(([p,c],pi)=>{for(let k=1;k<=3;k++){const camp=CAMPUSES[(pi+k)%CAMPUSES.length];const met=Math.round(60+rnd()*35);PSLO.push({id:`${c}-PSLO${k}`,prog:p,campus:camp,cycle:'2025-27',measure:['Capstone practical rubric','Industry certification exam','Embedded final project'][k-1],target:70,result:met,n:Math.round(20+rnd()*60),status:met>=70?'Met':'Not met',plan:met>=70?'':'Add lab practice block; reassess Spring 2027'})}});
+let RAW=[];function buildRaw(){RAW=[];seed=11;for(let i=0;i<40;i++){const sid='A'+(100230+i);RAW.push({sid,course:'WLDG 2453',term:'FA26',score:Math.round(45+rnd()*55),flag:''})}
+RAW[3].score=null;RAW[7].score=0;RAW[7].note='zero';RAW.push({...RAW[12]});RAW[18].score=null;RAW[18].na=true;RAW.push({...RAW[25]});RAW[30].score=0;RAW[30].na=true;}
+buildRaw();
+function validate(){const seen={};RAW.forEach(r=>{r.flag='';const k=r.sid+r.course+r.term;if(seen[k]){r.flag='Duplicate'}seen[k]=1;
+if(!r.flag){if(r.score===null&&!r.na)r.flag='Missing result';else if(r.na)r.flag='Non-attempt';else if(r.score===0)r.flag='Actual zero (confirm)'}})}
+validate();
+const PLANS=[{lvl:'Institution',goal:'Raise job placement to 90% within 6 months of completion',owner:'Provost',prio:'Placement',acts:[['Employer advisory review in every program','Chairs',100],['Placement data feed from TWC wage records','IR',60],['Career services pilot at 3 campuses','Student Services',40]]},
+{lvl:'Division: Industrial',goal:'Add 2 stackable credentials in automation',owner:'Division Dean',prio:'Skills',acts:[['Curriculum proposal to THECB','Dean',80],['Equipment budget request ($210K)','Dean',30,'Budget request']]},
+{lvl:'Department: Cybersecurity',goal:'90% pass rate on CompTIA Security+',owner:'Program Chair',prio:'Outcomes',acts:[['Practice exam module in Canvas','Faculty',100],['Voucher funding request','Chair',50,'Budget request']]}];
+let NARR={std:'6.1 Full-time faculty',text:'TSTC employs an adequate number of full-time faculty to support its mission and ensure the quality of its programs. Faculty counts by campus and program are reported each fall [[EV1]]. The faculty-to-student ratio is reviewed annually by the Provost Council [[EV2]], and staffing plans are tied to program enrollment forecasts [[EV3]]. Faculty qualifications are reviewed using the credential matrix described under Standard 6.2.a [[EV4]].',ver:3};
+const EVID={EV1:{name:'Fall 2026 Faculty Census by Campus.xlsx',v:2,ok:true},EV2:{name:'Provost Council Minutes 2026-09-14.pdf',v:1,ok:true},EV3:{name:'Staffing Plan FY27.pdf',v:1,ok:false},EV4:{name:'Faculty Credential Matrix (live report)',v:'live',ok:true}};
+const HIST=[['v1','IE Director','Initial draft'],['v2','Provost','Added ratio sentence'],['v3','IE Director','Linked FY27 staffing plan']];
+const FAC=[{n:'Dana Ruiz',deg:'MS Industrial Technology',gh:24,disc:'INMT',cert:'',course:'INMT 2345',campus:'Waco'},{n:'Lee Okafor',deg:'AAS Welding Technology',gh:0,disc:'WLDG',cert:'AWS Certified Welding Inspector (exp 2027-05)',course:'WLDG 2453',campus:'Harlingen'},
+{n:'Priya Nair',deg:'BS Computer Science',gh:6,disc:'ITSY',cert:'CISSP (exp 2026-12-31)',course:'ITSY 2459',campus:'Fort Bend'},{n:'Sam Castillo',deg:'MEd Curriculum',gh:9,disc:'ITSY',cert:'',course:'ITSY 1342',campus:'North Texas'},
+{n:'Morgan Lee',deg:'BSN Nursing',gh:0,disc:'VNSG',cert:'RN License TX (exp 2027-08)',course:'VNSG 1323',campus:'Marshall'},{n:'Avery Brooks',deg:'AAS Aviation Maintenance',gh:0,disc:'AERM',cert:'FAA A&P Mechanic',course:'AERM 1314',campus:'Waco'}];
+function qual(f){if(f.gh>=18)return['Qualified','Graduate hours in teaching discipline: '+f.gh,'ok'];
+if(['WLDG','AERM','VNSG','HART','DEMR'].includes(f.disc)&&f.cert){const exp=f.cert.match(/exp (\d{4}-\d{2}(-\d{2})?)/);if(exp&&exp[1]<'2027-01-15')return['Expiring','Credential '+f.cert+' lapses soon; renewal requested','warn'];return['Qualified','Technical program: credential + work experience ('+f.cert+')','ok']}
+if(f.cert){const exp=f.cert.match(/exp (\d{4}-\d{2}(-\d{2})?)/);if(exp&&exp[1]<'2027-01-15')return['Expiring','Alternative credential '+f.cert+' lapses before term start','warn'];return['Justified','Alternative qualification on file','info']}
+return['Needs justification','No graduate hours or credential mapped to '+f.disc,'bad']}
+const TABS=[['dash','Dashboard'],['assess','Assessment'],['import','Data import & validation'],['plan','Planning'],['accred','Accreditation'],['fac','Faculty qualifications'],['rep','Reports & lineage'],['admin','Admin & integrations']];
+let tab='dash';
+function nav_(){nav.innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
+function go(k){tab=k;nav_();render()}
+const camp=()=>campus.value==='All campuses'?null:campus.value;
+const ro=()=>role.value==='reviewer';
+function render(){const R={dash,assess,import:imp,plan,accred,fac,rep,admin}[tab];main.innerHTML=R()}
+function dash(){const p=PSLO.filter(x=>!camp()||x.campus==camp());const met=p.filter(x=>x.status=='Met').length;
+const facq=FAC.filter(f=>!camp()||f.campus==camp());const needs=facq.filter(f=>qual(f)[2]!='ok').length;const broken=Object.values(EVID).filter(e=>!e.ok).length;
+const byProg=PROGRAMS.map(([n,c])=>{const xs=p.filter(x=>x.prog==n);return [c,xs.length?Math.round(xs.reduce((a,b)=>a+b.result,0)/xs.length):0]});
+return `<div class="grid g4">
+<div class="card kpi"><div class="v">${met}/${p.length}</div><div class="l">Program outcomes meeting target (2025-27 cycle)</div></div>
+<div class="card kpi"><div class="v">${p.length-met}</div><div class="l">Improvement plans open</div></div>
+<div class="card kpi"><div class="v">${needs}</div><div class="l">Faculty needing review or justification</div></div>
+<div class="card kpi"><div class="v">${broken}</div><div class="l">Broken evidence links in SACSCOC narrative</div></div></div>
+<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Average outcome result by program ${camp()?'('+camp()+')':'(all campuses)'}</h3><div class="chart">${byProg.map(([c,v])=>`<div><i style="height:${v*1.3}px;background:${v>=70?'#0b5394':'#c77700'}"></i>${c}<br>${v||'-'}%</div>`).join('')}</div><div class="small muted">Target 70%. Orange = below target.</div></div>
+<div class="card"><h3>Due this month</h3><table><tr><th>Item</th><th>Owner</th><th>Due</th></tr>
+<tr><td>PSLO results entry, Fall 2026</td><td>Program Chairs</td><td>Jan 15</td></tr><tr><td>SACSCOC 6.1 narrative review</td><td>Provost</td><td>Jan 20</td></tr><tr><td>Faculty credential renewals (2)</td><td>HR / Chairs</td><td>Jan 12</td></tr><tr><td>Division annual plan update</td><td>Deans</td><td>Jan 31</td></tr></table></div></div>`}
+function assess(){const p=PSLO.filter(x=>!camp()||x.campus==camp());
+return `<div class="card"><h3>Program student learning outcomes, two-year cycle 2025-27</h3><table><tr><th>Outcome</th><th>Program</th><th>Campus</th><th>Measure</th><th>N</th><th>Result</th><th>Status</th><th>Closing the loop</th></tr>
+${p.map(x=>`<tr><td>${x.id}</td><td>${x.prog}</td><td>${x.campus}</td><td>${x.measure}</td><td>${x.n}</td><td>${x.result}% <span class="muted small">(target ${x.target}%)</span></td><td><span class="pill ${x.status=='Met'?'ok':'warn'}">${x.status}</span></td><td class="small">${x.plan||'<span class="muted">Maintain; review at mid-cycle</span>'}</td></tr>`).join('')}</table>
+<p class="small muted">Results flow from Canvas outcome scores (term level), roll up to the two-year cycle, and lock after IE review. Improvement plans can span academic years and carry their own evidence.</p></div>`}
+function imp(){validate();const counts={};RAW.forEach(r=>{if(r.flag)counts[r.flag]=(counts[r.flag]||0)+1});
+return `<div class="card"><h3>Canvas import: WLDG 2453, Fall 2026 (${RAW.length} rows)</h3><div class="row">${Object.entries(counts).map(([k,v])=>`<span class="pill ${k.startsWith('Dup')||k.startsWith('Missing')?'bad':'warn'}">${k}: ${v}</span>`).join('')}<span class="sp"></span>${ro()?'':`<button class="btn" onclick="finalize()">Finalize results</button>`}</div>
+<table style="margin-top:10px"><tr><th>Student</th><th>Course</th><th>Term</th><th>Score</th><th>Check</th><th>Resolution</th></tr>
+${RAW.map((r,i)=>r.flag?`<tr><td>${r.sid}</td><td>${r.course}</td><td>${r.term}</td><td>${r.score===null?'(blank)':r.score}</td><td><span class="pill ${r.flag.startsWith('Dup')||r.flag.startsWith('Missing')?'bad':'warn'}">${r.flag}</span></td><td>${ro()?'':`<select onchange="resolve(${i},this.value)"><option>Choose…</option>${r.flag=='Duplicate'?'<option>Remove duplicate</option>':''}${r.flag.startsWith('Actual')?'<option>Confirm zero</option><option>Mark non-attempt</option>':''}${r.flag=='Missing result'?'<option>Request score from instructor</option><option>Mark non-attempt</option>':''}${r.flag=='Non-attempt'?'<option>Exclude from denominator</option>':''}</select>`}</td></tr>`:'').join('')}</table>
+<p class="small muted">Duplicates, blanks, non-attempts and true zeros are separated before anything is reported. Every correction is logged with who, when and why.</p><div id="log" class="small"></div></div>`}
+const LOG=[];function resolve(i,v){const r=RAW[i];LOG.push(`${new Date().toLocaleTimeString()} ${role.options[role.selectedIndex].text}: ${r.sid} ${r.flag} → ${v}`);
+if(v=='Remove duplicate')RAW.splice(i,1);else if(v=='Confirm zero'){r.flag='';r.note='confirmed';r.ok=1}else if(v.startsWith('Mark non')){r.na=true;r.score=null}else if(v.startsWith('Exclude')){r.excl=1}else if(v.startsWith('Request')){r.req=1}
+render();document.getElementById('log').innerHTML='<b>Audit trail</b><br>'+LOG.join('<br>')}
+function finalize(){validate();const open=RAW.filter(r=>r.flag&&!r.ok&&!r.excl&&!r.req).length;alertBox(open?`${open} rows still need a decision before results can be finalized.`:'Results finalized and locked for reporting.')}
+function alertBox(t){const d=document.createElement('div');d.className='card';d.style.cssText='position:fixed;right:20px;bottom:20px;max-width:340px;border-color:#0b5394;box-shadow:0 4px 16px #0002';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function plan(){return PLANS.map(p=>{const pct=Math.round(p.acts.reduce((a,b)=>a+b[2],0)/p.acts.length);return `<div class="card" style="margin-bottom:12px"><div class="row"><span class="pill info">${p.lvl}</span><b>${p.goal}</b><span class="sp"></span><span class="small muted">Priority: ${p.prio} · Owner: ${p.owner}</span></div>
+<div class="bar" style="margin:8px 0"><i style="width:${pct}%"></i></div><table><tr><th>Action</th><th>Owner</th><th>Progress</th><th></th></tr>${p.acts.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}%</td><td>${a[3]?'<span class="pill warn">'+a[3]+'</span>':''}</td></tr>`).join('')}</table></div>`}).join('')+`<p class="small muted">Plans keep prior years for comparison. Units roll up to divisions and the institution through the org hierarchy.</p>`}
+function narrHTML(){return NARR.text.replace(/\[\[(EV\d)\]\]/g,(m,k)=>{const e=EVID[k];return `<a class="${e.ok?'':'broken'}" title="${e.name} (version ${e.v})" onclick="showEv('${k}')">[${e.name}]</a>`})}
+function accred(){const broken=Object.entries(EVID).filter(([k,e])=>!e.ok);
+return `<div class="grid g2"><div class="card"><div class="row"><h3 style="margin:0">SACSCOC Principle ${NARR.std}</h3><span class="sp"></span><span class="pill info">Draft v${NARR.ver}</span></div>
+<div class="narr" style="margin-top:10px">${narrHTML()}</div>
+<div class="row" style="margin-top:10px">${ro()?'<span class="small muted">Reviewer view: read-only, comments allowed.</span>':`<button class="btn" onclick="checkLinks()">Validate links</button><button class="btn s" onclick="alertBox('Exported binder: narrative + evidence PDF with working bookmarks.')">Export binder (PDF)</button>`}</div>
+${broken.length?`<p class="small" style="color:#b3261e">${broken.length} evidence link is broken: ${broken.map(([k,e])=>e.name).join(', ')}.</p>`:'<p class="small" style="color:#1d7a46">All evidence links resolve.</p>'}</div>
+<div class="card"><h3>Evidence library</h3><table><tr><th>Document</th><th>Version</th><th>Status</th><th></th></tr>${Object.entries(EVID).map(([k,e])=>`<tr><td>${e.name}</td><td>${e.v}</td><td><span class="pill ${e.ok?'ok':'bad'}">${e.ok?'Linked':'File missing'}</span></td><td>${ro()?'':`<button class="btn s" onclick="replaceEv('${k}')">Replace file</button>`}</td></tr>`).join('')}</table>
+<p class="small muted">Replacing a file keeps every link in every narrative pointing at the new version. No relinking.</p>
+<h3 style="margin-top:14px">Version history</h3><table>${HIST.map(h=>`<tr><td>${h[0]}</td><td>${h[1]}</td><td>${h[2]}</td></tr>`).join('')}</table>
+<h3 style="margin-top:14px">Comments</h3><div class="small side">Provost: "Add the adjunct ratio for Fort Bend."<br>External reviewer: "Census file is clear."</div></div></div>`}
+function showEv(k){alertBox(EVID[k].ok?`Opens ${EVID[k].name} (version ${EVID[k].v}) in a reviewer-friendly viewer.`:`${EVID[k].name}: file is missing. Replace it in the evidence library.`)}
+function checkLinks(){const b=Object.values(EVID).filter(e=>!e.ok).length;alertBox(b?`${b} broken link found and flagged in red.`:'All links valid.')}
+function replaceEv(k){const e=EVID[k];e.ok=true;e.v=typeof e.v=='number'?e.v+1:e.v;HIST.push(['v'+(++NARR.ver),role.options[role.selectedIndex].text,'Replaced '+e.name+' (links kept)']);render()}
+function fac(){const f=FAC.filter(x=>!camp()||x.campus==camp());
+return `<div class="card"><h3>Faculty-to-course qualification matrix (SACSCOC 6.2.a)</h3><table><tr><th>Faculty</th><th>Campus</th><th>Course</th><th>Highest degree</th><th>Grad hrs in discipline</th><th>Credentials</th><th>Result</th><th>Basis</th></tr>
+${f.map(x=>{const q=qual(x);return `<tr><td>${x.n}</td><td>${x.campus}</td><td>${x.course}</td><td>${x.deg}</td><td>${x.gh}</td><td class="small">${x.cert||'-'}</td><td><span class="pill ${q[2]}">${q[0]}</span></td><td class="small">${q[1]}</td></tr>`}).join('')}</table>
+<p class="small muted">Rules: academic transfer courses need 18 graduate hours in the discipline; technical courses accept the program's credential plus work experience; everything else needs a written justification that the reviewer can open. Expiring licenses raise a task 60 days ahead.</p></div>`}
+function rep(){const p=PSLO.filter(x=>!camp()||x.campus==camp());const byC={};p.forEach(x=>{(byC[x.campus]=byC[x.campus]||[]).push(x.result)});
+return `<div class="card"><h3>Outcome results by campus</h3><table><tr><th>Campus</th><th>Outcomes</th><th>Average result</th><th>Spread</th></tr>${Object.entries(byC).map(([c,a])=>`<tr><td>${c}</td><td>${a.length}</td><td>${Math.round(a.reduce((x,y)=>x+y,0)/a.length)}%</td><td>${Math.min(...a)}%-${Math.max(...a)}%</td></tr>`).join('')}</table>
+<div class="lineage"><b>Where this number comes from.</b> Source: Canvas outcome scores, imported FA25-SP27, validated (duplicates removed, non-attempts excluded, zeros confirmed). Calculation: share of students at or above proficiency, averaged per outcome then per campus. Locked by IE Director on finalize. Each figure links back to its import batch and correction log.</div>
+<div class="row" style="margin-top:10px"><button class="btn s" onclick="dl('csv')">Export CSV</button><button class="btn s" onclick="alertBox('Excel export with one sheet per campus.')">Export Excel</button><button class="btn s" onclick="alertBox('PDF report with lineage footnotes.')">Export PDF</button></div></div>`}
+function dl(){const rows=[['outcome','program','campus','cycle','measure','n','result','target','status']].concat(PSLO.map(x=>[x.id,x.prog,x.campus,x.cycle,x.measure,x.n,x.result,x.target,x.status]));const b=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pslo_results.csv';a.click()}
+function admin(){return `<div class="grid g2"><div class="card"><h3>Integrations</h3><table><tr><th>System</th><th>Method</th><th>Schedule</th><th>Status</th></tr>
+<tr><td>Canvas LMS</td><td>Outcomes API + LTI 1.3</td><td>Nightly</td><td><span class="pill ok">Planned</span></td></tr><tr><td>Colleague / Banner SIS</td><td>Course sections, enrollments, faculty assignments</td><td>Nightly</td><td><span class="pill ok">Planned</span></td></tr>
+<tr><td>Workday HCM</td><td>Faculty records, degrees, licenses</td><td>Daily</td><td><span class="pill ok">Planned</span></td></tr><tr><td>Single sign-on</td><td>SAML 2.0 / ADFS</td><td>Real time</td><td><span class="pill ok">Planned</span></td></tr></table></div>
+<div class="card"><h3>Roles</h3><table><tr><th>Role</th><th>Can do</th></tr><tr><td>IE Director</td><td>Everything, finalize results, lock narratives</td></tr><tr><td>Program Chair</td><td>Enter and correct own program results, plans</td></tr><tr><td>Faculty</td><td>Upload artifacts and credentials</td></tr><tr><td>External Reviewer</td><td>Read and comment, time-limited link</td></tr></table>
+<p class="small muted">Full audit trail on every record. Hosting would be in a US cloud region with encryption at rest and in transit.</p></div></div>`}
+campus.onchange=render;role.onchange=render;nav_();render();
+</script>
+</body>
+</html>
