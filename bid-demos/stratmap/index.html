@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Strategy Map Workspace | Kalimba</title>
+<style>
+:root{--ink:#1d2733;--mut:#5b6876;--line:#d8dee5;--bg:#f5f7f9;--p1:#7b3f8c;--p2:#1f6f8b;--p3:#2f7d4a;--hi:#f4b400}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#14324a;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px}
+header b{font-size:17px}header span{opacity:.8;font-size:13px}
+nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font-size:14px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:#14324a;font-weight:600}
+main{padding:18px 20px;max-width:1280px;margin:0 auto}
+.note{font-size:12px;color:var(--mut);margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.col{flex:1;min-width:260px}
+.layer{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:stretch;margin-bottom:8px}
+.lname{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center}
+.nodes{display:flex;gap:8px;flex-wrap:wrap}
+.node{border:1px solid var(--line);border-left:5px solid #999;background:#fff;border-radius:6px;padding:7px 9px;font-size:13px;cursor:pointer;max-width:230px;transition:.15s}
+.node.p1{border-left-color:var(--p1)}.node.p2{border-left-color:var(--p2)}.node.p3{border-left-color:var(--p3)}
+.node.dim{opacity:.25}.node.sel{box-shadow:0 0 0 3px var(--hi)}
+.legend{display:flex;gap:14px;font-size:12px;margin-bottom:10px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}th{background:#f0f3f6;font-weight:600}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:#eef2f5}
+.ok{background:#e3f3e8;color:#1f6b3a}.warn{background:#fff3d6;color:#7a5600}.bad{background:#fde5e5;color:#8a1f1f}
+.btn{border:1px solid #14324a;background:#14324a;color:#fff;border-radius:5px;padding:6px 11px;font-size:13px;cursor:pointer}
+.btn.sec{background:#fff;color:#14324a}
+input,select,textarea{font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:5px}
+.bar{height:10px;background:#e8edf1;border-radius:5px;overflow:hidden}.bar>div{height:100%;background:#2f7d4a}
+.gantt{display:grid;grid-template-columns:220px repeat(14,1fr);font-size:12px;gap:2px 0}
+.gantt div{padding:4px 2px}.gb{background:#2f6f9f;border-radius:3px;color:#fff;text-align:center}.gb.ip{background:#7b3f8c}
+.sticky{background:#fff8c6;border:1px solid #eadc8a;border-radius:4px;padding:8px;font-size:13px;margin:6px 0}
+</style>
+</head>
+<body>
+<header><b>Strategy Map Workspace</b><span>Chronic disease, primary care and rural health division · illustrative example data, not IDOH data</span></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+const P={p1:"Improve maternal and infant health outcomes",p2:"Prevent chronic disease",p3:"Strengthen data quality and transparency"};
+const L=[["impact","Long-term impact"],["lt","Long-term outcomes"],["mid","Intermediate outcomes"],["near","Near-term outcomes"],["str","Strategies"],["act","Program activities"],["res","Resources and inputs"]];
+const N=[
+{id:"i1",l:"impact",p:"p2",t:"Fewer Hoosiers living with preventable chronic disease"},
+{id:"i2",l:"impact",p:"p1",t:"Healthier mothers and infants in every county"},
+{id:"i3",l:"impact",p:"p3",t:"Decisions made on timely, trusted data"},
+{id:"lt1",l:"lt",p:"p2",t:"Lower rates of uncontrolled hypertension and diabetes"},
+{id:"lt2",l:"lt",p:"p1",t:"Fewer chronic-disease complications in pregnancy"},
+{id:"lt3",l:"lt",p:"p2",t:"Rural residents have a usual source of primary care"},
+{id:"lt4",l:"lt",p:"p3",t:"Division programs report shared outcome measures"},
+{id:"m1",l:"mid",p:"p2",t:"More adults screened and referred for hypertension and prediabetes"},
+{id:"m2",l:"mid",p:"p1",t:"More women of reproductive age with managed chronic conditions"},
+{id:"m3",l:"mid",p:"p2",t:"Rural clinics use team-based chronic care"},
+{id:"m4",l:"mid",p:"p3",t:"Program data linked across sections"},
+{id:"n1",l:"near",p:"p2",t:"Partners trained on screening and referral pathways"},
+{id:"n2",l:"near",p:"p1",t:"Preconception and postpartum chronic-care touchpoints defined"},
+{id:"n3",l:"near",p:"p2",t:"Rural workforce gaps mapped by county"},
+{id:"n4",l:"near",p:"p3",t:"Common indicator set agreed by all sections"},
+{id:"s1",l:"str",p:"p2",t:"Clinical-community linkages for prevention"},
+{id:"s2",l:"str",p:"p1",t:"Chronic disease care across the reproductive life course"},
+{id:"s3",l:"str",p:"p2",t:"Strengthen the rural primary care workforce"},
+{id:"s4",l:"str",p:"p3",t:"One division-wide performance system"},
+{id:"a1",l:"act",p:"p2",t:"Lifestyle-change program referrals"},
+{id:"a2",l:"act",p:"p1",t:"Postpartum hypertension follow-up support"},
+{id:"a3",l:"act",p:"p2",t:"Rural health clinic technical assistance"},
+{id:"a4",l:"act",p:"p3",t:"Quarterly data reviews with each section"},
+{id:"r1",l:"res",p:"p2",t:"State and grant funding, program staff"},
+{id:"r2",l:"res",p:"p1",t:"Partnerships with maternal health programs"},
+{id:"r3",l:"res",p:"p3",t:"Surveillance and program data"}];
+const E=[["r1","a1"],["r1","a3"],["r2","a2"],["r3","a4"],["a1","s1"],["a2","s2"],["a3","s3"],["a4","s4"],["s1","n1"],["s2","n2"],["s3","n3"],["s4","n4"],["n1","m1"],["n2","m2"],["n3","m3"],["n4","m4"],["m1","lt1"],["m2","lt2"],["m3","lt3"],["m4","lt4"],["m2","lt1"],["lt1","i1"],["lt2","i2"],["lt3","i1"],["lt4","i3"],["m4","lt1"],["n4","m1"]];
+const IND=[
+{n:"Adults with hypertension who are controlled",o:"lt1",b:"Baseline set in week 6",tg:"Target set with leadership",src:"Surveillance survey",own:"Chronic disease section",st:"warn"},
+{n:"Referrals to lifestyle-change programs per quarter",o:"m1",b:"From program records",tg:"+15% in 2 years (example)",src:"Referral system",own:"Prevention programs",st:"ok"},
+{n:"Postpartum blood-pressure checks within 10 days",o:"m2",b:"To be confirmed",tg:"To be agreed",src:"Partner clinics",own:"Maternal health liaison",st:"bad"},
+{n:"Rural clinics using team-based care",o:"m3",b:"Inventory in Task 1",tg:"To be agreed",src:"TA records",own:"Rural health section",st:"warn"},
+{n:"Sections reporting the common indicator set",o:"lt4",b:"0 of 6 (example)",tg:"6 of 6 in year 1",src:"Quarterly data review",own:"Division data lead",st:"ok"}];
+const INPUT=[["Leadership interview","Programs are funded separately, so outcomes are reported separately."],["Program staff workshop","Rural clinics need one contact at the division, not four."],["Data team focus group","Indicator definitions differ between sections."],["Program staff workshop","Postpartum follow-up is where maternal and chronic programs meet."],["Agency partners","Link the map to the agency's three priorities by name."]];
+const tabs=[["map","Strategy map"],["ind","Indicators"],["input","Stakeholder input"],["plan","Project plan"],["guide","Implementation guide"]];
+let tab="map",sel=null,filt="all";
+function nav(){document.getElementById('nav').innerHTML=tabs.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
+function go(k){tab=k;nav();render()}
+function path(id){const s=new Set([id]);let ch=true;while(ch){ch=false;for(const[a,b]of E){if(s.has(a)&&!s.has(b)&&up(b,id)){}}}
+ const down=x=>{for(const[a,b]of E)if(a==x&&!s.has(b)){s.add(b);down(b)}};const upw=x=>{for(const[a,b]of E)if(b==x&&!s.has(a)){s.add(a);upw(a)}};down(id);upw(id);return s}
+function up(){return true}
+function mapView(){const on=sel?path(sel):null;
+ return `<p class="note">Click any box to trace how resources and activities lead to outcomes and impact. Example content for illustration only; the real map is built with division staff.</p>
+ <div class="card"><div class="legend">${Object.entries(P).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('')}
+ <span><select onchange="filt=this.value;render()"><option value="all">All priorities</option>${Object.entries(P).map(([k,v])=>`<option value="${k}" ${filt==k?'selected':''}>${v}</option>`).join('')}</select></span>
+ ${sel?`<button class="btn sec" onclick="sel=null;render()">Clear selection</button>`:''}</div>
+ ${L.map(([k,n])=>`<div class="layer"><div class="lname">${n}</div><div class="nodes">${N.filter(x=>x.l==k).map(x=>{const d=(on&&!on.has(x.id))||(filt!='all'&&x.p!=filt);return `<div class="node ${x.p} ${d?'dim':''} ${sel==x.id?'sel':''}" onclick="sel='${x.id}';render()">${x.t}</div>`}).join('')}</div></div>`).join('')}
+ </div>${sel?detail(sel):''}`}
+function detail(id){const x=N.find(n=>n.id==id);const ins=IND.filter(i=>path(id).has(i.o));
+ return `<div class="card"><b>${x.t}</b><div class="note">${P[x.p]}</div><div>Linked indicators: ${ins.length?ins.map(i=>i.n).join('; '):'none yet, flagged for the indicator workshop'}</div></div>`}
+function indView(){return `<p class="note">Each outcome gets a measure with a baseline, target, data source and an owner. Values here are examples.</p><div class="card"><table><tr><th>Indicator</th><th>Outcome</th><th>Baseline</th><th>Target</th><th>Data source</th><th>Owner</th><th>Status</th></tr>
+ ${IND.map(i=>`<tr><td>${i.n}</td><td>${N.find(n=>n.id==i.o).t}</td><td>${i.b}</td><td>${i.tg}</td><td>${i.src}</td><td>${i.own}</td><td><span class="pill ${i.st}">${i.st=='ok'?'Defined':i.st=='warn'?'Needs baseline':'Data gap'}</span></td></tr>`).join('')}</table></div>`}
+function inputView(){return `<p class="note">Notes from interviews and workshops are themed and linked to the map, so every box can be traced to what staff said.</p><div class="row"><div class="col card"><b>Input log</b>${INPUT.map(([s,t])=>`<div class="sticky"><b>${s}:</b> ${t}</div>`).join('')}
+ <div style="margin-top:8px"><input id="ni" placeholder="Add a note" style="width:70%"> <button class="btn" onclick="const v=document.getElementById('ni').value;if(v){INPUT.push(['New note',v]);render()}">Add</button></div></div>
+ <div class="col card"><b>Themes so far</b><table><tr><th>Theme</th><th>Mentions</th></tr><tr><td>Siloed funding and reporting</td><td>9</td></tr><tr><td>Rural access and workforce</td><td>7</td></tr><tr><td>Shared data definitions</td><td>6</td></tr><tr><td>Maternal and chronic overlap</td><td>4</td></tr></table></div></div>`}
+function planView(){const T=[["Kickoff and document review",1,2,0],["In-person kickoff, Indianapolis",1,1,1],["Interviews (about 12)",3,5,0],["In-person workshops (35 staff)",4,4,1],["Draft framework, review round 1",5,7,0],["Strategy map drafts, rounds 2-3",8,11,0],["In-person map review",10,10,1],["Implementation guidance and tools",11,13,0],["Final deliverables",14,14,0]];
+ return `<p class="note">14-week plan inside the required 12 to 16 weeks. Purple = in person in Indianapolis.</p><div class="card"><div class="gantt"><div></div>${Array.from({length:14},(_,i)=>`<div style="text-align:center;color:#5b6876">W${i+1}</div>`).join('')}
+ ${T.map(([n,s,e,ip])=>`<div>${n}</div>${Array.from({length:14},(_,i)=>i+1>=s&&i+1<=e?`<div class="gb ${ip?'ip':''}">&nbsp;</div>`:'<div></div>').join('')}`).join('')}</div></div>`}
+function guideView(){const C=[["Map reviewed in each quarterly planning meeting",1],["Each section names an indicator owner",1],["Budget requests reference a map strategy",0],["Map shown in new-staff onboarding",0],["Annual refresh scheduled",0]];
+ return `<p class="note">Task 5: how the division keeps using the map after delivery.</p><div class="row"><div class="col card"><b>Implementation checklist</b><table>${C.map(([t,d])=>`<tr><td>${d?'&#9745;':'&#9744;'}</td><td>${t}</td></tr>`).join('')}</table>
+ <div style="margin-top:10px">Progress</div><div class="bar"><div style="width:40%"></div></div></div>
+ <div class="col card"><b>Communication templates</b><table><tr><td>One-page map summary for agency leadership</td></tr><tr><td>Program-level view for each section</td></tr><tr><td>Slide for partner meetings</td></tr></table><p class="note">Delivered in Word, PowerPoint and PDF, with IDOH branding and accessibility checks.</p></div></div>`}
+function render(){document.getElementById('app').innerHTML={map:mapView,ind:indView,input:inputView,plan:planView,guide:guideView}[tab]()}
+nav();render();
+</script>
+</body>
+</html>
