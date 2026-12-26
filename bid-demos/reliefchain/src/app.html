@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ReliefChain | Disaster Logistics Console | Kalimba</title>
+<style>/*KIT_CSS*/</style>
+<style>/*APP_CSS*/</style>
+</head>
+<body>
+<div class="app">
+  <nav class="tabbar">
+    <div class="brand rail-logo"><div class="logo">__LOGO__</div></div>
+    <button data-tab="live" class="on">__I_live__<span>Live</span></button>
+    <button data-tab="orders">__I_list__<span>Orders</span><b class="dot" id="dotOrders" hidden></b></button>
+    <button data-tab="inv">__I_wh__<span>Inventory</span></button>
+    <button data-tab="portal">__I_pen__<span>Portals</span><b class="dot" id="dotPortal" hidden></b></button>
+    <button data-tab="sys">__I_plug__<span>System</span></button>
+  </nav>
+  <header class="topbar">
+    <div class="brand"><div class="logo">__LOGO__</div><div>ReliefChain<small>Disaster logistics console</small></div></div>
+    <div class="sp"></div>
+    <span class="sample" title="All data in this console is fictional">__I_info__ Sample data</span>
+  </header>
+  <div class="views">
+    <section class="view on" id="v-live">
+      <div class="live-grid">
+        <div class="mapcol">
+          <div class="mapcard">
+            <canvas id="map"></canvas>
+            <div class="mapov top">
+              <div class="evt" id="evt"></div>
+            </div>
+            <div class="mapov legendov" id="mlegend"></div>
+            <button class="btn icon mapfit" id="fit" aria-label="Reset map">__I_pin__</button>
+          </div>
+          <div class="scrub card">
+            <button class="btn icon pri" id="play" aria-label="Play or pause"></button>
+            <div class="grow">
+              <div class="row sb small"><b id="clock" class="num"></b><span class="mut num" id="hlabel"></span></div>
+              <div class="trk"><input type="range" id="tl" min="-48" max="96" step="0.1" value="-20" aria-label="Scenario time"><i class="lf" title="Landfall"></i></div>
+              <div class="row sb tiny mut"><span>48 h before landfall</span><span>Landfall</span><span>4 days after</span></div>
+            </div>
+            <button class="btn sm" id="speed">2×</button>
+          </div>
+        </div>
+        <div class="sidecol">
+          <div class="kpis" id="kpis" style="--kc:2"></div>
+          <div class="sec"><h3>Try it</h3></div>
+          <div class="chips" id="tryit"></div>
+          <div class="sec"><h3>Needs attention</h3><span class="tiny mut" id="attnN"></span></div>
+          <div class="list feed" id="attn"></div>
+          <div class="sec"><h3>Activity</h3><span class="pill live ok"><span class="d"></span>Live</span></div>
+          <div class="list feed" id="act"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="v-orders">
+      <div class="wrap">
+        <div class="pagehd"><div><h1>Orders</h1><p class="mut small" id="ordSub"></p></div></div>
+        <div class="search">__I_search__<input id="q" placeholder="Search order, site, state or commodity" autocomplete="off"></div>
+        <div class="seg" id="ordSeg"><button class="on" data-v="all">All</button><button data-v="attn">Needs attention</button><button data-v="moving">In transit</button><button data-v="done">Delivered</button></div>
+        <div class="list" id="ordList" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-inv">
+      <div class="wrap">
+        <div class="pagehd"><div><h1>Inventory</h1><p class="mut small">On hand, allocated to orders, and on trucks, by distribution center</p></div></div>
+        <div id="invTop"></div>
+        <div class="grid invgrid" id="invDCs"></div>
+        <div class="sec"><h3>Kits</h3></div>
+        <div id="kits"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-portal">
+      <div class="wrap">
+        <div class="pagehd"><div><h1>Portals</h1><p class="mut small">What state staff and vendors see when they sign in</p></div></div>
+        <div class="seg" id="portSeg"><button class="on" data-v="state">State: Louisiana</button><button data-v="vendor">Vendor</button></div>
+        <div id="portal" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-sys">
+      <div class="wrap">
+        <div class="pagehd"><div><h1>System</h1><p class="mut small">Interfaces, parallel run against the current system, and surge capacity</p></div></div>
+        <div id="sys"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="intro" id="intro">
+  <div class="intro-card">
+    <div class="pill bad" style="margin-bottom:12px"><span class="d"></span>Exercise scenario</div>
+    <h2>Hurricane Tobin is 30 hours from the Gulf Coast.</h2>
+    <p class="ink2">ReliefChain moves meals, water, cots and generators from three distribution centers to staging bases and points of distribution in Louisiana, Mississippi and Alabama.</p>
+    <ul>
+      <li>__I_truck__<span>Every truck is tracked on the map, with alerts when one will be late.</span></li>
+      <li>__I_list__<span>Orders are created from ready-made templates and sent to the best warehouse.</span></li>
+      <li>__I_pen__<span>You play the state: sign for a delivery with your finger.</span></li>
+    </ul>
+    <button class="btn pri blk" id="start">Start the exercise</button>
+    <p class="tiny mut" style="text-align:center;margin:10px 0 0">Sample data. Fictional storm, sites, carriers and quantities.</p>
+  </div>
+</div>
+<script>/*GEO_JS*/</script>
+<script>/*KIT_JS*/</script>
+<script>/*APP_JS*/</script>
+</body>
+</html>
