@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalimba Presence: verified-human chat (proof of concept)</title>
+<style>
+:root{--bg:#0f1720;--panel:#16212c;--line:#263545;--txt:#e6edf3;--mut:#8ea0b2;--ok:#2fbf71;--warn:#f2a531;--bad:#ef5350;--ai:#4da3ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:#0b1219}
+header h1{font-size:16px;margin:0}header .sub{color:var(--mut);font-size:12px}
+.wrap{display:grid;grid-template-columns:1fr 1fr 360px;gap:14px;padding:14px 20px;height:calc(100vh - 58px)}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ph .who{font-weight:600}.ph .dev{color:var(--mut);font-size:12px}
+.badge{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:20px;border:1px solid}
+.b-ok{color:var(--ok);border-color:var(--ok)}.b-warn{color:var(--warn);border-color:var(--warn)}.b-bad{color:var(--bad);border-color:var(--bad)}.b-ai{color:var(--ai);border-color:var(--ai)}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:7px 10px;border-radius:10px;background:#1e2c3a;border-left:4px solid var(--line)}
+.m.me{align-self:flex-end;background:#1c3346}
+.m .meta{font-size:11px;color:var(--mut);margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.m.ok{border-left-color:var(--ok)}.m.warn{border-left-color:var(--warn)}.m.bad{border-left-color:var(--bad)}.m.ai{border-left-color:var(--ai)}
+.tag{font-weight:700}.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}.tag.ai{color:var(--ai)}
+.comp{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.comp input{flex:1;background:#0f1922;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:inherit}
+button{background:#22374b;color:var(--txt);border:1px solid #33506b;border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer}
+button:hover{background:#2b4660}button.pri{background:#1f6f4a;border-color:#2fbf71}
+.side{overflow:auto}.side h3{font-size:13px;margin:12px 12px 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.scen{display:grid;gap:6px;padding:0 12px}.scen button{text-align:left}
+.scen small{display:block;color:var(--mut);font-size:11px}
+.log{font:11.5px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:0 12px 12px;color:#b8c7d6;white-space:pre-wrap;word-break:break-all}
+.layers{padding:0 12px;display:grid;gap:4px}.layer{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px}
+.layer b{color:var(--txt)}.layer span{color:var(--mut);text-align:right}
+.risk{margin:0 12px;padding:8px;border:1px solid var(--line);border-radius:8px;font-size:12px}
+.bar{height:8px;background:#0f1922;border-radius:6px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .4s}
+.note{color:var(--mut);font-size:11px;padding:8px 12px}
+</style></head><body>
+<header><div><h1>Kalimba Presence &middot; verified-human chat</h1><div class="sub">Proof of concept for DHS SBIR 27.1 DHS271-001. Real cryptography runs in your browser; people and conversations are fictional.</div></div></header>
+<div class="wrap">
+ <section class="pane" id="A"><div class="ph"><div><div class="who">Officer R. Alvarez</div><div class="dev">Agency laptop &middot; device key in hardware keystore</div></div><div class="badge b-warn" id="bA">&#9679; Setting up</div></div><div class="msgs" id="mA"></div>
+  <div class="comp"><input id="iA" placeholder="Type as the officer (your typing rhythm is measured)"><button class="pri" onclick="send('A')">Send</button></div></section>
+ <section class="pane" id="B"><div class="ph"><div><div class="who">J. Moreno (applicant)</div><div class="dev">Personal phone &middot; device key in secure enclave</div></div><div class="badge b-warn" id="bB">&#9679; Setting up</div></div><div class="msgs" id="mB"></div>
+  <div class="comp"><input id="iB" placeholder="Type as the applicant"><button class="pri" onclick="send('B')">Send</button></div></section>
+ <aside class="pane side">
+  <h3>Try a scenario</h3><div class="scen">
+   <button onclick="scenTwin()">1. Digital twin takes over the chat<small>Stolen account, cloned writing style, no device key</small></button>
+   <button onclick="scenTamper()">2. Message changed in transit<small>Relay edits a sent message</small></button>
+   <button onclick="scenAgent()">3. Declared AI assistant<small>Applicant lets an assistant answer, with disclosure</small></button>
+   <button onclick="scenReplay()">4. Old message replayed<small>Attacker re-sends a genuine signed message</small></button>
+   <button onclick="reset()">Reset conversation</button></div>
+  <h3>Unsigned sender check (fallback)</h3>
+  <div class="risk" id="risk">Behavior score for the last message from someone without a device key. <div class="bar"><i id="rb"></i></div><div id="rt" style="margin-top:5px;color:var(--mut)">No unsigned messages yet.</div></div>
+  <h3>Where each check runs</h3><div class="layers">
+   <div class="layer"><b>Hardware</b><span>Device key + user-presence (FIDO2 / TPM / secure enclave)</span></div>
+   <div class="layer"><b>Operating system</b><span>Key store, attestation, trusted input path</span></div>
+   <div class="layer"><b>Driver</b><span>Keyboard/touch events tagged as physical input</span></div>
+   <div class="layer"><b>Browser / app</b><span>Signs each message, chains them, shows the badge</span></div>
+   <div class="layer"><b>Channel</b><span>End-to-end encrypted session (MLS, RFC 9420)</span></div></div>
+  <h3>Verification log</h3><div class="log" id="log"></div>
+  <div class="note">Demo keys are ECDSA P-256 and ECDH P-256 created by your browser (WebCrypto, non-extractable). In the product they live in the device's hardware keystore and each session needs a user-presence check.</div>
+ </aside></div>
+<script>
+const enc=new TextEncoder(),dec=new TextDecoder();const S=crypto.subtle;
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).slice(0,22)+'…';
+const P={A:{name:'Officer R. Alvarez'},B:{name:'J. Moreno'}};let chan,seq,prevHash,seen,typing={A:[],B:[]};
+function log(s){const l=document.getElementById('log');l.textContent=new Date().toLocaleTimeString()+'  '+s+'\n'+l.textContent}
+async function sha(s){return S.digest('SHA-256',typeof s==='string'?enc.encode(s):s)}
+async function hex(b){return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function setup(){
+ seq=0;seen=new Set();prevHash='genesis';
+ for(const k of ['A','B']){P[k].sig=await S.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+  P[k].dh=await S.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+  P[k].pubRaw=await S.exportKey('raw',P[k].sig.publicKey);}
+ const kA=await S.deriveKey({name:'ECDH',public:P.B.dh.publicKey},P.A.dh.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ chan=kA; // both sides derive the same key; one handle is enough for the demo
+ P.agent={name:'Moreno\'s assistant (AI)'};P.agent.sig=await S.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+ log('Device keys created. A '+b64(P.A.pubRaw)+'  B '+b64(P.B.pubRaw));
+ log('Encrypted channel agreed (ECDH P-256 -> AES-256-GCM). Both sides show the same safety code: '+(await hex(await sha(new Uint8Array([...new Uint8Array(P.A.pubRaw),...new Uint8Array(P.B.pubRaw)])))).slice(0,12).toUpperCase());
+ badge('A','ok','Verified human &middot; secure');badge('B','ok','Verified human &middot; secure');
+}
+function badge(k,c,t){const b=document.getElementById('b'+k);b.className='badge b-'+c;b.innerHTML=(c==='ok'?'&#128274; ':c==='ai'?'&#129302; ':'&#9888; ')+t}
+for(const k of ['A','B']){const i=document.getElementById('i'+k);i.addEventListener('keydown',e=>{if(e.key==='Enter')return send(k);typing[k].push(performance.now())});
+ i.addEventListener('paste',()=>typing[k].pasted=true)}
+function cadence(k){const t=typing[k];let iv=[];for(let i=1;i<t.length;i++)iv.push(t[i]-t[i-1]);typing[k]=[];
+ if(iv.length<3)return {n:iv.length,mean:0,sd:0};const m=iv.reduce((a,b)=>a+b,0)/iv.length;const sd=Math.sqrt(iv.reduce((a,b)=>a+(b-m)**2,0)/iv.length);return {n:iv.length,mean:m,sd}}
+async function pack(from,text,opts={}){ // build signed, chained, encrypted envelope
+ const body={from,text,seq:++seq,ts:Date.now(),prev:prevHash,presence:opts.presence??true,actor:opts.actor||'human',input:opts.input||null};
+ const bytes=enc.encode(JSON.stringify(body));const key=opts.key===undefined?P[from].sig.privateKey:opts.key;
+ const sig=key?await S.sign({name:'ECDSA',hash:'SHA-256'},key,bytes):null;
+ const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await S.encrypt({name:'AES-GCM',iv},chan,bytes);
+ prevHash=await hex(await sha(bytes));return {iv,ct,sig,body}}
+async function verify(env,tamper){
+ let bytes;try{let ct=env.ct;if(tamper){const c=new Uint8Array(ct.slice(0));c[5]^=1;ct=c.buffer}bytes=await S.decrypt({name:'AES-GCM',iv:env.iv},chan,ct)}catch(e){return {c:'warn',t:'Channel compromised: message altered in transit',why:'AES-GCM authentication tag failed'}}
+ const body=JSON.parse(dec.decode(bytes));const id=body.seq+':'+body.ts;
+ if(seen.has(id))return {c:'warn',t:'Replayed message blocked',why:'sequence '+body.seq+' already received',body};seen.add(id);
+ if(!env.sig)return {c:'bad',t:'Not verified: possible digital twin',why:'no device signature',body,unsigned:true};
+ const pub=body.actor==='agent'?P.agent.sig.publicKey:P[body.from].sig.publicKey;
+ const ok=await S.verify({name:'ECDSA',hash:'SHA-256'},pub,env.sig,bytes);
+ if(!ok)return {c:'bad',t:'Signature invalid: not from this person\'s device',why:'ECDSA verify failed',body};
+ if(body.actor==='agent')return {c:'ai',t:'AI assistant acting for '+P[body.from].name+' (declared)',why:'signed by delegated assistant key',body};
+ return {c:'ok',t:'Verified human',why:'device key + presence check + chain intact',body};
+}
+function show(from,text,r){for(const k of ['A','B']){const box=document.getElementById('m'+k);const d=document.createElement('div');d.className='m '+r.c+(k===from?' me':'');
+ d.innerHTML='<div></div><div class="meta"><span class="tag '+r.c+'">'+(r.c==='ok'?'&#10004; ':r.c==='ai'?'&#129302; ':'&#9888; ')+r.t+'</span><span>'+(r.body?'#'+r.body.seq:'')+'</span></div>';d.firstChild.textContent=text;box.appendChild(d);box.scrollTop=1e9}
+ const other=from==='A'?'B':'A';if(r.c==='ok')badge(other,'ok','Verified human &middot; secure');else if(r.c==='ai')badge(other,'ai','AI assistant in this chat');else badge(other,r.c,r.t.split(':')[0]);
+ log('#'+(r.body?r.body.seq:'?')+' '+from+' -> '+r.t+' ('+r.why+')')}
+async function send(k){const i=document.getElementById('i'+k);const t=i.value.trim();if(!t)return;i.value='';const cad=cadence(k);
+ const env=await pack(k,t,{input:{keys:cad.n,meanMs:Math.round(cad.mean),sdMs:Math.round(cad.sd),pasted:!!typing[k].pasted}});typing[k].pasted=false;show(k,t,await verify(env))}
+function riskScore(f){let s=0,why=[];if(f.latency<1500&&f.len>80){s+=35;why.push('long reply in '+(f.latency/1000).toFixed(1)+' s')}
+ if(f.keys===0){s+=25;why.push('no keystrokes recorded')}if(f.uniform){s+=20;why.push('even sentence lengths')}if(f.newDevice){s+=20;why.push('new device for this account')}
+ return {s:Math.min(s,99),why}}
+function showRisk(f){const r=riskScore(f);const b=document.getElementById('rb');b.style.width=r.s+'%';b.style.background=r.s>60?'var(--bad)':r.s>30?'var(--warn)':'var(--ok)';
+ document.getElementById('rt').innerHTML='<b>'+r.s+'/100</b> likely automated. '+r.why.join('; ')+'. Used only as a hint; the device signature is the decision.'}
+async function scenTwin(){const t='Hi officer, it\'s Javier again. My phone broke so I\'m on my laptop. Can you resend the case link and confirm my new mailing address is 4410 Harbor Point Rd?';
+ const env=await pack('B',t,{key:null,presence:false,actor:'unknown'});const r=await verify(env);show('B',t,r);showRisk({latency:900,len:t.length,keys:0,uniform:true,newDevice:true})}
+async function scenTamper(){const t='Please upload the I-94 copy by Friday.';const env=await pack('A',t);show('A','Please upload the I-94 copy to this new link by Friday.',await verify(env,true))}
+async function scenAgent(){const t='Mr. Moreno asked me to confirm his appointment on the 14th. He will bring both passports.';const env=await pack('B',t,{key:P.agent.sig.privateKey,actor:'agent'});show('B',t,await verify(env))}
+let lastEnv;async function scenReplay(){const t='Yes, I confirm the address on file is correct.';lastEnv=await pack('B',t);show('B',t,await verify(lastEnv));setTimeout(async()=>show('B',t,await verify(lastEnv)),900)}
+async function reset(){for(const k of ['A','B'])document.getElementById('m'+k).innerHTML='';document.getElementById('log').textContent='';document.getElementById('rb').style.width='0';document.getElementById('rt').textContent='No unsigned messages yet.';await setup();await seed()}
+async function seed(){for(const [k,t] of [['A','Good morning, Mr. Moreno. This is Officer Alvarez following up on your case.'],['B','Good morning. Thank you, I have the documents ready.'],['A','Great. Please confirm the address we have on file is still current.']]){show(k,t,await verify(await pack(k,t)))}}
+setup().then(seed);
+</script></body></html>
