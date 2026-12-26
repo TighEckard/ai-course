@@ -70,7 +70,7 @@ function checkReorder(t){for(const d of DCS)for(const c of [0,1,3]){if(avail[d.i
   const o={id:po.id,kind:'vendor',to:d,c,qty:loads*qtyU,created:t,due:t+30,trucks:[],src:[{d:VEND,q:loads*qtyU}]};po.o=o;
   for(let k=0;k<loads;k++){const dep=po.autoAsn+1+k*0.3,dur=driveH(VEND,d)*(0.95+rnd()*0.1);const tr={id:'VND-'+(300+TRK.length%700),o,from:VEND,to:d,c,q:qtyU,dep,dur,arr:dep+dur,delay:0,carrier:VNAME+' fleet',bend:rr(-0.15,0.15),vendor:true};TRK.push(tr);o.trucks.push(tr);po.trucks.push(tr);pending.push(tr)}
   po.closedAt=Math.max(...po.trucks.map(x=>x.arr));
-  addAlert(t,'warn',`${d.n} ${COM[c].n.toLowerCase()} fell below the reorder point. ${po.id} for ${loads} truckloads sent to contract vendor ${VNAME}.`,{po:po.id,attn:true,until:po.autoAsn});
+  addAlert(t,'warn',`${d.n} ${COM[c].n.toLowerCase()} fell below the reorder point. ${po.id} for ${loads} truckloads sent to contract vendor ${VNAME}`,{po:po.id,attn:true,until:po.autoAsn});
   addAlert(po.autoAsn,'ok',`Ship notice received from ${VNAME} for ${po.id}: ${loads} trucks to ${d.n}.`,{poAuto:po.id})}}
 function sbStockAt(id,c,t){let v=0;for(const x of TRK){if(x.c!==c||x.cancel)continue;if(x.to.id===id&&x.arr<=t)v+=x.q;if(x.from.id===id&&x.o.created<=t)v-=x.q}return v}
 function sbInbound(id,c,t){let v=0;for(const x of TRK)if(x.c===c&&!x.cancel&&x.to.id===id&&x.arr>t)v+=x.q;return v}
@@ -165,14 +165,22 @@ function drawOverlay(c,v){const k=v.k,S=p=>v.toScreen(p);const t=now;
     c.beginPath();c.arc(s[0],s[1],selTruck===x?5:3,0,7);c.fillStyle=col;c.fill();
     if(selTruck===x){c.beginPath();c.arc(s[0],s[1],10,0,7);c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()}}
   // sites
-  const lab=(s,txt,dx,dy,col,bold)=>{c.font=`${bold?650:550} ${bold?11.5:10.5}px -apple-system,BlinkMacSystemFont,Inter,sans-serif`;if(s[0]+dx+c.measureText(txt).width>v.w-6)dx=-dx-c.measureText(txt).width;c.lineWidth=3;c.strokeStyle='rgba(8,12,18,.85)';c.strokeText(txt,s[0]+dx,s[1]+dy);c.fillStyle=col;c.fillText(txt,s[0]+dx,s[1]+dy)};
+  const placed=[];{const ev=document.getElementById('evt'),cv=c.canvas;if(ev&&ev.offsetParent){const r1=ev.getBoundingClientRect(),r0=cv.getBoundingClientRect();placed.push([r1.left-r0.left,r1.top-r0.top,r1.width,r1.height+4])}}
+  const hit=(x,y,w,h,noM)=>placed.some(r=>!(noM&&r[4])&&x<r[0]+r[2]&&x+w>r[0]&&y<r[1]+r[3]&&y+h>r[1]);
+  const lab=(s,txt,dx,dy,col,bold,force)=>{c.font=`${bold?650:550} ${bold?11.5:10.5}px -apple-system,BlinkMacSystemFont,Inter,sans-serif`;const tw=c.measureText(txt).width;if(s[0]+dx+tw>v.w-6)dx=-dx-tw;
+    if(!force&&(s[0]<0||s[0]>v.w||s[1]<0||s[1]>v.h))return;
+    if(!force){let ok=false;for(const ddy of [0,13,-13,24]){if(!hit(s[0]+dx-2,s[1]+dy+ddy-11,tw+4,14,true)){dy+=ddy;ok=true;break}}if(!ok)return}
+    placed.push([s[0]+dx-2,s[1]+dy-11,tw+4,14]);c.lineWidth=3;c.strokeStyle='rgba(8,12,18,.85)';c.strokeText(txt,s[0]+dx,s[1]+dy);c.fillStyle=col;c.fillText(txt,s[0]+dx,s[1]+dy)};
+  for(const m of [...DCS,...SBS]){const q=S([m.x,m.y]);const r=m.type==='dc'?9:7;placed.push([q[0]-r,q[1]-r,2*r,2*r,1])}
+  const offP=[];c.font='650 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif';
+  for(const d of DCS){const s=S([d.x,d.y]);if(s[0]>=0&&s[0]<=v.w&&s[1]>=0&&s[1]<=v.h)continue;const cx=v.w/2,cy=v.h/2,dx=s[0]-cx,dy=s[1]-cy,f=Math.min((v.w/2-14)/Math.abs(dx||1),(v.h/2-14)/Math.abs(dy||1));const e=[cx+dx*f,cy+dy*f];
+    const txt=d.n+' (off map)';const tw=c.measureText(txt).width;const px=K.clamp(e[0]-(dx>0?tw+20:-8),2,v.w-tw-14);const py0=e[1]+(dy>0?-18:0);let py=null;for(let n=0;n<40;n++){const o=(n%2?-1:1)*Math.ceil(n/2)*6;const y=K.clamp(py0+o,2,v.h-20);if(!hit(px,y,tw+12,18)){py=y;break}}if(py==null)continue;placed.push([px,py,tw+12,18]);offP.push({e,a:Math.atan2(dy,dx),txt,tw,px,py})}
   const showPodLabels=k>2.2;
   for(const p of PODS){const s=S([p.x,p.y]);const open=t>=7;c.beginPath();c.arc(s[0],s[1],4.2,0,7);c.fillStyle=open?'#0b1119':'#0b1119';c.fill();c.lineWidth=2;c.strokeStyle=open?'#2fd08a':'#5b6b80';c.stroke();
     if(showPodLabels||p.id==='NOLA')lab(s,p.n.replace(' POD',''),7,4,'rgba(220,230,240,.85)')}
   for(const b of SBS){const s=S([b.x,b.y]);c.save();c.translate(s[0],s[1]);c.rotate(Math.PI/4);c.fillStyle='#a98bff';c.fillRect(-5,-5,10,10);c.restore();const nm=b.n.replace(' staging base','');if(b.id==='AEX'){c.font='550 10.5px -apple-system,BlinkMacSystemFont,Inter,sans-serif';lab(s,nm,-9-c.measureText(nm).width,4,'#d9ccff')}else lab(s,nm,9,4,'#d9ccff')}
   for(const d of DCS){const s=S([d.x,d.y]);c.fillStyle='rgba(76,157,255,.18)';c.beginPath();c.arc(s[0],s[1],13,0,7);c.fill();c.fillStyle='#4c9dff';c.beginPath();c.roundRect(s[0]-6.5,s[1]-6.5,13,13,3);c.fill();c.fillStyle='#04101f';c.fillRect(s[0]-2.5,s[1]-2.5,5,5);lab(s,d.n,11,4,'#cfe4ff',true)}
-  for(const d of DCS){const s=S([d.x,d.y]);if(s[0]>=0&&s[0]<=v.w&&s[1]>=0&&s[1]<=v.h)continue;const cx=v.w/2,cy=v.h/2,dx=s[0]-cx,dy=s[1]-cy,f=Math.min((v.w/2-14)/Math.abs(dx||1),(v.h/2-14)/Math.abs(dy||1));const e=[cx+dx*f,cy+dy*f];
-    c.save();c.translate(e[0],e[1]);c.rotate(Math.atan2(dy,dx));c.fillStyle='#4c9dff';c.beginPath();c.moveTo(7,0);c.lineTo(-4,-5);c.lineTo(-4,5);c.closePath();c.fill();c.restore();const txt=d.n+' (off map)';c.font='650 11px -apple-system,BlinkMacSystemFont,Inter,sans-serif';const tw=c.measureText(txt).width;c.fillStyle='rgba(14,21,31,.85)';c.beginPath();c.roundRect(e[0]-(dx>0?tw+20:-8),e[1]+(dy>0?-18:0),tw+12,18,9);c.fill();lab([e[0]-(dx>0?14:-14),e[1]+(dy>0?-6:12)],txt,dx>0?-c.measureText(txt).width:0,0,'#cfe4ff',true)}
+  for(const q of offP){c.save();c.translate(q.e[0],q.e[1]);c.rotate(q.a);c.fillStyle='#4c9dff';c.beginPath();c.moveTo(7,0);c.lineTo(-4,-5);c.lineTo(-4,5);c.closePath();c.fill();c.restore();c.fillStyle='rgba(14,21,31,.9)';c.beginPath();c.roundRect(q.px,q.py,q.tw+12,18,9);c.fill();lab([q.px+6,q.py+13],q.txt,0,0,'#cfe4ff',true,true)}
   {const s=S([VEND.x,VEND.y]);c.fillStyle='#ffb547';c.beginPath();c.arc(s[0],s[1],4,0,7);c.fill();if(k>1.6||STATE.extraTrucks.length)lab(s,'Vendor yard',7,4,'#ffd89b')}
   c.restore()}
 function mapTap(x,y){let best=null,bd=18;
@@ -216,7 +224,7 @@ const _hc={};function setH(sel,h){if(_hc[sel]===h)return;_hc[sel]=h;$(sel).inner
 function renderFeeds(){const al=allAlerts();const att=[];
   const w=waitingAt();if(w.length){const by=['LA','MS','AL'].map(st=>[st,w.filter(o=>o.to.st===st).length]).filter(x=>x[1]);
     att.push({kind:'acc',msg:`${w.length} delivered order${w.length>1?'s':''} waiting for a state signature (${by.map(x=>x[0]+' '+x[1]).join(' · ')}).`,w:'Proof of delivery',act:`<button class="btn sm pri" data-go="sign">${icon('pen')}Sign now</button>`})}
-  for(const d of STATE.disc.filter(d=>d.t<=now).slice(-2).reverse())att.push({kind:'warn',msg:`${d.oid}: ${d.txt}. Reconciliation open with the carrier and ${d.src}.`,w:clockLabel(d.t),act:`<button class="btn sm" data-oid="${d.oid}">View order</button>`});
+  for(const d of STATE.disc.filter(d=>d.t<=now).slice(-6).reverse())att.push({kind:'warn',msg:`${d.oid}: ${d.txt}. Reconciliation open with the carrier and ${d.src}.`,w:clockLabel(d.t),act:`<button class="btn sm" data-oid="${d.oid}">View order</button>`});
   for(const a of al){if(att.length>=5)break;if(!a.attn)continue;if(a.until!=null&&now>a.until)continue;
     if(a.po){const p=POS.find(x=>x.id===a.po);if(p&&asnOf(p))continue}
     if(a.oid){const o=ORD.find(x=>x.id===a.oid);if(o&&!needsAttn(o,ordStatus(o,now)))continue}
@@ -227,7 +235,7 @@ function renderFeeds(){const al=allAlerts();const att=[];
   const d=$('#dotOrders');d.hidden=!kp.attn;d.textContent=kp.attn;const dp=$('#dotPortal');dp.hidden=!w.length;dp.textContent=w.length}
 setH('#tryit',[['sign','pen','Sign for a delivery'],['request','plus','Request supplies'],['late','alert','Open a late order'],['why','split','Why this warehouse?'],['vendor','box','Vendor ship notice']].map(x=>`<button class="chip" data-go="${x[0]}">${icon(x[1])}${x[2]}</button>`).join(''));
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){tryIt(g.dataset.go);return}const o=e.target.closest('[data-oid]');if(o){e.preventDefault();openOrder(ORD.find(x=>x.id===o.dataset.oid)||null)}});
-function declare(){if(declared)return;declared=true;$('#intro').classList.add('off');if(now<-48.3)now=-48.3;setPlay(true);
+function declare(){$('#intro').classList.add('off');if(declared){return}declared=true;if(now<-48.3)now=-48.3;setPlay(true);
   setTimeout(()=>K.toast(`${ORD.filter(o=>o.created<-45).length} orders created from the "Pre-landfall staging" template`,'zap'),900)}
 function tryIt(k){
   if(k==='declare'){declare();return}
@@ -238,7 +246,7 @@ function tryIt(k){
   else if(k==='request'){if(now<-47){now=-40;dirty=true}go('portal');portSeg(portMode.length===2?portMode:'LA');setTimeout(()=>openRequest(),250)}
   else if(k==='late'){let o=ORD.find(o=>{const s=ordStatus(o,now);return s&&s.late&&o.kind==='pod'});if(!o){o=ORD.filter(o=>o.late&&o.kind==='pod').sort((a,b)=>a.lateAt-b.lateAt)[0];if(now<o.lateAt||now>o.lastArr){now=o.lateAt+1;dirty=true}}openOrder(o)}
   else if(k==='why'){let o=ORD.find(o=>o.created<=now&&(o.split||(o.kind!=='pod'&&o.cands[0]&&o.cands[0].id!==o.pick)))||ORD.find(o=>o.split);openOrder(o,true)}
-  else if(k==='vendor'){if(K.sheet.isOpen())K.sheet.close();if(now<REORDER_T){now=REORDER_T+0.5;dirty=true}go('portal');portSeg('vendor')}
+  else if(k==='vendor'){if(K.sheet.isOpen())K.sheet.close();const due=()=>POS.find(p=>p.t<=now&&!asnOf(p)&&!STATE.asn[p.id]);let p=due();if(!p){const nx=POS.filter(p=>p.t>now&&!STATE.asn[p.id]).sort((a,b)=>a.t-b.t)[0]||POS.filter(p=>!STATE.asn[p.id]).sort((a,b)=>a.t-b.t)[0];if(nx){now=nx.t+0.3;dirty=true;p=nx}}go('portal');portSeg('vendor');if(p)setTimeout(()=>openASN(p),250)}
   else if(k==='templates')openTemplates()}
 
 /* ---------------- order sheet ---------------- */
@@ -255,7 +263,7 @@ function applyExp(){for(const id in STATE.exp){const e=STATE.exp[id],on=now>=e.t
   for(const x of o.trucks){if(x.arr0==null)continue;x.arr=on?x.arrE:x.arr0;x.dur=x.arr-x.dep}finishOrder(o);o.autoPod=o.lastArr+(o.to.id==='NOLA'?3:1.4);o.lateAt=on&&o.lastArr<=o.due?null:e.lateAt0;
   if(on&&o.lastArr<=o.due)o.late=false;dirty=true}}
 function openOrder(o,scrollWhy){if(!o)return;declared=true;if(o.created>now){now=o.created+3;dirty=true}
-  const render=()=>{const s=ordStatus(o,now)||{k:'new',l:'Planned',p:'acc',f:0};const n=o.trucks.length,dep=o.trucks.filter(x=>x.dep<=now).length,arr=o.trucks.filter(x=>x.arr<=now).length;const pt=podTime(o);const pi=STATE.podInfo[o.id];
+  const render=()=>{const s=ordStatus(o,now)||{k:'new',l:'Planned',p:'acc',f:0};{const tp=document.querySelector('.sh-title .pill');if(tp&&K.sheet.isOpen()&&tp.closest('.sh-title').querySelector('.t').textContent===o.id){const q=statusPill(o,s);tp.className='pill '+q.p;tp.textContent=q.l}}const n=o.trucks.length,dep=o.trucks.filter(x=>x.dep<=now).length,arr=o.trucks.filter(x=>x.arr<=now).length;const pt=podTime(o);const pi=STATE.podInfo[o.id];
     const step=(done,nowS,tt,ts)=>`<div class="step ${done?'done':nowS?'now':''}"><div class="k">${done?icon('check'):''}</div><div><div class="tt">${tt}</div><div class="ts">${ts}</div></div></div>`;
     const carriers=[...new Set(o.trucks.map(t=>t.carrier))];
     const steps=[step(true,false,'Requested',`${o.mission?`WebEOC mission ${o.mission} · `:''}template "${o.tmpl}" · ${clockLabel(o.created)}${o.by?` · entered by ${o.by}`:''}`),
@@ -264,7 +272,7 @@ function openOrder(o,scrollWhy){if(!o)return;declared=true;if(o.created>now){now
       step(arr===n,dep>0&&arr<n,'In transit',arr===n?`All ${n} arrived`:`${arr} of ${n} arrived · ETA ${clockLabel(o.lastArr)}${s.late?' · <span style="color:var(--bad)">late</span>':''}${expOn(o)?' · expedited':''}`),
       step(pt!=null&&pt<=now,arr===n&&!(pt!=null&&pt<=now),'Proof of delivery signed',pt!=null&&pt<=now?`${pi?.by||'Site lead'} · ${clockLabel(pt)}${pi?.txt?` · <span style="color:var(--warn)">${pi.txt}</span>`:''}`:'Signed by the receiving site in the state portal')];
     const kit=o.c===3?`<div class="card" style="margin-top:12px"><div class="row">${icon('layers','c3')}<div class="grow"><b>Ships as one kit line</b><div class="small mut">Each kit: 60 kW generator, fuel bladder, cable set, light tower, install packet</div></div></div></div>`:'';
-    const cand=o.cands.length?`<div class="card" style="margin-top:12px" id="why"><div class="hd"><h3>Why this ${o.kind==='pod'?'staging base':'warehouse'}</h3><span class="pill ${o.split?'warn':'ok'}">${o.split?'Split':'Best fit'}</span></div><div class="cand"><span class="hdr">${o.kind==='pod'?'Staging base':'Center'}</span><span class="hdr">Distance</span><span class="hdr">${o.kind==='pod'?'Drive':'Free stock then'}</span>${o.cands.map(x=>{const win=o.src.some(s=>s.d.id===x.id);return `<span class="${win?'win':''}">${win?'✓ ':''}${x.n}</span><span class="num">${x.mi} mi</span><span class="num mut" style="${x.av!=null&&x.av<o.qty?'color:var(--warn)':''}">${x.av==null?Math.round(x.h*10)/10+' h':fmtQ(o.c,x.av).replace(/ (liters of water|meals|cots|generator kits)/,'')}</span>`}).join('')}</div><p class="small ink2" style="margin:10px 0 0">${o.why}</p></div>`:'';
+    const cand=o.cands.length?`<div class="card" style="margin-top:12px" id="why"><div class="hd"><h3>Why this ${o.src.every(x=>x.d.type==='sb')?'staging base':o.src.every(x=>x.d.type==='dc')?'warehouse':'source'}</h3><span class="pill ${o.split?'warn':'ok'}">${o.split?'Split':'Best fit'}</span></div><div class="cand"><span class="hdr">${o.cands.every(x=>SITE[x.id]&&SITE[x.id].type==='sb')?'Staging base':o.cands.every(x=>SITE[x.id]&&SITE[x.id].type==='dc')?'Center':'Source'}</span><span class="hdr">Distance</span><span class="hdr">Free stock then</span>${o.cands.map(x=>{const win=o.src.some(s=>s.d.id===x.id);return `<span class="${win?'win':''}">${win?'✓ ':''}${x.n}</span><span class="num">${x.mi} mi</span><span class="num mut" style="${x.av!=null&&x.av<o.qty?'color:var(--warn)':''}">${x.av==null?Math.round(x.h*10)/10+' h':fmtQ(o.c,x.av).replace(/ (liters of water|meals|cots|generator kits)/,'')}</span>`}).join('')}</div><p class="small ink2" style="margin:10px 0 0">${o.why}</p></div>`:'';
     const trucks=o.trucks.map(x=>{const st=truckState(x);return `<div class="li" data-trk="${x.id}"><div class="grow"><div class="t" style="font-size:13px">${x.id} <span class="mut" style="font-weight:500">· ${x.carrier}</span></div><div class="sub">${fmtQ(x.c,x.q)} · ${st==='Arrived'?'arrived '+clockLabel(x.arr):'ETA '+clockLabel(x.arr)}${x.delay>2?' · rerouted':''}</div></div><span class="pill ${st==='Arrived'?'ok':st==='Late'?'bad':st==='Rolling'?'acc':''}">${st}</span></div>`}).join('');
     const canExp=(s.k==='moving'||s.k==='loading');
     K.sheet.body(`<div class="row" style="margin-bottom:12px"><div class="ic c${o.c}" style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center">${icon(COM[o.c].ic,'c'+o.c)}</div><div class="grow"><div style="font-size:18px;font-weight:700">${fmtQ(o.c,o.qty)}</div><div class="small ink2">to ${o.to.n}, ${STATE_NAME[o.to.st]||o.to.st}</div></div></div>
@@ -276,7 +284,7 @@ function openOrder(o,scrollWhy){if(!o)return;declared=true;if(o.created>now){now
   const s0=ordStatus(o,now)||{p:'acc',l:'Planned'},sp0=statusPill(o,s0);
   const sh=K.sheet.open(`<div class="sh-title"><div class="row"><span class="t">${o.id}</span><span class="pill ${sp0.p}">${sp0.l}</span></div><div class="s">${o.tmpl} · ${STATE_NAME[o.to.st]||''}</div></div>`,'');
   render();openSheetRender=render;
-  sh.onclick=e=>{const a=e.target.closest('[data-act]');if(a){if(a.dataset.act==='exp'){expedite(o);render();K.toast('Carrier accepted the expedite. New ETA sent to the state.','zap')}else{K.sheet.close();go('live');const pts=[o.to,...o.src.map(x=>x.d)];const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);mv.fit([Math.min(...xs)-30,Math.min(...ys)-30,Math.max(...xs)+30,Math.max(...ys)+30]);selTruck=o.trucks.find(x=>x.dep<=now&&x.arr>now)||null}return}
+  sh.onclick=e=>{const a=e.target.closest('[data-act]');if(a){if(a.dataset.act==='exp'){expedite(o);render();K.toast('Carrier accepted the expedite. New ETA sent to the state.','zap')}else{K.sheet.close();(go('live'),topMap());const pts=[o.to,...o.src.map(x=>x.d)];const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);mv.fit([Math.min(...xs)-30,Math.min(...ys)-30,Math.max(...xs)+30,Math.max(...ys)+30]);selTruck=o.trucks.find(x=>x.dep<=now&&x.arr>now)||null}return}
     const tr=e.target.closest('[data-trk]');if(tr){openTruck(o.trucks.find(x=>x.id===tr.dataset.trk))}};
   if(scrollWhy)setTimeout(()=>{const w=$('#why',sh);w&&w.scrollIntoView({behavior:'smooth',block:'center'})},350)}
 function audit(o){const ev=[[o.created,o.mission?'WebEOC':'ReliefChain',o.by?`Request entered by ${o.by}`:`Resource request ${o.mission||''} received and matched to "${o.tmpl}"`],[o.created+0.2,'ReliefChain',`Sourced from ${o.src.map(x=>x.d.n).join(' + ')}`]];
@@ -409,31 +417,34 @@ function openRequest(){openSheetRender=null;const st=portMode.length===2?portMod
   sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.parentElement.id;if(g==='rqSite'||g==='rqC'||g==='rqP'){$$('button',b.parentElement).forEach(x=>x.classList.toggle('on',x===b));if(g==='rqSite')si=+b.dataset.i;if(g==='rqC')c=+b.dataset.i;if(g==='rqP')pri=b.textContent;upd()}if(b.dataset.l){loads=K.clamp(loads+ +b.dataset.l,1,12);upd()}});
   $('#rqGo').onclick=()=>{const to=sites[si];const o=newOrder('req',to,c,qty(),now,pri==='Life safety'?8:pri==='Urgent'?14:24,'State request');o.by=`${STATE_NAME[st]} state logistics (you) · ${pri.toLowerCase()}`;
     // live sourcing from free stock right now
-    const sbOK=true;const cands=DCS.map(d=>{const v=invAt(d.id,now);return{d,km:km(d,to),h:driveH(d,to),av:Math.max(0,v.on[c]-v.al[c])}}).concat(sbOK?SBS.filter(b=>b!==to).map(b=>({d:b,km:km(b,to),h:driveH(b,to),av:Math.max(0,sbAt(b.id,now).on[c]),sb:true})):[]).sort((a,b)=>a.km-b.km);
+    const sbOK=true;const U0=c===3?2:COM[c].unit,flo=v=>Math.max(0,Math.floor(v/U0)*U0);
+    const dcFree=d=>{let m=Infinity;for(let tt=now;tt<=T1+0.01;tt+=1){const v=invAt(d.id,tt);m=Math.min(m,v.on[c]-v.al[c])}return flo(m-inv0[d.id][c]*0.2)};
+    const sbFree=b=>{let m=Infinity;for(let tt=now;tt<=T1+0.01;tt+=1)m=Math.min(m,sbAt(b.id,tt).on[c]);return flo(m)};
+    const cands=DCS.map(d=>({d,km:km(d,to),h:driveH(d,to),av:dcFree(d)})).concat(sbOK?SBS.filter(b=>b!==to).map(b=>({d:b,km:km(b,to),h:driveH(b,to),av:sbFree(b),sb:true})):[]).sort((a,b)=>a.km-b.km);
     o.cands=cands.map(x=>({id:x.d.id,n:x.d.n,mi:mi(x.km),h:x.h,av:x.av}));const U=c===3?2:COM[c].unit;const one=cands.find(x=>x.av>=o.qty);
-    if(one){o.src=[{d:one.d,q:o.qty}];o.pick=one.d.id;o.why=one===cands[0]?`Closest source with enough free stock right now: ${one.d.n}, ${mi(one.km)} mi, about ${Math.round(one.h*10)/10} h by road.`:`${cands[0].d.n} is closer but has only ${fmtQ(c,cands[0].av)} free. ${one.d.n} can fill it in one shipment (${mi(one.km)} mi).`}
+    if(one){o.src=[{d:one.d,q:o.qty}];o.pick=one.d.id;o.why=one===cands[0]?`Closest source with enough free stock right now: ${one.d.n}, ${mi(one.km)} mi, about ${Math.round(one.h*10)/10} h by road.`:`${cands[0].d.n} is closer but has ${cands[0].av?'only '+fmtQ(c,cands[0].av):'none'} free beyond what it has committed${cands[0].sb?'':' and its reserve'}. ${one.d.n} can fill it in one shipment (${mi(one.km)} mi).`}
     else{let left=o.qty;for(const x of cands){if(left<=0)break;const q=Math.min(left,Math.floor(x.av/U)*U);if(q<=0)continue;o.src.push({d:x.d,q});left-=q}
       if(left>0){o.short=left;o.qty-=left}
       if(!o.src.length){K.toast('No free '+COM[c].n.toLowerCase()+' anywhere right now. Vendor restock is on the way.','alert');ORD.pop();return}
-      o.split=o.src.length>1;o.pick=o.src.map(x=>x.d.id).join(' + ');o.why=`No single source had ${fmtQ(c,o.qty+(o.short||0))}. Split across ${o.src.map(x=>x.d.n+' ('+fmtQ(c,x.q)+')').join(' and ')}.`+(o.short?` ${fmtQ(c,o.short)} could not be filled now and is queued for vendor restock.`:'')}
+      o.split=o.src.length>1;o.pick=o.src.map(x=>x.d.id).join(' + ');o.why=(o.src.length>1?`No single source had ${fmtQ(c,o.qty+(o.short||0))}. Split across ${o.src.map(x=>x.d.n+' ('+fmtQ(c,x.q)+')').join(' and ')}.`:`Only ${o.src[0].d.n} had free stock: ${fmtQ(c,o.src[0].q)}.`)+(o.short?` ${fmtQ(c,o.short)} could not be filled now and is queued for vendor restock.`:'')}
     const held=to.type==='pod'&&now<7;const t0=held?7.5:now+(pri==='Life safety'?0.6:1.2);if(held)o.why+=' Dispatch is held until winds at the coast drop below 40 mph.';if(held)o.due=Math.max(o.due,t0+Math.max(...o.src.map(x=>driveH(x.d,to)))+3);
     let k=0;for(const sr of o.src){const n=Math.ceil(sr.q/COM[c].unit);for(let j=0;j<n;j++,k++){const dep=t0+j*0.3,dur=driveH(sr.d,to);const tr={id:'TRK-'+(9000+STATE.extraTrucks.length),o,from:sr.d,to,c,q:Math.min(COM[c].unit,sr.q-j*COM[c].unit),dep,dur,arr:dep+dur,delay:0,carrier:CARR[k%5],bend:0.1};STATE.extraTrucks.push(tr);o.trucks.push(tr)}}
     finishOrder(o);o.autoPod=null;refreshTrucks();if(o.lastArr>o.due){o.lateAt=now;o.late=true;STATE.extraAlerts.push({t:now+0.01,kind:'bad',msg:`${o.id}: fastest delivery (${clockLabel(o.lastArr)}) misses the ${pri.toLowerCase()} due time (${clockLabel(o.due)}). State notified; expedite or a closer source may help.`,oid:o.id,attn:true,until:o.lastArr})}
     STATE.extraAlerts.push({t:now,kind:'acc',msg:`${o.id}: ${STATE_NAME[st]} requested ${fmtQ(c,o.qty)} for ${to.n} (${pri.toLowerCase()}). Sourced from ${o.src.map(x=>x.d.n).join(" + ")}; ETA ${clockLabel(o.lastArr)}.`,oid:o.id});buildHist();dirty=true;
     openOrder(o)}}
-function openASN(p){openSheetRender=null;let nT=p.loads,bol=false;const leg=driveH(VEND,SITE[p.dc]);
+function openASN(p){openSheetRender=null;let nT=p.loads,bol=false,fShown=0;const leg=driveH(VEND,SITE[p.dc]);
   const sh=K.sheet.open(`<div class="sh-title"><div class="t">Advance ship notice</div><div class="s">${p.id} · ${VNAME} → ${SITE[p.dc].n}</div></div>`,
   `<div class="card"><div class="field"><span>Trucks</span><div class="qty"><button data-n="-1" aria-label="Fewer">−</button><span id="aN" class="num"></span><button data-n="1" aria-label="More">+</button></div></div><div class="field"><span>${COM[p.c].n} on this notice</span><b id="aQ" class="num"></b></div><div class="field"><span>First arrival</span><b id="aF" class="num"></b></div></div>
    <div id="aWarn"></div>
    <div class="card" style="margin-top:12px"><div class="row">${icon('file')}<div class="grow small" id="bol">Bill of lading <span style="color:var(--warn)">required</span></div><button class="btn sm" id="bolBtn">Attach</button></div></div>
    <button class="btn pri blk" id="asnGo" style="margin-top:14px" disabled>Send ship notice</button><p class="tiny mut" style="text-align:center;margin:8px 0 0">Trucks appear on the map as soon as they depart.</p>`);
-  const upd=()=>{$('#aN').textContent=nT;$('#aQ').textContent=fmtQ(p.c,nT*COM[p.c].unit);$('#aF').textContent=clockLabel(now+0.6+leg);const d=nT-p.loads;
+  const upd=()=>{$('#aN').textContent=nT;$('#aQ').textContent=fmtQ(p.c,nT*COM[p.c].unit);$('#aF').textContent=clockLabel((fShown=now+0.6+leg));const d=nT-p.loads;
     $('#aWarn').innerHTML=d?`<div class="card" style="margin-top:12px;border-color:rgba(255,181,71,.4);padding:10px 12px"><div class="row small">${icon('alert')}<span>${d<0?`Short-ships the order by ${-d} truckload${d<-1?'s':''}. The balance is reissued to the vendor as a new purchase order.`:`Over the order by ${d} truckload${d>1?'s':''}. Needs approval from the contracting officer before it ships.`}</span></div></div>`:'';
     $('#asnGo').disabled=!bol||d>0;$('#asnGo').textContent=d>0?'Over the order: needs approval':'Send ship notice'};upd();
   sh.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){nT=K.clamp(nT+ +b.dataset.n,1,p.loads+6);upd()}});
   $('#bolBtn').onclick=()=>{bol=true;$('#bol').innerHTML=`<b>BOL-${p.id.slice(3)}.pdf</b> <span class="mut">· 214 KB</span>`;$('#bolBtn').textContent='Replace';upd()};
   $('#asnGo').onclick=()=>{p.trucks.forEach(x=>x.cancel=true);const o=p.o;const user=[];
-    for(let k=0;k<nT;k++){const dep=now+0.6+k*0.25;const tr={id:'VND-'+(800+k),o,from:VEND,to:SITE[p.dc],c:p.c,q:COM[p.c].unit,dep,dur:leg,arr:dep+leg,delay:0,carrier:VNAME+' fleet',bend:0.12,vendor:true};STATE.extraTrucks.push(tr);user.push(tr)}
+    const d0=Math.max(now+0.6,fShown-leg);for(let k=0;k<nT;k++){const dep=d0+k*0.25;const tr={id:'VND-'+(800+k),o,from:VEND,to:SITE[p.dc],c:p.c,q:COM[p.c].unit,dep,dur:leg,arr:dep+leg,delay:0,carrier:VNAME+' fleet',bend:0.12,vendor:true};STATE.extraTrucks.push(tr);user.push(tr)}
     p.user=user;if(nT<p.loads){const rest=p.loads-nT,qU=p.c===3?2:COM[p.c].unit;const np={id:'PO-'+(poSeq++),t:now,dc:p.dc,c:p.c,loads:rest,vendor:VNAME,autoAsn:now+4,trucks:[],follow:p.id};const o2={id:np.id,kind:'vendor',to:SITE[p.dc],c:p.c,qty:rest*qU,created:now,due:now+30,trucks:[],src:[{d:VEND,q:rest*qU}]};np.o=o2;
       for(let k=0;k<rest;k++){const dep=np.autoAsn+1+k*0.3;const tr={id:'VND-'+(900+k),o:o2,from:VEND,to:SITE[p.dc],c:p.c,q:qU,dep,dur:leg,arr:dep+leg,delay:0,carrier:VNAME+' fleet',bend:-0.1,vendor:true};STATE.extraTrucks.push(tr);o2.trucks.push(tr);np.trucks.push(tr)}
       np.trucksLive=()=>np.user||np.trucks;POS.push(np);STATE.extraAlerts.push({t:now+0.01,kind:'warn',msg:`${p.id} short-shipped by ${rest} truckload${rest>1?'s':''}. Balance reissued as ${np.id}; ship notice due by ${clockLabel(np.autoAsn)}.`,po:np.id,attn:true,until:np.autoAsn})}
@@ -441,7 +452,7 @@ function openASN(p){openSheetRender=null;let nT=p.loads,bol=false;const leg=driv
     STATE.asn[p.id]={id:'ASN-'+(5000+(+p.id.slice(3))%1000),n:nT,first:user[0].arr};
     STATE.extraAlerts.push({t:now,kind:'ok',msg:`Ship notice ${STATE.asn[p.id].id} received for ${p.id}: ${nT} truck${nT>1?'s':''} to ${SITE[p.dc].n}, first arrival ${clockLabel(user[0].arr)}.`});buildHist();dirty=true;
     K.sheet.body(`<div class="okmark">${icon('check')}</div><h2 style="text-align:center;margin:0 0 4px;font-size:20px">Ship notice sent</h2><p class="small mut" style="text-align:center;margin:0 0 16px">${STATE.asn[p.id].id} · ${nT} truck${nT>1?'s':''} · first arrival ${clockLabel(user[0].arr)}</p><button class="btn pri blk" id="seeMap">${icon('pin')}Watch the trucks on the map</button>`);
-    $('#seeMap').onclick=()=>{K.sheet.close();go('live');const d=SITE[p.dc];mv.fit([Math.min(VEND.x,d.x)-40,Math.min(VEND.y,d.y)-50,Math.max(VEND.x,d.x)+40,Math.max(VEND.y,d.y)+50]);setPlay(true)}}}
+    $('#seeMap').onclick=()=>{K.sheet.close();(go('live'),topMap());const d=SITE[p.dc];mv.fit([Math.min(VEND.x,d.x)-40,Math.min(VEND.y,d.y)-50,Math.max(VEND.x,d.x)+40,Math.max(VEND.y,d.y)+50]);setPlay(true)}}}
 
 /* ---------------- system view ---------------- */
 function renderSys(){const t=now;const k=kp;
@@ -454,7 +465,7 @@ function renderSys(){const t=now;const k=kp;
    {n:'Carrier GPS API',d:'Truck positions from 5 carriers, every 60 s',m:`${int(act)} trucks reporting`,s:hist(x=>allTrucks().filter(y=>y.dep<=x&&y.arr>x).length)},
    {n:'EDI 856 / 940 / 945',d:'Ship notices and warehouse orders with vendors',m:`${Math.round(allTrucks().filter(y=>y.dep>t-3&&y.dep<=t).length/3)} docs/h`,s:hist(x=>allTrucks().filter(y=>y.dep>x-1&&y.dep<=x).length),warn:lastPO&&t>lastPO.t&&t<lastPO.t+2?`2 retries to ${VNAME}, recovered`:''},
    {n:'DLA GEX',d:'Requisitions to Defense Logistics Agency',m:`${rate(0,6)} msgs/h`,s:hist(x=>Math.max(0,Math.sin(x/5)+1))},
-   {n:'Sunflower',d:'Accountable property: generators, kits',m:`synced ${1+(Math.floor(t*6)%14)} min ago`,s:hist(x=>allTrucks().filter(y=>y.c===3&&y.dep>x-1&&y.dep<=x).length)},
+   {n:'Sunflower',d:'Accountable property: generators, kits',m:`synced ${1+(((Math.floor(t*6)%14)+14)%14)} min ago`,s:hist(x=>allTrucks().filter(y=>y.c===3&&y.dep>x-1&&y.dep<=x).length)},
    {n:'Financial system',d:'Obligations and receipts for reconciliation',m:`${(()=>{const v=(ORD.filter(o=>{const p=podTime(o);return p!=null&&p>t-3&&p<=t}).length+ORD.filter(o=>o.created>t-3&&o.created<=t).length)/3;return v<1&&v>0?'<1':Math.round(v)})()} postings/h`,s:hist(x=>ORD.filter(o=>{const p=podTime(o);return p!=null&&p>x-1&&p<=x}).length)}];
   const rec=ORD.filter(o=>o.created>t-24&&o.created<=t).length+allTrucks().filter(x=>x.arr>t-24&&x.arr<=t).length+ORD.filter(o=>{const p=podTime(o);return p!=null&&p>t-24&&p<=t}).length;
   const held=STATE.disc.filter(d=>d.t>t-24&&d.t<=t).length+((Math.floor(t/7)%3===1&&t>0)?2:0);const pct=rec?(rec-held)/rec*100:100;
@@ -464,19 +475,20 @@ function renderSys(){const t=now;const k=kp;
   <div class="list ifc">${ifs.map(x=>`<div class="li"><div class="ic" style="color:${x.warn?'var(--warn)':'var(--ok)'}">${icon(x.warn?'alert':'sync')}</div><div class="grow"><div class="t" style="font-size:13.5px">${x.n}</div><div class="sub">${x.warn||x.d}</div></div><div class="r"><div class="small num">${x.m}</div>${K.spark(x.s,x.warn?'#ffb547':'#2fd08a').replace('class="sp"','class="sp" style="width:84px;height:24px"')}</div></div>`).join('')}</div>
   <div class="sec"><h3>Parallel run vs current system</h3><span class="tiny mut">records from the last 24 h</span></div>
   <div class="card"><div class="row" style="gap:16px"><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--ok)" stroke-width="4" stroke-dasharray="${pct*0.974} 100" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><div class="grow"><div class="big">${pct.toFixed(held?1:0)}%</div><div class="small ink2">${int(rec)} orders, deliveries and receipts compared · ${int(rec-held)} match${held?` · <span style="color:var(--warn)">${held} held for review</span>`:''}</div></div></div><p class="small mut" style="margin:10px 0 0">Held records are count discrepancies or timing differences; each is reviewed with FEMA. The current system stays the system of record until each region's records match for two event periods in a row.</p></div>
+  <div class="sec"><h3>Access and records</h3></div>
+  <div class="grid" style="grid-template-columns:1fr 1fr">${[['shield','PIV / CAC sign-in'],['users','Separate views for FEMA, states and vendors'],['file','Full audit trail on every change'],['check','Section 508 accessible']].map(x=>`<div class="card row" style="padding:12px">${icon(x[0])}<span class="small" style="font-weight:600">${x[1]}</span></div>`).join('')}</div>
   </div><div>
   <div class="sec" style="margin-top:4px"><h3>Load against FEMA's targets</h3></div>
   <div class="card"><div class="row sb small"><span>Concurrent users on this storm</span><b class="num">${int(k.users)}</b></div><div class="gauge" style="margin:10px 0 24px"><i style="width:${k.users/1000*100}%"></i><div class="mk" style="left:20%"><span>200 threshold</span></div><div class="mk" style="left:40%"><span>400 objective</span></div><div class="mk" style="left:99.5%"><span style="transform:translateX(-90%)">1,000 surge</span></div></div>
   <div class="row sb small"><span>Transactions in this storm, 24 h <span class="mut">(orders, dispatches, receipts, ship notices)</span></span><b class="num">${int(k.tx)}</b></div><div class="gauge" style="margin:10px 0 24px"><i style="width:${Math.min(100,k.tx/10000*100)}%;background:linear-gradient(90deg,#2fd08a,#7cf2c0)"></i><div class="mk" style="left:50%"><span>5,000 threshold</span></div><div class="mk" style="left:99.5%"><span style="transform:translateX(-90%)">10,000 objective</span></div></div>
-  <p class="small mut" style="margin:0">This exercise is one storm served by three centers, so it sits under FEMA's targets; across all of FEMA logistics, about 846 people sign in on a normal day (FEMA's estimate). The system is load-tested before go-live at 1,000 concurrent users and above 10,000 transactions a day, and app servers add capacity automatically as users sign in.</p></div>
-  <div class="sec"><h3>Access and records</h3></div>
-  <div class="grid" style="grid-template-columns:1fr 1fr">${[['shield','PIV / CAC sign-in'],['users','Separate views for FEMA, states and vendors'],['file','Full audit trail on every change'],['check','Section 508 accessible']].map(x=>`<div class="card row" style="padding:12px">${icon(x[0])}<span class="small" style="font-weight:600">${x[1]}</span></div>`).join('')}</div>
+  <p class="small mut" style="margin:0">This exercise is one storm served by three centers. At its peak it reaches about 370 users, above the 200 threshold and under the 400 objective; across all of FEMA logistics, about 846 people sign in on a normal day (FEMA's estimate). The system is load-tested before go-live at 1,000 concurrent users and above 10,000 transactions a day, and app servers add capacity automatically as users sign in.</p></div>
   <div class="sec"><h3>Audit log</h3></div>
   <div class="list feed">${allAlerts().slice(0,6).map(a=>`<div class="it"><div class="grow"><div class="m mono" style="font-size:11.5px">${clockLabel(a.t)} · ${/you|by you|\(you\)/.test(a.msg)||STATE.extraAlerts.includes(a)?'user':'system'} · ${a.msg}</div></div></div>`).join('')}</div>
   </div></div>
   <p class="tiny mut" style="margin:14px 2px">Sample data. Interface names show the kinds of systems this console connects to; there are no live connections. Targets are from FEMA's RFI Amendment 0001 answers. The real network has more distribution centers than the three in this exercise.</p>`}
 
 /* ---------------- routing + loop ---------------- */
+function topMap(){window.scrollTo(0,0);document.querySelectorAll('.view,.main,main,.wrap,#v-live').forEach(e=>{e.scrollTop=0})}
 const go=K.tabs(id=>{curTab=id;dirty=true;if(id==='live')setTimeout(()=>mv.resize(),0)});
 function renderPanels(){applyExp();kp=kpis(now);evtCard(now);
   tl.value=now;tl.style.setProperty('--p',((now-T0)/(T1-T0)*100)+'%');$('#clock').textContent=clockLabel(now);$('#hlabel').textContent=hLabel(now);
