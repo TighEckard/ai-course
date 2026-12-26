@@ -2,101 +2,188 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SwarmTalk: natural-language control of small UAV and UGV (demo)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SwarmTalk: run a drone and a ground robot by talking to them</title>
+<meta name="description" content="Interactive simulation: give a drone and a ground robot orders in plain English. A separate non-AI safety layer can always overrule them.">
 <style>
-:root{--bg:#0f1720;--panel:#16212c;--line:#2a3a4a;--txt:#dce6ef;--mut:#8aa0b4;--acc:#4fb3ff;--ok:#5fd38d;--warn:#ffb648;--bad:#ff6b6b}
+:root{--bg:#0b1219;--panel:#121c26;--panel2:#16232f;--line:#24364a;--txt:#e3ecf4;--mut:#8ea4b8;--acc:#4fb3ff;--uav:#4fb3ff;--ugv:#5fd38d;--ok:#5fd38d;--warn:#ffb648;--bad:#ff6b6b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,Segoe UI,Arial,sans-serif}
-header{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header h1{font-size:17px;margin:0}
-header .sub{color:var(--mut);font-size:12px}
-.wrap{display:grid;grid-template-columns:minmax(560px,1fr) 420px;gap:10px;padding:10px}
-@media(max-width:1100px){.wrap{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
-canvas{width:100%;height:auto;background:#1b2a1e;border-radius:6px;display:block}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.chat{height:330px;overflow-y:auto;font-size:13px}
-.msg{margin:6px 0;padding:6px 8px;border-radius:6px}
-.msg.u{background:#22364a}
-.msg.a{background:#1d2b22;border-left:3px solid var(--ok)}
-.msg.s{background:#2d2416;border-left:3px solid var(--warn)}
-.msg .who{font-size:11px;color:var(--mut)}
-input[type=text]{flex:1;min-width:200px;background:#0c131a;border:1px solid var(--line);color:var(--txt);padding:8px;border-radius:6px;font-size:14px}
-button{background:#22364a;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px}
-button:hover{border-color:var(--acc)}
-button.pri{background:#1f5f8f}
-.chips button{font-size:12px;padding:4px 8px;margin:2px}
-pre.trace{background:#0c131a;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:11.5px;height:210px;overflow:auto;white-space:pre-wrap;margin:6px 0 0}
-table{border-collapse:collapse;width:100%;font-size:12.5px}
-td,th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left}
-.tag{display:inline-block;padding:1px 6px;border-radius:9px;font-size:11px;background:#22364a}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.note{color:var(--mut);font-size:12px}
-label{font-size:13px}
-h2{font-size:14px;margin:4px 0 6px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--acc)}
+.top{padding:18px 16px 10px;max-width:1280px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+h1{font-size:clamp(24px,5.4vw,38px);line-height:1.12;margin:8px 0 8px;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--acc)}
+.lede{color:#c2d1de;font-size:clamp(15px,3.8vw,18px);margin:0 0 14px;max-width:760px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:10px;padding:11px 16px;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:linear-gradient(180deg,#2a8be0,#1d6fbd);border-color:#3a9cf0;color:#fff}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin:12px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
+.wrap{max-width:1280px;margin:0 auto;padding:6px 10px 30px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:12px;align-items:start}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.wrap>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stage{position:sticky;top:8px}
+@media(max-width:980px){.stage{position:static}}
+.mapbox{position:relative;border-radius:10px;overflow:hidden;background:#17261b;touch-action:manipulation}
+canvas#map{display:block;width:100%;max-width:100%}
+.cap{position:absolute;left:8px;right:8px;top:8px;background:rgba(8,14,20,.86);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(120,170,220,.25);border-radius:10px;padding:9px 11px;display:none}
+.cap.on{display:block}
+.cap .step{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--acc);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cap .step button{background:none;border:0;color:var(--mut);font:600 12px system-ui;cursor:pointer;padding:2px 4px}
+.cap .ttl{font-weight:700;font-size:16px;margin:2px 0 1px}
+.cap .dsc{font-size:13.5px;color:#c6d4e0}
+.cap .say{margin-top:6px;font:500 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#1b3550;border-radius:7px;padding:5px 8px;color:#fff;display:none}
+.cap .say.on{display:block}
+.cap .say::before{content:"🗣  "}
+.ff{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font:700 12px system-ui;padding:3px 8px;border-radius:20px;display:none}
+.ff.on{display:block}
+.simtag{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.5);color:#cfd8e0;font:600 11px system-ui;padding:3px 8px;border-radius:20px}
+.cmd{display:flex;gap:8px;margin-top:10px}
+.cmd input{flex:1;min-width:0;background:#0a1118;border:1px solid var(--line);color:var(--txt);padding:12px 12px;border-radius:10px;font-size:16px}
+.cmd input:focus{outline:none;border-color:var(--acc)}
+.cmd.glow input{border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,179,255,.25)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;background:#14273a;border:1px solid #23415e;color:#cfe3f5;border-radius:20px;padding:7px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.chips button:hover{border-color:var(--acc)}
+.trouble{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 7px}
+.lbl small{font-weight:500;letter-spacing:0;text-transform:none}
+.tbtns{display:flex;gap:7px;flex-wrap:wrap}
+.tbtns button{background:#2a1f14;border:1px solid #5a4126;color:#ffd8a8;border-radius:9px;padding:8px 11px;font-size:13.5px;cursor:pointer}
+.tbtns button.on{background:#5a3a12;border-color:var(--warn);color:#fff}
+.tbtns button:hover{border-color:var(--warn)}
+.side{display:flex;flex-direction:column;gap:12px}
+.veh{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vc{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
+.vc .n{font-weight:700;display:flex;align-items:center;gap:7px}
+.vc .s{font-size:13.5px;color:#c9d6e2;margin:3px 0 6px;min-height:19px}
+.bar{height:6px;background:#0a1118;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.vc .m{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.feed{height:340px;overflow-y:auto;font-size:14px;padding-right:2px}
+@media(max-width:980px){.feed{height:300px}}
+.msg{margin:7px 0;padding:8px 10px;border-radius:10px}
+.msg.u{background:#1d3550;margin-left:18%}
+.msg.a{background:#15281d;border-left:3px solid var(--ok)}
+.msg.s{background:#2c2213;border-left:3px solid var(--warn)}
+.msg .who{font-size:11.5px;color:var(--mut);margin-bottom:2px}
+.why{display:grid;gap:8px}
+.why div{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#c9d6e2}
+.why b{color:var(--txt)}
+.why .ic{flex:none;width:28px;height:28px;border-radius:8px;background:#163049;display:grid;place-items:center;font-size:15px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+details summary{cursor:pointer;font-weight:700;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:" ▸";color:var(--mut)}
+details[open] summary::after{content:" ▾"}
+details .sub{color:var(--mut);font-size:12.5px;font-weight:500}
+pre.trace{background:#0a1118;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;height:220px;overflow:auto;white-space:pre-wrap;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
+td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
+.note{color:var(--mut);font-size:12.5px}
+.tech label{font-size:13px;margin-right:12px;display:inline-flex;gap:5px;align-items:center}
+.tech select{background:#0a1118;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:3px}
+code{font-size:12px;background:#0a1118;padding:1px 4px;border-radius:4px}
+.foot{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:12.5px}
 </style>
 </head>
 <body>
-<header>
-  <h1>SwarmTalk</h1>
-  <span class="sub">Natural-language tasking of a small UAV and a small UGV through one tool layer, with a non-AI safety layer underneath. Simulated area, illustrative data.</span>
-</header>
-<div class="wrap">
-  <div>
-    <div class="card">
-      <canvas id="map" width="1000" height="700"></canvas>
-      <div class="row" style="margin-top:8px">
-        <label><input type="checkbox" id="gnss"> GNSS denied (dead reckoning + landmark fixes)</label>
-        <label><input type="checkbox" id="sensors" checked> Show sensor footprints</label>
-        <span class="note">Speed</span>
-        <select id="speed"><option value="1">1x</option><option value="4" selected>4x</option><option value="10">10x</option></select>
-      </div>
-      <div class="row" style="margin-top:6px">
-        <span class="note">Fault injection:</span>
-        <button id="fBatt">UAV battery to 18%</button>
-        <button id="fLink">Cut UGV link 40 s</button>
-        <button id="fGarble">Send an unclear command</button>
-        <button id="reset">Reset</button>
-      </div>
-    </div>
-    <div class="card" style="margin-top:10px">
-      <h2>Assets</h2>
-      <table id="assets"></table>
-      <p class="note" style="margin:6px 0 0">Filled marker = true position. Hollow ring = where the vehicle thinks it is. With GNSS off the two drift apart until the vehicle sees a known landmark.</p>
-    </div>
+<div class="top">
+  <div class="brand"><span class="dot"></span>SwarmTalk · live simulation</div>
+  <h1>Run a drone and a ground robot <em>just by talking to them.</em></h1>
+  <p class="lede">Type an order the way you'd say it to a person. The system decides which robot should go, plans the route, does the job and reports back. A separate safety system that uses no AI watches every move and can always overrule it.</p>
+  <div class="cta">
+    <button class="btn pri" id="tourBtn">▶ Watch it work (1 min)</button>
+    <button class="btn" id="tryBtn">Try it yourself</button>
   </div>
-  <div>
-    <div class="card">
-      <h2>Operator</h2>
-      <div class="chat" id="chat"></div>
-      <div class="row" style="margin-top:6px">
-        <input type="text" id="cmd" placeholder="e.g. drone, go to the pier and tell me what you see">
-        <button class="pri" id="send">Send</button>
-      </div>
-      <div class="chips" style="margin-top:6px" id="chips"></div>
-    </div>
-    <div class="card" style="margin-top:10px">
-      <h2>Agent trace (tool calls)</h2>
-      <pre class="trace" id="trace"></pre>
-    </div>
-    <div class="card" style="margin-top:10px">
-      <h2>How this demo works</h2>
-      <p class="note" style="margin:0">Each command becomes a short plan of tool calls (<code>goto</code>, <code>move_relative</code>, <code>observe</code>, <code>find_object</code>, <code>follow</code>, <code>hold</code>, <code>return_home</code>, <code>status</code>) exposed the same way on every vehicle, in the style of Model Context Protocol tools. A safety layer that does not use AI checks every call (geofence, battery reserve, terrain limits, link loss, confidence) and can refuse, ask for confirmation, or take over. In this browser demo a small rule-based parser stands in for the on-board language model, so wording outside its patterns gets a clarifying question. Detections are simulated with range-dependent misses and color errors and are reported with confidence.</p>
-    </div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--uav)"></i>Drone-1 (flies)</span>
+    <span><i class="sw" style="background:var(--ugv);border-radius:3px"></i>Rover-1 (drives)</span>
+    <span><i class="sw" style="border:2px solid #fff;background:none"></i>Ring = where the robot thinks it is</span>
   </div>
 </div>
+
+<div class="wrap">
+  <div class="stage card">
+    <div class="mapbox" id="mapbox">
+      <canvas id="map"></canvas>
+      <div class="cap" id="cap">
+        <div class="step"><span id="capStep">Step 1 of 6</span><button id="skip">Skip tour ✕</button></div>
+        <div class="ttl" id="capTtl"></div>
+        <div class="dsc" id="capDsc"></div>
+        <div class="say" id="capSay"></div>
+      </div>
+      <div class="ff" id="ff">⏩ fast-forward</div>
+      <div class="simtag">Simulation</div>
+    </div>
+    <div class="cmd" id="cmdrow">
+      <input type="text" id="cmd" placeholder="Tell the robots what to do…" autocomplete="off" enterkeyhint="send">
+      <button class="btn pri" id="send">Send</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="trouble">
+      <p class="lbl">Cause a problem <small>· see how it stays safe</small></p>
+      <div class="tbtns">
+        <button id="fBatt">🔋 Drain drone battery</button>
+        <button id="fLink">📡 Cut rover's radio</button>
+        <button id="fGnss">🛰 Jam GPS</button>
+        <button id="fGarble">❓ Give a vague order</button>
+        <button id="reset" style="background:#16232f;border-color:var(--line);color:var(--txt)">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="veh" id="veh"></div>
+    <div class="card">
+      <p class="lbl">Conversation</p>
+      <div class="feed" id="chat"></div>
+    </div>
+    <div class="card">
+      <p class="lbl">Why it matters</p>
+      <div class="why">
+        <div><span class="ic">👤</span><span><b>One person, several robots.</b> No joysticks and no special training. Orders are plain sentences.</span></div>
+        <div><span class="ic">🧠</span><span><b>It picks the right robot.</b> Boats on the water go to the drone. A person walking goes to the rover to save drone battery.</span></div>
+        <div><span class="ic">🛡</span><span><b>Safety the AI can't argue with.</b> Battery reserve, no-go zones and lost radio are handled by simple fixed rules that always win.</span></div>
+        <div><span class="ic">🛰</span><span><b>Keeps working without GPS.</b> It estimates its position and corrects itself at known landmarks.</span></div>
+      </div>
+    </div>
+    <details id="hood">
+      <summary>Under the hood <span class="sub">· for engineers</span></summary>
+      <div class="tech" style="margin-top:8px">
+        <label><input type="checkbox" id="gnss"> GNSS denied (dead reckoning + landmark fixes)</label>
+        <label><input type="checkbox" id="sensors" checked> Sensor footprints</label>
+        <label>Speed <select id="speed"><option value="1">1x</option><option value="4" selected>4x</option><option value="10">10x</option></select></label>
+      </div>
+      <table id="assets"></table>
+      <p class="note" style="margin:6px 0 0">Filled marker = true position. Hollow ring = vehicle's own estimate. With GNSS denied the two drift apart until the vehicle recognizes a mapped landmark.</p>
+      <p class="lbl" style="margin-top:12px">Agent trace (tool calls + safety verdicts)</p>
+      <pre class="trace" id="trace"></pre>
+      <p class="note" style="margin:0">Each order becomes a short plan of tool calls (<code>goto</code>, <code>move_relative</code>, <code>observe</code>, <code>find_object</code>, <code>follow</code>, <code>hold</code>, <code>return_home</code>, <code>status</code>) exposed identically on every vehicle, in the style of Model Context Protocol tools. A deterministic safety layer checks every call (geofence, battery reserve with 20% return threshold, terrain/water limits, minimum altitude, link-loss watchdog, parse confidence) and can refuse, ask, or take control. The same tool layer has been exercised as real MAVLink 2 messages (position targets, RTL, loiter) against stub UAV and UGV endpoints, with the safety gate in front. In this browser demo a small rule-based parser stands in for the on-board language model, so wording outside its patterns gets a clarifying question. Detections are simulated with range-dependent misses and color confusion and are always reported with confidence.</p>
+    </details>
+  </div>
+</div>
+<div class="foot">Simulated area and illustrative data. Vehicle speeds, sensor ranges and detection errors are modeled, not recorded.</div>
+
 <script>
 // ---------- seeded RNG ----------
 let seed=7;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function gauss(){let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 // ---------- world (meters) ----------
 const W=2000,H=1400;
-const cv=document.getElementById('map'),cx=cv.getContext('2d');const S=cv.width/W;
+const cv=document.getElementById('map'),cx=cv.getContext('2d');
 const water={x:1650,y:0,w:350,h:1400};
 const roads=[[100,1250,1600,1250],[300,200,300,1250],[300,200,1600,200],[900,200,900,1250],[300,700,1600,700],[1600,200,1600,1250]];
 const runway={x:420,y:330,w:420,h:60};
-const LM={ // landmarks (known map features, used for named go-to and visual fixes)
+const LM={
  home:{x:150,y:1250,label:'Base'},
  gate:{x:300,y:1250,label:'Main gate'},
  runway:{x:630,y:360,label:'Runway'},
@@ -109,10 +196,12 @@ const LM={ // landmarks (known map features, used for named go-to and visual fix
  'boat ramp':{x:1660,y:1150,label:'Boat ramp'}
 };
 const buildings=[{x:640,y:470,w:130,h:90},{x:1080,y:500,w:150,h:110},{x:440,y:440,w:40,h:40},{x:1360,y:1040,w:70,h:60}];
+const trees=[];{let s=3;const r=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};for(let i=0;i<140;i++){const x=r()*1640,y=r()*1400;if(Math.abs(y-1250)<30||Math.abs(x-300)<30||Math.abs(x-900)<30||Math.abs(y-700)<30||Math.abs(y-200)<30||Math.abs(x-1600)<30)continue;if(x>400&&x<860&&y>310&&y<410)continue;if(buildings.some(b=>x>b.x-20&&x<b.x+b.w+20&&y>b.y-20&&y<b.y+b.h+20))continue;if(x>1050&&x<1260&&y>820&&y<940)continue;trees.push({x,y,r:8+r()*10})}}
 const pier={x:1650,y:600,w:150,h:40};
-let objects=[],leaders=[],assets=[],t=0,speedMul=4;
+let objects=[],leaders=[],assets=[],t=0,speedMul=4,dets=[];
+const NAMES={'Drone-1':'Drone-1','Rover-1':'Rover-1'};
 function resetWorld(){
- seed=7;t=0;
+ seed=7;t=0;dets=[];
  objects=[
   {id:'o1',cls:'van',color:'red',x:1180,y:860},{id:'o2',cls:'sedan',color:'white',x:1130,y:900},{id:'o3',cls:'pickup',color:'gray',x:1200,y:905},
   {id:'o4',cls:'truck',color:'tan',x:1420,y:1110},{id:'o5',cls:'sedan',color:'black',x:1100,y:850},
@@ -122,22 +211,29 @@ function resetWorld(){
   {id:'o12',cls:'debris',color:'gray',x:700,y:350,structure:1},{id:'o13',cls:'van',color:'white',x:1160,y:620},
   {id:'o14',cls:'person',color:'blue jacket',x:1120,y:640},{id:'o15',cls:'forklift',color:'yellow',x:1200,y:630}
  ];
- // moving leaders
  leaders=[
   {id:'L1',cls:'person',color:'blue jacket',name:'person in the blue jacket',path:[[1000,760],[1000,1000],[1250,1000],[1250,760]],seg:0,s:0,v:1.4,x:1000,y:760},
   {id:'L2',cls:'pickup',color:'white',name:'white pickup',path:[[300,700],[900,700],[900,1250],[300,1250]],seg:0,s:0,v:6,x:300,y:700}
  ];
  assets=[
-  mk('UAV-1','uav','drone',150,1230,12,0.98),
-  mk('UGV-1','ugv','car',170,1265,5,1)
+  mk('Drone-1','uav','drone',150,1230,12,0.98),
+  mk('Rover-1','ugv','rover',170,1265,5,1)
  ];
+ focusId=null;
+ document.getElementById('gnss').checked=false;syncGnssBtn();
  chat.innerHTML='';trace.textContent='';
- say('a','SwarmTalk','Two assets online: UAV-1 (quadcopter, 40 m altitude, 130 m sensor radius) and UGV-1 (RC-scale ground vehicle, roads and open ground only, 70 m forward camera, sweeps 360° when asked to look). Give a task in plain English, or name a vehicle ("drone, ..." / "car, ...").');
+ say('a','SwarmTalk','Two robots ready at Base. <b>Drone-1</b> flies at 40 m and sees about 130 m around it. <b>Rover-1</b> drives on roads and open ground with a forward camera. Tell them what to do, or tap a suggestion.',true);
 }
-function mk(id,type,nick,x,y,v,b){return {id,type,nick,x,y,ex:x,ey:y,hd:-Math.PI/2,v,alt:type==='uav'?40:0,batt:b,task:null,status:'idle',link:true,linkDownUntil:0,odom:0,sensorR:type==='uav'?130:70,fov:type==='uav'?Math.PI*2:Math.PI*0.7,lastFix:null,log:[]}}
+function mk(id,type,nick,x,y,v,b){return {id,type,nick,x,y,ex:x,ey:y,hd:-Math.PI/2,v,alt:type==='uav'?40:0,batt:b,task:null,status:'idle',link:true,linkDownUntil:0,odom:0,sensorR:type==='uav'?130:70,fov:type==='uav'?Math.PI*2:Math.PI*0.7,lastFix:null,trail:[],bubble:null,log:[]}}
 // ---------- UI helpers ----------
 const chat=document.getElementById('chat'),trace=document.getElementById('trace');
-function say(k,who,txt){const d=document.createElement('div');d.className='msg '+k;d.innerHTML='<div class="who">'+who+' · T+'+fmtT(t)+'</div>'+txt;chat.appendChild(d);chat.scrollTop=1e9}
+function say(k,who,txt,noBubble){const d=document.createElement('div');d.className='msg '+k;d.innerHTML='<div class="who">'+who+' · T+'+fmtT(t)+'</div>'+txt;chat.appendChild(d);chat.scrollTop=1e9;
+ if(noBubble)return;
+ const id=who.split(' ')[0];const a=assets.find(x=>x.id===id);const plain=txt.replace(/<[^>]+>/g,'');
+ if(a)a.bubble={text:plain,warn:k==='s',until:performance.now()+Math.min(11000,3500+plain.length*45)};
+ else if(k==='s'||who==='SwarmTalk')sysBubble={text:plain,until:performance.now()+Math.min(11000,3500+plain.length*45)};
+}
+let sysBubble=null;
 function tr(o){trace.textContent+=(typeof o==='string'?o:JSON.stringify(o))+'\n';trace.scrollTop=1e9}
 function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -150,8 +246,8 @@ const CLASSES=['fishing boat','small boat','boat','van','sedan','car','pickup','
 function parse(text){
  let s=text.toLowerCase().replace(/[?.!]/g,' ').replace(/\s+/g,' ').trim();
  let who=null;
- const m0=s.match(/^(drone|uav|uav-1|uav 1|car|ugv|ugv-1|ugv 1|rover|all|everyone|both)\b[ ,:]*/);
- if(m0){const w=m0[1];who=/drone|uav/.test(w)?'UAV-1':/car|ugv|rover/.test(w)?'UGV-1':'all';s=s.slice(m0[0].length)}
+ const m0=s.match(/^(drone|drone-1|drone 1|uav|uav-1|uav 1|car|rover|rover-1|rover 1|robot|ugv|ugv-1|ugv 1|all|everyone|both)\b[ ,:]*/);
+ if(m0){const w=m0[1];who=/drone|uav/.test(w)?'Drone-1':/car|ugv|rover|robot/.test(w)?'Rover-1':'all';s=s.slice(m0[0].length)}
  const steps=[];let conf=0;
  const parts=s.split(/,? (?:and then|then|and) /);
  for(let p of parts){
@@ -180,36 +276,35 @@ function parse(text){
 }
 // ---------- asset selection (agent decides who does it) ----------
 function pickAsset(steps){
- const needsWater=steps.some(s=>s.args&&s.args.place&&(s.args.place==='pier'||s.args.place==='boat ramp'));
  const lookWater=steps.some(s=>s.tool==='find_object'&&s.args.cls&&/boat/.test(s.args.cls));
  const vertical=steps.some(s=>s.args&&(s.args.dir==='up'||s.args.dir==='down'));
  const fol=steps.find(s=>s.tool==='follow');
  const avail=assets.filter(a=>a.link&&a.status!=='rtl-forced');
- if(vertical||lookWater)return [assets[0],vertical?'altitude change needs the UAV':'boats are on the water, so the UAV can see them; the UGV cannot get there'];
- if(fol){const L=leaders.find(l=>l.id===fol.args.target);const a=L.cls==='person'?assets[1]:assets[0];return [a,L.cls==='person'?'a walking person is easy for the UGV to keep up with and it saves UAV battery':'a vehicle moves at road speed, so the UAV keeps up better']}
- // choose the one with lower time to first goal, prefer UGV when tie to save UAV battery
+ if(vertical||lookWater)return [assets[0],vertical?'altitude change needs the drone':'boats are on the water, so the drone can see them; the rover cannot get there'];
+ if(fol){const L=leaders.find(l=>l.id===fol.args.target);const a=L.cls==='person'?assets[1]:assets[0];return [a,L.cls==='person'?'a walking person is easy for the rover to keep up with and it saves drone battery':'a vehicle moves at road speed, so the drone keeps up better']}
  const g=steps.find(s=>s.tool==='goto');
  if(g){const p=g.args.place?LM[g.args.place]:g.args;let best=null,bt=1e9;for(const a of avail){if(a.type==='ugv'&&inWater(p.x,p.y))continue;let tt=dist(a,p)/a.v*(a.type==='ugv'?1.25:1);if(a.type==='uav'&&a.batt<0.35)tt*=3;if(tt<bt){bt=tt;best=a}}if(best)return [best,'fastest to reach '+(g.args.place||'that grid')+' ('+Math.round(bt)+' s est.)']}
  return [avail.find(a=>a.type==='uav')||avail[0],'default'];
 }
 // ---------- safety layer (no AI) ----------
 function safety(a,step){
- if(!a.link)return {ok:false,why:a.id+' link is down; the vehicle is holding and will return home if the link stays down 60 s'};
+ if(!a.link)return {ok:false,why:a.id+' has no radio link; it is holding and will drive home on its own if the link stays down 60 s'};
  if(step.tool==='goto'){const p=step.args.place?LM[step.args.place]:step.args;
-  if(p.x<0||p.y<0||p.x>W||p.y>H)return {ok:false,why:'target is outside the 2 km operating geofence'};
-  if(a.type==='ugv'&&inWater(p.x,p.y))return {ok:false,why:'target is on water; UGV-1 cannot drive there'};
+  if(p.x<0||p.y<0||p.x>W||p.y>H)return {ok:false,why:'that point is outside the 2 km operating boundary (geofence)'};
+  if(a.type==='ugv'&&inWater(p.x,p.y))return {ok:false,why:'that is on the water; Rover-1 cannot drive there'};
   const need=a.type==='uav'?(dist(a,p)+dist(p,LM.home))/a.v/1500:0;
   if(a.type==='uav'&&a.batt-need<0.2)return {ok:false,why:'not enough battery to get there and back with a 20% reserve'};}
- if(step.tool==='move_relative'&&a.type==='ugv'&&(step.args.dir==='up'||step.args.dir==='down'))return {ok:false,why:'UGV-1 cannot change altitude'};
- if(step.tool==='move_relative'&&a.type==='uav'&&step.args.dir==='down'&&a.alt-step.args.meters<15)return {ok:false,why:'would go below the 15 m minimum altitude'};
+ if(step.tool==='move_relative'&&a.type==='ugv'&&(step.args.dir==='up'||step.args.dir==='down'))return {ok:false,why:'Rover-1 cannot change altitude'};
+ if(step.tool==='move_relative'&&a.type==='uav'&&step.args.dir==='down'&&a.alt-step.args.meters<15)return {ok:false,why:'that would go below the 15 m minimum altitude'};
  return {ok:true};
 }
 // ---------- command handling ----------
+let focusId=null;
 function handle(text){
- say('u','Operator',escapeHTML(text));
+ say('u','You',escapeHTML(text),true);
  const P=parse(text);
  tr('> '+text);
- if(!P.ok){tr({parse:'low_confidence',steps:P.steps});say('s','SwarmTalk','I am not sure what you want me to do. Did you mean one of: go to a place ("go to the hangar"), report what is there ("what do you see at the pier"), look for something ("is there a red van near the parking lot"), move ("move left 10 m"), or follow ("follow the white pickup")? Nothing was sent to the vehicles.');return}
+ if(!P.ok){tr({parse:'low_confidence',steps:P.steps});say('s','SwarmTalk','Not sure what you want, so nothing was sent to the robots. Try: go somewhere ("go to the hangar"), report ("what do you see at the pier"), search ("is there a red van near the parking lot"), move ("move left 10 m") or follow ("follow the white pickup").');return}
  let targets=[];let why='';
  if(P.who==='all'){targets=assets.slice();why='operator addressed all assets'}
  else if(P.who){targets=[assets.find(a=>a.id===P.who)];why='operator named '+P.who}
@@ -217,9 +312,10 @@ function handle(text){
  else{const [a,w]=pickAsset(P.steps);targets=[a];why=w}
  for(const a of targets){
   tr({assign:a.id,reason:why});
-  const plan=[];for(const st of P.steps){const sf=safety(a,st);tr({tool:st.tool,args:st.args,asset:a.id,safety:sf.ok?'pass':'refused: '+sf.why});if(!sf.ok){say('s',a.id,'Cannot do that: '+sf.why+'.');return}plan.push(st)}
+  if(targets.length===1&&!P.who&&why!=='default')say('a','SwarmTalk','Sending <b>'+a.id+'</b>: '+why+'.',true);
+  const plan=[];for(const st of P.steps){const sf=safety(a,st);tr({tool:st.tool,args:st.args,asset:a.id,safety:sf.ok?'pass':'refused: '+sf.why});if(!sf.ok){say('s',a.id+' safety check','Refused: '+sf.why+'.');return}plan.push(st)}
   if(!plan.length)continue;
-  a.queue=plan;a.queueText=text;nextStep(a,true);
+  a.queue=plan;a.queueText=text;if(targets.length===1)focusId=a.id;nextStep(a,true);
  }
 }
 function escapeHTML(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
@@ -232,40 +328,43 @@ function nextStep(a,first){
   a.task={kind:'goto',x:px,y:py,name:st.args.place?LM[st.args.place].label:'grid '+p.x+' '+p.y};a.status='en route';
   if(first)say('a',a.id,'On my way to '+a.task.name+', about '+Math.round(Math.hypot(px-a.ex,py-a.ey))+' m. ETA '+Math.round(Math.hypot(px-a.ex,py-a.ey)/a.v/ (a.type==='ugv'?0.8:1))+' s.');return}
  if(st.tool==='move_relative'){const d=st.args.dir,m=st.args.meters;let dx=0,dy=0;
-  if(d==='up'||d==='down'){a.alt+=d==='up'?m:-m;say('a',a.id,'Altitude now '+a.alt+' m.');a.sensorR=Math.min(220,Math.max(60,a.alt*3.2));nextStep(a);return}
+  if(d==='up'||d==='down'){a.alt+=d==='up'?m:-m;say('a',a.id,'Altitude now '+a.alt+' m. Camera now covers about '+Math.round(Math.min(220,Math.max(60,a.alt*3.2)))+' m.');a.sensorR=Math.min(220,Math.max(60,a.alt*3.2));nextStep(a);return}
   if(d.startsWith('turn_')){a.hd+=d==='turn_left'?-Math.PI/2:d==='turn_right'?Math.PI/2:Math.PI;say('a',a.id,'Turned '+d.slice(5)+'. Facing '+bearingWord(Math.cos(a.hd),Math.sin(a.hd))+'.');nextStep(a);return}
   if(st.args.frame==='global'){dx=d==='east'?m:d==='west'?-m:0;dy=d==='south'?m:d==='north'?-m:0}
   else{const f=d==='forward'||d==='ahead'?0:d==='right'?Math.PI/2:d==='left'?-Math.PI/2:Math.PI;dx=Math.cos(a.hd+f)*m;dy=Math.sin(a.hd+f)*m}
   a.task={kind:'goto',x:a.ex+dx,y:a.ey+dy,name:m+' m '+d,rel:1,keepHd:st.args.frame==='body'};a.status='moving';say('a',a.id,'Moving '+m+' m '+d+'.');return}
  if(st.tool==='observe'){a.task={kind:'observe',until:t+8,hits:{},focus:st.args.focus};a.status='observing';return}
  if(st.tool==='find_object'){a.task={kind:'find',until:t+8,hits:{},q:st.args};a.status='looking';return}
- if(st.tool==='follow'){const L=leaders.find(l=>l.id===st.args.target);a.task={kind:'follow',L,standoff:st.args.standoff_m,lost:0};a.status='following';say('a',a.id,'Following the '+L.name+' at about '+st.args.standoff_m+' m. Say "stop" to end.');return}
+ if(st.tool==='follow'){const L=leaders.find(l=>l.id===st.args.target);a.task={kind:'follow',L,standoff:st.args.standoff_m,lost:0,t0:t};a.status='following';say('a',a.id,'Following the '+L.name+' at about '+st.args.standoff_m+' m. Say "stop" to end.');return}
 }
-function statusText(a){const [lm,d]=nearestLM({x:a.ex,y:a.ey});return a.id+': '+a.status+', battery '+Math.round(a.batt*100)+'%, link '+(a.link?'good':'down')+(a.type==='uav'?', altitude '+a.alt+' m':'')+'. Position '+Math.round(d)+' m '+bearingWord(a.ex-LM[lm].x,a.ey-LM[lm].y)+' of '+LM[lm].label+(gnssDenied()?' (GNSS denied; estimated error about '+Math.round(dist(a,{x:a.ex,y:a.ey})+3)+' m)':'')+'.'}
+function statusText(a){const [lm,d]=nearestLM({x:a.ex,y:a.ey});return a.id+': '+plainStatus(a)+', battery '+(a.type==='uav'?Math.round(a.batt*100):95)+'%, radio '+(a.link?'good':'down')+(a.type==='uav'?', altitude '+a.alt+' m':'')+'. Position '+Math.round(d)+' m '+bearingWord(a.ex-LM[lm].x,a.ey-LM[lm].y)+' of '+LM[lm].label+(gnssDenied()?' (GPS jammed; estimated error about '+Math.round(dist(a,{x:a.ex,y:a.ey})+3)+' m)':'')+'.'}
 const gnssDenied=()=>document.getElementById('gnss').checked;
+function plainStatus(a){return ({'idle':'ready for orders','en route':(a.task&&a.task.name?'heading to '+a.task.name:'on the way'),'observing':'looking around','looking':'searching','following':'following target','holding':'holding position','returning':'heading home','rtl-forced':'safety return to base','lost-link':'radio lost, holding','landed/parked':(a.type==='uav'?'landed at base':'parked at base'),'moving':'moving'})[a.status]||a.status}
 // ---------- sensing ----------
 function visible(a,o){const d=dist(a,o);if(d>a.sensorR)return 0;if(a.type==='ugv'){let ang=Math.atan2(o.y-a.y,o.x-a.x)-a.hd;ang=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(ang)>a.fov/2)return 0}
  return 0.92*Math.sqrt(1-d/a.sensorR)}
 function sense(a){const seen=[];for(const o of objects.concat(leaders)){const p=visible(a,o);if(p>0&&rnd()<p){let col=o.color;if(rnd()<0.25*(1-p))col=COLORS[Math.floor(rnd()*7)];let cls=o.cls;if(rnd()<0.2*(1-p)&&/sedan|pickup|van/.test(cls))cls=['sedan','pickup','van'][Math.floor(rnd()*3)];seen.push({id:o.id,cls,color:col,x:o.x,y:o.y,p})}}return seen}
 function accumulate(a){for(const s of sense(a)){const h=a.task.hits[s.id]||(a.task.hits[s.id]={n:0,votes:{},x:s.x,y:s.y});h.n++;const k=s.color+'|'+s.cls;h.votes[k]=(h.votes[k]||0)+1}}
-function summarize(hits,frames){const out=[];for(const id in hits){const h=hits[id];let best=null,bn=0;for(const k in h.votes)if(h.votes[k]>bn){bn=h.votes[k];best=k}const [color,cls]=best.split('|');const conf=Math.min(0.99,(h.n/frames)*0.6+(bn/h.n)*0.4);if(h.n>=2)out.push({id,color,cls,conf,x:h.x,y:h.y})}return out}
+function summarize(hits,frames){const out=[];for(const id in hits){const h=hits[id];let best=null,bn=0;for(const k in h.votes)if(h.votes[k]>bn){bn=h.votes[k];best=k}const [color,cls]=best.split('|');const conf=Math.min(0.98,(bn/h.n)*(1-Math.exp(-h.n/5))*(0.55+0.45*Math.min(1,h.n/frames*2.2)));if(h.n>=2)out.push({id,color,cls,conf,x:h.x,y:h.y})}return out}
+function objPos(id){const o=objects.find(o=>o.id===id)||leaders.find(o=>o.id===id);return o}
+function pushDets(r,hl){const until=t+60;for(const o of r){dets.push({id:o.id,label:o.color+' '+o.cls,conf:o.conf,until,hl:hl&&hl.includes(o)})}}
 function finishObserve(a,T){const frames=Math.max(1,T.frames||1);const r=summarize(T.hits,frames);
- const grp={};for(const o of r){const k=o.cls==='person'?'person':o.cls;(grp[k]=grp[k]||[]).push(o)}
  let parts=[];
  const veh=r.filter(o=>/van|sedan|pickup|truck|forklift/.test(o.cls));
  if(veh.length)parts.push(veh.length+' vehicle'+(veh.length>1?'s':'')+': '+veh.map(o=>o.color+' '+o.cls+' ('+Math.round(o.conf*100)+'%)').join(', '));
  const bt=r.filter(o=>/boat/.test(o.cls));if(bt.length)parts.push(bt.length+' boat'+(bt.length>1?'s':'')+': '+bt.map(o=>o.color+' '+o.cls+' ('+Math.round(o.conf*100)+'%)').join(', '));
  const ppl=r.filter(o=>o.cls==='person');if(ppl.length)parts.push(ppl.length+' '+(ppl.length>1?'people':'person')+' ('+ppl.map(o=>o.color).join(', ')+')');
- const str=r.filter(o=>/tent|barrier|debris/.test(o.cls));if(str.length)parts.push('structures/objects: '+str.map(o=>o.color+' '+o.cls+(o.cls==='debris'?' on or near the runway':'')+' ('+Math.round(o.conf*100)+'%)').join(', '));
+ const str=r.filter(o=>/tent|barrier|debris/.test(o.cls));if(str.length)parts.push('objects: '+str.map(o=>o.color+' '+o.cls+(o.cls==='debris'?' on or near the runway':'')+' ('+Math.round(o.conf*100)+'%)').join(', '));
  const [lm]=nearestLM(a);
+ pushDets(r);
  say('a',a.id,(parts.length?'Near '+LM[lm].label+' I see '+parts.join('; ')+'.':'Nothing detected within '+a.sensorR+' m of '+LM[lm].label+'.'));
  tr({result:'observe',asset:a.id,detections:r.map(o=>({cls:o.cls,color:o.color,conf:+o.conf.toFixed(2)}))});
 }
 function finishFind(a,T){const frames=Math.max(1,T.frames||1);const r=summarize(T.hits,frames);const q=T.q;
  const m=r.filter(o=>(!q.cls||o.cls.includes(q.cls)||(q.cls==='car'&&/sedan|van|pickup/.test(o.cls))||(q.cls==='vehicle'&&/sedan|van|pickup|truck/.test(o.cls))||(q.cls==='boat'&&/boat/.test(o.cls))||(q.cls==='people'&&o.cls==='person'))&&(!q.color||o.color.includes(q.color)));
  const desc=(q.color?q.color+' ':'')+(q.cls||'object');
- if(m.length){const o=m.sort((x,y)=>y.conf-x.conf)[0];const [lm,d]=nearestLM(o);say('a',a.id,'Yes: '+(m.length>1?m.length+' matches. Best: ':'')+'a '+o.color+' '+o.cls+' about '+Math.round(d)+' m '+bearingWord(o.x-LM[lm].x,o.y-LM[lm].y)+' of '+LM[lm].label+', confidence '+Math.round(o.conf*100)+'%.');a.mark={x:o.x,y:o.y,until:t+40}}
- else{const near=r.filter(o=>!q.cls||o.cls.includes(q.cls));say('a',a.id,'No '+desc+' seen within '+a.sensorR+' m.'+(near.length?' I do see '+near.map(o=>o.color+' '+o.cls).join(', ')+'.':'')+' Want me to search somewhere else?')}
+ if(m.length){const o=m.sort((x,y)=>y.conf-x.conf)[0];const [lm,d]=nearestLM(o);pushDets(r,[o]);say('a',a.id,'Found it: '+(m.length>1?m.length+' matches. Best: ':'')+'a '+o.color+' '+o.cls+' about '+Math.round(d)+' m '+bearingWord(o.x-LM[lm].x,o.y-LM[lm].y)+' of '+LM[lm].label+', confidence '+Math.round(o.conf*100)+'%.');a.mark={x:o.x,y:o.y,until:t+40}}
+ else{pushDets(r);const near=r.filter(o=>!q.cls||o.cls.includes(q.cls));say('a',a.id,'No '+desc+' seen within '+a.sensorR+' m.'+(near.length?' I do see '+near.map(o=>o.color+' '+o.cls).join(', ')+'.':'')+' Want me to search somewhere else?')}
  tr({result:'find_object',asset:a.id,query:q,matches:m.map(o=>({cls:o.cls,color:o.color,conf:+o.conf.toFixed(2)}))});
 }
 // ---------- sim step ----------
@@ -274,78 +373,252 @@ function step(dt){
  t+=dt;
  for(const L of leaders){const P=L.path;let rem=L.v*dt;while(rem>0){const a=P[L.seg],b=P[(L.seg+1)%P.length];const sl=Math.hypot(b[0]-a[0],b[1]-a[1]);const left=sl-L.s;if(rem<left){L.s+=rem;rem=0}else{rem-=left;L.s=0;L.seg=(L.seg+1)%P.length}}const a=P[L.seg],b=P[(L.seg+1)%P.length];const sl=Math.hypot(b[0]-a[0],b[1]-a[1]);L.x=a[0]+(b[0]-a[0])*L.s/sl;L.y=a[1]+(b[1]-a[1])*L.s/sl}
  for(const a of assets){
-  // link
-  if(!a.link&&t>a.linkDownUntil){a.link=true;if(a.status==='lost-link')a.status='holding';say('a',a.id,'Link restored. '+statusText(a))}
+  if(!a.link&&t>a.linkDownUntil){a.link=true;if(a.status==='lost-link')a.status='holding';say('a',a.id,'Radio link back. '+statusText(a))}
   if(!a.link&&a.status!=='lost-link'&&a.status!=='returning'){a.status='lost-link';a.task=null;a.queue=[];a.linkT=t}
   if(!a.link&&a.status==='lost-link'&&t-a.linkT>60){a.status='returning';a.task={kind:'goto',x:LM.home.x+20,y:LM.home.y+15}}
-  // battery
-  if(a.type==='uav'){a.batt-=dt/1500*(a.task?1:0.6);if(a.batt<0.2&&a.status!=='rtl-forced'&&a.status!=='returning'&&dist(a,LM.home)>40){a.status='rtl-forced';a.queue=[];a.task={kind:'goto',x:LM.home.x,y:LM.home.y-20};say('s',a.id+' safety layer','Battery '+Math.round(a.batt*100)+'% is under the 20% reserve. Safety layer took control (not the AI): returning to base now. Current task cancelled.');tr({safety:'battery_reserve',asset:a.id,action:'return_home',ai_override:false})}}
+  if(a.type==='uav'){a.batt-=dt/1500*(a.task?1:0.6);if(a.status==='landed/parked')a.batt+=dt/1500*0.6;if(a.batt<0.2&&a.status!=='rtl-forced'&&a.status!=='returning'&&dist(a,LM.home)>40){a.status='rtl-forced';a.queue=[];a.task={kind:'goto',x:LM.home.x,y:LM.home.y-20};say('s',a.id+' safety layer','Battery '+Math.round(a.batt*100)+'% is under the 20% reserve. The safety layer (not the AI) took control and is flying it home. Task cancelled.');tr({safety:'battery_reserve',asset:a.id,action:'return_home',ai_override:false})}}
+  if(!a.trail.length||dist(a,a.trail[a.trail.length-1])>12){a.trail.push({x:a.x,y:a.y});if(a.trail.length>160)a.trail.shift()}
   const T=a.task;if(!T)continue;
   if(T.kind==='goto'||T.kind==='follow'){
    let tx,ty;if(T.kind==='goto'){tx=T.x;ty=T.y}else{const L=T.L;const vis=visible(a,L)>0;if(vis)T.acquired=true;const back=Math.atan2(a.y-L.y,a.x-L.x);tx=L.x+Math.cos(back)*T.standoff;ty=L.y+Math.sin(back)*T.standoff;if(!vis&&T.acquired){T.lost+=dt;if(T.lost>20){say('s',a.id,'Lost sight of the '+L.name+'. Holding at last known position. Say "follow" again to resume.');a.task=null;a.status='holding';continue}}else T.lost=0}
-   // navigate using estimated position
    const dx=tx-a.ex,dy=ty-a.ey,d=Math.hypot(dx,dy);
    let v=a.v;if(a.type==='ugv'&&!onRoad(a.x,a.y))v*=0.6;
    if(T.kind==='follow'&&d<3){continue}
-   if(T.kind==='follow'&&!T.acquired&&!T.said&&t-T.t0>1){T.said=1}
    if(d<2){if(T.kind==='goto'){a.task=null;if(a.status==='returning'||a.status==='rtl-forced'){a.status='landed/parked';say('a',a.id,'At base. '+(a.type==='uav'?'Landed.':'Parked.'))}else{if(T.name&&(!a.queue||!a.queue.length||a.queue[0].tool==='goto'))say('a',a.id,(T.rel?'Done: moved ':'Arrived at ')+T.name+(gnssDenied()?' (by my estimate; error about '+Math.round(dist(a,{x:a.ex,y:a.ey}))+' m)':'')+'.');a.status='idle';nextStep(a)}}continue}
    const mv=Math.min(d,v*dt);const ux=dx/d,uy=dy/d;
    let nx=a.x+ux*mv,ny=a.y+uy*mv;
    if(a.type==='ugv'&&inWater(nx,ny)){a.task=null;a.status='holding';say('s',a.id,'Stopped at the water line.');continue}
-   if(!T.keepHd)a.hd=Math.atan2(uy,ux);
+   if(!T.keepHd){const th=Math.atan2(uy,ux);let dd=Math.atan2(Math.sin(th-a.hd),Math.cos(th-a.hd));a.hd+=dd*Math.min(1,dt*4)}
    a.x=nx;a.y=ny;
-   if(gnssDenied()){a.odom+=mv;const drift=0.03*mv;a.ex+=ux*mv+gauss()*drift*0.6+0.012*mv;a.ey+=uy*mv+gauss()*drift*0.6+0.008*mv;
-     // landmark fix
-     for(const k in LM){if(dist(a,LM[k])<(a.type==='uav'?60:35)&&(!a.lastFix||a.lastFix.k!==k||t-a.lastFix.t>30)){const err=dist(a,{x:a.ex,y:a.ey});a.ex=a.x+gauss()*2;a.ey=a.y+gauss()*2;a.lastFix={k,t};tr({nav:'landmark_fix',asset:a.id,landmark:LM[k].label,error_before_m:Math.round(err)})}}
+   if(gnssDenied()){a.odom+=mv;const drift=0.05*mv;a.ex+=ux*mv+gauss()*drift*0.6+0.06*mv;a.ey+=uy*mv+gauss()*drift*0.6+0.04*mv;
+     for(const k in LM){if(dist(a,LM[k])<(a.type==='uav'?60:35)&&(!a.lastFix||a.lastFix.k!==k||t-a.lastFix.t>30)){const err=dist(a,{x:a.ex,y:a.ey});a.ex=a.x+gauss()*2;a.ey=a.y+gauss()*2;a.lastFix={k,t,err,at:performance.now()};tr({nav:'landmark_fix',asset:a.id,landmark:LM[k].label,error_before_m:Math.round(err)});if(err>6)say('a',a.id,'Recognized '+LM[k].label+'. Position corrected by '+Math.round(err)+' m.')}}
    }else{a.ex=a.x+gauss()*1.5;a.ey=a.y+gauss()*1.5}
   }
-  if(T.kind==='observe'||T.kind==='find'){T.frames=(T.frames||0)+1;accumulate(a);if(a.type==='ugv')a.hd+=dt*0.8;if(t>=T.until){a.task=null;a.status='idle';T.kind==='observe'?finishObserve(a,T):finishFind(a,T);nextStep(a)}}
+  if(T.kind==='observe'||T.kind==='find'){T.frames=(T.frames||0)+1;accumulate(a);if(a.type==='ugv')a.hd+=dt*0.8;if(t>=T.until){a.dwell=performance.now()+3500;a.task=null;a.status='idle';T.kind==='observe'?finishObserve(a,T):finishFind(a,T);nextStep(a)}}
  }
 }
+// ---------- camera ----------
+let dpr=1,cssW=600,cssH=420;const cam={x:W/2,y:H/2,w:W};let camInit=false;
+function sizeCanvas(){const box=document.getElementById('mapbox');cssW=box.clientWidth;const narrow=cssW<640;cssH=Math.round(narrow?Math.min(cssW*1.32,window.innerHeight*0.72):Math.min(cssW*0.7,window.innerHeight*0.78));dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);cv.style.height=cssH+'px'}
+window.addEventListener('resize',sizeCanvas);
+function topInset(){const c=document.getElementById('cap');return c.classList.contains('on')?c.offsetHeight+12:0}
+function camTarget(){
+ const ti=topInset();const ah=Math.max(120,cssH-ti);const asp=cssW/ah;
+ const fullW=Math.max(W,H*asp);
+ let pts=[];
+ const f=focusId&&assets.find(a=>a.id===focusId);
+ if(f&&(f.task||f.status==='following'||f.bubble&&f.bubble.until>performance.now())){pts.push({x:f.x,y:f.y,r:(f.task&&(f.task.kind==='observe'||f.task.kind==='find'))?f.sensorR+60:Math.max(170,f.sensorR+50)});if(f.task&&f.task.kind==='goto')pts.push({x:f.task.x,y:f.task.y,r:110});if(f.task&&f.task.kind==='follow')pts.push({x:f.task.L.x,y:f.task.L.y,r:90})}
+ else{for(const a of assets){pts.push({x:a.x,y:a.y,r:160});if(a.task&&a.task.kind==='goto')pts.push({x:a.task.x,y:a.task.y,r:110})}}
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x-p.r);y0=Math.min(y0,p.y-p.r);x1=Math.max(x1,p.x+p.r);y1=Math.max(y1,p.y+p.r)}
+ let w=Math.max(x1-x0,(y1-y0)*asp,cssW<640?420:560);w=Math.min(w,fullW);
+ let cxm=(x0+x1)/2,cym=(y0+y1)/2;const h=w/asp;
+ cxm=w>=W?W/2:Math.max(w/2,Math.min(W-w/2,cxm));cym=h>=H?H/2:Math.max(h/2,Math.min(H-h/2,cym));
+ return {x:cxm,y:cym,w,ti,asp};
+}
+function updateCam(realDt){const g=camTarget();if(!camInit){Object.assign(cam,g);camInit=true}const k=1-Math.exp(-realDt*2.2);cam.x+=(g.x-cam.x)*k;cam.y+=(g.y-cam.y)*k;cam.w+=(g.w-cam.w)*k;cam.ti=g.ti}
+let K=1,OX=0,OY=0;
+function applyCam(){K=dpr*cssW/cam.w;OX=dpr*cssW/2-K*cam.x;OY=dpr*(cam.ti+(cssH-cam.ti)/2)-K*cam.y}
+const sx=x=>(OX+K*x)/dpr,sy=y=>(OY+K*y)/dpr;
 // ---------- drawing ----------
-function draw(){
- cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#1d2c20';cx.fillRect(0,0,cv.width,cv.height);cx.setTransform(S,0,0,S,0,0);
- // grid
- cx.strokeStyle='rgba(255,255,255,0.05)';cx.lineWidth=1/S;for(let x=0;x<=W;x+=100){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<=H;y+=100){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
- cx.fillStyle='#173a57';cx.fillRect(water.x,water.y,water.w,water.h);
- cx.strokeStyle='#4a4f55';cx.lineWidth=16;cx.lineCap='round';for(const r of roads){cx.beginPath();cx.moveTo(r[0],r[1]);cx.lineTo(r[2],r[3]);cx.stroke()}
- cx.fillStyle='#3b3f44';cx.fillRect(runway.x,runway.y,runway.w,runway.h);cx.strokeStyle='#ddd';cx.setLineDash([20,15]);cx.lineWidth=2;cx.beginPath();cx.moveTo(runway.x+10,runway.y+30);cx.lineTo(runway.x+runway.w-10,runway.y+30);cx.stroke();cx.setLineDash([]);
- cx.fillStyle='#6b5a45';cx.fillRect(pier.x,pier.y,pier.w,pier.h);
- cx.fillStyle='#555d66';for(const b of buildings)cx.fillRect(b.x,b.y,b.w,b.h);
- cx.fillStyle='#c9d6e2';cx.font=(12/S)+'px system-ui';for(const k in LM){const l=LM[k];cx.beginPath();cx.arc(l.x,l.y,4/S,0,7);cx.fill();cx.fillText(l.label,l.x+6/S,l.y-6/S)}
- // objects
- const colMap={red:'#e04a4a',white:'#eee',gray:'#999',black:'#222',blue:'#3d7bd9',tan:'#c8a96e',green:'#4a9a4a',yellow:'#e8c838','orange vest':'#f08a24','blue jacket':'#3d7bd9'};
- for(const o of objects.concat(leaders)){cx.fillStyle=colMap[o.color]||'#bbb';if(o.cls==='person'){cx.beginPath();cx.arc(o.x,o.y,5/S*0.8,0,7);cx.fill()}else{const w=o.cls.includes('boat')?22:o.structure?14:12;cx.fillRect(o.x-w/2,o.y-5,w,10)}}
- // assets
- for(const a of assets){
-  if(document.getElementById('sensors').checked){cx.fillStyle=a.type==='uav'?'rgba(79,179,255,0.10)':'rgba(95,211,141,0.12)';cx.beginPath();if(a.type==='uav')cx.arc(a.x,a.y,a.sensorR,0,7);else{cx.moveTo(a.x,a.y);cx.arc(a.x,a.y,a.sensorR,a.hd-a.fov/2,a.hd+a.fov/2);cx.closePath()}cx.fill()}
-  if(a.task&&a.task.kind==='goto'){cx.strokeStyle='rgba(255,255,255,0.35)';cx.setLineDash([8,8]);cx.lineWidth=2;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.task.x+(a.x-a.ex),a.task.y+(a.y-a.ey));cx.stroke();cx.setLineDash([])}
-  const c=a.type==='uav'?'#4fb3ff':'#5fd38d';cx.fillStyle=c;cx.strokeStyle=c;
-  if(a.type==='uav'){cx.beginPath();cx.arc(a.x,a.y,8/S*0.6,0,7);cx.fill()}else{cx.save();cx.translate(a.x,a.y);cx.rotate(a.hd);cx.fillRect(-10,-6,20,12);cx.restore()}
-  cx.lineWidth=2/S;cx.beginPath();cx.arc(a.ex,a.ey,14/S*0.8,0,7);cx.stroke();
-  cx.fillStyle='#fff';cx.fillText(a.id,a.x+10/S,a.y+16/S);
-  if(a.mark&&t<a.mark.until){cx.strokeStyle='#ffb648';cx.lineWidth=3;cx.beginPath();cx.arc(a.mark.x,a.mark.y,25,0,7);cx.stroke()}
- }
- cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#fff';cx.font='12px system-ui';cx.fillText('T+'+fmtT(t)+'   200 m',10,cv.height-12);cx.fillRect(100,cv.height-18,200*S,3);
- const at=document.getElementById('assets');at.innerHTML='<tr><th>Asset</th><th>Status</th><th>Battery</th><th>Link</th><th>Nav error</th></tr>'+assets.map(a=>'<tr><td>'+a.id+' <span class="tag">'+(a.type==='uav'?'quad, '+a.alt+' m':'ground')+'</span></td><td>'+a.status+'</td><td class="'+(a.batt<0.25?'bad':a.batt<0.5?'warn':'ok')+'">'+(a.type==='uav'?Math.round(a.batt*100)+'%':'95%')+'</td><td class="'+(a.link?'ok':'bad')+'">'+(a.link?'good':'down')+'</td><td>'+Math.round(dist(a,{x:a.ex,y:a.ey}))+' m</td></tr>').join('');
+const colMap={red:'#e04a4a',white:'#eee',gray:'#9aa0a6',black:'#2a2a2a',blue:'#3d7bd9',tan:'#c8a96e',green:'#4a9a4a',yellow:'#e8c838','orange vest':'#f08a24','blue jacket':'#3d7bd9'};
+function drawGround(c){
+ c.fillStyle='#1c2d20';c.fillRect(-500,-500,W+1000,H+1000);
+ c.fillStyle='#21362a';c.fillRect(300,200,1300,1050);
+ c.strokeStyle='rgba(255,255,255,0.035)';c.lineWidth=1.2;for(let x=0;x<=W;x+=100){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<=H;y+=100){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+ for(const tr_ of trees){c.fillStyle='#1a3a22';c.beginPath();c.arc(tr_.x,tr_.y,tr_.r,0,7);c.fill();c.fillStyle='#24502e';c.beginPath();c.arc(tr_.x-2,tr_.y-2,tr_.r*0.6,0,7);c.fill()}
+ const g=c.createLinearGradient(water.x,0,water.x+120,0);g.addColorStop(0,'#1d4a6b');g.addColorStop(1,'#123552');c.fillStyle=g;c.fillRect(water.x,-500,water.w+500,H+1000);
+ c.strokeStyle='rgba(160,210,255,0.25)';c.lineWidth=2;c.beginPath();c.moveTo(water.x,-500);c.lineTo(water.x,H+500);c.stroke();
+ c.strokeStyle='#3f454c';c.lineWidth=22;c.lineCap='round';for(const r of roads){c.beginPath();c.moveTo(r[0],r[1]);c.lineTo(r[2],r[3]);c.stroke()}
+ c.strokeStyle='rgba(230,200,90,0.45)';c.lineWidth=1.5;c.setLineDash([14,14]);for(const r of roads){c.beginPath();c.moveTo(r[0],r[1]);c.lineTo(r[2],r[3]);c.stroke()}c.setLineDash([]);
+ c.fillStyle='#34393f';c.fillRect(runway.x,runway.y,runway.w,runway.h);c.strokeStyle='#ddd';c.setLineDash([20,15]);c.lineWidth=2.5;c.beginPath();c.moveTo(runway.x+10,runway.y+30);c.lineTo(runway.x+runway.w-10,runway.y+30);c.stroke();c.setLineDash([]);
+ c.fillStyle='#3a3f45';c.fillRect(1060,830,210,100);c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;for(let x=1070;x<1270;x+=22){c.beginPath();c.moveTo(x,832);c.lineTo(x,856);c.stroke();c.beginPath();c.moveTo(x,904);c.lineTo(x,928);c.stroke()}
+ c.fillStyle='#7a6448';c.fillRect(pier.x,pier.y,pier.w,pier.h);c.strokeStyle='rgba(0,0,0,.3)';for(let x=pier.x;x<pier.x+pier.w;x+=10){c.beginPath();c.moveTo(x,pier.y);c.lineTo(x,pier.y+pier.h);c.stroke()}
+ c.fillStyle='#5b5246';c.fillRect(1630,1135,60,30);
+ for(const b of buildings){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(b.x+8,b.y+8,b.w,b.h);c.fillStyle='#5d6670';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#6d7782';c.fillRect(b.x+4,b.y+4,b.w-8,b.h/2-4)}
+ c.fillStyle='#2a3f52';c.beginPath();c.arc(LM.home.x,LM.home.y-10,46,0,7);c.fill();c.strokeStyle='#4fb3ff';c.lineWidth=2;c.beginPath();c.arc(LM.home.x,LM.home.y-10,46,0,7);c.stroke();
+ c.fillStyle='#4fb3ff';c.font='bold 30px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('H',LM.home.x-20,LM.home.y-22);c.textAlign='left';c.textBaseline='alphabetic';
 }
-let last=performance.now();function loop(now){const dt=Math.min(0.1,(now-last)/1000)*speedMul;last=now;const n=Math.ceil(dt/0.05);for(let i=0;i<n;i++)step(dt/n);draw();requestAnimationFrame(loop)}
+function drawObjects(c,scaleBoost){
+ for(const o of objects.concat(leaders)){c.fillStyle=colMap[o.color]||'#bbb';
+  if(o.cls==='person'){c.beginPath();c.arc(o.x,o.y,4.5*scaleBoost,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;c.stroke()}
+  else if(o.cls.includes('boat')){c.save();c.translate(o.x,o.y);c.beginPath();c.moveTo(-14,-6);c.lineTo(10,-6);c.lineTo(16,0);c.lineTo(10,6);c.lineTo(-14,6);c.closePath();c.fill();c.restore()}
+  else if(o.cls==='tent'){c.beginPath();c.moveTo(o.x-9,o.y+7);c.lineTo(o.x,o.y-8);c.lineTo(o.x+9,o.y+7);c.closePath();c.fill()}
+  else if(o.cls==='debris'){c.beginPath();c.moveTo(o.x-8,o.y+2);c.lineTo(o.x-3,o.y-6);c.lineTo(o.x+6,o.y-4);c.lineTo(o.x+8,o.y+5);c.lineTo(o.x-2,o.y+6);c.closePath();c.fill()}
+  else{const w=o.structure?16:o.cls==='truck'?20:15;c.fillRect(o.x-w/2,o.y-4.5,w,9);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(o.x-w/2+w*0.55,o.y-4.5,w*0.2,9)}
+ }
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function wrap(c,text,maxW,maxLines){const words=text.split(' ');const lines=[];let cur='';for(const w of words){const tst=cur?cur+' '+w:w;if(c.measureText(tst).width>maxW&&cur){lines.push(cur);cur=w;if(lines.length===maxLines)break}else cur=tst}if(lines.length<maxLines&&cur)lines.push(cur);else if(lines.length===maxLines){let l=lines[maxLines-1];while(c.measureText(l+'…').width>maxW&&l.length)l=l.slice(0,-1);lines[maxLines-1]=l+'…'}return lines}
+function bubble(text,px,py,col,warn){
+ const c=cx;c.save();c.setTransform(dpr,0,0,dpr,0,0);
+ const fs=cssW<640?12.5:13.5;c.font='500 '+fs+'px system-ui,-apple-system,sans-serif';
+ const maxW=Math.min(250,cssW*0.62);const lines=wrap(c,text,maxW,4);const lh=fs*1.3;
+ const bw=Math.max(...lines.map(l=>c.measureText(l).width))+18,bh=lines.length*lh+12;
+ let bx=px-bw/2,by=py-bh-18;const ti=cam.ti||0;
+ bx=Math.max(6,Math.min(cssW-bw-6,bx));let below=false;if(by<ti+4){by=py+18;below=true}
+ by=Math.min(cssH-bh-28,by);
+ c.fillStyle=warn?'rgba(70,45,10,.95)':'rgba(10,20,30,.93)';c.strokeStyle=warn?'#ffb648':col;c.lineWidth=1.5;
+ rr(c,bx,by,bw,bh,9);c.fill();c.stroke();
+ c.beginPath();const tx=Math.max(bx+12,Math.min(bx+bw-12,px));if(!below){c.moveTo(tx-7,by+bh);c.lineTo(tx,by+bh+9);c.lineTo(tx+7,by+bh)}else{c.moveTo(tx-7,by);c.lineTo(tx,by-9);c.lineTo(tx+7,by)}c.fill();
+ c.fillStyle='#fff';lines.forEach((l,i)=>c.fillText(l,bx+9,by+6+lh*(i+1)-lh*0.28));
+ c.restore();
+}
+function draw(now){
+ cx.setTransform(1,0,0,1,0,0);applyCam();
+ cx.setTransform(K,0,0,K,OX,OY);
+ drawGround(cx);
+ const boost=Math.max(1,1.6/(K/dpr));
+ drawObjects(cx,boost);
+ // trails, targets, sensors
+ for(const a of assets){
+  const col=a.type==='uav'?'79,179,255':'95,211,141';
+  if(a.trail.length>1){cx.lineWidth=3/(K/dpr);for(let i=1;i<a.trail.length;i++){cx.strokeStyle='rgba('+col+','+(0.55*i/a.trail.length)+')';cx.beginPath();cx.moveTo(a.trail[i-1].x,a.trail[i-1].y);cx.lineTo(a.trail[i].x,a.trail[i].y);cx.stroke()}}
+  if(document.getElementById('sensors').checked){const scanning=a.task&&(a.task.kind==='observe'||a.task.kind==='find');cx.fillStyle='rgba('+col+','+(scanning?0.16+0.06*Math.sin(now/180):0.08)+')';cx.beginPath();if(a.type==='uav')cx.arc(a.x,a.y,a.sensorR,0,7);else{cx.moveTo(a.x,a.y);cx.arc(a.x,a.y,a.sensorR,a.hd-a.fov/2,a.hd+a.fov/2);cx.closePath()}cx.fill();
+   if(scanning&&a.type==='uav'){const ang=now/300;cx.strokeStyle='rgba('+col+',0.7)';cx.lineWidth=2/(K/dpr);cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.x+Math.cos(ang)*a.sensorR,a.y+Math.sin(ang)*a.sensorR);cx.stroke()}}
+  if(a.task&&a.task.kind==='goto'){const tx=a.task.x+(a.x-a.ex),ty=a.task.y+(a.y-a.ey);cx.strokeStyle='rgba(255,255,255,0.5)';cx.setLineDash([10/(K/dpr),8/(K/dpr)]);cx.lineWidth=2/(K/dpr);cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(tx,ty);cx.stroke();cx.setLineDash([]);
+   const pr=(now/900)%1;cx.strokeStyle='rgba('+col+','+(1-pr)+')';cx.lineWidth=2.5/(K/dpr);cx.beginPath();cx.arc(tx,ty,(8+22*pr)/(K/dpr),0,7);cx.stroke();cx.fillStyle='rgb('+col+')';cx.beginPath();cx.arc(tx,ty,4/(K/dpr),0,7);cx.fill()}
+ }
+ // vehicles
+ for(const a of assets){
+  const px=1/(K/dpr);const c=a.type==='uav'?'#4fb3ff':'#5fd38d';
+  // estimate ring
+  const err=dist(a,{x:a.ex,y:a.ey});cx.strokeStyle=gnssDenied()?'#fff':'rgba(255,255,255,.55)';cx.lineWidth=2*px;cx.setLineDash(gnssDenied()?[4*px,3*px]:[]);cx.beginPath();cx.arc(a.ex,a.ey,15*px,0,7);cx.stroke();cx.setLineDash([]);
+  if(gnssDenied()&&err>4){cx.strokeStyle='rgba(255,182,72,.8)';cx.lineWidth=1.5*px;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.ex,a.ey);cx.stroke()}
+  if(a.lastFix&&now-a.lastFix.at<1500){const p=(now-a.lastFix.at)/1500;cx.strokeStyle='rgba(95,211,141,'+(1-p)+')';cx.lineWidth=3*px;cx.beginPath();cx.arc(a.x,a.y,(14+40*p)*px,0,7);cx.stroke()}
+  cx.save();cx.translate(a.x,a.y);
+  if(a.type==='uav'){
+   const airborne=a.status!=='landed/parked'&&!(dist(a,{x:150,y:1230})<3&&a.status==='idle');
+   if(airborne){cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(10*px,12*px,11*px,7*px,0,0,7);cx.fill()}
+   cx.rotate(a.hd+Math.PI/4);cx.strokeStyle=c;cx.lineWidth=3*px;cx.beginPath();cx.moveTo(-9*px,-9*px);cx.lineTo(9*px,9*px);cx.moveTo(9*px,-9*px);cx.lineTo(-9*px,9*px);cx.stroke();
+   for(const [ux,uy] of [[-9,-9],[9,9],[9,-9],[-9,9]]){cx.fillStyle='rgba(79,179,255,.35)';cx.beginPath();cx.arc(ux*px,uy*px,5.5*px,0,7);cx.fill();if(airborne){cx.strokeStyle='rgba(220,240,255,.85)';cx.lineWidth=1.3*px;const sp=now/40;cx.beginPath();cx.moveTo(ux*px+Math.cos(sp)*5*px,uy*px+Math.sin(sp)*5*px);cx.lineTo(ux*px-Math.cos(sp)*5*px,uy*px-Math.sin(sp)*5*px);cx.stroke()}}
+   cx.fillStyle=c;cx.beginPath();cx.arc(0,0,4.5*px,0,7);cx.fill();
+  }else{
+   cx.rotate(a.hd);cx.fillStyle='rgba(0,0,0,.35)';rr(cx,-9*px,-6*px,22*px,15*px,3*px);cx.fill();
+   cx.fillStyle='#1d2a22';for(const [wx,wy] of [[-7,-8],[5,-8],[-7,6],[5,6]])cx.fillRect(wx*px,wy*px,6*px,3*px);
+   cx.fillStyle=c;rr(cx,-10*px,-6.5*px,20*px,13*px,3*px);cx.fill();cx.fillStyle='#0c1a12';cx.fillRect(4*px,-3*px,4*px,6*px);
+  }
+  cx.restore();
+  if(a.mark&&t<a.mark.until){cx.strokeStyle='#ffb648';cx.lineWidth=3*px;const pr=(now/700)%1;cx.beginPath();cx.arc(a.mark.x,a.mark.y,(16+10*pr)*px,0,7);cx.stroke()}
+ }
+ // screen-space overlays
+ cx.setTransform(dpr,0,0,dpr,0,0);
+ const fs=cssW<640?11.5:12.5;
+ // landmark labels
+ cx.font='600 '+fs+'px system-ui,-apple-system,sans-serif';
+ for(const k in LM){const l=LM[k];if(k==='home')continue;const X=sx(l.x),Y=sy(l.y);if(X<-40||X>cssW+40||Y<0||Y>cssH)continue;const tw=cx.measureText(l.label).width;cx.fillStyle='rgba(8,14,20,.6)';rr(cx,X-tw/2-5,Y-fs-12,tw+10,fs+6,5);cx.fill();cx.fillStyle='#dce8f2';cx.fillText(l.label,X-tw/2,Y-11)}
+ {const X=sx(LM.home.x),Y=sy(LM.home.y);cx.fillStyle='#9fd4ff';cx.fillText('Base',X-14,Y+fs+40*K/dpr/1.4)}
+ // detections
+ cx.font='600 '+(fs-0.5)+'px system-ui,-apple-system,sans-serif';
+ dets=dets.filter(d=>d.until>t);
+ for(const d of dets){const o=objPos(d.id);if(!o)continue;const X=sx(o.x),Y=sy(o.y);if(X<0||X>cssW||Y<0||Y>cssH)continue;const s=Math.max(9,14*K/dpr);const col=d.hl?'#ffb648':'#7cf2a8';cx.strokeStyle=col;cx.lineWidth=d.hl?2.5:1.6;
+  const br=(x,y,dx,dy)=>{cx.beginPath();cx.moveTo(x+dx*s*0.5,y);cx.lineTo(x,y);cx.lineTo(x,y+dy*s*0.5);cx.stroke()};br(X-s,Y-s,1,1);br(X+s,Y-s,-1,1);br(X-s,Y+s,1,-1);br(X+s,Y+s,-1,-1);
+  if(K/dpr>0.55||d.hl){const lab=d.label+' '+Math.round(d.conf*100)+'%';const tw=cx.measureText(lab).width;cx.fillStyle=d.hl?'rgba(80,50,10,.9)':'rgba(6,30,18,.82)';rr(cx,X-tw/2-4,Y-s-fs-7,tw+8,fs+5,4);cx.fill();cx.fillStyle=col;cx.fillText(lab,X-tw/2,Y-s-6)}}
+ // vehicle name tags
+ cx.font='700 '+fs+'px system-ui,-apple-system,sans-serif';
+ for(const a of assets){const X=sx(a.x),Y=sy(a.y);const lab=a.id;const tw=cx.measureText(lab).width;const off=a.type==='uav'?-22:22;const yy=a.type==='uav'?Y+18:Y+18;cx.fillStyle=a.type==='uav'?'rgba(20,60,95,.85)':'rgba(20,70,40,.85)';rr(cx,X-tw/2-5+(a.type==='uav'?-off:off)*0,yy,tw+10,fs+6,5);cx.fill();cx.fillStyle='#fff';cx.fillText(lab,X-tw/2,yy+fs+1)}
+ // bubbles
+ for(const a of assets){if(a.bubble&&a.bubble.until>now)bubble(a.bubble.text,sx(a.x),sy(a.y),a.type==='uav'?'#4fb3ff':'#5fd38d',a.bubble.warn)}
+ if(sysBubble&&sysBubble.until>now&&!assets.some(a=>a.bubble&&a.bubble.until>now))bubble(sysBubble.text,cssW/2,cssH*0.62,'#ffb648',true);
+ // drone camera inset
+ drawInset(now);
+ // scale + clock
+ cx.setTransform(dpr,0,0,dpr,0,0);
+ const m100=100*K/dpr;cx.fillStyle='rgba(255,255,255,.85)';cx.font='600 11px system-ui';cx.fillRect(10,cssH-36,m100,3);cx.fillText('100 m',10,cssH-41);
+ cx.textAlign='right';cx.fillText('T+'+fmtT(t),cssW-10,cssH-41);cx.textAlign='left';
+ updatePanels();
+}
+function drawInset(now){
+ const a=assets[0];const sz=cssW<640?Math.round(cssW*0.3):150;const x0=cssW-sz-10,y0=cssH-sz-38;
+ if(!(a.task&&(a.task.kind==='observe'||a.task.kind==='find'))&&!(a.dwell&&a.dwell>performance.now()))return;
+ const c=cx;c.save();c.setTransform(dpr,0,0,dpr,0,0);
+ rr(c,x0,y0,sz,sz,8);c.fillStyle='#000';c.fill();c.save();c.clip();
+ const R=Math.min(a.sensorR,120);const k=sz/(2*R);c.setTransform(dpr*k,0,0,dpr*k,dpr*(x0+sz/2-k*a.x),dpr*(y0+sz/2-k*a.y));
+ drawGround(c);drawObjects(c,1);for(const L of leaders){}
+ c.setTransform(dpr,0,0,dpr,0,0);
+ // boxes on visible objects
+ c.font='600 9.5px system-ui';for(const o of objects.concat(leaders)){if(visible(a,o)<=0)continue;const X=x0+sz/2+(o.x-a.x)*k,Y=y0+sz/2+(o.y-a.y)*k;if(X<x0||X>x0+sz||Y<y0||Y>y0+sz)continue;c.strokeStyle='#7cf2a8';c.lineWidth=1.2;c.strokeRect(X-7,Y-7,14,14);if(sz>110){c.fillStyle='#7cf2a8';c.fillText(o.cls,X-7,Y-9)}}
+ // scanlines + crosshair
+ c.fillStyle='rgba(255,255,255,.04)';for(let y=y0;y<y0+sz;y+=3)c.fillRect(x0,y,sz,1);
+ c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1;c.beginPath();c.moveTo(x0+sz/2-8,y0+sz/2);c.lineTo(x0+sz/2+8,y0+sz/2);c.moveTo(x0+sz/2,y0+sz/2-8);c.lineTo(x0+sz/2,y0+sz/2+8);c.stroke();
+ c.restore();
+ c.strokeStyle='#4fb3ff';c.lineWidth=1.5;rr(c,x0,y0,sz,sz,8);c.stroke();
+ c.fillStyle='rgba(0,0,0,.65)';c.fillRect(x0+6,y0+6,cssW<640?84:96,15);c.fillStyle=(Math.floor(now/600)%2)?'#ff5a5a':'#7a2a2a';c.beginPath();c.arc(x0+12,y0+13.5,3,0,7);c.fill();c.fillStyle='#fff';c.font='700 9.5px system-ui';c.fillText('DRONE CAMERA',x0+19,y0+17);
+ c.restore();
+}
+function updatePanels(){
+ const v=document.getElementById('veh');
+ v.innerHTML=assets.map(a=>{const b=a.type==='uav'?a.batt:0.95;const bc=b<0.25?'var(--bad)':b<0.5?'var(--warn)':'var(--ok)';return '<div class="vc"><div class="n"><i class="sw" style="background:'+(a.type==='uav'?'var(--uav)':'var(--ugv)')+(a.type==='uav'?'':';border-radius:3px')+'"></i>'+a.id+'</div><div class="s">'+plainStatus(a)+'</div><div class="bar"><i style="width:'+Math.round(Math.max(0,b)*100)+'%;background:'+bc+'"></i></div><div class="m"><span>Battery '+Math.round(Math.max(0,b)*100)+'%</span><span style="color:'+(a.link?'var(--ok)':'var(--bad)')+'">Radio '+(a.link?'OK':'lost')+'</span></div></div>'}).join('');
+ const at=document.getElementById('assets');at.innerHTML='<tr><th>Asset</th><th>Tool status</th><th>Batt</th><th>Link</th><th>Nav error</th></tr>'+assets.map(a=>'<tr><td>'+a.id+' ('+(a.type==='uav'?'UAV, '+a.alt+' m':'UGV')+')</td><td>'+a.status+'</td><td>'+(a.type==='uav'?Math.round(a.batt*100)+'%':'95%')+'</td><td>'+(a.link?'up':'down')+'</td><td>'+Math.round(dist(a,{x:a.ex,y:a.ey}))+' m</td></tr>').join('');
+}
+let lastPanel=0;const _up=updatePanels;updatePanels=function(){const n=performance.now();if(n-lastPanel<250)return;lastPanel=n;_up()};
+let last=performance.now();
+function loop(now){const real=Math.min(0.1,(now-last)/1000);last=now;const dt=real*speedMul;const n=Math.ceil(dt/0.05);for(let i=0;i<n;i++)step(dt/n);updateCam(real);draw(now);requestAnimationFrame(loop)}
+// ---------- guided tour ----------
+let tourTok=0,touring=false;const capEl=document.getElementById('cap');
+function setCap(i,n,ttl,dsc){capEl.classList.add('on');document.getElementById('capStep').textContent=i?('Step '+i+' of '+n):'Your turn';document.getElementById('capTtl').textContent=ttl;document.getElementById('capDsc').textContent=dsc;document.getElementById('capSay').classList.remove('on')}
+function setFF(on,mult){speedMul=on?mult:+document.getElementById('speed').value;document.getElementById('ff').classList.toggle('on',!!on);document.getElementById('ff').textContent='⏩ fast-forward '+mult+'x'}
+const sleep=(ms,tok)=>new Promise((res,rej)=>setTimeout(()=>tok!==tourTok?rej('x'):res(),ms));
+function waitFor(cond,tok,maxMs){return new Promise((res,rej)=>{const t0=performance.now();const iv=setInterval(()=>{if(tok!==tourTok){clearInterval(iv);rej('x')}else if(cond()||performance.now()-t0>maxMs){clearInterval(iv);res()}},80)})}
+async function typeCmd(text,tok){const s=document.getElementById('capSay');s.classList.add('on');s.textContent='';for(let i=1;i<=text.length;i++){s.textContent=text.slice(0,i);await sleep(26,tok)}await sleep(350,tok);handle(text)}
+const idle=a=>!a.task&&(!a.queue||!a.queue.length);
+async function runTour(){
+ const tok=++tourTok;touring=true;resetWorld();camInit=false;document.getElementById('tourBtn').textContent='↺ Replay tour';
+ const D=assets[0],R=assets[1];const N=6;
+ try{
+  setCap(1,N,'Give an order in plain English','No joystick, no menus. You say what you want, like you would to a person.');
+  await sleep(1300,tok);await typeCmd('drone, go to the pier and tell me what you see',tok);
+  setFF(true,14);await waitFor(()=>D.status==='observing',tok,30000);setFF(false);
+  document.getElementById('capDsc').textContent='It flies there, looks around with its camera, and reports what it found, with how sure it is.';
+  await waitFor(()=>idle(D),tok,20000);await sleep(3800,tok);
+  setCap(2,N,'Send the second robot','The rover drives to the parking lot and searches for one specific vehicle while the drone waits.');
+  await typeCmd('rover, go to the parking lot and look for a red van',tok);
+  setFF(true,24);await waitFor(()=>R.status==='looking',tok,30000);setFF(false);
+  await waitFor(()=>idle(R),tok,20000);await sleep(3800,tok);
+  setCap(3,N,'Track someone on the move','Point at a moving person and the rover keeps them in view at a safe distance.');
+  await typeCmd('follow the person in the blue jacket',tok);
+  await sleep(2500,tok);setFF(true,8);await sleep(4000,tok);setFF(false);await typeCmd('stop',tok);await sleep(1600,tok);
+  setCap(4,N,'Problem: the drone battery runs low','We drain it on purpose. A simple safety system that uses no AI takes over and flies it home. The AI cannot overrule it.');
+  focusId='Drone-1';await sleep(1800,tok);document.getElementById('fBatt').click();await sleep(2600,tok);
+  setFF(true,22);await waitFor(()=>D.status==='landed/parked',tok,30000);setFF(false);await sleep(1800,tok);
+  setCap(5,N,'Problem: GPS is jammed','The rover now guesses its position from its own movement. The dashed ring (its guess) drifts from where it really is, then snaps back when it spots a known landmark.');
+  if(!gnssDenied())document.getElementById('fGnss').click();await sleep(1500,tok);
+  await typeCmd('rover, go to the fuel point',tok);setFF(true,6);
+  await waitFor(()=>idle(R),tok,40000);setFF(false);await sleep(3500,tok);
+  if(gnssDenied())document.getElementById('fGnss').click();
+  setCap(6,N,'Problem: a vague order','If it isn\'t sure what you mean, it asks instead of guessing. Nothing moves.');
+  focusId=null;await typeCmd('uh the thing over there do it quick',tok);await sleep(5500,tok);
+  D.batt=1;say('a','Drone-1','Battery swapped at base. 100% and ready.');
+  setCap(0,N,'Now you try','Type an order below or tap a suggestion. Try "check the runway for debris" or "drone, find the fishing boat".');
+  document.getElementById('cmdrow').classList.add('glow');
+  await sleep(9000,tok);capEl.classList.remove('on');
+ }catch(e){}
+ if(tok===tourTok){touring=false;setFF(false)}
+}
+function stopTour(){tourTok++;touring=false;setFF(false);capEl.classList.remove('on')}
 // ---------- wiring ----------
-const chips=['drone, go to the pier and tell me what you see','is there a red van near the parking lot','car, go to the hangar then report','check the runway for debris','follow the white pickup','car, follow the person in the blue jacket','move left 30 m','drone, go up 20','stop','status','return home'];
-document.getElementById('chips').innerHTML=chips.map(c=>'<button>'+c+'</button>').join('');
-document.getElementById('chips').onclick=e=>{if(e.target.tagName==='BUTTON')handle(e.target.textContent)};
+const chipsList=['drone, go to the pier and tell me what you see','check the runway for debris','is there a red van near the parking lot','drone, find the fishing boat','rover, go to the hangar then report','follow the white pickup','rover, follow the person in the blue jacket','drone, go up 20','status','stop','return home'];
+document.getElementById('chips').innerHTML=chipsList.map(c=>'<button>'+c+'</button>').join('');
+document.getElementById('chips').onclick=e=>{if(e.target.tagName==='BUTTON'){if(touring)stopTour();document.getElementById('cmdrow').classList.remove('glow');handle(e.target.textContent);document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})}};
 const inp=document.getElementById('cmd');
-document.getElementById('send').onclick=()=>{if(inp.value.trim()){handle(inp.value.trim());inp.value=''}};
+document.getElementById('send').onclick=()=>{if(inp.value.trim()){if(touring)stopTour();document.getElementById('cmdrow').classList.remove('glow');handle(inp.value.trim());inp.value='';inp.blur();document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})}};
 inp.onkeydown=e=>{if(e.key==='Enter')document.getElementById('send').click()};
+inp.onfocus=()=>{if(touring)stopTour()};
 document.getElementById('speed').onchange=e=>speedMul=+e.target.value;
-document.getElementById('fBatt').onclick=()=>{assets[0].batt=0.18;tr({fault_injected:'UAV-1 battery 18%'})};
-document.getElementById('fLink').onclick=()=>{const a=assets[1];a.link=false;a.linkDownUntil=t+40;tr({fault_injected:'UGV-1 link down 40 s'});say('s','UGV-1 safety layer','Link lost. Vehicle holds position (non-AI rule). If the link is not back in 60 s it drives home on its own.')};
+document.getElementById('fBatt').onclick=()=>{assets[0].batt=0.18;focusId='Drone-1';tr({fault_injected:'Drone-1 battery 18%'});if(dist(assets[0],LM.home)<=40)say('s','Drone-1 safety layer','Battery set to 18%. The drone is at base, so it stays grounded: the safety layer will refuse any trip it cannot finish with a 20% reserve.')};
+document.getElementById('fLink').onclick=()=>{const a=assets[1];a.link=false;a.linkDownUntil=t+40;focusId='Rover-1';tr({fault_injected:'Rover-1 link down 40 s'});say('s','Rover-1 safety layer','Radio link lost. The rover stops and holds (fixed rule, no AI). If the link is not back in 60 s it drives home on its own.')};
 document.getElementById('fGarble').onclick=()=>handle('uh the thing over there do it quick');
-document.getElementById('reset').onclick=resetWorld;
-document.getElementById('gnss').onchange=e=>{tr({nav:e.target.checked?'GNSS denied: dead reckoning, landmark fixes':'GNSS restored'});say('s','SwarmTalk',e.target.checked?'GNSS denied. Vehicles navigate by odometry and correct when they recognize a mapped landmark. Expect position error to grow between landmarks.':'GNSS restored.')};
-resetWorld();requestAnimationFrame(loop);
+document.getElementById('reset').onclick=()=>{stopTour();resetWorld();camInit=false};
+function syncGnssBtn(){document.getElementById('fGnss').classList.toggle('on',gnssDenied());document.getElementById('fGnss').textContent=gnssDenied()?'🛰 GPS jammed (tap to restore)':'🛰 Jam GPS'}
+function gnssChanged(){const on=gnssDenied();syncGnssBtn();tr({nav:on?'GNSS denied: dead reckoning, landmark fixes':'GNSS restored'});say('s','SwarmTalk',on?'GPS jammed. Robots now estimate position from their own movement and correct it when they recognize a known landmark.':'GPS restored.')}
+document.getElementById('gnss').onchange=gnssChanged;
+document.getElementById('fGnss').onclick=()=>{const g=document.getElementById('gnss');g.checked=!g.checked;gnssChanged()};
+document.getElementById('tourBtn').onclick=()=>{document.getElementById('mapbox').scrollIntoView({behavior:'smooth',block:'start'});runTour()};
+document.getElementById('tryBtn').onclick=()=>{stopTour();document.getElementById('cmdrow').classList.add('glow');inp.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>inp.focus({preventScroll:true}),450)};
+document.getElementById('skip').onclick=stopTour;
+sizeCanvas();resetWorld();requestAnimationFrame(loop);
+const autoTour=!/[?&]notour/.test(location.search);if(autoTour)setTimeout(()=>{if(!touring&&!chat.querySelector('.msg.u'))runTour()},900);
 // test hook
-window.__sim={handle,step,assets:()=>assets,chat:()=>chat.innerText,trace:()=>trace.textContent,setT:v=>t=v};
+window.__sim={handle,step,runTour,stopTour,assets:()=>assets,chat:()=>chat.innerText,trace:()=>trace.textContent,setT:v=>t=v,cam};
 </script>
 </body>
 </html>
