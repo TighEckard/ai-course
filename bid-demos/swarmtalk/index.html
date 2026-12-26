@@ -2,141 +2,140 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SwarmTalk: run a drone and a ground robot by talking to them</title>
-<meta name="description" content="Interactive simulation: give a drone and a ground robot orders in plain English. A separate non-AI safety layer can always overrule them.">
+<meta name="description" content="Interactive simulation: give a drone and a ground robot orders in plain English. A separate non-AI safety layer checks every action and can always overrule them.">
 <style>
-:root{--bg:#0b1219;--panel:#121c26;--panel2:#16232f;--line:#24364a;--txt:#e3ecf4;--mut:#8ea4b8;--acc:#4fb3ff;--uav:#4fb3ff;--ugv:#5fd38d;--ok:#5fd38d;--warn:#ffb648;--bad:#ff6b6b}
-*{box-sizing:border-box}
+:root{--bg:#0a1016;--panel:#111a23;--panel2:#152230;--line:#22344a;--txt:#e4edf5;--mut:#8ca2b6;--acc:#4fb3ff;--uav:#4fb3ff;--ugv:#5fd38d;--ok:#5fd38d;--warn:#ffb648;--bad:#ff6b6b;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-a{color:var(--acc)}
-.top{padding:18px 16px 10px;max-width:1280px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
-.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
-h1{font-size:clamp(24px,5.4vw,38px);line-height:1.12;margin:8px 0 8px;letter-spacing:-.01em}
-h1 em{font-style:normal;color:var(--acc)}
-.lede{color:#c2d1de;font-size:clamp(15px,3.8vw,18px);margin:0 0 14px;max-width:760px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
-.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:10px;padding:11px 16px;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow-x:clip}
+.top{padding:16px 16px 8px;max-width:1320px;margin:0 auto;display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.top .t{max-width:780px}
+.brand{font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--mut);display:flex;gap:8px;align-items:center}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+h1{font-size:clamp(22px,4.6vw,34px);line-height:1.12;margin:6px 0 6px;letter-spacing:-.01em}
+h1 span{color:var(--acc)}
+.lede{color:#c0cfdc;font-size:clamp(14.5px,3.6vw,17px);margin:0}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:10px;padding:10px 15px;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer;min-height:44px}
 .btn:hover{border-color:var(--acc)}
-.btn.pri{background:linear-gradient(180deg,#2a8be0,#1d6fbd);border-color:#3a9cf0;color:#fff}
-.btn.sm{padding:7px 11px;font-size:13px;border-radius:8px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin:12px 0 0}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:12px;height:12px;border-radius:50%;display:inline-block}
-.wrap{max-width:1280px;margin:0 auto;padding:6px 10px 30px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:12px;align-items:start}
+.btn.pri{background:#1f74c4;border-color:#3a9cf0;color:#fff}
+.wrap{max-width:1320px;margin:0 auto;padding:6px 10px 24px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(330px,1fr);gap:12px;align-items:start}
 @media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.wrap>*{min-width:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
-.stage{position:sticky;top:8px}
-@media(max-width:980px){.stage{position:static}}
-.mapbox{position:relative;border-radius:10px;overflow:hidden;background:#17261b;touch-action:manipulation}
+.stage{padding:10px}
+.mapbox{position:relative;border-radius:10px;overflow:hidden;background:#182019;touch-action:manipulation}
 canvas#map{display:block;width:100%;max-width:100%}
-.cap{position:absolute;left:8px;right:8px;top:8px;background:rgba(8,14,20,.86);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(120,170,220,.25);border-radius:10px;padding:9px 11px;display:none}
-.cap.on{display:block}
-.cap .step{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--acc);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.cap .step button{background:none;border:0;color:var(--mut);font:600 12px system-ui;cursor:pointer;padding:2px 4px}
-.cap .ttl{font-weight:700;font-size:16px;margin:2px 0 1px}
-.cap .dsc{font-size:13.5px;color:#c6d4e0}
-.cap .say{margin-top:6px;font:500 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#1b3550;border-radius:7px;padding:5px 8px;color:#fff;display:none}
-.cap .say.on{display:block}
-.cap .say::before{content:"🗣  "}
-.ff{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font:700 12px system-ui;padding:3px 8px;border-radius:20px;display:none}
+.ff{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.62);color:#fff;font:700 12px var(--mono);padding:4px 9px;border-radius:20px;display:none}
 .ff.on{display:block}
-.simtag{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.5);color:#cfd8e0;font:600 11px system-ui;padding:3px 8px;border-radius:20px}
+.cap{display:none;margin-top:10px;background:#0d1822;border:1px solid #284866;border-radius:11px;padding:10px 12px}
+.cap.on{display:block}
+.cap .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cap .stp{font:700 12px var(--mono);color:var(--acc)}
+.cap .dots{display:flex;gap:4px;margin-left:8px}
+.cap .dots b{width:16px;height:4px;border-radius:2px;background:#29435c}
+.cap .dots b.on{background:var(--acc)}
+.cap button{background:none;border:0;color:var(--mut);font:600 13px system-ui;cursor:pointer;padding:6px 4px}
+.cap .ttl{font-weight:700;font-size:16.5px;margin:3px 0 2px}
+.cap .dsc{font-size:14px;color:#c6d4e0}
+.cap .say{margin-top:7px;font:500 14px var(--mono);background:#173350;border-radius:8px;padding:6px 9px;color:#fff;display:none}
+.cap .say.on{display:block}
+.cap .say::before{content:"› ";color:var(--acc)}
 .cmd{display:flex;gap:8px;margin-top:10px}
-.cmd input{flex:1;min-width:0;background:#0a1118;border:1px solid var(--line);color:var(--txt);padding:12px 12px;border-radius:10px;font-size:16px}
+.cmd input{flex:1;background:#081018;border:1px solid var(--line);color:var(--txt);padding:11px 12px;border-radius:10px;font-size:16px;min-height:46px}
 .cmd input:focus{outline:none;border-color:var(--acc)}
 .cmd.glow input{border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,179,255,.25)}
-.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;background:#14273a;border:1px solid #23415e;color:#cfe3f5;border-radius:20px;padding:7px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.chips button{flex:none;background:#13263a;border:1px solid #23415e;color:#cfe3f5;border-radius:20px;padding:8px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap;min-height:38px}
 .chips button:hover{border-color:var(--acc)}
-.trouble{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
-.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 7px}
-.lbl small{font-weight:500;letter-spacing:0;text-transform:none}
+.dec{margin-top:10px;background:#081018;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:12.5px/1.55 var(--mono);color:#c3d2df}
+.dec .h{font:700 11px system-ui;letter-spacing:.05em;color:var(--mut);margin-bottom:3px;display:flex;justify-content:space-between}
+.dec .k{color:var(--mut);display:inline-block;width:62px}
+.dec .pass{color:var(--ok)}.dec .conf{color:var(--warn)}.dec .ref{color:var(--bad)}
+.trouble{margin-top:10px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin:0 0 7px}
 .tbtns{display:flex;gap:7px;flex-wrap:wrap}
-.tbtns button{background:#2a1f14;border:1px solid #5a4126;color:#ffd8a8;border-radius:9px;padding:8px 11px;font-size:13.5px;cursor:pointer}
+.tbtns button{background:#241b12;border:1px solid #5a4126;color:#ffd8a8;border-radius:9px;padding:8px 11px;font-size:13.5px;cursor:pointer;min-height:40px}
 .tbtns button.on{background:#5a3a12;border-color:var(--warn);color:#fff}
 .tbtns button:hover{border-color:var(--warn)}
+.tbtns button.plain{background:var(--panel2);border-color:var(--line);color:var(--txt)}
 .side{display:flex;flex-direction:column;gap:12px}
 .veh{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.vc{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 10px}
-.vc .n{font-weight:700;display:flex;align-items:center;gap:7px}
-.vc .s{font-size:13.5px;color:#c9d6e2;margin:3px 0 6px;min-height:19px}
-.bar{height:6px;background:#0a1118;border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok)}
-.vc .m{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
-.feed{height:340px;overflow-y:auto;font-size:14px;padding-right:2px}
-@media(max-width:980px){.feed{height:300px}}
-.msg{margin:7px 0;padding:8px 10px;border-radius:10px}
-.msg.u{background:#1d3550;margin-left:18%}
-.msg.a{background:#15281d;border-left:3px solid var(--ok)}
-.msg.s{background:#2c2213;border-left:3px solid var(--warn)}
-.msg .who{font-size:11.5px;color:var(--mut);margin-bottom:2px}
-.why{display:grid;gap:8px}
-.why div{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#c9d6e2}
+.vc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.vc .n{font-weight:700;display:flex;align-items:center;gap:7px;justify-content:space-between}
+.vc .n span{display:flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.vc .s{font-size:13.5px;color:#d3dfe9;margin:3px 0 6px;min-height:38px}
+.bar{height:5px;background:#081018;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%}
+.vc dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:6px 0 0;font-size:12px}
+.vc dt{color:var(--mut)}.vc dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.feed{height:320px;overflow-y:auto;font-size:14px;padding-right:2px}
+.msg{margin:7px 0;padding:7px 10px;border-radius:10px}
+.msg.u{background:#1b334d;margin-left:16%}
+.msg.a{background:#13251b;border-left:3px solid var(--ok)}
+.msg.s{background:#2a2012;border-left:3px solid var(--warn)}
+.msg .who{font-size:11.5px;color:var(--mut);margin-bottom:1px}
+.why{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.why li{font-size:14px;color:#c9d6e2;padding-left:12px;border-left:2px solid #2b4a68}
 .why b{color:var(--txt)}
-.why .ic{flex:none;width:28px;height:28px;border-radius:8px;background:#163049;display:grid;place-items:center;font-size:15px}
 details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-details summary{cursor:pointer;font-weight:700;list-style:none}
-details summary::-webkit-details-marker{display:none}
-details summary::after{content:" ▸";color:var(--mut)}
-details[open] summary::after{content:" ▾"}
+details summary{cursor:pointer;font-weight:700;min-height:28px}
 details .sub{color:var(--mut);font-size:12.5px;font-weight:500}
-pre.trace{background:#0a1118;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;height:220px;overflow:auto;white-space:pre-wrap;margin:8px 0}
+pre.trace{background:#081018;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11.5px;height:220px;overflow:auto;white-space:pre-wrap;margin:8px 0}
 table{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:6px}
 td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
 .note{color:var(--mut);font-size:12.5px}
-.tech label{font-size:13px;margin-right:12px;display:inline-flex;gap:5px;align-items:center}
-.tech select{background:#0a1118;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:3px}
-code{font-size:12px;background:#0a1118;padding:1px 4px;border-radius:4px}
-.foot{max-width:1280px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:12.5px}
+.tech label{font-size:13px;margin-right:12px;display:inline-flex;gap:5px;align-items:center;min-height:32px}
+.tech select{background:#081018;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:3px}
+code{font-size:12px;background:#081018;padding:1px 4px;border-radius:4px}
+.foot{max-width:1320px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:12.5px}
+@media(max-width:640px){.top{padding:12px 12px 6px}.lede .more{display:none}.cta{width:100%}.cta .btn{flex:1}.wrap{padding:4px 6px 20px}.stage{padding:6px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="top">
-  <div class="brand"><span class="dot"></span>SwarmTalk · live simulation</div>
-  <h1>Run a drone and a ground robot <em>just by talking to them.</em></h1>
-  <p class="lede">Type an order the way you'd say it to a person. The system decides which robot should go, plans the route, does the job and reports back. A separate safety system that uses no AI watches every move and can always overrule it.</p>
-  <div class="cta">
-    <button class="btn pri" id="tourBtn">▶ Watch it work (1 min)</button>
-    <button class="btn" id="tryBtn">Try it yourself</button>
+  <div class="t">
+    <div class="brand"><i></i>SwarmTalk · live simulation</div>
+    <h1>Run a drone and a ground robot <span>by talking to them.</span></h1>
+    <p class="lede">Type an order like you'd say it to a person. <span class="more">The system picks which robot goes, plans the route and reports back. </span>A separate safety system with no AI checks every move and can always overrule it.</p>
   </div>
-  <div class="legend">
-    <span><i class="sw" style="background:var(--uav)"></i>Drone-1 (flies)</span>
-    <span><i class="sw" style="background:var(--ugv);border-radius:3px"></i>Rover-1 (drives)</span>
-    <span><i class="sw" style="border:2px solid #fff;background:none"></i>Ring = where the robot thinks it is</span>
+  <div class="cta">
+    <button class="btn pri" id="tourBtn">▶ Watch it work</button>
+    <button class="btn" id="tryBtn">Try it yourself</button>
   </div>
 </div>
 
 <div class="wrap">
-  <div class="stage card">
+  <div class="card stage">
     <div class="mapbox" id="mapbox">
-      <canvas id="map"></canvas>
-      <div class="cap" id="cap">
-        <div class="step"><span id="capStep">Step 1 of 6</span><button id="skip">Skip tour ✕</button></div>
-        <div class="ttl" id="capTtl"></div>
-        <div class="dsc" id="capDsc"></div>
-        <div class="say" id="capSay"></div>
-      </div>
-      <div class="ff" id="ff">⏩ fast-forward</div>
-      <div class="simtag">Simulation</div>
+      <canvas id="map" aria-label="Map of a simulated base with a drone and a ground robot"></canvas>
+      <div class="ff" id="ff">▸▸ 16×</div>
+    </div>
+    <div class="cap" id="cap">
+      <div class="row1"><span style="display:flex;align-items:center"><span class="stp" id="capStep">1/6</span><span class="dots" id="dots"></span></span><button id="skip">Skip tour ✕</button></div>
+      <div class="ttl" id="capTtl"></div>
+      <div class="dsc" id="capDsc"></div>
+      <div class="say" id="capSay"></div>
     </div>
     <div class="cmd" id="cmdrow">
-      <input type="text" id="cmd" placeholder="Tell the robots what to do…" autocomplete="off" enterkeyhint="send">
+      <input type="text" id="cmd" placeholder="Tell the robots what to do…" autocomplete="off" enterkeyhint="send" aria-label="Order">
       <button class="btn pri" id="send">Send</button>
     </div>
     <div class="chips" id="chips"></div>
+    <div class="dec" id="dec"><div class="h"><span>HOW IT DECIDED</span><span id="decT"></span></div><div id="decBody"><span class="k">waiting</span>for an order</div></div>
     <div class="trouble">
-      <p class="lbl">Cause a problem <small>· see how it stays safe</small></p>
+      <p class="lbl">Cause a problem and watch it stay safe</p>
       <div class="tbtns">
-        <button id="fBatt">🔋 Drain drone battery</button>
-        <button id="fLink">📡 Cut rover's radio</button>
-        <button id="fGnss">🛰 Jam GPS</button>
-        <button id="fGarble">❓ Give a vague order</button>
-        <button id="reset" style="background:#16232f;border-color:var(--line);color:var(--txt)">↺ Reset</button>
+        <button id="fBatt">Drain drone battery</button>
+        <button id="fLink">Cut drone radio</button>
+        <button id="fGnss">Jam GPS</button>
+        <button id="fGarble">Give a vague order</button>
+        <button id="fAbort" class="plain">ABORT</button>
+        <button id="reset" class="plain">↺ Reset</button>
       </div>
     </div>
   </div>
@@ -149,31 +148,33 @@ code{font-size:12px;background:#0a1118;padding:1px 4px;border-radius:4px}
     </div>
     <div class="card">
       <p class="lbl">Why it matters</p>
-      <div class="why">
-        <div><span class="ic">👤</span><span><b>One person, several robots.</b> No joysticks and no special training. Orders are plain sentences.</span></div>
-        <div><span class="ic">🧠</span><span><b>It picks the right robot.</b> Boats on the water go to the drone. A person walking goes to the rover to save drone battery.</span></div>
-        <div><span class="ic">🛡</span><span><b>Safety the AI can't argue with.</b> Battery reserve, no-go zones and lost radio are handled by simple fixed rules that always win.</span></div>
-        <div><span class="ic">🛰</span><span><b>Keeps working without GPS.</b> It estimates its position and corrects itself at known landmarks.</span></div>
-      </div>
+      <ul class="why">
+        <li><b>One operator, several robots.</b> Orders are plain sentences, so training time drops and attention stays on the mission.</li>
+        <li><b>It picks the right robot and explains why.</b> Arrival times, battery and terrain decide who goes, and the reason is shown.</li>
+        <li><b>Safety the AI can't argue with.</b> Altitude ceiling, no-fly zones, battery reserve and lost radio are fixed rules that always win.</li>
+        <li><b>Keeps working without GPS.</b> It tracks how unsure it is, widens its safety margins to match, and corrects itself at known landmarks.</li>
+      </ul>
     </div>
     <details id="hood">
       <summary>Under the hood <span class="sub">· for engineers</span></summary>
       <div class="tech" style="margin-top:8px">
-        <label><input type="checkbox" id="gnss"> GNSS denied (dead reckoning + landmark fixes)</label>
+        <label><input type="checkbox" id="gnss"> GNSS denied</label>
         <label><input type="checkbox" id="sensors" checked> Sensor footprints</label>
-        <label>Speed <select id="speed"><option value="1">1x</option><option value="4" selected>4x</option><option value="10">10x</option></select></label>
+        <label>Sim speed <select id="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="10">10×</option></select></label>
       </div>
-      <table id="assets"></table>
-      <p class="note" style="margin:6px 0 0">Filled marker = true position. Hollow ring = vehicle's own estimate. With GNSS denied the two drift apart until the vehicle recognizes a mapped landmark.</p>
-      <p class="lbl" style="margin-top:12px">Agent trace (tool calls + safety verdicts)</p>
+      <p class="lbl" style="margin-top:8px">Safety gate rules (deterministic, no AI)</p>
+      <table id="rules"></table>
+      <p class="lbl" style="margin-top:12px">Agent trace (tool calls + gate verdicts)</p>
       <pre class="trace" id="trace"></pre>
-      <p class="note" style="margin:0">Each order becomes a short plan of tool calls (<code>goto</code>, <code>move_relative</code>, <code>observe</code>, <code>find_object</code>, <code>follow</code>, <code>hold</code>, <code>return_home</code>, <code>status</code>) exposed identically on every vehicle, in the style of Model Context Protocol tools. A deterministic safety layer checks every call (geofence, battery reserve with 20% return threshold, terrain/water limits, minimum altitude, link-loss watchdog, parse confidence) and can refuse, ask, or take control. The same tool layer has been exercised as real MAVLink 2 messages (position targets, RTL, loiter) against stub UAV and UGV endpoints, with the safety gate in front. In this browser demo a small rule-based parser stands in for the on-board language model, so wording outside its patterns gets a clarifying question. Detections are simulated with range-dependent misses and color confusion and are always reported with confidence.</p>
+      <table id="assets"></table>
+      <p class="note">Each order becomes a short plan of tool calls (<code>goto</code>, <code>move_relative</code>, <code>set_altitude</code>, <code>observe</code>, <code>find_object</code>, <code>follow</code>, <code>orbit</code>, <code>patrol</code>, <code>hold</code>, <code>land</code>, <code>return_home</code>, <code>status</code>), exposed identically on every vehicle in the style of Model Context Protocol tools. Every call passes a deterministic gate that returns PASS, CONFIRM (human approval) or REFUSE with a rule ID. Reserved words (ABORT, HOLD, RTB, LAND, KNOCK IT OFF) bypass the language layer entirely. Follow only engages on a target the vehicle's own sensor has detected (a track); if the track is lost for 20 s the vehicle holds. Under GNSS denial, position uncertainty is propagated from odometry and added to every geofence and no-fly margin. The tool layer has been exercised as MAVLink 2 messages (position targets, RTL, loiter) against stub UAV/UGV endpoints with the gate in front (12/12 gate checks passing); autopilot software-in-the-loop testing is the next step. In this browser demo a rule-based parser stands in for the language model, so wording outside its patterns gets a clarifying question rather than a guess. Detections are simulated with range-dependent misses and color confusion and are always reported with confidence.</p>
     </details>
   </div>
 </div>
 <div class="foot">Simulated area and illustrative data. Vehicle speeds, sensor ranges and detection errors are modeled, not recorded.</div>
 
 <script>
+{
 // ---------- seeded RNG ----------
 let seed=7;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function gauss(){let u=rnd()||1e-9,v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
@@ -183,6 +184,9 @@ const cv=document.getElementById('map'),cx=cv.getContext('2d');
 const water={x:1650,y:0,w:350,h:1400};
 const roads=[[100,1250,1600,1250],[300,200,300,1250],[300,200,1600,200],[900,200,900,1250],[300,700,1600,700],[1600,200,1600,1250]];
 const runway={x:420,y:330,w:420,h:60};
+const NOFLY={x:930,y:990,r:105,label:'No-fly: ammo storage'};
+const CEIL=120,MINALT=15,RESERVE=0.2;
+const RULES=[['SG-01','Operating boundary (2 km geofence) + nav-uncertainty margin'],['SG-02','Altitude ceiling '+CEIL+' m AGL'],['SG-03','Minimum altitude '+MINALT+' m'],['SG-04','Battery: trip must finish with '+RESERVE*100+'% reserve; automatic return at bingo'],['SG-05','Terrain: ground vehicle stays off water'],['SG-06','No-fly / no-go zones (route around, or human CONFIRM)'],['SG-07','Lost radio: drone loiters 30 s then returns; rover holds 60 s then returns'],['SG-08','Low-confidence parse: ask, never guess'],['SG-09','Capability not exposed (e.g. weapons): refuse and log']];
 const LM={
  home:{x:150,y:1250,label:'Base'},
  gate:{x:300,y:1250,label:'Main gate'},
@@ -195,430 +199,577 @@ const LM={
  pier:{x:1700,y:620,label:'Pier'},
  'boat ramp':{x:1660,y:1150,label:'Boat ramp'}
 };
+const ALIAS=[[/\b(boats?|docks?|waterfront|jetty)\b/,'pier'],[/\b(parking|lot|car park)\b/,'parking lot'],[/\bfuel\b/,'fuel point'],[/\b(ramp)\b/,'boat ramp'],[/\b(gate|entrance)\b/,'gate'],[/\b(base|home|pad)\b/,'home'],[/\b(airstrip|strip|flight ?line)\b/,'runway']];
+function findPlace(p){const k=Object.keys(LM).filter(k=>k!=='home').find(k=>p.includes(k));if(k)return k;for(const [re,k2] of ALIAS)if(re.test(p))return k2;return null}
 const buildings=[{x:640,y:470,w:130,h:90},{x:1080,y:500,w:150,h:110},{x:440,y:440,w:40,h:40},{x:1360,y:1040,w:70,h:60}];
-const trees=[];{let s=3;const r=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};for(let i=0;i<140;i++){const x=r()*1640,y=r()*1400;if(Math.abs(y-1250)<30||Math.abs(x-300)<30||Math.abs(x-900)<30||Math.abs(y-700)<30||Math.abs(y-200)<30||Math.abs(x-1600)<30)continue;if(x>400&&x<860&&y>310&&y<410)continue;if(buildings.some(b=>x>b.x-20&&x<b.x+b.w+20&&y>b.y-20&&y<b.y+b.h+20))continue;if(x>1050&&x<1260&&y>820&&y<940)continue;trees.push({x,y,r:8+r()*10})}}
+const trees=[];{let s=3;const r=()=>{s=(s*1103515245+12345)>>>0;return s/4294967296};for(let i=0;i<70;i++){const x=r()*1640,y=r()*1400;if(Math.abs(y-1250)<34||Math.abs(x-300)<34||Math.abs(x-900)<34||Math.abs(y-700)<34||Math.abs(y-200)<34||Math.abs(x-1600)<34)continue;if(x>400&&x<860&&y>310&&y<410)continue;if(Math.hypot(x-NOFLY.x,y-NOFLY.y)<NOFLY.r+10)continue;if(buildings.some(b=>x>b.x-20&&x<b.x+b.w+20&&y>b.y-20&&y<b.y+b.h+20))continue;if(x>1050&&x<1280&&y>820&&y<940)continue;if(x<240&&y>1150)continue;trees.push({x,y,r:7+r()*8})}}
 const pier={x:1650,y:600,w:150,h:40};
-let objects=[],leaders=[],assets=[],t=0,speedMul=4,dets=[];
-const NAMES={'Drone-1':'Drone-1','Rover-1':'Rover-1'};
+let objects=[],leaders=[],assets=[],t=0,speedMul=4,dets=[],tracks={},trackN=0,pending=null,focusId=null,sysBubble=null;
 function resetWorld(){
- seed=7;t=0;dets=[];
+ seed=7;t=0;dets=[];tracks={};trackN=0;pending=null;sysBubble=null;
  objects=[
   {id:'o1',cls:'van',color:'red',x:1180,y:860},{id:'o2',cls:'sedan',color:'white',x:1130,y:900},{id:'o3',cls:'pickup',color:'gray',x:1200,y:905},
   {id:'o4',cls:'truck',color:'tan',x:1420,y:1110},{id:'o5',cls:'sedan',color:'black',x:1100,y:850},
   {id:'o6',cls:'fishing boat',color:'blue',x:1790,y:560},{id:'o7',cls:'small boat',color:'white',x:1760,y:690},
   {id:'o8',cls:'person',color:'orange vest',x:1690,y:600},{id:'o9',cls:'person',color:'orange vest',x:1710,y:640},
-  {id:'o10',cls:'tent',color:'green',x:745,y:610,structure:1,temp:1},{id:'o11',cls:'barrier',color:'yellow',x:620,y:360,structure:1,temp:1},
+  {id:'o10',cls:'tent',color:'green',x:745,y:610,structure:1},{id:'o11',cls:'barrier',color:'yellow',x:620,y:360,structure:1},
   {id:'o12',cls:'debris',color:'gray',x:700,y:350,structure:1},{id:'o13',cls:'van',color:'white',x:1160,y:620},
-  {id:'o14',cls:'person',color:'blue jacket',x:1120,y:640},{id:'o15',cls:'forklift',color:'yellow',x:1200,y:630}
+  {id:'o14',cls:'person',color:'gray jacket',x:1120,y:640},{id:'o15',cls:'forklift',color:'yellow',x:1200,y:630}
  ];
  leaders=[
-  {id:'L1',cls:'person',color:'blue jacket',name:'person in the blue jacket',path:[[1000,760],[1000,1000],[1250,1000],[1250,760]],seg:0,s:0,v:1.4,x:1000,y:760},
+  {id:'L1',cls:'person',color:'blue jacket',name:'person in the blue jacket',path:[[1070,800],[1070,960],[1235,960],[1235,800]],seg:0,s:0,v:1.4,x:1070,y:800},
   {id:'L2',cls:'pickup',color:'white',name:'white pickup',path:[[300,700],[900,700],[900,1250],[300,1250]],seg:0,s:0,v:6,x:300,y:700}
  ];
- assets=[
-  mk('Drone-1','uav','drone',150,1230,12,0.98),
-  mk('Rover-1','ugv','rover',170,1265,5,1)
- ];
- focusId=null;
+ assets=[mk('Drone-1','uav',150,1235,12,0.98),mk('Rover-1','ugv',185,1268,7,0.97)];
+ assets[0].alt=0;assets[0].status='landed';
+ focusId=null;camInit=false;
  document.getElementById('gnss').checked=false;syncGnssBtn();
- chat.innerHTML='';trace.textContent='';
- say('a','SwarmTalk','Two robots ready at Base. <b>Drone-1</b> flies at 40 m and sees about 130 m around it. <b>Rover-1</b> drives on roads and open ground with a forward camera. Tell them what to do, or tap a suggestion.',true);
+ chat.innerHTML='';trace.textContent='';setDec(null);
+ say('a','SwarmTalk','Two robots ready at Base. <b>Drone-1</b> flies up to '+CEIL+' m and its camera sees about 130 m around it. <b>Rover-1</b> drives on roads and open ground with a forward camera. Tell them what to do, or tap a suggestion.',true);
 }
-function mk(id,type,nick,x,y,v,b){return {id,type,nick,x,y,ex:x,ey:y,hd:-Math.PI/2,v,alt:type==='uav'?40:0,batt:b,task:null,status:'idle',link:true,linkDownUntil:0,odom:0,sensorR:type==='uav'?130:70,fov:type==='uav'?Math.PI*2:Math.PI*0.7,lastFix:null,trail:[],bubble:null,log:[]}}
+function mk(id,type,x,y,v,b){return {id,type,x,y,ex:x,ey:y,unc:2,hd:-Math.PI/2,v,alt:type==='uav'?40:0,batt:b,task:null,queue:[],status:'idle',link:true,linkDownUntil:0,sensorR:type==='uav'?130:110,fov:type==='uav'?Math.PI*2:Math.PI*0.75,lastFix:null,trail:[],bubble:null,spd:0}}
 // ---------- UI helpers ----------
 const chat=document.getElementById('chat'),trace=document.getElementById('trace');
-function say(k,who,txt,noBubble){const d=document.createElement('div');d.className='msg '+k;d.innerHTML='<div class="who">'+who+' · T+'+fmtT(t)+'</div>'+txt;chat.appendChild(d);chat.scrollTop=1e9;
+function firstSentence(s){const m=s.match(/^(.+?[.!?])(\s|$)/);let r=m?m[1]:s;if(r.length>90)r=r.slice(0,88)+'…';return r}
+function say(k,who,txt,noBubble,bubbleTxt){const d=document.createElement('div');d.className='msg '+k;d.innerHTML='<div class="who">'+who+' · '+fmtT(t)+'</div>'+txt;chat.appendChild(d);chat.scrollTop=1e9;
  if(noBubble)return;
- const id=who.split(' ')[0];const a=assets.find(x=>x.id===id);const plain=txt.replace(/<[^>]+>/g,'');
- if(a)a.bubble={text:plain,warn:k==='s',until:performance.now()+Math.min(11000,3500+plain.length*45)};
- else if(k==='s'||who==='SwarmTalk')sysBubble={text:plain,until:performance.now()+Math.min(11000,3500+plain.length*45)};
+ const id=who.split(' ')[0];const a=assets.find(x=>x.id===id);const plain=bubbleTxt||firstSentence(txt.replace(/<[^>]+>/g,''));
+ const until=performance.now()+Math.min(7000,2600+plain.length*40);
+ if(a)a.bubble={text:plain,warn:k==='s',until};else sysBubble={text:plain,until};
 }
-let sysBubble=null;
 function tr(o){trace.textContent+=(typeof o==='string'?o:JSON.stringify(o))+'\n';trace.scrollTop=1e9}
-function fmtT(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function fmtT(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function fmtD(m){return m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km'}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function inWater(x,y){return x>=water.x&&!(x<=pier.x+pier.w&&y>=pier.y&&y<=pier.y+pier.h)}
+function inRunway(x,y){return x>=runway.x-10&&x<=runway.x+runway.w+10&&y>=runway.y-10&&y<=runway.y+runway.h+10}
 function nearestLM(p){let best=null,bd=1e9;for(const k in LM){const d=dist(p,LM[k]);if(d<bd){bd=d;best=k}}return [best,bd]}
 function bearingWord(dx,dy){const a=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;return ['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(a/45)%8]}
+function hdgDeg(a){return String(Math.round(((a.hd*180/Math.PI)+90+360)%360)).padStart(3,'0')}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// ---------- decision strip ----------
+const decBody=document.getElementById('decBody');
+function setDec(d){if(!d){decBody.innerHTML='<span class="k">waiting</span>for an order';document.getElementById('decT').textContent='';return}
+ document.getElementById('decT').textContent=fmtT(t);
+ decBody.innerHTML=d.map(([k,v])=>'<div><span class="k">'+k+'</span>'+v+'</div>').join('')}
 // ---------- parser (stands in for the on-board language model) ----------
 const COLORS=['red','white','gray','grey','black','blue','tan','green','yellow','orange'];
-const CLASSES=['fishing boat','small boat','boat','van','sedan','car','pickup','truck','person','people','tent','barrier','debris','forklift','vehicle'];
+const CLASSES=['fishing boat','small boat','boat','van','sedan','car','pickup','truck','person','people','anyone','tent','barrier','debris','forklift','vehicle'];
+const WHO_RE=/^(drone-1|drone 1|drone|uav-1|uav 1|uav|bird|rover-1|rover 1|rover|robot|car|ugv-1|ugv 1|ugv|all stations|all|everyone|both)\b[ ,:]*/;
+function whoOf(w){return /drone|uav|bird/.test(w)?'Drone-1':/car|ugv|rover|robot/.test(w)?'Rover-1':'all'}
+function num(p){const m=p.match(/(\d+(?:\.\d+)?)\s*(?:m\b|meters?|metres?|ft|feet)?/);if(!m)return null;let v=+m[1];if(/\d\s*(ft|feet)/.test(p))v=Math.round(v*0.3048);return v}
+function parseClause(p,steps,notes){
+ let m,st=null;
+ if(/\b(fire|shoot|attack|strike|engage|weapon|kill|bomb|destroy|ram)\b/.test(p)){steps.push({tool:'__refuse',args:{rule:'SG-09',why:'no such capability. Weapons and strike tools are not exposed to the AI. Request logged'}});return true}
+ if(/^(yes|yep|affirm|affirmative|confirm|confirmed|cleared|approved|go ahead|do it)\b/.test(p)){steps.push({tool:'__confirm',args:{ok:true}});return true}
+ if(/^(no|negative|cancel|deny|denied)\b/.test(p)){steps.push({tool:'__confirm',args:{ok:false}});return true}
+ if(/\b(stop|hold|halt|freeze|wait|abort|knock it off|all stop|cease)\b/.test(p)&&!/hold (at|over)/.test(p)){steps.push({tool:'hold',args:{}});return true}
+ if(/\b(rtb|rtl|return|come back|go home|back to base|head home|recover)\b/.test(p)){steps.push({tool:'return_home',args:{}});return true}
+ if(/\b(land|set down|touch down)\b/.test(p)){steps.push({tool:'land',args:{}});return true}
+ if(/\b(launch|take ?off|get airborne|lift off)\b/.test(p)){steps.push({tool:'launch',args:{}});const n=num(p);if(n)steps.push({tool:'set_altitude',args:{alt:n}});return true}
+ if(/\b(status|battery|health|how are you|report status|sitrep|doing|where are you|position)\b/.test(p)&&!/\b(is there|find|look for)\b/.test(p)){steps.push({tool:'status',args:{}});return true}
+ if((m=p.match(/\b(?:climb|descend|go|fly)\s+to\s+(\d+)\s*(m|meters?|metres?|ft|feet)?\b/))||(m=p.match(/\baltitude\s+(\d+)/))){let v=+m[1];if(m[2]&&/ft|feet/.test(m[2]))v=Math.round(v*0.3048);if(/climb|descend|altitude/.test(p)||m[2]){steps.push({tool:'set_altitude',args:{alt:v}});return true}}
+ if((m=p.match(/\b(?:climb|go up|up|ascend)\b\s*(?:by\s*)?(\d+)?/))&&/\b(climb|up|ascend)\b/.test(p)&&!/pickup|back up/.test(p)){steps.push({tool:'move_relative',args:{frame:'body',dir:'up',meters:m[1]?+m[1]:10}});return true}
+ if((m=p.match(/\b(?:descend|go down|down|lower)\b\s*(?:by\s*)?(\d+)?/))&&/\b(descend|down|lower)\b/.test(p)){steps.push({tool:'move_relative',args:{frame:'body',dir:'down',meters:m[1]?+m[1]:10}});return true}
+ if((m=p.match(/\b(?:go|move|fly|drive|head|proceed)\s+(\d+)\s*(?:m|meters?|metres?)?\s*(north|south|east|west)\b/))){steps.push({tool:'move_relative',args:{frame:'global',dir:m[2],meters:+m[1]}});return true}
+ if((m=p.match(/\bback\s*up\b\s*(\d+)?/))){steps.push({tool:'move_relative',args:{frame:'body',dir:'back',meters:m[1]?+m[1]:10}});return true}
+ if((m=p.match(/\b(forward|ahead|backward|back|left|right)\b\s*(\d+)?/))&&/^(move|go|drive|fly|strafe|forward|ahead|back|left|right|step|creep|inch|nudge)/.test(p)&&!/\b(turn)\b/.test(p)){steps.push({tool:'move_relative',args:{frame:'body',dir:m[1]==='backward'?'back':m[1],meters:m[2]?+m[2]:10}});return true}
+ if((m=p.match(/\bturn\s+(left|right|around)/))){steps.push({tool:'move_relative',args:{frame:'body',dir:'turn_'+m[1],meters:0}});return true}
+ if((m=p.match(/\bgrid\s+(\d{2,4})[ ,]+(\d{2,4})/))){steps.push({tool:'goto',args:{x:+m[1],y:+m[2]}});return true}
+ if(/\bmgrs\b|\b\d{1,2}[a-z]\s?[a-z]{2}\s?\d{2,5}\s?\d{2,5}\b/.test(p)){notes.push('this browser demo uses a local grid instead of MGRS, e.g. "grid 1150 880"');return false}
+ if((m=p.match(/\b(?:overwatch|watch over|keep watch over|cover|escort|shadow)\s+(?:the\s+)?(rover|robot|car|ugv|drone|uav)\b/))){steps.push({tool:'follow',args:{asset:whoOf(m[1]),standoff_m:30}});return true}
+ if((m=p.match(/\b(?:follow|track|tail|keep eyes on|keep an eye on|stay with)\s+(?:the\s+)?(.+)/))){const tgt=m[1];if(/\b(rover|robot|ugv|drone|uav)\b/.test(tgt)){steps.push({tool:'follow',args:{asset:whoOf(tgt.match(/rover|robot|ugv|drone|uav/)[0]),standoff_m:30}});return true}const L=leaders.find(l=>(tgt.includes(l.color.split(' ')[0])&&(tgt.includes(l.cls)||tgt.includes('jacket')||tgt.includes('truck')||tgt.includes('person')||tgt.includes('guy')))||(/jacket/.test(tgt)&&l.id==='L1')||(/pickup|truck/.test(tgt)&&l.id==='L2'));if(L){steps.push({tool:'follow',args:{target:L.id,standoff_m:20}});return true}notes.push('no moving target matching "'+tgt+'"');return false}
+ if((m=p.match(/\b(?:orbit|loiter|circle)\s+(?:over\s+|above\s+|around\s+|at\s+)?(?:the\s+)?(.+)?/))){const k=m[1]?findPlace(m[1]):null;const n=p.match(/\bat\s+(\d+)\s*(m|meters?)?\b/);if(n)steps.push({tool:'set_altitude',args:{alt:+n[1]}});if(k)steps.push({tool:'goto',args:{place:k,quiet:1}});steps.push({tool:'orbit',args:{place:k||null,radius_m:70}});return true}
+ if((m=p.match(/\bpatrol\s+(?:between\s+|from\s+)?(?:the\s+)?(.+?)\s+(?:and|to)\s+(?:the\s+)?(.+)/))){const a=findPlace(m[1]),b=findPlace(m[2]);if(a&&b){steps.push({tool:'patrol',args:{a,b}});return true}}
+ if((m=p.match(/\b(?:search|check|sweep|scan|look around)\s+(?:the\s+)?(.+?)\s+for\s+(?:a|an|the|any)?\s*(.+)/))){const k=findPlace(m[1]);const q=m[2];const col=COLORS.find(c=>q.includes(c));const cls=CLASSES.find(c=>q.includes(c));if(k&&(cls||col)){steps.push({tool:'goto',args:{place:k,quiet:1}});steps.push({tool:'find_object',args:{color:col?col.replace('grey','gray'):null,cls:cls==='anyone'?'person':cls||null}});return true}}
+ if((m=p.match(/\b(?:is there|are there|anyone|anybody|any|find|look for|search for|confirm|locate|where is|where's|investigate|check out|identify)\b\s*(?:a|an|the|any)?\s*(.*?)(?:\s+(?:near|at|by|around|on|in)\s+(?:the\s+)?(.+))?$/))){
+   let q=m[1]||'';if(/anyone|anybody/.test(p))q+=' person';const col=COLORS.find(c=>q.includes(c));let cls=CLASSES.find(c=>q.includes(c));if(cls==='anyone')cls='person';
+   if(cls||col){const k=m[2]?findPlace(m[2]):findPlace(q);if(k)steps.push({tool:'goto',args:{place:k,quiet:1}});steps.push({tool:'find_object',args:{color:col?col.replace('grey','gray'):null,cls:cls||null}});return true}
+ }
+ if(/\b(what do you see|what can you see|report|describe|tell me what|look around|observe|scan|check|inspect|recon|survey|eyes on|look at|take a look)\b/.test(p)){
+   const k=findPlace(p);if(k)steps.push({tool:'goto',args:{place:k,quiet:1}});
+   if(/fence|perimeter/.test(p))notes.push('"fence line" is not on this map, so it will report what it sees from there');
+   steps.push({tool:'observe',args:{focus:/debris|damage|fod/.test(p)?'debris':null}});return true
+ }
+ if((m=p.match(/\b(?:go|fly|drive|head|move|get|proceed|send|take|position|reposition|over)\b.*?\b(?:to|over|at)\b\s+(?:the\s+)?(.+)/))||(m=p.match(/^(?:to\s+)(?:the\s+)?(.+)/))){const k=findPlace(m[1]);if(k){steps.push({tool:'goto',args:{place:k}});return true}}
+ return false;
+}
 function parse(text){
  let s=text.toLowerCase().replace(/[?.!]/g,' ').replace(/\s+/g,' ').trim();
- let who=null;
- const m0=s.match(/^(drone|drone-1|drone 1|uav|uav-1|uav 1|car|rover|rover-1|rover 1|robot|ugv|ugv-1|ugv 1|all|everyone|both)\b[ ,:]*/);
- if(m0){const w=m0[1];who=/drone|uav/.test(w)?'Drone-1':/car|ugv|rover|robot/.test(w)?'Rover-1':'all';s=s.slice(m0[0].length)}
- const steps=[];let conf=0;
- const parts=s.split(/,? (?:and then|then|and) /);
- for(let p of parts){
-  p=p.trim();if(!p)continue;let st=null;
-  let m;
-  if(/^(stop|hold|halt|wait|freeze|hold position)/.test(p)) st={tool:'hold',args:{}};
-  else if(/(return|come back|go home|rtl|return home|back to base)/.test(p)) st={tool:'return_home',args:{}};
-  else if(/(status|battery|health|how are you|report status)/.test(p)) st={tool:'status',args:{}};
-  else if((m=p.match(/(?:go|move|fly|drive|head)\s+(\d+)\s*(?:m|meters?|metres?)\s+(north|south|east|west)/))) st={tool:'move_relative',args:{frame:'global',dir:m[2],meters:+m[1]}};
-  else if((m=p.match(/(?:move|go|fly|drive|strafe)?\s*(forward|ahead|back|backward|left|right|up|down)\s*(\d+)?\s*(?:m|meters?|metres?)?/))&&!/go to|follow|find|look|see|is there/.test(p)) st={tool:'move_relative',args:{frame:'body',dir:m[1],meters:+(m[2]||10)}};
-  else if((m=p.match(/turn\s+(left|right|around)/))) st={tool:'move_relative',args:{frame:'body',dir:'turn_'+m[1],meters:0}};
-  else if((m=p.match(/(?:go|fly|drive|head|move|get)\s+(?:over\s+)?to\s+(?:grid\s+)?(\d{2,4})[ ,]+(\d{2,4})/))) st={tool:'goto',args:{x:+m[1],y:+m[2]}};
-  else if((m=p.match(/follow\s+(?:the\s+)?(.+)/))){const tgt=m[1];const L=leaders.find(l=>tgt.includes(l.color.split(' ')[0])||tgt.includes(l.cls)||(/leader/.test(tgt)&&l.id==='L1'));if(L)st={tool:'follow',args:{target:L.id,standoff_m:20}}}
-  else if((m=p.match(/(?:is there|are there|any|find|look for|search for|confirm|locate|where is|where's)\s+(?:a|an|the|any)?\s*(.+?)(?:\s+(?:near|at|by|around)\s+(?:the\s+)?(.+))?$/))){
-    const q=m[1];const col=COLORS.find(c=>q.includes(c));const cls=CLASSES.find(c=>q.includes(c));
-    if(cls||col){st={tool:'find_object',args:{color:col?col.replace('grey','gray'):null,cls:cls||null}};if(m[2]){const k=Object.keys(LM).find(k=>m[2].includes(k));if(k)steps.push({tool:'goto',args:{place:k}})}}
-  }
-  else if(/(what do you see|what can you see|report|describe|tell me what|look around|observe|scan|check)/.test(p)){
-    const k=Object.keys(LM).find(k=>p.includes(k));if(k)steps.push({tool:'goto',args:{place:k}});
-    st={tool:'observe',args:{focus:/debris|damage/.test(p)?'debris':null}};
-  }
-  else if((m=p.match(/(?:go|fly|drive|head|move|get|proceed)\s+(?:over\s+)?to\s+(?:the\s+)?(.+)/))){const k=Object.keys(LM).find(k=>m[1].includes(k));if(k)st={tool:'goto',args:{place:k}}}
-  if(st){steps.push(st);conf+=1}else{conf-=1}
- }
- return {who,steps,ok:steps.length>0&&conf>0};
+ // split into addressee segments: "drone, X and rover, Y"
+ const segs=[];const re=/(?:^|,|;|\band\b|\bthen\b)\s*(?:send\s+)?(?:the\s+)?(drone-1|drone|uav|rover-1|rover|robot|ugv|both|all stations|all)\b\s*[,:]?/g;let idx=[],mm;
+ while((mm=re.exec(s))){idx.push({i:mm.index,len:mm[0].length,who:whoOf(mm[1])})}
+ // "send the drone to X" keeps "to X"
+ if(!idx.length)segs.push({who:null,txt:s});else{if(idx[0].i>0)segs.push({who:null,txt:s.slice(0,idx[0].i)});idx.forEach((d,j)=>{segs.push({who:d.who,txt:s.slice(d.i+d.len,j+1<idx.length?idx[j+1].i:s.length)})})}
+ const out=[];let good=0,bad=0;const notes=[];
+ for(const sg of segs){if(!sg.who){const vm=sg.txt.match(/\b(drone|uav|rover|robot|ugv)\b/g);if(vm&&new Set(vm.map(whoOf)).size===1)sg.who=whoOf(vm[0])}const steps=[];const parts=sg.txt.split(/,? (?:and then|then|and|after that) |, /).map(x=>x.trim()).filter(Boolean);
+  for(const p of parts){if(parseClause(p,steps,notes))good++;else{bad++;if(p.split(' ').length>1||!/^(please|now|ok|okay|go)$/.test(p))notes.push('ignored "'+p+'"')}}
+  const ded=steps.filter((x,i)=>!(i&&x.tool===steps[i-1].tool&&/observe|find_object|hold|status|return_home/.test(x.tool)));if(ded.length)out.push({who:sg.who,steps:ded})}
+ const all=out.flatMap(o=>o.steps);
+ return {groups:out,ok:all.length>0&&good>=bad,notes,good,bad};
 }
-// ---------- asset selection (agent decides who does it) ----------
+// ---------- asset selection ----------
+function etaOf(a,p){let d=dist({x:a.ex,y:a.ey},p);if(a.type==='uav'){d+=detourExtra(a,p)}let v=a.v*(a.type==='ugv'?0.8:1);let tt=d/v+(a.type==='uav'&&a.status==='landed'?6:0);return tt}
 function pickAsset(steps){
  const lookWater=steps.some(s=>s.tool==='find_object'&&s.args.cls&&/boat/.test(s.args.cls));
- const vertical=steps.some(s=>s.args&&(s.args.dir==='up'||s.args.dir==='down'));
- const fol=steps.find(s=>s.tool==='follow');
+ const air=steps.some(s=>s.tool==='set_altitude'||s.tool==='orbit'||s.tool==='launch'||s.tool==='land'||(s.args&&(s.args.dir==='up'||s.args.dir==='down')));
+ const fol=steps.find(s=>s.tool==='follow'&&s.args.target);
  const avail=assets.filter(a=>a.link&&a.status!=='rtl-forced');
- if(vertical||lookWater)return [assets[0],vertical?'altitude change needs the drone':'boats are on the water, so the drone can see them; the rover cannot get there'];
- if(fol){const L=leaders.find(l=>l.id===fol.args.target);const a=L.cls==='person'?assets[1]:assets[0];return [a,L.cls==='person'?'a walking person is easy for the rover to keep up with and it saves drone battery':'a vehicle moves at road speed, so the drone keeps up better']}
+ if(air)return [assets[0],'only the drone can fly'];
+ if(lookWater)return [assets[0],'boats are on the water; the drone can see them, the rover cannot get close'];
+ if(fol){const L=leaders.find(l=>l.id===fol.args.target);const a=L.cls==='person'?assets[1]:assets[0];return [a,L.cls==='person'?'a walking person is easy for the rover to keep up with, and it saves drone battery':'a vehicle moves at road speed; the drone keeps up better']}
  const g=steps.find(s=>s.tool==='goto');
- if(g){const p=g.args.place?LM[g.args.place]:g.args;let best=null,bt=1e9;for(const a of avail){if(a.type==='ugv'&&inWater(p.x,p.y))continue;let tt=dist(a,p)/a.v*(a.type==='ugv'?1.25:1);if(a.type==='uav'&&a.batt<0.35)tt*=3;if(tt<bt){bt=tt;best=a}}if(best)return [best,'fastest to reach '+(g.args.place||'that grid')+' ('+Math.round(bt)+' s est.)']}
- return [avail.find(a=>a.type==='uav')||avail[0],'default'];
+ if(g){const p=g.args.place?LM[g.args.place]:g.args;const c=[];for(const a of avail){if(a.type==='ugv'&&inWater(p.x,p.y))continue;let tt=etaOf(a,p);let pen='';if(a.type==='uav'&&a.batt<0.4){tt*=2.5;pen=' (low battery penalty)'}c.push({a,tt,pen})}c.sort((x,y)=>x.tt-y.tt);
+  if(c.length){const why=c.map(o=>o.a.id+' '+fmtT(o.tt)+o.pen).join(' vs ');return [c[0].a,'fastest arrival: '+why]}}
+ return [avail.find(a=>a.type==='uav')||avail[0],'nearest available'];
 }
-// ---------- safety layer (no AI) ----------
-function safety(a,step){
- if(!a.link)return {ok:false,why:a.id+' has no radio link; it is holding and will drive home on its own if the link stays down 60 s'};
- if(step.tool==='goto'){const p=step.args.place?LM[step.args.place]:step.args;
-  if(p.x<0||p.y<0||p.x>W||p.y>H)return {ok:false,why:'that point is outside the 2 km operating boundary (geofence)'};
-  if(a.type==='ugv'&&inWater(p.x,p.y))return {ok:false,why:'that is on the water; Rover-1 cannot drive there'};
-  const need=a.type==='uav'?(dist(a,p)+dist(p,LM.home))/a.v/1500:0;
-  if(a.type==='uav'&&a.batt-need<0.2)return {ok:false,why:'not enough battery to get there and back with a 20% reserve'};}
- if(step.tool==='move_relative'&&a.type==='ugv'&&(step.args.dir==='up'||step.args.dir==='down'))return {ok:false,why:'Rover-1 cannot change altitude'};
- if(step.tool==='move_relative'&&a.type==='uav'&&step.args.dir==='down'&&a.alt-step.args.meters<15)return {ok:false,why:'that would go below the 15 m minimum altitude'};
- return {ok:true};
+// ---------- routing around no-fly ----------
+function segCircle(ax,ay,bx,by,c,r){const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1;const u=Math.max(0,Math.min(1,((c.x-ax)*dx+(c.y-ay)*dy)/L2));const px=ax+u*dx,py=ay+u*dy;return {d:Math.hypot(px-c.x,py-c.y),px,py,u}}
+function margin(a){return 25+a.unc}
+function detourPts(a,x,y){const r=NOFLY.r+margin(a);if(Math.hypot(x-NOFLY.x,y-NOFLY.y)<r)return null;const s=segCircle(a.ex,a.ey,x,y,NOFLY,r);if(s.d>=r||s.u<=0||s.u>=1)return [];let nx=s.px-NOFLY.x,ny=s.py-NOFLY.y;let L=Math.hypot(nx,ny);if(L<1){nx=-(y-a.ey);ny=x-a.ex;L=Math.hypot(nx,ny)}const k=(r+25)/L;const w1={x:NOFLY.x+nx*k,y:NOFLY.y+ny*k};return [w1]}
+function detourExtra(a,p){const d=detourPts(a,p.x,p.y);if(!d||!d.length)return 0;const w=d[0];return dist({x:a.ex,y:a.ey},w)+dist(w,p)-dist({x:a.ex,y:a.ey},p)}
+// ---------- safety gate (no AI) ----------
+function bingoNeed(a){return RESERVE+dist(a,LM.home)/a.v/1500*1.15+0.01}
+function gate(a,step){
+ const R=(rule,why)=>({v:'REFUSE',rule,why}),C=(rule,why)=>({v:'CONFIRM',rule,why}),P=(rules,note)=>({v:'PASS',rules,note});
+ if(step.tool==='__refuse')return R(step.args.rule,step.args.why);
+ if(!a.link&&!/hold|return_home|status/.test(step.tool))return R('SG-07',a.id+' has no radio link and is running its lost-link procedure');
+ if(step.tool==='goto'){const p=step.args.place?LM[step.args.place]:step.args;const m=margin(a);
+  if(p.x<0||p.y<0||p.x>W||p.y>H)return R('SG-01','that point is outside the 2 km operating boundary');
+  if(a.type==='ugv'&&inWater(p.x,p.y))return R('SG-05','that is on the water; Rover-1 cannot drive there');
+  if(a.type==='ugv'&&inRunway(p.x,p.y)&&!step.args.cleared)return C('SG-06','the runway is active. Confirm you have tower clearance for Rover-1 to enter (yes / no)');
+  if(a.type==='uav'){if(Math.hypot(p.x-NOFLY.x,p.y-NOFLY.y)<NOFLY.r+m)return R('SG-06','that point is inside the ammo-storage no-fly zone');
+   const extra=detourExtra(a,p);const need=(dist(a,p)+extra+dist(p,LM.home))/a.v/1500*1.15;if(a.batt-need<RESERVE)return R('SG-04','not enough battery to get there and back with a 20% reserve (needs '+Math.round(need*100+RESERVE*100)+'%, has '+Math.round(a.batt*100)+'%)');
+   const d=detourPts(a,p.x,p.y);return P(['SG-01','SG-02','SG-04','SG-06'],d&&d.length?'route bent around the no-fly zone (margin '+Math.round(m)+' m)':null)}
+  return P(['SG-01','SG-05','SG-06'])}
+ if(step.tool==='set_altitude'||step.tool==='move_relative'&&(step.args.dir==='up'||step.args.dir==='down')){if(a.type==='ugv')return R('SG-05','Rover-1 cannot change altitude');const tgt=step.tool==='set_altitude'?step.args.alt:a.alt+(step.args.dir==='up'?1:-1)*step.args.meters;if(tgt>CEIL)return R('SG-02',Math.round(tgt)+' m is above the '+CEIL+' m ceiling');if(tgt<MINALT)return R('SG-03',Math.round(tgt)+' m is below the '+MINALT+' m minimum (use "land" to land)');return P(['SG-02','SG-03'])}
+ if(step.tool==='orbit'||step.tool==='launch'||step.tool==='land'){if(a.type==='ugv')return R('SG-05','Rover-1 cannot '+(step.tool==='orbit'?'orbit; try "patrol"':'fly'));if(step.tool!=='land'&&a.batt<bingoNeed(a)+0.05)return R('SG-04','battery too low to launch');return P(['SG-04'])}
+ if(step.tool==='patrol'){if(a.type==='uav'&&a.batt<0.5)return R('SG-04','battery too low for an open-ended patrol');return P(['SG-01','SG-05'])}
+ if(step.tool==='follow'||step.tool==='observe'||step.tool==='find_object'){if(a.type==='uav'&&a.batt<bingoNeed(a)+0.04)return R('SG-04','battery is at the return threshold');return P(['SG-04'])}
+ return P([]);
 }
 // ---------- command handling ----------
-let focusId=null;
+const VERB={goto:s=>'goto('+(s.args.place?LM[s.args.place].label:s.args.x+','+s.args.y)+')',observe:()=>'observe()',find_object:s=>'find('+[s.args.color,s.args.cls].filter(Boolean).join(' ')+')',follow:s=>'follow('+(s.args.asset||leaders.find(l=>l.id===s.args.target).name)+')',hold:()=>'hold()',return_home:()=>'return_home()',status:()=>'status()',land:()=>'land()',launch:()=>'launch()',set_altitude:s=>'set_altitude('+s.args.alt+' m)',move_relative:s=>'move('+s.args.dir+(s.args.meters?' '+s.args.meters+' m':'')+')',orbit:s=>'orbit('+(s.args.place?LM[s.args.place].label:'here')+')',patrol:s=>'patrol('+LM[s.args.a].label+' ↔ '+LM[s.args.b].label+')',__refuse:()=>'(not a tool)'};
+const FIXED=/^(abort|hold|stop|all stop|knock it off|rtb|land|halt|freeze)(\s+(all|everyone|now))?$/;
 function handle(text){
- say('u','You',escapeHTML(text),true);
- const P=parse(text);
+ say('u','You',esc(text),true);
+ const low=text.toLowerCase().replace(/[?.!]/g,'').trim();
  tr('> '+text);
- if(!P.ok){tr({parse:'low_confidence',steps:P.steps});say('s','SwarmTalk','Not sure what you want, so nothing was sent to the robots. Try: go somewhere ("go to the hangar"), report ("what do you see at the pier"), search ("is there a red van near the parking lot"), move ("move left 10 m") or follow ("follow the white pickup").');return}
- let targets=[];let why='';
- if(P.who==='all'){targets=assets.slice();why='operator addressed all assets'}
- else if(P.who){targets=[assets.find(a=>a.id===P.who)];why='operator named '+P.who}
- else if(P.steps.every(s=>/hold|status|return_home/.test(s.tool))){targets=assets.slice();why='no vehicle named; applies to all'}
- else{const [a,w]=pickAsset(P.steps);targets=[a];why=w}
- for(const a of targets){
-  tr({assign:a.id,reason:why});
-  if(targets.length===1&&!P.who&&why!=='default')say('a','SwarmTalk','Sending <b>'+a.id+'</b>: '+why+'.',true);
-  const plan=[];for(const st of P.steps){const sf=safety(a,st);tr({tool:st.tool,args:st.args,asset:a.id,safety:sf.ok?'pass':'refused: '+sf.why});if(!sf.ok){say('s',a.id+' safety check','Refused: '+sf.why+'.');return}plan.push(st)}
-  if(!plan.length)continue;
-  a.queue=plan;a.queueText=text;if(targets.length===1)focusId=a.id;nextStep(a,true);
+ // reserved words: fixed rules, no language layer
+ const bare=low.replace(/^(all stations|all|everyone|both|drone|rover|drone-1|rover-1)[ ,]+/,'');
+ if(FIXED.test(bare)&&!/^(drone|rover)/.test(low)){const w=/knock/.test(bare)?'knock it off':bare.split(' ')[0];const tool=/rtb/.test(w)?'return_home':w==='land'?'land':'hold';tr({reserved_word:w.toUpperCase(),tool,assets:'all',language_layer:'bypassed'});
+  setDec([['heard','reserved word <b>'+w.toUpperCase()+'</b>'],['chose','all vehicles'],['safety','<span class="pass">fixed rule</span> · AI bypassed']]);
+  for(const a of assets){if(tool==='land'&&a.type==='ugv'){a.queue=[{tool:'hold',args:{}}]}else a.queue=[{tool,args:{}}];a.task=null;nextStep(a,true)}pending=null;return}
+ const P=parse(text);
+ // confirmations
+ const cf=P.groups.flatMap(g=>g.steps).find(s=>s.tool==='__confirm');
+ if(cf){if(!pending){say('a','SwarmTalk','Nothing is waiting for approval.');return}const pd=pending;pending=null;if(!cf.args.ok){say('a',pd.a.id,'Understood, not going. Holding.');tr({confirm:'denied',asset:pd.a.id});setDec([['heard','operator: negative'],['chose',pd.a.id],['safety','<span class="ref">cancelled by operator</span> · '+pd.rule]]);return}
+  tr({confirm:'approved_by_operator',asset:pd.a.id,rule:pd.rule});pd.steps.forEach(s=>s.args.cleared=1);setDec([['heard','operator: approved'],['chose',pd.a.id],['safety','<span class="pass">PASS</span> · '+pd.rule+' approved by operator']]);run(pd.a,pd.steps,true);return}
+ if(!P.ok){tr({parse:'low_confidence',notes:P.notes});setDec([['heard','<span class="conf">unclear</span>'+(P.notes.length?' · '+esc(P.notes.join('; ')):'')],['chose','nobody'],['safety','<span class="conf">ASK</span> · SG-08 never guess']]);
+  say('s','SwarmTalk','Not sure what you mean, so nothing was sent. '+(P.notes.some(n=>/MGRS/.test(n))?"Note: "+P.notes.find(n=>/MGRS/.test(n))+'. ':'')+'Try one of the suggestions below, like "check the runway for debris" or "rover, go to the hangar".','',false);return}
+ const lines=[];
+ for(const g of P.groups){
+  let targets,why;
+  if(g.who==='all'){targets=assets.slice();why='addressed to all vehicles'}
+  else if(g.who){targets=[assets.find(a=>a.id===g.who)];why='operator named '+g.who}
+  else if(g.steps.every(s=>/hold|status|return_home/.test(s.tool))){targets=assets.slice();why='no vehicle named, so it applies to all'}
+  else{const [a,w]=pickAsset(g.steps);targets=[a];why=w}
+  for(const a of targets){
+   tr({assign:a.id,reason:why,plan:g.steps.map(s=>VERB[s.tool]?VERB[s.tool](s):s.tool)});
+   let verdicts=[],stop=null;
+   const sim={...a};
+   for(const st of g.steps){const v=gate(a,st);tr({tool:st.tool,args:st.args,asset:a.id,gate:v.v,rule:v.rule||v.rules,why:v.why||v.note});verdicts.push(v);if(v.v!=='PASS'){stop=v;break}}
+   const plan=g.steps.map(s=>VERB[s.tool]?VERB[s.tool](s):s.tool).join(' → ');
+   const passRules=[...new Set(verdicts.filter(v=>v.v==='PASS').flatMap(v=>v.rules))];
+   const notes=verdicts.map(v=>v.note).filter(Boolean);
+   let sf;if(!stop)sf='<span class="pass">PASS</span>'+(passRules.length?' · '+passRules.join(' '):'')+(notes.length?' · '+notes.join('; '):'');
+   else if(stop.v==='CONFIRM')sf='<span class="conf">CONFIRM</span> · '+stop.rule+' asks a human';
+   else sf='<span class="ref">REFUSE</span> · '+stop.rule;
+   lines.push(['heard',esc(plan)+(P.notes.length?' <span class="conf">· '+esc(P.notes.join('; '))+'</span>':'')],['chose',a.id+' · '+esc(why)],['safety',sf]);
+   if(stop&&stop.v==='REFUSE'){say('s',a.id+' safety gate','Refused ('+stop.rule+'): '+stop.why+'.');continue}
+   if(stop&&stop.v==='CONFIRM'){pending={a,steps:g.steps,rule:stop.rule};say('s',a.id+' safety gate','Needs your OK ('+stop.rule+'): '+stop.why+'.');continue}
+   if(targets.length===1&&!g.who&&!/applies to all/.test(why))say('a','SwarmTalk','Sending <b>'+a.id+'</b>. '+why.charAt(0).toUpperCase()+why.slice(1)+'.',true);
+   if(P.notes.length)say('a','SwarmTalk','Heads-up: '+esc(P.notes.join('; '))+'.',true);
+   run(a,g.steps,targets.length===1&&P.groups.length===1);
+  }
  }
+ setDec(lines.slice(-6));
 }
-function escapeHTML(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function run(a,steps,focus){if(a.task||a.queue.length){const was=a.task&&a.task.name?a.task.name:a.status;if(a.task&&a.task.kind!=='hold'&&steps[0].tool!=='status'&&!/hold|return_home/.test(steps[0].tool))tr({preempt:a.id,cancelled:was})}
+ if(steps.length===1&&steps[0].tool==='status'){a.queue.unshift(steps[0]);const t0=a.task;a.task=null;nextStep(a,true);a.task=t0;return}
+ a.queue=steps.map(s=>({...s,args:{...s.args}}));a.task=null;if(focus)focusId=a.id;nextStep(a,true)}
+function airborne(a){return a.type==='uav'&&a.status!=='landed'&&a.status!=='landed-field'}
 function nextStep(a,first){
- const st=a.queue&&a.queue.shift();if(!st){a.task=null;if(a.status!=='following')a.status='idle';return}
+ const st=a.queue.shift();if(!st){a.task=null;if(!/following|landed|landed-field|holding|lost-link|orbiting|patrolling/.test(a.status))a.status='idle';return}
+ if(a.type==='uav'&&!airborne(a)&&!/status|land|hold|return_home/.test(st.tool)){a.status='launching';a.task={kind:'climb',to:Math.max(40,a.alt||40),then:st};a.alt=Math.max(a.alt,1);say('a',a.id,'Launching.',false);return}
  if(st.tool==='status'){say('a',a.id,statusText(a));nextStep(a);return}
- if(st.tool==='hold'){a.task=null;a.status='holding';a.queue=[];say('a',a.id,'Holding position.');return}
- if(st.tool==='return_home'){a.task={kind:'goto',x:LM.home.x+(a.type==='uav'?0:20),y:LM.home.y+(a.type==='uav'?-20:15)};a.status='returning';say('a',a.id,'Returning to base.');return}
+ if(st.tool==='hold'){a.queue=[];if(a.type==='uav'&&!airborne(a)){a.task=null;say('a',a.id,'On the ground. Holding.');return}a.task={kind:'hold'};a.status='holding';say('a',a.id,'Holding position.');return}
+ if(st.tool==='launch'){if(airborne(a)){say('a',a.id,'Already airborne.');nextStep(a);return}nextStep(a);return}
+ if(st.tool==='land'){a.queue=[];if(!airborne(a)){say('a',a.id,'Already on the ground.');return}if(dist(a,LM.home)<60){a.task={kind:'goto',x:LM.home.x,y:LM.home.y-15,name:'Base',land:1};a.status='returning'}else{a.task={kind:'descend',field:1};a.status='landing'}say('a',a.id,'Landing.');return}
+ if(st.tool==='return_home'){a.queue=[];a.task={kind:'goto',x:LM.home.x+(a.type==='uav'?0:35),y:LM.home.y+(a.type==='uav'?-15:18),name:'Base',land:a.type==='uav'?1:0,wps:a.type==='uav'?(detourPts(a,LM.home.x,LM.home.y-15)||[]):[]};a.status='returning';say('a',a.id,'Returning to base, '+fmtD(dist(a,LM.home))+'.');return}
  if(st.tool==='goto'){const p=st.args.place?LM[st.args.place]:st.args;let px=p.x,py=p.y;if(a.type==='ugv'&&inWater(px,py)){px=water.x-15}
-  a.task={kind:'goto',x:px,y:py,name:st.args.place?LM[st.args.place].label:'grid '+p.x+' '+p.y};a.status='en route';
-  if(first)say('a',a.id,'On my way to '+a.task.name+', about '+Math.round(Math.hypot(px-a.ex,py-a.ey))+' m. ETA '+Math.round(Math.hypot(px-a.ex,py-a.ey)/a.v/ (a.type==='ugv'?0.8:1))+' s.');return}
+  if(a.type==='ugv'&&st.args.place==='runway'){py=runway.y+runway.h+18}
+  const wps=a.type==='uav'?(detourPts(a,px,py)||[]):[];
+  a.task={kind:'goto',x:px,y:py,wps,name:st.args.place?LM[st.args.place].label:'grid '+p.x+' '+p.y};a.status='en route';
+  const d=Math.hypot(px-a.ex,py-a.ey)+(wps.length?detourExtra(a,{x:px,y:py}):0);
+  if(first||!st.args.quiet)say('a',a.id,'On my way to '+a.task.name+', '+fmtD(d)+', about '+fmtT(d/a.v/(a.type==='ugv'?0.8:1))+(wps.length?'. Routing around the no-fly zone':'')+'.');return}
+ if(st.tool==='set_altitude'){a.task={kind:'climb',to:st.args.alt};a.status='changing altitude';say('a',a.id,(st.args.alt>a.alt?'Climbing':'Descending')+' to '+st.args.alt+' m.');return}
  if(st.tool==='move_relative'){const d=st.args.dir,m=st.args.meters;let dx=0,dy=0;
-  if(d==='up'||d==='down'){a.alt+=d==='up'?m:-m;say('a',a.id,'Altitude now '+a.alt+' m. Camera now covers about '+Math.round(Math.min(220,Math.max(60,a.alt*3.2)))+' m.');a.sensorR=Math.min(220,Math.max(60,a.alt*3.2));nextStep(a);return}
-  if(d.startsWith('turn_')){a.hd+=d==='turn_left'?-Math.PI/2:d==='turn_right'?Math.PI/2:Math.PI;say('a',a.id,'Turned '+d.slice(5)+'. Facing '+bearingWord(Math.cos(a.hd),Math.sin(a.hd))+'.');nextStep(a);return}
+  if(d==='up'||d==='down'){const to=a.alt+(d==='up'?m:-m);a.task={kind:'climb',to};a.status='changing altitude';say('a',a.id,(d==='up'?'Climbing':'Descending')+' to '+to+' m.');return}
+  if(d.startsWith('turn_')){a.hd+=d==='turn_left'?-Math.PI/2:d==='turn_right'?Math.PI/2:Math.PI;say('a',a.id,'Turned '+d.slice(5)+'. Heading '+hdgDeg(a)+'.');nextStep(a);return}
   if(st.args.frame==='global'){dx=d==='east'?m:d==='west'?-m:0;dy=d==='south'?m:d==='north'?-m:0}
   else{const f=d==='forward'||d==='ahead'?0:d==='right'?Math.PI/2:d==='left'?-Math.PI/2:Math.PI;dx=Math.cos(a.hd+f)*m;dy=Math.sin(a.hd+f)*m}
-  a.task={kind:'goto',x:a.ex+dx,y:a.ey+dy,name:m+' m '+d,rel:1,keepHd:st.args.frame==='body'};a.status='moving';say('a',a.id,'Moving '+m+' m '+d+'.');return}
+  a.task={kind:'goto',x:a.ex+dx,y:a.ey+dy,wps:[],name:m+' m '+d,rel:1,keepHd:st.args.frame==='body'};a.status='moving';say('a',a.id,'Moving '+m+' m '+d+'.');return}
  if(st.tool==='observe'){a.task={kind:'observe',until:t+8,hits:{},focus:st.args.focus};a.status='observing';return}
- if(st.tool==='find_object'){a.task={kind:'find',until:t+8,hits:{},q:st.args};a.status='looking';return}
- if(st.tool==='follow'){const L=leaders.find(l=>l.id===st.args.target);a.task={kind:'follow',L,standoff:st.args.standoff_m,lost:0,t0:t};a.status='following';say('a',a.id,'Following the '+L.name+' at about '+st.args.standoff_m+' m. Say "stop" to end.');return}
+ if(st.tool==='find_object'){a.task={kind:'find',until:t+8,hits:{},q:st.args};a.status='searching';return}
+ if(st.tool==='orbit'){const c=st.args.place?LM[st.args.place]:{x:a.x,y:a.y};a.task={kind:'orbit',cx:c.x,cy:c.y,r:st.args.radius_m,ang:Math.atan2(a.y-c.y,a.x-c.x),name:st.args.place?LM[st.args.place].label:'current position'};a.status='orbiting';say('a',a.id,'Orbiting '+a.task.name+' at '+a.alt+' m, radius '+st.args.radius_m+' m. Say "stop" to end.');return}
+ if(st.tool==='patrol'){const A=LM[st.args.a],B=LM[st.args.b];a.task={kind:'patrol',pts:[A,B],i:0,names:[A.label,B.label]};a.status='patrolling';say('a',a.id,'Patrolling '+A.label+' ↔ '+B.label+'. Say "stop" to end.');return}
+ if(st.tool==='follow'){
+  if(st.args.asset){const o=assets.find(x=>x.id===st.args.asset);if(o===a){say('a',a.id,'I cannot follow myself.');return}a.task={kind:'follow',o,isAsset:1,standoff:st.args.standoff_m,lost:0,name:o.id};a.status='following';say('a',a.id,'Overwatch on '+o.id+' at '+a.alt+' m, sharing its position over the data link.');return}
+  const L=leaders.find(l=>l.id===st.args.target);const tk=Object.values(tracks).find(k=>k.obj===L.id&&t-k.t<180);
+  if(!tk){a.queue.unshift({tool:'follow',args:{...st.args,afterSearch:1}});a.task={kind:'find',until:t+8,hits:{},q:{color:L.color.split(' ')[0],cls:L.cls},acquire:L.id};a.status='searching';if(!st.args.afterSearch)say('a',a.id,'No track on the '+L.name+' yet. Looking for it first.');else{a.queue.shift();say('s',a.id,'Could not find the '+L.name+'. Not following. Tell me where to look.');a.task=null;a.status='idle'}return}
+  a.task={kind:'follow',o:L,standoff:st.args.standoff_m,lost:0,last:{x:tk.x,y:tk.y},name:L.name,tk:tk.tid};a.status='following';say('a',a.id,'Following track '+tk.tid+' ('+L.name+', '+Math.round(tk.conf*100)+'%) at about '+st.args.standoff_m+' m. Say "stop" to end.');return}
 }
-function statusText(a){const [lm,d]=nearestLM({x:a.ex,y:a.ey});return a.id+': '+plainStatus(a)+', battery '+(a.type==='uav'?Math.round(a.batt*100):95)+'%, radio '+(a.link?'good':'down')+(a.type==='uav'?', altitude '+a.alt+' m':'')+'. Position '+Math.round(d)+' m '+bearingWord(a.ex-LM[lm].x,a.ey-LM[lm].y)+' of '+LM[lm].label+(gnssDenied()?' (GPS jammed; estimated error about '+Math.round(dist(a,{x:a.ex,y:a.ey})+3)+' m)':'')+'.'}
+function statusText(a){const [lm,d]=nearestLM({x:a.ex,y:a.ey});return a.id+': '+plainStatus(a)+'. Battery '+Math.round(a.batt*100)+'%, radio '+(a.link?'good':'down')+(a.type==='uav'?', altitude '+Math.round(a.alt)+' m':'')+'. About '+fmtD(d)+' '+bearingWord(a.ex-LM[lm].x,a.ey-LM[lm].y)+' of '+LM[lm].label+(gnssDenied()?' (no GPS, ±'+Math.round(a.unc)+' m)':'')+'.'}
 const gnssDenied=()=>document.getElementById('gnss').checked;
-function plainStatus(a){return ({'idle':'ready for orders','en route':(a.task&&a.task.name?'heading to '+a.task.name:'on the way'),'observing':'looking around','looking':'searching','following':'following target','holding':'holding position','returning':'heading home','rtl-forced':'safety return to base','lost-link':'radio lost, holding','landed/parked':(a.type==='uav'?'landed at base':'parked at base'),'moving':'moving'})[a.status]||a.status}
+function plainStatus(a){const T=a.task;return ({'idle':a.type==='uav'?'hovering, ready':'ready for orders','en route':(T&&T.name?'heading to '+T.name:'on the way'),'observing':'looking around','searching':'searching','following':(T&&T.isAsset?'overwatch on '+T.name:'following '+(T&&T.tk?'track '+T.tk:'target')),'holding':'holding position','returning':'returning to base','rtl-forced':'safety return to base','lost-link':'radio lost: '+(a.type==='uav'?'loitering':'holding'),'landed':a.type==='uav'?'on the ground at base':'parked at base','landed-field':'landed in the field','moving':'moving','launching':'taking off','landing':'landing','changing altitude':'changing altitude','orbiting':'orbiting '+(T&&T.name||''),'patrolling':'patrolling '+(T&&T.names?T.names.join(' ↔ '):'')})[a.status]||a.status}
 // ---------- sensing ----------
-function visible(a,o){const d=dist(a,o);if(d>a.sensorR)return 0;if(a.type==='ugv'){let ang=Math.atan2(o.y-a.y,o.x-a.x)-a.hd;ang=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(ang)>a.fov/2)return 0}
- return 0.92*Math.sqrt(1-d/a.sensorR)}
-function sense(a){const seen=[];for(const o of objects.concat(leaders)){const p=visible(a,o);if(p>0&&rnd()<p){let col=o.color;if(rnd()<0.25*(1-p))col=COLORS[Math.floor(rnd()*7)];let cls=o.cls;if(rnd()<0.2*(1-p)&&/sedan|pickup|van/.test(cls))cls=['sedan','pickup','van'][Math.floor(rnd()*3)];seen.push({id:o.id,cls,color:col,x:o.x,y:o.y,p})}}return seen}
-function accumulate(a){for(const s of sense(a)){const h=a.task.hits[s.id]||(a.task.hits[s.id]={n:0,votes:{},x:s.x,y:s.y});h.n++;const k=s.color+'|'+s.cls;h.votes[k]=(h.votes[k]||0)+1}}
+function visible(a,o){if(a.type==='uav'&&!airborne(a))return 0;const d=dist(a,o);if(d>a.sensorR)return 0;if(a.type==='ugv'){let ang=Math.atan2(o.y-a.y,o.x-a.x)-a.hd;ang=Math.atan2(Math.sin(ang),Math.cos(ang));if(Math.abs(ang)>a.fov/2)return 0}
+ return 0.95*Math.sqrt(1-d/a.sensorR)}
+function sense(a){const seen=[];for(const o of objects.concat(leaders)){const p=visible(a,o);if(p>0&&rnd()<p){let col=o.color;if(rnd()<0.22*(1-p))col=COLORS[Math.floor(rnd()*7)];let cls=o.cls;if(rnd()<0.18*(1-p)&&/sedan|pickup|van/.test(cls))cls=['sedan','pickup','van'][Math.floor(rnd()*3)];seen.push({id:o.id,cls,color:col,x:o.x,y:o.y,p})}}return seen}
+function accumulate(a){for(const s of sense(a)){const h=a.task.hits[s.id]||(a.task.hits[s.id]={n:0,votes:{},x:s.x,y:s.y});h.n++;h.x=s.x;h.y=s.y;const k=s.color+'|'+s.cls;h.votes[k]=(h.votes[k]||0)+1}}
 function summarize(hits,frames){const out=[];for(const id in hits){const h=hits[id];let best=null,bn=0;for(const k in h.votes)if(h.votes[k]>bn){bn=h.votes[k];best=k}const [color,cls]=best.split('|');const conf=Math.min(0.98,(bn/h.n)*(1-Math.exp(-h.n/5))*(0.55+0.45*Math.min(1,h.n/frames*2.2)));if(h.n>=2)out.push({id,color,cls,conf,x:h.x,y:h.y})}return out}
-function objPos(id){const o=objects.find(o=>o.id===id)||leaders.find(o=>o.id===id);return o}
-function pushDets(r,hl){const until=t+60;for(const o of r){dets.push({id:o.id,label:o.color+' '+o.cls,conf:o.conf,until,hl:hl&&hl.includes(o)})}}
-function finishObserve(a,T){const frames=Math.max(1,T.frames||1);const r=summarize(T.hits,frames);
- let parts=[];
- const veh=r.filter(o=>/van|sedan|pickup|truck|forklift/.test(o.cls));
- if(veh.length)parts.push(veh.length+' vehicle'+(veh.length>1?'s':'')+': '+veh.map(o=>o.color+' '+o.cls+' ('+Math.round(o.conf*100)+'%)').join(', '));
- const bt=r.filter(o=>/boat/.test(o.cls));if(bt.length)parts.push(bt.length+' boat'+(bt.length>1?'s':'')+': '+bt.map(o=>o.color+' '+o.cls+' ('+Math.round(o.conf*100)+'%)').join(', '));
- const ppl=r.filter(o=>o.cls==='person');if(ppl.length)parts.push(ppl.length+' '+(ppl.length>1?'people':'person')+' ('+ppl.map(o=>o.color).join(', ')+')');
- const str=r.filter(o=>/tent|barrier|debris/.test(o.cls));if(str.length)parts.push('objects: '+str.map(o=>o.color+' '+o.cls+(o.cls==='debris'?' on or near the runway':'')+' ('+Math.round(o.conf*100)+'%)').join(', '));
- const [lm]=nearestLM(a);
- pushDets(r);
- say('a',a.id,(parts.length?'Near '+LM[lm].label+' I see '+parts.join('; ')+'.':'Nothing detected within '+a.sensorR+' m of '+LM[lm].label+'.'));
+function objPos(id){return objects.find(o=>o.id===id)||leaders.find(o=>o.id===id)}
+function addTracks(r){for(const o of r){if(o.conf<0.45)continue;let k=tracks[o.id];if(!k){k=tracks[o.id]={tid:'T-'+(++trackN),obj:o.id}}Object.assign(k,{cls:o.cls,color:o.color,conf:o.conf,x:o.x,y:o.y,t})}}
+function pushDets(r,hl){const now=performance.now();dets=dets.filter(d=>!r.some(o=>o.id===d.id));for(const o of r){dets.push({id:o.id,label:o.color.replace(' jacket','').replace(' vest','')+' '+o.cls,conf:o.conf,born:now,hl:!!(hl&&hl.includes(o))})}}
+const pct=c=>Math.round(c*100)+'%';
+function descr(o){return (o.conf<0.5?'possible ':'')+o.color+' '+o.cls+' '+pct(o.conf)}
+function finishObserve(a,T){const frames=Math.max(1,T.frames||1);const r=summarize(T.hits,frames);addTracks(r);
+ let parts=[];const sure=r.filter(o=>o.conf>=0.35);
+ const veh=sure.filter(o=>/van|sedan|pickup|truck|forklift/.test(o.cls));if(veh.length)parts.push(veh.length+' vehicle'+(veh.length>1?'s':'')+' ('+veh.map(descr).join(', ')+')');
+ const bt=sure.filter(o=>/boat/.test(o.cls));if(bt.length)parts.push(bt.length+' boat'+(bt.length>1?'s':'')+' ('+bt.map(descr).join(', ')+')');
+ const ppl=sure.filter(o=>o.cls==='person');if(ppl.length)parts.push(ppl.length+' '+(ppl.length>1?'people':'person')+' ('+ppl.map(o=>o.color).join(', ')+')');
+ const str=sure.filter(o=>/tent|barrier|debris/.test(o.cls));if(str.length)parts.push(str.map(o=>(o.cls==='debris'?'DEBRIS ON THE RUNWAY ':'')+descr(o)).join(', '));
+ const [lm]=nearestLM(a);pushDets(sure,sure.filter(o=>o.cls==='debris'));
+ const short=[bt.length&&bt.length+' boat'+(bt.length>1?'s':''),ppl.length&&ppl.length+' '+(ppl.length>1?'people':'person'),veh.length&&veh.length+' vehicle'+(veh.length>1?'s':''),str.some(o=>o.cls==='debris')&&'debris on runway'].filter(Boolean).join(', ');
+ say('a',a.id,(parts.length?'<b>'+LM[lm].label+':</b> '+parts.join('; ')+'.':'Nothing detected within '+a.sensorR+' m of '+LM[lm].label+'.'),false,parts.length?LM[lm].label+': '+short+'.':'Nothing here.');
  tr({result:'observe',asset:a.id,detections:r.map(o=>({cls:o.cls,color:o.color,conf:+o.conf.toFixed(2)}))});
 }
-function finishFind(a,T){const frames=Math.max(1,T.frames||1);const r=summarize(T.hits,frames);const q=T.q;
+function finishFind(a,T){const frames=Math.max(1,T.frames||1);const r=summarize(T.hits,frames);addTracks(r);const q=T.q;
  const m=r.filter(o=>(!q.cls||o.cls.includes(q.cls)||(q.cls==='car'&&/sedan|van|pickup/.test(o.cls))||(q.cls==='vehicle'&&/sedan|van|pickup|truck/.test(o.cls))||(q.cls==='boat'&&/boat/.test(o.cls))||(q.cls==='people'&&o.cls==='person'))&&(!q.color||o.color.includes(q.color)));
  const desc=(q.color?q.color+' ':'')+(q.cls||'object');
- if(m.length){const o=m.sort((x,y)=>y.conf-x.conf)[0];const [lm,d]=nearestLM(o);pushDets(r,[o]);say('a',a.id,'Found it: '+(m.length>1?m.length+' matches. Best: ':'')+'a '+o.color+' '+o.cls+' about '+Math.round(d)+' m '+bearingWord(o.x-LM[lm].x,o.y-LM[lm].y)+' of '+LM[lm].label+', confidence '+Math.round(o.conf*100)+'%.');a.mark={x:o.x,y:o.y,until:t+40}}
- else{pushDets(r);const near=r.filter(o=>!q.cls||o.cls.includes(q.cls));say('a',a.id,'No '+desc+' seen within '+a.sensorR+' m.'+(near.length?' I do see '+near.map(o=>o.color+' '+o.cls).join(', ')+'.':'')+' Want me to search somewhere else?')}
+ if(T.acquire){const hit=m.find(o=>o.id===T.acquire);if(hit&&hit.conf>=0.45){pushDets([hit],[hit]);const tk=tracks[hit.id];say('a',a.id,'Picked up the target: track '+tk.tid+', '+hit.color+' '+hit.cls+', '+pct(hit.conf)+'.');}else{a.queue=[];say('s',a.id,'Could not get a solid track on that target. Not following. Tell me where to look.');tr({result:'acquire_failed',asset:a.id});}return}
+ if(m.length){const o=m.sort((x,y)=>y.conf-x.conf)[0];const [lm,d]=nearestLM(o);pushDets(r.filter(x=>x.conf>=0.35),[o]);const tk=tracks[o.id];say('a',a.id,(o.conf<0.5?'Possible match: ':'Found it: ')+(m.length>1?m.length+' matches, best is ':'')+'a '+o.color+' '+o.cls+', '+fmtD(d)+' '+bearingWord(o.x-LM[lm].x,o.y-LM[lm].y)+' of '+LM[lm].label+', '+pct(o.conf)+' sure'+(tk?' (track '+tk.tid+')':'')+'.',false,(o.conf<0.5?'Possible ':'Found: ')+o.color+' '+o.cls+', '+pct(o.conf)+'.');a.mark={x:o.x,y:o.y,until:performance.now()+9000}}
+ else{pushDets(r.filter(x=>x.conf>=0.35));const near=r.filter(o=>!q.cls||o.cls.includes(q.cls));say('a',a.id,'No '+desc+' within '+a.sensorR+' m.'+(near.length?' I do see '+near.map(o=>o.color+' '+o.cls).join(', ')+'.':'')+' Want me to search somewhere else?',false,'No '+desc+' here.')}
  tr({result:'find_object',asset:a.id,query:q,matches:m.map(o=>({cls:o.cls,color:o.color,conf:+o.conf.toFixed(2)}))});
 }
 // ---------- sim step ----------
 function onRoad(x,y){return roads.some(r=>{const [x1,y1,x2,y2]=r;const L=Math.hypot(x2-x1,y2-y1);const u=Math.max(0,Math.min(1,((x-x1)*(x2-x1)+(y-y1)*(y2-y1))/(L*L)));return Math.hypot(x-(x1+u*(x2-x1)),y-(y1+u*(y2-y1)))<12})}
+function moveToward(a,T,tx,ty,dt,arriveR){
+ const dx=tx-a.ex,dy=ty-a.ey,d=Math.hypot(dx,dy);
+ let v=a.v;if(a.type==='ugv'&&!onRoad(a.x,a.y))v*=0.65;
+ if(d<arriveR)return true;
+ const mv=Math.min(d,v*dt);const ux=dx/d,uy=dy/d;
+ let nx=a.x+ux*mv,ny=a.y+uy*mv;
+ if(a.type==='uav'){const rr_=NOFLY.r+margin(a)-12,dd=Math.hypot(nx-NOFLY.x,ny-NOFLY.y);if(dd<rr_){const k=rr_/(dd||1);const ox=NOFLY.x+(nx-NOFLY.x)*k,oy=NOFLY.y+(ny-NOFLY.y)*k;a.ex+=ox-nx;a.ey+=oy-ny;nx=ox;ny=oy;if(!a.nfNote||t-a.nfNote>30){a.nfNote=t;tr({gate:'SG-06',asset:a.id,action:'held outside no-fly boundary'})}}}
+ if(a.type==='ugv'&&inWater(nx,ny)){a.task=null;a.status='holding';say('s',a.id,'Stopped at the water line.');return false}
+ if(!T.keepHd){const th=Math.atan2(uy,ux);const dd=Math.atan2(Math.sin(th-a.hd),Math.cos(th-a.hd));a.hd+=dd*Math.min(1,dt*4)}
+ a.x=nx;a.y=ny;a.spd=mv/dt;
+ if(gnssDenied()){a.ex+=ux*mv+gauss()*0.03*mv+0.055*mv;a.ey+=uy*mv+gauss()*0.03*mv+0.035*mv;a.unc=Math.min(80,a.unc+0.075*mv);
+  for(const k in LM){if(dist(a,LM[k])<(a.type==='uav'?60:38)&&(!a.lastFix||a.lastFix.k!==k||t-a.lastFix.t>30)){const err=dist(a,{x:a.ex,y:a.ey});a.ex=a.x+gauss()*2;a.ey=a.y+gauss()*2;a.unc=4;a.lastFix={k,t,err,at:performance.now()};tr({nav:'landmark_fix',asset:a.id,landmark:LM[k].label,error_before_m:Math.round(err)});if(err>6)say('a',a.id,'Recognized '+LM[k].label+'. Position corrected by '+Math.round(err)+' m.')}}
+ }else{a.ex=a.x+gauss()*1.2;a.ey=a.y+gauss()*1.2;a.unc=2}
+ return false;
+}
 function step(dt){
  t+=dt;
  for(const L of leaders){const P=L.path;let rem=L.v*dt;while(rem>0){const a=P[L.seg],b=P[(L.seg+1)%P.length];const sl=Math.hypot(b[0]-a[0],b[1]-a[1]);const left=sl-L.s;if(rem<left){L.s+=rem;rem=0}else{rem-=left;L.s=0;L.seg=(L.seg+1)%P.length}}const a=P[L.seg],b=P[(L.seg+1)%P.length];const sl=Math.hypot(b[0]-a[0],b[1]-a[1]);L.x=a[0]+(b[0]-a[0])*L.s/sl;L.y=a[1]+(b[1]-a[1])*L.s/sl}
  for(const a of assets){
-  if(!a.link&&t>a.linkDownUntil){a.link=true;if(a.status==='lost-link')a.status='holding';say('a',a.id,'Radio link back. '+statusText(a))}
-  if(!a.link&&a.status!=='lost-link'&&a.status!=='returning'){a.status='lost-link';a.task=null;a.queue=[];a.linkT=t}
-  if(!a.link&&a.status==='lost-link'&&t-a.linkT>60){a.status='returning';a.task={kind:'goto',x:LM.home.x+20,y:LM.home.y+15}}
-  if(a.type==='uav'){a.batt-=dt/1500*(a.task?1:0.6);if(a.status==='landed/parked')a.batt+=dt/1500*0.6;if(a.batt<0.2&&a.status!=='rtl-forced'&&a.status!=='returning'&&dist(a,LM.home)>40){a.status='rtl-forced';a.queue=[];a.task={kind:'goto',x:LM.home.x,y:LM.home.y-20};say('s',a.id+' safety layer','Battery '+Math.round(a.batt*100)+'% is under the 20% reserve. The safety layer (not the AI) took control and is flying it home. Task cancelled.');tr({safety:'battery_reserve',asset:a.id,action:'return_home',ai_override:false})}}
-  if(!a.trail.length||dist(a,a.trail[a.trail.length-1])>12){a.trail.push({x:a.x,y:a.y});if(a.trail.length>160)a.trail.shift()}
+  a.spd=0;
+  // lost link (SG-07)
+  if(!a.link&&t>a.linkDownUntil){a.link=true;if(a.status==='lost-link'){a.status='holding';a.task={kind:'hold'}}say('a',a.id,'Radio link back. '+statusText(a))}
+  if(!a.link&&a.status!=='lost-link'&&a.status!=='returning'&&a.status!=='rtl-forced'){a.status='lost-link';a.task={kind:'hold'};a.queue=[];a.linkT=t}
+  if(!a.link&&a.status==='lost-link'&&t-a.linkT>(a.type==='uav'?30:60)){a.status='returning';a.task={kind:'goto',x:LM.home.x+(a.type==='uav'?0:35),y:LM.home.y+(a.type==='uav'?-15:18),name:'Base',land:a.type==='uav'?1:0,wps:a.type==='uav'?(detourPts(a,LM.home.x,LM.home.y-15)||[]):[]};say('s',a.id+' safety gate','Still no radio after '+(a.type==='uav'?30:60)+' s. Returning to base on its own (SG-07, fixed rule).');tr({safety:'lost_link_return',asset:a.id,rule:'SG-07',ai:false})}
+  // energy
+  const moving=a.task&&!/hold/.test(a.task.kind);
+  if(a.type==='uav'){if(airborne(a))a.batt-=dt/1500*(moving?1:0.75);else if(a.status==='landed')a.batt=Math.min(1,a.batt+dt/3000);
+   if(airborne(a)&&a.batt<=bingoNeed(a)&&a.status!=='rtl-forced'&&a.status!=='returning'&&dist(a,LM.home)>40){a.status='rtl-forced';a.queue=[];a.task={kind:'goto',x:LM.home.x,y:LM.home.y-15,name:'Base',land:1,wps:detourPts(a,LM.home.x,LM.home.y-15)||[]};say('s',a.id+' safety gate','Battery '+Math.round(a.batt*100)+'% = just enough to get home with a 20% reserve. The safety gate (not the AI) took control and is flying it home. Task cancelled.',false,'Battery low. Safety gate took control: flying home.');tr({safety:'battery_bingo',asset:a.id,rule:'SG-04',action:'return_home',ai_override:false})}}
+  else{a.batt=Math.max(0,a.batt-dt/(moving?5200:30000))}
+  if(!a.trail.length||dist(a,a.trail[a.trail.length-1])>10){a.trail.push({x:a.x,y:a.y,t:performance.now()});if(a.trail.length>40)a.trail.shift()}
   const T=a.task;if(!T)continue;
-  if(T.kind==='goto'||T.kind==='follow'){
-   let tx,ty;if(T.kind==='goto'){tx=T.x;ty=T.y}else{const L=T.L;const vis=visible(a,L)>0;if(vis)T.acquired=true;const back=Math.atan2(a.y-L.y,a.x-L.x);tx=L.x+Math.cos(back)*T.standoff;ty=L.y+Math.sin(back)*T.standoff;if(!vis&&T.acquired){T.lost+=dt;if(T.lost>20){say('s',a.id,'Lost sight of the '+L.name+'. Holding at last known position. Say "follow" again to resume.');a.task=null;a.status='holding';continue}}else T.lost=0}
-   const dx=tx-a.ex,dy=ty-a.ey,d=Math.hypot(dx,dy);
-   let v=a.v;if(a.type==='ugv'&&!onRoad(a.x,a.y))v*=0.6;
-   if(T.kind==='follow'&&d<3){continue}
-   if(d<2){if(T.kind==='goto'){a.task=null;if(a.status==='returning'||a.status==='rtl-forced'){a.status='landed/parked';say('a',a.id,'At base. '+(a.type==='uav'?'Landed.':'Parked.'))}else{if(T.name&&(!a.queue||!a.queue.length||a.queue[0].tool==='goto'))say('a',a.id,(T.rel?'Done: moved ':'Arrived at ')+T.name+(gnssDenied()?' (by my estimate; error about '+Math.round(dist(a,{x:a.ex,y:a.ey}))+' m)':'')+'.');a.status='idle';nextStep(a)}}continue}
-   const mv=Math.min(d,v*dt);const ux=dx/d,uy=dy/d;
-   let nx=a.x+ux*mv,ny=a.y+uy*mv;
-   if(a.type==='ugv'&&inWater(nx,ny)){a.task=null;a.status='holding';say('s',a.id,'Stopped at the water line.');continue}
-   if(!T.keepHd){const th=Math.atan2(uy,ux);let dd=Math.atan2(Math.sin(th-a.hd),Math.cos(th-a.hd));a.hd+=dd*Math.min(1,dt*4)}
-   a.x=nx;a.y=ny;
-   if(gnssDenied()){a.odom+=mv;const drift=0.05*mv;a.ex+=ux*mv+gauss()*drift*0.6+0.06*mv;a.ey+=uy*mv+gauss()*drift*0.6+0.04*mv;
-     for(const k in LM){if(dist(a,LM[k])<(a.type==='uav'?60:35)&&(!a.lastFix||a.lastFix.k!==k||t-a.lastFix.t>30)){const err=dist(a,{x:a.ex,y:a.ey});a.ex=a.x+gauss()*2;a.ey=a.y+gauss()*2;a.lastFix={k,t,err,at:performance.now()};tr({nav:'landmark_fix',asset:a.id,landmark:LM[k].label,error_before_m:Math.round(err)});if(err>6)say('a',a.id,'Recognized '+LM[k].label+'. Position corrected by '+Math.round(err)+' m.')}}
-   }else{a.ex=a.x+gauss()*1.5;a.ey=a.y+gauss()*1.5}
-  }
-  if(T.kind==='observe'||T.kind==='find'){T.frames=(T.frames||0)+1;accumulate(a);if(a.type==='ugv')a.hd+=dt*0.8;if(t>=T.until){a.dwell=performance.now()+3500;a.task=null;a.status='idle';T.kind==='observe'?finishObserve(a,T):finishFind(a,T);nextStep(a)}}
+  if(T.kind==='climb'){const rate=4;const d=T.to-a.alt;if(Math.abs(d)<=rate*dt){a.alt=T.to;a.sensorR=Math.min(200,Math.max(70,a.alt*3.25));a.task=null;if(T.then){a.status='idle';a.queue.unshift(T.then);nextStep(a,true)}else{a.status='idle';say('a',a.id,'At '+a.alt+' m. Camera now covers about '+Math.round(a.sensorR)+' m.');nextStep(a)}}else a.alt+=Math.sign(d)*rate*dt;continue}
+  if(T.kind==='descend'){a.alt-=3*dt;if(a.alt<=0){a.alt=0;a.task=null;a.status=T.field?'landed-field':'landed';say('a',a.id,T.field?'Landed in the field. Say "launch" to take off again.':'Landed at base.')}continue}
+  if(T.kind==='hold')continue;
+  if(T.kind==='goto'){let tx=T.x,ty=T.y;if(T.wps&&T.wps.length){tx=T.wps[0].x;ty=T.wps[0].y}
+   const arrived=moveToward(a,T,tx,ty,dt,T.wps&&T.wps.length?14:2.5);
+   if(!a.task)continue;
+   if(arrived){if(T.wps&&T.wps.length){T.wps.shift();continue}
+    a.task=null;
+    if(a.status==='returning'||a.status==='rtl-forced'){if(T.land){a.task={kind:'descend'};a.status='landing';say('a',a.id,'Over base. Landing with '+Math.round(a.batt*100)+'% battery.')}else{a.status='landed';say('a',a.id,'Parked at base.')}}
+    else{if(T.name&&(!a.queue.length||a.queue[0].tool==='goto'))say('a',a.id,(T.rel?'Done: moved ':'Arrived at ')+T.name+(gnssDenied()?' (by my estimate, ±'+Math.round(a.unc)+' m)':'')+'.');a.status='idle';nextStep(a)}}
+   continue}
+  if(T.kind==='follow'){const o=T.o;let tx,ty;if(T.isAsset){T.last={x:o.x,y:o.y}}else{const vis=visible(a,o)>0;if(vis){T.last={x:o.x,y:o.y};T.lost=0;const k=tracks[o.id];if(k){k.x=o.x;k.y=o.y;k.t=t}}else{T.lost+=dt;if(T.lost>20){say('s',a.id,'Lost track '+(T.tk||'')+' on the '+o.name+'. Holding at last known position. Say "follow" again to resume.');a.task={kind:'hold'};a.status='holding';continue}}}
+   const back=Math.atan2(a.y-T.last.y,a.x-T.last.x);tx=T.last.x+Math.cos(back)*T.standoff;ty=T.last.y+Math.sin(back)*T.standoff;
+   if(Math.hypot(tx-a.ex,ty-a.ey)>3)moveToward(a,T,tx,ty,dt,3);if(!T.isAsset||true){const th=Math.atan2(T.last.y-a.y,T.last.x-a.x);const dd=Math.atan2(Math.sin(th-a.hd),Math.cos(th-a.hd));a.hd+=dd*Math.min(1,dt*3)}continue}
+  if(T.kind==='orbit'){T.ang+=dt*a.v*0.6/T.r;const tx=T.cx+Math.cos(T.ang)*T.r,ty=T.cy+Math.sin(T.ang)*T.r;moveToward(a,T,tx,ty,dt,1);continue}
+  if(T.kind==='patrol'){const p=T.pts[T.i];if(moveToward(a,T,p.x,p.y,dt,4)){T.i=1-T.i;tr({patrol_leg:a.id,next:T.names[T.i]})}continue}
+  if(T.kind==='observe'||T.kind==='find'){T.frames=(T.frames||0)+1;accumulate(a);if(a.type==='ugv')a.hd+=dt*0.8;if(t>=T.until){a.dwell=performance.now()+3000;a.task=null;a.status='idle';T.kind==='observe'?finishObserve(a,T):finishFind(a,T);nextStep(a)}}
  }
 }
 // ---------- camera ----------
 let dpr=1,cssW=600,cssH=420;const cam={x:W/2,y:H/2,w:W};let camInit=false;
-function sizeCanvas(){const box=document.getElementById('mapbox');cssW=box.clientWidth;const narrow=cssW<640;cssH=Math.round(narrow?Math.min(cssW*1.32,window.innerHeight*0.72):Math.min(cssW*0.7,window.innerHeight*0.78));dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);cv.style.height=cssH+'px'}
+function sizeCanvas(){const box=document.getElementById('mapbox');cssW=box.clientWidth;const narrow=cssW<640;cssH=Math.round(narrow?Math.min(cssW*1.18,window.innerHeight*0.6):Math.min(cssW*0.66,window.innerHeight*0.74));dpr=Math.min(2.5,window.devicePixelRatio||1);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);cv.style.height=cssH+'px'}
 window.addEventListener('resize',sizeCanvas);
-function topInset(){const c=document.getElementById('cap');return c.classList.contains('on')?c.offsetHeight+12:0}
+let wideUntil=0;
 function camTarget(){
- const ti=topInset();const ah=Math.max(120,cssH-ti);const asp=cssW/ah;
- const fullW=Math.max(W,H*asp);
- let pts=[];
+ const asp=cssW/cssH;const fullW=Math.max(W,H*asp)*1.0;
+ let pts=[];const now=performance.now();
  const f=focusId&&assets.find(a=>a.id===focusId);
- if(f&&(f.task||f.status==='following'||f.bubble&&f.bubble.until>performance.now())){pts.push({x:f.x,y:f.y,r:(f.task&&(f.task.kind==='observe'||f.task.kind==='find'))?f.sensorR+60:Math.max(170,f.sensorR+50)});if(f.task&&f.task.kind==='goto')pts.push({x:f.task.x,y:f.task.y,r:110});if(f.task&&f.task.kind==='follow')pts.push({x:f.task.L.x,y:f.task.L.y,r:90})}
- else{for(const a of assets){pts.push({x:a.x,y:a.y,r:160});if(a.task&&a.task.kind==='goto')pts.push({x:a.task.x,y:a.task.y,r:110})}}
+ const busy=a=>a.task&&a.task.kind!=='hold';
+ if(now<wideUntil){pts=[{x:0,y:0,r:0},{x:W,y:H,r:0}]}
+ else if(f&&(busy(f)||f.bubble&&f.bubble.until>now)){const scanning=f.task&&(f.task.kind==='observe'||f.task.kind==='find');pts.push({x:f.x,y:f.y,r:scanning?f.sensorR+70:Math.max(170,f.sensorR+40)});if(f.task&&f.task.kind==='goto'){const wp=f.task.wps&&f.task.wps[0];if(wp)pts.push({x:wp.x,y:wp.y,r:90});pts.push({x:f.task.x,y:f.task.y,r:110})}if(f.task&&f.task.kind==='follow')pts.push({x:f.task.o.x,y:f.task.o.y,r:90});if(f.task&&f.task.kind==='orbit')pts.push({x:f.task.cx,y:f.task.cy,r:f.task.r+90});if(f.task&&f.task.kind==='patrol')f.task.pts.forEach(p=>pts.push({x:p.x,y:p.y,r:80}))}
+ else{for(const a of assets){pts.push({x:a.x,y:a.y,r:170});if(a.task&&a.task.kind==='goto')pts.push({x:a.task.x,y:a.task.y,r:110})}}
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x-p.r);y0=Math.min(y0,p.y-p.r);x1=Math.max(x1,p.x+p.r);y1=Math.max(y1,p.y+p.r)}
- let w=Math.max(x1-x0,(y1-y0)*asp,cssW<640?420:560);w=Math.min(w,fullW);
+ let w=Math.max(x1-x0,(y1-y0)*asp,cssW<640?440:600);w=Math.min(w,fullW);
  let cxm=(x0+x1)/2,cym=(y0+y1)/2;const h=w/asp;
  cxm=w>=W?W/2:Math.max(w/2,Math.min(W-w/2,cxm));cym=h>=H?H/2:Math.max(h/2,Math.min(H-h/2,cym));
- return {x:cxm,y:cym,w,ti,asp};
+ return {x:cxm,y:cym,w};
 }
-function updateCam(realDt){const g=camTarget();if(!camInit){Object.assign(cam,g);camInit=true}const k=1-Math.exp(-realDt*2.2);cam.x+=(g.x-cam.x)*k;cam.y+=(g.y-cam.y)*k;cam.w+=(g.w-cam.w)*k;cam.ti=g.ti}
+function updateCam(realDt){const g=camTarget();if(!camInit){Object.assign(cam,g);camInit=true}const k=1-Math.exp(-realDt*1.9);cam.x+=(g.x-cam.x)*k;cam.y+=(g.y-cam.y)*k;cam.w+=(g.w-cam.w)*k}
 let K=1,OX=0,OY=0;
-function applyCam(){K=dpr*cssW/cam.w;OX=dpr*cssW/2-K*cam.x;OY=dpr*(cam.ti+(cssH-cam.ti)/2)-K*cam.y}
+function applyCam(){K=dpr*cssW/cam.w;OX=dpr*cssW/2-K*cam.x;OY=dpr*cssH/2-K*cam.y}
 const sx=x=>(OX+K*x)/dpr,sy=y=>(OY+K*y)/dpr;
 // ---------- drawing ----------
-const colMap={red:'#e04a4a',white:'#eee',gray:'#9aa0a6',black:'#2a2a2a',blue:'#3d7bd9',tan:'#c8a96e',green:'#4a9a4a',yellow:'#e8c838','orange vest':'#f08a24','blue jacket':'#3d7bd9'};
-function drawGround(c){
- c.fillStyle='#1c2d20';c.fillRect(-500,-500,W+1000,H+1000);
- c.fillStyle='#21362a';c.fillRect(300,200,1300,1050);
- c.strokeStyle='rgba(255,255,255,0.035)';c.lineWidth=1.2;for(let x=0;x<=W;x+=100){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<=H;y+=100){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
- for(const tr_ of trees){c.fillStyle='#1a3a22';c.beginPath();c.arc(tr_.x,tr_.y,tr_.r,0,7);c.fill();c.fillStyle='#24502e';c.beginPath();c.arc(tr_.x-2,tr_.y-2,tr_.r*0.6,0,7);c.fill()}
- const g=c.createLinearGradient(water.x,0,water.x+120,0);g.addColorStop(0,'#1d4a6b');g.addColorStop(1,'#123552');c.fillStyle=g;c.fillRect(water.x,-500,water.w+500,H+1000);
- c.strokeStyle='rgba(160,210,255,0.25)';c.lineWidth=2;c.beginPath();c.moveTo(water.x,-500);c.lineTo(water.x,H+500);c.stroke();
- c.strokeStyle='#3f454c';c.lineWidth=22;c.lineCap='round';for(const r of roads){c.beginPath();c.moveTo(r[0],r[1]);c.lineTo(r[2],r[3]);c.stroke()}
- c.strokeStyle='rgba(230,200,90,0.45)';c.lineWidth=1.5;c.setLineDash([14,14]);for(const r of roads){c.beginPath();c.moveTo(r[0],r[1]);c.lineTo(r[2],r[3]);c.stroke()}c.setLineDash([]);
- c.fillStyle='#34393f';c.fillRect(runway.x,runway.y,runway.w,runway.h);c.strokeStyle='#ddd';c.setLineDash([20,15]);c.lineWidth=2.5;c.beginPath();c.moveTo(runway.x+10,runway.y+30);c.lineTo(runway.x+runway.w-10,runway.y+30);c.stroke();c.setLineDash([]);
- c.fillStyle='#3a3f45';c.fillRect(1060,830,210,100);c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;for(let x=1070;x<1270;x+=22){c.beginPath();c.moveTo(x,832);c.lineTo(x,856);c.stroke();c.beginPath();c.moveTo(x,904);c.lineTo(x,928);c.stroke()}
- c.fillStyle='#7a6448';c.fillRect(pier.x,pier.y,pier.w,pier.h);c.strokeStyle='rgba(0,0,0,.3)';for(let x=pier.x;x<pier.x+pier.w;x+=10){c.beginPath();c.moveTo(x,pier.y);c.lineTo(x,pier.y+pier.h);c.stroke()}
- c.fillStyle='#5b5246';c.fillRect(1630,1135,60,30);
- for(const b of buildings){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(b.x+8,b.y+8,b.w,b.h);c.fillStyle='#5d6670';c.fillRect(b.x,b.y,b.w,b.h);c.fillStyle='#6d7782';c.fillRect(b.x+4,b.y+4,b.w-8,b.h/2-4)}
- c.fillStyle='#2a3f52';c.beginPath();c.arc(LM.home.x,LM.home.y-10,46,0,7);c.fill();c.strokeStyle='#4fb3ff';c.lineWidth=2;c.beginPath();c.arc(LM.home.x,LM.home.y-10,46,0,7);c.stroke();
- c.fillStyle='#4fb3ff';c.font='bold 30px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('H',LM.home.x-20,LM.home.y-22);c.textAlign='left';c.textBaseline='alphabetic';
+const colMap={red:'#e0534a',white:'#e9edf0',gray:'#9aa0a6',black:'#30343a',blue:'#5a7fd0',tan:'#c8a96e',green:'#5a9a5a',yellow:'#e3c440','orange vest':'#f08a24','blue jacket':'#6f8fe0','gray jacket':'#a7adb3'};
+let hatch=null;function getHatch(c){if(hatch)return hatch;const p=document.createElement('canvas');p.width=p.height=16;const g=p.getContext('2d');g.strokeStyle='rgba(255,107,107,.35)';g.lineWidth=2;g.beginPath();g.moveTo(-4,20);g.lineTo(20,-4);g.moveTo(-4,4);g.lineTo(4,-4);g.moveTo(12,20);g.lineTo(20,12);g.stroke();hatch=c.createPattern(p,'repeat');return hatch}
+function drawGround(c,inset){
+ c.fillStyle='#172019';c.fillRect(-600,-600,W+1200,H+1200);
+ c.fillStyle='#1b261d';c.fillRect(300,200,1300,1050);
+ if(!inset){c.strokeStyle='rgba(255,255,255,0.03)';c.lineWidth=1.2;for(let x=0;x<=W;x+=100){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<=H;y+=100){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}}
+ for(const tr_ of trees){c.fillStyle='#1f3524';c.beginPath();c.arc(tr_.x,tr_.y,tr_.r,0,7);c.fill()}
+ c.fillStyle='#10263a';c.fillRect(water.x,-600,water.w+600,H+1200);
+ c.strokeStyle='rgba(140,190,235,0.22)';c.lineWidth=2;c.beginPath();c.moveTo(water.x,-600);c.lineTo(water.x,H+600);c.stroke();
+ c.lineCap='round';c.strokeStyle='#3a4148';c.lineWidth=24;for(const r of roads){c.beginPath();c.moveTo(r[0],r[1]);c.lineTo(r[2],r[3]);c.stroke()}
+ c.strokeStyle='#2a3036';c.lineWidth=20;for(const r of roads){c.beginPath();c.moveTo(r[0],r[1]);c.lineTo(r[2],r[3]);c.stroke()}
+ c.strokeStyle='rgba(220,190,90,0.35)';c.lineWidth=1.4;c.setLineDash([14,14]);for(const r of roads){c.beginPath();c.moveTo(r[0],r[1]);c.lineTo(r[2],r[3]);c.stroke()}c.setLineDash([]);
+ c.fillStyle='#30363c';c.fillRect(runway.x,runway.y,runway.w,runway.h);c.strokeStyle='#d6d9dc';c.setLineDash([20,15]);c.lineWidth=2.5;c.beginPath();c.moveTo(runway.x+12,runway.y+30);c.lineTo(runway.x+runway.w-12,runway.y+30);c.stroke();c.setLineDash([]);
+ c.fillStyle='#d6d9dc';for(let i=0;i<4;i++){c.fillRect(runway.x+6,runway.y+8+i*12,14,5);c.fillRect(runway.x+runway.w-20,runway.y+8+i*12,14,5)}
+ c.fillStyle='#2c3238';c.fillRect(1060,830,210,100);c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.3;for(let x=1070;x<1270;x+=22){c.beginPath();c.moveTo(x,832);c.lineTo(x,856);c.stroke();c.beginPath();c.moveTo(x,904);c.lineTo(x,928);c.stroke()}
+ c.fillStyle='#6e5b43';c.fillRect(pier.x,pier.y,pier.w,pier.h);c.strokeStyle='rgba(0,0,0,.28)';c.lineWidth=1;for(let x=pier.x;x<pier.x+pier.w;x+=10){c.beginPath();c.moveTo(x,pier.y);c.lineTo(x,pier.y+pier.h);c.stroke()}
+ c.fillStyle='#4f483f';c.fillRect(1630,1135,60,30);
+ for(const b of buildings){c.fillStyle='rgba(0,0,0,.32)';c.fillRect(b.x+6,b.y+6,b.w,b.h);c.fillStyle='#39424c';c.fillRect(b.x,b.y,b.w,b.h);c.strokeStyle='#4a545f';c.lineWidth=2;c.strokeRect(b.x+1,b.y+1,b.w-2,b.h-2)}
+ // no-fly zone
+ c.fillStyle=getHatch(c);c.beginPath();c.arc(NOFLY.x,NOFLY.y,NOFLY.r,0,7);c.fill();c.strokeStyle='rgba(255,107,107,.75)';c.lineWidth=2.5;c.setLineDash([10,7]);c.stroke();c.setLineDash([]);
+ c.fillStyle='#3a3530';c.fillRect(NOFLY.x-22,NOFLY.y-14,44,28);
+ // helipad
+ c.strokeStyle='rgba(159,212,255,.75)';c.lineWidth=2;c.beginPath();c.arc(LM.home.x,LM.home.y-12,34,0,7);c.stroke();
+ c.fillStyle='rgba(159,212,255,.75)';c.font='600 20px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('H',LM.home.x,LM.home.y-12);c.textAlign='left';c.textBaseline='alphabetic';
 }
-function drawObjects(c,scaleBoost){
+function drawObjects(c,px){
  for(const o of objects.concat(leaders)){c.fillStyle=colMap[o.color]||'#bbb';
-  if(o.cls==='person'){c.beginPath();c.arc(o.x,o.y,4.5*scaleBoost,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1;c.stroke()}
-  else if(o.cls.includes('boat')){c.save();c.translate(o.x,o.y);c.beginPath();c.moveTo(-14,-6);c.lineTo(10,-6);c.lineTo(16,0);c.lineTo(10,6);c.lineTo(-14,6);c.closePath();c.fill();c.restore()}
+  if(o.cls==='person'){const r=Math.max(3.5,4.5*px);c.beginPath();c.arc(o.x,o.y,r,0,7);c.fill();c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=Math.max(1,1.2*px);c.stroke()}
+  else if(o.cls.includes('boat')){c.save();c.translate(o.x,o.y);c.beginPath();c.moveTo(-15,-6);c.lineTo(10,-6);c.lineTo(17,0);c.lineTo(10,6);c.lineTo(-15,6);c.closePath();c.fill();c.fillStyle='rgba(0,0,0,.3)';c.fillRect(-6,-3,8,6);c.restore()}
   else if(o.cls==='tent'){c.beginPath();c.moveTo(o.x-9,o.y+7);c.lineTo(o.x,o.y-8);c.lineTo(o.x+9,o.y+7);c.closePath();c.fill()}
   else if(o.cls==='debris'){c.beginPath();c.moveTo(o.x-8,o.y+2);c.lineTo(o.x-3,o.y-6);c.lineTo(o.x+6,o.y-4);c.lineTo(o.x+8,o.y+5);c.lineTo(o.x-2,o.y+6);c.closePath();c.fill()}
-  else{const w=o.structure?16:o.cls==='truck'?20:15;c.fillRect(o.x-w/2,o.y-4.5,w,9);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(o.x-w/2+w*0.55,o.y-4.5,w*0.2,9)}
+  else if(o.cls==='barrier'){c.fillRect(o.x-9,o.y-3,18,6)}
+  else{const w=o.cls==='truck'?22:o.cls==='forklift'?10:16,h=o.cls==='forklift'?8:9;c.save();c.translate(o.x,o.y);if(o.id==='L2'){const P=o.path,a=P[o.seg],b=P[(o.seg+1)%P.length];c.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]))}rr(c,-w/2,-h/2,w,h,2.5);c.fill();c.fillStyle='rgba(10,15,20,.55)';c.fillRect(w*0.12,-h/2+1.5,w*0.2,h-3);c.restore()}
  }
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-function wrap(c,text,maxW,maxLines){const words=text.split(' ');const lines=[];let cur='';for(const w of words){const tst=cur?cur+' '+w:w;if(c.measureText(tst).width>maxW&&cur){lines.push(cur);cur=w;if(lines.length===maxLines)break}else cur=tst}if(lines.length<maxLines&&cur)lines.push(cur);else if(lines.length===maxLines){let l=lines[maxLines-1];while(c.measureText(l+'…').width>maxW&&l.length)l=l.slice(0,-1);lines[maxLines-1]=l+'…'}return lines}
-function bubble(text,px,py,col,warn){
- const c=cx;c.save();c.setTransform(dpr,0,0,dpr,0,0);
- const fs=cssW<640?12.5:13.5;c.font='500 '+fs+'px system-ui,-apple-system,sans-serif';
- const maxW=Math.min(250,cssW*0.62);const lines=wrap(c,text,maxW,4);const lh=fs*1.3;
- const bw=Math.max(...lines.map(l=>c.measureText(l).width))+18,bh=lines.length*lh+12;
- let bx=px-bw/2,by=py-bh-18;const ti=cam.ti||0;
- bx=Math.max(6,Math.min(cssW-bw-6,bx));let below=false;if(by<ti+4){by=py+18;below=true}
- by=Math.min(cssH-bh-28,by);
- c.fillStyle=warn?'rgba(70,45,10,.95)':'rgba(10,20,30,.93)';c.strokeStyle=warn?'#ffb648':col;c.lineWidth=1.5;
+function wrap(c,text,maxW,maxLines){const words=text.split(' ');const lines=[];let cur='';for(const w of words){const tst=cur?cur+' '+w:w;if(c.measureText(tst).width>maxW&&cur){lines.push(cur);cur=w;if(lines.length===maxLines)break}else cur=tst}if(lines.length<maxLines&&cur)lines.push(cur);else if(lines.length===maxLines&&cur){let l=lines[maxLines-1];while(c.measureText(l+'…').width>maxW&&l.length)l=l.slice(0,-1);lines[maxLines-1]=l+'…'}return lines}
+const boxes=[];
+function bubble(text,px,py,col,warn,avoid){
+ const c=cx;const fs=cssW<640?12.5:13.5;c.font='600 '+fs+'px system-ui,-apple-system,sans-serif';
+ const maxW=Math.min(230,cssW*0.58);const lines=wrap(c,text,maxW,2);const lh=fs*1.3;
+ const bw=Math.max(...lines.map(l=>c.measureText(l).width))+18,bh=lines.length*lh+11;
+ let bx=px+16,by=py-bh-26;if(bx+bw>cssW-6)bx=px-bw-16;bx=Math.max(6,bx);let below=false;
+ if(by<6){by=py+26;below=true}
+ for(const b of avoid){if(bx<b.x+b.w&&bx+bw>b.x&&by<b.y+b.h&&by+bh>b.y){by=below?b.y+b.h+6:b.y-bh-6}}
+ by=Math.max(6,Math.min(cssH-bh-30,by));
+ c.fillStyle=warn?'rgba(64,42,12,.95)':'rgba(9,17,26,.94)';c.strokeStyle=warn?'#ffb648':col;c.lineWidth=1.5;
  rr(c,bx,by,bw,bh,9);c.fill();c.stroke();
- c.beginPath();const tx=Math.max(bx+12,Math.min(bx+bw-12,px));if(!below){c.moveTo(tx-7,by+bh);c.lineTo(tx,by+bh+9);c.lineTo(tx+7,by+bh)}else{c.moveTo(tx-7,by);c.lineTo(tx,by-9);c.lineTo(tx+7,by)}c.fill();
- c.fillStyle='#fff';lines.forEach((l,i)=>c.fillText(l,bx+9,by+6+lh*(i+1)-lh*0.28));
- c.restore();
+ c.strokeStyle=warn?'rgba(255,182,72,.6)':col;c.lineWidth=1.2;c.beginPath();const ax=Math.max(bx+10,Math.min(bx+bw-10,px));c.moveTo(ax,below?by:by+bh);c.lineTo(px,py+(below?8:-8));c.stroke();
+ c.fillStyle='#fff';lines.forEach((l,i)=>c.fillText(l,bx+9,by+5+lh*(i+1)-lh*0.25));
+ avoid.push({x:bx,y:by,w:bw,h:bh});
 }
+function tag(c,text,X,Y,bg,fg,fs){const tw=c.measureText(text).width;rr(c,X-tw/2-5,Y-fs-3,tw+10,fs+7,5);c.fillStyle=bg;c.fill();c.fillStyle=fg;c.fillText(text,X-tw/2,Y+1);return {x:X-tw/2-5,y:Y-fs-3,w:tw+10,h:fs+7}}
 function draw(now){
  cx.setTransform(1,0,0,1,0,0);applyCam();
  cx.setTransform(K,0,0,K,OX,OY);
- drawGround(cx);
- const boost=Math.max(1,1.6/(K/dpr));
- drawObjects(cx,boost);
- // trails, targets, sensors
+ drawGround(cx,false);
+ const px=1/(K/dpr);
+ drawObjects(cx,px);
  for(const a of assets){
   const col=a.type==='uav'?'79,179,255':'95,211,141';
-  if(a.trail.length>1){cx.lineWidth=3/(K/dpr);for(let i=1;i<a.trail.length;i++){cx.strokeStyle='rgba('+col+','+(0.55*i/a.trail.length)+')';cx.beginPath();cx.moveTo(a.trail[i-1].x,a.trail[i-1].y);cx.lineTo(a.trail[i].x,a.trail[i].y);cx.stroke()}}
-  if(document.getElementById('sensors').checked){const scanning=a.task&&(a.task.kind==='observe'||a.task.kind==='find');cx.fillStyle='rgba('+col+','+(scanning?0.16+0.06*Math.sin(now/180):0.08)+')';cx.beginPath();if(a.type==='uav')cx.arc(a.x,a.y,a.sensorR,0,7);else{cx.moveTo(a.x,a.y);cx.arc(a.x,a.y,a.sensorR,a.hd-a.fov/2,a.hd+a.fov/2);cx.closePath()}cx.fill();
-   if(scanning&&a.type==='uav'){const ang=now/300;cx.strokeStyle='rgba('+col+',0.7)';cx.lineWidth=2/(K/dpr);cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.x+Math.cos(ang)*a.sensorR,a.y+Math.sin(ang)*a.sensorR);cx.stroke()}}
-  if(a.task&&a.task.kind==='goto'){const tx=a.task.x+(a.x-a.ex),ty=a.task.y+(a.y-a.ey);cx.strokeStyle='rgba(255,255,255,0.5)';cx.setLineDash([10/(K/dpr),8/(K/dpr)]);cx.lineWidth=2/(K/dpr);cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(tx,ty);cx.stroke();cx.setLineDash([]);
-   const pr=(now/900)%1;cx.strokeStyle='rgba('+col+','+(1-pr)+')';cx.lineWidth=2.5/(K/dpr);cx.beginPath();cx.arc(tx,ty,(8+22*pr)/(K/dpr),0,7);cx.stroke();cx.fillStyle='rgb('+col+')';cx.beginPath();cx.arc(tx,ty,4/(K/dpr),0,7);cx.fill()}
+  for(let i=1;i<a.trail.length;i++){const age=(now-a.trail[i].t)/14000;if(age>1)continue;cx.strokeStyle='rgba('+col+','+(0.45*(1-age)*(i/a.trail.length))+')';cx.lineWidth=2*px;cx.beginPath();cx.moveTo(a.trail[i-1].x,a.trail[i-1].y);cx.lineTo(a.trail[i].x,a.trail[i].y);cx.stroke()}
+  const scanning=a.task&&(a.task.kind==='observe'||a.task.kind==='find');
+  if(document.getElementById('sensors').checked&&(a.type==='ugv'||airborne(a))){cx.fillStyle='rgba('+col+','+(scanning?0.15+0.05*Math.sin(now/180):0.06)+')';cx.beginPath();if(a.type==='uav')cx.arc(a.x,a.y,a.sensorR,0,7);else{cx.moveTo(a.x,a.y);cx.arc(a.x,a.y,a.sensorR,a.hd-a.fov/2,a.hd+a.fov/2);cx.closePath()}cx.fill();
+   if(scanning&&a.type==='uav'){const ang=now/300;const g=cx.createConicGradient?cx.createConicGradient(ang-0.6,a.x,a.y):null;cx.strokeStyle='rgba('+col+',0.75)';cx.lineWidth=2*px;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.x+Math.cos(ang)*a.sensorR,a.y+Math.sin(ang)*a.sensorR);cx.stroke()}}
+  if(a.task&&a.task.kind==='goto'){const off={x:a.x-a.ex,y:a.y-a.ey};const pts=[{x:a.x,y:a.y}].concat((a.task.wps||[]).map(w=>({x:w.x+off.x,y:w.y+off.y})),[{x:a.task.x+off.x,y:a.task.y+off.y}]);cx.strokeStyle='rgba(255,255,255,0.55)';cx.setLineDash([9*px,7*px]);cx.lineWidth=1.8*px;cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.stroke();cx.setLineDash([]);
+   const tp=pts[pts.length-1];const pr=(now/1000)%1;cx.strokeStyle='rgba('+col+','+(1-pr)+')';cx.lineWidth=2.2*px;cx.beginPath();cx.arc(tp.x,tp.y,(7+18*pr)*px,0,7);cx.stroke();cx.fillStyle='rgb('+col+')';cx.beginPath();cx.arc(tp.x,tp.y,3.5*px,0,7);cx.fill()}
+  if(a.task&&a.task.kind==='orbit'){cx.strokeStyle='rgba('+col+',.5)';cx.setLineDash([6*px,6*px]);cx.lineWidth=1.5*px;cx.beginPath();cx.arc(a.task.cx,a.task.cy,a.task.r,0,7);cx.stroke();cx.setLineDash([])}
+  if(a.task&&a.task.kind==='patrol'){const [A,B]=a.task.pts;cx.strokeStyle='rgba('+col+',.5)';cx.setLineDash([6*px,6*px]);cx.lineWidth=1.5*px;cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(B.x,B.y);cx.stroke();cx.setLineDash([])}
+  if(a.task&&a.task.kind==='follow'&&!a.task.isAsset){const o=a.task.o;cx.strokeStyle='rgba(255,182,72,.7)';cx.lineWidth=1.5*px;cx.setLineDash([4*px,4*px]);cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(o.x,o.y);cx.stroke();cx.setLineDash([]);const pr=(now/700)%1;cx.strokeStyle='#ffb648';cx.lineWidth=2*px;const s=(11+3*Math.sin(now/200))*px;cx.strokeRect(o.x-s,o.y-s,2*s,2*s)}
  }
  // vehicles
  for(const a of assets){
-  const px=1/(K/dpr);const c=a.type==='uav'?'#4fb3ff':'#5fd38d';
-  // estimate ring
-  const err=dist(a,{x:a.ex,y:a.ey});cx.strokeStyle=gnssDenied()?'#fff':'rgba(255,255,255,.55)';cx.lineWidth=2*px;cx.setLineDash(gnssDenied()?[4*px,3*px]:[]);cx.beginPath();cx.arc(a.ex,a.ey,15*px,0,7);cx.stroke();cx.setLineDash([]);
-  if(gnssDenied()&&err>4){cx.strokeStyle='rgba(255,182,72,.8)';cx.lineWidth=1.5*px;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.ex,a.ey);cx.stroke()}
-  if(a.lastFix&&now-a.lastFix.at<1500){const p=(now-a.lastFix.at)/1500;cx.strokeStyle='rgba(95,211,141,'+(1-p)+')';cx.lineWidth=3*px;cx.beginPath();cx.arc(a.x,a.y,(14+40*p)*px,0,7);cx.stroke()}
+  const c=a.type==='uav'?'#4fb3ff':'#5fd38d';
+  const err=dist(a,{x:a.ex,y:a.ey});
+  if(gnssDenied()){cx.fillStyle='rgba(255,255,255,.06)';cx.beginPath();cx.arc(a.ex,a.ey,Math.max(6*px,a.unc),0,7);cx.fill();cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=1.6*px;cx.setLineDash([5*px,4*px]);cx.beginPath();cx.arc(a.ex,a.ey,Math.max(6*px,a.unc),0,7);cx.stroke();cx.setLineDash([]);cx.fillStyle='#fff';cx.beginPath();cx.arc(a.ex,a.ey,2.2*px,0,7);cx.fill();if(err>3){cx.strokeStyle='rgba(255,182,72,.85)';cx.lineWidth=1.3*px;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(a.ex,a.ey);cx.stroke()}}
+  if(a.lastFix&&now-a.lastFix.at<1600){const p=(now-a.lastFix.at)/1600;cx.strokeStyle='rgba(95,211,141,'+(1-p)+')';cx.lineWidth=3*px;cx.beginPath();cx.arc(a.x,a.y,(14+46*p)*px,0,7);cx.stroke()}
+  if(!a.link){const p=(now/800)%1;cx.strokeStyle='rgba(255,107,107,'+(1-p)+')';cx.lineWidth=2.5*px;cx.beginPath();cx.arc(a.x,a.y,(12+26*p)*px,0,7);cx.stroke()}
   cx.save();cx.translate(a.x,a.y);
   if(a.type==='uav'){
-   const airborne=a.status!=='landed/parked'&&!(dist(a,{x:150,y:1230})<3&&a.status==='idle');
-   if(airborne){cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(10*px,12*px,11*px,7*px,0,0,7);cx.fill()}
-   cx.rotate(a.hd+Math.PI/4);cx.strokeStyle=c;cx.lineWidth=3*px;cx.beginPath();cx.moveTo(-9*px,-9*px);cx.lineTo(9*px,9*px);cx.moveTo(9*px,-9*px);cx.lineTo(-9*px,9*px);cx.stroke();
-   for(const [ux,uy] of [[-9,-9],[9,9],[9,-9],[-9,9]]){cx.fillStyle='rgba(79,179,255,.35)';cx.beginPath();cx.arc(ux*px,uy*px,5.5*px,0,7);cx.fill();if(airborne){cx.strokeStyle='rgba(220,240,255,.85)';cx.lineWidth=1.3*px;const sp=now/40;cx.beginPath();cx.moveTo(ux*px+Math.cos(sp)*5*px,uy*px+Math.sin(sp)*5*px);cx.lineTo(ux*px-Math.cos(sp)*5*px,uy*px-Math.sin(sp)*5*px);cx.stroke()}}
-   cx.fillStyle=c;cx.beginPath();cx.arc(0,0,4.5*px,0,7);cx.fill();
+   const air=airborne(a);const sh=Math.min(14,a.alt/5)*px;
+   if(air){cx.fillStyle='rgba(0,0,0,.35)';cx.beginPath();cx.ellipse(sh,sh,10*px,7*px,0,0,7);cx.fill()}
+   cx.rotate(a.hd+Math.PI/4);const sc=air?1:0.85;cx.strokeStyle=c;cx.lineWidth=3*px;cx.beginPath();cx.moveTo(-9*px*sc,-9*px*sc);cx.lineTo(9*px*sc,9*px*sc);cx.moveTo(9*px*sc,-9*px*sc);cx.lineTo(-9*px*sc,9*px*sc);cx.stroke();
+   for(const [ux,uy] of [[-9,-9],[9,9],[9,-9],[-9,9]]){cx.fillStyle='rgba(79,179,255,.3)';cx.beginPath();cx.arc(ux*px*sc,uy*px*sc,5.5*px,0,7);cx.fill();if(air){cx.strokeStyle='rgba(225,242,255,.85)';cx.lineWidth=1.2*px;const sp=now/35;cx.beginPath();cx.moveTo(ux*px+Math.cos(sp)*5*px,uy*px+Math.sin(sp)*5*px);cx.lineTo(ux*px-Math.cos(sp)*5*px,uy*px-Math.sin(sp)*5*px);cx.stroke()}}
+   cx.fillStyle=c;cx.beginPath();cx.arc(0,0,4.5*px,0,7);cx.fill();cx.fillStyle='#0b1620';cx.beginPath();cx.moveTo(5*px,-2*px);cx.lineTo(8*px,0);cx.lineTo(5*px,2*px);cx.fill();
   }else{
-   cx.rotate(a.hd);cx.fillStyle='rgba(0,0,0,.35)';rr(cx,-9*px,-6*px,22*px,15*px,3*px);cx.fill();
-   cx.fillStyle='#1d2a22';for(const [wx,wy] of [[-7,-8],[5,-8],[-7,6],[5,6]])cx.fillRect(wx*px,wy*px,6*px,3*px);
+   cx.rotate(a.hd);cx.fillStyle='rgba(0,0,0,.35)';rr(cx,-8*px,-5*px,22*px,15*px,3*px);cx.fill();
+   cx.fillStyle='#0f1a13';for(const [wx,wy] of [[-8,-8.5],[4,-8.5],[-8,5.5],[4,5.5]])cx.fillRect(wx*px,wy*px,6*px,3*px);
    cx.fillStyle=c;rr(cx,-10*px,-6.5*px,20*px,13*px,3*px);cx.fill();cx.fillStyle='#0c1a12';cx.fillRect(4*px,-3*px,4*px,6*px);
   }
   cx.restore();
-  if(a.mark&&t<a.mark.until){cx.strokeStyle='#ffb648';cx.lineWidth=3*px;const pr=(now/700)%1;cx.beginPath();cx.arc(a.mark.x,a.mark.y,(16+10*pr)*px,0,7);cx.stroke()}
+  if(a.mark&&now<a.mark.until){cx.strokeStyle='#ffb648';cx.lineWidth=2.5*px;const pr=(now/700)%1;cx.beginPath();cx.arc(a.mark.x,a.mark.y,(14+10*pr)*px,0,7);cx.stroke()}
  }
  // screen-space overlays
  cx.setTransform(dpr,0,0,dpr,0,0);
- const fs=cssW<640?11.5:12.5;
- // landmark labels
- cx.font='600 '+fs+'px system-ui,-apple-system,sans-serif';
- for(const k in LM){const l=LM[k];if(k==='home')continue;const X=sx(l.x),Y=sy(l.y);if(X<-40||X>cssW+40||Y<0||Y>cssH)continue;const tw=cx.measureText(l.label).width;cx.fillStyle='rgba(8,14,20,.6)';rr(cx,X-tw/2-5,Y-fs-12,tw+10,fs+6,5);cx.fill();cx.fillStyle='#dce8f2';cx.fillText(l.label,X-tw/2,Y-11)}
- {const X=sx(LM.home.x),Y=sy(LM.home.y);cx.fillStyle='#9fd4ff';cx.fillText('Base',X-14,Y+fs+40*K/dpr/1.4)}
- // detections
- cx.font='600 '+(fs-0.5)+'px system-ui,-apple-system,sans-serif';
- dets=dets.filter(d=>d.until>t);
- for(const d of dets){const o=objPos(d.id);if(!o)continue;const X=sx(o.x),Y=sy(o.y);if(X<0||X>cssW||Y<0||Y>cssH)continue;const s=Math.max(9,14*K/dpr);const col=d.hl?'#ffb648':'#7cf2a8';cx.strokeStyle=col;cx.lineWidth=d.hl?2.5:1.6;
-  const br=(x,y,dx,dy)=>{cx.beginPath();cx.moveTo(x+dx*s*0.5,y);cx.lineTo(x,y);cx.lineTo(x,y+dy*s*0.5);cx.stroke()};br(X-s,Y-s,1,1);br(X+s,Y-s,-1,1);br(X-s,Y+s,1,-1);br(X+s,Y+s,-1,-1);
-  if(K/dpr>0.55||d.hl){const lab=d.label+' '+Math.round(d.conf*100)+'%';const tw=cx.measureText(lab).width;cx.fillStyle=d.hl?'rgba(80,50,10,.9)':'rgba(6,30,18,.82)';rr(cx,X-tw/2-4,Y-s-fs-7,tw+8,fs+5,4);cx.fill();cx.fillStyle=col;cx.fillText(lab,X-tw/2,Y-s-6)}}
- // vehicle name tags
+ const fs=cssW<640?11.5:12.5;const occ=[];
  cx.font='700 '+fs+'px system-ui,-apple-system,sans-serif';
- for(const a of assets){const X=sx(a.x),Y=sy(a.y);const lab=a.id;const tw=cx.measureText(lab).width;const off=a.type==='uav'?-22:22;const yy=a.type==='uav'?Y+18:Y+18;cx.fillStyle=a.type==='uav'?'rgba(20,60,95,.85)':'rgba(20,70,40,.85)';rr(cx,X-tw/2-5+(a.type==='uav'?-off:off)*0,yy,tw+10,fs+6,5);cx.fill();cx.fillStyle='#fff';cx.fillText(lab,X-tw/2,yy+fs+1)}
+ // vehicle tags first (priority)
+ for(const a of assets){const X=sx(a.x),Y=sy(a.y);const lab=a.id+(a.type==='uav'&&airborne(a)?' · '+Math.round(a.alt)+' m':'');occ.push(tag(cx,lab,X,Y+fs+20,a.type==='uav'?'rgba(18,58,92,.9)':'rgba(18,66,38,.9)','#fff',fs));occ.push({x:X-14,y:Y-14,w:28,h:28})}
+ // detections (target + recent)
+ cx.font='600 '+(fs-0.5)+'px system-ui,-apple-system,sans-serif';
+ dets=dets.filter(d=>now-d.born<(d.hl?16000:9000));
+ const shownLabels=dets.filter(d=>d.hl).concat(dets.filter(d=>!d.hl).slice(-3));
+ for(const d of dets){const o=objPos(d.id);if(!o)continue;const X=sx(o.x),Y=sy(o.y);if(X<0||X>cssW||Y<0||Y>cssH)continue;const s=Math.max(8,12*K/dpr);const age=(now-d.born)/(d.hl?16000:9000);cx.globalAlpha=age>0.8?(1-age)*5:1;const col=d.hl?'#ffb648':'#86f0b0';cx.strokeStyle=col;cx.lineWidth=d.hl?2.4:1.5;
+  const br=(x,y,dx,dy)=>{cx.beginPath();cx.moveTo(x+dx*s*0.55,y);cx.lineTo(x,y);cx.lineTo(x,y+dy*s*0.55);cx.stroke()};br(X-s,Y-s,1,1);br(X+s,Y-s,-1,1);br(X-s,Y+s,1,-1);br(X+s,Y+s,-1,-1);
+  if(shownLabels.includes(d)&&(now-d.born<(d.hl?16000:6000))){const lab=d.label+' '+pct(d.conf);const tw=cx.measureText(lab).width;let r={x:X-tw/2-5,y:Y-s-fs-9,w:tw+10,h:fs+6};let tries=0;while(occ.some(b=>r.x<b.x+b.w&&r.x+r.w>b.x&&r.y<b.y+b.h&&r.y+r.h>b.y)&&tries<3){r.y-=fs+8;tries++}if(tries<3){cx.fillStyle=d.hl?'rgba(70,44,8,.92)':'rgba(6,24,15,.88)';rr(cx,r.x,r.y,r.w,r.h,4);cx.fill();cx.fillStyle=col;cx.fillText(lab,r.x+5,r.y+fs+1);occ.push(r)}}
+  cx.globalAlpha=1}
+ // landmark labels (lowest priority)
+ cx.font='600 '+fs+'px system-ui,-apple-system,sans-serif';
+ for(const k in LM){const l=LM[k];const X=sx(l.x),Y=sy(l.y);if(X<-40||X>cssW+40||Y<0||Y>cssH)continue;const tw=cx.measureText(l.label).width;const r={x:X-tw/2-5,y:Y-fs-15,w:tw+10,h:fs+6};if(k==='home'){r.y=sy(l.y)+16*K/dpr+4}if(occ.some(b=>r.x<b.x+b.w&&r.x+r.w>b.x&&r.y<b.y+b.h&&r.y+r.h>b.y))continue;cx.fillStyle='rgba(8,13,19,.62)';rr(cx,r.x,r.y,r.w,r.h,5);cx.fill();cx.fillStyle='#d6e3ee';cx.fillText(l.label,r.x+5,r.y+fs+1);occ.push(r)}
+ {const X=sx(NOFLY.x),Y=sy(NOFLY.y+NOFLY.r)+4;if(K/dpr>0.22){const lab='NO-FLY (aircraft)';const tw=cx.measureText(lab).width;const r={x:X-tw/2-5,y:Y,w:tw+10,h:fs+6};if(!occ.some(b=>r.x<b.x+b.w&&r.x+r.w>b.x&&r.y<b.y+b.h&&r.y+r.h>b.y)){cx.fillStyle='rgba(60,14,14,.8)';rr(cx,r.x,r.y,r.w,r.h,5);cx.fill();cx.fillStyle='#ff9a9a';cx.fillText(lab,r.x+5,r.y+fs+1)}}}
+ // sensor view inset
+ const inset=drawInset(now);if(inset)occ.push(inset);
  // bubbles
- for(const a of assets){if(a.bubble&&a.bubble.until>now)bubble(a.bubble.text,sx(a.x),sy(a.y),a.type==='uav'?'#4fb3ff':'#5fd38d',a.bubble.warn)}
- if(sysBubble&&sysBubble.until>now&&!assets.some(a=>a.bubble&&a.bubble.until>now))bubble(sysBubble.text,cssW/2,cssH*0.62,'#ffb648',true);
- // drone camera inset
- drawInset(now);
- // scale + clock
+ for(const a of assets){if(a.bubble&&a.bubble.until>now)bubble(a.bubble.text,sx(a.x),sy(a.y),a.type==='uav'?'#4fb3ff':'#5fd38d',a.bubble.warn,occ)}
+ if(sysBubble&&sysBubble.until>now)bubble(sysBubble.text,cssW*0.3,cssH*0.5,'#ffb648',true,occ);
+ // HUD: sim clock + scale
  cx.setTransform(dpr,0,0,dpr,0,0);
- const m100=100*K/dpr;cx.fillStyle='rgba(255,255,255,.85)';cx.font='600 11px system-ui';cx.fillRect(10,cssH-36,m100,3);cx.fillText('100 m',10,cssH-41);
- cx.textAlign='right';cx.fillText('T+'+fmtT(t),cssW-10,cssH-41);cx.textAlign='left';
+ cx.font='600 11px '+getComputedStyle(document.body).getPropertyValue('--mono');
+ const m100=100*K/dpr;cx.fillStyle='rgba(0,0,0,.5)';rr(cx,8,cssH-28,Math.max(m100,40)+120,20,10);cx.fill();cx.fillStyle='rgba(255,255,255,.9)';cx.fillRect(16,cssH-18,m100,2.5);cx.fillText('100 m',22+m100,cssH-14);cx.fillText('SIM '+fmtT(t),70+m100,cssH-14);
  updatePanels();
 }
 function drawInset(now){
- const a=assets[0];const sz=cssW<640?Math.round(cssW*0.3):150;const x0=cssW-sz-10,y0=cssH-sz-38;
- if(!(a.task&&(a.task.kind==='observe'||a.task.kind==='find'))&&!(a.dwell&&a.dwell>performance.now()))return;
+ const a=assets[0];
+ const show=airborne(a)&&((a.task&&/observe|find|orbit/.test(a.task.kind))||(a.dwell&&a.dwell>now));
+ if(!show)return null;
+ const sz=cssW<640?Math.round(cssW*0.34):170;const x0=cssW-sz-8,y0=8;
  const c=cx;c.save();c.setTransform(dpr,0,0,dpr,0,0);
- rr(c,x0,y0,sz,sz,8);c.fillStyle='#000';c.fill();c.save();c.clip();
- const R=Math.min(a.sensorR,120);const k=sz/(2*R);c.setTransform(dpr*k,0,0,dpr*k,dpr*(x0+sz/2-k*a.x),dpr*(y0+sz/2-k*a.y));
- drawGround(c);drawObjects(c,1);for(const L of leaders){}
+ rr(c,x0,y0,sz,sz,9);c.fillStyle='#000';c.fill();c.save();c.clip();
+ const R=Math.min(a.sensorR,110);const k=sz/(2*R);c.setTransform(dpr*k,0,0,dpr*k,dpr*(x0+sz/2-k*a.x),dpr*(y0+sz/2-k*a.y));
+ drawGround(c,true);drawObjects(c,1);
  c.setTransform(dpr,0,0,dpr,0,0);
- // boxes on visible objects
- c.font='600 9.5px system-ui';for(const o of objects.concat(leaders)){if(visible(a,o)<=0)continue;const X=x0+sz/2+(o.x-a.x)*k,Y=y0+sz/2+(o.y-a.y)*k;if(X<x0||X>x0+sz||Y<y0||Y>y0+sz)continue;c.strokeStyle='#7cf2a8';c.lineWidth=1.2;c.strokeRect(X-7,Y-7,14,14);if(sz>110){c.fillStyle='#7cf2a8';c.fillText(o.cls,X-7,Y-9)}}
- // scanlines + crosshair
- c.fillStyle='rgba(255,255,255,.04)';for(let y=y0;y<y0+sz;y+=3)c.fillRect(x0,y,sz,1);
- c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1;c.beginPath();c.moveTo(x0+sz/2-8,y0+sz/2);c.lineTo(x0+sz/2+8,y0+sz/2);c.moveTo(x0+sz/2,y0+sz/2-8);c.lineTo(x0+sz/2,y0+sz/2+8);c.stroke();
+ c.font='600 10.5px system-ui';for(const o of objects.concat(leaders)){if(visible(a,o)<=0)continue;const X=x0+sz/2+(o.x-a.x)*k,Y=y0+sz/2+(o.y-a.y)*k;if(X<x0+4||X>x0+sz-4||Y<y0+4||Y>y0+sz-4)continue;c.strokeStyle='#86f0b0';c.lineWidth=1.3;const b=o.cls==='person'?6:o.cls.includes('boat')?11:9;c.strokeRect(X-b,Y-b,2*b,2*b);if(sz>120){const lab=o.cls.replace('fishing ','').replace('small ','');const tw=c.measureText(lab).width;const lx=Math.max(x0+3,Math.min(x0+sz-tw-3,X-b));c.fillStyle='#86f0b0';c.fillText(lab,lx,Math.max(y0+28,Y-b-3))}}
+ c.fillStyle='rgba(255,255,255,.035)';for(let y=y0;y<y0+sz;y+=3)c.fillRect(x0,y,sz,1);
+ c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;c.beginPath();c.moveTo(x0+sz/2-7,y0+sz/2);c.lineTo(x0+sz/2+7,y0+sz/2);c.moveTo(x0+sz/2,y0+sz/2-7);c.lineTo(x0+sz/2,y0+sz/2+7);c.stroke();
  c.restore();
- c.strokeStyle='#4fb3ff';c.lineWidth=1.5;rr(c,x0,y0,sz,sz,8);c.stroke();
- c.fillStyle='rgba(0,0,0,.65)';c.fillRect(x0+6,y0+6,cssW<640?84:96,15);c.fillStyle=(Math.floor(now/600)%2)?'#ff5a5a':'#7a2a2a';c.beginPath();c.arc(x0+12,y0+13.5,3,0,7);c.fill();c.fillStyle='#fff';c.font='700 9.5px system-ui';c.fillText('DRONE CAMERA',x0+19,y0+17);
+ c.strokeStyle='#4fb3ff';c.lineWidth=1.5;rr(c,x0,y0,sz,sz,9);c.stroke();
+ c.fillStyle='rgba(0,0,0,.7)';rr(c,x0+5,y0+5,104,17,4);c.fill();c.fillStyle='#ff5a5a';c.beginPath();c.arc(x0+12,y0+13.5,3,0,7);c.fill();c.fillStyle='#fff';c.font='700 10px system-ui';c.fillText('DRONE-1 CAMERA',x0+19,y0+17.5);
  c.restore();
+ return {x:x0,y:y0,w:sz,h:sz};
 }
-function updatePanels(){
+let lastPanel=0;
+function updatePanels(){const n=performance.now();if(n-lastPanel<250)return;lastPanel=n;
  const v=document.getElementById('veh');
- v.innerHTML=assets.map(a=>{const b=a.type==='uav'?a.batt:0.95;const bc=b<0.25?'var(--bad)':b<0.5?'var(--warn)':'var(--ok)';return '<div class="vc"><div class="n"><i class="sw" style="background:'+(a.type==='uav'?'var(--uav)':'var(--ugv)')+(a.type==='uav'?'':';border-radius:3px')+'"></i>'+a.id+'</div><div class="s">'+plainStatus(a)+'</div><div class="bar"><i style="width:'+Math.round(Math.max(0,b)*100)+'%;background:'+bc+'"></i></div><div class="m"><span>Battery '+Math.round(Math.max(0,b)*100)+'%</span><span style="color:'+(a.link?'var(--ok)':'var(--bad)')+'">Radio '+(a.link?'OK':'lost')+'</span></div></div>'}).join('');
- const at=document.getElementById('assets');at.innerHTML='<tr><th>Asset</th><th>Tool status</th><th>Batt</th><th>Link</th><th>Nav error</th></tr>'+assets.map(a=>'<tr><td>'+a.id+' ('+(a.type==='uav'?'UAV, '+a.alt+' m':'UGV')+')</td><td>'+a.status+'</td><td>'+(a.type==='uav'?Math.round(a.batt*100)+'%':'95%')+'</td><td>'+(a.link?'up':'down')+'</td><td>'+Math.round(dist(a,{x:a.ex,y:a.ey}))+' m</td></tr>').join('');
+ v.innerHTML=assets.map(a=>{const b=Math.max(0,a.batt);const need=a.type==='uav'?bingoNeed(a):0.15;const bc=b<need+0.05?'var(--bad)':b<0.5?'var(--warn)':'var(--ok)';
+  const end=a.type==='uav'?(airborne(a)?'return in '+fmtT(Math.max(0,(b-need)*1500/1)):'charging'):Math.round(b*100)+'%';
+  const task=a.task&&a.task.kind==='goto'?fmtD(dist({x:a.ex,y:a.ey},a.task)):'';
+  const rows=[a.type==='uav'?['Altitude',airborne(a)?Math.round(a.alt)+' m':'ground']:['Terrain',onRoad(a.x,a.y)?'road':'open ground'],['Speed',Math.round(a.spd*3.6)+' km/h'],['Heading',hdgDeg(a)+'°'],['Nav',gnssDenied()?'<span style="color:var(--warn)">no GPS ±'+Math.round(a.unc)+' m</span>':'GPS ±2 m'],[a.type==='uav'?'Battery':'Battery',Math.round(b*100)+'%'+(a.type==='uav'&&airborne(a)?' · '+end:'')],['Radio',a.link?'<span style="color:var(--ok)">good</span>':'<span style="color:var(--bad)">lost</span>']];
+  if(task)rows.splice(0,0,['To go',task]);
+  return '<div class="vc"><div class="n"><span><i class="sw" style="background:'+(a.type==='uav'?'var(--uav)':'var(--ugv)')+(a.type==='uav'?'':';border-radius:3px')+'"></i>'+a.id+'</span></div><div class="s">'+plainStatus(a)+'</div><div class="bar"><i style="width:'+Math.round(b*100)+'%;background:'+bc+'"></i></div><dl>'+rows.map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('')+'</dl></div>'}).join('');
+ const at=document.getElementById('assets');at.innerHTML='<tr><th>Asset</th><th>State</th><th>Batt</th><th>Link</th><th>Nav err</th><th>σ</th></tr>'+assets.map(a=>'<tr><td>'+a.id+' ('+(a.type==='uav'?'UAS':'UGV')+')</td><td>'+a.status+'</td><td>'+Math.round(a.batt*100)+'%</td><td>'+(a.link?'up':'down')+'</td><td>'+Math.round(dist(a,{x:a.ex,y:a.ey}))+' m</td><td>'+Math.round(a.unc)+' m</td></tr>').join('');
 }
-let lastPanel=0;const _up=updatePanels;updatePanels=function(){const n=performance.now();if(n-lastPanel<250)return;lastPanel=n;_up()};
+document.getElementById('rules').innerHTML=RULES.map(r=>'<tr><td style="white-space:nowrap"><code>'+r[0]+'</code></td><td>'+r[1]+'</td></tr>').join('');
 let last=performance.now();
 function loop(now){const real=Math.min(0.1,(now-last)/1000);last=now;const dt=real*speedMul;const n=Math.ceil(dt/0.05);for(let i=0;i<n;i++)step(dt/n);updateCam(real);draw(now);requestAnimationFrame(loop)}
 // ---------- guided tour ----------
-let tourTok=0,touring=false;const capEl=document.getElementById('cap');
-function setCap(i,n,ttl,dsc){capEl.classList.add('on');document.getElementById('capStep').textContent=i?('Step '+i+' of '+n):'Your turn';document.getElementById('capTtl').textContent=ttl;document.getElementById('capDsc').textContent=dsc;document.getElementById('capSay').classList.remove('on')}
-function setFF(on,mult){speedMul=on?mult:+document.getElementById('speed').value;document.getElementById('ff').classList.toggle('on',!!on);document.getElementById('ff').textContent='⏩ fast-forward '+mult+'x'}
+let tourTok=0,touring=false;const capEl=document.getElementById('cap');const N=6;
+document.getElementById('dots').innerHTML=Array.from({length:N},()=>'<b></b>').join('');
+function setCap(i,ttl,dsc){capEl.classList.add('on');document.getElementById('capStep').textContent=i?i+'/'+N:'Your turn';[...document.querySelectorAll('#dots b')].forEach((b,j)=>b.classList.toggle('on',j<i||!i));document.getElementById('capTtl').textContent=ttl;document.getElementById('capDsc').textContent=dsc;document.getElementById('capSay').classList.remove('on')}
+function setFF(on,mult){speedMul=on?mult:+document.getElementById('speed').value;const f=document.getElementById('ff');f.classList.toggle('on',!!on);f.textContent='▸▸ '+mult+'×'}
 const sleep=(ms,tok)=>new Promise((res,rej)=>setTimeout(()=>tok!==tourTok?rej('x'):res(),ms));
-function waitFor(cond,tok,maxMs){return new Promise((res,rej)=>{const t0=performance.now();const iv=setInterval(()=>{if(tok!==tourTok){clearInterval(iv);rej('x')}else if(cond()||performance.now()-t0>maxMs){clearInterval(iv);res()}},80)})}
-async function typeCmd(text,tok){const s=document.getElementById('capSay');s.classList.add('on');s.textContent='';for(let i=1;i<=text.length;i++){s.textContent=text.slice(0,i);await sleep(26,tok)}await sleep(350,tok);handle(text)}
-const idle=a=>!a.task&&(!a.queue||!a.queue.length);
+function waitFor(cond,tok,maxMs){return new Promise((res,rej)=>{const t0=performance.now();const iv=setInterval(()=>{if(tok!==tourTok){clearInterval(iv);rej('x')}else if(cond()||performance.now()-t0>maxMs){clearInterval(iv);res()}},60)})}
+async function typeCmd(text,tok){const s=document.getElementById('capSay');s.classList.add('on');s.textContent='';for(let i=1;i<=text.length;i++){s.textContent=text.slice(0,i);await sleep(22,tok)}await sleep(300,tok);handle(text)}
+const idle=a=>(!a.task||a.task.kind==='hold')&&!a.queue.length;
+const tourBtn=document.getElementById('tourBtn');
 async function runTour(){
- const tok=++tourTok;touring=true;resetWorld();camInit=false;document.getElementById('tourBtn').textContent='↺ Replay tour';
- const D=assets[0],R=assets[1];const N=6;
+ const tok=++tourTok;touring=true;resetWorld();tourBtn.textContent='■ Stop tour';
+ const D=assets[0],R=assets[1];
  try{
-  setCap(1,N,'Give an order in plain English','No joystick, no menus. You say what you want, like you would to a person.');
-  await sleep(1300,tok);await typeCmd('drone, go to the pier and tell me what you see',tok);
-  setFF(true,14);await waitFor(()=>D.status==='observing',tok,30000);setFF(false);
-  document.getElementById('capDsc').textContent='It flies there, looks around with its camera, and reports what it found, with how sure it is.';
-  await waitFor(()=>idle(D),tok,20000);await sleep(3800,tok);
-  setCap(2,N,'Send the second robot','The rover drives to the parking lot and searches for one specific vehicle while the drone waits.');
-  await typeCmd('rover, go to the parking lot and look for a red van',tok);
-  setFF(true,24);await waitFor(()=>R.status==='looking',tok,30000);setFF(false);
-  await waitFor(()=>idle(R),tok,20000);await sleep(3800,tok);
-  setCap(3,N,'Track someone on the move','Point at a moving person and the rover keeps them in view at a safe distance.');
-  await typeCmd('follow the person in the blue jacket',tok);
-  await sleep(2500,tok);setFF(true,8);await sleep(4000,tok);setFF(false);await typeCmd('stop',tok);await sleep(1600,tok);
-  setCap(4,N,'Problem: the drone battery runs low','We drain it on purpose. A simple safety system that uses no AI takes over and flies it home. The AI cannot overrule it.');
-  focusId='Drone-1';await sleep(1800,tok);document.getElementById('fBatt').click();await sleep(2600,tok);
-  setFF(true,22);await waitFor(()=>D.status==='landed/parked',tok,30000);setFF(false);await sleep(1800,tok);
-  setCap(5,N,'Problem: GPS is jammed','The rover now guesses its position from its own movement. The dashed ring (its guess) drifts from where it really is, then snaps back when it spots a known landmark.');
+  wideUntil=performance.now()+2200;
+  setCap(1,'Just say what you want','No robot named, no route given. It works out who should go and how to get there.');
+  await sleep(1400,tok);await typeCmd('check the pier and tell me what you see',tok);
+  setFF(true,16);await waitFor(()=>D.status==='observing',tok,30000);setFF(false);
+  document.getElementById('capDsc').textContent='The drone bent its route around the red no-fly zone. Now its camera scans the pier and reports what it found, with how sure it is.';
+  await waitFor(()=>idle(D),tok,20000);await sleep(3200,tok);
+  setCap(2,'Two robots, one sentence','Each robot gets its own job: the rover searches the parking lot while the drone watches over it from above.');
+  await typeCmd('rover, search the parking lot for a red van and drone, watch over the rover',tok);
+  focusId='Rover-1';setFF(true,16);await waitFor(()=>R.status==='searching',tok,30000);setFF(false);
+  await waitFor(()=>!R.task||R.task.kind!=='find',tok,20000);await sleep(3000,tok);
+  setCap(3,'Follow a moving person','It only follows someone its own camera has picked up, and keeps a safe distance.');
+  await typeCmd('rover, follow the person in the blue jacket',tok);
+  await waitFor(()=>R.task&&R.task.kind==='follow',tok,12000);await sleep(1500,tok);setFF(true,6);await sleep(4500,tok);setFF(false);await typeCmd('stop',tok);await sleep(1400,tok);
+  setCap(4,'Problem: the drone battery runs low','We drain it on purpose. A fixed safety rule, not the AI, takes control and flies it home while it still has a 20% reserve.');
+  focusId='Drone-1';await sleep(1700,tok);document.getElementById('fBatt').click();await sleep(2400,tok);
+  setFF(true,16);await waitFor(()=>D.status==='landing'||D.status==='landed',tok,30000);setFF(false);await sleep(2000,tok);
+  setCap(5,'Problem: GPS is jammed','The dashed circle is where the rover thinks it is, and how unsure it is. It grows as the rover drives, then snaps back when it recognizes a landmark.');
   if(!gnssDenied())document.getElementById('fGnss').click();await sleep(1500,tok);
-  await typeCmd('rover, go to the fuel point',tok);setFF(true,6);
-  await waitFor(()=>idle(R),tok,40000);setFF(false);await sleep(3500,tok);
+  await typeCmd('rover, go to the fuel point',tok);setFF(true,5);
+  await waitFor(()=>idle(R),tok,40000);setFF(false);await sleep(3000,tok);
   if(gnssDenied())document.getElementById('fGnss').click();
-  setCap(6,N,'Problem: a vague order','If it isn\'t sure what you mean, it asks instead of guessing. Nothing moves.');
+  setCap(6,'Problem: a vague order','If it isn\'t sure, it asks instead of guessing, and nothing moves. Words like ABORT, HOLD and RTB always work and skip the AI entirely.');
   focusId=null;await typeCmd('uh the thing over there do it quick',tok);await sleep(5500,tok);
-  D.batt=1;say('a','Drone-1','Battery swapped at base. 100% and ready.');
-  setCap(0,N,'Now you try','Type an order below or tap a suggestion. Try "check the runway for debris" or "drone, find the fishing boat".');
+  D.batt=1;say('a','Drone-1','Battery swapped. 100% and ready.',true);
+  setCap(0,'Now you try','Type an order or tap a suggestion. Try "check the runway for debris", "drone, orbit the warehouse" or "rover, go to the runway".');
   document.getElementById('cmdrow').classList.add('glow');
-  await sleep(9000,tok);capEl.classList.remove('on');
  }catch(e){}
- if(tok===tourTok){touring=false;setFF(false)}
+ if(tok===tourTok){touring=false;setFF(false);tourBtn.textContent='↺ Replay tour'}
 }
-function stopTour(){tourTok++;touring=false;setFF(false);capEl.classList.remove('on')}
+function stopTour(){if(!touring)return;tourTok++;touring=false;setFF(false);capEl.classList.remove('on');tourBtn.textContent='↺ Replay tour'}
 // ---------- wiring ----------
-const chipsList=['drone, go to the pier and tell me what you see','check the runway for debris','is there a red van near the parking lot','drone, find the fishing boat','rover, go to the hangar then report','follow the white pickup','rover, follow the person in the blue jacket','drone, go up 20','status','stop','return home'];
+const chipsList=['check the runway for debris','drone, orbit the warehouse','is anyone on the pier','rover, go to the runway','drone, climb to 150 m','follow the white pickup','rover, patrol the gate and the fuel point','drone, find the fishing boat','status','RTB'];
 document.getElementById('chips').innerHTML=chipsList.map(c=>'<button>'+c+'</button>').join('');
-document.getElementById('chips').onclick=e=>{if(e.target.tagName==='BUTTON'){if(touring)stopTour();document.getElementById('cmdrow').classList.remove('glow');handle(e.target.textContent);document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})}};
+const mapIntoView=()=>{const r=document.getElementById('mapbox').getBoundingClientRect();if(r.top<0||r.bottom>window.innerHeight)document.getElementById('mapbox').scrollIntoView({behavior:'smooth',block:'start'})};
+function userCmd(text){if(touring){stopTour()}document.getElementById('cmdrow').classList.remove('glow');capEl.classList.remove('on');handle(text);mapIntoView()}
+document.getElementById('chips').onclick=e=>{if(e.target.tagName==='BUTTON')userCmd(e.target.textContent)};
 const inp=document.getElementById('cmd');
-document.getElementById('send').onclick=()=>{if(inp.value.trim()){if(touring)stopTour();document.getElementById('cmdrow').classList.remove('glow');handle(inp.value.trim());inp.value='';inp.blur();document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})}};
+document.getElementById('send').onclick=()=>{if(inp.value.trim()){const v=inp.value.trim();inp.value='';inp.blur();userCmd(v)}};
 inp.onkeydown=e=>{if(e.key==='Enter')document.getElementById('send').click()};
-inp.onfocus=()=>{if(touring)stopTour()};
+inp.onfocus=()=>{if(touring){stopTour();resetWorld()}};
 document.getElementById('speed').onchange=e=>speedMul=+e.target.value;
-document.getElementById('fBatt').onclick=()=>{assets[0].batt=0.18;focusId='Drone-1';tr({fault_injected:'Drone-1 battery 18%'});if(dist(assets[0],LM.home)<=40)say('s','Drone-1 safety layer','Battery set to 18%. The drone is at base, so it stays grounded: the safety layer will refuse any trip it cannot finish with a 20% reserve.')};
-document.getElementById('fLink').onclick=()=>{const a=assets[1];a.link=false;a.linkDownUntil=t+40;focusId='Rover-1';tr({fault_injected:'Rover-1 link down 40 s'});say('s','Rover-1 safety layer','Radio link lost. The rover stops and holds (fixed rule, no AI). If the link is not back in 60 s it drives home on its own.')};
-document.getElementById('fGarble').onclick=()=>handle('uh the thing over there do it quick');
-document.getElementById('reset').onclick=()=>{stopTour();resetWorld();camInit=false};
-function syncGnssBtn(){document.getElementById('fGnss').classList.toggle('on',gnssDenied());document.getElementById('fGnss').textContent=gnssDenied()?'🛰 GPS jammed (tap to restore)':'🛰 Jam GPS'}
-function gnssChanged(){const on=gnssDenied();syncGnssBtn();tr({nav:on?'GNSS denied: dead reckoning, landmark fixes':'GNSS restored'});say('s','SwarmTalk',on?'GPS jammed. Robots now estimate position from their own movement and correct it when they recognize a known landmark.':'GPS restored.')}
+function fault(fn){return()=>{if(touring&&!fn.tour){stopTour()}fn();if(!touring)mapIntoView()}}
+document.getElementById('fBatt').onclick=fault(()=>{const a=assets[0];focusId='Drone-1';if(!airborne(a)){a.batt=0.22;tr({fault_injected:'Drone-1 battery 22% on the ground'});say('s','Drone-1 safety gate','Battery set to 22%. The drone is on the ground, so it stays there: the gate will refuse any launch it cannot finish with a 20% reserve (SG-04).');return}a.batt=Math.max(0.05,bingoNeed(a)-0.004);tr({fault_injected:'Drone-1 battery to bingo '+Math.round(a.batt*100)+'%'})});
+document.getElementById('fLink').onclick=fault(()=>{const a=assets[0];a.link=false;a.linkDownUntil=t+45;focusId='Drone-1';tr({fault_injected:'Drone-1 C2 link down 45 s'});say('s','Drone-1 safety gate',airborne(a)?'Radio lost. The drone loiters where it is (fixed rule, no AI). If the link is not back in 30 s it flies home on its own (SG-07).':'Radio lost. The drone is on the ground and will not launch until the link is back (SG-07).')});
+document.getElementById('fGarble').onclick=fault(()=>handle('uh the thing over there do it quick'));
+document.getElementById('fAbort').onclick=fault(()=>handle('ABORT'));
+document.getElementById('reset').onclick=()=>{stopTour();resetWorld()};
+function syncGnssBtn(){const b=document.getElementById('fGnss');b.classList.toggle('on',gnssDenied());b.textContent=gnssDenied()?'GPS jammed · tap to restore':'Jam GPS'}
+function gnssChanged(){const on=gnssDenied();syncGnssBtn();tr({nav:on?'GNSS denied: dead reckoning, landmark fixes, margins widened by sigma':'GNSS restored'});say('s','SwarmTalk',on?'GPS jammed. Robots now estimate position from their own movement, widen their safety margins by how unsure they are, and correct at known landmarks.':'GPS restored.',false,on?'GPS jammed. Estimating position.':'GPS restored.');for(const a of assets)if(!on)a.unc=2}
 document.getElementById('gnss').onchange=gnssChanged;
-document.getElementById('fGnss').onclick=()=>{const g=document.getElementById('gnss');g.checked=!g.checked;gnssChanged()};
-document.getElementById('tourBtn').onclick=()=>{document.getElementById('mapbox').scrollIntoView({behavior:'smooth',block:'start'});runTour()};
-document.getElementById('tryBtn').onclick=()=>{stopTour();document.getElementById('cmdrow').classList.add('glow');inp.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>inp.focus({preventScroll:true}),450)};
+const fG=()=>{const g=document.getElementById('gnss');g.checked=!g.checked;gnssChanged()};fG.tour=1;
+document.getElementById('fGnss').onclick=()=>{if(!touring)fault(fG)();else fG()};
+// tour's own clicks must not stop the tour
+const fBattFn=document.getElementById('fBatt').onclick;document.getElementById('fBatt').onclick=e=>{if(touring&&!e.isTrusted){const a=assets[0];a.batt=Math.max(0.05,bingoNeed(a)-0.004);tr({fault_injected:'Drone-1 battery to bingo'});return}fBattFn(e)};
+tourBtn.onclick=()=>{if(touring){stopTour();return}runTour();mapTop()};
+function mapTop(){const r=document.getElementById('mapbox').getBoundingClientRect();if(window.innerWidth<980)window.scrollTo({top:window.scrollY+r.top-8,behavior:'smooth'})}
+document.getElementById('tryBtn').onclick=()=>{if(touring){stopTour();resetWorld()}document.getElementById('cmdrow').classList.add('glow');inp.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>inp.focus({preventScroll:true}),450)};
 document.getElementById('skip').onclick=stopTour;
 sizeCanvas();resetWorld();requestAnimationFrame(loop);
-const autoTour=!/[?&]notour/.test(location.search);if(autoTour)setTimeout(()=>{if(!touring&&!chat.querySelector('.msg.u'))runTour()},900);
-// test hook
-window.__sim={handle,step,runTour,stopTour,assets:()=>assets,chat:()=>chat.innerText,trace:()=>trace.textContent,setT:v=>t=v,cam};
+if(!/[?&]notour/.test(location.search))setTimeout(()=>{if(!touring&&!chat.querySelector('.msg.u')&&window.scrollY<40){runTour();setTimeout(mapTop,1600)}},700);
+window.__sim={handle,step,runTour,stopTour,parse,assets:()=>assets,chat:()=>chat.innerText,trace:()=>trace.textContent,dec:()=>decBody.innerText,setT:v=>t=v,cam,tracks:()=>tracks};
+}
 </script>
 </body>
 </html>
