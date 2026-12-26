@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>State Documents Preservation and Collections · prototype</title>
+<style>
+:root{--ink:#1b2333;--blue:#24466e;--lb:#e8eef6;--line:#cfd8e3;--ok:#2e7d32;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f3f5f8;font-size:14px}
+header{background:var(--blue);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header b{font-size:16px}.sp{flex:1}header select{padding:4px;border-radius:4px;border:0}
+.banner{background:#fff4e0;color:#6b4300;padding:6px 18px;font-size:12px;border-bottom:1px solid #f0d9a8}
+main{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 80px)}
+nav{background:#fff;border-right:1px solid var(--line);padding:12px}nav h4{margin:10px 0 6px;font-size:11px;text-transform:uppercase;color:#556}
+nav a{display:block;padding:7px 9px;border-radius:5px;cursor:pointer;color:var(--ink);text-decoration:none}nav a.on,nav a:focus{background:var(--lb);font-weight:bold;outline:2px solid #24466e33}
+section{padding:16px 22px}h2{margin:0 0 4px;font-size:19px}.sub{color:#4a5566;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}th{background:var(--lb)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:5px;padding:6px 11px;cursor:pointer;font:inherit;font-size:13px}.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.red{background:#fff;color:var(--bad);border:1px solid var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f0b400}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}.ok{background:#dff0e0;color:var(--ok)}.bad{background:#fde7e5;color:var(--bad)}.hold{background:#fff1cc;color:#6b4e00}.cold{background:#e2e8f3;color:#2b4366}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.note{font-size:12px;color:#4a5566}.mono{font-family:Consolas,monospace;font-size:11.5px;word-break:break-all}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px}.kpi b{display:block;font-size:20px}
+input,select,textarea{font:inherit;padding:5px;border:1px solid #8a97a8;border-radius:4px}
+.pub{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}.pub h3{margin:0 0 4px;font-size:16px}
+</style>
+</head>
+<body>
+<header><b>State Documents Preservation and Collections</b><span class="note" style="color:#d9e3f0">one system: preservation repository + public collections</span><span class="sp"></span>
+<label>Signed in as <select id="who"><option value="lib">Digital librarian</option><option value="dep">Agency depositor</option><option value="pub">Public visitor</option></select></label></header>
+<div class="banner">Working prototype built for NYSED RFI 421. All documents and numbers are synthetic. Checksums are real SHA-256 values computed in your browser.</div>
+<main>
+<nav aria-label="Main">
+<h4>Preservation</h4>
+<a href="#" data-v="ingest" class="on">1. Holding area (ingest)</a>
+<a href="#" data-v="aip">2. Packages and metadata</a>
+<a href="#" data-v="fixity">3. Fixity and authenticity</a>
+<a href="#" data-v="storage">4. Storage and recovery</a>
+<h4>Access</h4>
+<a href="#" data-v="public">Public collections</a>
+<a href="#" data-v="events">Preservation events (PREMIS)</a>
+<p class="note" style="margin-top:16px">Flow: agency or public deposit → holding area → librarian review → package (SIP to AIP) with checksums → hot and cold copies → public copy (DIP) unless embargoed.</p>
+</nav>
+<section id="view" aria-live="polite"></section>
+</main>
+<script>
+const enc=new TextEncoder();
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',enc.encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const SEED=[
+['Annual Report of the Department of Transportation, 2026','Department of Transportation','2026','PDF/A-2b',212,'','Annual report covering highway, transit and aviation programs.'],
+['Assembly Journal, Volume 1, 1847','New York State Assembly','1847','TIFF + OCR text',640,'','Digitized proceedings of the 70th session.'],
+['Public hearing video: broadband expansion','Public Service Commission','2026','MP4 + transcript',1,'','Recorded hearing with machine transcript, human-checked.'],
+['Draft water quality study (embargoed)','Department of Environmental Conservation','2026','PDF/A-2b',88,'2027-06-30','Released after agency review.'],
+['Map of the Erie Canal route, 1825','Canal Commissioners','1825','TIFF',1,'','High-resolution scan of a hand-drawn survey map.']];
+let S={view:'ingest',items:[],hold:[],ev:[],seq:1};
+const $=q=>document.querySelector(q),who=()=>$('#who').value;
+function ev(id,type,detail){S.ev.unshift({t:new Date().toISOString().slice(0,19).replace('T',' '),id,type,detail,agent:$('#who').selectedOptions[0].text})}
+async function mk(r,status){const id='NYSL-'+String(1000+S.seq++);const body=r.join('|');const h=await sha(body);
+ return {id,title:r[0],agency:r[1],date:r[2],fmt:r[3],pages:r[4],embargo:r[5],desc:r[6],body,sha:h,shaCold:h,st:status,meta:{dc:true,mods:true,premis:true,mets:true}}}
+(async()=>{for(const r of SEED){const it=await mk(r,'Preserved');S.items.push(it);ev(it.id,'ingestion','SIP accepted, AIP created');ev(it.id,'message digest calculation','SHA-256 '+it.sha.slice(0,16)+'…')}
+ S.hold.push({title:'Report on school bus safety, 2026',agency:'State Education Department',date:'2026',fmt:'PDF',pages:46,desc:'Submitted through the agency deposit form.'});R()})();
+document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();S.view=a.dataset.v;document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x===a));R()});
+$('#who').onchange=()=>{if(who()==='pub'){S.view='public';document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x.dataset.v==='public'))}R()};
+async function accept(i){const h=S.hold.splice(i,1)[0];const it=await mk([h.title,h.agency,h.date,'PDF/A-2b (normalized from '+h.fmt+')',h.pages,'',h.desc],'Preserved');S.items.push(it);
+ ev(it.id,'validation','Format identified, PDF to PDF/A-2b normalization; original kept');ev(it.id,'ingestion','SIP accepted from holding area, AIP created');ev(it.id,'message digest calculation','SHA-256 '+it.sha.slice(0,16)+'…');R()}
+function reject(i){const r=$('#why'+i);if(!r.value.trim()){r.style.borderColor='#b3261e';r.focus();return}const h=S.hold.splice(i,1)[0];ev('-', 'deposit rejected',h.title+': '+r.value);R()}
+function deposit(){const t=$('#dt').value.trim();if(!t){$('#dt').focus();return}S.hold.push({title:t,agency:$('#da').value,date:'2027',fmt:'PDF',pages:12,desc:'Submitted by '+$('#who').selectedOptions[0].text.toLowerCase()+'.'});ev('-','deposit received',t+' placed in holding area');R()}
+async function runFix(){for(const it of S.items){const h=await sha(it.body);const ok=h===it.sha;const okc=it.shaCold===it.sha;it.fix=ok&&okc?'OK':'FAILED';ev(it.id,'fixity check',ok&&okc?'Hot and cold copies match stored SHA-256':'Mismatch detected: alert sent, copy repaired from cold storage');
+ if(!(ok&&okc)){it.body=it.body.replace(' [bit flip]','');it.fixed=true}}R()}
+function corrupt(){const it=S.items[1];it.body+=' [bit flip]';ev(it.id,'simulation','Hot copy altered to test fixity');R()}
+window.accept=accept;window.reject=reject;window.deposit=deposit;window.runFix=runFix;window.corrupt=corrupt;
+function R(){const v=$('#view'),lib=who()==='lib';
+if(S.view==='ingest'){v.innerHTML=`<h2>Holding area</h2><p class="sub">Agencies and approved depositors upload here. Nothing enters the repository until a librarian reviews it.</p>
+<div class="card"><b>Deposit a document</b><div class="row" style="margin-top:8px"><label for="dt">Title</label><input id="dt" size="40" placeholder="e.g., Budget hearing testimony, 2027"><label for="da">Agency</label><select id="da"><option>Division of the Budget</option><option>Department of Health</option><option>Office of General Services</option></select><button class="btn" onclick="deposit()" ${who()==='pub'?'disabled':''}>Upload to holding area</button></div></div>
+<div class="card"><table><caption class="note" style="text-align:left">Waiting for review</caption><tr><th>Title</th><th>Agency</th><th>Format</th><th>Review</th></tr>${S.hold.map((h,i)=>`<tr><td>${h.title}</td><td>${h.agency}</td><td>${h.fmt}, ${h.pages} pp</td><td>${lib?`<div class="row"><button class="btn" onclick="accept(${i})">Accept and package</button><input id="why${i}" placeholder="Reason to reject" aria-label="Reason to reject"><button class="btn red" onclick="reject(${i})">Reject</button></div>`:'<span class="note">Librarian review</span>'}</td></tr>`).join('')||'<tr><td colspan=4 class="note">Holding area is empty.</td></tr>'}</table></div>`;return}
+if(S.view==='aip'){v.innerHTML=`<h2>Packages and metadata</h2><p class="sub">Each item is an OAIS Archival Information Package with descriptive, technical, structural and preservation metadata.</p><div class="card"><table><tr><th>ID</th><th>Title</th><th>Format</th><th>Metadata</th><th>Access</th></tr>${S.items.map(i=>`<tr><td class="mono">${i.id}</td><td>${i.title}<br><span class="note">${i.agency}, ${i.date}</span></td><td>${i.fmt}</td><td class="note">Dublin Core, MODS (descriptive) · PREMIS (preservation) · METS (structure) · technical metadata from format identification</td><td>${i.embargo&&i.embargo>'2027-01-01'?`<span class="pill hold">Embargoed to ${i.embargo}</span>`:'<span class="pill ok">Public</span>'}</td></tr>`).join('')}</table></div>`;return}
+if(S.view==='fixity'){v.innerHTML=`<h2>Fixity and authenticity</h2><p class="sub">SHA-256 recorded at ingest and checked on a schedule (monthly for hot copies, quarterly for cold). A mismatch raises an alert and the copy is repaired from a good copy, with every step logged.</p>
+<div class="card row"><button class="btn" onclick="runFix()" ${lib?'':'disabled'}>Run fixity check now</button><button class="btn sec" onclick="corrupt()" ${lib?'':'disabled'}>Simulate a damaged file</button></div>
+<div class="card"><table><tr><th>ID</th><th>Stored SHA-256</th><th>Last check</th></tr>${S.items.map(i=>`<tr><td class="mono">${i.id}</td><td class="mono">${i.sha}</td><td>${i.fix?(i.fix==='OK'?'<span class="pill ok">Match</span>':'<span class="pill bad">Mismatch, repaired</span>'):'<span class="note">Not run in this session</span>'}</td></tr>`).join('')}</table></div>`;return}
+if(S.view==='storage'){v.innerHTML=`<h2>Storage and recovery</h2><div class="kpi"><div>Items<b>${S.items.length}</b></div><div>Copies per item<b>3</b></div><div>Regions<b>2</b></div><div>Recovery point<b>24 h</b></div></div><div class="card"><table><tr><th>Tier</th><th>Use</th><th>Where</th></tr>
+<tr><td><span class="pill ok">Hot</span></td><td>Recent ingests, public access copies, frequent retrieval</td><td>Object storage, region A</td></tr>
+<tr><td><span class="pill cold">Cold</span></td><td>Preservation masters, rarely read, protected against loss</td><td>Archive storage, region B, write-once retention lock</td></tr>
+<tr><td><span class="pill cold">Cold 2</span></td><td>Third copy for disaster recovery</td><td>Separate provider or State Data Center</td></tr></table><p class="note">Recovery is tested twice a year by restoring a random sample and re-checking every checksum.</p></div>`;return}
+if(S.view==='public'){const q=($('#q')&&$('#q').value||'').toLowerCase();const vis=S.items.filter(i=>!(i.embargo&&i.embargo>'2027-01-01')).filter(i=>!q||(i.title+i.agency+i.desc).toLowerCase().includes(q));
+ v.innerHTML=`<h2>New York State Documents: Public Collections</h2><p class="sub">Search state publications and digitized history. Built to WCAG 2.1 AA: keyboard navigation, visible focus, labels on every control, text alternatives for images, transcripts for video.</p>
+<div class="card row"><label for="q">Search</label><input id="q" size="40" value="${q}" placeholder="e.g., canal, transportation"><button class="btn" id="go">Search</button><span class="note">${vis.length} results</span></div>${vis.map(i=>`<article class="pub"><h3>${i.title}</h3><div class="note">${i.agency} · ${i.date} · ${i.fmt}</div><p style="margin:6px 0">${i.desc}</p><span class="note">Permanent ID ${i.id} · <a href="#" onclick="return false">View</a> · <a href="#" onclick="return false">Download</a> · Verified authentic: SHA-256 ${i.sha.slice(0,12)}…</span></article>`).join('')}`;
+ $('#go').onclick=()=>R();$('#q').onkeydown=e=>{if(e.key==='Enter')R()};return}
+if(S.view==='events'){v.innerHTML=`<h2>Preservation events (PREMIS)</h2><p class="sub">Every action on every item, with agent and time. This log is preserved with the package.</p><div class="card"><table><tr><th>Time (UTC)</th><th>Item</th><th>Event</th><th>Detail</th><th>Agent</th></tr>${S.ev.map(e=>`<tr><td class="mono">${e.t}</td><td class="mono">${e.id}</td><td>${e.type}</td><td>${e.detail}</td><td>${e.agent}</td></tr>`).join('')}</table></div>`}}
+</script>
+</body>
+</html>
