@@ -70,6 +70,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 .gbar{position:absolute;height:22px;border-radius:6px;top:11px;color:#fff;font-size:11.5px;font-weight:600;padding:3px 8px;white-space:nowrap;overflow:hidden}
 .ms{position:absolute;top:13px;width:16px;height:16px;transform:rotate(45deg);background:var(--ink)}
 .wk{display:grid;grid-template-columns:repeat(14,1fr);font-size:11px;color:var(--mut)}
+.step{display:grid;grid-template-columns:64px 1fr 260px;gap:16px;align-items:start}.step .n{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}.step h3{margin:0 0 4px;font-size:16px}.step .give{font-size:13px;background:#faf7f1;border-radius:10px;padding:10px}.stagecap{padding:8px 16px;background:#fff8e6;border-bottom:1px solid #f0dca6;font-size:13px;display:none}
+@media(max-width:900px){.step{grid-template-columns:52px 1fr}.step .give{grid-column:1/-1}}
 .check li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
 .check input{width:18px;height:18px}
 /* intro */
@@ -89,6 +91,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
   <div><b>Division Strategy Map</b><small>Chronic Disease, Primary Care and Rural Health</small></div></div>
   <div class="tabs" role="tablist" aria-label="Views">
     <button role="tab" data-v="map" aria-selected="true">Strategy map</button>
+    <button role="tab" data-v="how" aria-selected="false">How we build it</button>
     <button role="tab" data-v="meas" aria-selected="false">Measures</button>
     <button role="tab" data-v="input" aria-selected="false">Staff input</button>
     <button role="tab" data-v="use" aria-selected="false">Putting it to use</button>
@@ -103,19 +106,24 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
    <div class="toolbar">
      <label for="sect" style="font-weight:600;font-size:13px">View</label>
      <select id="sect"><option value="all">Whole division</option><option value="cd">Chronic Disease section</option><option value="pc">Primary Care section</option><option value="rh">Rural Health section</option></select>
+     <label for="stage" style="font-weight:600;font-size:13px">Map as of</label><select id="stage"><option value="5">Final (week 11)</option><option value="1">Week 2: document review</option><option value="2">Week 5: after interviews and workshops</option><option value="3">Week 7: draft framework</option><option value="4">Week 9: review round 2</option></select>
      <label class="lens"><input type="checkbox" id="gap"> Show goals beyond current funding</label>
      <span class="sp"></span>
      <div class="legend"><span><span class="chip M">Maternal and infant health</span></span><span><span class="chip C">Prevent chronic disease</span></span><span><span class="chip D">Data quality and transparency</span></span></div>
      <button class="btn" id="svgdl" title="Download the map as an editable vector file">Download SVG</button>
      <button class="btn" id="prt">Print poster</button>
    </div>
-   <div class="canvas" id="canvas"><svg id="map" role="img" aria-label="Strategy map"></svg>
+   <div class="stagecap" id="stagecap"></div><div class="canvas" id="canvas"><svg id="map" role="img" aria-label="Strategy map"></svg>
      <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="zf" aria-label="Fit" style="font-size:13px">Fit</button></div></div>
   </div>
   <aside class="mapside side" id="side" aria-live="polite"></aside>
  </div>
 </section>
 
+<section class="view" id="v-how"><div class="page">
+ <h1>How we build the division's map</h1><div class="sub">The map comes out of a disciplined 14-week process. Each step adds a layer, and every box keeps a record of where it came from: a document, an interview or a workshop. Click "See it on the map" to watch the map grow.</div>
+ <div id="steps" class="grid" style="gap:12px"></div>
+</div></section>
 <section class="view" id="v-meas"><div class="page">
  <h1>Measures</h1><div class="sub">Every outcome on the map has at least one measure, a baseline, a target and an owner. Click a row to see it on the map.</div>
  <div class="grid g3" id="mkpi" style="margin-bottom:14px"></div>
@@ -295,6 +303,24 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 // tabs
 $$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));window.scrollTo(0,0)});
 function goMap(id){$$('.tabs button')[0].click();pick(id)}
+// build-up stages
+const STG={1:{L:[0,1],cap:'Week 2: from the document review we list what the division already has and does: funding, staff, partners, data and current activities. Nothing is invented; each box cites the plan or report it came from.'},
+ 2:{L:[0,1,2,3],cap:'Week 5: 12 interviews and two staff workshops turn into strategies and near-term results. Every new box links to the quotes behind it (click one to see them).'},
+ 3:{L:[0,1,2,3,4,5],cap:'Week 7: the draft framework adds intermediate and long-term outcomes and draws the cause-and-effect links. Leadership reviews it in round 1.'},
+ 4:{L:[0,1,2,3,4,5,6],cap:'Week 9: review round 2. The impact statement is agreed, and every outcome gets a measure, baseline, target and owner.'},
+ 5:{L:[0,1,2,3,4,5,6],cap:''}};
+const STEPS=[
+ ['1','Kickoff and document review','Weeks 1-2','#1f2633',"We start by reading everything the division has already written: strategic plans, grant work plans, evaluation reports and logic models. We pull out every program, funding stream, partner and measure, so the map starts from the division's real work, not a template.",'About 20 key documents and a 90-minute kickoff.','Summary of findings and refined plan (week 2).',1],
+ ['2','Listen to the people who do the work','Weeks 3-5','#c2416b','About 12 one-hour interviews with leaders and section leads, then two in-person staff workshops. We code every note by theme, so we can show exactly which comments shaped each part of the map. This is where goals beyond current funding come out.','Help scheduling; staff time for interviews and workshops.','Stakeholder input summary (week 5).',2],
+ ['3','Draft the framework','Weeks 5-7','#0f8a7e',"We turn the themes into a vision, priorities and outcome pathways: which strategies lead to which near-term, intermediate and long-term results, all under the agency's three priorities. Leadership reviews it in round 1.",'One review meeting and written comments.','Draft framework with outcome pathways (week 7).',3],
+ ['4','Build and refine the map','Weeks 8-11','#4b4fc4','We lay it out as one clear picture, from resources at the bottom to impact at the top, add a measure to every outcome, and refine wording and layout through two more review rounds, the last one in person.','Review round 2 (virtual) and round 3 (on site).','Final map: PowerPoint, PDF and this interactive version (week 11).',4],
+ ['5','Put it to work','Weeks 11-14','#8a6d1f','We show how the map plugs into grant work plans, budgets, quarterly reviews, onboarding and partner updates, with the checklist, indicator set and communication templates ready to use.','A final handover session.','Implementation guidance and tools (week 14).',5]];
+$('#steps').innerHTML=STEPS.map(x=>'<div class="card step"><div class="n" style="background:'+x[3]+'">'+x[0]+'</div><div><h3>'+x[1]+' <span class="hint" style="font-weight:500;font-size:13px">'+x[2]+'</span></h3><p style="margin:4px 0 10px">'+esc(x[4])+'</p><button class="btn" data-stage="'+x[7]+'">See it on the map</button></div><div class="give"><b>What the division provides</b><br>'+esc(x[5])+'<br><br><b>What you get</b><br>'+esc(x[6])+'</div></div>').join('');
+$$('#steps [data-stage]').forEach(b=>b.onclick=()=>{$$('.tabs button')[0].click();$('#stage').value=b.dataset.stage;pick(null);stageApply()});
+function stageApply(){const v=+$('#stage').value,st=STG[v];const cap=$('#stagecap');cap.style.display=st.cap?'block':'none';cap.textContent=st.cap;
+ $$('.node').forEach(g=>{const n=byId[g.dataset.id];g.style.display=st.L.includes(n.L)?'':'none';const b=g.querySelector('.badge');if(b)b.style.display=v>=4?'':'none'});
+ $$('.edge').forEach(e=>{const a=byId[e.dataset.a],b=byId[e.dataset.b];e.style.display=(st.L.includes(a.L)&&st.L.includes(b.L)&&(v>=3||b.L<=3))?'':'none'})}
+$('#stage').onchange=()=>{pick(null);stageApply()};
 // measures view
 const outs=Object.keys(MS);const onTrack=id=>{const m=MS[id];const a=m[4],lo=m[7];const d=a[a.length-1]-a[0];return lo?d<0:d>0};
 $('#mkpi').innerHTML=[['Outcomes with a measure',outs.length+' of '+N.filter(n=>n.L>=3&&n.L<=5).length],['Moving the right way',outs.filter(onTrack).length],['Need attention',outs.filter(x=>!onTrack(x)).length]].map(k=>'<div class="card"><div class="hint">'+k[0]+'</div><div style="font-size:30px;font-weight:700">'+k[1]+'</div></div>').join('');
