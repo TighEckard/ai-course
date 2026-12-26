@@ -287,6 +287,38 @@ NOTES.update({
 'cheshunt-uk':'Cheshunt is a Hertfordshire town on the edge of the Lee Valley Park, close to the site of the Tudor Theobalds Palace.',
 'esher-uk':'Esher is a Surrey town with the National Trust garden at Claremont and the Sandown Park racecourse nearby.',
 })
+NOTES.update({
+'bletchley-uk':'Bletchley is a Milton Keynes district best known for Bletchley Park, the Second World War codebreaking centre that is now a museum.',
+'willenhall-uk':'Willenhall is a West Midlands town in the borough of Walsall, long known as a centre of the British lock-making trade, with the Willenhall Lock Museum telling that history.',
+'tipton-uk':'Tipton is a Black Country town in Sandwell crossed by the Birmingham Canal Navigations, with the Black Country Living Museum a short distance away in Dudley.',
+'kirkby-uk':'Kirkby is a Merseyside town in the borough of Knowsley that grew quickly from the 1950s as a planned home for families moving out of Liverpool.',
+'great-sankey-uk':'Great Sankey is a town on the western side of Warrington in Cheshire, beside the Sankey Valley, where the Sankey Canal opened in the 1750s and is often described as the first canal of the Industrial Revolution.',
+'stretford-uk':'Stretford is a Greater Manchester town in Trafford and the home of Old Trafford, both the football stadium and the county cricket ground.',
+'eccles-uk':'Eccles is a Greater Manchester town in Salford that gave its name to the Eccles cake, a flaky pastry filled with currants.',
+'wigston-magna-uk':'Wigston Magna is a Leicestershire town where hosiery was once made on hand frames, and the Framework Knitters Museum in Wigston keeps that trade alive.',
+'totton-uk':'Totton is a Hampshire town at the head of Southampton Water on the edge of the New Forest, with the Eling Tide Mill, a working tidal mill, on its shore.',
+'strood-uk':'Strood is a Kent town on the west bank of the River Medway, facing Rochester and its Norman castle across the water.',
+'cramlington-uk':'Cramlington is a Northumberland town that was developed as a new town from the 1960s, and a large specialist emergency hospital opened there in 2015.',
+'brighouse-uk':'Brighouse is a West Yorkshire town in Calderdale on the Calder and Hebble Navigation, with a canal basin in the town and a long tradition of brass band music.',
+'wisbech-uk':'Wisbech is a Cambridgeshire Fenland town on the River Nene, with Georgian riverside streets and Peckover House, a National Trust property with a walled garden.',
+'rayleigh-uk':'Rayleigh is an Essex town with a restored windmill in the High Street and the National Trust site of Rayleigh Mount, once a Norman castle.',
+'whitstable-uk':'Whitstable is a Kent coastal town famous for its oysters, with a working harbour and an annual oyster festival each summer.',
+'epsom-uk':'Epsom is a Surrey town known worldwide for the Derby, run at Epsom Downs racecourse, and for Epsom salts, first found in a local spring.',
+'christchurch-uk':'Christchurch is a Dorset town where the Avon and Stour rivers meet the sea, with the Norman Christchurch Priory and Mudeford Quay close by.',
+'thornton-cleveleys-uk':'Thornton-Cleveleys is a Lancashire town on the Fylde coast north of Blackpool, with Marsh Mill, a restored windmill, and a long promenade by the sea.',
+'aberdare-uk':'Aberdare is a Welsh town at the head of the Cynon Valley in Rhondda Cynon Taf, grown on coal and iron, with Aberdare Park in the centre.',
+'bedworth-uk':'Bedworth is a Warwickshire town between Coventry and Nuneaton with a coal mining past, and it is part of the borough of Nuneaton and Bedworth.',
+'rutherglen-uk':'Rutherglen is a South Lanarkshire town just southeast of Glasgow on the River Clyde, and one of the oldest royal burghs in Scotland, dating to the 12th century.',
+'deal-uk':'Deal is a Kent seaside town with a Tudor castle built by Henry VIII, a pier, and a long shingle seafront facing the Downs.',
+'saint-neots-uk':'Saint Neots is a Cambridgeshire market town on the River Great Ouse, with riverside parks and a long market square at its centre.',
+'cambuslang-uk':'Cambuslang is a South Lanarkshire town on the River Clyde just east of Glasgow, remembered for the Cambuslang Revival, a religious gathering of thousands in 1742.',
+'harpenden-uk':'Harpenden is a Hertfordshire town with a large open common and Rothamsted Research, one of the oldest agricultural research stations in the world.',
+'burgess-hill-uk':'Burgess Hill is a West Sussex town that grew after the railway on the London to Brighton line opened in the 1840s.',
+'spalding-uk':'Spalding is a Lincolnshire Fenland town on the River Welland, long known for bulb growing and its spring flower parade, with Ayscoughfee Hall and its gardens in the centre.',
+'winsford-uk':'Winsford is a Cheshire town on the River Weaver with a long salt-making history, and rock salt is still mined beneath the town.',
+'camberley-uk':'Camberley is a Surrey town beside Sandhurst, home of the Royal Military Academy, with the Surrey Heath Museum and Frimley Lodge Park nearby.',
+'wishaw-uk':'Wishaw is a North Lanarkshire town next to Motherwell with a coal and steel past, and Wishaw General Hospital serves the surrounding area.',
+})
 def slugify(n):
     n=unicodedata.normalize('NFKD',n).encode('ascii','ignore').decode().lower()
     return re.sub(r'-+','-',re.sub(r'[^a-z0-9]+','-',n)).strip('-')
