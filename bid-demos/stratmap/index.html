@@ -2,112 +2,324 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Map: Chronic Disease, Primary Care and Rural Health (illustrative)</title>
 <meta name="robots" content="noindex">
-<title>Strategy Map Workspace | Kalimba</title>
 <style>
-:root{--ink:#1d2733;--mut:#5b6876;--line:#d8dee5;--bg:#f5f7f9;--p1:#7b3f8c;--p2:#1f6f8b;--p3:#2f7d4a;--hi:#f4b400}
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:#14324a;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px}
-header b{font-size:17px}header span{opacity:.8;font-size:13px}
-nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;flex-wrap:wrap}
-nav button{border:0;background:none;padding:12px 14px;font-size:14px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
-nav button.on{color:var(--ink);border-bottom-color:#14324a;font-weight:600}
-main{padding:18px 20px;max-width:1280px;margin:0 auto}
-.note{font-size:12px;color:var(--mut);margin:0 0 12px}
-.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
-.row{display:flex;gap:14px;flex-wrap:wrap}.col{flex:1;min-width:260px}
-.layer{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:stretch;margin-bottom:8px}
-.lname{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center}
-.nodes{display:flex;gap:8px;flex-wrap:wrap}
-.node{border:1px solid var(--line);border-left:5px solid #999;background:#fff;border-radius:6px;padding:7px 9px;font-size:13px;cursor:pointer;max-width:230px;transition:.15s}
-.node.p1{border-left-color:var(--p1)}.node.p2{border-left-color:var(--p2)}.node.p3{border-left-color:var(--p3)}
-.node.dim{opacity:.25}.node.sel{box-shadow:0 0 0 3px var(--hi)}
-.legend{display:flex;gap:14px;font-size:12px;margin-bottom:10px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}th{background:#f0f3f6;font-weight:600}
-.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:#eef2f5}
-.ok{background:#e3f3e8;color:#1f6b3a}.warn{background:#fff3d6;color:#7a5600}.bad{background:#fde5e5;color:#8a1f1f}
-.btn{border:1px solid #14324a;background:#14324a;color:#fff;border-radius:5px;padding:6px 11px;font-size:13px;cursor:pointer}
-.btn.sec{background:#fff;color:#14324a}
-input,select,textarea{font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:5px}
-.bar{height:10px;background:#e8edf1;border-radius:5px;overflow:hidden}.bar>div{height:100%;background:#2f7d4a}
-.gantt{display:grid;grid-template-columns:220px repeat(14,1fr);font-size:12px;gap:2px 0}
-.gantt div{padding:4px 2px}.gb{background:#2f6f9f;border-radius:3px;color:#fff;text-align:center}.gb.ip{background:#7b3f8c}
-.sticky{background:#fff8c6;border:1px solid #eadc8a;border-radius:4px;padding:8px;font-size:13px;margin:6px 0}
+:root{--paper:#faf7f1;--ink:#1f2633;--mut:#667085;--line:#e6e0d4;--M:#c2416b;--Ml:#fbe8ef;--C:#0f8a7e;--Cl:#e1f4f1;--D:#4b4fc4;--Dl:#e9e9fb;--X:#8a6d1f;--Xl:#f6efd9;--card:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fffdf9;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{display:flex;gap:10px;align-items:center}.logo svg{flex:none}
+.logo b{display:block;font-size:15px;letter-spacing:.01em}.logo small{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:4px;margin-left:10px;background:#f1ece2;padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:600;color:#4a5262;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.sp{flex:1}.ill{font-size:12px;background:var(--Xl);color:var(--X);border:1px solid #e8d9a8;padding:2px 10px;border-radius:20px;font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.view{display:none}.view.on{display:block}
+/* map */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 61px)}
+.mapside{border-left:1px solid var(--line);background:#fff;overflow:auto;padding:18px}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fffdf9}
+.toolbar select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;background:#fff}
+.lens{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;cursor:pointer}
+.canvas{position:relative;overflow:auto;height:calc(100% - 53px);cursor:grab}
+.canvas.drag{cursor:grabbing}
+svg#map{display:block;transform-origin:0 0}
+.node rect{fill:#fff;stroke-width:1.5;rx:10;filter:url(#sh);transition:opacity .25s}
+.node text{font-size:12.5px;fill:var(--ink);pointer-events:none}
+.node .lay{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.node{cursor:pointer;transition:opacity .25s}
+.node:hover rect{stroke-width:2.5}
+.node.sel rect{stroke-width:3.5}
+.node.dim{opacity:.16}.edge.dim{opacity:.06}
+.node.gap rect{stroke-dasharray:6 4}
+.edge{fill:none;stroke:#b9b2a4;stroke-width:1.4;opacity:.55;transition:opacity .25s}
+.edge.hot{stroke-width:2.6;opacity:1;stroke-dasharray:7 6;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.band text{font-size:11px;font-weight:700;letter-spacing:.12em;fill:#9a917f}
+.lane text{font-size:13px;font-weight:700}
+.badge{font-size:10px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
+.chip.M{background:var(--Ml);color:var(--M)}.chip.C{background:var(--Cl);color:var(--C)}.chip.D{background:var(--Dl);color:var(--D)}
+.side h2{font-size:18px;margin:6px 0 8px;line-height:1.3}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
+.side ul{margin:0;padding-left:0;list-style:none}.side li{padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.side li:hover{background:#f6f2ea}.dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+.meas{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffdf9}
+.meas .big{font-size:26px;font-weight:700}
+.quote{border-left:3px solid #d8cfbd;padding:4px 10px;margin:6px 0;font-style:italic;color:#3d4452}
+.quote small{display:block;font-style:normal;color:var(--mut);margin-top:2px}
+.hint{color:var(--mut)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+/* other views */
+.page{max-width:1180px;margin:0 auto;padding:24px 22px 60px}
+.page h1{font-size:24px;margin:0 0 4px}.page .sub{color:var(--mut);margin-bottom:18px}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.prog{height:8px;background:#efe9de;border-radius:4px;position:relative;min-width:120px}.prog i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.prog b{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink)}
+.theme{border-radius:14px;padding:14px;border:1px solid var(--line);background:#fff}
+.sticky{background:#fff6c9;border-radius:4px;padding:9px 10px;margin:8px 0;box-shadow:0 2px 4px #0001;font-size:13px;transform:rotate(-.4deg)}
+.sticky:nth-child(even){background:#e6f3ff;transform:rotate(.5deg)}
+.linkchip{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:10px;background:#f1ece2;font-size:12px;cursor:pointer;border:0;font:inherit;font-size:12px}
+.gantt{position:relative}
+.grow{display:grid;grid-template-columns:240px 1fr;align-items:center;border-bottom:1px solid var(--line);min-height:44px}
+.gbar{position:absolute;height:22px;border-radius:6px;top:11px;color:#fff;font-size:11.5px;font-weight:600;padding:3px 8px;white-space:nowrap;overflow:hidden}
+.ms{position:absolute;top:13px;width:16px;height:16px;transform:rotate(45deg);background:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(14,1fr);font-size:11px;color:var(--mut)}
+.check li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.check input{width:18px;height:18px}
+/* intro */
+.intro{position:fixed;inset:0;background:#1f263399;z-index:50;display:grid;place-items:center}
+.intro .box{background:#fff;border-radius:18px;max-width:520px;padding:26px;box-shadow:0 20px 60px #0005}
+.intro h2{margin:0 0 8px}.intro .pg{color:var(--mut);font-size:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;opacity:0;transition:.3s;z-index:60;pointer-events:none}.toast.on{opacity:1}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;box-shadow:0 2px 6px #0001}
+@media print{header,.toolbar,.mapside,.zoom,.intro{display:none!important}.mapwrap{display:block;height:auto}.canvas{overflow:visible;height:auto}body{background:#fff}}
+@media(max-width:900px){body{overflow-x:hidden}.mapwrap{grid-template-columns:minmax(0,1fr);height:auto}.tabs button{white-space:nowrap}.mapside{overflow-wrap:anywhere}.canvas{height:62vh}.mapside{border-left:0;border-top:1px solid var(--line)}.g3,.g2{grid-template-columns:1fr}.tabs{margin-left:0;overflow-x:auto;max-width:100%}.grow{grid-template-columns:120px 1fr}header{padding:10px 12px}}
 </style>
 </head>
 <body>
-<header><b>Strategy Map Workspace</b><span>Chronic disease, primary care and rural health division · illustrative example data, not IDOH data</span></header>
-<nav id="nav"></nav>
-<main id="app"></main>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1f2633"/><path d="M8 24 L14 16 L19 20 L26 10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="2.6" fill="#f0b6c8"/></svg>
+  <div><b>Division Strategy Map</b><small>Chronic Disease, Primary Care and Rural Health</small></div></div>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-v="map" aria-selected="true">Strategy map</button>
+    <button role="tab" data-v="meas" aria-selected="false">Measures</button>
+    <button role="tab" data-v="input" aria-selected="false">Staff input</button>
+    <button role="tab" data-v="use" aria-selected="false">Putting it to use</button>
+    <button role="tab" data-v="plan" aria-selected="false">14-week plan</button>
+  </div>
+  <span class="sp"></span><span class="ill" title="Content is an illustration of the format, not IDOH data">Illustrative content</span>
+</header>
+
+<section class="view on" id="v-map">
+ <div class="mapwrap">
+  <div>
+   <div class="toolbar">
+     <label for="sect" style="font-weight:600;font-size:13px">View</label>
+     <select id="sect"><option value="all">Whole division</option><option value="cd">Chronic Disease section</option><option value="pc">Primary Care section</option><option value="rh">Rural Health section</option></select>
+     <label class="lens"><input type="checkbox" id="gap"> Show goals beyond current funding</label>
+     <span class="sp"></span>
+     <div class="legend"><span><span class="chip M">Maternal and infant health</span></span><span><span class="chip C">Prevent chronic disease</span></span><span><span class="chip D">Data quality and transparency</span></span></div>
+     <button class="btn" id="svgdl" title="Download the map as an editable vector file">Download SVG</button>
+     <button class="btn" id="prt">Print poster</button>
+   </div>
+   <div class="canvas" id="canvas"><svg id="map" role="img" aria-label="Strategy map"></svg>
+     <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="zf" aria-label="Fit" style="font-size:13px">Fit</button></div></div>
+  </div>
+  <aside class="mapside side" id="side" aria-live="polite"></aside>
+ </div>
+</section>
+
+<section class="view" id="v-meas"><div class="page">
+ <h1>Measures</h1><div class="sub">Every outcome on the map has at least one measure, a baseline, a target and an owner. Click a row to see it on the map.</div>
+ <div class="grid g3" id="mkpi" style="margin-bottom:14px"></div>
+ <div class="card"><table id="mtab"></table></div>
+</div></section>
+
+<section class="view" id="v-input"><div class="page">
+ <h1>What staff told us</h1><div class="sub">Themes from 12 leadership interviews and two staff workshops. Each theme links to the boxes on the map it shaped, so every box traces back to what people said.</div>
+ <div class="grid g3" id="themes"></div>
+</div></section>
+
+<section class="view" id="v-use"><div class="page">
+ <h1>Putting the map to use</h1><div class="sub">Task 5 tools: how the map moves into planning, budgets, performance reviews and staff conversations.</div>
+ <div class="grid g2">
+  <div class="card"><h3 style="margin-top:0">Implementation checklist</h3><ul class="check" id="chk" style="padding:0;margin:0"></ul><div class="hint" id="chkp" style="margin-top:8px"></div></div>
+  <div class="card"><h3 style="margin-top:0">Where the map is used</h3>
+   <table><tr><th>When</th><th>Use</th><th>Who</th></tr>
+   <tr><td>Each grant application</td><td>Pick the boxes the grant funds; reuse the measures</td><td>Section leads</td></tr>
+   <tr><td>Quarterly</td><td>Review the measures scorecard with leadership</td><td>Division director</td></tr>
+   <tr><td>Annual budget</td><td>Fund goals marked "beyond current funding" first</td><td>Leadership, finance</td></tr>
+   <tr><td>New staff onboarding</td><td>Show where each role sits on the map</td><td>Supervisors</td></tr>
+   <tr><td>Partner meetings</td><td>One-page poster and plain-language summary</td><td>Communications</td></tr></table>
+   <h3>Communication template</h3><div class="quote" style="font-style:normal">Our division's work on <b id="tplA">blood pressure control in clinics</b> helps Indiana reach <b id="tplB">fewer early deaths from heart disease</b>. We track it with <b id="tplC">the share of adults with controlled blood pressure</b>, now <b id="tplD">58%</b>, aiming for <b id="tplE">65% by 2030</b>.</div><div class="hint">Filled in from whichever box is selected on the map.</div>
+  </div>
+ </div>
+</div></section>
+
+<section class="view" id="v-plan"><div class="page">
+ <h1>14-week plan</h1><div class="sub">Three in-person sessions in Indianapolis (diamonds), three review rounds, deliverables in week 14.</div>
+ <div class="card"><div class="grow" style="min-height:30px"><div></div><div class="wk" id="wk"></div></div><div id="gantt" class="gantt"></div></div>
+</div></section>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="ih"><div class="box"><div class="pg" id="ipg">1 of 3</div><h2 id="ih"></h2><p id="ip"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="iskip">Skip</button><button class="btn pri" id="inext">Next</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
 <script>
-const P={p1:"Improve maternal and infant health outcomes",p2:"Prevent chronic disease",p3:"Strengthen data quality and transparency"};
-const L=[["impact","Long-term impact"],["lt","Long-term outcomes"],["mid","Intermediate outcomes"],["near","Near-term outcomes"],["str","Strategies"],["act","Program activities"],["res","Resources and inputs"]];
+(function(){
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PR={M:'Improve maternal and infant health',C:'Prevent chronic disease',D:'Strengthen data quality and transparency'};
+const LAYERS=['Resources','Activities','Strategies','Near-term outcomes','Intermediate outcomes','Long-term outcomes','Impact'];
+// id, layer, priority lane, text, sections, up-links, funded
 const N=[
-{id:"i1",l:"impact",p:"p2",t:"Fewer Hoosiers living with preventable chronic disease"},
-{id:"i2",l:"impact",p:"p1",t:"Healthier mothers and infants in every county"},
-{id:"i3",l:"impact",p:"p3",t:"Decisions made on timely, trusted data"},
-{id:"lt1",l:"lt",p:"p2",t:"Lower rates of uncontrolled hypertension and diabetes"},
-{id:"lt2",l:"lt",p:"p1",t:"Fewer chronic-disease complications in pregnancy"},
-{id:"lt3",l:"lt",p:"p2",t:"Rural residents have a usual source of primary care"},
-{id:"lt4",l:"lt",p:"p3",t:"Division programs report shared outcome measures"},
-{id:"m1",l:"mid",p:"p2",t:"More adults screened and referred for hypertension and prediabetes"},
-{id:"m2",l:"mid",p:"p1",t:"More women of reproductive age with managed chronic conditions"},
-{id:"m3",l:"mid",p:"p2",t:"Rural clinics use team-based chronic care"},
-{id:"m4",l:"mid",p:"p3",t:"Program data linked across sections"},
-{id:"n1",l:"near",p:"p2",t:"Partners trained on screening and referral pathways"},
-{id:"n2",l:"near",p:"p1",t:"Preconception and postpartum chronic-care touchpoints defined"},
-{id:"n3",l:"near",p:"p2",t:"Rural workforce gaps mapped by county"},
-{id:"n4",l:"near",p:"p3",t:"Common indicator set agreed by all sections"},
-{id:"s1",l:"str",p:"p2",t:"Clinical-community linkages for prevention"},
-{id:"s2",l:"str",p:"p1",t:"Chronic disease care across the reproductive life course"},
-{id:"s3",l:"str",p:"p2",t:"Strengthen the rural primary care workforce"},
-{id:"s4",l:"str",p:"p3",t:"One division-wide performance system"},
-{id:"a1",l:"act",p:"p2",t:"Lifestyle-change program referrals"},
-{id:"a2",l:"act",p:"p1",t:"Postpartum hypertension follow-up support"},
-{id:"a3",l:"act",p:"p2",t:"Rural health clinic technical assistance"},
-{id:"a4",l:"act",p:"p3",t:"Quarterly data reviews with each section"},
-{id:"r1",l:"res",p:"p2",t:"State and grant funding, program staff"},
-{id:"r2",l:"res",p:"p1",t:"Partnerships with maternal health programs"},
-{id:"r3",l:"res",p:"p3",t:"Surveillance and program data"}];
-const E=[["r1","a1"],["r1","a3"],["r2","a2"],["r3","a4"],["a1","s1"],["a2","s2"],["a3","s3"],["a4","s4"],["s1","n1"],["s2","n2"],["s3","n3"],["s4","n4"],["n1","m1"],["n2","m2"],["n3","m3"],["n4","m4"],["m1","lt1"],["m2","lt2"],["m3","lt3"],["m4","lt4"],["m2","lt1"],["lt1","i1"],["lt2","i2"],["lt3","i1"],["lt4","i3"],["m4","lt1"],["n4","m1"]];
-const IND=[
-{n:"Adults with hypertension who are controlled",o:"lt1",b:"Baseline set in week 6",tg:"Target set with leadership",src:"Surveillance survey",own:"Chronic disease section",st:"warn"},
-{n:"Referrals to lifestyle-change programs per quarter",o:"m1",b:"From program records",tg:"+15% in 2 years (example)",src:"Referral system",own:"Prevention programs",st:"ok"},
-{n:"Postpartum blood-pressure checks within 10 days",o:"m2",b:"To be confirmed",tg:"To be agreed",src:"Partner clinics",own:"Maternal health liaison",st:"bad"},
-{n:"Rural clinics using team-based care",o:"m3",b:"Inventory in Task 1",tg:"To be agreed",src:"TA records",own:"Rural health section",st:"warn"},
-{n:"Sections reporting the common indicator set",o:"lt4",b:"0 of 6 (example)",tg:"6 of 6 in year 1",src:"Quarterly data review",own:"Division data lead",st:"ok"}];
-const INPUT=[["Leadership interview","Programs are funded separately, so outcomes are reported separately."],["Program staff workshop","Rural clinics need one contact at the division, not four."],["Data team focus group","Indicator definitions differ between sections."],["Program staff workshop","Postpartum follow-up is where maternal and chronic programs meet."],["Agency partners","Link the map to the agency's three priorities by name."]];
-const tabs=[["map","Strategy map"],["ind","Indicators"],["input","Stakeholder input"],["plan","Project plan"],["guide","Implementation guide"]];
-let tab="map",sel=null,filt="all";
-function nav(){document.getElementById('nav').innerHTML=tabs.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
-function go(k){tab=k;nav();render()}
-function path(id){const s=new Set([id]);let ch=true;while(ch){ch=false;for(const[a,b]of E){if(s.has(a)&&!s.has(b)&&up(b,id)){}}}
- const down=x=>{for(const[a,b]of E)if(a==x&&!s.has(b)){s.add(b);down(b)}};const upw=x=>{for(const[a,b]of E)if(b==x&&!s.has(a)){s.add(a);upw(a)}};down(id);upw(id);return s}
-function up(){return true}
-function mapView(){const on=sel?path(sel):null;
- return `<p class="note">Click any box to trace how resources and activities lead to outcomes and impact. Example content for illustration only; the real map is built with division staff.</p>
- <div class="card"><div class="legend">${Object.entries(P).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v}</span>`).join('')}
- <span><select onchange="filt=this.value;render()"><option value="all">All priorities</option>${Object.entries(P).map(([k,v])=>`<option value="${k}" ${filt==k?'selected':''}>${v}</option>`).join('')}</select></span>
- ${sel?`<button class="btn sec" onclick="sel=null;render()">Clear selection</button>`:''}</div>
- ${L.map(([k,n])=>`<div class="layer"><div class="lname">${n}</div><div class="nodes">${N.filter(x=>x.l==k).map(x=>{const d=(on&&!on.has(x.id))||(filt!='all'&&x.p!=filt);return `<div class="node ${x.p} ${d?'dim':''} ${sel==x.id?'sel':''}" onclick="sel='${x.id}';render()">${x.t}</div>`}).join('')}</div></div>`).join('')}
- </div>${sel?detail(sel):''}`}
-function detail(id){const x=N.find(n=>n.id==id);const ins=IND.filter(i=>path(id).has(i.o));
- return `<div class="card"><b>${x.t}</b><div class="note">${P[x.p]}</div><div>Linked indicators: ${ins.length?ins.map(i=>i.n).join('; '):'none yet, flagged for the indicator workshop'}</div></div>`}
-function indView(){return `<p class="note">Each outcome gets a measure with a baseline, target, data source and an owner. Values here are examples.</p><div class="card"><table><tr><th>Indicator</th><th>Outcome</th><th>Baseline</th><th>Target</th><th>Data source</th><th>Owner</th><th>Status</th></tr>
- ${IND.map(i=>`<tr><td>${i.n}</td><td>${N.find(n=>n.id==i.o).t}</td><td>${i.b}</td><td>${i.tg}</td><td>${i.src}</td><td>${i.own}</td><td><span class="pill ${i.st}">${i.st=='ok'?'Defined':i.st=='warn'?'Needs baseline':'Data gap'}</span></td></tr>`).join('')}</table></div>`}
-function inputView(){return `<p class="note">Notes from interviews and workshops are themed and linked to the map, so every box can be traced to what staff said.</p><div class="row"><div class="col card"><b>Input log</b>${INPUT.map(([s,t])=>`<div class="sticky"><b>${s}:</b> ${t}</div>`).join('')}
- <div style="margin-top:8px"><input id="ni" placeholder="Add a note" style="width:70%"> <button class="btn" onclick="const v=document.getElementById('ni').value;if(v){INPUT.push(['New note',v]);render()}">Add</button></div></div>
- <div class="col card"><b>Themes so far</b><table><tr><th>Theme</th><th>Mentions</th></tr><tr><td>Siloed funding and reporting</td><td>9</td></tr><tr><td>Rural access and workforce</td><td>7</td></tr><tr><td>Shared data definitions</td><td>6</td></tr><tr><td>Maternal and chronic overlap</td><td>4</td></tr></table></div></div>`}
-function planView(){const T=[["Kickoff and document review",1,2,0],["In-person kickoff, Indianapolis",1,1,1],["Interviews (about 12)",3,5,0],["In-person workshops (35 staff)",4,4,1],["Draft framework, review round 1",5,7,0],["Strategy map drafts, rounds 2-3",8,11,0],["In-person map review",10,10,1],["Implementation guidance and tools",11,13,0],["Final deliverables",14,14,0]];
- return `<p class="note">14-week plan inside the required 12 to 16 weeks. Purple = in person in Indianapolis.</p><div class="card"><div class="gantt"><div></div>${Array.from({length:14},(_,i)=>`<div style="text-align:center;color:#5b6876">W${i+1}</div>`).join('')}
- ${T.map(([n,s,e,ip])=>`<div>${n}</div>${Array.from({length:14},(_,i)=>i+1>=s&&i+1<=e?`<div class="gb ${ip?'ip':''}">&nbsp;</div>`:'<div></div>').join('')}`).join('')}</div></div>`}
-function guideView(){const C=[["Map reviewed in each quarterly planning meeting",1],["Each section names an indicator owner",1],["Budget requests reference a map strategy",0],["Map shown in new-staff onboarding",0],["Annual refresh scheduled",0]];
- return `<p class="note">Task 5: how the division keeps using the map after delivery.</p><div class="row"><div class="col card"><b>Implementation checklist</b><table>${C.map(([t,d])=>`<tr><td>${d?'&#9745;':'&#9744;'}</td><td>${t}</td></tr>`).join('')}</table>
- <div style="margin-top:10px">Progress</div><div class="bar"><div style="width:40%"></div></div></div>
- <div class="col card"><b>Communication templates</b><table><tr><td>One-page map summary for agency leadership</td></tr><tr><td>Program-level view for each section</td></tr><tr><td>Slide for partner meetings</td></tr></table><p class="note">Delivered in Word, PowerPoint and PDF, with IDOH branding and accessibility checks.</p></div></div>`}
-function render(){document.getElementById('app').innerHTML={map:mapView,ind:indView,input:inputView,plan:planView,guide:guideView}[tab]()}
-nav();render();
+ ['I1',6,'X','Hoosiers live longer, healthier lives in every county',['cd','pc','rh'],[],1],
+ ['L1',5,'M','Infant mortality falls toward the national rate',['pc','rh'],['I1'],1],
+ ['L2',5,'C','Fewer early deaths from heart disease, diabetes and cancer',['cd','pc'],['I1'],1],
+ ['L3',5,'D','Programs and partners act on timely, trusted public data',['cd','pc','rh'],['I1','L1','L2'],1],
+ ['T1',4,'M','More pregnant women start prenatal care in the first trimester',['pc','rh'],['L1'],1],
+ ['T2',4,'M','Fewer pregnancies affected by uncontrolled hypertension or diabetes',['cd','pc'],['L1','L2'],0],
+ ['T3',4,'C','More adults have their blood pressure under control',['cd','pc'],['L2'],1],
+ ['T4',4,'C','More adults are screened for colorectal cancer on time',['cd'],['L2'],1],
+ ['T5',4,'C','Rural residents reach primary care within 30 minutes',['rh','pc'],['L1','L2'],0],
+ ['T6',4,'D','Sections report shared indicators every quarter',['cd','pc','rh'],['L3'],1],
+ ['N1',3,'M','Rural clinics refer high-risk pregnancies within two weeks',['rh','pc'],['T1','T2'],0],
+ ['N2',3,'C','Clinics adopt a standard blood pressure protocol',['cd','pc'],['T3','T2'],1],
+ ['N3',3,'C','Enrollment in diabetes prevention programs grows',['cd'],['T2','L2'],1],
+ ['N4',3,'C','Community health workers serve 20 rural counties',['rh'],['T5','T1','T4'],0],
+ ['N5',3,'D','One indicator dictionary used across all sections',['cd','pc','rh'],['T6'],1],
+ ['N6',3,'D','County dashboards refresh every month',['cd','pc','rh'],['T6','L3'],0],
+ ['S1',2,'M','Bring chronic disease care into maternal health',['cd','pc'],['N1','N2'],1],
+ ['S2',2,'C','Team-based care and clinical quality improvement',['cd','pc'],['N2','N3'],1],
+ ['S3',2,'C','Strengthen the rural primary care workforce',['rh','pc'],['N1','N4'],0],
+ ['S4',2,'C','Link clinics and communities through health workers',['rh','cd'],['N4','N3'],1],
+ ['S5',2,'D','Build one shared performance system',['cd','pc','rh'],['N5','N6'],1],
+ ['A1',1,'M','Train providers on hypertension in pregnancy',['cd','pc'],['S1'],1],
+ ['A2',1,'C','Quality coaching for health centers and rural clinics',['cd','pc','rh'],['S2','S3'],1],
+ ['A3',1,'C','Loan repayment and rural training rotations',['rh','pc'],['S3'],0],
+ ['A4',1,'C','Train and certify community health workers',['rh','cd'],['S4'],1],
+ ['A5',1,'X','Grants to local health departments',['cd','rh'],['S4','S2'],1],
+ ['A6',1,'D','Indicator dictionary and data-sharing agreements',['cd','pc','rh'],['S5'],1],
+ ['A7',1,'D','Public dashboard build and upkeep',['cd','pc','rh'],['S5'],0],
+ ['R1',0,'X','Federal chronic disease grants',['cd'],['A1','A2','A4','A5'],1],
+ ['R2',0,'X','State funding',['pc','rh'],['A3','A5','A7'],1],
+ ['R3',0,'X','About 35 division staff',['cd','pc','rh'],['A1','A2','A4','A6'],1],
+ ['R4',0,'X','Partners: hospitals, health centers, local health departments',['cd','pc','rh'],['A2','A4','A5'],1],
+ ['R5',0,'X','Data: vital records, BRFSS survey, hospital discharge',['cd','pc','rh'],['A6','A7'],1]
+].map(a=>({id:a[0],L:a[1],p:a[2],t:a[3],sec:a[4],up:a[5],funded:!!a[6]}));
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));N.forEach(n=>n.down=[]);N.forEach(n=>n.up.forEach(u=>byId[u].down.push(n.id)));
+// measures (illustrative)
+const MS={
+ L1:['Infant deaths per 1,000 live births',6.6,5.5,'',[7.3,7.1,6.8,6.9,6.6],'Vital records','Maternal and Child Health liaison',true],
+ L2:['Early deaths (under 75) from heart disease, diabetes, cancer, per 100,000',212,190,'',[228,224,219,215,212],'Vital records','Division director',true],
+ L3:['Share of division measures published with data under 6 months old',41,90,'%',[22,25,30,36,41],'Division scorecard','Data lead',false],
+ T1:['Births with first-trimester prenatal care',69,76,'%',[67,68,68,69,69],'Birth certificates','Primary Care section',false],
+ T2:['Births to mothers with hypertension or diabetes, uncontrolled at delivery',9.8,8.0,'%',[9.1,9.4,9.6,9.9,9.8],'Hospital discharge','Chronic Disease section',true],
+ T3:['Adults with hypertension whose blood pressure is controlled',58,65,'%',[55,56,56,57,58],'Clinic quality reports','Chronic Disease section',false],
+ T4:['Adults 45-75 up to date on colorectal screening',66,74,'%',[61,63,64,65,66],'BRFSS survey','Chronic Disease section',false],
+ T5:['Rural residents within 30 minutes of primary care',78,88,'%',[77,77,78,78,78],'Workforce and facility data','Rural Health section',false],
+ T6:['Sections reporting the shared indicators each quarter',1,3,' of 3',[0,0,1,1,1],'Division scorecard','Data lead',false],
+ N1:['High-risk pregnancies referred within 14 days (pilot clinics)',47,80,'%',[38,41,44,46,47],'Clinic referral logs','Rural Health section',false],
+ N2:['Clinics using the standard blood pressure protocol',34,90,'',[12,18,24,30,34],'Quality coaching records','Chronic Disease section',false],
+ N3:['People enrolled in diabetes prevention programs',2900,4500,'',[1700,2100,2400,2700,2900],'Program records','Chronic Disease section',false],
+ N4:['Rural counties with active community health workers',11,20,'',[4,6,8,10,11],'Workforce records','Rural Health section',false],
+ N5:['Sections using the shared indicator dictionary',1,3,' of 3',[0,0,0,1,1],'Data team','Data lead',false],
+ N6:['County dashboards refreshed in the last 31 days',38,92,'',[0,10,20,30,38],'Dashboard logs','Data lead',false]
+};
+const Q={
+ T2:[['We see the same women in our hypertension and our maternal programs, but the programs never talk.','Section lead interview'],['Funding is split, the patient is not.','Staff workshop 1']],
+ T5:[['Some of our counties have one clinic and it closes at four.','Rural Health staff, workshop 2']],
+ N1:[['The referral happens, it just happens at 28 weeks.','Program manager interview']],
+ N4:[['Health workers are the reason people show up. We need them in more counties.','Workshop 2']],
+ N5:[['Every section counts "served" differently.','Data lead interview'],['I spend a week every quarter fixing numbers by hand.','Epidemiologist, workshop 1']],
+ N6:[['Partners ask us for county numbers and we send a PDF from last year.','Communications interview']],
+ S3:[['Recruiting is the strategy. Everything else follows.','Leadership interview']],
+ L3:[['Data quality is one of the agency priorities, so it should be on our map, not beside it.','Division director, kickoff']],
+ T3:[['Control rates move when the whole care team owns the number, not just the doctor.','Quality coach interview']],
+ N2:[['Clinics that use the protocol see results within months.','Quality coach interview']],
+ A7:[['There is no line item for keeping the dashboard alive.','Data lead interview']]
+};
+const THEMES=[
+ ['Programs work in silos','M',['T2','S1','A1'],["Same women, two programs, no shared plan.","Hypertension and maternal staff never meet."],5],
+ ['Rural access is the bottleneck','C',['T5','N4','S3','A3'],["One clinic per county in places.","Recruiting is the strategy."],7],
+ ['We count things differently','D',['N5','A6','T6'],["Every section counts 'served' differently.","A week a quarter fixing numbers."],6],
+ ['Partners want county data now','D',['N6','A7','L3'],["We send last year's PDF.","No budget line for the dashboard."],4],
+ ['Quality coaching works','C',['N2','S2','A2'],["Results within months in clinics using the protocol."],5],
+ ['Think beyond current grants','X',['T2','T5','N1','N6','A3','A7'],["What would we do if funding followed the need?"],8]
+];
+const COL={M:'var(--M)',C:'var(--C)',D:'var(--D)',X:'var(--X)'},HEX={M:'#c2416b',C:'#0f8a7e',D:'#4b4fc4',X:'#8a6d1f'},LIGHT={M:'#fbe8ef',C:'#e1f4f1',D:'#e9e9fb',X:'#f6efd9'};
+// layout
+const W=1500,BW=196,BH=92,ROWH=138,TOP=70,LEFT=120;
+const laneX={M:[LEFT,LEFT+430],C:[LEFT+440,LEFT+900],D:[LEFT+910,W-30]};
+function layout(){for(let L=0;L<7;L++){const row=N.filter(n=>n.L===L);
+  if(L===6){row[0].x=(W+LEFT)/2-170;row[0].w=340;continue}
+  const g={M:[],C:[],D:[],X:[]};row.forEach(n=>g[n.p].push(n));
+  if(g.X.length&&L<=1){ // resources / cross-cutting: spread across whole width
+   const all=row.slice().sort((a,b)=>'MCDX'.indexOf(a.p)-'MCDX'.indexOf(b.p));const span=W-30-LEFT;const step=span/all.length;all.forEach((n,i)=>{n.w=Math.min(BW,step-12);n.x=LEFT+i*step+(step-n.w)/2});continue}
+  ['M','C','D'].forEach(p=>{const a=g[p];const [x0,x1]=laneX[p];const step=(x1-x0)/Math.max(a.length,1);a.forEach((n,i)=>{n.x=x0+i*step+(step-Math.min(BW,step-10))/2;n.w=Math.min(BW,step-10)})})}
+ N.forEach(n=>{n.y=TOP+(6-n.L)*ROWH})}
+layout();
+function wrap(t,w){const words=t.split(' '),lines=[];let cur='';const max=Math.floor(w/7.1);words.forEach(x=>{if((cur+' '+x).trim().length>max){lines.push(cur.trim());cur=x}else cur+=' '+x});lines.push(cur.trim());return lines.slice(0,4)}
+const H=TOP+7*ROWH;
+let svg='<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#5b4a2a" flood-opacity=".13"/></filter></defs>';
+svg+='<rect width="'+W+'" height="'+H+'" fill="#faf7f1"/>';
+['M','C','D'].forEach(p=>{const[x0,x1]=laneX[p];svg+='<g class="lane"><rect x="'+(x0-6)+'" y="'+(TOP+ROWH*1-26)+'" width="'+(x1-x0+2)+'" height="'+(ROWH*4+12)+'" rx="16" fill="'+LIGHT[p]+'" opacity=".55"/><text x="'+(x0+6)+'" y="'+(TOP+ROWH-34)+'" fill="'+HEX[p]+'">'+PR[p].toUpperCase()+'</text></g>'});
+for(let L=0;L<7;L++){const y=TOP+(6-L)*ROWH;svg+='<g class="band"><line x1="16" x2="'+(W-16)+'" y1="'+(y+BH+22)+'" y2="'+(y+BH+22)+'" stroke="#ebe4d6"/><text x="18" y="'+(y+BH/2+4)+'">'+LAYERS[L].toUpperCase().replace(' OUTCOMES','')+'</text>'+(L>=3&&L<=5?'<text x="18" y="'+(y+BH/2+18)+'" style="font-weight:600;letter-spacing:.06em">OUTCOMES</text>':'')+'</g>'}
+svg+='<g id="edges">';N.forEach(n=>n.up.forEach(u=>{const a=byId[u];const x1=n.x+n.w/2,y1=n.y,x2=a.x+a.w/2,y2=a.y+BH;const my=(y1+y2)/2;svg+='<path class="edge" data-a="'+n.id+'" data-b="'+u+'" d="M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+y2+'"/>'}));svg+='</g><g id="nodes">';
+N.forEach(n=>{const lines=wrap(n.t,n.w-20);const ms=MS[n.id];svg+='<g class="node" tabindex="0" role="button" aria-label="'+esc(n.t)+'" data-id="'+n.id+'"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+BH+'" rx="10" stroke="'+HEX[n.p]+'"/><rect x="'+n.x+'" y="'+n.y+'" width="5" height="'+BH+'" rx="2" fill="'+HEX[n.p]+'" stroke="none" style="filter:none"/>'+
+ lines.map((l,i)=>'<text x="'+(n.x+14)+'" y="'+(n.y+(n.L===6?28:22)+i*15)+'"'+(n.L===6?' style="font-size:15px;font-weight:700"':'')+'>'+esc(l)+'</text>').join('')+
+ (ms?'<text class="badge" x="'+(n.x+n.w-10)+'" y="'+(n.y+BH-8)+'" text-anchor="end" fill="'+HEX[n.p]+'">'+fmt(ms[1],ms[3])+' &#8594; '+fmt(ms[2],ms[3])+'</text>':'')+'</g>'});
+svg+='</g>';
+function fmt(v,u){return (v>=1000?v.toLocaleString():v)+(u==='%'?'%':u&&u!==''?u:'')}
+const map=$('#map');map.setAttribute('viewBox','0 0 '+W+' '+H);map.setAttribute('width',W);map.setAttribute('height',H);map.innerHTML=svg;
+// zoom/pan
+let z=1;const cv=$('#canvas');function setZ(v){z=Math.max(.35,Math.min(2,v));map.setAttribute('width',W*z);map.setAttribute('height',H*z)}
+function fit(){setZ(innerWidth<900?.55:Math.min((cv.clientWidth-10)/W,1))}
+$('#zi').onclick=()=>setZ(z*1.2);$('#zo').onclick=()=>setZ(z/1.2);$('#zf').onclick=fit;
+let pd=null;cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,.zoom'))return;pd={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!pd)return;cv.scrollLeft=pd.l-(e.clientX-pd.x);cv.scrollTop=pd.t-(e.clientY-pd.y)});window.addEventListener('mouseup',()=>{pd=null;cv.classList.remove('drag')});
+// trace
+function chain(id,dir,acc){acc=acc||new Set();(dir==='down'?byId[id].down:byId[id].up).forEach(x=>{if(!acc.has(x)){acc.add(x);chain(x,dir,acc)}});return acc}
+let sel=null;
+function apply(){const sec=$('#sect').value,gap=$('#gap').checked;let on=null;
+ if(sel){on=new Set([sel,...chain(sel,'down'),...chain(sel,'up')])}
+ $$('.node').forEach(g=>{const n=byId[g.dataset.id];const inSec=sec==='all'||n.sec.includes(sec);g.classList.toggle('dim',!inSec||(on&&!on.has(n.id)));g.classList.toggle('sel',n.id===sel);g.classList.toggle('gap',gap&&!n.funded);g.querySelector('rect').style.fill=gap&&!n.funded?'#fff8e6':''});
+ $$('.edge').forEach(e=>{const a=e.dataset.a,b=e.dataset.b;const hot=on&&on.has(a)&&on.has(b);const inSec=sec==='all'||(byId[a].sec.includes(sec)&&byId[b].sec.includes(sec));e.classList.toggle('hot',!!hot);e.classList.toggle('dim',!inSec||(on&&!hot));e.style.stroke=hot?HEX[byId[sel].p]:''})}
+function spark(arr,tgt,col){const w=300,h=70,mn=Math.min(...arr,tgt)*.95,mx=Math.max(...arr,tgt)*1.05;const X=i=>8+i*(w-60)/(arr.length-1),Y=v=>h-8-(v-mn)/(mx-mn||1)*(h-18);
+ return '<svg width="100%" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><line x1="8" x2="'+(w-8)+'" y1="'+Y(tgt)+'" y2="'+Y(tgt)+'" stroke="'+col+'" stroke-dasharray="4 4" opacity=".6"/><text x="'+(w-8)+'" y="'+(Y(tgt)-4)+'" text-anchor="end" font-size="10" fill="'+col+'">2030 target</text><path d="'+arr.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.5"/>'+arr.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+col+'"/>').join('')+'<text x="8" y="'+(h-0)+'" font-size="9" fill="#888">2021</text><text x="'+X(arr.length-1)+'" y="'+h+'" font-size="9" fill="#888" text-anchor="middle">2025</text></svg>'}
+function side(){const s=$('#side');if(!sel){s.innerHTML='<div class="hint" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700">How to read this map</div><h2>Read from the bottom up</h2><p>Resources fund activities, activities carry out strategies, and strategies produce outcomes that add up to long-term impact. Every box sits under one of the agency\'s three priorities.</p><p><b>Click any box</b> to light up everything that drives it and everything it leads to.</p><h3>Try one</h3><ul>'+['T3','T2','N5','L1'].map(li).join('')+'</ul><h3>At a glance</h3><p>'+N.length+' boxes, '+Object.keys(MS).length+' outcomes with measures, '+N.filter(n=>!n.funded).length+' goals beyond current funding.</p>';bindLi();return}
+ const n=byId[sel],ms=MS[sel],q=Q[sel]||[];const dn=[...chain(sel,'down')],upc=n.up;
+ s.innerHTML='<div><span class="chip '+(n.p==='X'?'':n.p)+'" style="'+(n.p==='X'?'background:var(--Xl);color:var(--X)':'')+'">'+(n.p==='X'?'Supports all three priorities':PR[n.p])+'</span> <span class="hint" style="font-size:12px">'+LAYERS[n.L]+'</span></div><h2>'+esc(n.t)+'</h2>'+
+ (!n.funded?'<div class="meas" style="background:#fff8e6;border-color:#f0dca6;margin-bottom:8px"><b>Beyond current funding.</b> Staff named this as needed; no current grant covers it. A candidate for the next budget or grant cycle.</div>':'')+
+ (ms?'<h3>Measure</h3><div class="meas"><div class="hint">'+esc(ms[0])+'</div><div style="display:flex;gap:18px;align-items:baseline;margin:4px 0"><div><div class="big">'+fmt(ms[1],ms[3])+'</div><div class="hint" style="font-size:12px">Latest</div></div><div><div class="big" style="color:'+HEX[n.p]+'">'+fmt(ms[2],ms[3])+'</div><div class="hint" style="font-size:12px">2030 target</div></div></div>'+spark(ms[4],ms[2],HEX[n.p])+'<div class="hint" style="font-size:12px">Source: '+esc(ms[5])+' &middot; Owner: '+esc(ms[6])+'</div></div>':'')+
+ (upc.length?'<h3>Leads to</h3><ul>'+upc.map(li).join('')+'</ul>':'')+
+ (n.down.length?'<h3>Driven by ('+dn.length+' boxes in the full chain)</h3><ul>'+n.down.map(li).join('')+'</ul>':'')+
+ '<h3>What staff said</h3>'+(q.length?q.map(x=>'<div class="quote">"'+esc(x[0])+'"<small>'+esc(x[1])+'</small></div>').join(''):'<div class="hint">No direct quotes on this box; it came from the document review.</div>')+
+ '<div style="margin-top:16px"><button class="btn" id="clr">Clear selection</button></div>';bindLi();$('#clr').onclick=()=>pick(null);
+ if(ms){$('#tplA').textContent=lower(byId[n.down[0]]?byId[n.down[0]].t:n.t);$('#tplB').textContent=lower(byId[n.up[0]]?byId[n.up[0]].t:n.t);$('#tplC').textContent=lower(ms[0]);$('#tplD').textContent=fmt(ms[1],ms[3]);$('#tplE').textContent=fmt(ms[2],ms[3])+' by 2030'}}
+function lower(t){return t.charAt(0).toLowerCase()+t.slice(1)}
+function li(id){const m=byId[id];return '<li data-go="'+id+'"><span class="dot" style="background:'+HEX[m.p]+'"></span><span>'+esc(m.t)+'</span></li>'}
+function bindLi(){$$('#side li[data-go]').forEach(l=>l.onclick=()=>pick(l.dataset.go))}
+function pick(id,scroll){sel=id;apply();side();if(id&&scroll!==false){const n=byId[id];const cx=(n.x+n.w/2)*z-cv.clientWidth/2,cy=(n.y)*z-cv.clientHeight/2;cv.scrollTo({left:cx,top:cy,behavior:'smooth'})}}
+$$('.node').forEach(g=>{g.onclick=()=>pick(g.dataset.id===sel?null:g.dataset.id,false);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.id,false)}}});
+$('#sect').onchange=()=>{apply();toast($('#sect').selectedOptions[0].text+': same map, same file, filtered')};$('#gap').onchange=()=>{apply();if($('#gap').checked)toast(N.filter(n=>!n.funded).length+' goals go beyond current funding (dashed)')};
+$('#svgdl').onclick=()=>{const blob=new Blob(['<?xml version="1.0"?>\n'+map.outerHTML.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')],{type:'image/svg+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='strategy-map.svg';a.click();toast('Saved strategy-map.svg (opens in PowerPoint, Illustrator, any browser)')};
+$('#prt').onclick=()=>window.print();
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+// tabs
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));window.scrollTo(0,0)});
+function goMap(id){$$('.tabs button')[0].click();pick(id)}
+// measures view
+const outs=Object.keys(MS);const onTrack=id=>{const m=MS[id];const a=m[4],lo=m[7];const d=a[a.length-1]-a[0];return lo?d<0:d>0};
+$('#mkpi').innerHTML=[['Outcomes with a measure',outs.length+' of '+N.filter(n=>n.L>=3&&n.L<=5).length],['Moving the right way',outs.filter(onTrack).length],['Need attention',outs.filter(x=>!onTrack(x)).length]].map(k=>'<div class="card"><div class="hint">'+k[0]+'</div><div style="font-size:30px;font-weight:700">'+k[1]+'</div></div>').join('');
+$('#mtab').innerHTML='<tr><th>Outcome</th><th>Measure</th><th>Latest</th><th>Progress to 2030 target</th><th>Trend</th><th>Owner</th></tr>'+outs.map(id=>{const m=MS[id],n=byId[id];const lo=m[7];const st=m[4][0];const pct=Math.max(0,Math.min(1,lo?(st-m[1])/(st-m[2]):(m[1]-st)/(m[2]-st)));const ok=onTrack(id);
+ return '<tr style="cursor:pointer" data-m="'+id+'"><td style="max-width:260px"><span class="dot" style="display:inline-block;background:'+HEX[n.p]+';margin-right:6px"></span>'+esc(n.t)+'</td><td class="hint" style="max-width:240px">'+esc(m[0])+'</td><td><b>'+fmt(m[1],m[3])+'</b></td><td><div class="prog"><i style="width:'+(pct*100)+'%;background:'+HEX[n.p]+'"></i></div><div class="hint" style="font-size:11px;margin-top:3px">'+Math.round(pct*100)+'% of the way to '+fmt(m[2],m[3])+'</div></td><td style="width:120px">'+spark(m[4],m[2],HEX[n.p]).replace('width="100%"','width="120"')+'</td><td class="hint">'+esc(m[6])+'<br><span style="color:'+(ok?'#1f7a4d':'#b3261e')+';font-weight:600">'+(ok?'On track':'Needs attention')+'</span></td></tr>'}).join('');
+$$('#mtab tr[data-m]').forEach(r=>r.onclick=()=>goMap(r.dataset.m));
+// themes
+$('#themes').innerHTML=THEMES.map(t=>'<div class="theme" style="border-top:4px solid '+HEX[t[1]]+'"><div style="display:flex;justify-content:space-between"><b>'+esc(t[0])+'</b><span class="hint" style="font-size:12px">'+t[4]+' mentions</span></div>'+t[3].map(s=>'<div class="sticky">'+esc(s)+'</div>').join('')+'<div class="hint" style="font-size:12px;margin-top:8px">Shaped these boxes:</div>'+t[2].map(id=>'<button class="linkchip" data-m="'+id+'">'+esc(byId[id].t.slice(0,34))+(byId[id].t.length>34?'...':'')+'</button>').join('')+'</div>').join('');
+$$('#themes .linkchip').forEach(b=>b.onclick=()=>goMap(b.dataset.m));
+// checklist
+const CH=['Leadership signs off the final map','Post the poster in each section and on the intranet','Add map box IDs to every grant work plan','Load the measures into the quarterly scorecard','Name an owner for every measure','Review "beyond current funding" goals before the budget request','Use the communication template in partner updates','Revisit the map once a year'];
+const done=new Set([0,1,4]);function drawCh(){$('#chk').innerHTML=CH.map((c,i)=>'<li><input type="checkbox" id="c'+i+'" '+(done.has(i)?'checked':'')+'><label for="c'+i+'">'+c+'</label></li>').join('');$('#chkp').textContent=done.size+' of '+CH.length+' done';$$('#chk input').forEach((x,i)=>x.onchange=()=>{x.checked?done.add(i):done.delete(i);drawCh()})}drawCh();
+// gantt
+$('#wk').innerHTML=Array.from({length:14},(_,i)=>'<div>W'+(i+1)+'</div>').join('');
+const G=[['Task 1: kickoff and document review',1,2,'#1f2633',[1]],['Task 2: 12 interviews',3,5,'#c2416b',[]],['Task 2: staff workshops (on site)',4,4,'#c2416b',[4]],['Task 3: draft framework, review round 1',5,7,'#0f8a7e',[]],['Task 4: map drafts, review round 2',8,9,'#4b4fc4',[]],['Task 4: review round 3 (on site)',10,10,'#4b4fc4',[10]],['Task 4: final map (PDF, PowerPoint, interactive)',11,11,'#4b4fc4',[]],['Task 5: guidance and tools',11,14,'#8a6d1f',[]],['Final deliverables',14,14,'#1f2633',[]]];
+$('#gantt').innerHTML=G.map(g=>'<div class="grow"><div style="font-size:13px;padding-right:8px">'+g[0]+'</div><div style="position:relative;height:44px"><div class="gbar" style="left:'+((g[1]-1)/14*100)+'%;width:calc('+((g[2]-g[1]+1)/14*100)+'% - 4px);background:'+g[3]+'">'+(g[2]-g[1]>0?'Weeks '+g[1]+'-'+g[2]:'Wk '+g[1])+'</div>'+g[4].map(w=>'<div class="ms" style="left:calc('+((w-.5)/14*100)+'% - 8px);top:-2px;background:#f0b400" title="On site in Indianapolis"></div>').join('')+'</div></div>').join('');
+// intro
+const IN=[['A strategy map you can click','This is a working example of the map format we deliver: one picture from resources to long-term impact, under the agency\'s three priorities. Content is illustrative.'],['Click any box','Everything that drives it and everything it leads to lights up, with its measure, trend, target and what staff said.'],['Same file, every view','Switch to a section view, show goals beyond current funding, open the measures, or print the poster. No license, no hosting needed.']];
+let ii=0;function showI(){$('#ih').textContent=IN[ii][0];$('#ip').textContent=IN[ii][1];$('#ipg').textContent=(ii+1)+' of 3';$('#inext').textContent=ii===2?'Start':'Next'}
+function closeI(){$('#intro').style.display='none';pick('T2',innerWidth<900)}
+$('#inext').onclick=()=>{if(ii<2){ii++;showI()}else closeI()};$('#iskip').onclick=closeI;
+fit();side();apply();
+if(/nointro/.test(location.search)){$('#intro').style.display='none'}else showI();
+window.__pick=pick;
+})();
 </script>
 </body>
 </html>
