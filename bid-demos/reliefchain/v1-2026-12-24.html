@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disaster Logistics Supply Chain Console | Kalimba</title>
+<style>
+:root{--ink:#13212e;--mut:#5d6c79;--line:#dbe2e8;--bg:#f4f6f8;--a:#1f4e79;--g:#2e7d4f;--y:#b7791f;--r:#b23a3a}
+*{box-sizing:border-box}body{margin:0;font:13.5px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:#b9c7d2;font-size:12.5px}
+.tabs{margin-left:auto;display:flex;gap:6px}.tabs button,.btn{border:1px solid #4a6378;background:#22384b;color:#fff;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}.tabs button.on{background:#fff;color:var(--ink)}
+.btn.p{background:var(--a);border-color:var(--a)}.btn.l{background:#fff;color:var(--ink);border-color:var(--line)}
+main{max-width:1320px;margin:0 auto;padding:16px 20px;display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}.panel h3{margin:0 0 8px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px}.kpi b{display:block;font-size:20px}.kpi span{color:var(--mut);font-size:11.5px}
+canvas{width:100%;height:360px;display:block;background:#eef3f7;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600}
+.st{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px}.s0{background:#eef1f4}.s1{background:#e5eef8;color:#1f4e79}.s2{background:#fbf0dc;color:#7a5212}.s3{background:#e3f1e8;color:#1f5e3a}.s4{background:#f8e1e1;color:#8a2a2a}
+.scroll{max-height:250px;overflow:auto}.alert{padding:5px 8px;border-left:3px solid var(--y);background:#fffaf0;margin:4px 0;font-size:12px}.alert.r{border-color:var(--r);background:#fdf3f3}
+.note{color:var(--mut);font-size:11.5px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}select{font:inherit;padding:4px}
+@media(max-width:1000px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<header><div><h1>Disaster Logistics Supply Chain Console</h1><p>Pre-positioned commodities, bulk disaster orders, in-transit visibility and proof of delivery in one place. Fictional sites and data.</p></div>
+<div class="tabs"><button class="on" data-v="ops">Logistics operations</button><button data-v="state">State portal</button><button data-v="vendor">Vendor portal</button></div></header>
+<main>
+<div class="kpis"><div class="kpi"><b id="k1">0</b><span>open orders</span></div><div class="kpi"><b id="k2">0</b><span>trucks in transit</span></div><div class="kpi"><b id="k3">0</b><span>delivered (POD signed)</span></div><div class="kpi"><b id="k4">0</b><span>meals on hand, all centers</span></div><div class="kpi"><b id="k5">0%</b><span>orders on time</span></div><div class="kpi"><b id="k6">0</b><span>active users (load)</span></div></div>
+<div class="panel"><h3>In-transit visibility <span class="row"><button class="btn p" id="go">Declare hurricane landfall (Gulf Coast)</button><button class="btn l" id="quake">Declare earthquake (West)</button><button class="btn l" id="run">Pause</button></span></h3><canvas id="map"></canvas>
+<p class="note">Squares: distribution centers. Circles: state staging areas and points of distribution (labeled by state). Each moving dot is a truck with GPS updates; red = running late against its promised delivery time. Day <b id="day">0</b>, hour <b id="hr">0</b>.</p></div>
+<div class="panel" id="side"></div>
+<div class="panel"><h3>Orders <span class="note">create, source, ship, receive, close</span></h3><div class="scroll"><table id="ot"><thead><tr><th>Order</th><th>Requested by</th><th>Commodity</th><th>Qty</th><th>Source</th><th>Status</th><th>Due</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel"><h3>Inventory by center <span class="note">on hand / allocated / in transit</span></h3><table id="it"><thead><tr><th>Center</th><th>Meals</th><th>Water (L)</th><th>Cots</th><th>Generator kits</th></tr></thead><tbody></tbody></table>
+<h3 style="margin-top:12px">Alerts</h3><div id="al"></div></div>
+</main>
+<script>
+const DC=[{id:'ATL',n:'Southeast DC',x:0.688,y:0.632,lat:33.7,lon:-84.4},{id:'FTW',n:'South Central DC',x:0.469,y:0.67,lat:32.75,lon:-97.3},{id:'FRD',n:'Mid-Atlantic DC',x:0.807,y:0.404,lat:39.4,lon:-77.4},{id:'MOF',n:'West DC',x:0.05,y:0.484,lat:37.4,lon:-122.05}];
+const SITES={hurricane:[{id:'LA-1',n:'Louisiana staging',st:'LA',x:0.539,y:0.772,lat:30.2,lon:-93.2},{id:'MS-1',n:'Mississippi staging',st:'MS',x:0.608,y:0.764,lat:30.4,lon:-89.1},{id:'AL-1',n:'Alabama POD',st:'AL',x:0.627,y:0.752,lat:30.7,lon:-88.0},{id:'FL-1',n:'Florida Panhandle POD',st:'FL',x:0.666,y:0.772,lat:30.2,lon:-85.7}],quake:[{id:'CA-1',n:'Bay Area staging',st:'CA',x:0.047,y:0.468,lat:37.8,lon:-122.2},{id:'CA-2',n:'Central Valley POD',st:'CA',x:0.088,y:0.512,lat:36.7,lon:-119.8},{id:'OR-1',n:'Oregon POD',st:'OR',x:0.034,y:0.184,lat:44.9,lon:-123.0}]};
+const COM=['Meals','Water (L)','Cots','Generator kits'],UNIT=[21600,36000,1200,4];
+let inv={ATL:[1.2e6,2.4e6,30000,140],FTW:[0.9e6,1.6e6,22000,90],FRD:[1.0e6,2.0e6,25000,110],MOF:[0.8e6,1.4e6,18000,80]},alloc={},tr={};for(const k in inv){alloc[k]=[0,0,0,0];tr[k]=[0,0,0,0]}
+let orders=[],trucks=[],sites=[],t=0,running=true,view='ops',seq=1000,alerts=[],users=60;
+const R=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
+function dist(a,b){const k=Math.PI/180,dl=(b.lat-a.lat)*k,dn=(b.lon-a.lon)*k,h=Math.sin(dl/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(h))*1.2}
+function declare(kind){sites=sites.concat(SITES[kind]);users=Math.min(1000,users+380);SITES[kind].forEach(s=>{for(let c=0;c<4;c++){const qty=[3,4,2,1][c]*UNIT[c]*(1+Math.floor(R()*2));orders.push({id:'ORD-'+(seq++),site:s,c,qty,src:null,status:0,due:t+[30,30,48,24][c],made:t,shipped:0,delivered:0})}});alerts.unshift({r:false,m:`Disaster declared: ${SITES[kind].length} sites requesting commodities. Bulk orders created from pre-approved request templates.`})}
+function source(o){const need=o.qty;const c=DC.slice().sort((a,b)=>dist(a,o.site)-dist(b,o.site)).find(d=>inv[d.id][o.c]-alloc[d.id][o.c]>=need);if(!c){o.status=4;alerts.unshift({r:true,m:`${o.id}: no single center can fill ${need.toLocaleString()} ${COM[o.c]}; split sourcing or vendor buy needed.`});return}
+ o.src=c.id;alloc[c.id][o.c]+=need;o.status=1;const nT=Math.ceil(need/UNIT[o.c]);const hours=4+dist(c,o.site)/75;for(let k=0;k<nT;k++)trucks.push({o,from:c,to:o.site,start:t+2+k*0.6,dur:hours*(0.9+R()*0.35),q:Math.min(UNIT[o.c],need-k*UNIT[o.c])})}
+function step(){t+=0.5;users=Math.max(60,users-(users>60?0.6:0));orders.forEach(o=>{if(o.status===0)source(o)});
+ trucks.forEach(k=>{if(!k.left&&t>=k.start){k.left=1;inv[k.from.id][k.o.c]-=k.q;alloc[k.from.id][k.o.c]-=k.q;tr[k.from.id][k.o.c]+=k.q;k.o.status=Math.max(k.o.status,2);k.o.shipped+=k.q}
+  if(k.left&&!k.done&&t>=k.start+k.dur){k.done=1;tr[k.from.id][k.o.c]-=k.q;k.o.delivered+=k.q;if(k.o.delivered>=k.o.qty){k.o.status=3;k.o.closed=t}}
+  if(k.left&&!k.done&&!k.warned&&k.start+k.dur>k.o.due){k.warned=1;alerts.unshift({r:true,m:`Truck for ${k.o.id} (${COM[k.o.c]}) projected late to ${k.o.site.n}; carrier notified, state informed.`})}});
+ if(Math.floor(t)%24===0&&t%24===0)for(const d of DC){if(inv[d.id][0]<0.5e6&&!d.lw){d.lw=1;alerts.unshift({r:false,m:`${d.n}: meals below reorder point; replenishment buy suggested from vendor contracts.`})}}
+ alerts=alerts.slice(0,8);draw()}
+const $=i=>document.getElementById(i);
+function draw(){const cv=$('map'),D=devicePixelRatio||1;cv.width=cv.clientWidth*D;cv.height=360*D;const c=cv.getContext('2d');c.scale(D,D);const W=cv.clientWidth,H=360,px=p=>({x:20+p.x*(W-40),y:10+p.y*(H-20)});
+ c.fillStyle='#dfe7ee';c.beginPath();const us=[[0.005,0.024],[0.508,0.02],[0.686,0.12],[0.72,0.24],[0.847,0.18],[0.958,0.088],[0.983,0.188],[0.932,0.32],[0.864,0.356],[0.831,0.504],[0.839,0.572],[0.746,0.7],[0.739,0.764],[0.763,0.9],[0.751,0.972],[0.715,0.868],[0.692,0.776],[0.627,0.768],[0.603,0.816],[0.529,0.792],[0.475,0.86],[0.471,0.94],[0.4,0.788],[0.314,0.708],[0.237,0.728],[0.173,0.676],[0.134,0.68],[0.076,0.604],[0.041,0.468],[0.01,0.364],[0.008,0.26]];us.forEach((q,i)=>{const p=px({x:q[0],y:q[1]});i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)});c.closePath();c.fill();
+ trucks.filter(k=>k.left&&!k.done).forEach(k=>{const a=px(k.from),b=px(k.to);c.strokeStyle='rgba(31,78,121,.15)';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke()});
+ DC.forEach(d=>{const p=px(d);c.fillStyle='#1f4e79';c.fillRect(p.x-6,p.y-6,12,12);c.fillStyle='#13212e';c.font='11px system-ui';c.fillText(d.n,p.x+9,p.y+4)});
+ sites.forEach(s=>{const p=px(s);c.fillStyle='#fff';c.strokeStyle='#2e7d4f';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,6,0,7);c.fill();c.stroke();c.fillStyle='#13212e';c.font='bold 11px system-ui';c.fillText(s.st,p.x-6,p.y+18);c.font='11px system-ui'});c.lineWidth=1;
+ trucks.filter(k=>k.left&&!k.done).forEach(k=>{const f=Math.min(1,(t-k.start)/k.dur),a=px(k.from),b=px(k.to);c.fillStyle=k.warned?'#b23a3a':'#b7791f';c.beginPath();c.arc(a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f,3,0,7);c.fill()});
+ $('day').textContent=Math.floor(t/24);$('hr').textContent=Math.floor(t%24);
+ const vis=view==='state'?orders.filter(o=>o.site.st===(sites[0]||{}).st):orders;
+ const ST=['New','Sourced','In transit','Delivered','Needs action'];const tb=$('ot').querySelector('tbody');tb.innerHTML='';vis.slice().reverse().forEach(o=>{const late=o.status<3&&t>o.due;tb.insertAdjacentHTML('beforeend',`<tr><td>${o.id}</td><td>${o.site.n}</td><td>${COM[o.c]}</td><td>${o.qty.toLocaleString()}</td><td>${o.src||'-'}</td><td><span class="st s${late?4:o.status}">${late?'Late':ST[o.status]}</span></td><td>D${Math.floor(o.due/24)} ${Math.floor(o.due%24)}:00</td></tr>`)});
+ const itb=$('it').querySelector('tbody');itb.innerHTML='';DC.forEach(d=>{itb.insertAdjacentHTML('beforeend',`<tr><td>${d.n}</td>${[0,1,2,3].map(k=>`<td>${fmt(inv[d.id][k])}<br><span class="note">${fmt(alloc[d.id][k])} / ${fmt(tr[d.id][k])}</span></td>`).join('')}</tr>`)});
+ $('al').innerHTML=alerts.map(a=>`<div class="alert ${a.r?'r':''}">${a.m}</div>`).join('')||'<p class="note">No alerts. Declare a disaster to start the scenario.</p>';
+ const open=orders.filter(o=>o.status<3).length,done=orders.filter(o=>o.status===3),ont=done.filter(o=>o.closed<=o.due).length;
+ $('k1').textContent=open;$('k2').textContent=trucks.filter(k=>k.left&&!k.done).length;$('k3').textContent=trucks.filter(k=>k.done).length;$('k4').textContent=fmt(DC.reduce((a,d)=>a+inv[d.id][0],0));$('k5').textContent=done.length?Math.round(ont/done.length*100)+'%':'-';$('k6').textContent=Math.round(users);
+ side()}
+function fmt(v){return v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e4?Math.round(v/1e3)+'K':Math.round(v).toLocaleString()}
+function side(){const s=$('side');if(view==='ops'){s.innerHTML=`<h3>Kits held ready</h3><table><tr><th>Kit</th><th>Contents</th><th>Ready</th></tr><tr><td>Generator kit</td><td>Generator, fuel bladder, cables, light tower, install packet</td><td>${fmt(DC.reduce((a,d)=>a+inv[d.id][3],0))}</td></tr><tr><td>Shelter pack</td><td>Cots, blankets, hygiene kits (pre-associated, ships as one line)</td><td>${fmt(DC.reduce((a,d)=>a+inv[d.id][2],0)/50)}</td></tr></table><p class="note">Kits are stored as one inventory item with a bill of materials, so a single order line ships every component together.</p><h3 style="margin-top:10px">Surge</h3><p class="note">Concurrent users rise from about 60 to several hundred at declaration; the console is sized for 400 and scales to 1,000 by adding stateless app instances behind the load balancer.</p>`}
+ else if(view==='state'){const st=(sites[0]||{}).st||'(none yet)';s.innerHTML=`<h3>State portal: ${st}</h3><p class="note">State logistics staff see only their own requests, inbound trucks with ETAs, and a proof-of-delivery screen to receive, short-ship or reject a load.</p>`+orders.filter(o=>o.site.st===st).slice(0,6).map(o=>`<div class="alert">${o.id} ${COM[o.c]}: ${fmt(o.delivered)} of ${fmt(o.qty)} received <button class="btn l" onclick="pod('${o.id}')">Sign POD</button></div>`).join('')}
+ else{s.innerHTML=`<h3>Vendor portal</h3><p class="note">Contracted vendors see replenishment orders, submit advance ship notices and upload bills of lading. Carriers post GPS pings through an API; parcel shipments pull tracking from carrier feeds.</p><div class="alert">Replenishment PO-7781: 400,000 meals to Southeast DC. <button class="btn l" onclick="alerts.unshift({r:false,m:'ASN received for PO-7781: 19 trucks, first arrival D3 06:00.'});draw()">Submit ASN</button></div>`}}
+window.pod=id=>{alerts.unshift({r:false,m:`POD signed for ${id} at receiving site; discrepancies logged for reconciliation.`});draw()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');view=b.dataset.v;draw()});
+$('go').onclick=()=>declare('hurricane');$('quake').onclick=()=>declare('quake');$('run').onclick=()=>{running=!running;$('run').textContent=running?'Pause':'Resume'};
+addEventListener('resize',draw);draw();setInterval(()=>{if(running)step()},120);
+</script></body></html>
