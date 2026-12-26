@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Project Delivery Risk Intelligence · prototype</title>
+<style>
+:root{--ink:#17263b;--blue:#1f5a7a;--lb:#e8f0f5;--line:#cfdae3;--ok:#2e7d32;--warn:#a85d00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f3f6f8;font-size:14px}
+header{background:var(--blue);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header b{font-size:16px}.sp{flex:1}
+header select{padding:4px;border-radius:4px;border:0}
+.banner{background:#fff4e0;color:#6b4300;padding:6px 18px;font-size:12px;border-bottom:1px solid #f0d9a8}
+main{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 80px)}
+nav{background:#fff;border-right:1px solid var(--line);padding:12px}nav h4{margin:10px 0 6px;font-size:11px;text-transform:uppercase;color:#667}
+nav a{display:block;padding:7px 9px;border-radius:5px;cursor:pointer}nav a.on{background:var(--lb);font-weight:bold}
+section{padding:16px 22px}h2{margin:0 0 4px;font-size:19px}.sub{color:#556;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:top}th{background:var(--lb)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:5px;padding:6px 11px;cursor:pointer;font:inherit;font-size:13px}.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.red{background:#fff;color:var(--bad);border:1px solid var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}.hi{background:#fde7e5;color:var(--bad)}.md{background:#fff1cc;color:#7a5600}.lo{background:#e6eef5;color:#33536e}.okp{background:#dff0e0;color:var(--ok)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.note{font-size:12px;color:#556}.mono{font-family:Consolas,monospace;font-size:12px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px}.kpi b{display:block;font-size:20px}
+.src{background:#f7fafc;border-left:3px solid var(--blue);padding:6px 9px;margin:6px 0;font-size:12.5px}.src a{color:var(--blue);cursor:pointer;text-decoration:underline}
+mark{background:#ffe9a8}.bar{height:8px;background:#e3e9ee;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+select,input,textarea{font:inherit;padding:5px;border:1px solid var(--line);border-radius:4px}
+.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.flow span{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 9px;font-size:13px}.flow i{color:#889}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center}.modal.on{display:flex}.modal .card{width:min(640px,92vw);max-height:80vh;overflow:auto}
+</style>
+</head>
+<body>
+<header><b>Project Delivery Risk Intelligence</b><span class="note" style="color:#d8e6ef">advisory decision support · agency-controlled environment</span><span class="sp"></span>
+<label>Signed in as <select id="who"><option value="reviewer">Project controls reviewer</option><option value="pm">Region project manager</option><option value="auditor">Internal auditor (read only)</option></select></label></header>
+<div class="banner">Working prototype built for ODOT RFI S-73000-00017976. All projects, documents and numbers are synthetic. Flags are advisory: a qualified reviewer decides every outcome.</div>
+<main>
+<nav>
+<h4>Proof of concept</h4>
+<a data-v="setup" class="on">1. Milestone freeze</a>
+<a data-v="flags">2. Advisory flags</a>
+<a data-v="register">3. Risk register</a>
+<a data-v="backcast">4. Back-cast results</a>
+<h4>Controls</h4>
+<a data-v="data">Data boundary</a>
+<a data-v="audit">Audit log</a>
+<p class="note" style="margin-top:18px">Flow: sources linked by project, not by shared IDs → frozen at a milestone → flags with source records → reviewer decision → compared with what really happened.</p>
+</nav>
+<section id="view"></section>
+</main>
+<div class="modal" id="m"><div class="card" id="mc"></div></div>
+<script>
+const P=[
+{id:'K21044',n:'OR-22 Safety Corridor Widening',reg:'Region 2',bud:18.4,out:{cost:31,days:140,claim:1},docs:[
+ ['ProjectWise','Geotech memo GT-07 (DAP)','Borings B-4 to B-9 show <mark>soft organic silt to 14 ft</mark>; recommend surcharge, not yet in estimate.','geo'],
+ ['AASHTOWare','Estimate line 0310 Earthwork','Excavation quantity carried from scoping, <mark>no surcharge item</mark>.','geo'],
+ ['Doc Express','Utility conflict log','<mark>3 of 7 utility relocations unscheduled</mark>; PGE agreement pending.','util'],
+ ['Power BI','Schedule float report','Critical path float <mark>12 days</mark> at DAP vs 45-day agency target.','sched']]},
+{id:'K20817',n:'I-84 Bridge Deck Overlays (6)',reg:'Region 5',bud:9.7,out:{cost:4,days:10,claim:0},docs:[
+ ['ProjectWise','Design narrative','Standard overlay, deck surveys complete on all six structures.',''],
+ ['AASHTOWare','Estimate vs bid history','Unit prices within 6% of last 3 lettings.',''],
+ ['Doc Express','Correspondence','<mark>In-water work window</mark> noted for one structure; schedule allows it.','env']]},
+{id:'K21302',n:'US-97 Interchange Reconstruction',reg:'Region 4',bud:42.0,out:{cost:22,days:210,claim:1},docs:[
+ ['ProjectWise','Environmental doc EA-3','Wetland delineation <mark>expires before planned advertisement</mark>.','env'],
+ ['Doc Express','ROW status','<mark>11 parcels not yet acquired</mark>; 2 in condemnation.','row'],
+ ['AASHTOWare','Change order history (similar)','Comparable interchange K18810 had <mark>14 change orders, 19% growth</mark>.','hist'],
+ ['Power BI','Schedule float report','Float 30 days, ROW activities on critical path.','sched']]},
+{id:'K20955',n:'OR-126 Culvert Replacements',reg:'Region 2',bud:5.2,out:{cost:9,days:35,claim:0},docs:[
+ ['ProjectWise','Hydraulics report','Fish passage design approved by ODFW.',''],
+ ['Doc Express','Permits','<mark>Corps 404 permit pending</mark>, 90-day typical review.','env'],
+ ['AASHTOWare','Estimate','Contingency 10%.','']]},
+{id:'K21110',n:'Portland Signal Upgrades Phase 3',reg:'Region 1',bud:7.8,out:{cost:2,days:0,claim:0},docs:[
+ ['ProjectWise','Design narrative','Repeat of Phase 2 layout and equipment list.',''],
+ ['AASHTOWare','Bid history','Phase 2 closed <mark>1.5% under</mark> award.',''],
+ ['Power BI','Schedule float','Float 60 days.','']]},
+{id:'K21388',n:'OR-18 Slide Repair',reg:'Region 2',bud:12.6,out:{cost:27,days:95,claim:1},docs:[
+ ['ProjectWise','Geotech memo GT-12 (60%)','Movement monitoring shows <mark>2.1 in/month since last survey</mark>; design based on older survey.','geo',2],
+ ['Doc Express','Correspondence','Contractor RFI from similar slide K17702 led to <mark>differing site condition claim</mark>.','hist'],
+ ['AASHTOWare','Estimate (60%)','Drilled shaft quantity fixed; <mark>no allowance for added shafts</mark>.','geo',2]]},
+{id:'K20702',n:'I-5 Paving Lane Rental',reg:'Region 3',bud:15.1,out:{cost:6,days:20,claim:0},docs:[
+ ['ProjectWise','Traffic control plan','Night work only, lane rental fees defined.',''],
+ ['Power BI','Schedule float','Float 25 days; <mark>paving season ends Oct 15</mark>.','sched'],
+ ['AASHTOWare','Bid history','Asphalt index volatile, escalation clause included.','']]},
+{id:'K21225',n:'OR-62 Multimodal Path',reg:'Region 3',bud:6.4,out:{cost:14,days:60,claim:0},docs:[
+ ['Doc Express','ROW status','<mark>4 temporary easements unsigned</mark>.','row'],
+ ['Doc Express','Utility conflict log','Fiber line conflict, <mark>owner has not responded in 70 days</mark>.','util'],
+ ['ProjectWise','Design narrative','Standard path section.','']]}
+];
+const RULES={geo:['Ground conditions not reflected in estimate','Cost',0.82],util:['Utility relocations not scheduled','Schedule',0.74],sched:['Thin schedule float on critical path','Schedule',0.62],env:['Permit or environmental timing','Schedule',0.55],row:['Right of way not secured','Schedule',0.78],hist:['Comparable past projects grew significantly','Cost',0.58]};
+const MS={dap:['Design acceptance (DAP)',1],p60:['60% design',2],adv:['Before advertisement',3]};
+let S={ms:'dap',frozen:false,dec:{},log:[],view:'setup'};
+const $=s=>document.querySelector(s);
+function role(){return $('#who').value}
+function log(a){S.log.unshift([new Date().toLocaleTimeString(),role(),a])}
+function flags(){const out=[];P.forEach(p=>{const by={};p.docs.forEach((d,i)=>{if(!d[3]||(d[4]||1)>MS[S.ms][1])return;(by[d[3]]=by[d[3]]||[]).push(i)});
+ Object.keys(by).forEach(k=>{const r=RULES[k];let c=r[2]+(by[k].length-1)*0.08;c=Math.min(c,0.95);
+ out.push({key:p.id+'-'+k,p,k,t:r[0],area:r[1],c,src:by[k]})})});return out.sort((a,b)=>b.c-a.c)}
+function lvl(c){return c>=.75?['hi','High']:c>=.6?['md','Medium']:['lo','Low']}
+function nav(v){S.view=v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));R()}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>nav(a.dataset.v));
+$('#who').onchange=()=>{log('Switched role');R()};
+function showSrc(pid,i){const p=P.find(x=>x.id===pid),d=p.docs[i];$('#mc').innerHTML=`<h3 style="margin-top:0">${d[1]}</h3><p class="note">${p.id} · ${p.n} · source system: <b>${d[0]}</b> · read-only copy inside agency environment</p><div class="src">${d[2]}</div><p class="note">Record frozen as of: ${MS[S.ms][0]}. Later records are hidden from the model during back-cast.</p><button class="btn" onclick="$('#m').classList.remove('on')">Close</button>`;$('#m').classList.add('on');log('Opened source '+p.id+' / '+d[1])}
+window.showSrc=showSrc;
+function decide(key,v){if(role()==='auditor')return;const w=$('#why-'+key),why=w?w.value.trim():'';if(v==='Dismissed'&&!why){w.style.borderColor='#b3261e';w.placeholder='Reason required to dismiss';w.focus();return}S.dec[key]={v,by:role(),why:v==='Dismissed'?why:''};log(v+' flag '+key);R()}
+window.decide=decide;
+function R(){const v=$('#view'),F=flags(),ro=role()==='auditor';
+if(S.view==='setup'){v.innerHTML=`<h2>Milestone freeze</h2><p class="sub">Pick a design milestone. Only records that existed at that point are visible, so results can be checked against what really happened later.</p>
+<div class="card"><div class="row"><label>Milestone <select id="ms">${Object.entries(MS).map(([k,m])=>`<option value="${k}" ${k===S.ms?'selected':''}>${m[0]}</option>`).join('')}</select></label>
+<button class="btn" id="fz" ${ro?'disabled':''}>${S.frozen?'Re-run on frozen data':'Freeze and analyze'}</button><span class="note">${S.frozen?'Frozen at '+MS[S.ms][0]+'. '+F.length+' flags produced.':'Not run yet.'}</span></div></div>
+<div class="kpi"><div>Completed projects<b>${P.length}</b></div><div>Records visible at this milestone<b>${P.reduce((a,p)=>a+p.docs.filter(d=>(d[4]||1)<=MS[S.ms][1]).length,0)}</b></div><div>Source systems<b>4</b></div><div>Budget in scope<b>$${P.reduce((a,p)=>a+p.bud,0).toFixed(1)}M</b></div></div>
+<div class="card"><b>How records are linked</b><p class="note">Source systems do not share project or contract IDs, so each record is matched by key number, project name, route and milepost, with a confidence score. Low-confidence matches go to a person before use.</p>
+<div class="flow"><span>ProjectWise</span><span>AASHTOWare Project</span><span>Doc Express</span><span>Power BI exports</span><i>→</i><span>Match + index in agency tenant</span><i>→</i><span>Freeze at milestone</span><i>→</i><span>Advisory flags</span></div></div>`;
+ $('#ms').onchange=e=>{S.ms=e.target.value;S.frozen=false;S.dec={};log('Milestone set to '+MS[S.ms][0]);R()};$('#fz').onclick=()=>{S.frozen=true;log('Froze data at '+MS[S.ms][0]+', '+flags().length+' flags');R()};return}
+if(!S.frozen&&['flags','register','backcast'].includes(S.view)){v.innerHTML=`<h2>Run the freeze first</h2><p class="sub">Go to step 1 and freeze the data at a milestone.</p>`;return}
+if(S.view==='flags'){v.innerHTML=`<h2>Advisory flags</h2><p class="sub">Each flag shows why it was raised and links to the records behind it. Nothing moves into the register without a person.</p>`+F.map(f=>{const L=lvl(f.c),d=S.dec[f.key];return `<div class="card"><div class="row"><span class="pill ${L[0]}">${L[1]} · ${(f.c*100|0)}%</span><b>${f.t}</b><span class="note">${f.p.id} · ${f.p.n} · ${f.area}</span></div>
+${f.src.map(i=>`<div class="src">${f.p.docs[i][2]} <a onclick="showSrc('${f.p.id}',${i})">${f.p.docs[i][0]}: ${f.p.docs[i][1]}</a></div>`).join('')}
+<p class="note">Confidence reflects how many independent records agree (${f.src.length}) and how often this pattern preceded growth in the training years. It is not a probability of failure.</p>
+${d?`<span class="pill okp">${d.v}</span> <span class="note">by ${d.by}${d.why?' · '+d.why:''}</span>`:ro?'<span class="note">Read only</span>':`<div class="row"><button class="btn" onclick="decide('${f.key}','Added to risk register')">Add to risk register</button><button class="btn sec" onclick="decide('${f.key}','Needs analysis')">Needs analysis</button><input id="why-${f.key}" placeholder="Reason if dismissing" size="24"><button class="btn red" onclick="decide('${f.key}','Dismissed')">Dismiss</button></div>`}</div>`}).join('');return}
+if(S.view==='register'){const r=F.filter(f=>S.dec[f.key]&&S.dec[f.key].v!=='Dismissed');v.innerHTML=`<h2>Risk register</h2><p class="sub">Only items a reviewer accepted. Owner and mitigation stay with the project team.</p><div class="card"><table><tr><th>Project</th><th>Risk</th><th>Area</th><th>Status</th><th>Decided by</th><th>Sources</th></tr>${r.map(f=>`<tr><td>${f.p.id}</td><td>${f.t}</td><td>${f.area}</td><td>${S.dec[f.key].v}</td><td>${S.dec[f.key].by}</td><td>${f.src.length}</td></tr>`).join('')||'<tr><td colspan=6 class="note">No accepted items yet.</td></tr>'}</table></div>`;return}
+if(S.view==='backcast'){const rows=P.map(p=>{const fl=F.filter(f=>f.p.id===p.id),bad=p.out.cost>=10||p.out.days>=60;return {p,fl,bad,hit:fl.some(f=>f.c>=.6)}});
+ const tp=rows.filter(r=>r.bad&&r.hit).length,fp=rows.filter(r=>!r.bad&&r.hit).length,fn=rows.filter(r=>r.bad&&!r.hit).length,tn=rows.length-tp-fp-fn;
+ v.innerHTML=`<h2>Back-cast results</h2><p class="sub">Flags from frozen data compared with what actually happened on each completed project. "Problem" = 10%+ cost growth or 60+ days late.</p>
+<div class="kpi"><div>Problems caught early<b>${tp} of ${tp+fn}</b></div><div>False alarms<b>${fp}</b></div><div>Missed<b>${fn}</b></div><div>Clean, not flagged<b>${tn}</b></div></div>
+<div class="card"><table><tr><th>Project</th><th>Flags (medium+)</th><th>Actual cost growth</th><th>Actual delay</th><th>Claim</th><th>Result</th></tr>${rows.map(r=>`<tr><td>${r.p.id} ${r.p.n}</td><td>${r.fl.filter(f=>f.c>=.6).length}</td><td>${r.p.out.cost}%</td><td>${r.p.out.days} d</td><td>${r.p.out.claim?'Yes':'No'}</td><td>${r.bad&&r.hit?'<span class="pill okp">Caught</span>':r.bad?'<span class="pill hi">Missed</span>':r.hit?'<span class="pill md">False alarm</span>':'<span class="pill lo">Clean</span>'}</td></tr>`).join('')}</table>
+<p class="note">Go/no-go rule set before the test: continue only if at least 70% of problems are caught with no more than 1 false alarm per 4 flagged projects, and reviewers rate the source links as useful on 80% of flags.</p></div>`;log('Viewed back-cast at '+MS[S.ms][0]);return}
+if(S.view==='data'){v.innerHTML=`<h2>Data boundary</h2><p class="sub">Agency data, prompts, outputs and logs stay inside the agency-approved environment.</p><div class="card"><table>
+<tr><th>Item</th><th>Where it lives</th><th>Used to train models?</th><th>Retention</th></tr>
+<tr><td>Source records (copies)</td><td>Agency cloud tenant, encrypted</td><td>No</td><td>Agency schedule</td></tr>
+<tr><td>Search index and embeddings</td><td>Same tenant</td><td>No</td><td>Rebuilt on demand, deleted with source</td></tr>
+<tr><td>Prompts and model outputs</td><td>Same tenant, logged</td><td>No</td><td>Kept as public records per schedule</td></tr>
+<tr><td>Reviewer decisions</td><td>Same tenant</td><td>Only to tune agency's own thresholds</td><td>Agency schedule</td></tr>
+<tr><td>Model</td><td>Hosted in-region, no data retention by provider</td><td>n/a</td><td>n/a</td></tr></table>
+<p class="note">Role-based access: reviewers decide, project managers see their region, auditors read everything and change nothing.</p></div>`;return}
+if(S.view==='audit'){v.innerHTML=`<h2>Audit log</h2><p class="sub">Every view, run and decision, with role and time.</p><div class="card"><table><tr><th>Time</th><th>Role</th><th>Action</th></tr>${S.log.map(l=>`<tr><td class="mono">${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td></tr>`).join('')||'<tr><td colspan=3 class="note">No actions yet.</td></tr>'}</table></div>`}}
+$('#m').onclick=e=>{if(e.target.id==='m')$('#m').classList.remove('on')};
+R();
+</script>
+</body>
+</html>
