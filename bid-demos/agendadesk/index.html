@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda Desk: agenda, packet and minutes workspace (sample)</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--navy:#14325c;--navy2:#1d4580;--ink:#1b2430;--mut:#5b6675;--line:#dfe4ea;--bg:#f4f6f9;--card:#fff;--ok:#1f7a4d;--warn:#b26a00;--bad:#b3261e;--acc:#2a62b8;--soft:#eaf1fb}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--acc)}
+.skip{position:absolute;left:-999px;top:0;background:#fff;padding:8px;z-index:99}.skip:focus{left:8px}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+nav.rail{background:var(--navy);color:#dbe6f5;padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 14px;border-bottom:1px solid #ffffff22;margin-bottom:10px}
+.seal{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f2d27a,#b8902f);display:grid;place-items:center;color:var(--navy);font-weight:800;font-size:13px}
+.brand b{display:block;color:#fff;font-size:15px}.brand small{color:#a9bddb}
+nav.rail button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
+nav.rail button:hover{background:#ffffff14}nav.rail button[aria-current=page]{background:#ffffff26;color:#fff;font-weight:600}
+nav.rail .cnt{margin-left:auto;background:#f2d27a;color:var(--navy);border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+nav.rail .sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8fa6c8;margin:14px 10px 4px}
+.who{margin-top:16px;padding:10px;border-top:1px solid #ffffff22;font-size:12px;color:#a9bddb}
+.who select{width:100%;margin-top:4px;padding:5px;border-radius:6px;border:0}
+main{padding:18px 26px 40px;min-width:0}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+header.top h1{font-size:21px;margin:0}
+.sample{background:#fff4d6;color:#7a5200;border:1px solid #f0d98c;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+.sp{flex:1}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.kpi{font-size:28px;font-weight:700}.mut{color:var(--mut)}
+.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:12px;font-weight:600;background:#eef1f5;color:#334}
+.pill.ok{background:#e2f3ea;color:var(--ok)}.pill.warn{background:#fdf0dc;color:var(--warn)}.pill.bad{background:#fbe4e2;color:var(--bad)}.pill.acc{background:var(--soft);color:var(--acc)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-weight:600;margin:10px 0 4px}input,select,textarea{width:100%;padding:8px;border:1px solid #c7cfd9;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:70px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.steps{display:flex;gap:0;margin:8px 0;flex-wrap:wrap}.steps span{padding:4px 10px;border:1px solid var(--line);font-size:12px;background:#fff;margin-right:-1px}
+.steps span.done{background:#e2f3ea;color:var(--ok);font-weight:600}.steps span.now{background:var(--soft);color:var(--acc);font-weight:700}.steps span.ret{background:#fbe4e2;color:var(--bad)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;position:relative;min-height:120px}
+.tile.w2{grid-column:span 2}.tile h3{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.tile .ctl{position:absolute;top:8px;right:8px;display:none;gap:4px}.editing .tile .ctl{display:flex}.editing .tile{outline:2px dashed #9db8e2}
+.ctl button{border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:12px;padding:1px 6px}
+.bar{height:10px;border-radius:5px;background:#e8ecf1;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.agenda .sect{font-weight:700;color:var(--navy);margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.ai{display:flex;gap:10px;align-items:flex-start;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px;cursor:grab}
+.ai.drag{opacity:.4}.ai .num{font-weight:700;color:var(--navy);min-width:30px}.ai.late{border-left:4px solid var(--warn)}
+.packet{background:#5f6b7a;padding:18px;border-radius:12px;display:flex;gap:18px;overflow-x:auto}
+.page{background:#fff;width:300px;min-width:300px;height:388px;padding:22px 20px;font-size:10.5px;line-height:1.4;box-shadow:0 4px 14px #0004;position:relative}
+.page h4{margin:0 0 6px;font-size:12px;color:var(--navy)}.page .pn{position:absolute;bottom:10px;right:14px;color:#888;font-size:9px}
+.page .hd{text-align:center;border-bottom:2px solid var(--navy);padding-bottom:6px;margin-bottom:8px}
+.toc div{display:flex;justify-content:space-between;border-bottom:1px dotted #bbb;padding:2px 0}
+.vote button{min-width:62px}
+.vote .on{outline:3px solid #0003}
+.minutes{white-space:pre-wrap;font-family:Georgia,serif;font-size:13.5px;background:#fffdf7;border:1px solid #eadfbf;padding:16px;border-radius:8px;max-height:420px;overflow:auto}
+.portal{background:#fff;border-radius:12px;border:1px solid var(--line)}
+.portal .ph{background:var(--navy);color:#fff;padding:16px 20px;border-radius:12px 12px 0 0}.portal .pb{padding:16px 20px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1b2430;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+.log{font-family:ui-monospace,Consolas,monospace;font-size:12px;max-height:300px;overflow:auto}
+.sw{position:relative;display:inline-block;width:40px;height:22px}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#c5ccd6;border-radius:12px;transition:.2s}.sw span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--ok)}.sw input:checked+span:before{transform:translateX(18px)}
+.err{color:var(--bad);font-size:13px;margin-top:4px}
+.tour{background:var(--soft);border:1px solid #c9dbf3;border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center}
+@media(max-width:900px){.app{grid-template-columns:1fr}nav.rail{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}nav.rail .sec,.who,.brand small{display:none}nav.rail button{width:auto}.g2,.g3{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}main{padding:14px}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<div class="app">
+<nav class="rail" aria-label="Main">
+  <div class="brand"><div class="seal" aria-hidden="true">FC</div><div><b>Agenda Desk</b><small>Board of Commissioners</small></div></div>
+  <div id="nav"></div>
+  <div class="who"><div>Signed in with county SSO as</div>
+    <select id="role" aria-label="View as role">
+      <option value="clerk">County Clerk (Clerk)</option>
+      <option value="dept">Public Works (Submitter)</option>
+      <option value="finance">Finance Director (Approver)</option>
+      <option value="attorney">County Attorney (Approver)</option>
+      <option value="admin">County Administrator (Approver)</option>
+      <option value="board">Commissioner (Board member)</option>
+    </select></div>
+</nav>
+<main id="main" tabindex="-1">
+  <header class="top"><h1 id="title">Home</h1><span class="sample">Sample data</span><span class="sp"></span><span class="mut" id="clock"></span></header>
+  <div id="view"></div>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MEET={id:'BOC-2027-01-22',name:'Board of Commissioners Regular Meeting',date:'Thursday, January 22, 2027',time:'6:30 PM',place:'Public Meeting Room, 140 Stonewall Avenue West',cutoff:new Date('2027-01-12T17:00:00')};
+const NOW=new Date('2027-01-08T09:15:00');
+const CHAIN=['Dept Head','Finance','County Attorney','County Administrator','Clerk'];
+const ROLESTEP={finance:1,attorney:2,admin:3,clerk:4};
+const BOARD=['Chair L. Morgan','Vice Chair R. Ellis','Commissioner D. Hart','Commissioner S. Okafor','Commissioner J. Pruitt'];
+let S={seq:12,items:[
+ {id:'AI-27-004',title:'Approval of minutes, January 8, 2027 regular meeting',dept:'Clerk',type:'Consent',amt:0,step:5,late:false,att:['Draft minutes 2027-01-08.pdf']},
+ {id:'AI-27-005',title:'Award of Bid 2711-B, asphalt resurfacing on Redwine Road, to the lowest responsive bidder',dept:'Public Works',type:'Consent',amt:684250,step:5,late:false,att:['Bid tabulation.xlsx','Engineer recommendation.docx','Location map.pdf']},
+ {id:'AI-27-006',title:'Budget amendment for Sheriff\'s Office body camera storage',dept:'Sheriff',type:'Consent',amt:48900,step:5,late:false,att:['Budget amendment.xlsx']},
+ {id:'AI-27-007',title:'Public hearing: rezoning petition 1361-27, 12.4 acres on SR 54 from A-R to R-40',dept:'Planning & Zoning',type:'Public Hearing',amt:0,step:5,late:false,att:['Staff report.pdf','Site plan.pdf','Planning Commission minutes.pdf']},
+ {id:'AI-27-008',title:'Intergovernmental agreement with the Fayette County Board of Education for school resource officers',dept:'Sheriff',type:'New Business',amt:212000,step:3,late:false,att:['IGA draft.docx']},
+ {id:'AI-27-009',title:'Contract renewal for stormwater inspection services',dept:'Stormwater',type:'New Business',amt:96500,step:2,late:false,att:['Renewal letter.pdf','Scope.docx']},
+ {id:'AI-27-010',title:'Appointment to the Library Board, one seat, term ending 2030',dept:'Clerk',type:'New Business',amt:0,step:4,late:false,att:['Applications summary.pdf']},
+ {id:'AI-27-011',title:'Acceptance of FY2027 GEMA hazard mitigation grant',dept:'Emergency Management',type:'Old Business',amt:150000,step:1,late:false,att:['Award letter.pdf']},
+ {id:'AI-27-012',title:'Purchase of two replacement ambulances through the state contract',dept:'Fire & EMS',type:'New Business',amt:612000,step:0,late:true,att:['Quote.pdf','State contract.pdf']}
+],returned:[],order:null,published:false,packetBuilt:false,minutes:{},roll:{},minApproved:false,
+ tiles:[{k:'cutoff',on:1,w:1},{k:'stage',on:1,w:2},{k:'mine',on:1,w:1},{k:'meet',on:1,w:2},{k:'cycle',on:1,w:1},{k:'dept',on:1,w:1}],
+ audit:[],subs:['resident@example.org','news@example.org'],ai:false,view:'home'};
+function log(a){S.audit.unshift({t:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),who:roleName(),a})}
+function roleName(){return $('#role').selectedOptions[0].text.split(' (')[0]}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+function stagePill(it){if(it.step>=5)return '<span class="pill ok">Ready for agenda</span>';if(it.returned)return '<span class="pill bad">Returned</span>';return '<span class="pill acc">'+CHAIN[it.step]+' review</span>'}
+function money(n){return n?'$'+n.toLocaleString():'None'}
+function steps(it){return '<div class="steps" aria-label="Routing">'+CHAIN.map((c,i)=>'<span class="'+(it.returned&&i===it.step?'ret':i<it.step?'done':i===it.step?'now':'')+'">'+c+'</span>').join('')+'</div>'}
+const NAV=[['home','Home'],['submit','Submit an item'],['approve','Approvals'],['builder','Agenda builder'],['meeting','Meeting & minutes'],['portal','Public portal'],['records','Records & reports'],['admin','Security & settings']];
+function myQueue(){const r=$('#role').value;const st=ROLESTEP[r];return st==null?[]:S.items.filter(i=>i.step===st&&!i.returned)}
+function drawNav(){$('#nav').innerHTML='<div class="sec">Workspace</div>'+NAV.map(([k,l])=>'<button data-v="'+k+'" '+(S.view===k?'aria-current="page"':'')+'>'+l+(k==='approve'&&myQueue().length?'<span class="cnt">'+myQueue().length+'</span>':'')+'</button>').join('');
+ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v))}
+function go(v){S.view=v;drawNav();$('#title').textContent=NAV.find(n=>n[0]===v)[1];V[v]();$('#main').focus({preventScroll:true});window.scrollTo(0,0)}
+function cutoffTxt(){const ms=MEET.cutoff-NOW;const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d+' days '+h+' hrs'}
+const TILE={
+ cutoff:()=>'<h3>Item cutoff, Jan 22 meeting</h3><div class="kpi">'+cutoffTxt()+'</div><div class="mut">Mon Jan 12, 5:00 PM. Reminders go to departments 3 days and 1 day before.</div>',
+ stage:()=>{const c=CHAIN.map((x,i)=>S.items.filter(it=>it.step===i).length);const r=S.items.filter(i=>i.step>=5).length;return '<h3>Items by stage</h3>'+CHAIN.map((x,i)=>'<div class="row" style="margin:4px 0"><span style="width:150px">'+x+'</span><div class="bar" style="flex:1"><i style="width:'+(c[i]*16)+'%"></i></div><b style="width:20px">'+c[i]+'</b></div>').join('')+'<div class="row"><span style="width:150px">Ready for agenda</span><div class="bar" style="flex:1"><i style="width:'+(r*16)+'%;background:var(--ok)"></i></div><b style="width:20px">'+r+'</b></div>'},
+ mine:()=>'<h3>Waiting on me</h3><div class="kpi">'+myQueue().length+'</div><div class="mut">'+(myQueue().length?'<a href="#" data-go="approve">Open approvals</a>':'Nothing waiting for this role')+'</div>',
+ meet:()=>'<h3>Upcoming meetings</h3><table><tr><td><b>Jan 22</b></td><td>Board of Commissioners, regular</td><td>'+(S.published?'<span class="pill ok">Published</span>':'<span class="pill warn">Building</span>')+'</td></tr><tr><td><b>Jan 27</b></td><td>Planning Commission</td><td><span class="pill">Draft</span></td></tr><tr><td><b>Feb 4</b></td><td>Board of Commissioners, workshop</td><td><span class="pill">Draft</span></td></tr></table>',
+ cycle:()=>'<h3>Average approval time</h3><div class="kpi">3.4 days</div><div class="mut">Submit to ready, last 90 days. Was 6.1 days by email.</div>',
+ dept:()=>{const m={};S.items.forEach(i=>m[i.dept]=(m[i.dept]||0)+1);return '<h3>Items by department</h3>'+Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([d,n])=>'<div class="row" style="justify-content:space-between"><span>'+esc(d)+'</span><b>'+n+'</b></div>').join('')}
+};
+let editing=false;
+const V={};
+V.home=function(){
+ const tl=S.tiles.filter(t=>t.on);
+ $('#view').innerHTML='<div class="tour"><b>Two-minute tour:</b><span>Submit an item, approve it down the chain, build and publish the packet, then run the vote and approve the minutes. Each screen in the left menu is one step.</span><span class="sp"></span><button class="btn sm" data-go="submit">Start</button></div>'+
+ '<div class="row" style="margin-bottom:10px"><b>My dashboard</b><span class="mut">Each user picks and arranges their own tiles.</span><span class="sp"></span><button class="btn sec sm" id="cust">'+(editing?'Done customizing':'Customize dashboard')+'</button></div>'+
+ (editing?'<div class="card"><b>Tiles shown</b><div class="row" style="margin-top:6px">'+S.tiles.map((t,i)=>'<label style="font-weight:400;display:flex;gap:6px;margin:0"><input type="checkbox" style="width:auto" data-tog="'+i+'" '+(t.on?'checked':'')+'>'+({cutoff:'Cutoff countdown',stage:'Items by stage',mine:'Waiting on me',meet:'Upcoming meetings',cycle:'Approval time',dept:'By department'}[t.k])+'</label>').join('')+'</div></div>':'')+
+ '<div class="tiles '+(editing?'editing':'')+'">'+tl.map(t=>{const i=S.tiles.indexOf(t);return '<div class="tile '+(t.w>1?'w2':'')+'"><div class="ctl"><button data-mv="'+i+'" data-d="-1" aria-label="Move left">&larr;</button><button data-mv="'+i+'" data-d="1" aria-label="Move right">&rarr;</button><button data-wd="'+i+'" aria-label="Resize">&#8596;</button></div>'+TILE[t.k]()+'</div>'}).join('')+'</div>';
+ $('#cust').onclick=()=>{editing=!editing;V.home()};
+ document.querySelectorAll('[data-tog]').forEach(c=>c.onchange=()=>{S.tiles[c.dataset.tog].on=c.checked?1:0;V.home()});
+ document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mv,j=i+(+b.dataset.d);if(j<0||j>=S.tiles.length)return;[S.tiles[i],S.tiles[j]]=[S.tiles[j],S.tiles[i]];V.home()});
+ document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{const t=S.tiles[+b.dataset.wd];t.w=t.w>1?1:2;V.home()});
+ bindGo();
+};
+function bindGo(){document.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)})}
+V.submit=function(){
+ $('#view').innerHTML='<div class="grid g2"><div class="card"><h2>New agenda item</h2>'+
+ '<label for="f-t">Item title</label><input id="f-t" value="Purchase of a replacement brush chipper for Road Department">'+
+ '<div class="grid g2"><div><label for="f-d">Department</label><select id="f-d"><option>Public Works</option><option>Finance</option><option>Sheriff</option><option>Parks & Recreation</option><option>Planning & Zoning</option></select></div>'+
+ '<div><label for="f-ty">Item type</label><select id="f-ty"><option>Consent</option><option>New Business</option><option>Old Business</option><option>Public Hearing</option></select></div></div>'+
+ '<div class="grid g2"><div><label for="f-a">Fiscal impact ($)</label><input id="f-a" type="number" value="58400"></div><div><label for="f-m">Meeting</label><select id="f-m"><option>Jan 22, 2027 BOC Regular</option><option>Feb 12, 2027 BOC Regular</option></select></div></div>'+
+ '<label for="f-s">Background and recommendation</label><textarea id="f-s">Staff recommends purchase of one 15-inch brush chipper through the state contract to replace unit 4471 (2009, 7,900 hours). Funds are in the FY2027 vehicle and equipment replacement budget.</textarea>'+
+ '<label>Attachments</label><div class="row"><span class="pill">Quote_Vermeer_BC1500.pdf</span><span class="pill">Unit4471_repair_history.xlsx</span><span class="pill">Memo_to_Administrator.docx</span></div><div class="mut" style="margin-top:4px">Word, Excel and PDF files are converted into the packet automatically. Staff can also submit straight from Word or Outlook with the county add-in.</div>'+
+ '<div id="f-err" class="err"></div><div class="row" style="margin-top:14px"><button class="btn" id="f-go">Submit for approval</button><span class="mut">Cutoff in '+cutoffTxt()+'</span></div></div>'+
+ '<div class="card"><h2>Routing preview</h2><div id="route"></div><p class="mut">Routing is set by the County from item type and dollar amount. Items over $50,000 add Finance; contracts and agreements add the County Attorney.</p></div></div>';
+ const upd=()=>{const a=+$('#f-a').value||0;const ch=['Dept Head'].concat(a>=50000?['Finance']:[]).concat(/contract|agreement|IGA/i.test($('#f-t').value+$('#f-s').value)||a>=100000?['County Attorney']:[]).concat(['County Administrator','Clerk']);$('#route').innerHTML='<div class="steps">'+ch.map(c=>'<span>'+c+'</span>').join('')+'</div><p>'+ch.length+' reviewers. Each one is emailed through the county mail system and sees the item in their queue.</p>'};
+ ['f-a','f-t','f-s'].forEach(i=>$('#'+i).oninput=upd);upd();
+ $('#f-go').onclick=()=>{const t=$('#f-t').value.trim();if(t.length<10){$('#f-err').textContent='Please give the item a clear title (at least 10 characters).';return}
+  S.seq++;const it={id:'AI-27-0'+S.seq,title:t,dept:$('#f-d').value,type:$('#f-ty').value,amt:+$('#f-a').value||0,step:1,late:false,att:['Quote_Vermeer_BC1500.pdf','Unit4471_repair_history.xlsx','Memo_to_Administrator.docx']};S.items.push(it);log('Submitted '+it.id+' "'+t+'"');log('Dept Head approved '+it.id+' (same department, auto-signed)');
+  toast(it.id+' submitted. Next reviewer: Finance.');$('#role').value='finance';go('approve')};
+};
+V.approve=function(){
+ const q=myQueue();const r=$('#role').value;
+ $('#view').innerHTML=(ROLESTEP[r]==null?'<div class="card">This role does not approve items. Switch roles at the bottom left (for example Finance Director) to see an approval queue.</div>':'')+
+ '<div class="card"><h2>'+(ROLESTEP[r]!=null?'Waiting on '+roleName()+' ('+q.length+')':'All items in review')+'</h2>'+
+ ((ROLESTEP[r]!=null?q:S.items.filter(i=>i.step<5)).map(it=>'<div class="card" style="margin:8px 0"><div class="row"><b>'+it.id+'</b><span>'+esc(it.title)+'</span><span class="sp"></span>'+stagePill(it)+'</div><div class="mut">'+esc(it.dept)+' &middot; '+it.type+' &middot; Fiscal impact '+money(it.amt)+' &middot; '+it.att.length+(it.att.length>1?' attachments':' attachment')+(it.late?' &middot; <b style="color:var(--warn)">Submitted after cutoff</b>':'')+'</div>'+steps(it)+
+  (ROLESTEP[r]!=null?'<div class="row"><button class="btn ok sm" data-ap="'+it.id+'">Approve</button><button class="btn sec sm" data-rt="'+it.id+'">Return to department</button></div><div id="rt-'+it.id+'"></div>':'')+'</div>').join('')||'<p class="mut">Nothing waiting. Switch role to see other queues.</p>')+'</div>'+
+ '<div class="card"><h2>Returned items</h2>'+(S.returned.length?S.returned.map(x=>'<div><b>'+x.id+'</b>: "'+esc(x.why)+'" by '+esc(x.by)+'</div>').join(''):'<p class="mut">None.</p>')+'</div>';
+ document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const it=S.items.find(i=>i.id===b.dataset.ap);log(roleName()+' approved '+it.id);it.step++;while(it.step<5&&it.step!==4&&!needs(it,it.step))it.step++;toast(it.id+(it.step>=5?' is ready for the agenda.':' moved to '+CHAIN[it.step]+'.'));drawNav();V.approve()});
+ document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{const id=b.dataset.rt;$('#rt-'+id).innerHTML='<label for="why-'+id+'">Reason (required, sent to the submitter)</label><textarea id="why-'+id+'">Please attach the signed quote and confirm the budget line.</textarea><div id="we-'+id+'" class="err"></div><button class="btn bad sm" style="margin-top:6px" data-rs="'+id+'">Send back</button>';
+  document.querySelector('[data-rs="'+id+'"]').onclick=()=>{const w=$('#why-'+id).value.trim();if(!w){$('#we-'+id).textContent='A reason is required.';return}const it=S.items.find(i=>i.id===id);it.returned=true;S.returned.push({id,why:w,by:roleName()});log(roleName()+' returned '+id+': '+w);toast(id+' returned with your note.');drawNav();V.approve()}});
+};
+function needs(it,st){if(st===1)return it.amt>=50000;if(st===2)return it.amt>=100000||/agreement|contract|IGA/i.test(it.title);return true}
+function ordered(){const ready=S.items.filter(i=>i.step>=5);if(!S.order)S.order=ready.map(i=>i.id);ready.forEach(i=>{if(!S.order.includes(i.id))S.order.push(i.id)});S.order=S.order.filter(id=>ready.some(i=>i.id===id));return S.order.map(id=>S.items.find(i=>i.id===id))}
+const SECTS=['Consent','Public Hearing','Old Business','New Business'];
+function numbered(){const it=ordered();let n=0;const out=[];SECTS.forEach(s=>it.filter(i=>i.type===s).forEach(i=>out.push({...i,num:++n,sect:s})));return out}
+V.builder=function(){
+ const nb=numbered();const pend=S.items.filter(i=>i.step<5);
+ $('#view').innerHTML='<div class="grid g2"><div class="card agenda"><h2>'+MEET.name+', '+MEET.date+'</h2><div class="mut">Drag items to reorder within a section. Numbers update by themselves.</div>'+
+ SECTS.map(s=>'<div class="sect">'+(s==='Consent'?'Consent Agenda':s)+'</div>'+(nb.filter(i=>i.sect===s).map(i=>'<div class="ai '+(i.late?'late':'')+'" draggable="true" data-id="'+i.id+'"><span class="num">'+i.num+'.</span><div><div>'+esc(i.title)+'</div><div class="mut">'+esc(i.dept)+' &middot; '+i.att.length+(i.att.length>1?' attachments':' attachment')+(i.late?' &middot; supplemental item':'')+'</div></div></div>').join('')||'<div class="mut">No items.</div>')).join('')+
+ '</div><div><div class="card"><h2>Still in review ('+pend.length+')</h2>'+pend.map(i=>'<div class="row" style="margin:4px 0"><b>'+i.id+'</b><span style="flex:1">'+esc(i.title.slice(0,58))+(i.title.length>58?'...':'')+'</span>'+stagePill(i)+'</div>').join('')+'</div>'+
+ '<div class="card"><h2>Packet</h2><p>One click turns the agenda and every attachment into a single bookmarked PDF packet with a table of contents and page numbers.</p><div class="row"><button class="btn" id="build">Build packet</button><button class="btn ok" id="pub" '+(S.packetBuilt?'':'disabled')+'>Publish and notify</button></div><div class="mut" style="margin-top:6px">'+(S.published?'Published. '+S.subs.length+' subscribers notified, website feed updated.':'Publishing posts to the public portal and the county website feed, then emails subscribers.')+'</div></div></div></div>'+
+ '<div id="pk"></div>';
+ let dragId=null;document.querySelectorAll('.ai').forEach(el=>{el.ondragstart=()=>{dragId=el.dataset.id;el.classList.add('drag')};el.ondragend=()=>el.classList.remove('drag');el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();moveItem(dragId,el.dataset.id)}});
+ $('#build').onclick=()=>{S.packetBuilt=true;log('Built packet for '+MEET.id+' ('+nb.length+' items)');toast('Packet built: '+pages(nb)+' pages.');V.builder();showPacket()};
+ $('#pub').onclick=()=>{S.published=true;log('Published agenda and packet; notified '+S.subs.length+' subscribers');toast('Published to the public portal.');V.builder();showPacket()};
+ if(S.packetBuilt)showPacket();
+};
+function moveItem(a,b){if(!a||a===b)return;const o=S.order;const i=o.indexOf(a);o.splice(i,1);o.splice(o.indexOf(b),0,a);log('Reordered agenda: moved '+a);V.builder()}
+function pages(nb){return 2+nb.reduce((s,i)=>s+1+i.att.length*2,0)}
+function showPacket(){const nb=numbered();let p=3;const toc=nb.map(i=>{const r={i,p};p+=1+i.att.length*2;return r});
+ $('#pk').innerHTML='<div class="card"><h2>Packet preview</h2><div class="packet" role="region" aria-label="Packet pages">'+
+ '<div class="page"><div class="hd"><b>FAYETTE COUNTY, GEORGIA</b><br>BOARD OF COMMISSIONERS</div><h4 style="text-align:center">'+MEET.name.toUpperCase()+'</h4><p style="text-align:center">'+MEET.date+'<br>'+MEET.time+'<br>'+MEET.place+'</p><p><b>Call to order, invocation and Pledge of Allegiance</b></p><p><b>Acceptance of agenda</b></p><p><b>Public comment</b>: speakers sign up before the meeting; 5 minutes each.</p><p class="mut" style="font-size:9px">Persons needing accommodation call (770) 305-5100 at least 48 hours ahead.</p><span class="pn">Page 1 of '+pages(nb)+'</span></div>'+
+ '<div class="page"><h4>Table of contents</h4><div class="toc">'+toc.map(t=>'<div><span>'+t.i.num+'. '+esc(t.i.title.slice(0,40))+'...</span><span>'+t.p+'</span></div>').join('')+'</div><span class="pn">Page 2</span></div>'+
+ toc.slice(0,4).map(t=>'<div class="page"><h4>Item '+t.i.num+': '+t.i.sect+'</h4><b>'+esc(t.i.title)+'</b><p><b>Department:</b> '+esc(t.i.dept)+'<br><b>Fiscal impact:</b> '+money(t.i.amt)+'<br><b>Reviewed by:</b> '+CHAIN.filter((c,k)=>k===0||k>=3||needs(t.i,k)).join(', ')+'</p><p><b>Requested action:</b> Approve as presented.</p><p><b>Attachments:</b><br>'+t.i.att.map(a=>'&bull; '+esc(a)).join('<br>')+'</p><span class="pn">Page '+t.p+'</span></div>').join('')+'</div></div>';}
+V.meeting=function(){
+ const nb=numbered();
+ $('#view').innerHTML='<div class="grid g2"><div><div class="card"><h2>Roll call</h2>'+BOARD.map((b,i)=>'<div class="row" style="margin:4px 0"><span style="flex:1">'+b+'</span><button class="btn sm '+(S.roll[i]===false?'sec':'ok')+'" data-rc="'+i+'">'+(S.roll[i]===false?'Absent':'Present')+'</button></div>').join('')+'</div>'+
+ '<div class="card"><h2>Votes</h2>'+(nb.length?nb.map(it=>{const m=S.minutes[it.id]||{};return '<div class="card" style="margin:8px 0"><b>'+it.num+'. '+esc(it.title)+'</b><div class="row" style="margin-top:6px"><label style="margin:0;flex:1">Motion <select data-mo="'+it.id+'">'+BOARD.map(b=>'<option '+(m.mo===b?'selected':'')+'>'+b+'</option>').join('')+'</select></label><label style="margin:0;flex:1">Second <select data-se="'+it.id+'">'+BOARD.map((b,k)=>'<option '+((m.se||BOARD[1])===b?'selected':'')+'>'+b+'</option>').join('')+'</select></label></div><div class="row vote" style="margin-top:8px"><button class="btn ok sm" data-vt="'+it.id+'" data-r="all">Approved, all in favor</button><button class="btn sec sm" data-vt="'+it.id+'" data-r="41">Approved, 1 opposed</button><button class="btn sec sm" data-vt="'+it.id+'" data-r="tab">Tabled</button>'+(m.r?'<span class="pill ok">Recorded</span>':'')+'</div></div>'}).join(''):'<p class="mut">Publish an agenda first.</p>')+'</div></div>'+
+ '<div><div class="card"><h2>Draft minutes</h2><div class="minutes" id="mins">'+esc(minutesText())+'</div><div class="row" style="margin-top:10px"><button class="btn" id="apm">Approve minutes</button><span class="mut">'+(S.minApproved?'Approved and filed to records (retention: permanent).':'Each action links back to its agenda item.')+'</span></div></div></div></div>';
+ document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rc;S.roll[i]=S.roll[i]===false?true:false;V.meeting()});
+ document.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const id=b.dataset.vt;const m=S.minutes[id]=S.minutes[id]||{};m.mo=document.querySelector('[data-mo="'+id+'"]').value;m.se=document.querySelector('[data-se="'+id+'"]').value;if(m.mo===m.se){toast('Motion and second must be different commissioners.');return}m.r=b.dataset.r;log('Recorded vote on '+id+': '+m.r);V.meeting()});
+ $('#apm').onclick=()=>{S.minApproved=true;log('Approved minutes for '+MEET.id);toast('Minutes approved and filed.');V.meeting()};
+};
+function minutesText(){const nb=numbered();const pres=BOARD.filter((b,i)=>S.roll[i]!==false),abs=BOARD.filter((b,i)=>S.roll[i]===false);
+ let t='MINUTES\nFayette County Board of Commissioners\nRegular Meeting, '+MEET.date+', '+MEET.time+'\n\nPresent: '+pres.join(', ')+'\nAbsent: '+(abs.join(', ')||'None')+'\n\nChair Morgan called the meeting to order at 6:30 PM.\n';
+ nb.forEach(it=>{const m=S.minutes[it.id];t+='\n'+it.num+'. '+it.title+'\n';if(!m||!m.r){t+='   [Action pending]\n';return}
+  const n=pres.length;t+='   '+m.mo.replace(/^(Chair|Vice Chair|Commissioner) /,'$1 ')+' moved to '+(m.r==='tab'?'table the item':'approve as presented')+'. '+m.se+' seconded. '+(m.r==='tab'?'The motion carried '+n+'-0.':m.r==='41'?'The motion carried '+(n-1)+'-1, '+(pres.filter(b=>b!==m.mo&&b!==m.se).pop()||'one member')+' opposed.':'The motion carried '+n+'-0.')+'\n'});
+ return t+'\nThere being no further business, the meeting adjourned.\n\n____________________  ____________________\nCounty Clerk          Chair'}
+V.portal=function(){
+ $('#view').innerHTML='<div class="portal"><div class="ph"><div style="font-size:12px;opacity:.8">Public view, no sign-in</div><h2 style="margin:4px 0;font-size:20px">Fayette County Meetings and Agendas</h2></div><div class="pb">'+
+ '<label for="q">Search agendas, packets and minutes since 2015</label><div class="row"><input id="q" style="flex:1" value="resurfacing" aria-describedby="qh"><button class="btn" id="qs">Search</button></div><div class="mut" id="qh">Searches the full text of every document, including scanned files.</div><div id="res" aria-live="polite"></div>'+
+ '<h3 style="margin-top:18px">Upcoming</h3><table><tr><th>Meeting</th><th>Date</th><th>Documents</th><th>Video</th></tr><tr><td>Board of Commissioners, regular</td><td>Jan 22, 2027</td><td>'+(S.published?'<a href="#">Agenda</a> &middot; <a href="#">Packet (PDF)</a>':'<span class="mut">Posted by Jan 16</span>')+'</td><td><a href="#">Livestream link</a></td></tr><tr><td>Board of Commissioners, regular</td><td>Jan 8, 2027</td><td><a href="#">Agenda</a> &middot; <a href="#">Packet</a> &middot; <a href="#">Minutes</a></td><td><a href="#">Recording</a></td></tr></table>'+
+ '<h3 style="margin-top:18px">Get notices by email</h3><div class="row"><label for="em" class="sr" style="position:absolute;left:-999px">Email</label><input id="em" type="email" placeholder="name@example.com" style="max-width:300px"><button class="btn sec" id="sub">Subscribe</button></div><div id="sm" class="mut"></div>'+
+ '<h3 style="margin-top:18px">Accessibility</h3><p class="mut">Built to WCAG 2.1 AA: keyboard use throughout, skip link, labelled fields, 4.5:1 contrast, text that resizes to 200%, and tagged PDF packets with bookmarks and reading order.</p></div></div>';
+ const run=()=>{const q=$('#q').value.trim().toLowerCase();const hits=S.items.filter(i=>(i.title+' '+i.dept).toLowerCase().includes(q));$('#res').innerHTML='<p><b>'+(hits.length+(q?2:0))+' results</b></p>'+hits.map(i=>'<div style="margin:6px 0"><a href="#">'+esc(i.title)+'</a><div class="mut">Jan 22, 2027 agenda &middot; '+esc(i.dept)+'</div></div>').join('')+(q?'<div style="margin:6px 0"><a href="#">Minutes, Aug 13, 2026</a><div class="mut">"...'+esc(q)+'..." appears 3 times</div></div><div style="margin:6px 0"><a href="#">Packet, Mar 12, 2025</a><div class="mut">Scanned document, text recognized</div></div>':'')};
+ $('#qs').onclick=run;$('#q').onkeydown=e=>{if(e.key==='Enter')run()};run();
+ $('#sub').onclick=()=>{const v=$('#em').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('#sm').textContent='Please enter a valid email address.';return}S.subs.push(v);$('#sm').textContent='Subscribed. You will get an email when agendas and minutes are posted.';log('Public subscription added')};
+};
+V.records=function(){
+ $('#view').innerHTML='<div class="grid g2"><div class="card"><h2>Retention schedule</h2><table><tr><th>Record</th><th>Georgia schedule</th><th>Kept</th></tr><tr><td>Approved minutes</td><td>LG 1-1</td><td>Permanent</td></tr><tr><td>Agendas and packets</td><td>LG 1-2</td><td>Permanent</td></tr><tr><td>Draft items and routing</td><td>LG 1-3</td><td>3 years</td></tr><tr><td>Audit history</td><td>Admin</td><td>7 years</td></tr></table><p class="mut">Schedules are set by the Clerk and can be changed to match the county records officer.</p></div>'+
+ '<div class="card"><h2>Export (your data, any time, no fee)</h2><label for="ex">What to export</label><select id="ex"><option>Everything, 2015 to today</option><option>Minutes only</option><option>One meeting</option></select><label for="fm">Format</label><select id="fm"><option>PDF/A documents + CSV and JSON metadata</option><option>CSV metadata only</option></select><button class="btn" style="margin-top:10px" id="exb">Start export</button><div id="exm" class="mut" style="margin-top:6px"></div></div></div>'+
+ '<div class="card"><h2>Reports</h2><div class="grid g3"><div><div class="mut">Items this year</div><div class="kpi">'+S.items.length+'</div></div><div><div class="mut">Returned for correction</div><div class="kpi">'+S.returned.length+'</div></div><div><div class="mut">Submitted after cutoff</div><div class="kpi">'+S.items.filter(i=>i.late).length+'</div></div></div><table style="margin-top:10px"><tr><th>Item</th><th>Department</th><th>Type</th><th>Fiscal impact</th><th>Status</th></tr>'+S.items.map(i=>'<tr><td>'+i.id+'</td><td>'+esc(i.dept)+'</td><td>'+i.type+'</td><td>'+money(i.amt)+'</td><td>'+stagePill(i)+'</td></tr>').join('')+'</table></div>';
+ $('#exb').onclick=()=>{log('Export started: '+$('#ex').value);$('#exm').textContent='Export queued. A download link goes to the Clerk when ready (about 4 minutes for 12 years of records). Every file keeps its meeting, item, date and approval metadata.'};
+};
+V.admin=function(){
+ $('#view').innerHTML='<div class="grid g2"><div class="card"><h2>Sign-in and access</h2><table><tr><td>Single sign-on</td><td><span class="pill ok">Microsoft Entra ID</span></td></tr><tr><td>Multifactor</td><td><span class="pill ok">Required for staff</span></td></tr><tr><td>Board members</td><td>Entra ID guest or county account, read and annotate packets</td></tr><tr><td>Email</td><td>Sent through the county Microsoft 365 tenant from agenda@ the county domain</td></tr><tr><td>Hosting</td><td>US data centers; county data and backups stay in the US</td></tr><tr><td>Backups</td><td>Every 15 minutes, 35-day point-in-time restore, second-region copy</td></tr></table></div>'+
+ '<div class="card"><h2>Roles</h2><table><tr><th>Role</th><th>Can</th></tr><tr><td>Submitter</td><td>Create and edit own department items</td></tr><tr><td>Approver</td><td>Approve or return items at their step</td></tr><tr><td>Clerk</td><td>Build agendas, publish, minutes, records</td></tr><tr><td>Board member</td><td>Read packets, private notes</td></tr><tr><td>Public</td><td>Portal only</td></tr></table></div></div>'+
+ '<div class="card"><h2>AI drafting assist</h2><div class="row"><label class="sw"><input type="checkbox" id="ai" '+(S.ai?'checked':'')+' aria-label="Turn AI drafting assist on or off"><span></span></label><span><b>'+(S.ai?'On':'Off')+'</b>. Off by default. The Clerk decides.</span></div><p class="mut">When on, it suggests a first draft of minutes from the recorded votes and summarizes long staff reports. County data is never used to train models and is not kept by any outside AI service. Every draft is reviewed by the Clerk before approval.</p></div>'+
+ '<div class="card"><h2>Audit history</h2><div class="log">'+(S.audit.length?S.audit.map(a=>'<div>'+a.t+'  '+esc(a.who)+'  '+esc(a.a)+'</div>').join(''):'<span class="mut">Actions you take in this demo appear here.</span>')+'</div></div>';
+ $('#ai').onchange=e=>{S.ai=e.target.checked;log('AI drafting assist turned '+(S.ai?'on':'off'));V.admin()};
+};
+$('#role').onchange=()=>{log('Switched view to '+roleName());drawNav();V[S.view]()};
+$('#clock').textContent='Today: Fri Jan 8, 2027 (demo date)';
+drawNav();V.home();
+})();
+</script>
+</body>
+</html>
