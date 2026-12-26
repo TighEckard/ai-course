@@ -1,79 +1,849 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b1117">
 <title>One Soldier, Many Agents | Kalimba</title>
+<meta name="description" content="Live testbed: how many drones, robots and sensors one operator can supervise, and which AI routing and trust safeguards keep it safe.">
 <style>
-:root{--ink:#14202b;--mut:#5b6b78;--line:#d9e1e7;--bg:#f6f8fa;--blue:#1f4e79;--red:#b23a3a;--green:#2e7d4f;--amber:#b7791f}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:var(--ink);color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b8c6d1;font-size:13px;max-width:900px}
-main{max-width:1240px;margin:0 auto;padding:20px 24px;display:grid;grid-template-columns:320px 1fr;gap:18px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.panel h3{margin:0 0 8px;font-size:14px}label{display:block;font-weight:600;margin:12px 0 4px}input[type=range]{width:100%}
-.val{float:right;font-weight:400;color:var(--mut)}select{width:100%;padding:6px;font:inherit}
-.pol{font-size:12px;color:var(--mut);margin-top:6px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.kpi b{display:block;font-size:22px}.kpi span{color:var(--mut);font-size:12px}
-.agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}.ag{border:1px solid var(--line);border-radius:6px;padding:6px;font-size:11px;text-align:center;background:#fff}
-.ag.bad{border-color:var(--amber)}.ag.rev{background:#fdf1e6}.ag .d{font-size:18px}
-canvas{width:100%;height:180px;display:block}
-.queue{display:flex;gap:4px;flex-wrap:wrap;min-height:28px}.q{width:16px;height:22px;border-radius:3px;background:#9aa7b1}.q.c{background:var(--red)}.q.a{background:var(--amber)}
-button{padding:8px 12px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:6px;font:inherit;cursor:pointer;margin-top:12px;width:100%}
-table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
-.note{color:var(--mut);font-size:12px}
-@media(max-width:900px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
-</style></head><body>
-<header><h1>One Soldier, Many Agents</h1><p>How many autonomous agents can one operator supervise before critical calls are missed, and what an AI triage broker and a trust check change. A live simulation of an 8-hour shift; every number recomputes as you move the controls.</p></header>
-<main>
-<div>
-<div class="panel"><h3>Controls</h3>
-<label>Agents supervised <span class="val" id="nv"></span></label><input type="range" id="n" min="2" max="24" step="1" value="12">
-<label>How requests reach the operator</label><select id="pol">
-<option value="FIFO">First in, first out (no broker)</option>
-<option value="PRIORITY">Broker ranks by predicted criticality</option>
-<option value="DELEGATE">Broker + agents resolve what they are confident about</option>
-<option value="AUDIT" selected>Same, plus spot-checks that revoke trust</option></select>
-<div class="pol" id="poldesc"></div>
-<label>Overconfident agents <span class="val" id="bv"></span></label><input type="range" id="bad" min="0" max="50" step="5" value="25">
-<label>Spot-check share <span class="val" id="av"></span></label><input type="range" id="aud" min="5" max="60" step="5" value="30">
-<button id="run">Run shift again (new random seed)</button>
-<p class="note">Assumptions: each agent asks for help about every 6 minutes; 15% of requests are critical and must be handled within 90 seconds; the operator takes a median 20 s per request plus 8 s to switch between agents; 70% of routine requests are ones an agent could solve itself. Overconfident agents rate themselves 0.35 higher than they should.</p></div>
-</div>
-<div>
-<div class="kpis"><div class="kpi"><b id="k1"></b><span>critical requests missed</span></div><div class="kpi"><b id="k2"></b><span>routine requests answered within 10 min</span></div><div class="kpi"><b id="k3"></b><span>operator time busy</span></div><div class="kpi"><b id="k4"></b><span>agents whose self-handling was revoked</span></div></div>
-<div class="panel"><h3>Fan-out curve: critical misses vs number of agents (this policy, 3 seeds)</h3><canvas id="cv"></canvas></div>
-<div class="panel" style="margin-top:14px"><h3>Agents at end of shift</h3><div class="agents" id="ags"></div><p class="note">Amber border: overconfident agent. Shaded: delegation revoked by the broker.</p></div>
-<div class="panel" style="margin-top:14px"><h3>All four policies at this setting (3 seeds)</h3><table id="tab"><thead><tr><th>Policy</th><th>Critical missed</th><th>Routine within 10 min</th><th>Operator busy</th></tr></thead><tbody></tbody></table></div>
-</div></main>
+:root{--bg:#0b1117;--bg2:#0f161d;--panel:#131c25;--panel2:#18232e;--line:#223040;--line2:#2f4152;--ink:#e8eef4;--mut:#a9b7c5;--dim:#8394a6;
+--red:#ff6161;--redbg:rgba(255,97,97,.13);--amber:#f4b740;--amberbg:rgba(244,183,64,.13);--teal:#37d39b;--tealbg:rgba(55,211,155,.12);
+--blue:#5aa9ff;--bluebg:rgba(90,169,255,.12);--violet:#b993ff;--violetbg:rgba(185,147,255,.13);--r:12px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums}
+svg{max-width:100%}
+/* header */
+.top{padding:18px 0 4px;background:radial-gradient(1000px 260px at 15% -40%,#1b2c3d 0,transparent 70%)}
+.brand{font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.brand i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+h1{font-size:clamp(26px,6.4vw,40px);line-height:1.08;margin:6px 0 6px;letter-spacing:-.015em}
+.lede{color:#c8d4df;margin:0 0 12px;max-width:720px;font-size:15.5px}
+.answer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:720px}
+.ans{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px}
+.ans b{display:block;font-size:24px;line-height:1.1}
+.ans span{font-size:12px;color:var(--mut);display:block;margin-top:2px;line-height:1.3}
+.ans.a1 b{color:var(--red)}.ans.a2 b{color:var(--amber)}.ans.a3 b{color:var(--teal)}
+.anscap .l3{display:none}@media(max-width:520px){.anscap .l3{display:inline}}
+.anscap{font-size:12px;color:var(--dim);margin:7px 0 0;max-width:720px}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:rgba(11,17,23,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:12px}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);max-width:720px;margin:0}
+.tab{background:none;border:0;min-height:46px;padding:10px 4px 8px;color:var(--mut);font-weight:650;border-bottom:2px solid transparent;white-space:nowrap;font-size:14.5px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue)}
+@media(min-width:760px){.tabs .wrap{max-width:1180px;margin:0 auto;display:flex;gap:10px}.tab{padding:12px 14px 10px}}
+section.view{display:none;padding:14px 0 36px}
+section.view.on{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+h2{font-size:20px;margin:0 0 4px;line-height:1.25}
+h3{font-size:15px;margin:0 0 8px;line-height:1.3}
+.mut{color:var(--mut)}.dim{color:var(--dim)}.small{font-size:13px}
+.btn{border:1px solid var(--line2);background:var(--panel2);border-radius:10px;min-height:44px;padding:10px 16px;font-weight:650}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#06121f}
+.btn:disabled{opacity:.4;cursor:default}
+.linkbtn{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;padding:0 6px;font-size:13.5px}
+.pill{font-size:12.5px;border-radius:999px;padding:3px 9px;border:1px solid var(--line2);color:var(--mut)}
+.pill.bad{color:#ff8a8a;border-color:rgba(255,97,97,.4);background:var(--redbg)}
+.pill.ok{color:var(--teal);border-color:rgba(55,211,155,.4);background:var(--tealbg)}
+.pill.warn{color:var(--amber);border-color:rgba(244,183,64,.4);background:var(--amberbg)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--panel2)}
+.seg button{border:0;background:none;min-height:42px;padding:8px 11px;font-size:13.5px;color:var(--mut);font-weight:650}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:#26405a;color:var(--ink)}
+.seg button:disabled{opacity:.35;cursor:default}
+.seg.full{display:flex;width:100%}.seg.full button{flex:1;padding:9px 4px;line-height:1.2}
+/* watch layout: mobile = one column in this order; desktop = two columns */
+.wv{display:flex;flex-direction:column;gap:10px}
+.story,.console{display:contents}
+.steps{order:1;display:none}
+.bar{order:2}.mapbox{order:3}.legendrow{order:4}#endp{order:5}.cap{order:6}.kpis{order:7}.load{order:8}.two{order:9}details.setup{order:10}
+@media(min-width:900px){
+ .wv{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+ .story{display:grid;gap:10px;position:sticky;top:62px;grid-column:1;grid-row:1}
+ .console{display:grid;gap:10px;grid-column:2;grid-row:1}
+ .steps{display:flex}
+}
+.steps{flex-wrap:wrap;gap:6px}
+.step{border:1px solid var(--line2);background:var(--panel);border-radius:999px;min-height:36px;padding:6px 11px;font-size:13px;color:var(--mut);font-weight:650}
+.step[aria-current=true]{background:var(--blue);border-color:var(--blue);color:#06121f}
+.step.custom{border-style:dashed}
+.cap{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:var(--r);padding:14px}
+.cap .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:750}
+.cap h2{margin:4px 0 6px;font-size:19px}
+.cap p{margin:0;color:#cfdae4}
+.cap .res{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cap .reslab{font-size:12px;color:var(--dim);width:100%}
+.capnav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.capnav .btn{flex:1}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clock{font-weight:700;font-size:14px;line-height:1.2}
+.clock small{display:block;color:var(--dim);font-weight:500;font-size:11.5px}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);display:grid;place-items:center;padding:0;flex:0 0 auto}
+.iconbtn svg{width:18px;height:18px;fill:var(--ink)}
+.grow{flex:1}
+.mapbox{position:relative;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#0e1b18}
+#map{display:block;width:100%;touch-action:pan-y}
+.hud{position:absolute;left:10px;top:8px;pointer-events:none;text-shadow:0 1px 3px #000}
+.hud .l{font-size:10.5px;letter-spacing:.12em;color:#ffb3b3;font-weight:750}
+.hud .v{font-size:26px;font-weight:800;color:var(--red);line-height:1.05}
+.hud .v small{font-size:13px;font-weight:650;color:#ffb3b3;margin-left:4px}
+.hudr{position:absolute;right:10px;top:8px;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000}
+.hudr .v{font-size:18px;font-weight:800;letter-spacing:.04em}
+.hudr .l{font-size:10.5px;letter-spacing:.12em;color:var(--mut);font-weight:700}
+.legendrow{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:12px;color:var(--mut);padding:0 2px}
+.legendrow span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+#endp{display:none;border-color:var(--line2)}
+#endp.on{display:block}
+.endgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+.endgrid div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.endgrid b{display:block;font-size:20px;line-height:1.15}
+.endgrid span{font-size:12px;color:var(--mut);line-height:1.25;display:block}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 10px;min-width:0}
+.kpi b{display:block;font-size:21px;line-height:1.15}
+.kpi span{display:block;font-size:12px;color:var(--mut);line-height:1.25}
+.kpi.teal b{color:var(--teal)}.kpi.red b{color:var(--red)}
+.load{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.loadtop{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:6px}
+.gauge{position:relative;height:12px;border-radius:6px;background:#0a1015;border:1px solid var(--line);overflow:hidden}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);transition:width .15s linear}
+.gauge .mark{position:absolute;top:-2px;bottom:-2px;left:70%;width:2px;background:var(--amber)}
+.loadnote{font-size:12.5px;color:var(--dim);margin-top:5px}
+.two{display:grid;gap:10px}
+.queue h3{display:flex;justify-content:space-between;align-items:baseline}
+.qlist{display:grid;gap:6px}
+.qcard{border:1px solid var(--line);border-left:4px solid #5c6e7f;border-radius:9px;padding:7px 9px;background:var(--bg2);font-size:13px;position:relative;overflow:hidden}
+.qcard.crit{border-left-color:var(--red)}
+.qcard.audit{border-left-color:var(--violet)}
+.qcard.now{border-color:var(--blue);background:#112131}
+.qhead{display:flex;gap:6px;align-items:center;font-weight:750;font-size:12px;flex-wrap:wrap}
+.tag{font-size:10.5px;letter-spacing:.06em;padding:1px 6px;border-radius:5px;font-weight:750}
+.tag.c{background:var(--redbg);color:#ff8a8a}.tag.a{background:var(--violetbg);color:var(--violet)}.tag.r{background:#1d2a36;color:var(--mut)}.tag.n{background:var(--bluebg);color:var(--blue)}
+.qhead .sc{margin-left:auto;color:var(--mut);font-weight:600}
+.qtext{color:#d6e0e9;margin-top:2px;line-height:1.35}
+.qbar{position:absolute;left:0;bottom:0;height:3px;background:var(--red)}
+.qmore{font-size:12.5px;color:var(--dim);text-align:center;padding:4px}
+.qempty{font-size:13px;color:var(--dim);padding:10px;text-align:center;border:1px dashed var(--line);border-radius:9px}
+.ticker{display:grid;gap:5px;font-size:12.5px}
+.tick{display:flex;gap:8px;color:#c9d4de;line-height:1.35}
+.tick time{color:var(--dim);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.tick.bad{color:#ffb4b4}.tick.vio{color:#dccbff}
+details.setup{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+details.setup summary{list-style:none;padding:0 14px;min-height:48px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+details.setup summary::-webkit-details-marker{display:none}
+details.setup summary:after{content:"Show";color:var(--blue);font-weight:650;font-size:13.5px}
+details.setup[open] summary:after{content:"Hide"}
+.ctl{padding:0 14px 14px;display:grid;gap:14px}
+.ctl label{display:block;font-weight:650;font-size:13.5px;margin-bottom:5px}
+.ctl label .v{float:right;color:var(--blue)}
+.ctl .hint{font-size:12.5px;color:var(--dim);margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--blue);height:36px}
+/* results */
+.rgrid{display:grid;gap:12px}
+.rgrid>*{min-width:0}
+.chart{width:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12.5px;color:var(--mut);margin:4px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:14px;height:3px;border-radius:2px;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:650;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.best td{background:rgba(90,169,255,.07)}
+.ci{color:var(--dim);font-size:11px}
+.note{font-size:12.5px;color:var(--dim);margin:8px 0 0}
+.callout{border-left:3px solid var(--blue);padding:8px 11px;background:var(--bluebg);border-radius:0 8px 8px 0;font-size:13.5px;color:#d3e6ff}
+/* trial */
+.tstart{display:grid;gap:10px}
+.tbar{display:flex;align-items:center;gap:10px}
+.tclock{font-size:24px;font-weight:800;min-width:62px}
+.tstat{font-size:12.5px;color:var(--mut);line-height:1.3}
+#tmap{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r);background:#0e1b18}
+.tlist{display:grid;gap:8px;min-height:120px}
+.tcard{border:1px solid var(--line2);border-radius:10px;background:var(--bg2);padding:10px 12px;position:relative;overflow:hidden;text-align:left;width:100%}
+.tcard.cb{border-left:4px solid var(--red)}
+.tcard.op{border-color:var(--blue);background:#0f1f2f}
+.tcard .th{display:flex;gap:8px;align-items:center;font-weight:750;font-size:13px}
+.tcard .tt{margin-top:3px;font-size:14.5px;color:#dbe4ec}
+.tcard .tf{margin-top:7px;font-size:14.5px;background:#0a1116;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:#fff}
+.tcard .ch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.tcard .ch button{min-height:48px;padding:8px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);font-weight:700;line-height:1.2}
+.tcard .ch button:active{background:#26405a}
+.tcard .tb{position:absolute;left:0;bottom:0;height:3px;background:var(--red)}
+.tcard.closed{cursor:pointer;min-height:56px}
+.tcard.closed .tf,.tcard.closed .ch{display:none}
+.tcard .open{font-size:12.5px;color:var(--blue);margin-left:auto;font-weight:650}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;max-width:92vw;width:440px;padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600;display:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast.on{display:block}
+.toast.good{background:#123a2b;border:1px solid var(--teal);color:#c8f7e4}
+.toast.bad{background:#3a1717;border:1px solid var(--red);color:#ffd1d1}
+.overlay{position:fixed;inset:0;z-index:50;background:#05080c;display:none;place-items:center;padding:18px}
+.overlay.on{display:grid}
+.overlay .in{max-width:440px;width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:18px}
+.overlay .opts{display:grid;gap:8px;margin-top:12px}
+.overlay .opts button{min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:700;text-align:left}
+.rescard{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tlx{display:grid;gap:10px;margin:12px 0 4px}
+.tlx label{font-size:13.5px;font-weight:650}
+.tlx .ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);margin-top:-6px}
+/* method */
+.flow{display:grid;gap:8px}
+.fnode{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 12px}
+.fnode b{display:block;font-size:14px}.fnode span{font-size:12.5px;color:var(--mut)}
+.farrow{font-size:12px;color:var(--dim);padding-left:16px}
+.fsplit{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alist{display:grid;grid-template-columns:1fr auto;font-size:13.5px}
+.alist div{padding:7px 0;border-bottom:1px solid var(--line)}
+.alist div:nth-child(even){text-align:right;color:var(--blue);font-variant-numeric:tabular-nums;padding-left:10px}
+footer{border-top:1px solid var(--line);padding:16px 0 40px;color:var(--dim);font-size:12.5px}
+@media (min-width:900px){
+ .two{grid-template-columns:1.3fr 1fr;align-items:start}
+ .rgrid{grid-template-columns:1fr 1fr}
+ .rgrid .wide{grid-column:1/-1}
+ .tstart{max-width:760px}
+}
+@media (max-width:520px){.bar .clock{display:none}.lede .l2,.anscap .l2{display:none}.bar{flex-wrap:nowrap}}
+@media (max-width:400px){
+ .kpi b{font-size:18px}.kpi span{font-size:11.5px}.kpis{gap:6px}.kpi{padding:8px}
+ .ans b{font-size:21px}.ans span{font-size:11.5px}.ans{padding:8px 9px}
+ .lede{font-size:14.5px}
+ .seg button{padding:8px 8px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="brand"><i></i>Kalimba · Human–agent teaming testbed</div>
+ <h1>One Soldier, Many Agents</h1>
+ <p class="lede">How many drones, ground robots, sensors and AI agents can one operator supervise before critical calls get missed?<span class="l2"> And which safeguards raise that number without hiding new risk?</span></p>
+ <div class="answer">
+  <div class="ans a1"><b class="num">6</b><span>agents if every call waits in arrival order</span></div>
+  <div class="ans a2"><b class="num">7–8</b><span>agents if AI triage puts urgent calls first</span></div>
+  <div class="ans a3"><b class="num">15</b><span>agents if agents also act alone when sure</span></div>
+ </div>
+ <p class="anscap">Agents per operator with no more than 5% of critical calls missed.<span class="l2"> Simulated: 100 eight-hour shifts per team size, placeholder operator values.</span><span class="l3"> Simulated data.</span></p>
+</div></header>
+
+<nav class="tabs" role="tablist"><div class="wrap">
+ <button class="tab" role="tab" data-v="watch" aria-selected="true">Watch</button>
+ <button class="tab" role="tab" data-v="trial" aria-selected="false">Try it</button>
+ <button class="tab" role="tab" data-v="results" aria-selected="false">Results</button>
+ <button class="tab" role="tab" data-v="method" aria-selected="false">Method</button>
+</div></nav>
+
+<main class="wrap">
+<!-- ============ WATCH ============ -->
+<section class="view on" id="v-watch">
+ <div class="wv">
+ <div class="story">
+  <div class="steps" id="steps"></div>
+  <div class="cap" id="cap">
+   <div class="k" id="capk"></div>
+   <h2 id="capt"></h2>
+   <p id="capp"></p>
+   <div class="res" id="capres"></div>
+   <div class="capnav"><button class="btn" id="prev">Back</button><button class="btn pri" id="next">Next</button></div>
+  </div>
+  <details class="setup" id="setup">
+   <summary>Set up your own team</summary>
+   <div class="ctl">
+    <div><label for="n">Agents supervised <span class="v num" id="nv">12</span></label><input type="range" id="n" min="2" max="24" value="12"></div>
+    <div><label>How calls reach the operator</label>
+     <div class="seg full" id="route"><button data-v="FIFO">Arrival order</button><button data-v="PRIORITY">AI triage</button><button data-v="DELEGATE">Agents act when sure</button></div>
+     <div class="hint" id="routehint"></div></div>
+    <div><label>Check on what agents did alone</label>
+     <div class="seg full" id="check"><button data-v="none">None</button><button data-v="fixed">Fixed 30%</button><button data-v="load">When operator has slack</button></div>
+     <div class="hint" id="checkhint"></div></div>
+    <div><label>Overconfident agents</label>
+     <div class="seg full" id="badc"><button data-v="0">None</button><button data-v="0.25">1 in 4</button><button data-v="0.5">1 in 2</button></div>
+     <div class="hint">An overconfident agent rates itself well above its real ability, so it acts on calls it should pass up.</div></div>
+    <div><label>Operator</label>
+     <div class="seg full" id="oper"><button data-v="1">Tires under load</button><button data-v="0">Never tires</button></div>
+     <div class="hint">Above 70% busy, a tiring operator slows down (up to 45%) and makes more mistakes (2% rising to 11%).</div></div>
+    <button class="btn" id="reseed">Run a different shift</button>
+   </div>
+  </details>
+ </div>
+
+ <div class="console">
+  <div class="bar">
+   <button class="iconbtn" id="play" aria-label="Pause"><svg viewBox="0 0 24 24" id="playic"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+   <button class="iconbtn" id="restart" aria-label="Replay from start"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+   <div class="clock num" id="clock">0:00 into shift<small>of 8 hours</small></div>
+   <div class="grow"></div>
+   <div class="seg" id="speed" aria-label="Playback speed"><button data-v="60">60×</button><button data-v="240">240×</button><button data-v="960">960×</button><button data-v="end">End</button></div>
+  </div>
+  <div class="mapbox">
+   <canvas id="map" aria-label="Map of the agents and the operator"></canvas>
+   <div class="hud"><div class="l">CRITICAL MISSED</div><div class="v num" id="hudm">0</div></div>
+   <div class="hudr"><div class="v num" id="hudt">1800L</div><div class="l" id="hudq">0 WAITING</div></div>
+  </div>
+  <div class="legendrow"><span><i class="dot" style="background:var(--red)"></i>critical call waiting</span><span><i class="dot" style="background:#d2dbe3"></i>routine call</span><span><i class="dot" style="background:var(--teal)"></i>agent acted alone</span><span><i class="dot" style="background:var(--amber)"></i>acting alone revoked</span><span class="dim">UAS drone · UGV ground robot · UGS ground sensor · OP operator</span></div>
+  <div class="panel" id="endp"></div>
+  <div class="kpis">
+   <div class="kpi"><b class="num" id="k2">–</b><span>routine calls answered within 10 min</span></div>
+   <div class="kpi teal"><b class="num" id="k3">0</b><span>calls agents handled alone</span></div>
+   <div class="kpi"><b class="num" id="k4">–</b><span id="k4l">overconfident agents caught</span></div>
+  </div>
+  <div class="load">
+   <div class="loadtop"><b>Operator busy, last 10 min</b><span class="num" id="loadv">0%</span></div>
+   <div class="gauge"><i id="gauge"></i><div class="mark"></div></div>
+   <div class="loadnote" id="loadnote">Amber line: 70%. Above it, a real operator slows down and makes more mistakes.</div>
+  </div>
+  <div class="two">
+   <div class="panel queue"><h3><span>Operator's queue</span><span class="mut small num" id="qn">0 waiting</span></h3><div class="qlist" id="qlist"></div></div>
+   <div class="panel"><h3>Shift log</h3><div class="ticker" id="ticker"></div></div>
+  </div>
+ </div>
+ </div>
+</section>
+
+<!-- ============ TRIAL ============ -->
+<section class="view" id="v-trial">
+ <div id="tintro" class="tstart">
+  <div class="panel">
+   <h2>Be the operator for 90 seconds</h2>
+   <p class="mut" style="margin:6px 0 10px">You supervise six agents. Tap a call to open it, read it, and make the call. Calls come about 12 times faster than in the model, and a critical call expires if you haven't opened it within 15 seconds (90 in the model). Twice, the screen goes dark and asks what you remember.</p>
+   <p class="mut" style="margin:0 0 12px">It's a small version of the console the proposed trials would use to measure how fast operators work, what switching between agents costs them, and what they keep track of.</p>
+   <div style="font-weight:700;font-size:13.5px;margin-bottom:6px">AI triage</div>
+   <div class="seg full" id="tbroker"><button data-v="1" aria-pressed="true">On: likely-urgent first</button><button data-v="0" aria-pressed="false">Off: arrival order</button></div>
+   <p class="small dim" style="margin:6px 0 0">The triage is usually right, not always. It can miss an urgent call or flag a routine one.</p>
+   <div style="margin-top:12px"><button class="btn pri" id="tgo" style="width:100%;min-height:50px">Start the shift</button></div>
+  </div>
+ </div>
+ <div id="trun" style="display:none;min-height:100vh;align-content:start" class="tstart">
+  <div class="tbar"><div class="tclock num" id="tclock">1:30</div><div class="tstat num grow" id="tstat"></div><button class="linkbtn" id="tquit">End early</button></div>
+  <canvas id="tmap" aria-label="Map of your six agents"></canvas>
+  <div class="tlist" id="tlist"></div>
+ </div>
+ <div id="tres" style="display:none" class="tstart"></div>
+ <div class="overlay" id="probe"><div class="in" id="probein"></div></div>
+ <div class="toast" id="toast"></div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section class="view" id="v-results">
+ <p class="mut" style="margin:0 0 12px;font-size:14px">All figures are simulated, with placeholder operator values that the proposed trials would replace with measured ones. Bands and ± show 95% intervals across shifts.</p>
+ <div class="rgrid">
+  <div class="panel wide">
+   <h3>1. Fan-out: critical calls missed as agents are added</h3>
+   <div class="legend"><span><i class="sw" style="background:var(--red)"></i>Arrival order</span><span><i class="sw" style="background:var(--amber)"></i>AI triage</span><span><i class="sw" style="background:var(--teal)"></i>Agents act when sure</span><span><i class="sw" style="background:#8a98a6;height:2px"></i>5% limit</span></div>
+   <svg class="chart" id="c1" role="img" aria-label="Fan-out curve"></svg>
+   <div class="bar" style="margin-top:8px"><div class="seg" id="tirebtn"><button data-v="1" aria-pressed="true">Operator tires</button><button data-v="0">Never tires</button></div></div>
+   <p class="note" id="c1note"></p>
+  </div>
+  <div class="panel">
+   <h3>2. Trust stress test: 12 agents, 3 of them overconfident</h3>
+   <div class="legend"><span><i class="sw" style="background:var(--amber)"></i>AI triage only</span><span><i class="sw" style="background:var(--teal)"></i>Act when sure, no check</span><span><i class="sw" style="background:var(--violet)"></i>Fixed 30% check</span><span><i class="sw" style="background:var(--blue)"></i>Check when operator has slack</span></div>
+   <svg class="chart" id="c2" role="img" aria-label="Trust stress test"></svg>
+   <p class="note">Across: how far the three bad agents overrate themselves (added to a 0–1 confidence). Acting alone with no check gets worse fast. A fixed check costs so much operator time that it pushes the operator into overload. Checking only when the operator has slack holds misses near 8%. AI triage alone ignores agent confidence, so it stays flat at 14.8%.</p>
+  </div>
+  <div class="panel">
+   <h3>3. What moves the answer most</h3>
+   <svg class="chart" id="c4" role="img" aria-label="Sensitivity of fan-out to each assumption"></svg>
+   <p class="note">Fan-out (agents at ≤5% critical missed) when agents act when sure, as each placeholder value moves between a low and a high setting, others held fixed. 40 shifts per point. How well agents judge themselves matters most: at high noise, misses stay above 5% at every team size. Time per request and switching cost come next, and those are exactly what the trials measure.</p>
+  </div>
+  <div class="panel">
+   <h3>4. Which mistake hurts which design (12 agents)</h3>
+   <table><thead><tr><th>Error level</th><th class="n">AI triage</th><th class="n">Act when sure</th></tr></thead><tbody id="errtab"></tbody></table>
+   <p class="note">Critical calls missed. A noisy triage hurts ranking but barely touches agents acting alone, because few calls reach it. Agents that misjudge themselves do the reverse. Each design needs its own safeguard.</p>
+  </div>
+  <div class="panel">
+   <h3>5. Safeguard ledger: 12 agents, 3 overconfident</h3>
+   <div style="overflow-x:auto"><table><thead><tr><th>Design</th><th class="n">Critical missed</th><th class="n">Routine on time</th><th class="n">Busy</th></tr></thead><tbody id="ledger"></tbody></table></div>
+   <p class="note">The slack-based check reviews 30% of what agents did alone while the operator is under 55% busy, 3% otherwise. Better, not solved: the remaining misses happen before an agent's first mistake is caught. The next safeguard to test is probation, where new agents earn the right to act alone after clean reviews. At 8 agents the slack-based check already gets under the line (4.4%).</p>
+  </div>
+  <div class="panel wide">
+   <p class="small mut" style="margin:0"><b style="color:var(--ink)">Sources.</b> Charts 2, 4 and 5 and the story's figures are the white paper's (10 shifts per point). Chart 1 reruns the same model with 100 shifts at every team size from 4 to 24, which tightens the fan-out estimate; the paper's 10-shift points fall within its noise. Chart 3 uses 40 shifts per point. "Fan-out" here means agents per operator at a set miss rate, a miss-rate version of the neglect-time measure in earlier supervisory-control work; the 5% limit is a working value, and the real one would be set with the Army for the chosen team.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ METHOD ============ -->
+<section class="view" id="v-method">
+ <div class="rgrid">
+  <div class="panel wide">
+   <h3>What happens to every call</h3>
+   <div class="flow">
+    <div class="fnode"><b>1. An agent needs a decision</b><span>About every 6 minutes per agent. 15% are critical.</span></div>
+    <div class="farrow">↓ it rates its own confidence</div>
+    <div class="fsplit">
+     <div class="fnode" style="border-color:rgba(55,211,155,.5)"><b>Sure (≥ 0.70)</b><span>If allowed, it acts alone: right or wrong. Some of these go to the operator for a check.</span></div>
+     <div class="fnode"><b>Not sure</b><span>The call goes to the operator's queue, in arrival order or ranked by AI triage.</span></div>
+    </div>
+    <div class="farrow">↓</div>
+    <div class="fnode" style="border-color:rgba(90,169,255,.5)"><b>2. The operator works the queue</b><span>Median 20 s per call, plus 8 s to switch to a different agent. A critical call counts as met only if started within 90 s. Above 70% busy, slower and more mistakes.</span></div>
+    <div class="farrow">↓</div>
+    <div class="fnode" style="border-color:rgba(185,147,255,.5)"><b>3. Checks build or remove trust</b><span>If a check finds an agent acted wrongly, that agent loses the right to act alone for the rest of the shift.</span></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h3>Model values (placeholders)</h3>
+   <div class="alist">
+    <div>Shift length</div><div>8 hours</div>
+    <div>Each agent asks for a decision</div><div>every ~6 min</div>
+    <div>Calls that are critical</div><div>15%</div>
+    <div>Critical call must be started within</div><div>90 s</div>
+    <div>Operator time per call (median)</div><div>20 s</div>
+    <div>Extra time to switch agents</div><div>8 s</div>
+    <div>Routine calls an agent could solve alone</div><div>70%</div>
+    <div>Agent acts alone at confidence</div><div>≥ 0.70</div>
+    <div>Operator overload starts at</div><div>70% busy</div>
+    <div>Fully busy: slower / error rate</div><div>+45% / 11%</div>
+   </div>
+   <p class="note">Assumed values, chosen to be plausible for a supervision console. Replacing them with measured values for a specific Army team is the point of the proposed work; chart 3 on the Results tab shows which ones matter most.</p>
+  </div>
+  <div class="panel">
+   <h3>What the proposed work adds</h3>
+   <ol style="margin:0;padding-left:20px;display:grid;gap:8px;color:#d0dbe5;font-size:14px">
+    <li><b>An Army case.</b> With DEVCOM Analysis Center, pick one human-agent team (for example a robotic vehicle section, a small drone team, or a sensor network) and set its call types, deadlines and acceptable miss rate.</li>
+    <li><b>Measure real operators.</b> 20–30 participants on a console like "Try it", under an approved protocol: speed, switching cost, errors under load, situation-awareness probes and workload ratings.</li>
+    <li><b>Score the designs.</b> Fan-out curve, trust stress test and safeguard ledger for that team, including probation and slack-based checks.</li>
+    <li><b>Validate and hand over.</b> Predict a harder condition before running it, then train analysts on the open toolkit.</li>
+   </ol>
+  </div>
+  <div class="panel wide">
+   <h3>What this is, and what it isn't</h3>
+   <p class="mut small" style="margin:0">A discrete-event simulation of one operator and many agents, matching the model in the white paper. Every number on this page is simulated; no operators or Soldiers have used this console yet. In the white paper the AI triage is called the broker. The live console plays one shift at a time, so its numbers vary from shift to shift. The page runs entirely in your browser and sends nothing anywhere.</p>
+  </div>
+ </div>
+</section>
+</main>
+<footer><div class="wrap">Kalimba LLC · Prototype for DEVCOM Analysis Center BAA-011, Humans in Multi-Agent Systems · Simulated data only · tigh@ovoa.ai</div></footer>
+
 <script>
-function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
-function normal(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-const clip=x=>Math.max(0,Math.min(1,x));
-function sim(n,policy,badShare,audit,seed){const r=rng(seed*7919+n*31+1),T=8*3600,ev=[];const nb=Math.round(n*badShare),bad=new Set();while(bad.size<nb)bad.add(Math.floor(r()*n));
- for(let a=0;a<n;a++){let t=-Math.log(r())*360;while(t<T){const crit=r()<0.15,selfok=!crit&&r()<0.7;const p=clip((crit?0.8:0.2)+normal(r)*0.15);const conf=clip((selfok?0.85:0.35)+normal(r)*0.12+(bad.has(a)?0.35:0));ev.push([t,a,crit,p,selfok,conf]);t+=-Math.log(r())*360}}
- ev.sort((x,y)=>x[0]-y[0]);let pend=[],busyUntil=0,last=-1,miss=0,ctot=0,rtot=0,rok=0,busy=0,i=0,now=0;const strikes={},rev=new Set();
- while((i<ev.length||pend.length)&&now<T){if(!pend.length&&i<ev.length)now=Math.max(now,ev[i][0]);
-  while(i<ev.length&&ev[i][0]<=Math.max(now,busyUntil)){const [t,a,crit,p,selfok,conf]=ev[i++];ctot+=crit;rtot+=!crit;
-   if((policy==='DELEGATE'||policy==='AUDIT')&&conf>=0.7&&!rev.has(a)){const wrong=crit||!selfok;if(crit)miss++;if(!wrong)rok++;
-     if(policy==='AUDIT'&&r()<audit)pend.push([t,a,false,0.5,'audit',wrong]);continue}
-   pend.push([t,a,crit,p,'req',false])}
-  if(!pend.length){if(i<ev.length){now=ev[i][0];continue}break}
-  now=Math.max(now,busyUntil);pend=pend.filter(e=>{if(e[2]&&now-e[0]>90){miss++;return false}return true});if(!pend.length)continue;
-  if(policy==='FIFO')pend.sort((x,y)=>x[0]-y[0]);else pend.sort((x,y)=>(y[3]-x[3])||(x[0]-y[0]));
-  const [t,a,crit,p,kind,wrong]=pend.shift();const sv=Math.exp(Math.log(20)+0.4*normal(r))+(a!==last?8:0);busy+=sv;busyUntil=now+sv;last=a;
-  if(kind==='audit'){if(wrong){strikes[a]=(strikes[a]||0)+1;if(strikes[a]>=1)rev.add(a)}continue}
-  if(crit&&busyUntil-t>110)miss++;if(!crit&&busyUntil-t<=600)rok++}
- return{miss:miss/Math.max(1,ctot),routine:rok/Math.max(1,rtot),busy:Math.min(1,busy/T),rev,bad,n}}
-const $=id=>document.getElementById(id);let seed=1;
-const DESC={FIFO:'Every request queues for the operator in arrival order.',PRIORITY:'An AI broker scores each request and puts likely-critical ones first.',DELEGATE:'Agents handle requests they are at least 70% sure they can solve; the rest are ranked by the broker.',AUDIT:'As above, but the broker sends a share of self-handled requests to the operator for a spot-check; one wrong call revokes that agent\'s self-handling.'};
-function avg(n,pol,b,a){let m=0,r=0,bz=0;for(let s=0;s<3;s++){const x=sim(n,pol,b,a,seed+s);m+=x.miss;r+=x.routine;bz+=x.busy}return[m/3,r/3,bz/3]}
-const pct=x=>Math.round(x*1000)/10+'%';
-function draw(){const n=+$('n').value,pol=$('pol').value,b=+$('bad').value/100,a=+$('aud').value/100;
- $('nv').textContent=n;$('bv').textContent=Math.round(b*100)+'%';$('av').textContent=Math.round(a*100)+'%';$('poldesc').textContent=DESC[pol];
- const x=sim(n,pol,b,a,seed);$('k1').textContent=pct(x.miss);$('k2').textContent=pct(x.routine);$('k3').textContent=pct(x.busy);$('k4').textContent=(pol==='AUDIT'?x.rev.size:'-');
- const ags=$('ags');ags.innerHTML='';for(let i=0;i<n;i++){const d=document.createElement('div');d.className='ag'+(x.bad.has(i)?' bad':'')+(x.rev.has(i)?' rev':'');d.innerHTML=`<div class="d">&#9679;</div>Agent ${i+1}`;ags.appendChild(d)}
- const tb=document.querySelector('#tab tbody');tb.innerHTML='';for(const p of ['FIFO','PRIORITY','DELEGATE','AUDIT']){const [m,r,bz]=avg(n,p,b,a);const tr=document.createElement('tr');tr.innerHTML=`<td>${$('pol').querySelector(`option[value=${p}]`).textContent}</td><td>${pct(m)}</td><td>${pct(r)}</td><td>${pct(bz)}</td>`;tb.appendChild(tr)}
- const cv=$('cv'),R=devicePixelRatio||1;cv.width=cv.clientWidth*R;cv.height=180*R;const c=cv.getContext('2d');c.scale(R,R);const W=cv.clientWidth,H=180;
- const xs=[2,4,6,8,10,12,14,16,18,20,22,24],ys=xs.map(k=>avg(k,pol,b,a)[0]);const px=k=>40+(k-2)/22*(W-56),py=v=>H-24-Math.min(v,0.5)/0.5*(H-40);
- c.strokeStyle='#d9e1e7';c.fillStyle='#5b6b78';c.font='11px system-ui';for(const v of [0,0.1,0.2,0.3,0.4,0.5]){c.beginPath();c.moveTo(40,py(v));c.lineTo(W-16,py(v));c.stroke();c.fillText(Math.round(v*100)+'%',6,py(v)+4)}
- xs.forEach(k=>c.fillText(k,px(k)-6,H-8));c.strokeStyle='#1f4e79';c.lineWidth=2;c.beginPath();xs.forEach((k,i)=>i?c.lineTo(px(k),py(ys[i])):c.moveTo(px(k),py(ys[i])));c.stroke();
- c.fillStyle='#b23a3a';c.beginPath();c.arc(px(n),py(avg(n,pol,b,a)[0]),5,0,7);c.fill();c.lineWidth=1}
-['n','pol','bad','aud'].forEach(id=>$(id).addEventListener('input',draw));$('run').onclick=()=>{seed++;draw()};addEventListener('resize',draw);draw();
-</script></body></html>
+// ---- Simulation engine: JS port of round2.py (white paper model) with an event log for playback ----
+function mulberry(seed){let a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function makeRng(seed){const u=mulberry(seed*2654435761+12345);let spare=null;
+ const r={random:u,normal(m,s){if(spare!==null){const z=spare;spare=null;return m+s*z}let x,y,q;do{x=u()*2-1;y=u()*2-1;q=x*x+y*y}while(q>=1||q===0);const f=Math.sqrt(-2*Math.log(q)/q);spare=y*f;return m+s*x*f},
+ exp(mean){return -Math.log(1-u())*mean},lognormal(mu,s){return Math.exp(r.normal(mu,s))}};return r}
+const clip01=x=>x<0?0:x>1?1:x;
+function simulate(o){
+ const n=o.n,policy=o.policy,seed=o.seed||0,bN=o.bNoise??0.15,aN=o.aNoise??0.12,badShare=o.badShare||0,bias=o.bias??0.35,
+  audit=o.audit??0.3,strikes=o.strikes||1,human=o.human!==false,adaptive=!!o.adaptive,T=o.T||8*3600,log=!!o.log,knee=o.knee??0.7,DL=o.deadline??90,SW=o.sw??8,MED=o.med??20,RQ=o.req??360,CP=o.critP??0.15;
+ const r=makeRng(seed*1009+n*17+7);
+ const bad=new Set();const nb=Math.round(n*badShare);if(nb>0){const idx=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}idx.slice(0,nb).forEach(x=>bad.add(x))}
+ const ev=[];
+ for(let a=0;a<n;a++){let t=r.exp(RQ);while(t<T){const crit=r.random()<CP,selfok=!crit&&r.random()<0.7;
+   const p=clip01((crit?0.8:0.2)+r.normal(0,bN));const conf=clip01((selfok?0.85:0.35)+r.normal(0,aN)+(bad.has(a)?bias:0));
+   ev.push({t,a,crit,p,selfok,conf,id:ev.length,tpl:Math.floor(r.random()*1e6)});t+=r.exp(RQ)}}
+ ev.sort((x,y)=>x.t-y.t);
+ const L=log?[]:null,svc=log?[]:null;
+ let pend=[],free=0,last=-1,miss=0,ctot=0,rtot=0,rok=0,busy=0,hist=[],strk={},rev=new Set(),operErr=0,i=0,now=0,selfN=0,selfWrong=0,audits=0;
+ const util=(now)=>{hist=hist.filter(h=>h[1]>now-600);let s=0;for(const h of hist)s+=Math.min(h[1],now)-Math.max(h[0],now-600);return s/600};
+ while(i<ev.length||pend.length){
+  if(!pend.length)now=Math.max(now,ev[i].t);
+  now=Math.max(now,free);
+  while(i<ev.length&&ev[i].t<=now){const e=ev[i++];ctot+=e.crit;rtot+=!e.crit;
+   if((policy==='DELEGATE'||policy==='AUDIT')&&e.conf>=0.7&&!rev.has(e.a)){
+    const wrong=e.crit||!e.selfok;selfN++;if(wrong)selfWrong++;
+    if(e.crit)miss++;else if(e.selfok)rok++;
+    let ar=audit;if(adaptive){ar=util(now)<0.55?audit:0.03}
+    const au=policy==='AUDIT'&&r.random()<ar;
+    if(L)L.push({t:e.t,k:'self',e,wrong,au});
+    if(au)pend.push({t:e.t,a:e.a,crit:false,p:0.5,kind:'audit',wrong,e});
+    continue}
+   pend.push({t:e.t,a:e.a,crit:e.crit,p:e.p,kind:'req',e});if(L)L.push({t:e.t,k:'queue',e})}
+  if(!pend.length){if(i<ev.length)continue;break}
+  if(now>=T)break;
+  const keep=[];for(const q of pend){if(q.crit&&now-q.t>DL){miss++;if(L)L.push({t:q.t+DL,k:'expire',e:q.e})}else keep.push(q)}pend=keep;
+  if(!pend.length)continue;
+  if(policy==='FIFO')pend.sort((x,y)=>x.t-y.t);else pend.sort((x,y)=>(y.p-x.p)||(x.t-y.t));
+  const q=pend.shift();
+  const u=util(now);const over=human?Math.max(0,u-knee):0;
+  const sv=(r.lognormal(Math.log(MED),0.4)+(q.a!==last?SW:0))*(1+1.5*over);
+  const sw=q.a!==last;busy+=sv;hist.push([now,now+sv]);free=now+sv;last=q.a;
+  if(q.kind==='audit'){let rv=false;audits++;if(q.wrong){strk[q.a]=(strk[q.a]||0)+1;if(strk[q.a]>=strikes&&!rev.has(q.a)){rev.add(q.a);rv=true}}
+   if(L){L.push({t:now,k:'start',q,end:free,sw,over});L.push({t:free,k:'auditDone',q,caught:q.wrong,rv})}if(svc)svc.push([now,free]);continue}
+  const err=human?0.02+0.3*over:0;let ok=true;
+  if(q.crit){if(r.random()<err){miss++;operErr++;ok=false}}
+  else{const roll=r.random();if(free-q.t<=600&&roll>=err)rok++;else ok=false}
+  if(L){L.push({t:now,k:'start',q,end:free,sw,over});L.push({t:free,k:'done',q,ok,over,late:!q.crit&&free-q.t>600})}if(svc)svc.push([now,free]);
+ }
+ const left=pend.filter(q=>q.crit&&q.kind==='req');miss+=left.length;if(L)left.forEach(q=>L.push({t:T,k:'expire',e:q.e,end:true}));
+ if(L)L.sort((x,y)=>x.t-y.t||(x.k==='start'?1:0)-(y.k==='start'?1:0));
+ return{miss:miss/Math.max(1,ctot),routine:rok/Math.max(1,rtot),busy:Math.min(1,busy/T),revoked:rev.size,rev,bad,operErr,ctot,rtot,missN:miss,selfN,selfWrong,audits,log:L,svc,n};
+}
+function agg(o,seeds=10){const xs=[];for(let s=0;s<seeds;s++)xs.push(simulate({...o,seed:s}));const m=k=>xs.reduce((a,x)=>a+x[k],0)/xs.length;
+ const ci=k=>{const mu=m(k);const v=xs.reduce((a,x)=>a+(x[k]-mu)**2,0)/(xs.length-1);return 1.96*Math.sqrt(v/xs.length)};
+ return{miss:m('miss'),missCI:ci('miss'),routine:m('routine'),busy:m('busy'),revoked:m('revoked')}}
+
+
+const PAPER={"curve":{"FIFO":{"4":[1.6,1.2,98,31,0.0],"6":[3.2,1.3,97,48,0.0],"8":[25.1,6.4,94,71,0.0],"10":[87.4,4.6,54,97,0.0],"12":[97.4,0.9,10,99,0.0],"16":[98.8,0.4,4,100,0.0],"20":[99.2,0.3,2,100,0.0],"24":[99.6,0.3,2,100,0.0]},"PRIORITY":{"4":[1.3,1.2,98,31,0.0],"6":[2.6,0.9,97,48,0.0],"8":[7.8,1.9,87,78,0.0],"10":[13.4,1.9,63,98,0.0],"12":[14.3,2.1,49,99,0.0],"16":[16.5,1.5,34,100,0.0],"20":[16.7,1.1,24,100,0.0],"24":[19.8,1.2,18,100,0.0]},"DELEGATE":{"4":[2.0,1.6,99,14,0.0],"6":[1.2,0.9,99,22,0.0],"8":[2.5,1.1,99,31,0.0],"10":[1.7,0.5,99,38,0.0],"12":[3.0,0.5,99,46,0.0],"16":[7.2,1.1,97,71,0.0],"20":[16.4,1.8,87,97,0.0],"24":[18.8,1.1,80,99,0.0]}},"tireless":{"FIFO":{"8":[6.4,1.8,100,64,0.0],"12":[43.4,5.1,99,91,0.0],"20":[99.2,0.3,5,100,0.0]},"PRIORITY":{"8":[0.2,0.2,100,64,0.0],"12":[0.4,0.3,87,96,0.0],"20":[1.9,0.3,47,100,0.0]},"DELEGATE":{"8":[0.1,0.2,100,31,0.0],"12":[0.3,0.2,100,46,0.0],"20":[1.3,0.5,99,77,0.0]}},"bias":{"0.0":{"AUDIT_fixed30":[6.5,1.6,96,73,0.2],"AUDIT_adaptive":[3.6,0.9,99,57,0.1],"DELEGATE":[2.6,1.1,99,47,0.0]},"0.25":{"AUDIT_fixed30":[9.8,2.3,91,81,2.8],"AUDIT_adaptive":[7.4,1.2,97,60,2.1],"DELEGATE":[7.1,1.8,98,43,0.0]},"0.35":{"AUDIT_fixed30":[13.0,1.8,87,88,3.1],"AUDIT_adaptive":[8.4,1.8,95,66,2.9],"DELEGATE":[13.7,1.9,95,40,0.0]},"0.45":{"AUDIT_fixed30":[13.6,1.8,85,90,3.0],"AUDIT_adaptive":[8.6,1.9,95,66,2.9],"DELEGATE":[21.1,2.7,93,37,0.0]}},"biasP":{"0.15":[14.8,2.0,50,100,0.0],"0.25":[14.8,2.0,50,100,0.0],"0.35":[14.8,2.0,50,100,0.0],"0.45":[14.8,2.0,50,100,0.0]},"bn":{"0.15":{"PRIORITY":[14.3,2.1,49,99,0.0],"DELEGATE":[3.0,0.5,99,46,0.0]},"0.3":{"PRIORITY":[18.2,2.1,50,99,0.0],"DELEGATE":[3.2,0.7,99,46,0.0]},"0.45":{"PRIORITY":[26.9,2.2,52,99,0.0],"DELEGATE":[3.4,0.7,99,46,0.0]},"0.6":{"PRIORITY":[33.8,1.4,52,99,0.0],"DELEGATE":[3.5,0.7,99,46,0.0]}},"an":{"0.12":{"PRIORITY":[14.3,2.1,49,99,0.0],"DELEGATE":[3.0,0.5,99,46,0.0],"AUDIT":[6.8,1.6,96,71,0.0]},"0.22":{"PRIORITY":[14.3,2.1,49,99,0.0],"DELEGATE":[8.7,1.5,97,53,0.0],"AUDIT":[16.9,2.1,80,92,5.2]},"0.32":{"PRIORITY":[14.3,2.1,49,99,0.0],"DELEGATE":[16.7,1.1,94,54,0.0],"AUDIT":[19.3,1.7,67,96,10.1]},"0.42":{"PRIORITY":[14.3,2.1,49,99,0.0],"DELEGATE":[23.6,1.4,92,54,0.0],"AUDIT":[21.6,1.8,65,96,9.9]}},"n8":{"0.0":{"AUDIT_adaptive":[2.4,1.2,99,40,0.0],"DELEGATE":[2.4,1.2,99,31,0.0],"PRIORITY":[7.2,1.7,88,79,0.0]},"0.35":{"AUDIT_adaptive":[4.4,0.8,98,44,2.0],"DELEGATE":[13.5,1.5,95,26,0.0],"PRIORITY":[7.2,1.7,88,79,0.0]}},"dense":{"FIFO":{"4":[2.3,0.4,98,31],"5":[2.8,0.4,98,39],"6":[4.3,0.5,98,47],"7":[8.6,0.9,97,58],"8":[20.5,1.5,95,70],"9":[48.4,2.9,89,85],"10":[81.1,2.4,60,95],"11":[95.1,0.7,21,99],"12":[96.9,0.4,11,99],"13":[97.9,0.4,8,100],"14":[98.4,0.2,6,100],"15":[98.8,0.2,5,100],"16":[99,0.2,4,100],"17":[98.9,0.2,3,100],"18":[99.3,0.1,3,100],"19":[99.4,0.1,3,100],"20":[99.3,0.1,2,100],"21":[99.5,0.1,2,100],"22":[99.5,0.1,2,100],"23":[99.6,0.1,2,100],"24":[99.6,0.1,2,100]},"PRIORITY":{"4":[2.1,0.4,98,31],"5":[2.2,0.4,98,39],"6":[2.3,0.4,98,48],"7":[3.3,0.4,96,59],"8":[6.3,0.5,90,75],"9":[11.1,0.5,74,94],"10":[13.3,0.7,64,99],"11":[13,0.6,56,99],"12":[13.9,0.5,51,100],"13":[13.5,0.5,46,100],"14":[14.7,0.5,41,100],"15":[14.6,0.5,38,100],"16":[15.2,0.5,34,100],"17":[16,0.5,31,100],"18":[15.8,0.5,29,100],"19":[16.4,0.5,27,100],"20":[16.8,0.5,24,100],"21":[17.2,0.4,23,100],"22":[17.8,0.5,21,100],"23":[18.5,0.5,20,100],"24":[18.8,0.4,18,100]},"DELEGATE":{"4":[2.3,0.5,99,15],"5":[2.7,0.4,99,18],"6":[2.3,0.4,99,22],"7":[2.3,0.3,99,26],"8":[2.1,0.4,99,30],"9":[2.3,0.4,99,34],"10":[2.3,0.3,99,38],"11":[2.7,0.3,99,41],"12":[2.5,0.3,99,46],"13":[2.8,0.3,99,49],"14":[3.4,0.3,99,55],"15":[4.4,0.4,98,60],"16":[5.8,0.4,98,67],"17":[7.9,0.5,96,76],"18":[11.2,0.7,93,86],"19":[13.6,0.6,91,92],"20":[15.6,0.4,87,97],"21":[16.9,0.4,85,98],"22":[17,0.4,84,99],"23":[17.7,0.4,82,99],"24":[18.1,0.5,81,99]}},"sens":{"base":15.4,"rows":[{"lab":"Overload starts at (busy)","lo":13.5,"hi":17.6,"llo":"60%","lhi":"80%"},{"lab":"Critical deadline","lo":14.2,"hi":15.8,"llo":"60 s","lhi":"120 s"},{"lab":"Time per request","lo":19.5,"hi":12.5,"llo":"15 s","lhi":"25 s"},{"lab":"Switch cost","lo":17.8,"hi":13.4,"llo":"4 s","lhi":"12 s"},{"lab":"Agent asks for help every","lo":12.9,"hi":17.9,"llo":"5 min","lhi":"7 min"},{"lab":"Share of requests critical","lo":17.1,"hi":14.4,"llo":"10%","lhi":"20%"},{"lab":"Agent self-judgment noise","lo":17.7,"hi":0,"llo":"low","lhi":"high","never":1}]}};
+const P=PAPER;
+const $=id=>document.getElementById(id);
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+const f1=v=>(+v).toFixed(1);
+const fmtT=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`:`${m}:${String(ss).padStart(2,'0')}`};
+const hm=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+':'+String(m).padStart(2,'0')};
+const local=s=>{const t=(18*3600+s)%86400;return String(Math.floor(t/3600)).padStart(2,'0')+String(Math.floor(t%3600/60)).padStart(2,'0')+'L'};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+ if(b.dataset.v==='results')drawResults();if(b.dataset.v==='watch')resizeMap();});
+addEventListener('resize',()=>{if($('v-results').classList.contains('on'))drawResults()});
+
+/* ---------- agents & call wording ---------- */
+const TYPES=['UAS','UGV','UGS','UAS','AI','UGV'];
+function agentInfo(n){const cnt={},list=[];let ai=0;for(let i=0;i<n;i++){const t=TYPES[i%6];cnt[t]=(cnt[t]||0)+1;let name;
+ if(t==='AI'){const base=ai%2?'AI-LOG':'AI-INTEL';const k=Math.floor(ai/2)+1;name=base+(k>1?' '+k:'');ai++}else name=t+' '+cnt[t];list.push({type:t,name,sub:t==='AI'?(name.startsWith('AI-LOG')?'LOG':'INTEL'):''})}return list}
+const MSG={
+ UAS:{c:['1x PAX, possible weapon, vic Route BLUE. Track and report?','GPS lost, drifting toward boundary. Take manual, hover or RTB?','Vehicle closing on OP 2 at speed. Confirm and alert?','Possible hostile sUAS NE of OP. Confirm and report?'],
+      r:['Bingo battery (30%). RTB?','Sector 4 search complete, negative contact. Next sector?','Bridge imagery ready for review.','Winds rising. Approve lower altitude?']},
+ UGV:{c:['Possible IED indicator on route ahead. Halt and mark?','1x PAX in path, 15 m. Halt?','Acoustic: possible small-arms fire. Halt and report?','Link degrading. Lost-link plan is RETURN. Keep plan or hold?'],
+      r:['Obstacle on route. Reroute (+4 min)?','Waypoint 3 reached. Continue next leg?','Fuel for 2 h. Schedule resupply?','Soft ground ahead. Approve alternate route?']},
+ UGS:{c:['Footsteps at gap in wire, no patrol scheduled. Classify.','Vehicle at checkpoint, no traffic scheduled. Classify.'],
+      r:['Battery low. Log for replacement?','Likely animal. Dismiss?','Repeated wind false alarms. Lower sensitivity?']},
+ INTEL:{c:['Report: hostile sUAS activity 3 km east. Push to patrol leader?','Two reports conflict on enemy position. Which to trust?'],
+      r:['Shift intel summary drafted. Review?','Map update from new imagery. Approve?']},
+ LOG:{c:['Patrol reports casualty, requests CASEVAC routing. Approve route?'],
+      r:['Resupply request drafted. Approve?','Battery swap schedule updated. Approve?']}};
+function reqText(ag,e){const m=MSG[ag.type==='AI'?ag.sub:ag.type][e.crit?'c':'r'];return m[e.tpl%m.length]}
+
+/* ---------- story ---------- */
+const B35=P.bias['0.35'];
+const STORY=[
+ {k:'The problem',t:'12 agents, every call in arrival order',cfg:{n:12,route:'FIFO',check:'none',bad:0,human:1},
+  p:'One operator, twelve agents, an 8-hour shift. Every call waits in line in the order it arrived. The queue never clears, so critical calls time out while the operator works through routine ones. Watch the red count on the map.',
+  res:()=>[['bad',`${f1(P.curve.FIFO[12][0])}% of critical calls missed`],['bad',`operator ${P.curve.FIFO[12][3]}% busy`],['',`with 6 agents: ${f1(P.curve.FIFO[6][0])}% missed`]]},
+ {k:'Add AI triage',t:'AI triage puts likely-urgent calls first',cfg:{n:12,route:'PRIORITY',check:'none',bad:0,human:1},
+  p:'An AI scores each call and moves the likely-critical ones to the front. Misses drop sharply, but the operator is still swamped: ranking reorders the work without reducing it, and routine calls pile up for hours.',
+  res:()=>[['warn',`${f1(P.curve.PRIORITY[12][0])}% of critical calls missed`],['bad',`${P.curve.PRIORITY[12][2]}% of routine calls answered in 10 min`],['bad',`operator ${P.curve.PRIORITY[12][3]}% busy`]]},
+ {k:'Delegate',t:'Agents act alone when they are sure',cfg:{n:12,route:'DELEGATE',check:'none',bad:0,human:1},
+  p:'Each agent now handles a call itself when it is at least 70% sure, and passes up the rest. Watch the green flashes. The operator drops well below the overload line and almost nothing is missed.',
+  res:()=>[['ok',`${f1(P.curve.DELEGATE[12][0])}% of critical calls missed`],['ok',`${P.curve.DELEGATE[12][2]}% of routine calls on time`],['ok',`operator ${P.curve.DELEGATE[12][3]}% busy`]]},
+ {k:'The catch',t:'Three of the twelve agents are overconfident',cfg:{n:12,route:'DELEGATE',check:'none',bad:0.25,human:1},
+  p:'Acting alone is only as safe as each agent\u2019s judgment of itself. Here three agents rate themselves well above their real ability (dashed amber rings; the operator can\u2019t see this). They quietly act on critical calls they should have passed up.',
+  res:()=>[['bad',`${f1(B35.DELEGATE[0])}% of critical calls missed`],['',`operator only ${B35.DELEGATE[3]}% busy: the danger is invisible`]]},
+ {k:'A naive fix',t:'Check 30% of everything agents do alone',cfg:{n:12,route:'DELEGATE',check:'fixed',bad:0.25,human:1},
+  p:'Send 30% of what agents did alone to the operator for a check, and take away an agent\u2019s right to act alone after one wrong call. It catches the bad agents, but the checks cost so much time that the operator goes back into overload, and the gain disappears.',
+  res:()=>[['bad',`${f1(B35.AUDIT_fixed30[0])}% of critical calls missed`],['bad',`operator ${B35.AUDIT_fixed30[3]}% busy`],['',`${f1(B35.AUDIT_fixed30[4])} agents revoked on average (3 are actually bad)`]]},
+ {k:'Better, not solved',t:'Check only when the operator has slack',cfg:{n:12,route:'DELEGATE',check:'load',bad:0.25,human:1},
+  p:'Check 30% of what agents did alone while the operator is under 55% busy, and 3% otherwise. It still catches the bad agents without pushing the operator over the line. Misses fall by about a third, but stay above 5% at 12 agents; at 8 agents they drop under it. The misses left happen before the first catch, so the next safeguard to test is probation for new agents.',
+  res:()=>[['warn',`${f1(B35.AUDIT_adaptive[0])}% missed (from ${f1(B35.DELEGATE[0])}%)`],['ok',`operator ${B35.AUDIT_adaptive[3]}% busy`],['ok',`at 8 agents: ${f1(P.n8['0.35'].AUDIT_adaptive[0])}% missed`]]}
+];
+let step=0,cfg={...STORY[0].cfg},seed=3,custom=false;
+const stepsEl=$('steps');
+STORY.forEach((s,i)=>{const b=document.createElement('button');b.className='step';b.textContent=(i+1)+'. '+s.k;b.onclick=()=>goStep(i);stepsEl.appendChild(b)});
+{const b=document.createElement('button');b.className='step custom';b.textContent='Your own';b.onclick=()=>{$('setup').open=true;goCustom()};stepsEl.appendChild(b)}
+function goStep(i){step=i;custom=false;cfg={...STORY[i].cfg};renderStory();syncCtl();newRun(true)}
+function goCustom(){custom=true;renderStory();}
+function renderStory(){[...stepsEl.children].forEach((b,i)=>b.setAttribute('aria-current',custom?i===STORY.length:i===step));
+ if(custom){$('capk').textContent='Your own team';$('capt').textContent=describeCfg();$('capp').textContent='Change anything in "Set up your own team". The shift reruns with your settings. Ten-shift averages for the main settings are on the Results tab.';$('capres').innerHTML='';$('prev').disabled=false;$('prev').textContent='Back';$('next').textContent='Start the story again';return}
+ const s=STORY[step];$('capk').textContent=`Step ${step+1} of ${STORY.length} · ${s.k}`;$('capt').textContent=s.t;$('capp').textContent=s.p;
+ $('capres').innerHTML='<span class="reslab">Average of 10 simulated shifts:</span>'+s.res().map(([c,t])=>`<span class="pill ${c}">${t}</span>`).join('');
+ $('prev').disabled=step===0;$('next').textContent=step===STORY.length-1?'Set up your own':'Next';}
+$('prev').onclick=()=>{if(custom)return goStep(STORY.length-1);if(step>0)goStep(step-1)};
+$('next').onclick=()=>{if(custom)return goStep(0);if(step<STORY.length-1)goStep(step+1);else{$('setup').open=true;goCustom();$('setup').scrollIntoView({behavior:'smooth',block:'start'})}};
+function describeCfg(){const r={FIFO:'arrival order',PRIORITY:'AI triage',DELEGATE:'agents act when sure'}[cfg.route];
+ const c=cfg.route==='DELEGATE'?{none:', no check',fixed:', fixed 30% check',load:', check when operator has slack'}[cfg.check]:'';
+ const b=cfg.bad?`, ${cfg.bad===0.25?'1 in 4':'1 in 2'} overconfident`:'';return `${cfg.n} agents, ${r}${c}${b}${cfg.human?'':', operator never tires'}`}
+
+/* ---------- controls ---------- */
+function segInit(id,key,parse){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{cfg[key]=parse(b.dataset.v);custom=true;syncCtl();renderStory();newRun(true)})}
+segInit('route','route',v=>v);segInit('check','check',v=>v);segInit('badc','bad',parseFloat);segInit('oper','human',v=>+v);
+$('n').oninput=()=>{cfg.n=+$('n').value;$('nv').textContent=cfg.n;custom=true;renderStory();clearTimeout(window._nt);window._nt=setTimeout(()=>newRun(true),120)};
+$('reseed').onclick=()=>{seed++;newRun(true)};
+const RH={FIFO:'Every call waits in line in the order it arrived.',PRIORITY:'An AI scores each call and moves likely-critical ones to the front.',DELEGATE:'Agents handle a call themselves when at least 70% sure; AI triage ranks the rest.'};
+const CH={none:'Nobody reviews what agents do alone.',fixed:'30% of what agents do alone goes to the operator for a check. One wrong call revokes that agent\u2019s right to act alone.',load:'Checks 30% while the operator is under 55% busy, 3% otherwise. One wrong call revokes the right to act alone.'};
+function syncCtl(){$('n').value=cfg.n;$('nv').textContent=cfg.n;
+ const set=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==String(v)));
+ set('route',cfg.route);set('check',cfg.check);set('badc',cfg.bad);set('oper',cfg.human);
+ $('check').querySelectorAll('button').forEach(b=>b.disabled=cfg.route!=='DELEGATE');
+ $('routehint').textContent=RH[cfg.route];$('checkhint').textContent=cfg.route==='DELEGATE'?CH[cfg.check]:'Only applies when agents act when sure.';}
+
+/* ---------- playback ---------- */
+let jumping=false,run=null,agents=[],T=8*3600,simT=0,speed=240,playing=true,li=0,st=null,lastWall=0,ended=false;
+function newRun(autoplay){
+ const policy=cfg.route==='DELEGATE'&&cfg.check!=='none'?'AUDIT':cfg.route;
+ run=simulate({n:cfg.n,policy,seed,badShare:cfg.bad,bias:0.35,human:!!cfg.human,adaptive:cfg.check==='load',log:true});
+ agents=agentInfo(cfg.n);placeAgents();resetPlayback();playing=autoplay!==false;setPlayIcon();
+}
+function resetPlayback(){simT=0;li=0;ended=false;st={pend:new Map(),cur:null,missed:0,met:0,routOk:0,routTot:0,self:0,selfWrong:0,revoked:new Set(),audits:0,flash:{},ticks:[]};$('endp').classList.remove('on');renderPanels(true)}
+function addTick(t,cls,txt){st.ticks.unshift({t,cls,txt});if(st.ticks.length>5)st.ticks.length=5;}
+function step1(ev){const a=ev.e?ev.e.a:ev.q.a,ag=agents[a];
+ switch(ev.k){
+  case 'queue':st.pend.set(ev.e.id,{q:{t:ev.e.t,a,crit:ev.e.crit,p:ev.e.p,kind:'req',e:ev.e}});break;
+  case 'self':st.self++;if(!jumping)st.flash[a]={c:ev.wrong?'bad':'ok',w:performance.now()};
+   if(!ev.e.crit)st.routTot++;
+   if(ev.wrong){st.selfWrong++;if(ev.e.crit){st.missed++;addTick(ev.t,'bad',`${ag.name} acted alone on a critical call and got it wrong`)}}
+   else if(!ev.e.crit)st.routOk++;
+   if(ev.au)st.pend.set('a'+ev.e.id,{q:{t:ev.e.t,a,crit:false,p:0.5,kind:'audit',e:ev.e}});break;
+  case 'expire':st.pend.delete(ev.e.id);st.missed++;addTick(ev.t,'bad',ev.end?`${ag.name}: critical call still waiting at end of shift`:`${ag.name}: critical call waited 90 s, missed`);break;
+  case 'start':{const key=ev.q.kind==='audit'?'a'+ev.q.e.id:ev.q.e.id;st.pend.delete(key);st.cur={q:ev.q,start:ev.t,end:ev.end,over:ev.over};break}
+  case 'done':st.cur=null;if(ev.q.crit){if(ev.ok)st.met++;else{st.missed++;addTick(ev.t,'bad',ev.over>0&&cfg.human?`Overloaded operator mishandled a critical call from ${ag.name}`:`Operator error on a critical call from ${ag.name}`)}}
+   else{st.routTot++;if(ev.ok)st.routOk++}break;
+  case 'auditDone':st.cur=null;st.audits++;if(ev.rv){st.revoked.add(a);if(!jumping)st.flash[a]={c:'rev',w:performance.now()};addTick(ev.t,'vio',`Check caught ${ag.name} acting wrongly: right to act alone revoked${run.bad.has(a)?'':' (a sound agent, unlucky)'}`)}break;
+ }}
+function advanceTo(t){while(li<run.log.length&&run.log[li].t<=t)step1(run.log[li++]);simT=t;}
+function utilAt(t){let s=0;const a=t-600;for(let i=run.svc.length-1;i>=0;i--){const[x,y]=run.svc[i];if(y<a){if(x<a-200)break;continue}if(x>t)continue;s+=Math.min(y,t)-Math.max(x,a)}return Math.min(1,s/600)}
+function setPlayIcon(){$('playic').innerHTML=playing&&!ended?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 4l13 8-13 8z"/>';$('play').setAttribute('aria-label',playing&&!ended?'Pause':'Play')}
+$('play').onclick=()=>{if(ended){resetPlayback();playing=true}else playing=!playing;setPlayIcon()};
+$('restart').onclick=()=>{resetPlayback();playing=true;setPlayIcon()};
+$('speed').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='end'){jumping=true;advanceTo(T+1);jumping=false;finish();return}speed=+b.dataset.v;markSpeed();if(ended)resetPlayback();playing=true;setPlayIcon()});
+function markSpeed(){$('speed').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==String(speed)))}
+function finish(){ended=true;playing=false;setPlayIcon();simT=T;renderPanels(true);
+ const r=run,del=cfg.route==='DELEGATE',chk=del&&cfg.check!=='none';const caught=[...r.rev].filter(x=>r.bad.has(x)).length;
+ $('endp').innerHTML=`<h3 style="margin:0">End of shift</h3><div class="small mut">${describeCfg()} · one simulated shift</div>
+ <div class="endgrid">
+  <div><b class="num" style="color:${r.miss>0.05?'var(--red)':'var(--teal)'}">${pct(r.miss,1)}</b><span>critical calls missed (${r.missN} of ${r.ctot})</span></div>
+  <div><b class="num">${pct(r.routine)}</b><span>routine calls answered in 10 min</span></div>
+  <div><b class="num" style="color:${r.busy>0.7?'var(--red)':'inherit'}">${pct(r.busy)}</b><span>operator busy over the shift</span></div>
+  ${chk?`<div><b class="num">${caught} of ${r.bad.size}</b><span>overconfident agents caught${r.revoked-caught?`, ${r.revoked-caught} sound agent${r.revoked-caught>1?'s':''} revoked`:''}</span></div>`:del?`<div><b class="num">${r.selfN}</b><span>calls agents handled alone (${r.selfWrong} wrong)</span></div>`:`<div><b class="num">${r.ctot+r.rtot}</b><span>calls in the shift</span></div>`}
+ </div>
+ <div class="capnav"><button class="btn" id="eagain">Replay</button>${!custom&&step<STORY.length-1?'<button class="btn pri" id="enext">Next step</button>':'<button class="btn pri" id="eseed">Run another shift</button>'}</div>`;
+ $('endp').classList.add('on');
+ $('eagain').onclick=()=>{resetPlayback();playing=true;setPlayIcon()};
+ if($('enext'))$('enext').onclick=()=>{goStep(step+1);$('cap').scrollIntoView({behavior:'smooth',block:'nearest'})};if($('eseed'))$('eseed').onclick=()=>{seed++;newRun(true)};}
+
+/* ---------- map ---------- */
+const cv=$('map'),cx=cv.getContext('2d');let MW=0,MH=0,DPR=1,pos=[],bg=null;
+function resizeMap(){const w=cv.parentElement.clientWidth;if(!w)return;MW=w;MH=Math.round(Math.min(430,Math.max(270,w*0.66)));DPR=Math.min(2,devicePixelRatio||1);cv.width=MW*DPR;cv.height=MH*DPR;cv.style.height=MH+'px';bg=null;}
+addEventListener('resize',resizeMap);
+const CP={x:0.5,y:0.86};
+function placeAgents(){const by={};agents.forEach((a,i)=>(by[a.type]=by[a.type]||[]).push(i));pos=new Array(agents.length);
+ const uas=by.UAS||[],ugv=by.UGV||[],ugs=by.UGS||[],ai=by.AI||[];
+ uas.forEach((i,k)=>{const m=uas.length,row=k%2;pos[i]={type:'UAS',cx:0.1+0.8*(k+0.5)/m,cy:row?0.36:0.2,r:Math.min(0.07,0.38/m+0.02),ph:k*1.7,sp:0.35}});
+ ugv.forEach((i,k)=>{const m=ugv.length;const y=0.47+0.2*(m>1?k/(m-1):0.5);const span=0.22;const x0=0.06+(0.88-span)*((k*0.37)%1);pos[i]={type:'UGV',x0,x1:x0+span,y,ph:k*2.1,sp:0.12}});
+ ugs.forEach((i,k)=>{const m=ugs.length;const ang=Math.PI*(1.12+0.76*(m>1?k/(m-1):0.5));pos[i]={type:'UGS',x:CP.x+0.46*Math.cos(ang),y:CP.y+0.56*Math.sin(ang)}});
+ ai.forEach((i,k)=>{const side=k%2?1:-1,j=Math.floor(k/2);pos[i]={type:'AI',x:CP.x+side*(0.11+0.08*j),y:0.93}});}
+function drawBg(){bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const g=bg.getContext('2d');g.scale(DPR,DPR);
+ g.fillStyle='#0e1b18';g.fillRect(0,0,MW,MH);
+ g.strokeStyle='rgba(120,170,150,.07)';g.lineWidth=1;const s=Math.max(38,MW/12);
+ for(let x=0;x<MW;x+=s){g.beginPath();g.moveTo(x,0);g.lineTo(x,MH);g.stroke()}for(let y=0;y<MH;y+=s){g.beginPath();g.moveTo(0,y);g.lineTo(MW,y);g.stroke()}
+ g.strokeStyle='rgba(140,200,160,.09)';for(let k=0;k<6;k++){g.beginPath();for(let x=0;x<=MW;x+=8){const y=MH*(0.1+k*0.14)+Math.sin(x/MW*6+k)*MH*0.035+Math.sin(x/MW*13+k*2)*MH*0.012;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ g.strokeStyle='rgba(90,169,255,.38)';g.setLineDash([7,5]);g.lineWidth=2;g.beginPath();g.moveTo(0,MH*0.58);g.bezierCurveTo(MW*0.3,MH*0.42,MW*0.6,MH*0.66,MW,MH*0.5);g.stroke();g.setLineDash([]);
+ g.fillStyle='rgba(120,185,255,.85)';g.font='700 10px -apple-system,system-ui,sans-serif';g.fillText('ROUTE BLUE',MW-78,MH*0.5-8);
+ g.strokeStyle='rgba(244,183,64,.22)';g.setLineDash([2,4]);g.beginPath();g.ellipse(CP.x*MW,CP.y*MH,MW*0.46,MH*0.56,0,Math.PI*1.08,Math.PI*1.92);g.stroke();g.setLineDash([]);
+}
+function agentXY(i,w){const p=pos[i];if(p.type==='UAS'){const a=p.ph+w*p.sp;return[(p.cx+p.r*Math.cos(a))*MW,(p.cy+p.r*0.8*Math.sin(a))*MH,a+Math.PI/2]}
+ if(p.type==='UGV'){const f=(Math.sin(p.ph+w*p.sp)+1)/2;return[(p.x0+(p.x1-p.x0)*f)*MW,p.y*MH,0]}return[p.x*MW,p.y*MH,0]}
+function shape(g,type,sz,ang){g.beginPath();
+ if(type==='UAS'){g.rotate(ang);g.moveTo(sz,0);g.lineTo(-sz*0.7,sz*0.7);g.lineTo(-sz*0.35,0);g.lineTo(-sz*0.7,-sz*0.7);g.closePath()}
+ else if(type==='UGV'){g.rect(-sz*0.8,-sz*0.6,sz*1.6,sz*1.2)}
+ else if(type==='UGS'){g.moveTo(0,-sz);g.lineTo(sz*0.8,0);g.lineTo(0,sz);g.lineTo(-sz*0.8,0);g.closePath()}
+ else{for(let k=0;k<6;k++){const a=k*Math.PI/3;g.lineTo(Math.cos(a)*sz*0.85,Math.sin(a)*sz*0.85)}g.closePath()}}
+function drawMap(now){if(!MW)resizeMap();if(!MW)return;if(!bg)drawBg();const g=cx;g.setTransform(DPR,0,0,DPR,0,0);g.drawImage(bg,0,0,MW,MH);
+ const w=now/1000;const waiting={};for(const v of st.pend.values()){const a=v.q.a;const c=v.q.kind==='audit'?'audit':v.q.crit?'crit':'rout';if(!waiting[a]||c==='crit')waiting[a]={c,t:v.q.t}}
+ const cpx=CP.x*MW,cpy=CP.y*MH;
+ if(st.cur){const[x,y]=agentXY(st.cur.q.a,w);g.strokeStyle=st.cur.q.kind==='audit'?'rgba(185,147,255,.85)':'rgba(90,169,255,.9)';g.lineWidth=2;g.setLineDash([4,4]);g.lineDashOffset=-w*30;g.beginPath();g.moveTo(cpx,cpy);g.lineTo(x,y);g.stroke();g.setLineDash([])}
+ const sz=Math.max(6.5,Math.min(10,MW/55));const labels=[],small=MW<520;
+ for(let i=0;i<pos.length;i++){const[x,y,ang]=agentXY(i,w),p=pos[i],wt=waiting[i],rev=st.revoked.has(i),bad=run.bad.has(i);
+  if(wt){const pulse=(Math.sin(w*6)+1)/2;const col=wt.c==='crit'?'255,97,97':wt.c==='audit'?'185,147,255':'210,219,227';
+   g.fillStyle=`rgba(${col},${0.13+0.12*pulse})`;g.beginPath();g.arc(x,y,sz*2.1+pulse*3,0,7);g.fill();
+   if(wt.c==='crit'){const left=Math.max(0,1-(simT-wt.t)/90);g.strokeStyle='rgba(255,97,97,.95)';g.lineWidth=2.5;g.beginPath();g.arc(x,y,sz*1.75,-Math.PI/2,-Math.PI/2+left*6.283);g.stroke()}}
+  const fl=st.flash[i];if(fl&&now-fl.w<700){const k=(now-fl.w)/700;g.strokeStyle=fl.c==='ok'?`rgba(55,211,155,${1-k})`:fl.c==='rev'?`rgba(244,183,64,${1-k})`:`rgba(255,97,97,${1-k})`;g.lineWidth=2.5;g.beginPath();g.arc(x,y,sz*1.4+k*sz*2,0,7);g.stroke()}
+  g.save();g.translate(x,y);g.fillStyle=rev?'#f4b740':st.cur&&st.cur.q.a===i?'#5aa9ff':'#dbe4ec';g.strokeStyle='#0b1117';g.lineWidth=1.5;shape(g,p.type,sz,ang);g.fill();g.stroke();g.restore();
+  if(bad){g.strokeStyle='rgba(244,183,64,.85)';g.lineWidth=1.3;g.setLineDash([2,3]);g.beginPath();g.arc(x,y,sz*1.35,0,7);g.stroke();g.setLineDash([])}
+  if(!small||wt||(st.cur&&st.cur.q.a===i))labels.push({x:x+sz+3,y:y+3,t:agents[i].name,hot:!!wt})}
+ g.font='650 10px -apple-system,system-ui,sans-serif';const placed=[];
+ labels.sort((a,b)=>b.hot-a.hot);for(const L of labels){const tw=g.measureText(L.t).width;let y=L.y;let ok=false;for(const dy of [0,-12,12,-24]){const r={x:L.x,y:y+dy-9,w:tw,h:11};if(!placed.some(q=>r.x<q.x+q.w&&q.x<r.x+r.w&&r.y<q.y+q.h&&q.y<r.y+r.h)){placed.push(r);L.y=y+dy;ok=true;break}}
+  if(!ok)continue;g.fillStyle='rgba(6,10,14,.55)';g.fillRect(L.x-2,L.y-9,tw+4,12);g.fillStyle=L.hot?'#fff':'rgba(220,230,238,.8)';g.fillText(L.t,L.x,L.y)}
+ g.fillStyle=st.cur?'#5aa9ff':'#9fb0c0';g.strokeStyle='#0b1117';g.lineWidth=2;g.beginPath();g.arc(cpx,cpy,sz*1.35,0,7);g.fill();g.stroke();
+ g.fillStyle='#06121f';g.font='800 9px -apple-system,system-ui,sans-serif';g.textAlign='center';g.fillText('OP',cpx,cpy+3);g.textAlign='left';
+}
+
+/* ---------- panels ---------- */
+let lastPanel=0;
+function renderPanels(force){const now=performance.now();if(!force&&now-lastPanel<120)return;lastPanel=now;if(!run)return;
+ $('clock').innerHTML=`${hm(simT)} into shift<small>of 8 hours</small>`;$('hudt').textContent=local(simT);
+ const done=st.missed+st.met;$('hudm').innerHTML=`${st.missed}${done?`<small>${pct(st.missed/done)}</small>`:''}`;
+ $('k2').textContent=st.routTot?pct(st.routOk/st.routTot):'–';
+ $('k3').textContent=cfg.route==='DELEGATE'?st.self:'off';
+ const chk=cfg.route==='DELEGATE'&&cfg.check!=='none';
+ if(chk){const c=[...st.revoked].filter(x=>run.bad.has(x)).length;$('k4').textContent=`${c} of ${run.bad.size}`;$('k4l').textContent=st.revoked.size>c?`overconfident agents caught (+${st.revoked.size-c} sound revoked)`:'overconfident agents caught'}
+ else{$('k4').textContent=run.bad.size?'no check':'–';$('k4l').textContent=run.bad.size?`${run.bad.size} overconfident agents unchecked`:'overconfident agents caught'}
+ const u=utilAt(simT);$('loadv').textContent=pct(u);const gi=$('gauge');gi.style.width=pct(u);gi.style.background=u>0.7?'var(--red)':u>0.55?'var(--amber)':'var(--teal)';
+ $('loadnote').textContent=u>0.7&&cfg.human?'Overloaded: this operator is now slower and making more mistakes.':u>0.7?'Above 70%, though this operator is set to never tire.':'Amber line: 70%. Above it, a real operator slows down and makes more mistakes.';
+ const items=[...st.pend.values()].map(v=>v.q);
+ if(cfg.route==='FIFO')items.sort((a,b)=>a.t-b.t);else items.sort((a,b)=>(b.p-a.p)||(a.t-b.t));
+ $('qn').textContent=items.length+' waiting';$('hudq').textContent=items.length+' WAITING';
+ let h='';if(st.cur){const q=st.cur.q,ag=agents[q.a];const prog=Math.min(1,(simT-st.cur.start)/Math.max(1,st.cur.end-st.cur.start));
+  h+=`<div class="qcard now ${q.kind==='audit'?'audit':q.crit?'crit':''}"><div class="qhead"><span class="tag n">NOW HANDLING</span>${ag.name}${st.cur.over>0&&cfg.human?'<span class="sc" style="color:var(--amber)">slowed by overload</span>':''}</div><div class="qtext">${q.kind==='audit'?'Check: reviewing a call this agent handled alone':reqText(ag,q.e)}</div><div class="qbar" style="width:${prog*100}%;background:var(--blue)"></div></div>`}
+ const show=items.slice(0,4);
+ for(const q of show){const ag=agents[q.a],waitS=simT-q.t;const left=q.crit?Math.max(0,90-waitS):0;
+  h+=`<div class="qcard ${q.kind==='audit'?'audit':q.crit?'crit':''}"><div class="qhead">${q.kind==='audit'?'<span class="tag a">CHECK</span>':q.crit?'<span class="tag c">CRITICAL</span>':'<span class="tag r">ROUTINE</span>'}${ag.name}<span class="sc num">${q.crit?Math.ceil(left)+' s left':'waiting '+fmtT(waitS)}${cfg.route!=='FIFO'&&q.kind!=='audit'?' · triage '+q.p.toFixed(2):''}</span></div><div class="qtext">${q.kind==='audit'?'Review a call this agent handled alone':reqText(ag,q.e)}</div>${q.crit?`<div class="qbar" style="width:${left/90*100}%"></div>`:''}</div>`}
+ if(items.length>show.length){const hc=items.slice(show.length).filter(q=>q.crit).length;h+=`<div class="qmore">+ ${items.length-show.length} more waiting${hc?`, ${hc} of them critical`:''}</div>`}
+ if(!st.cur&&!items.length)h='<div class="qempty">Nothing waiting. The operator has slack.</div>';
+ $('qlist').innerHTML=h;
+ $('ticker').innerHTML=st.ticks.length?st.ticks.map(k=>`<div class="tick ${k.cls}"><time>${local(k.t)}</time><span>${k.txt}</span></div>`).join(''):'<div class="tick dim"><span>Misses, wrong calls and revocations show here.</span></div>';
+}
+function loop(now){const dt=Math.min(0.1,(now-(lastWall||now))/1000);lastWall=now;
+ if($('v-watch').classList.contains('on')&&run){
+  if(playing&&!ended){const t=Math.min(T,simT+dt*speed);advanceTo(t);if(t>=T){advanceTo(T+1);finish()}}
+  drawMap(now);renderPanels(false)}
+ requestAnimationFrame(loop)}
+
+/* ---------- results charts (SVG, sized to real pixels) ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,at,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;return e}
+function frame(svg,H){const W=Math.max(280,Math.round(svg.parentElement.clientWidth-28));svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML='';return W}
+function axes(svg,{x0,x1,y0,y1,xt,yt,xl,H,L=40,R=12,Tp=12,B=38,xf=v=>v}){const W=frame(svg,H);const sx=v=>L+(v-x0)/(x1-x0)*(W-L-R),sy=v=>H-B-(v-y0)/(y1-y0)*(H-Tp-B);
+ const id='clip'+Math.random().toString(36).slice(2,7);const d=el('defs',{});const cp=el('clipPath',{id});cp.appendChild(el('rect',{x:L,y:Tp,width:W-L-R,height:H-Tp-B}));d.appendChild(cp);svg.appendChild(d);
+ for(const v of yt){svg.appendChild(el('line',{x1:L,x2:W-R,y1:sy(v),y2:sy(v),stroke:'#223040'}));svg.appendChild(el('text',{x:L-6,y:sy(v)+4,'text-anchor':'end',fill:'#a9b7c5','font-size':12},v+'%'))}
+ for(const v of xt)svg.appendChild(el('text',{x:sx(v),y:H-B+17,'text-anchor':'middle',fill:'#a9b7c5','font-size':12},xf(v)));
+ svg.appendChild(el('text',{x:(L+W-R)/2,y:H-4,'text-anchor':'middle',fill:'#8394a6','font-size':12},xl));
+ const g=el('g',{'clip-path':`url(#${id})`});svg.appendChild(g);return{sx,sy,g,W}}
+function line(g,pts,col,{dash,band,w=2.5,dots=true}={}){if(band){const up=pts.map(p=>[p.x,p.hi]),dn=pts.map(p=>[p.x,p.lo]).reverse();g.appendChild(el('path',{d:'M'+up.concat(dn).map(p=>p.join(',')).join('L')+'Z',fill:col,opacity:.16}))}
+ g.appendChild(el('path',{d:'M'+pts.map(p=>p.x+','+p.y).join('L'),fill:'none',stroke:col,'stroke-width':w,'stroke-dasharray':dash||'','stroke-linejoin':'round'}));
+ if(dots)pts.forEach(p=>g.appendChild(el('circle',{cx:p.x,cy:p.y,r:3,fill:col})))}
+function pts(xs,get,sx,sy){return xs.map(x=>{const[m,ci]=get(x);return{x:sx(x),y:sy(m),hi:sy(m+ci),lo:sy(Math.max(0,m-ci))}})}
+let tireOn=1;
+$('tirebtn').querySelectorAll('button').forEach(b=>b.onclick=()=>{tireOn=+b.dataset.v;$('tirebtn').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawResults()});
+function fanout(pol){const c=P.dense[pol];let prev=null;for(let n=4;n<=24;n++){const m=c[n][0];if(m>5){if(prev==null)return 4;const pm=c[prev][0];return prev+(5-pm)/(m-pm)}prev=n}return 24}
+function drawResults(){
+ const svg=$('c1'),YMAX=30,mob=svg.parentElement.clientWidth<520;const H=mob?260:300;
+ const {sx,sy,g}=axes(svg,{x0:4,x1:24,y0:0,y1:YMAX,xt:mob?[4,8,12,16,20,24]:[4,6,8,10,12,14,16,18,20,22,24],yt:[0,5,10,15,20,25,30],xl:'Agents supervised by one operator',H});
+ g.appendChild(el('line',{x1:sx(4),x2:sx(24),y1:sy(5),y2:sy(5),stroke:'#8a98a6','stroke-dasharray':'5 4'}));
+ const cols={FIFO:'#ff6161',PRIORITY:'#f4b740',DELEGATE:'#37d39b'},ns=[];for(let n=4;n<=24;n++)ns.push(n);
+ for(const pol of ['FIFO','PRIORITY','DELEGATE']){
+  if(tireOn)line(g,pts(ns,n=>[P.dense[pol][n][0],P.dense[pol][n][1]],sx,sy),cols[pol],{band:true,dots:false});
+  else{const nn=[8,12,20];line(g,pts(nn,n=>[P.tireless[pol][n][0],0],sx,sy),cols[pol],{dash:'6 4'});
+   line(g,pts(ns,n=>[P.dense[pol][n][0],0],sx,sy),cols[pol],{dots:false,w:1.2})}}
+ if(tireOn){const f={};for(const pol in cols){f[pol]=fanout(pol);g.appendChild(el('line',{x1:sx(f[pol]),x2:sx(f[pol]),y1:sy(5),y2:sy(0),stroke:cols[pol],'stroke-width':1.5,'stroke-dasharray':'2 3'}))}
+  svg.appendChild(el('text',{x:sx(f.DELEGATE)+5,y:sy(5)+16,fill:'#37d39b','font-size':12,'font-weight':700},'≈'+Math.round(f.DELEGATE)));
+  svg.appendChild(el('text',{x:sx(f.PRIORITY)+5,y:sy(5)+16,fill:'#f4b740','font-size':12,'font-weight':700},'≈'+f.PRIORITY.toFixed(1)));
+  svg.appendChild(el('text',{x:sx(f.FIFO)-5,y:sy(5)+16,fill:'#ff8a8a','font-size':12,'font-weight':700,'text-anchor':'end'},'≈'+Math.round(f.FIFO)));
+  svg.appendChild(el('text',{x:sx(9.2),y:sy(YMAX)+14,fill:'#ff8a8a','font-size':12},`↑ ${P.dense.FIFO[10][0]}% at 10`));
+  $('c1note').textContent=`Where each line crosses 5% is that design's fan-out: about ${Math.round(f.FIFO)} agents in arrival order, ${f.PRIORITY.toFixed(1)} with AI triage, ${Math.round(f.DELEGATE)} when agents act when sure. Ranking tops out early because the operator is ${P.dense.PRIORITY[12][3]}% busy at 12 agents. Acting alone keeps the operator at ${P.dense.DELEGATE[12][3]}% busy at 12, until load climbs back past 70% around 16. 100 shifts per team size; bands are 95% intervals.`}
+ else{$('c1note').textContent=`Dashed: an operator who never slows down or slips (white paper, 10 shifts at 8, 12 and 20 agents). AI triage alone would look safe to 20 agents (${f1(P.tireless.PRIORITY[20][0])}% missed, against ${f1(P.curve.PRIORITY[20][0])}% with a tiring operator). That gap is why any fan-out figure needs measured operators behind it.`}
+ const s2=$('c2');const a2=axes(s2,{x0:0,x1:0.45,y0:0,y1:25,xt:[0,0.15,0.25,0.35,0.45],yt:[0,5,10,15,20,25],xl:'How far the 3 bad agents overrate themselves',H:mob?240:270,R:24,xf:v=>v?'+'+v.toFixed(2):'none'});
+ const bx=[0,0.25,0.35,0.45],bs=['0.0','0.25','0.35','0.45'];
+ a2.g.appendChild(el('line',{x1:a2.sx(0),x2:a2.sx(.45),y1:a2.sy(5),y2:a2.sy(5),stroke:'#8a98a6','stroke-dasharray':'5 4'}));
+ line(a2.g,pts([0,0.45],()=>[P.biasP['0.35'][0],0],a2.sx,a2.sy),'#f4b740',{dots:false});
+ const sr=(k,col,w)=>line(a2.g,bx.map((b,i)=>{const d=P.bias[bs[i]][k];return{x:a2.sx(b),y:a2.sy(d[0]),hi:a2.sy(d[0]+d[1]),lo:a2.sy(Math.max(0,d[0]-d[1]))}}),col,{band:true,w});
+ sr('DELEGATE','#37d39b');sr('AUDIT_fixed30','#b993ff');sr('AUDIT_adaptive','#5aa9ff',3.5);
+ const s4=$('c4'),S=P.sens,rows=S.rows.slice().sort((a,b)=>Math.abs((b.never?4:b.hi)-b.lo)-Math.abs((a.never?4:a.hi)-a.lo));
+ const stack=mob,rh=stack?52:40,H4=rows.length*rh+44;const W4=frame(s4,H4);const L4=stack?8:170,R4=14,x0=4,x1=24;const sx4=v=>L4+(v-x0)/(x1-x0)*(W4-L4-R4);
+ [4,8,12,16,20,24].forEach(v=>{s4.appendChild(el('line',{x1:sx4(v),x2:sx4(v),y1:6,y2:H4-30,stroke:'#223040'}));s4.appendChild(el('text',{x:sx4(v),y:H4-14,'text-anchor':'middle',fill:'#a9b7c5','font-size':12},v))});
+ s4.appendChild(el('line',{x1:sx4(S.base),x2:sx4(S.base),y1:4,y2:H4-30,stroke:'#e8eef4','stroke-width':1.5}));
+ s4.appendChild(el('text',{x:sx4(S.base),y:H4-1,'text-anchor':'middle',fill:'#8394a6','font-size':11},`fan-out in agents (baseline ≈${Math.round(S.base)})`));
+ rows.forEach((r,i)=>{const y=8+i*rh;const lo=r.lo,hi=r.never?4:r.hi;
+  let by=y+2,bh=rh-16;
+  if(stack){s4.appendChild(el('text',{x:L4,y:y+11,fill:'#e8eef4','font-size':12,'font-weight':600},r.lab));by=y+17;bh=rh-24}
+  else{const tx=el('text',{x:4,y:y+13,fill:'#e8eef4','font-size':12});const words=r.lab.split(' ');let l1='',l2='';for(const wd of words){if((l1+' '+wd).trim().length<=24&&!l2)l1=(l1+' '+wd).trim();else l2=(l2+' '+wd).trim()}
+   tx.appendChild(el('tspan',{x:4,dy:0},l1));if(l2)tx.appendChild(el('tspan',{x:4,dy:13,fill:'#a9b7c5'},l2));s4.appendChild(tx)}
+  const a=Math.min(lo,hi),b=Math.max(lo,hi);s4.appendChild(el('rect',{x:sx4(a),y:by,width:Math.max(2,sx4(b)-sx4(a)),height:bh,rx:3,fill:r.never?'#ff6161':'#5aa9ff',opacity:.35}));
+  const ty=by+bh/2+4;const lab=(t,anchor,x)=>s4.appendChild(el('text',{x,y:ty,fill:'#cfe3ff','font-size':11,'text-anchor':anchor},t));
+  const loL=`${r.llo}: ${Math.round(lo)}`,hiL=r.never?`${r.lhi}: never under 5%`:`${r.lhi}: ${Math.round(hi)}`;
+  if(r.never){s4.appendChild(el('text',{x:sx4(4)+6,y:ty,fill:'#ffd1d1','font-size':11},`${r.lhi}: never under 5% · ${r.llo}: ${Math.round(lo)}`))}
+  else if(lo<hi){lab(loL,'end',sx4(lo)-4);lab(hiL,'start',sx4(hi)+4)}else{lab(hiL,'end',sx4(hi)-4);lab(loL,'start',sx4(lo)+4)}});
+ const lv=['0.15','0.3','0.45','0.6'],av=['0.12','0.22','0.32','0.42'],lab=['Low (model default)','Medium','High','Very high'];
+ $('errtab').innerHTML=`<tr><td colspan="3" style="color:var(--blue);font-weight:650">AI triage misjudges how critical a call is</td></tr>`+lv.map((b,i)=>`<tr><td>${lab[i]}</td><td class="n">${f1(P.bn[b].PRIORITY[0])}%</td><td class="n">${f1(P.bn[b].DELEGATE[0])}%</td></tr>`).join('')+
+ `<tr><td colspan="3" style="color:var(--blue);font-weight:650">Agents misjudge their own ability</td></tr>`+av.map((b,i)=>`<tr><td>${lab[i]}</td><td class="n">${f1(P.an[b].PRIORITY[0])}%</td><td class="n">${f1(P.an[b].DELEGATE[0])}%</td></tr>`).join('');
+ const rowsL=[['Triage only',P.biasP['0.35']],['Act alone, no check',B35.DELEGATE],['Fixed 30% check',B35.AUDIT_fixed30],['Check on slack',B35.AUDIT_adaptive,1]];
+ $('ledger').innerHTML=rowsL.map(([n,d,best])=>`<tr class="${best?'best':''}"><td>${best?'<b>'+n+'</b>':n}</td><td class="n">${f1(d[0])}%<br><span class="ci">±${f1(d[1])}</span></td><td class="n">${d[2]}%</td><td class="n" style="color:${d[3]>70?'var(--red)':'inherit'}">${d[3]}%</td></tr>`).join('');
+}
+
+/* ---------- trial ---------- */
+const TA=[{type:'UAS',name:'UAS 1'},{type:'UGV',name:'UGV 1'},{type:'UGS',name:'UGS 1'},{type:'UAS',name:'UAS 2'},{type:'AI',name:'AI-INTEL'},{type:'UGV',name:'UGV 2'}];
+const TPOS=[[0.22,0.25],[0.3,0.62],[0.82,0.72],[0.72,0.22],[0.56,0.9],[0.62,0.55]];
+const R_=a=>a[Math.floor(Math.random()*a.length)];
+const TPL={
+ UAS:{r:[()=>{const b=12+Math.floor(Math.random()*26),need=16+Math.floor(Math.random()*10);const ret=b<=need+3;return{t:'Battery check. RTB?',f:`Battery ${b}%. Needs ${need}% to get home.`,o:['RTB now','Continue mission'],c:ret?0:1,why:ret?'Not enough margin to get home: RTB.':'Enough battery margin: continue.'}},
+   ()=>{const done=Math.random()<.5;return{t:'Sector 4 search status',f:done?'Sector 4: 100% searched, negative contact.':'Sector 4: 60% searched, negative contact so far.',o:['Next sector','Finish sector 4'],c:done?0:1,why:done?'Sector complete: move on.':'Sector not finished yet.'}}],
+  c:[()=>{const fr=Math.random()<.5;return{t:'1x PAX near Route BLUE',f:fr?'Blue-force tracker shows our patrol at this grid.':'No friendly units at this grid.',o:['Confirm friendly (BFT match)','Track, notify QRF'],c:fr?0:1,why:fr?'Tracker matches our patrol: friendly.':'No friendlies there: track it and notify the QRF.'}}]},
+ UGV:{r:[()=>{const x=2+Math.floor(Math.random()*9),y=3+Math.floor(Math.random()*9);return{t:'Obstacle on route. Reroute?',f:`Reroute adds ${x} min. Time left in window: ${y} min.`,o:['Approve reroute','Hold'],c:x<y?0:1,why:x<y?'Fits in the window: approve.':'Reroute would blow the window: hold.'}}],
+  c:[()=>{const k=Math.floor(Math.random()*3);const f=['Camera: person standing in the road.','Camera: loose brush, no wires, no disturbed earth.','Camera: box on the shoulder, freshly placed.'][k];return{t:'Object in path, 15 m ahead',f,o:['Halt','Continue'],c:k===1?1:0,why:['Person in path: halt.','Brush with no IED indicators: continue.','Fresh box on route is a possible IED indicator: halt.'][k]}}]},
+ UGS:{r:[()=>{const pat=Math.random()<.5;return pat?{t:'Movement at the fence line',f:'Two legs, 80 kg. Patrol is reporting at this checkpoint now.',o:['Confirm friendly','Notify QRF'],c:0,why:'Patrol is reporting there now: friendly.'}:{t:'Movement at the fence line',f:'Four legs, 30 kg, moving slowly.',o:['Dismiss (animal)','Notify QRF'],c:0,why:'Four legs, 30 kg: animal.'}}],
+  c:[()=>({t:'Footsteps at gap in the wire',f:'Two legs, 75 kg. No patrol scheduled.',o:['Dismiss','Notify QRF'],c:1,why:'Person at the wire with no patrol scheduled: notify QRF.'})]},
+ AI:{r:[()=>{const u=Math.floor(Math.random()*3);return{t:'Shift intel summary drafted',f:`8 items, ${u} marked unverified.`,o:['Send it','Return for check'],c:u?1:0,why:u?'Unverified items: send back first.':'All verified: send.'}}],
+  c:[()=>{const h=Math.random()<.5;return{t:'Hostile sUAS reported 3 km east',f:h?'Source confidence: HIGH (two sensors agree).':'Source confidence: LOW (single unconfirmed report).',o:['Push to patrol leader','Request confirmation'],c:h?0:1,why:h?'Confirmed by two sensors: push it.':'Single unconfirmed report: confirm first.'}},
+   ()=>({t:'Report: enemy vehicle at checkpoint',f:'UGS 1 covers that checkpoint: no vehicle detected in the last 10 min.',o:['Push to patrol leader','Request confirmation'],c:1,why:'Report conflicts with the sensor on site: confirm first.'})]}};
+let TR=null,tloopOn=false;
+$('tbroker').querySelectorAll('button').forEach(b=>b.onclick=()=>$('tbroker').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+$('tgo').onclick=startTrial;$('tquit').onclick=()=>endTrial(true);
+function startTrial(){const broker=$('tbroker').querySelector('[aria-pressed=true]').dataset.v==='1';
+ TR={broker,start:performance.now(),dur:90,items:[],id:0,open:null,lastDec:0,last:null,decisions:[],next:1.2,paused:false,pauseAt:0,probes:[{at:38,done:false},{at:68,done:false}],probeRes:[],busy:0,openAt:0};
+ $('tintro').style.display='none';$('tres').style.display='none';$('trun').style.display='grid';
+ const y=$('v-trial').getBoundingClientRect().top+scrollY-50;scrollTo(0,y);sizeTmap();renderTrial();if(!tloopOn){tloopOn=true;requestAnimationFrame(tloop)}}
+function tnow(){return TR.paused?(TR.pauseAt-TR.start)/1000:(performance.now()-TR.start)/1000}
+function tloop(){if(!TR||TR.done){tloopOn=false;return}
+ if(!TR.paused){const t=tnow();
+  while(t>=TR.next&&TR.next<TR.dur-3){spawn(TR.next);TR.next+=-Math.log(1-Math.random())*4.4+0.6}
+  let ch=false;for(const it of TR.items)if(!it.gone&&!it.done&&!it.opened&&it.crit&&t-it.t>15){it.gone=true;it.expired=true;ch=true;toast('bad',`Missed: ${TA[it.a].name} critical call expired unopened.`)}
+  if(ch)renderTrial();
+  for(const p of TR.probes)if(!p.done&&t>=p.at){p.done=true;showProbe(TR.probes.indexOf(p));break}
+  if(t>=TR.dur){endTrial(false);tloopOn=false;return}
+  renderTrialLive(t)}
+ drawTmap(performance.now());requestAnimationFrame(tloop)}
+function spawn(t){const ai=Math.floor(Math.random()*6),ag=TA[ai];const crit=Math.random()<0.24;const m=R_(TPL[ag.type][crit?'c':'r'])();
+ const score=crit?0.42+Math.random()*0.56:0.04+Math.random()*0.62;
+ TR.items.push({id:TR.id++,a:ai,crit,...m,txt:m.t,t,score,flag:score>=0.6});renderTrial()}
+function waiting(){return TR.items.filter(i=>!i.gone&&!i.done)}
+function ordered(){const w=waiting();if(TR.broker)w.sort((a,b)=>b.score-a.score||a.t-b.t);else w.sort((a,b)=>a.t-b.t);return w}
+function renderTrial(){const w=ordered();const L=$('tlist');
+ L.innerHTML=w.length?w.map(it=>{const ag=TA[it.a],o=TR.open===it,flag=TR.broker&&it.flag;
+  return `<div class="tcard ${o?'op':'closed'} ${flag?'cb':''}" data-id="${it.id}" role="button" tabindex="0"><div class="th">${flag?'<span class="tag c">URGENT?</span>':''}${ag.name}<span class="open">${o?'':'Open'}</span></div><div class="tt">${it.txt}</div><div class="tf">${it.f}</div><div class="ch">${it.o.map((x,k)=>`<button data-k="${k}">${x}</button>`).join('')}</div>${it.crit&&!it.opened?'<div class="tb"></div>':''}</div>`}).join(''):'<div class="qempty">No calls waiting. Stay ready.</div>';
+ L.querySelectorAll('.tcard').forEach(c=>{const it=TR.items.find(x=>x.id==c.dataset.id);
+  c.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(k!=null&&TR.open===it){decide(it,+k);return}if(TR.open!==it)openItem(it)}})}
+function openItem(it){const t=tnow();if(TR.open&&TR.open!==it){TR.busy+=t-TR.openAt}TR.open=it;TR.openAt=t;if(!it.opened){it.opened=true;it.openedAt=t}renderTrial()}
+function decide(it,k){const t=tnow();TR.busy+=t-TR.openAt;
+ const startRef=Math.max(TR.lastDec,it.t);const dt=t-startRef;const sw=TR.last!==null&&TR.last!==it.a;
+ const ok=k===it.c;TR.decisions.push({dt,sw,first:TR.last===null,ok,crit:it.crit});
+ TR.last=it.a;TR.lastDec=t;it.done=true;it.ok=ok;TR.open=null;renderTrial();toast(ok?'good':'bad',(ok?'Right. ':'Not quite. ')+it.why)}
+let toastT=0;function toast(c,txt){const e=$('toast');e.className='toast on '+c;e.textContent=txt;clearTimeout(toastT);toastT=setTimeout(()=>e.className='toast',2200)}
+function renderTrialLive(t){$('tclock').textContent=fmtT(TR.dur-t);const ok=TR.decisions.filter(d=>d.ok).length;const miss=TR.items.filter(i=>i.expired).length;
+ $('tstat').textContent=`${TR.decisions.length} handled · ${ok} right · ${miss} critical missed`;
+ document.querySelectorAll('#tlist .tcard').forEach(c=>{const it=TR.items.find(x=>x.id==c.dataset.id);const b=c.querySelector('.tb');if(it&&b)b.style.width=Math.max(0,100-(t-it.t)/15*100)+'%'})}
+const tmc=$('tmap');let TMW=0,TMH=0;
+function sizeTmap(){TMW=tmc.clientWidth||340;TMH=Math.round(Math.min(170,TMW*0.42));const d=Math.min(2,devicePixelRatio||1);tmc.width=TMW*d;tmc.height=TMH*d;tmc.style.height=TMH+'px';tmc.getContext('2d').setTransform(d,0,0,d,0,0)}
+function drawTmap(now){if(!TR)return;const g=tmc.getContext('2d');g.fillStyle='#0e1b18';g.fillRect(0,0,TMW,TMH);
+ g.strokeStyle='rgba(90,169,255,.38)';g.setLineDash([7,5]);g.lineWidth=2;g.beginPath();g.moveTo(0,TMH*0.5);g.bezierCurveTo(TMW*0.3,TMH*0.3,TMW*0.6,TMH*0.7,TMW,TMH*0.45);g.stroke();g.setLineDash([]);
+ g.fillStyle='rgba(120,185,255,.85)';g.font='700 9.5px -apple-system,system-ui,sans-serif';g.fillText('ROUTE BLUE',6,TMH*0.5-6);
+ const w=waiting(),pulse=(Math.sin(now/160)+1)/2,ox=TMW*0.5,oy=TMH*0.9;
+ if(TR.open){const[px,py]=TPOS[TR.open.a];g.strokeStyle='rgba(90,169,255,.9)';g.setLineDash([4,4]);g.beginPath();g.moveTo(ox,oy);g.lineTo(px*TMW,py*TMH);g.stroke();g.setLineDash([])}
+ TA.forEach((a,i)=>{const[px,py]=TPOS[i],x=px*TMW,y=py*TMH,ws=w.filter(q=>q.a===i);const hot=ws.length;const crit=ws.some(q=>TR.broker&&q.flag);
+  if(hot){g.fillStyle=crit?`rgba(255,97,97,${.18+.18*pulse})`:`rgba(210,219,227,${.12+.12*pulse})`;g.beginPath();g.arc(x,y,15+pulse*3,0,7);g.fill()}
+  g.save();g.translate(x,y);g.fillStyle=TR.open&&TR.open.a===i?'#5aa9ff':'#dbe4ec';g.strokeStyle='#0b1117';g.lineWidth=1.5;shape(g,a.type,7.5,-Math.PI/2);g.fill();g.stroke();g.restore();
+  g.font='650 10px -apple-system,system-ui,sans-serif';const lab=a.name+(hot>1?` (${hot})`:'');const tw=g.measureText(lab).width;g.fillStyle='rgba(6,10,14,.6)';g.fillRect(x+10,y-8,tw+4,12);g.fillStyle=hot?'#fff':'rgba(220,230,238,.8)';g.fillText(lab,x+12,y+2)});
+ g.fillStyle='#9fb0c0';g.strokeStyle='#0b1117';g.lineWidth=2;g.beginPath();g.arc(ox,oy,10,0,7);g.fill();g.stroke();g.fillStyle='#06121f';g.font='800 8px sans-serif';g.textAlign='center';g.fillText('YOU',ox,oy+3);g.textAlign='left'}
+function showProbe(k){TR.paused=true;TR.pauseAt=performance.now();const w=waiting().filter(x=>x!==TR.open);let q,opts,correct;
+ if(k===0){const crits=TR.items.filter(i=>i.crit).sort((a,b)=>b.t-a.t);
+  if(crits.length){correct=TA[crits[0].a].name;q='Which asset most recently reported a possible threat?';opts=shuffle([correct,...shuffle(TA.map(a=>a.name).filter(n=>n!==correct)).slice(0,3)])}
+  else{q='How many calls are waiting right now (not counting one you have open)?';opts=['0','1','2','3 or more'];const c=w.length;correct=c>=3?'3 or more':String(c)}}
+ else{const c=w.filter(x=>x.crit).length;q='How many critical calls are waiting right now (not counting one you have open)?';opts=['0','1','2','3 or more'];correct=c>=3?'3 or more':String(c)}
+ $('probein').innerHTML=`<div class="small" style="color:var(--blue);font-weight:750;letter-spacing:.08em">SITUATION CHECK ${k+1} OF 2</div><h3 style="margin:6px 0 2px;font-size:18px">${q}</h3><div class="mut small">The console is hidden and the clock is paused. Answer from memory.</div><div class="opts">${opts.map(o=>`<button>${o}</button>`).join('')}</div>`;
+ $('probe').classList.add('on');$('probein').querySelectorAll('button').forEach(b=>b.onclick=()=>{TR.probeRes.push(b.textContent===correct);$('probe').classList.remove('on');TR.start+=performance.now()-TR.pauseAt;TR.paused=false})}
+function med(a){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function endTrial(quit){if(!TR||TR.done)return;TR.done=true;const t=tnow();if(TR.open)TR.busy+=t-TR.openAt;
+ $('trun').style.display='none';$('probe').classList.remove('on');$('toast').className='toast';const R=$('tres');R.style.display='grid';
+ const d=TR.decisions,ok=d.filter(x=>x.ok).length;
+ const critCounted=TR.items.filter(i=>i.crit&&(i.opened||i.expired));const critGood=critCounted.filter(i=>i.done&&i.ok&&i.openedAt-i.t<=15).length;
+ const swA=d.filter(x=>x.sw).map(x=>x.dt),saA=d.filter(x=>!x.sw&&!x.first).map(x=>x.dt);const ms=med(swA),mn=med(saA),mdt=med(d.map(x=>x.dt));
+ const enough=swA.length>=3&&saA.length>=3;const cost=enough?ms-mn:null;const busy=Math.min(1,TR.busy/Math.max(1,t));const sa=TR.probeRes.filter(Boolean).length;
+ R.innerHTML=`<div class="panel"><h2>${quit?'Shift ended early':'End of shift'}</h2><p class="mut small" style="margin:4px 0 12px">AI triage ${TR.broker?'on':'off'} · ${fmtT(t)} on shift · ${TR.items.length} calls from 6 agents</p>
+ <div class="rescard">
+  <div class="kpi ${critGood<critCounted.length?'red':'teal'}"><b class="num">${critGood} of ${critCounted.length}</b><span>critical calls opened in time and answered right</span></div>
+  <div class="kpi"><b class="num">${d.length?Math.round(ok/d.length*100)+'%':'–'}</b><span>of your calls were right (${ok} of ${d.length})</span></div>
+  <div class="kpi"><b class="num">${mdt!=null?mdt.toFixed(1)+' s':'–'}</b><span>median time per call</span></div>
+  <div class="kpi"><b class="num">${cost!=null?(cost>=0?'+':'−')+Math.abs(cost).toFixed(1)+' s':'–'}</b><span>${cost!=null?`switching cost (${swA.length} switches, ${saA.length} same-agent)`:`switching cost: too few same-agent calls (${saA.length}) to measure`}</span></div>
+  <div class="kpi"><b class="num">${sa} of ${TR.probeRes.length}</b><span>situation checks right</span></div>
+  <div class="kpi"><b class="num">${pct(busy)}</b><span>of the shift with a call open</span></div>
+ </div>
+ <div class="tlx"><div style="font-weight:700;font-size:14px">Rate your workload</div>
+  <div><label for="tlx1">How mentally demanding was it?</label><input type="range" id="tlx1" min="1" max="10" value="5"><div class="ends"><span>very low</span><span>very high</span></div></div>
+  <div><label for="tlx2">How hurried or rushed did you feel?</label><input type="range" id="tlx2" min="1" max="10" value="5"><div class="ends"><span>very low</span><span>very high</span></div></div>
+  <div class="small dim" id="tlxv">Two of the six NASA-TLX workload scales.</div></div>
+ <p class="callout" style="margin:10px 0 0">${cost!=null&&mn>0?`Switching cost you ${Math.round(cost/mn*100)}% on top of a same-agent call; the model assumes 40% (8 s on a 20 s call). `:''}Trials would collect these same measures from 20–30 participants over longer sessions, and the model would then run on measured values instead of placeholders.</p>
+ <div class="capnav"><button class="btn pri" id="tagain">Try again with AI triage ${TR.broker?'off':'on'}</button><button class="btn" id="tsame">Same again</button></div>
+ <p class="note">Nothing you do here is recorded or sent anywhere.</p></div>`;
+ const tv=()=>$('tlxv').textContent=`Your rating: ${$('tlx1').value} and ${$('tlx2').value} out of 10. Two of the six NASA-TLX workload scales; trials would pair these with the timing data above.`;$('tlx1').oninput=tv;$('tlx2').oninput=tv;
+ $('tagain').onclick=()=>{$('tbroker').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===(TR.broker?'0':'1')));startTrial()};
+ $('tsame').onclick=startTrial;}
+
+/* ---------- boot ---------- */
+markSpeed();syncCtl();renderStory();resizeMap();newRun(true);requestAnimationFrame(loop);
+</script>
+</body>
+</html>
