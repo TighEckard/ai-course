@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Shelter Condition Monitoring · prototype</title>
+<style>
+:root{--ink:#14263a;--blue:#0b5c8e;--lb:#e7f0f7;--line:#cdd9e3;--ok:#2e7d32;--warn:#a85d00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f2f5f8;font-size:14px}
+header{background:var(--blue);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}header b{font-size:16px}.sp{flex:1}header select{padding:4px;border-radius:4px;border:0}
+.banner{background:#fff4e0;color:#6b4300;padding:6px 18px;font-size:12px;border-bottom:1px solid #f0d9a8}
+main{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 80px)}
+nav{background:#fff;border-right:1px solid var(--line);padding:12px}nav h4{margin:10px 0 6px;font-size:11px;text-transform:uppercase;color:#667}
+nav a{display:block;padding:7px 9px;border-radius:5px;cursor:pointer}nav a.on{background:var(--lb);font-weight:bold}
+section{padding:16px 22px}h2{margin:0 0 4px;font-size:19px}.sub{color:#556;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px;vertical-align:middle}th{background:var(--lb)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:5px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px}.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.red{background:#fff;color:var(--bad);border:1px solid var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}.p1{background:#fde7e5;color:var(--bad)}.p2{background:#fff1cc;color:#7a5600}.p3{background:#e6eef5;color:#33536e}.okp{background:#dff0e0;color:var(--ok)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px}.kpi b{display:block;font-size:20px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.note{font-size:12px;color:#556}.mono{font-family:Consolas,monospace;font-size:12px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+svg.map{width:100%;height:340px;background:#eef3f7;border:1px solid var(--line);border-radius:6px}
+.thumb{width:120px;height:72px;border-radius:4px;border:1px solid var(--line);display:block}
+.bar{height:10px;background:#e3e9ee;border-radius:4px;overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--blue)}
+select,input{font:inherit;padding:5px;border:1px solid var(--line);border-radius:4px}
+</style>
+</head>
+<body>
+<header><b>Shelter Condition Monitoring</b><span class="note" style="color:#d6e6f2">bus-mounted cameras · AI detection · human-verified work orders</span><span class="sp"></span>
+<label>Signed in as <select id="who"><option value="sup">Facilities supervisor</option><option value="crew">Field crew</option><option value="mgr">Manager (read only)</option></select></label></header>
+<div class="banner">Working prototype built for CDTA IT 141-1000. All shelters, images and numbers are synthetic. Faces and license plates are blurred on the bus before upload; only shelter-area crops are kept.</div>
+<main>
+<nav>
+<h4>Operations</h4>
+<a data-v="review" class="on">1. Detection review</a>
+<a data-v="orders">2. Work orders</a>
+<a data-v="map">3. Shelter map</a>
+<h4>Performance</h4>
+<a data-v="dash">Dashboard</a>
+<a data-v="model">Model quality</a>
+<a data-v="privacy">Privacy and data</a>
+<a data-v="audit">Audit log</a>
+<p class="note" style="margin-top:16px">Flow: bus passes shelter → on-board model flags condition → crop + GPS + time uploaded → supervisor confirms → work order → crew closes with photo → next bus pass verifies.</p>
+</nav>
+<section id="view"></section>
+</main>
+<script>
+const TYPES={glass:['Broken glass',1,'#b3261e',24],graffiti:['Graffiti',2,'#7a3fb5',72],trash:['Trash / litter',2,'#a85d00',24],bin:['Overflowing bin',2,'#a85d00',24],snow:['Snow / ice at pad',1,'#2a6db0',12],light:['Light out',3,'#555',120]};
+const RT=['1 Central Ave','10 Western Ave','55 Schenectady','905 BusPlus Red','22 Troy','85 Washington Ave'];
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const SH=[];for(let i=0;i<36;i++)SH.push({id:'S'+(1100+i*7),name:['Central & ','State & ','Western & ','Washington & ','River & ','Union & '][i%6]+['Lark','Quail','Ontario','Allen','Main','Erie'][(i*5)%6],rt:RT[i%6],x:40+rnd()*620,y:30+rnd()*280,riders:Math.round(40+rnd()*900)});
+const DET=[];const keys=Object.keys(TYPES);
+for(let i=0;i<22;i++){const s=SH[Math.floor(rnd()*SH.length)],k=keys[Math.floor(rnd()*keys.length)];const c=.55+rnd()*.43;DET.push({id:'D'+(5000+i),s,k,c,bus:'Bus '+(2100+Math.floor(rnd()*80)),t:new Date(2027,0,6,6+Math.floor(i/2),Math.floor(rnd()*59)),passes:1+Math.floor(rnd()*3),st:'new'})}
+DET[3].k='graffiti';DET[3].c=.58;DET[8].k='snow';DET[8].c=.93;
+let S={view:'review',orders:[],log:[],thr:.7};let won=1;
+const $=q=>document.querySelector(q);const role=()=>$('#who').value;
+function log(a){S.log.unshift([new Date().toLocaleTimeString(),$('#who').selectedOptions[0].text,a])}
+function thumb(d){const T=TYPES[d.k];let x='';if(d.k==='glass')x='<path d="M60 18 L70 40 L55 52 L75 60" stroke="#fff" stroke-width="2" fill="none"/><path d="M60 18 L48 34" stroke="#fff" stroke-width="2"/>';
+ if(d.k==='graffiti')x='<path d="M38 40 q10-18 20 0 t20 0 t18-4" stroke="#7a3fb5" stroke-width="4" fill="none"/>';if(d.k==='trash')x='<circle cx="45" cy="62" r="4" fill="#8a6"/><rect x="60" y="60" width="9" height="6" fill="#c94"/><circle cx="80" cy="64" r="3" fill="#777"/>';
+ if(d.k==='bin')x='<rect x="88" y="44" width="16" height="22" fill="#555"/><circle cx="96" cy="42" r="6" fill="#8a6"/><circle cx="90" cy="40" r="4" fill="#c94"/>';if(d.k==='snow')x='<rect x="0" y="58" width="120" height="14" fill="#fff"/>';if(d.k==='light')x='<rect x="52" y="10" width="16" height="4" fill="#333"/>';
+ return `<svg class="thumb" viewBox="0 0 120 72"><rect width="120" height="72" fill="#9fb3c4"/><rect x="0" y="62" width="120" height="10" fill="#7d8a93"/><rect x="25" y="12" width="70" height="50" fill="#bcd3e4" stroke="#55626b" stroke-width="2"/><rect x="25" y="8" width="70" height="6" fill="#55626b"/>${x}<rect x="22" y="6" width="76" height="60" fill="none" stroke="${T[2]}" stroke-width="2" stroke-dasharray="4 2"/><text x="4" y="10" font-size="7" fill="#fff">${(d.c*100|0)}%</text></svg>`}
+function prio(d){const T=TYPES[d.k];let p=T[1];if(d.s.riders>600&&p>1)p--;return p}
+function nav(v){S.view=v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));R()}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>nav(a.dataset.v));$('#who').onchange=()=>{log('Switched role');R()};
+function act(id,a){const d=DET.find(x=>x.id===id);if(a==='confirm'){d.st='confirmed';const T=TYPES[d.k];S.orders.push({wo:'WO-'+(8800+won++),d,p:prio(d),due:T[3],st:'Open',crew:''});log('Confirmed '+d.id+' and opened work order')}
+ if(a==='dismiss'){const r=$('#r-'+id);if(!r.value){r.style.borderColor='#b3261e';r.focus();return}d.st='dismissed';d.why=r.value;log('Dismissed '+d.id+' ('+r.value+')')}
+ if(a==='dup'){d.st='merged';log('Merged '+d.id+' into existing order')}R()}
+function wo(id,a){const o=S.orders.find(x=>x.wo===id);if(a==='assign'){o.crew='Crew '+(1+(id.length%3));o.st='Assigned'}if(a==='close'){o.st='Closed, awaiting bus verify'}if(a==='verify'){o.st='Verified clean'}log(a+' '+id);R()}
+window.act=act;window.wo=wo;
+function R(){const v=$('#view'),ro=role()==='mgr';const live=DET.filter(d=>d.st==='new'&&d.c>=S.thr),low=DET.filter(d=>d.st==='new'&&d.c<S.thr);
+if(S.view==='review'){v.innerHTML=`<h2>Detection review</h2><p class="sub">The model only suggests. A supervisor confirms before anything becomes a work order. Lower-confidence detections wait for a second bus pass.</p>
+<div class="card row"><label>Send to review at confidence ≥ <input id="thr" type="range" min="0.5" max="0.95" step="0.05" value="${S.thr}"></label><b>${(S.thr*100|0)}%</b><span class="note">${live.length} ready for review · ${low.length} waiting for another pass</span></div>
+<div class="card"><table><tr><th>Image crop</th><th>Shelter</th><th>Condition</th><th>Seen</th><th>Action</th></tr>${live.map(d=>`<tr><td>${thumb(d)}</td><td><b>${d.s.id}</b> ${d.s.name}<br><span class="note">Route ${d.s.rt} · ${d.s.riders} boardings/day</span></td><td><span class="pill p${prio(d)}">${TYPES[d.k][0]}</span><br><span class="note">${(d.c*100|0)}% · ${d.passes} bus pass${d.passes>1?'es':''}</span></td><td class="note">${d.bus}<br>${d.t.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td>
+<td>${ro?'<span class="note">Read only</span>':`<div class="row"><button class="btn" onclick="act('${d.id}','confirm')">Confirm</button><button class="btn sec" onclick="act('${d.id}','dup')">Already reported</button></div><div class="row" style="margin-top:4px"><select id="r-${d.id}"><option value="">Reason to dismiss…</option><option>Not a defect</option><option>Wrong shelter</option><option>Image unclear</option></select><button class="btn red" onclick="act('${d.id}','dismiss')">Dismiss</button></div>`}</td></tr>`).join('')||'<tr><td colspan=5 class="note">Nothing waiting for review.</td></tr>'}</table></div>`;
+ $('#thr').oninput=e=>{S.thr=+e.target.value;R()};return}
+if(S.view==='orders'){v.innerHTML=`<h2>Work orders</h2><p class="sub">Priority comes from the condition and how busy the shelter is. Each order closes only when the next bus pass shows it clean.</p><div class="card"><table><tr><th>Order</th><th>Shelter</th><th>Condition</th><th>Priority</th><th>Target</th><th>Status</th><th>Action</th></tr>${S.orders.sort((a,b)=>a.p-b.p).map(o=>`<tr><td class="mono">${o.wo}</td><td>${o.d.s.id} ${o.d.s.name}</td><td>${TYPES[o.d.k][0]}</td><td><span class="pill p${o.p}">P${o.p}</span></td><td>${o.due} h</td><td>${o.st}${o.crew?' · '+o.crew:''}</td><td>${ro?'':o.st==='Open'&&role()==='sup'?`<button class="btn" onclick="wo('${o.wo}','assign')">Assign crew</button>`:o.st==='Assigned'?`<button class="btn" onclick="wo('${o.wo}','close')">Mark done</button>`:o.st.startsWith('Closed')?`<button class="btn sec" onclick="wo('${o.wo}','verify')">Bus pass: clean</button>`:''}</td></tr>`).join('')||'<tr><td colspan=7 class="note">No orders yet. Confirm a detection first.</td></tr>'}</table></div>`;return}
+if(S.view==='map'){const open=new Set(S.orders.filter(o=>o.st!=='Verified clean').map(o=>o.d.s.id)),pend=new Set(live.map(d=>d.s.id));
+ v.innerHTML=`<h2>Shelter map</h2><p class="sub">Red: open work order. Amber: detection waiting for review. Grey: no issues.</p><div class="card"><svg class="map" viewBox="0 0 700 340"><path d="M20 170 C200 120 420 220 690 160" stroke="#c9d6e0" stroke-width="14" fill="none"/><path d="M340 10 L360 330" stroke="#c9d6e0" stroke-width="10"/>${SH.map(s=>`<g><circle cx="${s.x}" cy="${s.y}" r="${6+s.riders/250}" fill="${open.has(s.id)?'#b3261e':pend.has(s.id)?'#e0a030':'#8a98a5'}" opacity=".85"><title>${s.id} ${s.name} · ${s.riders}/day</title></circle></g>`).join('')}</svg></div>`;return}
+if(S.view==='dash'){const by={};S.orders.forEach(o=>by[o.d.k]=(by[o.d.k]||0)+1);const conf=DET.filter(d=>d.st==='confirmed').length,dis=DET.filter(d=>d.st==='dismissed').length;
+ v.innerHTML=`<h2>Dashboard</h2><p class="sub">This week, synthetic data.</p><div class="kpi"><div>Shelters passed by camera buses<b>${SH.length}</b></div><div>Detections<b>${DET.length}</b></div><div>Confirmed by supervisor<b>${conf}</b></div><div>Dismissed<b>${dis}</b></div></div>
+<div class="card"><b>Open orders by condition</b><table>${Object.keys(TYPES).map(k=>`<tr><td>${TYPES[k][0]}</td><td style="width:60%"><div class="bar"><i style="width:${(by[k]||0)*20}%"></i></div></td><td>${by[k]||0}</td></tr>`).join('')}</table></div>
+<div class="card"><b>Coverage</b><p class="note">In this synthetic week, every shelter on a camera-bus route was passed several times a day. Shelters on low-frequency routes are checked by the next scheduled pass, and the dashboard flags any shelter not seen in 7 days.</p></div>`;return}
+if(S.view==='model'){const rows=Object.keys(TYPES).map((k,i)=>[TYPES[k][0],[.94,.89,.86,.9,.92,.81][i],[.91,.84,.8,.88,.95,.77][i]]);
+ v.innerHTML=`<h2>Model quality</h2><p class="sub">Measured on supervisor decisions, not on vendor claims. Retrained only on CDTA-approved images.</p><div class="card"><table><tr><th>Condition</th><th>Precision (confirmed ÷ flagged)</th><th>Recall (caught ÷ found by crews)</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${(r[1]*100|0)}%</td><td>${(r[2]*100|0)}%</td></tr>`).join('')}</table><p class="note">Targets agreed at kickoff: precision ≥ 85% and recall ≥ 80% per condition by the end of the pilot; snow, ice and glass get priority because they affect rider safety.</p></div>`;return}
+if(S.view==='privacy'){v.innerHTML=`<h2>Privacy and data</h2><div class="card"><table><tr><th>Step</th><th>What happens</th></tr>
+<tr><td>On the bus</td><td>Model runs on the camera unit. Only frames near a shelter geofence are processed.</td></tr>
+<tr><td>Before upload</td><td>Faces and plates blurred; image cropped to the shelter area.</td></tr>
+<tr><td>Stored</td><td>Crop, shelter ID, GPS, time, bus number, confidence. CDTA owns all data.</td></tr>
+<tr><td>Retention</td><td>Crops deleted 90 days after the order closes unless CDTA sets otherwise.</td></tr>
+<tr><td>Access</td><td>Supervisors decide, crews see their orders, managers read only. Every action logged.</td></tr></table></div>`;return}
+if(S.view==='audit'){v.innerHTML=`<h2>Audit log</h2><div class="card"><table><tr><th>Time</th><th>Role</th><th>Action</th></tr>${S.log.map(l=>`<tr><td class="mono">${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td></tr>`).join('')||'<tr><td colspan=3 class="note">No actions yet.</td></tr>'}</table></div>`}}
+R();
+</script>
+</body>
+</html>
