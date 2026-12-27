@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hazard Mitigation Plan Tool | Kalimba</title>
+<style>
+:root{--ink:#1c2430;--mut:#5d6977;--line:#d9dfe6;--bg:#f4f6f8;--nav:#0d3b5e;--acc:#1b6fa8;--ok:#2e7d4f;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+header{background:var(--nav);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header b{font-size:16px}header .u{margin-left:auto;font-size:12px;opacity:.9}
+header select{font-size:12px;padding:3px}
+.wrap{display:flex;min-height:calc(100vh - 46px)}
+aside{width:250px;background:#fff;border-right:1px solid var(--line);padding:10px 0;flex-shrink:0}
+aside .h{font-size:11px;font-weight:700;color:var(--mut);padding:8px 14px 4px;text-transform:uppercase;letter-spacing:.05em}
+aside a{display:block;padding:6px 14px;color:var(--ink);text-decoration:none;font-size:13px;cursor:pointer}
+aside a.sub{padding-left:28px;font-size:12px;color:var(--mut)}
+aside a.on{background:#e8f1f8;border-left:3px solid var(--acc);font-weight:600}
+main{flex:1;padding:16px 20px;max-width:1100px}
+.note{font-size:12px;color:var(--mut);margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:7px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{background:#f0f3f6}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:#eef2f5}
+.ok{background:#e2f2e8;color:var(--ok)}.warn{background:#fff2d6;color:var(--warn)}.bad{background:#fbe3e1;color:var(--bad)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:5px;padding:6px 11px;font-size:13px;cursor:pointer}
+.btn.sec{background:#fff;color:var(--acc)}
+input[type=text],select,textarea{font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:5px}
+textarea{width:100%;min-height:90px}
+.chips label{display:inline-block;margin:3px 8px 3px 0;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;bottom:16px;right:16px;background:#1c2430;color:#fff;padding:10px 14px;border-radius:6px;font-size:13px;display:none}
+@media(max-width:800px){aside{display:none}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><b>Hazard Mitigation Plan Tool</b><span style="font-size:12px;opacity:.85">Illustrative prototype · fictional plan and sample data</span>
+<span class="u">Signed in with Entra ID as <select id="role" onchange="role=this.value;render()"><option>Plan author</option><option>HM reviewer</option><option>Super Admin</option></select></span></header>
+<div class="wrap"><aside id="side"></aside><main id="app"></main></div>
+<div class="toast" id="toast"></div>
+<script>
+let role="Plan author",view="plans",sec="1.1";
+const plans=[{id:"HMP-2027-07",name:"Cape Fear Region Multi-Jurisdictional HM Plan (fictional)",juris:9,authors:["J. Rivera (contractor)","M. Chen (contractor)","County EM lead"],reviewers:["NCEM HM reviewer"],status:"Drafting",due:"Jun 30, 2027",pct:46},
+{id:"HMP-2027-03",name:"Blue Ridge Region HM Plan Update (fictional)",juris:14,authors:["A. Patel (contractor)"],reviewers:["NCEM HM reviewer","FEMA Region 4"],status:"In NCEM review",due:"Mar 15, 2027",pct:88}];
+const SECS=[["1","Introduction",["1.1 Purpose","1.2 Participating jurisdictions"]],["2","Planning process",["2.1 Meetings","2.2 Public involvement"]],["3","Risk assessment",["3.1 Hazards","3.2 Recurrence intervals","3.3 NFIP and repetitive loss"]],["4","Capability assessment",["4.1 Capabilities","4.2 Substantial damage procedures"]],["5","Mitigation strategy",["5.1 Actions"]],["6","Plan review tool",["6.1 FEMA PRT elements"]]];
+const hazards=["Flood","Hurricane and tropical storm","Severe winter weather","Tornado","Wildfire","Drought","Earthquake","Landslide","Dam failure","Extreme heat","Coastal erosion"];
+let selHaz=new Set(["Flood","Hurricane and tropical storm","Dam failure","Extreme heat"]);
+const RI=[10,25,50,100,250,500,1000,2500];let selRI=new Set([10,100,500]);
+let caps=[{t:"Floodplain management ordinance",c:"Regulatory",s:"Adopted"},{t:"Capital improvement plan",c:"Fiscal",s:"Adopted"},{t:"Stormwater utility fee",c:"Fiscal",s:"Under study"},{t:"Other: regional resilience fund",c:"Fiscal",s:"Proposed"}];
+const nfip=[["Brunswick (fictional)",412,38,"$9.8M"],["New Hanover (fictional)",655,61,"$17.2M"],["Pender (fictional)",298,27,"$6.1M"],["Columbus (fictional)",121,9,"$2.4M"]];
+const prt=[["A1","Planning process documented","Met"],["B1","Hazards described","Met"],["C1","Capabilities assessed","Needs revision"],["D1","Plan updated for changes","Met"],["E1","Adoption by each jurisdiction","Not started"],["G1","High Hazard Potential Dams: HHPD data","Needs revision"]];
+const audit=[["Dec 22 2026 10:14","J. Rivera","Edited 3.2 Recurrence intervals"],["Dec 22 2026 09:52","M. Chen","Added action 5.1-14"],["Dec 21 2026 16:30","System","Weekly Risk Database sync: 1,284 records checked, 37 updated"],["Dec 21 2026 08:05","County EM lead","Signed in (Entra ID)"]];
+let actions=[{n:"5.1-12",t:"Elevate 12 repetitive-loss homes (fictional)",h:"Flood",p:"High",st:"In progress"},{n:"5.1-13",t:"Backup power at two shelters (fictional)",h:"Hurricane and tropical storm",p:"High",st:"Planned"},{n:"5.1-14",t:"Cooling center outreach (fictional)",h:"Extreme heat",p:"Medium",st:"New"}];
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function side(){let h=`<div class="h">Workspace</div><a class="${view=='plans'?'on':''}" onclick="view='plans';render()">My plans</a>`;
+ if(view!='plans'){h+=`<div class="h">${plans[0].id}</div>`;for(const[n,t,subs]of SECS){h+=`<a onclick="view='edit';sec='${subs[0].split(' ')[0]}';render()">${n}. ${t}</a>`;for(const s of subs){const id=s.split(' ')[0];h+=`<a class="sub ${sec==id&&view=='edit'?'on':''}" onclick="view='edit';sec='${id}';render()">${s}</a>`}}}
+ h+=`<div class="h">Data</div><a class="${view=='risk'?'on':''}" onclick="view='risk';render()">Risk Database sync</a><a class="${view=='audit'?'on':''}" onclick="view='audit';render()">Audit trail</a>`;
+ if(role=='Super Admin')h+=`<a class="${view=='admin'?'on':''}" onclick="view='admin';render()">Super Admin search</a>`;
+ document.getElementById('side').innerHTML=h}
+function plansV(){return `<h2>My plans</h2><p class="note">Multiple authors per plan; reviewers comment without editing. Click a plan to open it.</p>
+ <div class="card"><table><tr><th>Plan</th><th>Jurisdictions</th><th>Authors</th><th>Reviewers</th><th>Status</th><th>Due</th><th>Progress</th></tr>
+ ${plans.map((p,i)=>`<tr><td><a href="#" onclick="view='edit';sec='1.1';render();return false">${p.name}</a><div class="note">${p.id}</div></td><td>${p.juris}</td><td>${p.authors.join('<br>')}${role!='HM reviewer'&&i==0?'<br><a href="#" onclick="addAuthor();return false">+ add author</a>':''}</td><td>${p.reviewers.join('<br>')}</td><td><span class="pill ${p.status=='Drafting'?'warn':'ok'}">${p.status}</span></td><td>${p.due}</td><td>${p.pct}%</td></tr>`).join('')}</table></div>`}
+function addAuthor(){plans[0].authors.push("New co-author (invited)");audit.unshift([new Date().toLocaleString(),role,"Added a co-author to "+plans[0].id]);toast('Co-author added; no transfer of authorship needed');render()}
+function ro(){return role=='HM reviewer'?'disabled':''}
+function editV(){const s=SECS.flatMap(x=>x[2]).find(x=>x.startsWith(sec+' '));let body='';
+ if(sec=='3.1')body=`<p class="note">Hazards from the State HM Plan. Select the ones this plan profiles.</p><div class="chips">${hazards.map(h=>`<label><input type="checkbox" ${ro()} ${selHaz.has(h)?'checked':''} onchange="this.checked?selHaz.add('${h}'):selHaz.delete('${h}')"> ${h}</label>`).join('')}</div>`;
+ else if(sec=='3.2')body=`<p class="note">Choose which recurrence intervals to publish. The system holds 10-year to 2,500-year events for each hazard; only the selected ones appear in the plan.</p><div class="chips">${RI.map(r=>`<label><input type="checkbox" ${ro()} ${selRI.has(r)?'checked':''} onchange="this.checked?selRI.add(${r}):selRI.delete(${r});render()"> ${r}-year</label>`).join('')}</div>
+ <table style="margin-top:10px"><tr><th>Hazard</th>${[...selRI].sort((a,b)=>a-b).map(r=>`<th>${r}-yr est. loss</th>`).join('')}</tr>${[...selHaz].map((h,i)=>`<tr><td>${h}</td>${[...selRI].sort((a,b)=>a-b).map(r=>`<td>$${(Math.round((i+1)*Math.log10(r)*3.1*10)/10).toFixed(1)}M</td>`).join('')}</tr>`).join('')}</table><p class="note">Sample values for illustration.</p>`;
+ else if(sec=='3.3')body=`<p class="note">Pulled from the OpenFEMA API (NFIP claims and policies) on a schedule instead of manual spreadsheets. Figures below are fictional samples.</p><table><tr><th>County</th><th>NFIP policies</th><th>Repetitive-loss properties</th><th>Claims paid, 10 yrs</th></tr>${nfip.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table><p style="margin-top:8px"><button class="btn sec" onclick="toast('Refreshed from OpenFEMA (demo): 4 counties, 0 changes')">Refresh from OpenFEMA</button></p>`;
+ else if(sec=='4.1')body=`<p class="note">Capabilities are fully editable, including "Other" entries.</p><table><tr><th>Capability</th><th>Type</th><th>Status</th></tr>${caps.map((c,i)=>`<tr><td><input type="text" ${ro()} value="${c.t}" onchange="caps[${i}].t=this.value" style="width:100%"></td><td>${c.c}</td><td>${c.s}</td></tr>`).join('')}</table>${role!='HM reviewer'?`<p style="margin-top:8px"><button class="btn" onclick="caps.push({t:'New capability',c:'Administrative',s:'Proposed'});render()">Add capability</button></p>`:''}`;
+ else if(sec=='4.2')body=`<p class="note">Substantial Damage Assessment Procedures, now part of capabilities to meet FEMA's newer requirements.</p><table><tr><th>Jurisdiction (fictional)</th><th>SDAP adopted</th><th>Trained staff</th><th>Last exercise</th></tr><tr><td>Town A</td><td><span class="pill ok">Yes</span></td><td>3</td><td>2026</td></tr><tr><td>Town B</td><td><span class="pill warn">Draft</span></td><td>1</td><td>None</td></tr><tr><td>County C</td><td><span class="pill ok">Yes</span></td><td>5</td><td>2025</td></tr></table>`;
+ else if(sec=='5.1')body=`<table><tr><th>No.</th><th>Action</th><th>Hazard</th><th>Priority</th><th>Status</th></tr>${actions.map(a=>`<tr><td>${a.n}</td><td>${a.t}</td><td>${a.h}</td><td>${a.p}</td><td>${a.st}</td></tr>`).join('')}</table><p class="note">Regional action library: reuse actions from other plans, shared by link with participating jurisdictions.</p>`;
+ else if(sec=='6.1')body=`<p class="note">The current FEMA Plan Review Tool elements are filled in directly, replacing the old completion checklist. Includes Element G (High Hazard Potential Dams).</p><table><tr><th>Element</th><th>Requirement</th><th>Status</th></tr>${prt.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill ${r[2]=='Met'?'ok':r[2]=='Not started'?'bad':'warn'}">${r[2]}</span></td></tr>`).join('')}</table>`;
+ else body=`<textarea ${ro()}>This section describes ${s.slice(s.indexOf(' ')+1).toLowerCase()} for the fictional Cape Fear Region plan. Several authors can edit at once; each change is saved and logged.</textarea>`;
+ return `<h2>${s}</h2><p class="note">${plans[0].name} · ${role=='HM reviewer'?'Read and comment only':'Editing'} · jump to any sub-section from the left</p><div class="card">${body}</div>
+ <div class="card"><b>Export</b> <button class="btn sec" onclick="exportDoc()">Download editable Word plan</button> <button class="btn sec" onclick="toast('PDF preview generated (demo)')">Preview as PDF</button> <span class="note">Plans export as editable Word, not PDF only.</span></div>`}
+function exportDoc(){const html=`<html><body><h1>${plans[0].name}</h1><h2>3.2 Recurrence intervals</h2><p>Published intervals: ${[...selRI].sort((a,b)=>a-b).join(', ')}-year.</p><h2>3.1 Hazards</h2><ul>${[...selHaz].map(h=>`<li>${h}</li>`).join('')}</ul><h2>4.1 Capabilities</h2><ul>${caps.map(c=>`<li>${c.t} (${c.s})</li>`).join('')}</ul></body></html>`;
+ const b=new Blob([html],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='HM_Plan_draft.doc';a.click();toast('Editable Word file downloaded')}
+function riskV(){return `<h2>Risk Database sync</h2><p class="note">Replaces the Sunday routine: a scheduled job compares the NCEM Risk Database with plan data, imports new or changed records, and logs every run.</p><div class="card"><table><tr><th>Run</th><th>Checked</th><th>New</th><th>Updated</th><th>Errors</th><th>Result</th></tr>
+ <tr><td>Sun Dec 20 2026 23:00</td><td>1,284</td><td>4</td><td>33</td><td>0</td><td><span class="pill ok">Success</span></td></tr><tr><td>Sun Dec 13 2026 23:00</td><td>1,281</td><td>0</td><td>12</td><td>0</td><td><span class="pill ok">Success</span></td></tr><tr><td>Sun Dec 6 2026 23:00</td><td>1,281</td><td>2</td><td>8</td><td>1</td><td><span class="pill warn">1 record held for review</span></td></tr></table>
+ <p style="margin-top:8px"><button class="btn sec" onclick="toast('Manual sync queued (demo)')">Run now</button></p></div>`}
+function auditV(){return `<h2>Audit trail</h2><p class="note">Every sign-in and change, with who, when and what. Kept for the retention period and searchable.</p><div class="card"><table><tr><th>Time</th><th>User</th><th>Event</th></tr>${audit.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`}
+function adminV(){return `<h2>Super Admin search</h2><p class="note">Search across every plan, action and capability in the system.</p><div class="card"><input type="text" id="q" placeholder="Search, e.g. flood" style="width:60%"> <button class="btn" onclick="const q=document.getElementById('q').value.toLowerCase();const r=actions.filter(a=>(a.t+a.h).toLowerCase().includes(q));document.getElementById('res').innerHTML=r.length?r.map(a=>a.n+': '+a.t).join('<br>'):'No results';">Search</button><div id="res" style="margin-top:10px"></div></div>`}
+function render(){side();document.getElementById('app').innerHTML={plans:plansV,edit:editV,risk:riskV,audit:auditV,admin:adminV}[view]()}
+render();
+</script>
+</body>
+</html>
