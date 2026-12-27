@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant Desk | Kalimba demo for MassHousing grant management RFP</title>
+<style>
+:root{--ink:#16212c;--mut:#5d6b78;--line:#dbe2e8;--bg:#f4f6f8;--acc:#0f5c53;--acc2:#e3f1ef;--ok:#1d7a46;--okb:#e6f4ec;--warn:#9a5b00;--warnb:#fdf1df;--bad:#b3261e;--badb:#fbe9e7;--info:#2456a6;--infob:#e8eefa}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0c3b36;color:#fff;padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}header b{font-size:16px}.sp{flex:1}
+header select{background:#145049;color:#fff;border:1px solid #2c6e66;border-radius:6px;padding:4px 8px}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--line);padding:0 14px;overflow-x:auto}nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:18px 20px;max-width:1280px;margin:auto}.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.card h3{margin:0 0 10px;font-size:14px}.kpi .v{font-size:26px;font-weight:700}.kpi .l{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-size:12px;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.info{background:var(--infob);color:var(--info)}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}.btn.s{background:#fff;color:var(--acc)}
+.bar{height:8px;background:#e9edf1;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.muted{color:var(--mut)}.small{font-size:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.steps{display:flex;gap:6px;flex-wrap:wrap}.steps span{padding:6px 10px;border-radius:6px;background:#eef2f5;font-size:12px}.steps span.done{background:var(--okb);color:var(--ok)}.steps span.cur{background:var(--acc);color:#fff}
+.doc{background:#fbfcfd;border:1px dashed #b8c4cf;border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap}
+.hl{background:#fff3c4}.foot{color:var(--mut);font-size:12px;text-align:center;padding:20px}
+.toast{position:fixed;right:20px;bottom:20px;max-width:360px;background:#fff;border:1px solid var(--acc);border-radius:10px;padding:12px 14px;box-shadow:0 4px 16px #0002}
+</style>
+</head>
+<body>
+<header><b>Grant Desk</b><span class="small" style="opacity:.8">Kalimba working demo for the MassHousing grant management RFP. Sample data only.</span><span class="sp"></span>
+<label class="small">View as <select id="role"><option value="staff">Program Manager</option><option value="exec">Executive</option><option value="grantee">Grantee (portal)</option></select></label></header>
+<nav id="nav"></nav><main id="main"></main>
+<div class="foot">Demo built by Kalimba LLC. Programs, organizations and amounts are illustrative.</div>
+<script>
+const PROGRAMS=[
+{id:'CG-1',name:'Neighborhood Hubs Capital Grant',type:'Capital grant',budget:4000000,cats:{'Acquisition':1500000,'Construction':2000000,'Soft costs':500000}},
+{id:'TA-1',name:'Housing Stability Technical Assistance',type:'Technical assistance',budget:900000,cats:{'Consulting hours':600000,'Training':200000,'Materials':100000}},
+{id:'CG-2',name:'Climate Retrofit Capital Grant (MCCB)',type:'Capital grant',budget:3000000,cats:{'Heat pumps':1800000,'Envelope':900000,'Soft costs':300000}},
+{id:'TA-2',name:'Small Developer Capacity TA',type:'Technical assistance',budget:600000,cats:{'Coaching':400000,'Cohort sessions':200000}}];
+const STAGES={'Capital grant':['Intake','Eligibility','Scoring','Approval','Agreement','Disbursement','Monitoring','Closeout'],'Technical assistance':['Intake','Eligibility','Match to provider','Approval','Agreement','Service delivery','Reporting','Closeout']};
+let APPS=[
+{id:'A-1041',org:'Lowell Community Land Trust',prog:'CG-1',ask:450000,stage:4,score:86,risk:[],docs:['Budget.xlsx','Site control deed.pdf','Board resolution.pdf'],paid:{'Acquisition':150000}},
+{id:'A-1042',org:'Brockton Housing Partnership',prog:'CG-1',ask:600000,stage:2,score:null,risk:['Requested amount exceeds program cap ($500,000)'],docs:['Budget.xlsx','Narrative.pdf']},
+{id:'A-1043',org:'Springfield Tenant Coalition',prog:'TA-1',ask:60000,stage:5,score:91,risk:[],docs:['Workplan.pdf'],paid:{'Consulting hours':24000}},
+{id:'A-1044',org:'Cape Cod Village Homes',prog:'CG-2',ask:380000,stage:6,score:79,risk:['Q3 progress report 18 days late'],docs:['Energy audit.pdf','Contractor bid.pdf'],paid:{'Heat pumps':220000}},
+{id:'A-1045',org:'Worcester Rising Developers',prog:'TA-2',ask:45000,stage:1,score:null,risk:['W-9 name does not match application name'],docs:['W-9.pdf','Application.pdf']},
+{id:'A-1046',org:'Fall River Homes Co-op',prog:'CG-1',ask:300000,stage:3,score:82,risk:[],docs:['Budget.xlsx','Deed.pdf']},
+{id:'A-1047',org:'Pittsfield Housing Collaborative',prog:'TA-1',ask:52000,stage:7,score:88,risk:[],docs:['Final report.pdf'],paid:{'Consulting hours':52000}},
+{id:'A-1048',org:'Chelsea Family Housing',prog:'CG-2',ask:410000,stage:2,score:null,risk:[],docs:['Energy audit.pdf']}];
+const RUBRIC=[['Community need',25],['Readiness to proceed',25],['Affordability depth',20],['Capacity of applicant',15],['Leverage of other funds',15]];
+const TABS=[['dash','Dashboard'],['pipe','Applications'],['review','Review & scoring'],['money','Agreements & disbursements'],['monitor','Monitoring & compliance'],['ai','Document AI'],['build','Program templates'],['portal','Grantee portal'],['admin','Admin & integrations']];
+let tab='dash',sel='A-1042';
+const $=s=>document.querySelector(s);const fmt=n=>'$'+Math.round(n).toLocaleString();
+const P=id=>PROGRAMS.find(p=>p.id==id);
+function nav_(){nav.innerHTML=TABS.filter(([k])=>role.value!='grantee'||['portal'].includes(k)).map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}
+function go(k){tab=k;nav_();render()}
+role.onchange=()=>{tab=role.value=='grantee'?'portal':'dash';nav_();render()};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function render(){main.innerHTML={dash,pipe,review,money,monitor,ai,build,portal,admin}[tab]()}
+function paidOf(a){return Object.values(a.paid||{}).reduce((x,y)=>x+y,0)}
+function dash(){const committed=APPS.filter(a=>a.stage>=4).reduce((x,a)=>x+a.ask,0);const paid=APPS.reduce((x,a)=>x+paidOf(a),0);const flags=APPS.filter(a=>a.risk.length).length;
+return `<div class="grid g4"><div class="card kpi"><div class="v">${APPS.length}</div><div class="l">Active applications and grants</div></div><div class="card kpi"><div class="v">${fmt(committed)}</div><div class="l">Committed under signed or pending agreements</div></div><div class="card kpi"><div class="v">${fmt(paid)}</div><div class="l">Disbursed to date</div></div><div class="card kpi"><div class="v">${flags}</div><div class="l">Open risk or compliance flags</div></div></div>
+<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Budget by program</h3><table><tr><th>Program</th><th>Type</th><th>Budget</th><th>Committed</th><th></th></tr>${PROGRAMS.map(p=>{const c=APPS.filter(a=>a.prog==p.id&&a.stage>=4).reduce((x,a)=>x+a.ask,0);return `<tr><td>${p.name}</td><td>${p.type}</td><td>${fmt(p.budget)}</td><td>${fmt(c)}</td><td style="width:120px"><div class="bar"><i style="width:${Math.min(100,c/p.budget*100)}%"></i></div></td></tr>`}).join('')}</table></div>
+<div class="card"><h3>Needs attention</h3><table>${APPS.filter(a=>a.risk.length).map(a=>`<tr><td>${a.id}</td><td>${a.org}</td><td><span class="pill warn">${a.risk[0]}</span></td></tr>`).join('')}</table><p class="small muted">Flags are raised automatically from program rules and document checks. Staff clear each flag with a note.</p></div></div>`}
+function pipe(){return `<div class="card"><h3>All applications</h3><table><tr><th>ID</th><th>Organization</th><th>Program</th><th>Request</th><th>Stage</th><th>Flags</th><th></th></tr>${APPS.map(a=>{const p=P(a.prog);const st=STAGES[p.type];return `<tr><td>${a.id}</td><td>${a.org}</td><td class="small">${p.name}</td><td>${fmt(a.ask)}</td><td>${st[a.stage]}</td><td>${a.risk.length?'<span class="pill warn">'+a.risk.length+'</span>':''}</td><td><button class="btn s" onclick="sel='${a.id}';go('review')">Open</button></td></tr>`}).join('')}</table></div>`}
+function review(){const a=APPS.find(x=>x.id==sel);const p=P(a.prog);const st=STAGES[p.type];
+return `<div class="card"><div class="row"><b>${a.id} · ${a.org}</b><span class="pill info">${p.name}</span><span class="sp"></span><select onchange="sel=this.value;render()">${APPS.map(x=>`<option ${x.id==sel?'selected':''}>${x.id}</option>`).join('')}</select></div>
+<div class="steps" style="margin:12px 0">${st.map((s,i)=>`<span class="${i<a.stage?'done':i==a.stage?'cur':''}">${s}</span>`).join('')}</div>
+<div class="grid g2"><div><h3>Scoring rubric (${p.type})</h3><table>${RUBRIC.map(([c,m],i)=>`<tr><td>${c}</td><td style="width:140px"><input type="range" min="0" max="${m}" value="${Math.round(m*((a.score||70)/100))}" oninput="this.nextElementSibling.textContent=this.value;sc()" class="rb"> <span>${Math.round(m*((a.score||70)/100))}</span>/${m}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b id="tot"></b>/100</td></tr></table>
+<p class="small muted">Two reviewers score independently; the system shows the spread and asks for a reconciling note when scores differ by more than 15 points.</p></div>
+<div><h3>Checks and flags</h3>${a.risk.length?a.risk.map(r=>`<div class="pill warn" style="margin:2px 0">${r}</div>`).join('<br>'):'<span class="pill ok">No open flags</span>'}
+<h3 style="margin-top:12px">Documents</h3><ul class="small">${a.docs.map(d=>`<li>${d} <span class="muted">v1, uploaded by applicant</span></li>`).join('')}</ul>
+<div class="row"><button class="btn" onclick="adv('${a.id}')">Advance to ${st[Math.min(a.stage+1,st.length-1)]}</button><button class="btn s" onclick="toast('Returned to applicant with a request for the missing item.')">Request info</button></div></div></div></div>`}
+function sc(){const t=[...document.querySelectorAll('.rb')].reduce((x,e)=>x+ +e.value,0);$('#tot').textContent=t}
+setInterval(()=>{if(tab=='review'&&$('#tot'))sc()},500);
+function adv(id){const a=APPS.find(x=>x.id==id);const st=STAGES[P(a.prog).type];if(a.risk.length){toast('Clear the open flags first: '+a.risk[0]);return}a.stage=Math.min(a.stage+1,st.length-1);toast(`${id} moved to ${st[a.stage]}. Applicant notified by email and in the portal.`);render()}
+function money(){const rows=APPS.filter(a=>a.stage>=4);return `<div class="card"><h3>Agreements and disbursements</h3><table><tr><th>Grant</th><th>Organization</th><th>Agreement</th><th>Award</th><th>Paid</th><th>Remaining</th><th>Last requisition</th></tr>${rows.map(a=>`<tr><td>${a.id}</td><td>${a.org}</td><td><span class="pill ${a.stage>4?'ok':'info'}">${a.stage>4?'Executed (e-signed)':'Out for signature'}</span></td><td>${fmt(a.ask)}</td><td>${fmt(paidOf(a))}</td><td>${fmt(a.ask-paidOf(a))}</td><td class="small">${Object.entries(a.paid||{}).map(([k,v])=>k+' '+fmt(v)).join(', ')||'-'}</td></tr>`).join('')}</table>
+<h3 style="margin-top:14px">Budget tracking by category</h3><table><tr><th>Program</th><th>Category</th><th>Budget</th><th>Disbursed</th></tr>${PROGRAMS.flatMap(p=>Object.entries(p.cats).map(([c,b])=>{const d=APPS.filter(a=>a.prog==p.id).reduce((x,a)=>x+((a.paid||{})[c]||0),0);return `<tr><td class="small">${p.name}</td><td>${c}</td><td>${fmt(b)}</td><td>${fmt(d)}</td></tr>`})).join('')}</table>
+<p class="small muted">Approved requisitions would post to Unit4 Financials as payment vouchers with the program, grant and category codes; payment status flows back nightly.</p></div>`}
+function monitor(){const rows=[['A-1041','Quarterly progress report','Jan 15','Upcoming','info'],['A-1043','Service hours log','Dec 31','Upcoming','info'],['A-1044','Q3 progress report','Dec 7','18 days late','bad'],['A-1044','Site inspection photos','Jan 20','Upcoming','info'],['A-1047','Final report','Dec 1','Received, accepted','ok'],['A-1041','Affordability restriction recorded','Feb 28','Upcoming','info']];
+return `<div class="card"><h3>Monitoring calendar and compliance</h3><table><tr><th>Grant</th><th>Requirement</th><th>Due</th><th>Status</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pill ${r[4]}">${r[3]}</span></td></tr>`).join('')}</table><p class="small muted">Requirements come from the program template and the signed agreement. Reminders go out 14 and 3 days before each due date; late items raise a flag and can hold the next disbursement.</p></div>`}
+const DOC=`CONTRACTOR PROPOSAL - Heat pump installation
+Property: 14 Ocean View Rd, Barnstable MA
+Units: 12
+Scope: 12 cold-climate air source heat pumps, ducting, electrical
+Total: $246,500
+Payment terms: 30% deposit, balance at completion
+Licensed HVAC contractor: Lic. #HV-55120 (exp. 2026-11-30)`;
+function ai(){return `<div class="grid g2"><div class="card"><h3>Uploaded document: Contractor bid.pdf (A-1044)</h3><div class="doc">${DOC.replace('$246,500','<span class="hl">$246,500</span>').replace('12 cold-climate','<span class="hl">12</span> cold-climate').replace('exp. 2026-11-30','<span class="hl">exp. 2026-11-30</span>')}</div></div>
+<div class="card"><h3>Extracted fields (for staff confirmation)</h3><table><tr><th>Field</th><th>Value</th><th>Check</th></tr><tr><td>Property</td><td>14 Ocean View Rd, Barnstable</td><td><span class="pill ok">Matches application</span></td></tr><tr><td>Units</td><td>12</td><td><span class="pill ok">Matches</span></td></tr><tr><td>Bid total</td><td>$246,500</td><td><span class="pill warn">Above heat pump line item ($220,000 paid + remaining)</span></td></tr><tr><td>Contractor license</td><td>HV-55120, expired 2026-11-30</td><td><span class="pill bad">License expired</span></td></tr></table>
+<p class="small muted">Extraction and flags are suggestions. A staff member confirms every value before it changes a record, and each AI suggestion is logged with the model, the source page and who accepted it. MassHousing documents would be processed by a model hosted in our own US cloud account; no data would be used to train any model.</p>
+<div class="row"><button class="btn" onclick="toast('Fields confirmed. Flag sent to the grantee: upload a current contractor license.')">Confirm and send flags</button></div></div></div>`}
+function build(){return `<div class="grid g2">${['Capital grant','Technical assistance'].map(t=>`<div class="card"><h3>Template: ${t}</h3><div class="steps">${STAGES[t].map(s=>`<span>${s}</span>`).join('')}</div>
+<table style="margin-top:10px"><tr><th>Form</th><th>Fields</th></tr>${(t=='Capital grant'?[['Application','Org profile, project, site control, budget by category, sources and uses'],['Requisition','Category, amount, invoices, lien waivers'],['Progress report','Milestones, photos, units, affordability']]:[['Application','Org profile, needs, requested hours, outcomes'],['Provider match','Provider, scope, hours, rate'],['Service log','Date, hours, topic, attendees']]).map(f=>`<tr><td>${f[0]}</td><td class="small">${f[1]}</td></tr>`).join('')}</table>
+<div class="row" style="margin-top:10px"><button class="btn s" onclick="toast('New program created from the ${t} template. Change cap, rubric weights and dates; no code needed.')">New program from this template</button></div></div>`).join('')}</div>
+<p class="small muted">The pilot would build these two templates with MassHousing staff. The remaining 13 programs would be copies with their own caps, rubrics, dates and documents, configured by MassHousing staff or by us.</p>`}
+function portal(){const a=APPS[0];const st=STAGES[P(a.prog).type];return `<div class="card" style="max-width:820px;margin:auto"><h3>Welcome, Lowell Community Land Trust</h3><div class="steps">${st.map((s,i)=>`<span class="${i<a.stage?'done':i==a.stage?'cur':''}">${s}</span>`).join('')}</div>
+<table style="margin-top:12px"><tr><th>What's next</th><th>Due</th><th></th></tr><tr><td>Sign grant agreement (e-signature)</td><td>Jan 10</td><td><button class="btn" onclick="toast('Opens the e-signature envelope.')">Sign</button></td></tr><tr><td>Submit requisition #2 (Construction)</td><td>Any time</td><td><button class="btn s" onclick="toast('Requisition form opens with your remaining balance by category.')">Start</button></td></tr><tr><td>Quarterly progress report</td><td>Jan 15</td><td><button class="btn s" onclick="toast('Report form opens, pre-filled from your last report.')">Start</button></td></tr></table>
+<p class="small muted">Messages from MassHousing staff and every document you uploaded are kept here. Identity is verified once at registration.</p></div>`}
+function admin(){return `<div class="grid g2"><div class="card"><h3>Integrations (planned)</h3><table><tr><th>System</th><th>Use</th></tr><tr><td>Unit4 Financials</td><td>Vendor setup, payment vouchers, payment status</td></tr><tr><td>Benedict</td><td>Program and loan records where a grant links to financing</td></tr><tr><td>Identity verification</td><td>Grantee identity at registration</td></tr><tr><td>E-signature (DocuSign or Adobe Sign)</td><td>Agreements and amendments</td></tr><tr><td>Entra ID</td><td>Staff SSO with group-to-role mapping, MFA</td></tr><tr><td>Power BI</td><td>Governed dataset for executive reporting</td></tr></table></div>
+<div class="card"><h3>Roles and audit</h3><table><tr><th>Role</th><th>Access</th></tr><tr><td>Program manager</td><td>Own programs: review, approve, requisitions</td></tr><tr><td>Finance</td><td>Disbursement approval, budget</td></tr><tr><td>Executive</td><td>All dashboards, read-only</td></tr><tr><td>Grantee</td><td>Own applications and grants only</td></tr></table><p class="small muted">Every view, change, approval and AI suggestion would be logged and exportable, with retention set by MassHousing.</p></div></div>`}
+nav_();render();
+</script>
+</body>
+</html>
