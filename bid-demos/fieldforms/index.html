@@ -439,9 +439,163 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
  .toast{top:7px;left:8px;right:58px;max-width:none;font-size:12.5px;line-height:1.35;padding:8px 12px;text-align:center}
 }
 @media print{#t-batch.printme>.card>*:not(#printArea){display:none!important}header,nav,.banner,.noprint,.toast,.ph,.draftmark,.dmk,.screenonly{display:none!important}.redc{background:none!important;outline:0!important}.shell{display:block}.tab:not(.on):not(.printme){display:none!important}.tab.printme{display:block!important}.doc{box-shadow:none;border:0}.docwrap{background:none;border:0;padding:0}main{padding:0}.grid{display:block}.grid>.card:first-child{display:none}}
+
+/* ---- loading screen + opening film ---- */
+#ffld{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 80% at 50% 30%,#123247,#07141d);display:grid;place-items:center;color:#e8f1f5;transition:opacity .5s}
+#ffld.out{opacity:0;pointer-events:none}
+#ffld .ldin{width:min(300px,78vw);text-align:center}
+#ffld .ldlogo{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;background:linear-gradient(135deg,#1593a3,#13405a);display:grid;place-items:center;box-shadow:0 12px 40px rgba(21,147,163,.35)}
+#ffld .ldlogo svg{width:34px;height:34px;color:#fff}
+#ffld .ldt{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-bottom:22px}
+#ffld .ldbar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#ffld .ldbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fc1cf,#9be7d8);border-radius:3px;transition:width .25s}
+#ffld .ldrow{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:#9fb6c4}
+#ffld .ldrow b{color:#e8f1f5;font-variant-numeric:tabular-nums}
+#ffilm{position:fixed;inset:0;z-index:80;background:#06121b;display:none;color:#fff}
+#ffilm.on{display:block}
+#ffc{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ffilm .fhd{position:absolute;left:18px;top:calc(14px + env(safe-area-inset-top,0px));font-weight:700;font-size:14px;color:#e8f1f5;display:flex;gap:8px;align-items:center}
+#ffilm .fhd span{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#ffd590;background:rgba(255,190,80,.14);padding:3px 7px;border-radius:20px}
+#ffcap{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100% - 32px));text-align:center;font-size:clamp(18px,4.6vw,26px);font-weight:700;line-height:1.25;letter-spacing:-.01em;opacity:0;transition:opacity .2s;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#ffcap.on{opacity:1}
+#ffcap small{display:block;margin-top:8px;font-size:clamp(13.5px,3.5vw,16px);font-weight:500;color:#b9cbd6;line-height:1.4}
+#ffilm .fctl{position:absolute;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;max-width:760px;margin:0 auto}
+#ffilm .fctl button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:11px 16px;font-weight:600;font-size:14px;cursor:pointer;min-height:44px}
+#ffilm .fprog{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+#ffilm .fprog i{display:block;height:100%;width:0;background:#3fc1cf}
+#ffend{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:rgba(6,18,27,.55)}
+#ffend.on{display:grid}
+#ffend .ec{max-width:560px;text-align:center}
+#ffend h2{font-size:clamp(24px,6vw,34px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+#ffend p{color:#b9cbd6;font-size:15.5px;margin:0 0 20px;line-height:1.45}
+#ffend .eb{display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:340px;margin:0 auto}
+#ffend .eb button{border-radius:14px;padding:14px 18px;font-size:16px;font-weight:650;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+#ffend .eb button.pri{background:#1593a3;border-color:#1593a3}
+#ffend .also{margin-top:18px;font-size:13px;color:#8fa6b4}
+/* ---- phone design layer: iOS-style large titles, softer cards, bigger touch targets, frosted bars ---- */
+@media(max-width:599px){
+ body{background:#f2f4f7;font-size:15px}
+ header{background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
+ header h1{font-size:16px;font-weight:700}
+ .menubtn{border:0;background:#eef1f4;border-radius:12px}
+ .banner{background:#fff7e8;font-size:12px}
+ main{padding:18px 16px 104px}
+ .ph{margin-bottom:16px}
+ .ph h2{font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin-bottom:6px}
+ .ph p{font-size:14.5px;color:var(--mut);line-height:1.45}
+ .card{border:0;border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.06)}
+ .card h2{font-size:19px;letter-spacing:-.015em}
+ .tryit{border-radius:18px}
+ .tryit>summary{font-size:16px;padding:2px 0;list-style-position:inside}
+ .btn{min-height:46px;border-radius:13px;padding:11px 18px;font-size:15px}
+ .btn.sm{min-height:40px;border-radius:11px;font-size:14px}
+ select,input[type=text],input[type=number],textarea{font-size:16px!important;border-radius:12px!important;min-height:46px}
+ textarea{min-height:90px}
+ nav{background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);box-shadow:0 -1px 0 rgba(16,24,40,.08);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ nav button{font-size:11px;padding:7px 2px 6px;border-radius:12px;gap:3px}
+ nav button svg{width:24px;height:24px}
+ nav button.on{background:none;color:var(--acc)}
+ nav button.on svg{stroke-width:2.2}
+ /* field app */
+ #t-field{margin:-18px -16px 0}
+ .pbar{background:rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px 16px}
+ #pTitle{font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+ .pbody{padding:16px 16px 20px;background:#f2f4f7}
+ .visit{border:0;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06)}
+ .visit .av{width:46px;height:46px;border-radius:15px;font-size:15px}
+ .visit b{font-size:17px}
+ .q{border:0;border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.05)}
+ .seg{border:0;background:#eef1f4;border-radius:12px;padding:3px;gap:3px}
+ .seg label,.seg label{border:0!important;border-radius:10px;padding:11px 4px;font-size:14.5px;background:transparent;min-height:44px;display:flex;align-items:center;justify-content:center}
+ .seg input:checked+label{box-shadow:0 1px 3px rgba(16,24,40,.18)}
+ .qbar{font-size:12.5px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ #t-field .grid>.card{margin:16px 16px 0}
+ /* sync dashboard */
+ .kpi{border:0;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06)}
+ .kpi b{font-size:28px;letter-spacing:-.02em}
+ table.stack tr{border:0;border-radius:14px;padding:10px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.05)}
+ .doc{border-radius:12px}
+ .toast{border-radius:14px}
+ /* the long explainer under the field app opens on demand */
+ details.howcard{display:block}
+ details.howcard>summary{list-style:none;cursor:pointer;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+ details.howcard>summary::after{content:"Show";font-size:13px;font-weight:650;color:var(--acc);background:var(--acc2);padding:5px 12px;border-radius:20px}
+ details.howcard[open]>summary::after{content:"Hide"}
+ details.howcard>summary::-webkit-details-marker{display:none}
+}
+@media(min-width:600px){details.howcard>summary{display:none}}
+/* desktop header: never overlap (the brand keeps its width, extras drop out as space runs short) */
+@media(min-width:600px){header .brand{flex:none}header .sub{min-width:0;flex:0 1 auto}}
+@media(max-width:1380px) and (min-width:600px){header .sub{display:none}}
+@media(max-width:1120px) and (min-width:600px){header .envtag{display:none}}
+@media(max-width:1000px) and (min-width:600px){#filmBtn{display:none}}
+@media(max-width:900px) and (min-width:600px){#aiSwLbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media(max-width:599px){
+ header .aisw{border:0;border-radius:20px;padding:18px;gap:14px;top:62px;left:10px;right:10px;box-shadow:0 20px 50px rgba(16,24,40,.22)}
+ .aisw .acct{flex-wrap:wrap;gap:10px}
+ .aisw .acct .uname{flex:1 1 100%;order:-1;font-size:13.5px;color:var(--ink2)}
+ .aisw .acct .avatar{display:none}
+ .aisw .acct .btn{flex:1 1 0;min-height:44px}
+ .toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom));left:12px!important;right:12px!important;border-radius:14px}
+ .ck,label.chk{gap:10px}
+ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc);flex:none}
+ input[type=file]{font-size:14px;max-width:100%}
+ input[type=file]::file-selector-button{border:0;background:var(--acc2);color:var(--acc-d);font-weight:650;padding:10px 14px;border-radius:10px;margin-right:10px}
+}
+@media(max-width:599px){
+ /* licenses: compact rows */
+ #batchTable tbody tr{display:flex!important;flex-wrap:wrap;gap:4px 12px;padding:14px 16px!important;border-radius:16px!important}
+ #batchTable tbody td{width:auto!important;flex:0 0 auto;padding:0!important;font-size:13.5px}
+ #batchTable tbody td::before{display:inline!important;margin-right:4px;font-size:11px}
+ #batchTable td[data-label=Licensee],#batchTable td[data-label=Status]{flex:1 1 100%}
+ #batchTable td[data-label=Licensee]::before,#batchTable td[data-label=Status]::before,#batchTable td[data-label="New term"]{display:none!important}
+ #batchTable td[data-label=Licensee] .lnm{font-size:16px}
+ #batchTable td[data-label=Status]{margin-top:6px}
+ .bsum{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+ .bsum button{flex:1 1 0;min-width:90px;border:0;border-radius:14px;padding:10px 8px;text-align:left;background:#f2f4f7;cursor:pointer;font:inherit}
+ .bsum button b{display:block;font-size:22px;letter-spacing:-.02em;line-height:1.1}
+ .bsum button span{font-size:12px;color:var(--mut)}
+ .bsum button.on{outline:2px solid var(--acc)}
+ /* forms: one step at a time */
+ #docSteps{position:sticky;top:56px;z-index:3;background:#fff;margin:0 -18px 12px;padding:10px 18px;display:flex;gap:6px}
+ #docSteps span{flex:1;text-align:center;cursor:pointer;padding:9px 4px;border-radius:12px;font-size:13px}
+ .fstep{border-top:1px solid var(--line2);margin-top:16px;padding-top:6px;scroll-margin-top:120px}.fstep:first-child{border-top:0}.fstep.cur>h3:first-child,.fstep.cur>label:first-child{color:var(--acc)}
+}
+@media(min-width:600px){.bsum{display:none}}
+@media(max-width:599px){#t-batch .filters .fg{flex:1 1 45%}#t-batch .filters .fg:nth-child(3){flex:1 1 100%}}
+@media(max-width:599px){#batchTable tbody td.empt{flex:1 1 100%!important;white-space:normal;min-width:0}}
+@media(max-width:599px){
+ #audit{max-height:340px;overflow:auto;border-radius:12px}
+ #syncEmpty p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ #t-forms .grid{display:flex;flex-direction:column}
+ #t-forms .docwrap{order:-1;max-height:60vh;overflow:auto;border-radius:16px;box-shadow:0 6px 20px rgba(16,24,40,.08)}
+}
+.zoomhint{font-size:13px;color:#155e75;margin:6px 0 2px;cursor:pointer;font-weight:600}
+#scanZoom{position:fixed;inset:0;z-index:9000;background:rgba(8,15,22,.96);display:flex;flex-direction:column}
+#scanZoom[hidden]{display:none}
+#scanZoom .szbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;color:#e6eef5;font-size:15px}
+#scanZoom .szwrap{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;padding:8px}
+#scanZoom img{display:block;width:1120px;max-width:none;height:auto;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+@media(min-width:1200px){#scanZoom img{width:min(1600px,calc(100vw - 40px))}}
+@media(max-width:599px){
+ #scanZoom img{width:900px}
+ input[type=checkbox]{accent-color:#0e5e6f;margin-right:10px!important;flex:none}
+ label:has(>input[type=checkbox]){display:flex;align-items:flex-start;gap:10px}
+ .btn.sec:disabled,.btn.sec[aria-disabled=true]{opacity:1;background:#f4f6f8;color:#475569;border:1.5px dashed #cbd5e1;box-shadow:none}
+ #t-batch .row:has(#batchBtn){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #t-batch .row:has(#batchBtn)>*{margin:0!important;width:100%}
+ #batchBtn,#batchPrint,#batchNote{grid-column:1/-1}
+ #batchSign,#batchCounter,#batchPrint{font-size:14px;min-height:46px;white-space:normal;line-height:1.2;padding:8px 10px}
+ #t-batch .row:has(#batchBtn) .permnote{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .rolehint{grid-column:1/-1;font-size:13px;color:#475569;line-height:1.4;margin-top:2px}
+}
+@media(min-width:600px){.rolehint{display:none}}
+
 </style>
 </head>
 <body>
+<div id="ffld" role="status" aria-live="polite"><div class="ldin"><div class="ldlogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></div><div class="ldt">Kalimba Field &amp; Forms</div><div class="ldbar"><i id="ffldbar"></i></div><div class="ldrow"><span id="ffldmsg">Starting</span><b id="ffldpct">0%</b></div></div></div>
+<div id="ffilm" aria-label="Opening walkthrough"><canvas id="ffc"></canvas><div class="fhd">Kalimba Field &amp; Forms<span>Sample data</span></div><div id="ffcap"></div><div class="fctl"><button type="button" id="ffpause">Pause</button><div class="fprog"><i id="ffprog"></i></div><button type="button" id="ffskip">Skip</button></div><div id="ffend"></div></div>
 <a class="skip" href="#main" id="skipLink">Skip to content</a>
 <header>
   <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg></div><div><h1>Kalimba Field &amp; Forms</h1></div></div>
@@ -454,7 +608,7 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
    <span class="set">Only an administrator can change it. Everything else works the same when it is off.</span>
    <span class="rolewrap"><label for="roleSel" id="roleLbl">View as</label><select id="roleSel" aria-describedby="roleSet"><option value="fcm">Family Case Manager</option><option value="sup">Supervisor</option><option value="lic">Licensing worker</option><option value="admin">Administrator</option></select></span>
    <span class="set roleset" id="roleSet">Demo control. In production, what each person can do comes from their sign-in.</span>
-   <span class="acct"><button class="btn sec sm" id="resetBtn">Reset demo</button><span class="avatar" id="avatar" title="Viewing as Family Case Manager A. Rivera (sample)" aria-hidden="true">AR</span><span class="uname" id="uname">Viewing as Family Case Manager A. Rivera (sample)</span></span>
+   <span class="acct"><button class="btn sec sm" id="filmBtn" onclick="FFFilm.play()">▶ Walkthrough</button><button class="btn sec sm" id="resetBtn">Reset demo</button><span class="avatar" id="avatar" title="Viewing as Family Case Manager A. Rivera (sample)" aria-hidden="true">AR</span><span class="uname" id="uname">Viewing as Family Case Manager A. Rivera (sample)</span></span>
   </div>
 </header>
 <div class="banner" id="banner" role="region" aria-label="About this demo"><span class="btxt" id="bannerTxt">Invented sample data only. Use made-up information: notes you type or say are sent to a demonstration AI model to draft the summary. In production, AI runs on closed models in the State's government cloud. If the demo model is busy, a clearly marked prepared sample is shown.</span><button class="bmore" id="bannerMore" aria-expanded="false" aria-controls="bannerTxt">More</button></div>
@@ -487,16 +641,15 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
     <div class="qbar"><span id="qText" aria-live="polite">Nothing waiting to sync</span><span id="lockTxt">Device data encrypted</span></div>
    </div>
   </div>
-  <div class="card">
-   <h2>What this shows</h2>
+  <details class="card howcard" id="howCard" open><summary><h2 style="margin:0">What this shows</h2></summary>
    <p class="mut" style="margin-top:0">A family case manager's phone during a home visit. Switch the signal off at the top of the phone, record a visit (checklist, notes, photos, caregiver signature, location), and save it. The record is encrypted on the device and queued, and it stays there even if the app is closed. Switch back online and it syncs to the case system, with any edit made in the office meanwhile shown side by side.</p>
    <h3>Try it</h3>
    <ol class="mut" style="padding-left:18px;margin:0">
     <li>Tap <b>Online</b> on the phone to go offline.</li>
     <li>Open a visit and answer the checklist. Every item starts blank, so nothing is recorded that the worker did not check.</li>
-    <li class="aiOnly">Tap <b>Use sample recording</b> (or dictate), then <b>Draft visit summary</b> and approve it.</li>
-    <li>Add a photo and a signature (draw it, or type the caregiver's name), then save.</li>
-    <li>Reload the page: the encrypted record is still on the device. Go back online to sync it.</li>
+    <li class="aiOnly">Tap <b>Use sample recording</b> (or dictate), then <b>Draft visit summary</b>. With no signal the AI waits; your notes stay on the phone.</li>
+    <li>Add a photo and a signature (draw it, or type the caregiver's name). Reload the page if you like: the unfinished visit is kept encrypted on the phone.</li>
+    <li>Tap <b>Offline</b> to bring the signal back. <span class="aiOnly">The AI draft appears; approve it. </span>Save the visit: the safety flag reaches the supervisor first, then the visit syncs.</li>
     <li>Open tab 2 to see the queue, the sync, any conflict and the audit trail.</li>
    </ol>
    <h3>Encrypted copy stored on this device right now</h3>
@@ -511,9 +664,10 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
     <tr class="aiOnly"><td>Voice notes and draft summaries</td><td class="mut">The worker talks, the app transcribes, and an AI draft turns it into a clean visit summary. Nothing is saved until the worker approves it, and the worker's original notes are kept with the record. Runs on closed models in the State's government cloud; the State can switch it off at the top of the page.</td></tr>
     <tr><td>Safety first</td><td class="mut">A "safety concern" answer, with its urgency, flags the supervisor as soon as any signal returns. The supervisor's acknowledgment creates a follow-up task with a due time.</td></tr>
    </table>
-  </div>
+  </details>
  </div>
 </section>
+<script>(function(){const d=document.getElementById("howCard");const f=()=>{if(innerWidth>=600)d.open=true};if(innerWidth<600)d.open=false;addEventListener("resize",f)})()</script>
 
 <!-- ============ SYNC ============ -->
 <section class="tab" id="t-sync">
@@ -588,7 +742,7 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
   <div class="card noprint">
    <h2>Generate a document</h2>
    <div class="steps" id="docSteps"><span class="on">1. Fill</span><span>2. Redact</span><span>3. Sign</span></div>
-   <label for="tpl">Template</label>
+   <div class="fstep" id="fstep1"><label for="tpl">Template</label>
    <select id="tpl">
     <option value="court">Court report: progress summary</option>
     <option value="safety">Safety plan</option>
@@ -600,7 +754,7 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
    <div class="note w" id="staleNote" role="status" hidden></div>
    <div class="locknote" id="lockNote" role="status" aria-live="polite" hidden></div>
    <div id="editBox"></div>
-   <h3>Redaction (before signing)</h3>
+   </div><div class="fstep" id="fstep2"><h3>Redaction (before signing)</h3>
    <label for="audSel">Who this copy is for</label><select id="audSel" aria-describedby="audHint"><option value="court">Court</option><option value="family">Family / caregiver copy</option><option value="provider">Provider</option></select>
    <div class="hint" id="audHint"></div>
    <div class="mut" style="margin-top:8px">The whole document is checked, including narratives, visit summaries and notes: other children's names and initials, reporter identity, addresses, dates of birth, Social Security numbers and phone numbers. Each proposal says why; untick any you reject, or redact more yourself. Redactions are burned into the output, not just covered, and they are locked once anyone signs.</div>
@@ -614,7 +768,7 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
     <div class="hint" id="manHint">Type it exactly as it appears, or select text in the document preview and press "Redact selected text". Every place it appears is redacted.</div>
     <div id="manErr" class="err" role="alert" hidden></div>
    </div>
-   <h3>Signatures</h3>
+   </div><div class="fstep" id="fstep3"><h3>Signatures</h3>
    <div class="mut">Signatures are routed in order; only the next signer can sign. Each signer has their own pad, and a typed name has to match the name on file.</div>
    <div class="sigcount" id="sigCount" aria-live="polite">Fill a document to start signing.</div>
    <div class="signers" id="signerList" role="group" aria-label="Signers: choose who is signing"></div>
@@ -625,6 +779,7 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
    <div class="mut">A SHA-256 fingerprint of the document text is recorded with every signature in the audit trail. Because the text locks at the first signature, every signer's fingerprint is the same; any later change would show.</div>
    <div class="cipher" id="hashView">(fill a document)</div>
    <div id="sigRecords"></div>
+   </div>
   </div>
   <div class="docwrap"><button type="button" class="btn sec sm backctl noprint" id="backCtl">Back to controls</button><div class="printhdr" id="printHdr"></div><div class="doc" id="docView"><p class="mut" style="font-family:system-ui">Pick a template and case, then "Fill from case data".</p></div></div>
  </div>
@@ -671,7 +826,7 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
  <div class="grid" style="grid-template-columns:1fr 1fr">
   <div class="card"><h2 id="scanTitle">Scanned court order (sample)</h2>
    <div class="mut">Court orders and provider paperwork still arrive on paper. The reader pulls the key details into fields for a person to confirm. Each value is marked Found, Not found (enter it by hand) or Check this (it does not look like a valid cause number or date). In production it runs on closed models inside the State's government cloud.</div>
-   <canvas class="scan" id="scanCv" width="560" height="330" style="margin-top:8px" role="img" aria-label="Scanned sample court order from the Owen Circuit Court, order on periodic case review"></canvas>
+   <canvas class="scan" id="scanCv" width="560" height="330" style="margin-top:8px;cursor:zoom-in" title="Tap to zoom in" role="img" aria-label="Scanned sample court order from the Owen Circuit Court, order on periodic case review"></canvas>
    <div class="row" style="margin-top:8px"><button class="btn ai aiOnly" id="extractBtn">Extract details</button><button class="btn sec" id="manualX">Enter details by hand</button><span class="upl aiOnly"><input type="file" id="scanFile" accept="image/*" aria-describedby="scanFileHint"><label for="scanFile" class="btn sec" id="scanFileLbl">Upload a photo or scan</label></span><button class="btn sec sm" id="scanSample" hidden>Use the sample order again</button></div>
    <div class="note noaiOnly" id="scanNoAi">AI assistance is off (State setting). Use "Enter details by hand": the same fields, the same format checks and the same confirmation into the case.</div><div class="hint aiOnly" id="scanFileHint">Try your own document (an image file; use made-up information only). It is read by the live demonstration model; if the model cannot be reached, nothing is invented and you can enter the values by hand.</div></div>
   <div class="card"><h2>Details found</h2><div id="extractOut" class="mut">Press "Extract details".</div></div>
@@ -699,6 +854,334 @@ input[type=date]:focus,input[type=number]:focus{outline:0;border-color:var(--acc
  </div>
 </div>
 <script>
+/* Loading screen with real progress + 50-second opening film: one Harlow home visit, from no signal to a signed court report. */
+(function () {
+  const Q = new URLSearchParams(location.search);
+  const $i = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- loader ---------- */
+  const LD = { el: $i('ffld'), bar: $i('ffldbar'), msg: $i('ffldmsg'), pct: $i('ffldpct'), p: 0 };
+  window.FFL = {
+    step(p, m) { if (p < LD.p) return; LD.p = p; LD.bar.style.width = p + '%'; LD.pct.textContent = Math.round(p) + '%'; if (m) LD.msg.textContent = m; },
+    done() { LD.bar.style.transition = 'none'; this.step(100, 'Ready'); return new Promise(r => setTimeout(() => { LD.el.classList.add('out'); setTimeout(() => { LD.el.style.display = 'none'; r(); }, 520); }, 250)); }
+  };
+
+  /* ---------- film ---------- */
+  const el = $i('ffilm'), cv = $i('ffc'), cx = cv.getContext('2d'), cap = $i('ffcap'), prog = $i('ffprog'), end = $i('ffend');
+  const DUR = 53;
+  let NET = false, t = 0, last = 0, playing = false, paused = false, raf = 0, W = 0, H = 0, dpr = 1, curCap = -1, ended = false;
+  const CAPS = [
+    [0, 6.5, 'Ana Rivera, a child welfare caseworker, visits the Harlow family. There is no cell signal.', 'Two children, ages 7 and 4. If something is wrong here, only she can report it.'],
+    [6.5, 14, 'The safety checklist starts blank. Every \u201cNo\u201d needs a reason.', 'A \u201cNo\u201d on a safety question becomes a flag for her supervisor.'],
+    [14, 19, 'She records her notes by voice. With no signal, the AI waits.', 'The voice note is saved on the phone. The draft is written once she is back in signal.'],
+    [19, 24, 'Her visit is kept on the phone, encrypted.', 'Nothing is lost while there is no signal. A lost phone can be wiped remotely.'],
+    [24, 32, 'Back in signal, AI drafts her summary from her own words.', 'She checks it and approves it. The State of Indiana can switch AI off at any time.'],
+    [32, 40, 'She saves. The safety flag reaches her supervisor first.', 'Then the visit syncs to the State\u2019s case records. Nothing is overwritten without a person deciding.'],
+    [40, 42.5, 'Her approved visit fills the court report.', 'Names, services and the visit come from the case record. No retyping.'],
+    [42.5, 45, 'Private details are blacked out.', 'Who reported the family and the SSN are removed from the file for good.'],
+    [45, 49.5, 'Then three people sign, in order.', 'Each signature is tied to this exact text. Any later change would show.'],
+    [49.5, 53, 'One visit, from a house with no signal to a signed court report.', 'No retyping. You can try every step in this page.'],
+  ];
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const seg = (a, b) => ease((t - a) / (b - a));
+  const lin = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const lerp = (a, b, f) => a + (b - a) * f;
+  const FONT = '-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif';
+  function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  function txt(s, x, y, size, col, weight = 600, align = 'left') { cx.font = `${weight} ${size}px ${FONT}`; cx.fillStyle = col; cx.textAlign = align; cx.textBaseline = 'middle'; cx.fillText(s, x, y); }
+  function wrap(s, maxw, size, weight = 500) { cx.font = `${weight} ${size}px ${FONT}`; const out = []; let line = ''; for (const w of s.split(' ')) { const tryl = line ? line + ' ' + w : w; if (cx.measureText(tryl).width > maxw && line) { out.push(line); line = w; } else line = tryl; } if (line) out.push(line); return out; }
+  function para(s, x, y, maxw, size, col, lh, weight = 500, chars = Infinity) { const lines = wrap(s, maxw, size, weight); let left = chars; lines.forEach((l, i) => { if (left <= 0) return; const part = l.slice(0, left); left -= l.length + 1; txt(part, x, y + i * lh, size, col, weight); }); return lines.length; }
+  function area() { const top = 54, bot = H - (W < 600 ? 196 : 170); return { x: 0, y: top, w: W, h: bot - top, cx: W / 2, cy: (top + bot) / 2 }; }
+  function tap(x, y, t0) { const k = lin(t0, t0 + 0.6); if (k <= 0 || k >= 1) return; cx.save(); cx.globalAlpha = (1 - k) * 0.8; cx.strokeStyle = '#1593a3'; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, 8 + k * 22, 0, 7); cx.stroke(); cx.globalAlpha = (1 - k) * 0.35; cx.fillStyle = '#1593a3'; cx.beginPath(); cx.arc(x, y, 10, 0, 7); cx.fill(); cx.restore(); }
+
+  /* ---- scene 1: the house at dusk ---- */
+  function landscape(z, dim) {
+    const A = area(); const fx = W / 2, fy = A.y + A.h * 0.62;
+    cx.save(); cx.translate(fx, fy); cx.scale(z, z); cx.translate(-fx, -fy);
+    const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0e2236'); g.addColorStop(0.45, '#3a4d6b'); g.addColorStop(0.68, '#d9865a'); g.addColorStop(0.72, '#5b4a52'); g.addColorStop(1, '#1d2430'); cx.fillStyle = g; cx.fillRect(-W, -H, W * 3, H * 3);
+    const hy = A.y + A.h * 0.66; // horizon
+    cx.fillStyle = 'rgba(255,214,150,.9)'; cx.beginPath(); cx.arc(W * 0.78, hy - 10, Math.min(W, H) * 0.05, 0, 7); cx.fill();
+    for (let i = 0; i < 30; i++) { const sx = (i * 137.5) % W, sy = A.y + ((i * 53) % (A.h * 0.35)); cx.globalAlpha = 0.25 + 0.5 * ((i * 7) % 10) / 10; cx.fillStyle = '#fff'; cx.fillRect(sx, sy, 1.5, 1.5); } cx.globalAlpha = 1;
+    // hills
+    const hill = (yb, amp, col, ph) => { cx.fillStyle = col; cx.beginPath(); cx.moveTo(-W, H * 2); for (let x = -W; x <= W * 2; x += 20) cx.lineTo(x, yb - amp * Math.sin(x / W * 3 + ph) - amp * 0.4 * Math.sin(x / W * 9 + ph * 2)); cx.lineTo(W * 2, H * 2); cx.fill(); };
+    hill(hy + 4, 22, '#2d3242', 1); hill(hy + 26, 16, '#222736', 2.3);
+    // trees
+    for (let i = 0; i < 14; i++) { const tx = (i * 97 + 30) % (W * 1.1) - 20, ty = hy + 18 + (i % 3) * 6, th = 26 + (i % 4) * 8; cx.fillStyle = '#171c27'; cx.beginPath(); cx.moveTo(tx, ty - th); cx.lineTo(tx - th * 0.35, ty); cx.lineTo(tx + th * 0.35, ty); cx.fill(); }
+    // ground + road
+    cx.fillStyle = '#1a1f2a'; cx.fillRect(-W, hy + 40, W * 3, H * 2);
+    cx.fillStyle = '#2a2f3a'; cx.beginPath(); cx.moveTo(W * 0.36, hy + 40); cx.lineTo(W * 0.44, hy + 40); cx.lineTo(W * 0.62, H + 40); cx.lineTo(W * 0.1, H + 40); cx.fill();
+    // house
+    const hw = Math.min(W * 0.42, 260), hh = hw * 0.48, hx = W * 0.5 - hw * 0.1, hb = hy + 44;
+    cx.fillStyle = '#2b2f3c'; cx.fillRect(hx, hb - hh, hw, hh);
+    cx.fillStyle = '#353a4a'; cx.beginPath(); cx.moveTo(hx - 14, hb - hh); cx.lineTo(hx + hw / 2, hb - hh - hw * 0.28); cx.lineTo(hx + hw + 14, hb - hh); cx.fill();
+    const win = (x, y, w, h) => { const gl = cx.createRadialGradient(x + w / 2, y + h / 2, 2, x + w / 2, y + h / 2, w * 1.4); gl.addColorStop(0, 'rgba(255,200,120,.45)'); gl.addColorStop(1, 'rgba(255,200,120,0)'); cx.fillStyle = gl; cx.fillRect(x - w, y - h, w * 3, h * 3); cx.fillStyle = '#ffcf86'; cx.fillRect(x, y, w, h); cx.fillStyle = '#c9934e'; cx.fillRect(x + w / 2 - 1, y, 2, h); cx.fillRect(x, y + h / 2 - 1, w, 2); };
+    win(hx + hw * 0.12, hb - hh * 0.72, hw * 0.16, hh * 0.32); win(hx + hw * 0.62, hb - hh * 0.72, hw * 0.16, hh * 0.32);
+    cx.fillStyle = '#5a4433'; cx.fillRect(hx + hw * 0.4, hb - hh * 0.62, hw * 0.14, hh * 0.62);
+    // car
+    const cxp = hx - hw * 0.42, cyp = hb + 6; cx.fillStyle = '#3d5872'; rr(cxp, cyp - 22, 86, 22, 6); cx.fill(); rr(cxp + 16, cyp - 36, 48, 18, 6); cx.fill(); cx.fillStyle = '#0d1118'; cx.beginPath(); cx.arc(cxp + 18, cyp, 8, 0, 7); cx.arc(cxp + 68, cyp, 8, 0, 7); cx.fill();
+    { const wk = seg(0.4, 5.6); const px0 = lerp(cxp + 96, hx + hw * 0.47, wk), py0 = hb - 2; const sw = Math.sin(t * 9) * 3 * (wk < 1 ? 1 : 0);
+      cx.fillStyle = '#0b0f16'; cx.beginPath(); cx.arc(px0, py0 - 31, 5.5, 0, 7); cx.fill(); rr(px0 - 5, py0 - 25, 10, 16, 4); cx.fill(); cx.fillRect(px0 - 4 + sw, py0 - 10, 3, 10); cx.fillRect(px0 + 1 - sw, py0 - 10, 3, 10); cx.fillStyle = '#cfa56a'; cx.fillRect(px0 + 5, py0 - 18, 6, 8); }
+    cx.restore();
+    if (dim) { cx.fillStyle = `rgba(6,18,27,${dim})`; cx.fillRect(0, 0, W, H); }
+    return { hx, hb, hw, hh };
+  }
+
+  /* ---- the phone ---- */
+  const PW = 300, PH = 610, SW = 280, SH = 590; // device and screen, logical units
+  function phone(px, py, k, fn, opts = {}) {
+    cx.save(); cx.translate(px, py); cx.scale(k, k); cx.translate(-PW / 2, -PH / 2);
+    cx.shadowColor = 'rgba(0,0,0,.55)'; cx.shadowBlur = 50; cx.shadowOffsetY = 18; rr(0, 0, PW, PH, 46); cx.fillStyle = '#0b0f14'; cx.fill(); cx.shadowColor = 'transparent';
+    rr(1.5, 1.5, PW - 3, PH - 3, 45); cx.strokeStyle = '#39424e'; cx.lineWidth = 2; cx.stroke();
+    cx.save(); rr(10, 10, SW, SH, 38); cx.clip(); cx.translate(10, 10);
+    cx.fillStyle = opts.bg || '#f5f7fa'; cx.fillRect(0, 0, SW, SH);
+    fn();
+    // status bar
+    cx.fillStyle = opts.bg === '#0d2436' ? '#0d2436' : '#fff'; cx.fillRect(0, 0, SW, 40);
+    const sc = opts.bg === '#0d2436' ? '#fff' : '#0f1f2c';
+    txt('6:40', 30, 22, 13, sc, 650);
+    if (opts.signal) { for (let i = 0; i < 4; i++) { cx.fillStyle = sc; cx.fillRect(SW - 62 + i * 5, 26 - i * 3, 3.5, 4 + i * 3); } txt('LTE', SW - 24, 22, 11, sc, 700, 'center'); }
+    else { txt('No service', SW - 20, 22, 11.5, '#b42318', 700, 'right'); }
+    cx.restore();
+    rr(PW / 2 - 46, 18, 92, 24, 12); cx.fillStyle = '#0b0f14'; cx.fill();
+    cx.restore();
+  }
+  // convert phone screen coords to canvas coords (for tap rings)
+  const P2C = (px, py, k, x, y) => [px + (x + 10 - PW / 2) * k, py + (y + 10 - PH / 2) * k];
+
+  function appHeader(title, sub, pill, pillCol) {
+    cx.fillStyle = '#fff'; cx.fillRect(0, 40, SW, 62); cx.fillStyle = '#e3e8ee'; cx.fillRect(0, 101, SW, 1);
+    txt(title, 16, 62, 19, '#0f1f2c', 750); txt(sub, 16, 84, 11.5, '#5b6b7e', 500);
+    if (pill) { cx.font = `700 11px ${FONT}`; const w = cx.measureText(pill).width + 26; rr(SW - 14 - w, 52, w, 22, 11); cx.fillStyle = pillCol === 'ok' ? '#e9f7ef' : '#eef1f4'; cx.fill(); cx.fillStyle = pillCol === 'ok' ? '#157347' : '#5b6b7e'; cx.beginPath(); cx.arc(SW - 14 - w + 11, 63, 3.5, 0, 7); cx.fill(); txt(pill, SW - 14 - w + 19, 63, 11, pillCol === 'ok' ? '#157347' : '#5b6b7e', 700); }
+  }
+  function seg3(y, opts, sel, selCol) { const w = (SW - 32) / opts.length; rr(16, y, SW - 32, 32, 9); cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = '#d5dde6'; cx.lineWidth = 1; cx.stroke(); opts.forEach((o, i) => { if (i === sel) { rr(16 + i * w + 2, y + 2, w - 4, 28, 7); cx.fillStyle = selCol || '#0f6b78'; cx.fill(); } txt(o, 16 + i * w + w / 2, y + 16, 12.5, i === sel ? '#fff' : '#334555', 650, 'center'); }); }
+
+  function screenChecklist() {
+    appHeader('Harlow family', 'C-24-10871 · Monroe County', 'Offline', 'off');
+    let y = 118; txt('CHILDREN SEEN', 16, y, 10.5, '#5b6b7e', 700); y += 14;
+    const q = (label, opts, sel, col, yy) => { rr(10, yy, SW - 20, 70, 12); cx.fillStyle = '#fff'; cx.fill(); txt(label, 20, yy + 18, 12.5, '#0f1f2c', 600); seg3(yy + 30, opts, sel, col); };
+    q('J. Harlow (7) seen alone?', ['Yes', 'No'], t > 7.6 ? 0 : -1, null, y); y += 78;
+    q('M. Harlow (4) seen?', ['Yes', 'No'], t > 8.4 ? 0 : -1, null, y); y += 82;
+    txt('SAFETY', 16, y, 10.5, '#5b6b7e', 700); y += 14;
+    q('Working utilities and food in the home?', ['Yes', 'No', 'Not seen'], t > 9.6 ? 1 : -1, '#b42318', y); y += 78;
+    if (t > 9.9) { const a = seg(9.9, 10.3); cx.globalAlpha = a; rr(10, y, SW - 20, 150, 12); cx.fillStyle = '#fef0ef'; cx.fill(); cx.strokeStyle = '#f5c2bd'; cx.stroke();
+      txt('What did you see? (required)', 20, y + 18, 11.5, '#b42318', 700);
+      rr(20, y + 30, SW - 40, 52, 8); cx.fillStyle = '#fff'; cx.fill(); const s = 'Heat off since Tuesday; gas shut-off notice on the door.'; const n = Math.floor(s.length * lin(10.3, 12.3)); para(s.slice(0, n) + (t < 12.3 && Math.sin(t * 12) > 0 ? '|' : ''), 28, y + 46, SW - 56, 12.5, '#0f1f2c', 17);
+      txt('How soon must the supervisor act?', 20, y + 98, 11.5, '#334555', 650);
+      const ch = ['Now', 'Within 24 h', 'Next visit']; let cx0 = 20; ch.forEach((c, i) => { cx.font = `650 11.5px ${FONT}`; const w = cx.measureText(c).width + 20; const on = i === 1 && t > 12.8; rr(cx0, y + 112, w, 26, 13); cx.fillStyle = on ? '#b42318' : '#fff'; cx.fill(); cx.strokeStyle = on ? '#b42318' : '#d5dde6'; cx.stroke(); txt(c, cx0 + w / 2, y + 125, 11.5, on ? '#fff' : '#334555', 650, 'center'); cx0 += w + 6; });
+      cx.globalAlpha = 1; y += 158; }
+    if (t > 13.1) { const a = seg(13.1, 13.5); cx.globalAlpha = a; rr(10, Math.min(y, SH - 50), SW - 20, 40, 10); cx.fillStyle = '#b42318'; cx.fill(); txt('⚑  Safety flag: goes to supervisor K. Lin first', 22, Math.min(y, SH - 50) + 20, 12, '#fff', 700); cx.globalAlpha = 1; }
+  }
+  const TAPS2 = [[7.6, 16 + 62, 132 + 46], [8.4, 16 + 62, 210 + 46], [9.6, 16 + 124, 302 + 46], [12.8, 75, 380 + 125]];
+
+  function screenNotes() {
+    appHeader('Harlow family', 'Visit notes', NET ? 'Online' : 'Offline', NET ? 'ok' : 'off');
+    let y = 114; rr(10, y, SW - 20, 150, 12); cx.fillStyle = '#fff'; cx.fill();
+    txt('Your notes', 20, y + 18, 12.5, '#0f1f2c', 700);
+    const rec = t > 14.6 && t < 17.0; // mic
+    cx.fillStyle = rec ? '#b42318' : '#0f6b78'; cx.beginPath(); cx.arc(SW - 40, y + 20, 14, 0, 7); cx.fill(); cx.fillStyle = '#fff'; rr(SW - 44, y + 12, 8, 13, 4); cx.fill(); cx.fillRect(SW - 41, y + 26, 2, 4);
+    if (t > 14.6) { const bars = 34; for (let i = 0; i < bars; i++) { const amp = rec ? (0.3 + 0.7 * Math.abs(Math.sin(t * 7 + i * 0.9) * Math.sin(i * 0.37 + t * 2))) : 0.12; const h = 4 + amp * 22; cx.fillStyle = rec ? '#e2554a' : '#c8d3dc'; rr(20 + i * 7, y + 52 - h / 2, 4, h, 2); cx.fill(); } }
+    const said = '\u201c\u2026talked to J alone on the porch, school is going good\u2026 heat\u2019s been off since Tuesday, there\u2019s a shut-off notice on the door\u2026\u201d';
+    if (t > 14.7) para(said, 20, y + 78, SW - 40, 11.5, '#5b6b7e', 15, 500, Math.floor(said.length * lin(14.7, 16.3)));
+    y += 160;
+    // draft button
+    if (t > 16.9) { const pressed = t > 17.2; rr(10, y, SW - 20, 40, 10); cx.fillStyle = pressed ? '#2d47b8' : '#3b5bdb'; cx.fill(); txt('✦  Draft visit summary', SW / 2, y + 20, 13.5, '#fff', 700, 'center'); y += 50; }
+    if (t > 17.4) { const a = seg(17.4, 17.8); cx.globalAlpha = a; const hh = 230; rr(10, y, SW - 20, hh, 12); cx.fillStyle = '#eef2ff'; cx.fill(); cx.strokeStyle = '#c7d2fe'; cx.stroke();
+      txt('AI DRAFT · check before saving', 20, y + 18, 10.5, '#3b5bdb', 800);
+      const s = 'Home visit with Dana Harlow and both children. J. was seen alone on the porch and said school is going well. No marks or injuries seen. The heat has been off since Tuesday; a gas shut-off notice is on the door.';
+      para(s, 20, y + 40, SW - 40, 12, '#1d2b3a', 16.5, 500, Math.floor(s.length * lin(17.8, 20.2)));
+      if (t > 20.2) { const b = seg(20.2, 20.6); cx.globalAlpha = a * b; rr(20, y + 150, SW - 40, 24, 7); cx.fillStyle = '#fde2df'; cx.fill(); txt('Safety mention: heat off since Tuesday', 28, y + 162, 11, '#b42318', 700); rr(20, y + 180, SW - 40, 24, 7); cx.fillStyle = '#e0e7ff'; cx.fill(); txt('Follow-up: call the gas company', 28, y + 192, 11, '#2d47b8', 700); }
+      cx.globalAlpha = 1; y += hh + 8;
+      const ap = t > 21.2; rr(10, y, SW - 20, 40, 10); cx.fillStyle = ap ? '#157347' : '#0f6b78'; cx.fill(); txt(ap ? '✓ Approved by A. Rivera' : 'Approve summary', SW / 2, y + 20, 13.5, '#fff', 700, 'center'); }
+  }
+  function screenVoice() {
+    appHeader('Harlow family', 'Visit notes', 'Offline', 'off');
+    let y = 118; rr(10, y, SW - 20, 210, 14); cx.fillStyle = '#fff'; cx.fill();
+    txt('Voice note', 22, y + 22, 14, '#0f1f2c', 700);
+    const rec = t > 14.5 && t < 17.3, done = t >= 17.3;
+    cx.fillStyle = rec ? '#b42318' : '#0f6b78'; cx.beginPath(); cx.arc(SW / 2, y + 86, 34, 0, 7); cx.fill(); cx.fillStyle = '#fff'; rr(SW / 2 - 8, y + 66, 16, 28, 8); cx.fill(); cx.fillRect(SW / 2 - 2, y + 96, 4, 8); cx.fillRect(SW / 2 - 10, y + 104, 20, 3);
+    if (rec) { const k = (t * 1.4) % 1; cx.globalAlpha = 1 - k; cx.strokeStyle = '#e2554a'; cx.lineWidth = 3; cx.beginPath(); cx.arc(SW / 2, y + 86, 34 + k * 22, 0, 7); cx.stroke(); cx.globalAlpha = 1; cx.lineWidth = 1; }
+    const bars = 34; for (let i = 0; i < bars; i++) { const amp = rec ? (0.3 + 0.7 * Math.abs(Math.sin(t * 7 + i * 0.9) * Math.sin(i * 0.37 + t * 2))) : done ? 0.25 + 0.5 * Math.abs(Math.sin(i * 1.7)) : 0.1; const h = 4 + amp * 24; cx.fillStyle = rec ? '#e2554a' : done ? '#0f6b78' : '#c8d3dc'; rr(22 + i * 7, y + 158 - h / 2, 4, h, 2); cx.fill(); }
+    const secs = Math.floor(72 * lin(14.5, 17.3)); txt(`${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, SW / 2, y + 190, 13, '#5b6b7e', 650, 'center');
+    if (t > 17.5) { const a = seg(17.5, 17.9); cx.globalAlpha = a; const yy = y + 222; rr(10, yy, SW - 20, 104, 14); cx.fillStyle = '#eef2ff'; cx.fill(); cx.strokeStyle = '#c7d2fe'; cx.stroke(); txt('\u2713 Voice note saved on this phone', 22, yy + 24, 13, '#157347', 750); para('No signal, so nothing is sent yet. The AI draft is written once she is back in signal.', 22, yy + 50, SW - 44, 12, '#334555', 16); cx.globalAlpha = 1; }
+  }
+  // the notes screen scrolls up once the draft appears
+  const notesScroll = () => -172 * seg(18.4, 19.6);
+
+  function screenSaved() {
+    appHeader('Today\u2019s visits', 'Caseworker A. Rivera · Region 3', 'Offline', 'off');
+    if (false) { cx.globalAlpha = 1; rr(10, SH - 62, SW - 20, 44, 12); cx.fillStyle = '#0f6b78'; cx.fill(); txt('Save visit', SW / 2, SH - 40, 15, '#fff', 700, 'center'); cx.globalAlpha = 1; }
+    const a = seg(23.4, 24.2);
+    // the record card dropping into the vault
+    const k = seg(22.9, 24.0); const cyc = lerp(170, 300, k), sc = lerp(1, 0.35, k);
+    if (k < 1) { cx.save(); cx.translate(SW / 2, cyc); cx.scale(sc, sc); rr(-120, -46, 240, 92, 12); cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = '#d5dde6'; cx.stroke(); txt('Harlow home visit', -104, -22, 14, '#0f1f2c', 700); txt('Checklist · voice note · signature', -104, 0, 11, '#5b6b7e', 500); txt('⚑ Safety flag attached', -104, 22, 11, '#b42318', 700); cx.restore(); }
+    cx.globalAlpha = a; const vy = 300;
+    cx.fillStyle = '#e7f3f4'; cx.beginPath(); cx.arc(SW / 2, vy, 62, 0, 7); cx.fill();
+    cx.fillStyle = '#0f6b78'; rr(SW / 2 - 26, vy - 6, 52, 40, 8); cx.fill(); cx.strokeStyle = '#0f6b78'; cx.lineWidth = 7; cx.beginPath(); cx.arc(SW / 2, vy - 8, 17, Math.PI, 0); cx.stroke(); cx.lineWidth = 1;
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(SW / 2, vy + 12, 5, 0, 7); cx.fill();
+    txt('Kept encrypted on this phone', SW / 2, vy + 92, 17, '#0f1f2c', 750, 'center');
+    txt('Visit in progress \u00b7 waiting for signal', SW / 2, vy + 116, 13, '#5b6b7e', 600, 'center');
+    rr(22, vy + 136, SW - 44, 28, 14); cx.fillStyle = '#fff'; cx.fill(); cx.strokeStyle = '#d5dde6'; cx.stroke(); txt('Locked with a key that never leaves the phone', SW / 2, vy + 150, 10.5, '#334555', 650, 'center');
+    if (t > 24.4) { const b = seg(24.4, 24.9); cx.globalAlpha = b; const wy = SH - 118 + (1 - b) * 30; rr(10, wy, SW - 20, 100, 16); cx.fillStyle = '#0d2436'; cx.fill(); txt('Phone lost or stolen?', 24, wy + 24, 14, '#fff', 750); para('Her supervisor can wipe it remotely. Without the key, the stored data cannot be read.', 24, wy + 48, SW - 48, 12, '#b9cbd6', 16); cx.globalAlpha = 1; }
+    cx.globalAlpha = 1;
+  }
+
+  function screenSynced() {
+    const on = t > 28.6, done = t > 34.2;
+    appHeader('Harlow visit', 'Caseworker A. Rivera', on ? 'Online' : 'Offline', on ? 'ok' : 'off');
+    const cy0 = 300; cx.fillStyle = done ? '#e9f7ef' : on ? '#e7f3f4' : '#eef1f4'; cx.beginPath(); cx.arc(SW / 2, cy0, 80, 0, 7); cx.fill();
+    if (done) txt('\u2713', SW / 2, cy0 + 4, 90, '#157347', 800, 'center');
+    else { cx.strokeStyle = on ? '#0f6b78' : '#9aa8b6'; cx.lineWidth = 12; cx.beginPath(); const a0 = on ? t * 5 : 0; cx.arc(SW / 2, cy0, 46, a0, a0 + 4.6); cx.stroke(); cx.lineWidth = 1; }
+    txt(done ? 'Synced' : on ? 'Syncing' : 'Waiting', SW / 2, cy0 + 130, 40, '#0f1f2c', 800, 'center');
+  }
+
+  /* ---- case system + supervisor ---- */
+  function cloud(x, y, s, done) {
+    cx.save(); cx.translate(x, y); cx.scale(s, s);
+    cx.fillStyle = '#123247'; cx.strokeStyle = '#2f6b80'; cx.lineWidth = 2; rr(-80, -46, 160, 92, 16); cx.fill(); cx.stroke();
+    txt('State case records', 0, -18, 15, '#e8f1f5', 750, 'center'); txt(done ? 'Visit saved ✓' : 'Waiting', 0, 6, 12.5, done ? '#7fe0b0' : '#8fa6b4', 650, 'center'); txt(done ? 'Nothing overwritten' : '', 0, 26, 11.5, '#8fa6b4', 600, 'center');
+    cx.restore();
+  }
+  function supervisor(x, y, w, h) {
+    cx.fillStyle = '#0f2232'; cx.strokeStyle = '#2f4a5e'; cx.lineWidth = 1.5; rr(x, y, w, h, 16); cx.fill(); cx.stroke();
+    txt('Supervisor K. Lin', x + 18, y + 24, 14, '#e8f1f5', 750); txt('Region 3 · on her laptop', x + 18, y + 44, 11.5, '#8fa6b4', 550);
+    if (t <= 29.95) txt('Waiting for alerts\u2026', x + w / 2, y + h / 2 + 16, 14, '#8fa6b4', 650, 'center');
+    if (t > 29.95) { const a = seg(29.95, 30.3); const pulse = t < 32.2 ? 0.6 + 0.4 * Math.sin(t * 8) : 1; cx.globalAlpha = a; const fy = y + 62; rr(x + 14, fy, w - 28, h - 76, 12); cx.fillStyle = 'rgba(180,35,24,.16)'; cx.fill(); cx.strokeStyle = `rgba(248,113,113,${pulse})`; cx.lineWidth = 2; cx.stroke(); cx.lineWidth = 1;
+      txt('⚑ Safety flag · Harlow family', x + 28, fy + 22, 13.5, '#fecaca', 750); txt('Within 24 hours · from A. Rivera, 6:40 PM', x + 28, fy + 42, 11.5, '#fca5a5', 600);
+      para('Heat off since Tuesday; gas shut-off notice on the door.', x + 28, fy + 64, w - 56, 12, '#f1d5d2', 16);
+      const ack = t > 32.2; const bw = Math.min(w - 56, 230); rr(x + 28, fy + h - 76 - 46, bw, 32, 9); cx.fillStyle = ack ? '#157347' : '#e8f1f5'; cx.fill(); txt(ack ? '✓ Acknowledged · task due tomorrow' : 'Acknowledge', x + 28 + bw / 2, fy + h - 76 - 30, 12, ack ? '#fff' : '#0f1f2c', 700, 'center');
+      cx.globalAlpha = 1; return [x + 28 + bw / 2, fy + h - 76 - 30]; }
+    return null;
+  }
+  function packet(x1, y1, x2, y2, f, col, label) { if (f <= 0 || f >= 1) return; const x = lerp(x1, x2, f), y = lerp(y1, y2, f) - Math.sin(f * Math.PI) * 30; cx.save(); cx.shadowColor = col; cx.shadowBlur = 18; cx.font = `750 12px ${FONT}`; const w = cx.measureText(label).width + 22; rr(x - w / 2, y - 13, w, 26, 13); cx.fillStyle = col; cx.fill(); cx.restore(); txt(label, x, y, 12, '#fff', 750, 'center'); }
+  function dash(x1, y1, x2, y2, a) { cx.save(); cx.globalAlpha = a; cx.strokeStyle = '#2f6b80'; cx.setLineDash([5, 7]); cx.lineDashOffset = -t * 30; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); cx.restore(); }
+
+  /* ---- court report ---- */
+  function report() {
+    const A = area(); const small = W < 600; const dw = small ? W - 28 : Math.min(560, A.w - 80), dh = small ? Math.min(A.h - 8, 600) : Math.min(A.h - 10, 620);
+    const ap = seg(36, 36.9); const x = A.cx - dw / 2, y = A.cy - dh / 2 + (1 - ap) * 40; cx.globalAlpha = ap;
+    cx.save(); cx.shadowColor = 'rgba(0,0,0,.5)'; cx.shadowBlur = 40; rr(x, y, dw, dh, 8); cx.fillStyle = '#fdfdfb'; cx.fill(); cx.restore();
+    const L = x + 22, R = x + dw - 22, fs = small ? 12 : 13.5, lh = small ? 17 : 19;
+    txt('PROGRESS REPORT TO THE COURT', L, y + 26, small ? 12.5 : 14, '#0f1f2c', 800);
+    txt('Monroe Circuit Court 5 · Cause 53C05-2604-JC-000219', L, y + 46, small ? 10.5 : 12, '#5b6b7e', 600);
+    if (t > 41.2) { const a2 = seg(41.2, 41.6); cx.globalAlpha = ap * a2; rr(R - 72, y + 16, 72, 22, 11); cx.fillStyle = '#0f2232'; cx.fill(); txt('🔒 Locked', R - 36, y + 27, 11, '#fff', 700, 'center'); cx.globalAlpha = ap; }
+    cx.fillStyle = '#e3e8ee'; cx.fillRect(L, y + 60, R - L, 1);
+    const rows = [['Child', 'J. Harlow, age 7'], ['Caregiver', 'Dana Harlow, mother'], ['Reported by', 'School counselor, Ridge Elementary', 'reporter'], ['Child SSN', 'XXX-XX-4471', 'ssn'], ['Services', 'Parenting education (week 3 done); substance use assessment pending']];
+    let yy = y + 82; const kw = small ? 84 : 110;
+    rows.forEach((r, i) => { const f = seg(36.2 + i * 0.25, 36.6 + i * 0.25); txt(r[0], L, yy, fs - 1, '#5b6b7e', 650); cx.globalAlpha = ap * f; const n = para(r[1], L + kw, yy, R - L - kw, fs, '#0f1f2c', lh, 600);
+      if (f > 0 && t < 38.5) { cx.globalAlpha = ap * f * 0.25; cx.fillStyle = '#1593a3'; rr(L + kw - 4, yy - lh / 2, R - L - kw + 8, n * lh, 4); cx.fill(); }
+      if (r[2]) { const rk = seg(38.4 + (r[2] === 'ssn' ? 0.2 : 0), 39.0 + (r[2] === 'ssn' ? 0.2 : 0)); if (rk > 0) { cx.globalAlpha = ap; cx.font = `600 ${fs}px ${FONT}`; const lbl = r[2] === 'ssn' ? 'REDACTED · SSN' : 'REDACTED · reporter identity'; cx.font = `800 10px ${FONT}`; const lwid = cx.measureText(lbl).width + 16; cx.font = `600 ${fs}px ${FONT}`; const full = Math.min(R - L - kw + 3, Math.max(lwid, cx.measureText(r[1]).width + 6)); cx.globalAlpha = ap * rk; cx.fillStyle = '#000'; cx.fillRect(L + kw - 3, yy - lh / 2 + 1, full, lh - 2); if (rk > 0.5) { txt(r[2] === 'ssn' ? 'REDACTED · SSN' : 'REDACTED · reporter identity', L + kw + 6, yy, 10, '#fff', 800); } } }
+      cx.globalAlpha = ap; yy += n * lh + (small ? 8 : 10); });
+    txt('Latest home visit', L, yy, fs - 1, '#5b6b7e', 650); yy += lh;
+    const vis = 'Both children seen; J. spoken with alone. Heat off since Tuesday; supervisor acknowledged the safety flag and a follow-up is due within 24 hours.';
+    const f6 = seg(37.5, 38.1); cx.globalAlpha = ap * f6; const nv = para(vis, L, yy, R - L, fs, '#0f1f2c', lh, 500); cx.globalAlpha = ap; yy += nv * lh + (small ? 12 : 16);
+    cx.fillStyle = '#e3e8ee'; cx.fillRect(L, yy - 6, R - L, 1);
+    const signers = [['Family case manager', 'A. Rivera', 41.0], ['Supervisor', 'K. Lin', 42.2], ['Attorney (remote)', 'M. Ortiz', 43.4]];
+    const sh = small ? 40 : 44;
+    signers.forEach(([role, name, ts], i) => { const sy = yy + 10 + i * sh; txt(role, L, sy, fs - 1.5, '#5b6b7e', 650); const sk = lin(ts, ts + 0.8);
+      cx.strokeStyle = '#c8d3dc'; cx.beginPath(); cx.moveTo(L + (small ? 128 : 170), sy + 12); cx.lineTo(R - 30, sy + 12); cx.stroke();
+      if (sk > 0) { cx.save(); cx.beginPath(); cx.rect(L + (small ? 128 : 170), sy - 20, (R - 30 - L - (small ? 128 : 170)) * sk, 40); cx.clip(); cx.font = `italic 500 ${small ? 19 : 22}px "Snell Roundhand","Segoe Script","Brush Script MT",cursive`; cx.fillStyle = '#1c3d8f'; cx.textAlign = 'left'; cx.textBaseline = 'middle'; cx.fillText(name, L + (small ? 134 : 178), sy - 1); cx.restore(); }
+      if (sk >= 1) txt('✓', R - 14, sy, 16, '#157347', 800, 'center'); });
+    yy += 10 + 3 * sh;
+    if (t > 41.8) { cx.globalAlpha = ap * seg(41.8, 42.2); txt('Signed text is locked. Any change would show.', L, Math.min(yy, y + dh - 16), small ? 10.5 : 11.5, '#157347', 700); }
+    cx.globalAlpha = 1;
+    return { x, y, dw, dh };
+  }
+
+  function draw() {
+    const T = t; const A = area(); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    const small = W < 600;
+    const kBig = Math.min(A.h / (PH + 10), (A.w * 0.9) / PW, 1.25);
+    const O = T < 14 ? T : T < 19 ? 14 : T < 24 ? T + 3.5 : T < 32 ? 27.5 : T - 4.4; // original timeline for the shared scenes
+    // background: the house at dusk, then dark
+    if (T < 25.5) {
+      t = O; const z = 1 + 0.55 * seg(0.3, 6.6), dim = 0.62 * seg(5.6, 7.0) + 0.38 * seg(27.5, 28.8);
+      landscape(z, dim);
+      if (T < 6.6) { const a = seg(0.3, 0.7) * (1 - seg(5.4, 6.0)); cx.globalAlpha = a; const lx = A.cx, ly = A.y + A.h * 0.22; cx.font = `750 15px ${FONT}`; const lw = cx.measureText('Harlow home · Monroe County').width + 30; rr(lx - lw / 2, ly - 18, lw, 36, 18); cx.fillStyle = 'rgba(6,18,27,.75)'; cx.fill(); txt('Harlow home · Monroe County', lx, ly, 15, '#fff', 750, 'center');
+        const b = seg(2.6, 3.2); cx.globalAlpha = a * b; const sy = ly + 46; cx.font = `700 13px ${FONT}`; const sw2 = cx.measureText('No cell signal').width + 50; rr(lx - sw2 / 2, sy - 15, sw2, 30, 15); cx.fillStyle = 'rgba(180,35,24,.85)'; cx.fill(); for (let i = 0; i < 4; i++) { cx.fillStyle = 'rgba(255,255,255,.45)'; cx.fillRect(lx - sw2 / 2 + 14 + i * 5, sy + 6 - (4 + i * 3), 3.5, 4 + i * 3); } cx.strokeStyle = '#fff'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(lx - sw2 / 2 + 12, sy + 7); cx.lineTo(lx - sw2 / 2 + 34, sy - 9); cx.stroke(); txt('No cell signal', lx - sw2 / 2 + 40, sy, 13, '#fff', 700); cx.globalAlpha = 1; }
+      t = T;
+    }
+    if (T >= 24) { const a = seg(23.6, 24.6); const g = cx.createRadialGradient(W / 2, H * 0.4, 10, W / 2, H * 0.4, Math.max(W, H) * 0.8); g.addColorStop(0, '#123247'); g.addColorStop(1, '#06121b'); cx.globalAlpha = a; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
+    // phone A: rises, checklist, voice note, saved, then aside for the sync
+    if (T >= 5.8 && (T < 24.2 || T >= 32) && O < 36.4) {
+      t = O;
+      const rise = seg(5.8, 7.0);
+      let px = A.cx, py = A.cy + (1 - rise) * (A.h * 0.9), k = kBig;
+      const mv = seg(27.6, 28.8);
+      const tx = small ? W * 0.27 : A.cx - Math.min(320, A.w * 0.26), ty = small ? A.y + A.h * 0.25 : A.cy, tk = small ? Math.min(0.44, (A.h * 0.5) / PH) : Math.min(0.72, A.h * 0.9 / PH);
+      px = lerp(px, tx, mv); py = lerp(py, ty, mv); k = lerp(k, tk, mv);
+      const leave = seg(35.6, 36.4); const sT = (a0, b0) => Math.min(1, Math.max(0, (T - a0) / (b0 - a0))); cx.globalAlpha = (1 - leave) * (T < 24.2 ? 1 - sT(23.6, 24.2) : sT(32, 32.5));
+      const Kd = small ? 1 : lerp(1, Math.min(1.3, A.h / 470, W / 1100), mv); cx.save(); cx.translate(A.cx, A.cy); cx.scale(Kd, Kd); cx.translate(-A.cx, -A.cy);
+      const signal = t > 28.6;
+      phone(px, py, k, () => {
+        if (T < 14) screenChecklist();
+        else if (T < 19) { t = T; screenVoice(); t = O; }
+        else if (t < 27.6) screenSaved();
+        else screenSynced();
+      }, { signal });
+      if (T < 14) TAPS2.forEach(([t0, x, y]) => { const [a, b] = P2C(px, py, k, x, y); tap(a, b, t0); });
+      if (T >= 14 && T < 19) { t = T; const [a, b] = P2C(px, py, k, SW / 2, 118 + 86); tap(a, b, 14.4); tap(a, b, 17.2); t = O; }
+      cx.globalAlpha = 1;
+      if (t >= 28.4 && t < 36.4) {
+        const a = seg(28.3, 28.7) * (1 - seg(35.6, 36.4)); cx.globalAlpha = a;
+        const cxp = small ? W * 0.75 : A.cx, cyp = small ? A.y + A.h * 0.2 : A.cy - A.h * 0.2, cs = small ? 0.82 : 1;
+        const sw = small ? W - 28 : Math.min(360, A.w * 0.3), shh = small ? Math.min(A.h * 0.46, 250) : 260;
+        const sx = small ? 14 : A.cx + Math.min(320, A.w * 0.26) - sw / 2, sy2 = small ? A.y + A.h * 0.55 : A.cy - shh / 2 + 30;
+        const [p1x, p1y] = [px + (small ? 66 : 120), py];
+        dash(p1x, p1y, cxp - 70 * cs, cyp, a); dash(cxp, cyp + 46 * cs, sx + sw / 2, sy2, a);
+        cloud(cxp, cyp, cs, t > 34.2);
+        const ackAt = supervisor(sx, sy2, sw, shh);
+        packet(p1x, p1y, cxp - 90 * cs, cyp, lin(28.9, 29.4), '#b42318', '\u2691 Safety flag');
+        packet(cxp, cyp + 50 * cs, sx + sw / 2, sy2 + 20, lin(29.4, 29.95), '#b42318', '\u2691 Safety flag');
+        packet(p1x, p1y, cxp - 90 * cs, cyp, lin(32.9, 34.2), '#0f6b78', 'Visit + notes');
+        if (ackAt) tap(ackAt[0], ackAt[1], 32.1);
+        { const lab = t > 34.2 ? '\u2713 Visit synced' : 'Signal back \u00b7 syncing'; cx.font = `750 12.5px ${FONT}`; const lw = cx.measureText(lab).width + 24; const ly = py + PH * k / 2 + 22; rr(px - lw / 2, ly - 14, lw, 28, 14); cx.fillStyle = t > 34.2 ? '#157347' : '#0f6b78'; cx.fill(); txt(lab, px, ly, 12.5, '#fff', 750, 'center'); }
+        cx.globalAlpha = 1;
+      }
+      cx.restore(); t = T;
+    }
+    // phone B: back in signal, the AI draft is written from her voice note and she approves it
+    if (T >= 24 && T < 32) {
+      const ON = T - 7.2; // original notes-scene clock (16.8 .. 24.8)
+      const ap = seg(24, 24.8) * (1 - seg(31.4, 32)); cx.globalAlpha = ap;
+      const px = A.cx, py = A.cy + (1 - seg(24, 24.8)) * 60, k = kBig;
+      t = ON; NET = true;
+      phone(px, py, k, () => { cx.save(); cx.translate(0, notesScroll()); screenNotes(); cx.restore(); cx.fillStyle = '#fff'; cx.fillRect(0, 40, SW, 62); appHeader('Harlow family', 'Visit notes \u00b7 back in signal', 'Online', 'ok'); }, { signal: true });
+      const sc = notesScroll(); [[17.2, SW / 2, 274 + 20 + sc], [21.2, SW / 2, 274 + 50 + 238 + 20 + sc]].forEach(([t0, x, y]) => { const [a, b] = P2C(px, py, k, x, y); tap(a, b, t0); });
+      NET = false; t = T; cx.globalAlpha = 1;
+    }
+    if (T >= 39.8) { t = T - 4; report(); t = T; }
+    if (T >= 49.5) { t = T - 3; const a = seg(46.5, 47.2); cx.globalAlpha = a; cx.fillStyle = '#06121b'; cx.fillRect(0, 0, W, H); const items = [['\ud83d\udcf5', 'No signal'], ['\u2691', 'Flag first'], ['\u2726', 'AI draft, approved'], ['\u270d', 'Signed report']]; const n = items.length, bw = small ? (W - 40) / 2 - 6 : 150, bh = 92;
+      items.forEach(([ic, l], i) => { const col = small ? i % 2 : i, row = small ? Math.floor(i / 2) : 0; const x = small ? 20 + col * (bw + 12) : A.cx - (n * bw + (n - 1) * 14) / 2 + i * (bw + 14), y = small ? A.cy - bh - 6 + row * (bh + 12) : A.cy - bh / 2; const kk = seg(46.7 + i * 0.25, 47.1 + i * 0.25); cx.globalAlpha = a * kk; rr(x, y, bw, bh, 16); cx.fillStyle = '#0f2232'; cx.fill(); cx.strokeStyle = '#2f6b80'; cx.stroke(); txt(ic, x + bw / 2, y + 34, 24, '#9be7d8', 600, 'center'); txt(l, x + bw / 2, y + 68, 13.5, '#e8f1f5', 700, 'center'); });
+      cx.globalAlpha = 1; t = T; }
+    { const gb = cx.createLinearGradient(0, H - (small ? 250 : 220), 0, H); gb.addColorStop(0, 'rgba(6,18,27,0)'); gb.addColorStop(0.35, 'rgba(6,18,27,.82)'); gb.addColorStop(1, 'rgba(6,18,27,.95)'); cx.fillStyle = gb; cx.fillRect(0, H - (small ? 250 : 220), W, small ? 250 : 220); }
+  }
+
+  function setCap() { const i = CAPS.findIndex(c => t >= c[0] && t < c[1]); if (i !== curCap) { curCap = i; cap.classList.remove('on'); setTimeout(() => { if (i >= 0 && !ended && curCap === i) { cap.innerHTML = esc(CAPS[i][2]) + '<small>' + esc(CAPS[i][3]) + '</small>'; cap.classList.add('on'); } }, 120); } }
+  function resize() { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+  function loop(ts) { if (!playing) return; const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts; if (!paused) t += dt; draw(); setCap(); prog.style.width = (100 * Math.min(1, t / DUR)) + '%'; if (t >= DUR) { finish(); return; } raf = requestAnimationFrame(loop); }
+  function finish() {
+    ended = true; playing = false; cancelAnimationFrame(raf); t = DUR; cx.setTransform(dpr, 0, 0, dpr, 0, 0); { const g = cx.createRadialGradient(W / 2, H * 0.4, 10, W / 2, H * 0.4, Math.max(W, H) * 0.8); g.addColorStop(0, '#123247'); g.addColorStop(1, '#06121b'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
+    cap.classList.remove('on'); curCap = -1; el.querySelector('.fctl').style.display = 'none';
+    end.innerHTML = `<div class="ec"><h2>Field visits and court paperwork, done once.</h2><p>Work offline, send safety flags first, let AI draft what the caseworker approves, then fill, black out and sign documents. Invented sample data only.</p><div class="eb"><button type="button" class="pri" id="ffe1">Start the Harlow visit yourself</button><button type="button" id="ffe2">See the court report</button><button type="button" id="ffe3">Watch again</button></div><div class="also">Also inside: foster home licenses made in one pass, and scanned court orders read into the case.</div></div>`;
+    end.classList.add('on');
+    $i('ffe1').onclick = () => { close(); if (window.showTab) { showTab('field'); setTimeout(() => { const nb = $i('netBtn'); if (nb && nb.textContent.trim() === 'Online') nb.click(); const v = document.querySelector('#pbody .visit'); if (v) v.click(); }, 120); } };
+    $i('ffe2').onclick = () => { close(); if (window.showTab) { showTab('forms'); setTimeout(() => { const g = $i('genBtn'), tp = $i('tpl'); if (tp) tp.value = 'court'; if (g && !g.disabled) g.click(); }, 120); } };
+    $i('ffe3').onclick = () => play();
+  }
+  function close() { playing = false; cancelAnimationFrame(raf); el.classList.remove('on'); end.classList.remove('on'); try { sessionStorage.setItem('ff-film', '1'); } catch (e) { } const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); }
+  function play() { ended = false; resize(); t = 0; last = 0; curCap = -1; paused = false; $i('ffpause').textContent = 'Pause'; end.classList.remove('on'); el.querySelector('.fctl').style.display = ''; el.classList.add('on'); playing = true; raf = requestAnimationFrame(loop); }
+  $i('ffskip').onclick = () => finish();
+  $i('ffpause').onclick = () => { paused = !paused; $i('ffpause').textContent = paused ? 'Play' : 'Pause'; };
+  addEventListener('resize', () => { if (el.classList.contains('on')) { resize(); draw(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('on')) finish(); });
+  window.__film = { at(x) { ended = false; resize(); el.classList.add('on'); end.classList.remove('on'); el.querySelector('.fctl').style.display = ''; t = x; draw(); const i = CAPS.findIndex(c => t >= c[0] && t < c[1]); curCap = i; if (i >= 0) { cap.innerHTML = esc(CAPS[i][2]) + '<small>' + esc(CAPS[i][3]) + '</small>'; cap.classList.add('on'); } else cap.classList.remove('on'); }, finish() { el.classList.add('on'); finish(); }, close, play };
+  window.FFFilm = { play, close, shouldPlay: () => { if (Q.has('nofilm')) return false; try { return !sessionStorage.getItem('ff-film'); } catch (e) { return true; } } };
+})();
+
+</script>
+<script>
+FFL.step(8,"Loading the app");
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -792,11 +1275,11 @@ const HOMES=["Alder","Brookside","Carver","Dunmore","Ellison","Fairchild","Garro
 
 /* ---------- AI samples (prepared examples, invented) ---------- */
 const DICT={
-"C-24-10871":`okay so home visit with Dana and both kids. house was clean, fridge had food, kids' beds set up in the back room. talked to J alone on the porch for about ten minutes, J said school is going good and mom has been taking them to the library on saturdays. no marks or injuries I could see on either child. Dana finished week three of the parenting class and showed me the certificate. still waiting on the substance use assessment results from the provider, Dana says she signed the release. plan is to see them again the week of ${sSpoken(2027,1,18)} and I'll call the provider about the results before then.`,
+"C-24-10871":`okay so home visit with Dana and both kids. house was clean, fridge had food, kids' beds set up in the back room. talked to J alone on the porch for about ten minutes, J said school is going good and mom has been taking them to the library on saturdays. no marks or injuries I could see on either child. the heat's been off since tuesday, there's a gas shut-off notice on the door, house was cold, Dana's been heating the kitchen with the oven. Dana finished week three of the parenting class and showed me the certificate. still waiting on the substance use assessment results from the provider, Dana says she signed the release. plan is to see them again the week of ${sSpoken(2027,1,18)} and I'll call the provider about the results before then.`,
 "C-25-02214":`placement visit at Grace Mensah's house, T is thirteen. T has his own room, it's tidy. we talked privately in his room, he says he likes living with his aunt but misses his mom, the supervised visits are twice a week and he wants more time. therapy is still weekly, he says it helps sometimes. Grace asked about the kinship stipend because the payment was late in ${sMon(2026,12,10)}. no safety concerns. next visit planned for ${sSpoken(2027,1,6)}.`,
 "C-25-03390":`visit with Sam Bell, A is two. A was napping in the crib when I got there, crib was clear, no blankets or pillows, so that's good. the older child was home from school sick, said he's fine. Sam has the HFI home visitor coming every other week now. Sam asked if the informal adjustment can close in ${sMon(2027,3,15)} like we talked about. home was fine, no hazards seen. I reviewed the safety plan with Sam and he signed it.`};
 const DRAFT={
-"C-24-10871":`Home visit with caregiver Dana Harlow and both children. The house was clean, the fridge had food, and the children's beds were set up in the back room. The worker talked with J. alone on the porch for about ten minutes; J. said school is going well and that mom has been taking the children to the library on Saturdays. No marks or injuries that the worker could see on either child. Dana finished week three of the parenting class and showed the worker the certificate. The substance use assessment results are still pending from the provider; Dana says she signed the release.\n\nFollow-up: the worker will call the provider about the results before the next visit. Next visit: planned for the week of ${sMD(2027,1,18)}.`,
+"C-24-10871":`Home visit with caregiver Dana Harlow and both children. The house was clean, the fridge had food, and the children's beds were set up in the back room. The worker talked with J. alone on the porch for about ten minutes; J. said school is going well and that mom has been taking the children to the library on Saturdays. No marks or injuries that the worker could see on either child. The heat has been off since Tuesday, and a gas shut-off notice is on the door; the house was cold, and Dana has been heating the kitchen with the oven. Dana finished week three of the parenting class and showed the worker the certificate. The substance use assessment results are still pending from the provider; Dana says she signed the release.\n\nFollow-up: the worker will call the provider about the results before the next visit. Next visit: planned for the week of ${sMD(2027,1,18)}.`,
 "C-25-02214":`Placement visit at Grace Mensah's house. T. is thirteen and has his own room, which is tidy. The worker and T. talked privately in his room. T. says he likes living with his aunt but misses his mom; the supervised visits are twice a week and he wants more time. Therapy is still weekly; T. says it helps sometimes. Grace asked about the kinship stipend because the payment was late in ${sMon(2026,12,10)}. No safety concerns.\n\nNext visit: planned for ${sMD(2027,1,6)}.`,
 "C-25-03390":`Visit with caregiver Sam Bell; A. is two. A. was napping in the crib when the worker arrived; the crib was clear, with no blankets or pillows. The older child was home from school sick and said he is fine. Sam has the HFI home visitor coming every other week now. Sam asked if the informal adjustment can close in ${sMon(2027,3,15)}, as previously discussed. The home was fine; no hazards seen. The worker reviewed the safety plan with Sam, and he signed it.`};
 let AI=true;const AIURL="https://fieldforms-ai.ovoa.workers.dev";
@@ -811,7 +1294,7 @@ try{if(localStorage.getItem("kff-ai")==="off")AI=false}catch(e){}
 applyAI();
 $("#aiSw").onclick=()=>{if(ROLE!=="admin"){toast(permMsg($("#aiSw")));return}AI=!AI;try{localStorage.setItem("kff-ai",AI?"on":"off")}catch(e){}applyAI();audit(`AI turned ${AI?"on":"off"} by ${who()} (AI assistance, a State setting; all other functions unchanged)`);toast(AI?"AI assistance on":"AI assistance off. Everything else works the same.")};
 /* scanned document */
-function drawScan(){const cv=$("#scanCv"),g=cv.getContext("2d");g.fillStyle="#f6f3ea";g.fillRect(0,0,cv.width,cv.height);
+function drawScan(cv0,k){const cv=cv0||$("#scanCv"),g=cv.getContext("2d");if(k)g.setTransform(k,0,0,k,0,0);g.fillStyle="#f6f3ea";g.fillRect(0,0,cv.width,cv.height);
  g.save();g.translate(280,165);g.rotate(-0.012);g.translate(-280,-165);g.fillStyle="#2b2b2b";
  g.font="bold 15px Georgia";g.textAlign="center";g.fillText("IN THE OWEN CIRCUIT COURT (SAMPLE)",280,34);g.font="13px Georgia";g.fillText("ORDER ON PERIODIC CASE REVIEW",280,54);
  g.textAlign="left";g.font="12.5px Georgia";
@@ -860,16 +1343,16 @@ function restoreOffice(o){
 }
 async function initStore(){
  try{
-  db=await idbOpen();
+  FFL.step(30,"Opening encrypted device storage");db=await idbOpen();FFL.step(48,"Checking the device key");
   // A remote wipe leaves only a "wiped" marker on the phone: no key, no records, no case cache, no draft.
   const wm=await idbGet("wiped");
   if(wm){wiped=wm;devLocked=true;devCache=null;KEY=null}
   else{KEY=await idbGet("key");if(!KEY){KEY=await newKey();await idbPut("key",KEY)}}
-  OKEY=await idbGet("okey","office");if(!OKEY){OKEY=await newKey();await idbPut("okey",OKEY,"office")}
+  FFL.step(64,"Loading the case system");OKEY=await idbGet("okey","office");if(!OKEY){OKEY=await newKey();await idbPut("okey",OKEY,"office")}
   storeMode="idb";
   const st=await idbGet("state","office");
   if(st){try{const before=AUDIT.length;restoreOffice(await decK(OKEY,st));audit(`Case system data restored after reload: ${plural(synced.length,"synced record")}, ${plural(FLAGS.length,"safety flag")}, ${plural(TASKS.length,"task")}, ${plural(AUDIT.length-before,"earlier audit entry","earlier audit entries")}`,SYS)}catch(e){audit("Saved case system data could not be read and was skipped",SYS)}}
-  officeLoaded=true;
+  officeLoaded=true;FFL.step(80,"Decrypting saved visits");
   // an office change that was due while the phone was offline is made now (still before anything syncs)
   Object.keys(officeSched).forEach(makeOfficeEdit);
   if(!devLocked){
@@ -912,7 +1395,7 @@ function scheduleDraft(){if(devLocked||view!=="form")return;form.dirty=true;clea
 function saveDraft(){clearTimeout(draftTimer);const d=collectDraft();if(!d||devLocked)return draftQ;pendingDraft=d;const k=KEY;
  const n=$("#draftNote");if(n)setText(n,`Unsaved visit kept encrypted on this phone (autosaved ${fmtTime(d.at)}). It is removed when you save or discard it.`);
  draftQ=draftQ.then(async()=>{if(storeMode==="idb"&&db&&k&&k===KEY)await idbPut("draft",await encK(k,d))}).catch(()=>{});return draftQ}
-function clearDraft(){clearTimeout(draftTimer);pendingDraft=null;draftQ=draftQ.then(async()=>{if(storeMode==="idb"&&db)await idbDel("draft")}).catch(()=>{});return draftQ}
+function clearDraft(){clearTimeout(draftTimer);pendingDraft=null;window.__draftWait=false;try{sessionStorage.removeItem("ff-draftwait")}catch(e){}draftQ=draftQ.then(async()=>{if(storeMode==="idb"&&db)await idbDel("draft")}).catch(()=>{});return draftQ}
 
 /* ---------- state ---------- */
 let online=true, queue=[], synced=[], conflicts=[], FLAGS=[], AUDIT=[], view="list", curCase=null, photos=[], TASKS=[], wiped=null, syncing=false, pendingWipe=null, batchGen=false;
@@ -929,7 +1412,7 @@ function scheduleOfficeEdit(id){if(online||!OFFICE_SCRIPT[id]||officeEdits[id]||
 function makeOfficeEdit(id){const sc=officeSched[id],S=OFFICE_SCRIPT[id],c=caseOf(id);if(!sc||!S||!c||officeEdits[id])return;
  const R=ROLES[S.role],by=`${R.title} ${R.name}`;const fields=S.fields.map(f=>({key:f.key,label:f.label,from:c[f.key]||"",to:f.value}));fields.forEach(f=>{c[f.key]=f.to});
  officeEdits[id]={caseId:id,by,at:new Date().toISOString(),visitStart:sc.visitStart,fields,applied:false};delete officeSched[id];
- audit(`Office (case system): ${id} ${fields.map(f=>`"${f.label}" changed from "${f.from}" to "${f.to}"`).join(" and ")}. Made in the office while the field phone was offline; the phone's offline copy still has the earlier values.`,by);
+ audit(`Office (case system): ${id} ${fields.map(f=>`"${f.label}" changed from "${f.from}" to "${f.to}"`).join(" and ")}. Made in the office while the field phone was offline; the phone's offline copy still has the earlier values. (Demo: this office edit is simulated so you can see a conflict.)`,by);
  if(typeof renderQ==="function"&&officeLoaded)renderAll()}
 // Three-way check per field: the value the phone started from (base), the office's current value, and the field value.
 function mergeCheck(r){const c=caseOf(r.caseId)||{},base=r.base||{next:r.nextBase||""},cf=[],stands=[];
@@ -950,6 +1433,7 @@ function applyNet(){const b=$("#netBtn");b.textContent=online?"Online":"Offline"
 $("#netBtn").onclick=()=>{online=!online;try{sessionStorage.setItem("ff-signal",online?"on":"off")}catch(e){}applyNet();
  toast(online?"Signal back. Queued records can sync.":"No signal. Work continues; records are encrypted and queued.");audit(online?"Device back online":"Device went offline");
  if(online&&pendingWipe){doWipe(true);return}
+ if(online&&(window.__draftWait||sessionStorage.getItem("ff-draftwait"))&&view==="form"&&AI&&$("#draftBtn")&&$("#fNote")&&$("#fNote").value.trim()){setTimeout(()=>{if(view==="form"&&$("#draftBtn")&&online&&(window.__draftWait||sessionStorage.getItem("ff-draftwait")))$("#draftBtn").click()},350)}
  if(!online&&view==="form"&&curCase)scheduleOfficeEdit(curCase.id);
  if(view==="form"&&$("#fType")){updateSections();if(liveValidate)validate(false)}
  if(online)refreshCache();
@@ -1020,7 +1504,7 @@ function restoreDraft(d){form.started=d.started||form.started;form.aiUsed=!!d.ai
  if(d.type)$("#fType").value=d.type;
  (d.radios||[]).forEach(id=>{const r=document.getElementById(id);if(r)r.checked=true});
  Object.entries(d.vals||{}).forEach(([id,v])=>{const e=document.getElementById(id);if(e&&id!=="sigName")e.value=v});
- $("#concern").checked=!!d.concern;$("#geo").checked=d.geo!==false;if(!$("#geo").checked){geoP=null;$("#geoNote").textContent="Location will not be recorded for this contact."}
+ $("#concern").checked=!!d.concern;$("#geo").checked=d.geo===true;if(!$("#geo").checked){geoP=null;$("#geoNote").textContent="Location will not be recorded for this contact."}
  photos=(d.photos||[]).slice();thumbs();
  const sp=$("#sigPad");
  if(d.sigTyped){$("#sigName").value=d.sigTyped;typedSig(sp,d.sigTyped)}
@@ -1076,7 +1560,7 @@ function renderForm(c){
   <canvas class="sig" id="sigPad" width="540" height="150" role="img" aria-label="Signature pad: draw with a finger or mouse, or type the caregiver's full name below"></canvas>
   <label for="sigName">Or type the caregiver's full name to sign</label><input type="text" id="sigName" autocomplete="off" data-basedesc="sigHint" aria-describedby="sigHint"><div class="hint" id="sigHint">The typed name has to match the caregiver on file (${esc(cgName(c))}); it is drawn as the signature and recorded as a typed signature.</div>
   <div class="row" style="margin:6px 0 4px"><button type="button" class="btn sec sm" id="clr1">Clear signature</button></div>
-  <label class="chk" for="geo" style="margin-top:14px"><input type="checkbox" id="geo" checked><span>Attach visit location and time</span></label>
+  <label class="chk" for="geo" style="margin-top:14px"><input type="checkbox" id="geo"><span>Attach visit location and time (if permitted)</span></label>
   <div class="hint" id="geoNote" aria-live="polite"></div>
   <div id="errSum" role="alert"></div>
   <div class="row" style="margin:14px 0 30px"><button type="button" class="btn" id="saveBtn" data-perm="fcm" data-why="Field contacts are recorded by the family case manager.">Save contact</button><button type="button" class="btn sec" id="backBtn">Back to visits</button><button type="button" class="btn danger" id="discardVisit">Discard visit</button></div>`;
@@ -1165,7 +1649,7 @@ function startGeo(){const n=$("#geoNote");n.textContent="Getting this phone's lo
 
 /* ---------- AI draft ---------- */
 const strs=x=>Array.isArray(x)?x.filter(s=>typeof s==="string"&&s.trim()).map(s=>s.trim()).slice(0,8):[];
-async function draftSummary(c){finishTyping();const box=$("#aiDraft"),cbox=$("#aiCallouts");const notes=$("#fNote").value.trim();
+async function draftSummary(c){finishTyping();window.__draftWait=false;try{sessionStorage.removeItem("ff-draftwait")}catch(e){}const box=$("#aiDraft"),cbox=$("#aiCallouts");const notes=$("#fNote").value.trim();
  if(!notes){toast("Add notes first (type, dictate, or use the sample recording)");$("#fNote").focus();return}
  cbox.innerHTML="";
  box.innerHTML=`<div class="aibox"><div class="hd"><span class="aitag">AI draft: needs your approval</span></div><div class="mut" role="status">Drafting from your notes…</div></div>`;
@@ -1178,6 +1662,9 @@ async function draftSummary(c){finishTyping();const box=$("#aiDraft"),cbox=$("#a
   // The prepared sample is offered ONLY when the notes are exactly the sample recording for this case.
   // Anything else the worker wrote is never replaced by pre-written text.
   const noSig=r.error==="offline"&&!online;
+  if(noSig){
+   window.__draftWait=true;try{sessionStorage.setItem("ff-draftwait","1")}catch(e){}box.innerHTML=`<div class="aibox" id="draftUnavail" role="status"><b>No signal: the AI waits. Your notes are kept on this phone exactly as written. The draft starts by itself when you're back in signal.</b></div>`;
+   aiAudit(`Visit summary not drafted for ${c.id}: no signal; the worker's notes were left exactly as written`);return}
   if(notes!==DICT[c.id].trim()){
    box.innerHTML=`<div class="aibox" id="draftUnavail" role="status"><b>${noSig?"Drafting needs a connection; your notes are saved as written. Draft again when back online.":"Drafting needs a connection to the drafting service, which is not reachable right now; your notes are saved as written. Draft again later."}</b></div>`;
    aiAudit(`Visit summary not drafted for ${c.id}: live model unavailable (${noSig?"no signal":r.error==="cap"?"daily demo limit":"service unreachable"}); the worker's notes were left exactly as written`);return}
@@ -1325,7 +1812,7 @@ function commit(r){r.syncedAt=new Date().toISOString();r.syncedLabel=fmtAt(r.syn
 const RESWHY="Conflict decisions are made by the family case manager or a supervisor.";
 const CHOICE={o:"office version kept",f:"field version kept",b:"both kept (office plan added as a note)"};
 function confHTML(cf,w){const hid=`cf-${w}-${cf.qid}`,oe=cf.oe,open=cf.fields.filter(f=>!f.choice).length;
- const when=oe?`Changed in the office by ${esc(oe.by)} at ${esc(fmtTime(oe.at))}, after this visit started at ${esc(fmtTime(cf.rec.started||oe.visitStart))} and before the phone synced.`:"Changed in the case system after this phone downloaded the case.";
+ const when=oe?`Changed in the office by ${esc(oe.by)} at ${esc(fmtTime(oe.at))}, after this visit started at ${esc(fmtTime(cf.rec.started||oe.visitStart))} and before the phone synced. <span class=\"pill w\">Simulated office edit (demo)</span>`:"Changed in the case system after this phone downloaded the case.";
  return `<div class="conf" role="group" aria-labelledby="${hid}"><b id="${hid}">Needs a decision: ${esc(cf.rec.family)}</b> <span class="mono mut">${cf.rec.caseId}</span>
  <div class="mut">${when} ${cf.fields.length>1?"These fields were":"This field was"} also changed in the field while the phone was offline. Nothing has been overwritten. Choose what the case record keeps${cf.fields.length>1?` for each field (${open} still open)`:""}.</div>
  ${cf.fields.map(f=>`<div class="cfld" style="margin-top:10px"><b>${esc(f.label)}</b>${f.choice?` <span class="pill ok">Decided: ${esc(CHOICE[f.choice])}</span>`:""}
@@ -2259,6 +2746,47 @@ function checkDates(){const bar=$("#dateBar");
 $("#dateBarBtn").onclick=()=>openModal({title:"Refresh sample dates?",body:`<p class="mut">The sample dates were set on ${esc(fmtLong(sd(2026,12,24)))}. Refreshing moves them to today by resetting the demo: everything you added (records on the phone and in the case system, flags, tasks, documents, licenses and the audit trail) is cleared and the original sample data starts again with today's dates.</p>`,ok:"Reset and refresh dates",danger:true,onOk:()=>{doReset();return true}});
 const ready=initStore().then(()=>{renderAll();renderBatch();if(online&&pendingWipe)doWipe(true);else if(online&&queue.some(q=>!q.held))autoSync()});
 ready.then(checkDates);
+/* phone helpers: forms one step at a time, licenses summary */
+(function(){
+ const $=s=>document.querySelector(s);
+ // forms steps: show the step the document is on (or the one the user taps)
+ const pick=null;
+ function cur(){const sp=[...document.querySelectorAll('#docSteps span')];let i=sp.findIndex(s=>s.classList.contains('on'));if(i<0)i=sp.every(s=>s.classList.contains('dn'))?2:0;return pick!=null?pick:i}
+ function applySteps(){const i=cur();document.querySelectorAll('.fstep').forEach((d,k)=>d.classList.toggle('cur',k===i));document.querySelectorAll('#docSteps span').forEach((s,k)=>{s.setAttribute('role','button');s.setAttribute('tabindex','0');s.style.outline=k===i?'2px solid var(--acc)':''})}
+ const ds=$('#docSteps');if(ds){new MutationObserver(applySteps).observe(ds,{childList:true});ds.addEventListener('click',e=>{const sp=e.target.closest('span');if(!sp)return;const i=[...ds.children].indexOf(sp);const b=document.getElementById('fstep'+(i+1));if(b)b.scrollIntoView({behavior:'smooth',block:'start'})});applySteps()}
+ // licenses summary
+ const tb=$('#batchTable tbody');if(tb){const box=document.createElement('div');box.className='bsum';(document.getElementById('howBtn')||tb.closest('table')).before(box);
+  const lab={ready:'ready to sign',held:'held for review',signed:'awaiting countersign',issued:'issued'};
+  function sum(){const rows=[...tb.querySelectorAll('tr[data-status]')];if(!rows.length){box.innerHTML='';return}
+   const c={};rows.forEach(r=>c[r.dataset.status]=(c[r.dataset.status]||0)+1);const f=$('#fStatus');
+   box.innerHTML=Object.keys(lab).filter(k=>c[k]).map(k=>`<button type="button" data-st="${k}" class="${f&&f.value===k?'on':''}"><b>${c[k]}</b><span>${lab[k]}</span></button>`).join('');}
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=$('#fStatus');if(!f)return;f.value=f.value===b.dataset.st?'all':b.dataset.st;f.dispatchEvent(new Event('change',{bubbles:true}))});
+  new MutationObserver(sum).observe(tb,{childList:true,subtree:true,attributes:true,attributeFilter:['data-status']});}
+})();
+(function(){
+ if(innerWidth<600)document.querySelectorAll('details.tryit').forEach(d=>d.open=false);
+ const one={kQ:'record waiting on the device',kS:'record synced to the case system',kC:'conflict needing a decision',kF:'safety flag delivered to supervisors'};
+ Object.keys(one).forEach(id=>{const b=document.getElementById(id);if(!b)return;const sp=b.nextElementSibling,many=sp.textContent;const f=()=>{const v=b.textContent.trim()==='1'?one[id]:many;if(sp.textContent!==v)sp.textContent=v};new MutationObserver(f).observe(b,{childList:true,characterData:true,subtree:true});f()});
+})();
+(function(){
+ const cv=document.getElementById('scanCv');if(!cv)return;
+ const hint=document.createElement('div');hint.className='zoomhint';hint.textContent='🔍 Tap the page to zoom in and read it';cv.after(hint);
+ const ov=document.createElement('div');ov.id='scanZoom';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Scanned page, zoomed');ov.hidden=true;
+ ov.innerHTML='<div class="szbar"><span>Scroll or pinch to read the page</span><button type="button" class="btn sm" id="szClose">Close</button></div><div class="szwrap"><img id="szImg" alt="Scanned page, zoomed in"></div>';
+ document.body.appendChild(ov);
+ function open(){let url;
+  if(typeof scanSrc!=='undefined'&&scanSrc.kind==='sample'&&typeof drawScan==='function'){const c=document.createElement('canvas');c.width=1680;c.height=990;drawScan(c,3);url=c.toDataURL('image/jpeg',.9)}
+  else url=cv.toDataURL('image/jpeg',.92);
+  document.getElementById('szImg').src=url;ov.hidden=false;document.getElementById('szClose').focus()}
+ function close(){ov.hidden=true;cv.focus&&cv.focus()}
+ cv.addEventListener('click',open);hint.addEventListener('click',open);
+ document.getElementById('szClose').onclick=close;
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close()});
+})();
+(function(){const n=document.getElementById('batchNote');if(!n)return;const h=document.createElement('div');h.className='rolehint';h.textContent='Signing is done by licensing staff and countersigning by a supervisor. To try those steps, change “View as” in the ☰ menu.';n.before(h)})();
+
+ready.catch(()=>{}).then(()=>FFL.done()).then(()=>{if(FFFilm.shouldPlay())FFFilm.play()});
+FFL.step(20,"Preparing forms and templates");
 </script>
 </body>
 </html>
