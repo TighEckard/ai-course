@@ -7,10 +7,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ReliefChain | Disaster Logistics Console | Kalimba</title>
-<style>/*KIT_CSS*/</style>
-<style>/*APP_CSS*/</style>
+<style>
+#ld{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 20%,#14263d 0%,#0a0f16 60%);display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#e8eef6;transition:opacity .5s}
+#ld.off{opacity:0;pointer-events:none}
+#ld .b{width:min(320px,80vw);text-align:center}
+#ld .lg{width:56px;height:56px;margin:0 auto 18px;border-radius:16px;background:linear-gradient(135deg,#4c9dff,#2fd08a);display:grid;place-items:center;box-shadow:0 10px 40px rgba(76,157,255,.35)}
+#ld .lg svg{width:30px;height:30px;stroke:#04101f;fill:none;stroke-width:2}
+#ld h1{font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+#ld p{margin:0 0 22px;color:#8fa3bb;font-size:14px}
+#ld .bar{height:6px;border-radius:6px;background:#1b2a3d;overflow:hidden}
+#ld .bar i{display:block;height:100%;width:2%;background:linear-gradient(90deg,#4c9dff,#2fd08a);border-radius:6px;transition:width .25s}
+#ld .row{display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;color:#8fa3bb}
+#ld .row b{color:#e8eef6;font-variant-numeric:tabular-nums}
+</style>
+<script>window.LD=function(p,t){var b=document.getElementById('ldb'),n=document.getElementById('ldn'),s=document.getElementById('lds');if(!b)return;b.style.width=p+'%';n.textContent=p+'%';if(t)s.textContent=t}</script>
 </head>
 <body>
+<div id="ld" role="progressbar" aria-label="Loading"><div class="b"><div class="lg"><svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></div><h1>ReliefChain</h1><p>Hurricane response exercise · sample data</p><div class="bar"><i id="ldb"></i></div><div class="row"><span id="lds">Starting</span><b id="ldn">2%</b></div></div></div>
+<script>LD(6,'Styles')</script>
+<style>/*KIT_CSS*/</style>
+<style>/*APP_CSS*/</style>
+<script>LD(14,'Screens')</script>
 <div class="app">
   <nav class="tabbar">
     <div class="brand rail-logo"><div class="logo">__LOGO__</div></div>
@@ -63,7 +80,7 @@
       <div class="wrap">
         <div class="pagehd"><div><h1>Orders</h1><p class="mut small" id="ordSub"></p></div></div>
         <div class="search">__I_search__<input id="q" placeholder="Search order, site, state or commodity" autocomplete="off"></div>
-        <div class="seg" id="ordSeg"><button class="on" data-v="all">All</button><button data-v="attn">Needs attention</button><button data-v="moving">In transit</button><button data-v="done">Delivered</button></div>
+        <div class="seg" id="ordSeg"><button class="on" data-v="all">All</button><button data-v="attn">Attention</button><button data-v="moving">Moving</button><button data-v="done">Done</button></div>
         <div class="list" id="ordList" style="margin-top:12px"></div>
       </div>
     </section>
@@ -96,6 +113,8 @@
     </section>
   </div>
 </div>
+<div class="stcard" id="stCard" aria-live="polite"><div class="stdots" id="stDots"></div><div class="stcap" id="stCap"></div><div class="stsub" id="stSub"></div><button class="btn ghost sm stskip" id="stSkip">Skip story</button></div>
+<div class="endov" id="end"><div class="intro-card"><div class="pill ok" style="margin-bottom:12px">Your turn</div><h2>Run the response yourself.</h2><p class="ink2">Scrub through the four days, tap any truck or site, request supplies as a state, sign for a delivery, or send a vendor ship notice. "How it decides" explains every rule.</p><button class="btn pri blk" id="endGo">Explore the console</button><button class="btn blk" id="endAgain" style="margin-top:8px">Watch the story again</button><p class="tiny mut" style="text-align:center;margin:10px 0 0">Sample data. Fictional storm, sites, carriers and quantities.</p></div></div>
 <div class="intro" id="intro">
   <div class="intro-card">
     <div class="pill bad" style="margin-bottom:12px"><span class="d"></span>Exercise scenario</div>
@@ -110,8 +129,13 @@
     <p class="tiny mut" style="text-align:center;margin:10px 0 0">Sample data. Fictional storm, sites, carriers and quantities.</p>
   </div>
 </div>
-<script>/*GEO_JS*/</script>
+<script>LD(20,'Map of the Gulf Coast')</script>
+<!--GEO_CHUNKS--><script>/*GEO_CHUNKS*/</script>
 <script>/*KIT_JS*/</script>
-<script>/*APP_JS*/</script>
+<script>LD(74,'Warehouses, trucks and orders')</script>
+<script>LD(80,'Building the 4-day response')</script>
+<script>setTimeout(function(){
+/*APP_JS*/
+;LD(100,'Ready');setTimeout(function(){var l=document.getElementById('ld');l.classList.add('off');setTimeout(function(){l.remove()},600)},300)},60)</script>
 </body>
 </html>
