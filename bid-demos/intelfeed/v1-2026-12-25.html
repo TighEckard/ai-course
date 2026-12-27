@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intelligence Feed and Release Desk | Kalimba</title>
+<style>
+:root{--ink:#18202b;--mut:#5d6878;--line:#dfe4eb;--bg:#f3f5f8;--a:#1f4e79;--g:#2e7d4f;--y:#b7791f;--r:#b23a3a}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.banner{background:#2e7d4f;color:#fff;text-align:center;font-weight:700;font-size:12px;letter-spacing:.06em;padding:3px}
+header{background:#18202b;color:#fff;padding:14px 26px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+header h1{margin:0;font-size:19px}header p{margin:3px 0 0;color:#c4ccd8;font-size:12.5px;max-width:820px}
+.tabs{display:flex;gap:4px}.tabs button{white-space:nowrap;background:#2b3442;color:#d8dfe9;border:0;padding:8px 14px;border-radius:6px 6px 0 0;cursor:pointer;font-size:13px}.tabs button.on{background:var(--bg);color:var(--ink);font-weight:600}
+main{max-width:1380px;margin:0 auto;padding:16px 20px}.hide{display:none}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:14px}.panel h3{margin:0 0 8px;font-size:14px}
+.g2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:260px 1fr;gap:16px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}.card:hover{box-shadow:0 2px 10px #0002}
+.card .vis{height:118px;position:relative;display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:700;font-size:15px;line-height:1.2}
+.card .mk{position:absolute;top:6px;left:8px;font-size:10.5px;font-weight:700;background:#0006;padding:1px 6px;border-radius:3px}
+.card .play{position:absolute;top:6px;right:8px;font-size:11px;background:#0008;padding:1px 6px;border-radius:3px}
+.card .bd{padding:8px 10px;font-size:12.5px;color:var(--mut);flex:1}.card .ft{display:flex;justify-content:space-between;padding:6px 10px;border-top:1px solid var(--line);font-size:12px}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;font-weight:600;white-space:nowrap}.ok{background:#e3f1e8;color:#1f5e3a}.wa{background:#fbf0dc;color:#7a5212}.er{background:#f7e1e1;color:#8a2424}.nu{background:#e8edf2;color:#33475b}
+.btn{background:var(--a);color:#fff;border:0;padding:6px 12px;border-radius:5px;cursor:pointer;font-size:12.5px}.btn.s{background:#e8ecf1;color:var(--ink)}
+label.f{display:block;font-size:12.5px;margin:3px 0}select{font-size:12.5px;padding:3px;width:100%}
+.para{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px;font-size:13px}.para .pm{font-weight:700;margin-right:6px}
+.flag{font-size:12px;margin-top:4px}.flag span{margin-right:6px}
+.usp{background:#fde9c7;border-radius:3px;padding:0 2px}.red{background:#18202b;color:#18202b;border-radius:2px}
+table.list{border-collapse:collapse;width:100%;font-size:12.5px}table.list th,table.list td{padding:6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}table.list th{color:var(--mut);font-weight:600}
+.bar{height:10px;background:#1f4e79;border-radius:2px}
+.note{font-size:12px;color:var(--mut)}.mono{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+.prod{max-width:820px}.prod h2{margin:4px 0 6px}
+</style></head><body>
+<div class="banner" id="topbanner">UNCLASSIFIED // FICTIONAL EXAMPLE CONTENT</div>
+<header><div><h1>Intelligence Feed and Release Desk</h1><p>Concept demonstration for the DHS I&amp;A Analytics RFI (RIIA-27-00011). A personalized, visual-first feed of finished products; a write-to-release desk with portion-marking guidance, ICD 203 checks, U.S. person flags and tear-line drafting, all ending in a human approval; engagement analytics; and attribute-based access with a tamper-evident audit log. Every product, name and number here is invented.</p></div>
+<div class="tabs"><button class="on" data-tab="feed">Feed</button><button data-tab="desk">Write to release</button><button data-tab="eng">Engagement</button><button data-tab="abac">Access and audit</button></div></header>
+<main>
+<section id="feed"><div class="g3">
+<div class="panel"><h3>Reader profile</h3>
+<label class="f">Mission area<select id="fMission"><option value="all">All my missions</option><option>Critical infrastructure</option><option>Cyber</option><option>Maritime</option><option>Counterterrorism</option></select></label>
+<label class="f">Format<select id="fFmt"><option value="all">All</option><option value="video">Video briefings</option><option value="map">Interactive maps</option><option value="doc">Documents</option></select></label>
+<label class="f">Reader<select id="fUser"></select></label>
+<p class="note">The feed ranks products the reader is authorized to see by their stated mission needs, recency and what similar readers found useful. Ranking never widens access: items the reader is not cleared for are removed before ranking.</p>
+<h3 style="margin-top:12px">Saved collection</h3><div id="saved" class="note">Nothing saved yet.</div></div>
+<div><div class="cards" id="cards"></div><div id="prodview" class="panel prod hide"></div></div>
+</div></section>
+
+<section id="desk" class="hide"><div class="g2">
+<div class="panel"><h3>Draft product: "Port logistics disruption, fictional example"</h3><div id="paras"></div>
+<p><button class="btn" id="tear">Draft tear-line (CUI release)</button></p></div>
+<div><div class="panel"><h3>Overall marking and checks</h3><div id="overall"></div></div>
+<div class="panel"><h3>Tear-line for partner release</h3><div id="tl" class="note">Press "Draft tear-line". The draft is machine-assisted; a releasing officer edits and approves it, and only then does it go to the approved cross-domain transfer.</div></div></div>
+</div></section>
+
+<section id="eng" class="hide"><div class="g2">
+<div class="panel"><h3>Highest engagement this quarter</h3><table class="list" id="engt"></table></div>
+<div class="panel"><h3>Reader requests for more information, by topic</h3><div id="gaps"></div><p class="note">Topics with many "more like this" and "follow-up question" signals but few recent products are flagged for collection managers. Metrics are aggregated by role and organization; individual reading histories are visible only to oversight staff.</p></div>
+</div></section>
+
+<section id="abac" class="hide"><div class="g2">
+<div class="panel"><h3>Attribute-based access check</h3><div id="abacg"></div></div>
+<div class="panel"><h3>Audit log (hash-chained, write-once)</h3><table class="list mono" id="audit"></table><p class="note">Each entry carries the hash of the one before it. Changing any past entry breaks every hash after it, which the verifier below detects.</p><p><button class="btn s" id="verify">Verify chain</button> <span id="vres"></span></p></div>
+</div></section>
+</main>
+<script>
+const P=[
+{id:'P-1041',t:'Ransomware crews probing regional water utilities',m:'Critical infrastructure',f:'video',len:'75 s',col:'#1f4e79',mk:'CUI',sum:'Three fictional intrusion sets reuse one remote-access tool against small utilities. Indicators and mitigations inside.',lvl:1,usp:false,eng:[4.1,82,4.6]},
+{id:'P-1042',t:'Shipping delays at two Gulf ports: what is driving them',m:'Maritime',f:'map',len:'Map',col:'#2e6f6a',mk:'U',sum:'Interactive map of berth congestion and vessel dwell times, with an analyst judgment on causes.',lvl:0,usp:false,eng:[3.2,0,4.1]},
+{id:'P-1043',t:'Phishing kit impersonating state benefits portals',m:'Cyber',f:'doc',len:'4 pages',col:'#5a3f8a',mk:'CUI',sum:'A fictional kit targeting benefit applicants in four states; takedown status and partner guidance.',lvl:1,usp:false,eng:[2.8,0,4.4]},
+{id:'P-1044',t:'Drone sightings near stadium events: 30-day pattern',m:'Critical infrastructure',f:'map',len:'Map',col:'#8a5a1f',mk:'CUI',sum:'Time-and-place pattern of reported small-drone sightings around large events, with reporting confidence.',lvl:1,usp:false,eng:[5.0,0,4.8]},
+{id:'P-1045',t:'Daily summary: homeland threat picture',m:'Counterterrorism',f:'video',len:'60 s',col:'#6b2737',mk:'S',sum:'Classified daily summary. Partners see the CUI tear-line version.',lvl:2,usp:true,eng:[1.9,64,3.9]},
+{id:'P-1046',t:'Fake job offers used to recruit money mules',m:'Cyber',f:'video',len:'45 s',col:'#3a5f2e',mk:'U',sum:'How a fictional fraud network recruits through job sites, and what to tell the public.',lvl:0,usp:false,eng:[2.4,77,4.2]}];
+const U=[{n:'SLTT fusion center analyst',cl:1,ntk:['Critical infrastructure','Cyber','Maritime'],org:'State'},{n:'I&A analyst (Secret)',cl:2,ntk:['Critical infrastructure','Cyber','Maritime','Counterterrorism'],org:'DHS'},{n:'Private sector partner',cl:0,ntk:['Critical infrastructure','Cyber'],org:'Private'}];
+const CL=['U','CUI','S'],CLN=['UNCLASSIFIED','CUI','SECRET'];
+let saved=new Set();const audit=[];
+async function h(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function log(user,act,obj){const prev=audit.length?audit[audit.length-1].hash:'0'.repeat(64);const ts=new Date(Date.UTC(2027,0,4,14,audit.length*3)).toISOString().slice(0,16)+'Z';const hash=await h(prev+ts+user+act+obj);audit.push({ts,user,act,obj,prev,hash});drawAudit()}
+function drawAudit(){document.getElementById('audit').innerHTML='<tr><th>Time</th><th>User</th><th>Action</th><th>Object</th><th>Hash</th></tr>'+audit.slice(-12).reverse().map(a=>`<tr><td>${a.ts.slice(11)}</td><td>${a.user}</td><td>${a.act}</td><td>${a.obj}</td><td>${a.hash.slice(0,12)}…</td></tr>`).join('')}
+document.getElementById('verify').onclick=async()=>{let ok=true,prev='0'.repeat(64);for(const a of audit){const x=await h(prev+a.ts+a.user+a.act+a.obj);if(x!==a.hash||a.prev!==prev)ok=false;prev=a.hash}document.getElementById('vres').innerHTML=ok?`<span class="pill ok">Chain intact, ${audit.length} entries</span>`:'<span class="pill er">Tampering detected</span>'};
+const fu=document.getElementById('fUser');U.forEach((u,i)=>fu.innerHTML+=`<option value="${i}">${u.n}</option>`);
+function visible(u){return P.filter(p=>p.lvl<=u.cl&&u.ntk.includes(p.m))}
+function cards(){const u=U[+fu.value],m=document.getElementById('fMission').value,f=document.getElementById('fFmt').value;
+let ps=visible(u).filter(p=>(m=='all'||p.m==m)&&(f=='all'||p.f==f));
+ps.sort((a,b)=>b.eng[2]-a.eng[2]);
+document.getElementById('cards').innerHTML=ps.map(p=>`<div class="card" data-id="${p.id}"><div class="vis" style="background:linear-gradient(160deg,${p.col},#18202b)"><span class="mk">${CLN[p.lvl]}</span>${p.f=='video'?'<span class="play">&#9654; '+p.len+'</span>':p.f=='map'?'<span class="play">Map</span>':''}${p.t}</div><div class="bd">${p.sum}</div><div class="ft"><span>${p.m}</span><a href="#" data-save="${p.id}">${saved.has(p.id)?'Saved':'Save'}</a></div></div>`).join('')||'<p class="note">No authorized products match.</p>';
+document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.dataset.save){e.preventDefault();e.stopPropagation();saved.add(e.target.dataset.save);log(u.n,'save',e.target.dataset.save);drawSaved();cards();return}open(c.dataset.id)})}
+function drawSaved(){document.getElementById('saved').innerHTML=saved.size?[...saved].map(id=>'&bull; '+P.find(p=>p.id==id).t).join('<br>'):'Nothing saved yet.'}
+function open(id){const p=P.find(x=>x.id==id),u=U[+fu.value];log(u.n,'open',id);const v=document.getElementById('prodview');v.classList.remove('hide');
+v.innerHTML=`<p><button class="btn s" id="back">&larr; Back to feed</button> <span class="pill nu">${CLN[p.lvl]}</span> <span class="note">${p.id} · ${p.m}</span></p><h2>${p.t}</h2>
+<p><b>Key judgment.</b> We assess with moderate confidence that the activity described will continue over the next 30 days, based on two corroborating reports and one open-source item. <span class="note">(fictional)</span></p>
+<p>${p.sum}</p><p class="note">Sources: 3 cited, all reachable from this page to readers with access. Confidence and sourcing statements follow ICD 203. The reader returns to the same place in the feed.</p>
+<p><button class="btn s" id="useful">Useful for planning</button> <button class="btn s" id="more">I need more on this</button></p>`;
+document.getElementById('cards').classList.add('hide');
+document.getElementById('back').onclick=()=>{v.classList.add('hide');document.getElementById('cards').classList.remove('hide')};
+document.getElementById('useful').onclick=()=>log(u.n,'rate useful',id);document.getElementById('more').onclick=()=>log(u.n,'request more',id)}
+['fMission','fFmt','fUser'].forEach(i=>document.getElementById(i).onchange=()=>{document.getElementById('prodview').classList.add('hide');document.getElementById('cards').classList.remove('hide');cards()});
+// write to release
+const D=[
+{t:'Two container terminals at a fictional Gulf port reported 40 percent longer vessel dwell times in November.',src:'open source',lvl:0},
+{t:'A sensitive reporting stream indicates that a labor dispute at one terminal operator is likely the main cause.',src:'',lvl:2},
+{t:'Port security plans list three gate procedures that changed in October; details are Sensitive Security Information.',src:'port security plan',lvl:1,ssi:true},
+{t:'A shipping manager, John Q. Example, told local press the delays will probably last into January.',src:'press report',lvl:0,usper:'John Q. Example'},
+{t:'We assume no new weather disruption through January.',src:'',lvl:0,assume:true}];
+function checks(p){const f=[];if(p.lvl==2)f.push(['er','Marking suggestion: (S) sensitive reporting stream']);if(p.ssi)f.push(['wa','Handling: SSI caveat required']);if(p.usper)f.push(['wa','U.S. person name found: minimize unless needed']);
+if(/likely|probably|may|could/i.test(p.t)&&!/confidence/i.test(p.t))f.push(['wa','ICD 203: uncertainty word without a confidence level']);if(!p.src&&!p.assume)f.push(['er','ICD 203: no source cited']);if(p.assume)f.push(['nu','ICD 203: labelled as an assumption']);return f}
+function pm(p){return p.lvl==2?'(S)':p.lvl==1?'(CUI//SSI)':'(U)'}
+function desk(){document.getElementById('paras').innerHTML=D.map((p,i)=>`<div class="para"><span class="pm">${pm(p)}</span>${p.usper?p.t.replace(p.usper,'<span class="usp">'+p.usper+'</span>'):p.t}<div class="flag">${checks(p).map(c=>`<span class="pill ${c[0]}">${c[1]}</span>`).join('')}</div></div>`).join('');
+const top=Math.max(...D.map(p=>p.lvl));const n=D.reduce((s,p)=>s+checks(p).filter(c=>c[1].startsWith('ICD')&&c[0]!='nu').length,0);
+document.getElementById('overall').innerHTML=`<p>Overall banner (highest portion): <b>${CLN[top]}</b>${D.some(p=>p.ssi)?' with SSI caveat':''}</p><p>Open ICD 203 items: <b>${n}</b> &nbsp; U.S. person flags: <b>${D.filter(p=>p.usper).length}</b></p><p class="note">Markings are suggestions from rules and a language model. The author confirms each one and a classification reviewer signs off; nothing is applied silently.</p>`}
+document.getElementById('tear').onclick=()=>{const rel=D.filter(p=>p.lvl==0||(p.lvl==1&&!p.ssi));
+document.getElementById('tl').innerHTML=`<p><b>CUI//DL ONLY (draft): dissemination list = SLTT and private-sector partners on the product list</b></p>`+rel.map(p=>'<p>(U) '+(p.usper?p.t.replace(', '+p.usper+',',' <span class="red">'+p.usper+'</span>')+' <span class="pill wa">name withheld</span>':p.t)+'</p>').join('')+
+`<p>(U) Officials expect continued delays at the port into January; partners should plan for longer dwell times. <span class="pill nu">rewritten from (S) paragraph, source removed</span></p><p class="note">Withheld: 1 SECRET paragraph (rewritten above without source detail), 1 SSI paragraph, 1 U.S. person name.</p><p><button class="btn" id="appr">Releasing officer approves</button> <span id="apst"></span></p>`;
+document.getElementById('appr').onclick=()=>{log('Releasing officer','approve tear-line','P-1047-TL');document.getElementById('apst').innerHTML='<span class="pill ok">Approved, queued for cross-domain transfer</span>'};log('Analyst A','draft tear-line','P-1047')};
+// engagement
+document.getElementById('engt').innerHTML='<tr><th>Product</th><th>Avg dwell (min)</th><th>Video completion</th><th>Useful rating</th></tr>'+[...P].sort((a,b)=>b.eng[0]-a.eng[0]).map(p=>`<tr><td>${p.t}</td><td>${p.eng[0]}</td><td>${p.eng[1]?p.eng[1]+'%':'n/a'}</td><td>${p.eng[2]} / 5</td></tr>`).join('');
+const G=[['Small-drone activity near events',148,2],['Water and wastewater cyber',121,1],['Port and supply chain disruption',96,1],['Benefits fraud and phishing',64,2],['Election infrastructure',51,0]];
+document.getElementById('gaps').innerHTML=G.map(g=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px"><span>${g[0]}</span><span>${g[1]} requests · ${g[2]} products in 30 days ${g[1]/(g[2]+1)>60?'<span class="pill er">collection gap</span>':''}</span></div><div class="bar" style="width:${g[1]/1.6}%"></div></div>`).join('');
+// abac
+function abac(){document.getElementById('abacg').innerHTML=`<table class="list"><tr><th>Product</th>${U.map(u=>'<th>'+u.n+'</th>').join('')}</tr>`+P.map(p=>`<tr><td>${p.t}<br><span class="note">${CLN[p.lvl]} · ${p.m}${p.usp?' · USPER':''}</span></td>${U.map(u=>{const ok=p.lvl<=u.cl&&u.ntk.includes(p.m);return`<td>${ok?'<span class="pill ok">Allow</span>':'<span class="pill er">Deny</span><br><span class="note">'+(p.lvl>u.cl?'clearance':'need-to-know')+'</span>'}</td>`}).join('')}</tr>`).join('')+'</table><p class="note">Decisions combine user attributes (clearance, organization, mission need) with data attributes (classification, caveats, U.S. person markers). The same policy is enforced on the feed, search, export and the API.</p>'}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));['feed','desk','eng','abac'].forEach(id=>document.getElementById(id).classList.toggle('hide',id!=b.dataset.tab))});
+(async()=>{for(const [u,a,o] of [['Analyst A','publish','P-1041'],['Analyst B','publish','P-1044'],['SLTT fusion center analyst','open','P-1041']])await log(u,a,o);cards();desk();abac()})();
+</script></body></html>
