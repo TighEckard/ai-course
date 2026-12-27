@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NC Hazard Mitigation Plan Tool: working prototype</title>
+<style>
+:root{--navy:#0b3d63;--navy2:#0f4c7a;--ink:#1d2733;--mut:#5d6b7a;--line:#dfe5ec;--bg:#f3f6f9;--card:#fff;--blue:#1f6fb2;--ok:#1d7a46;--warn:#b26a00;--bad:#b3261e;--chip:#eef3f8}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input,textarea{font:inherit}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:0 18px;height:52px;position:sticky;top:0;z-index:30}
+header .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}
+header .logo svg{flex:none}
+header .sub{font-size:12px;opacity:.8}
+header .sp{flex:1}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.ill{background:#fff3cd;color:#7a5600}
+.who{display:flex;align-items:center;gap:8px;font-size:12px}
+.who select{background:#fff;border:0;border-radius:6px;padding:5px 8px;color:var(--ink);max-width:250px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 52px)}
+nav{background:#fff;border-right:1px solid var(--line);padding:12px 0}
+nav .grp{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;padding:10px 16px 4px}
+nav button{display:flex;width:100%;align-items:center;gap:9px;border:0;background:none;text-align:left;padding:8px 16px;cursor:pointer;color:var(--ink);border-left:3px solid transparent}
+nav button:hover{background:#f5f8fb}
+nav button.on{background:#e8f1fa;border-left-color:var(--blue);font-weight:600}
+nav button .ct{margin-left:auto;font-size:11px;color:var(--mut)}
+main{padding:18px 22px 90px;min-width:0}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:14px;margin:14px 0 6px}
+.lead{color:var(--mut);margin:0 0 14px;max-width:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:150px;flex:1}
+.kpi b{display:block;font-size:22px}
+.kpi span{color:var(--mut);font-size:12px}
+.req{display:inline-block;font:600 10.5px/1 ui-monospace,Consolas,monospace;background:var(--chip);color:#30526e;border:1px solid #d4e0ec;border-radius:4px;padding:3px 5px;margin:0 3px 3px 0;vertical-align:middle}
+.btn{border:1px solid #c9d3de;background:#fff;border-radius:7px;padding:7px 12px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.btn:hover{background:#f4f7fa}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#185d96}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#f8fafc}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.s-draft{background:#fff1d6;color:#8a5300}.s-ncem{background:#e3efff;color:#1d4f91}.s-fema{background:#efe6ff;color:#5b2d9c}.s-appr{background:#dff3e7;color:#1d6b3d}.s-pend{background:#e0f4f4;color:#13615f}.s-exp{background:#fde4e1;color:#9c2317}
+.mut{color:var(--mut)}
+.small{font-size:12px}
+.hl{animation:hl 2.6s ease-out}
+@keyframes hl{0%{background:#fff2a8}100%{background:transparent}}
+.chg{background:#fff8d6}
+.intro{background:linear-gradient(90deg,#0f4c7a,#1f6fb2);color:#fff;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.intro h2{color:#fff;margin:0 0 4px;font-size:18px}
+.intro p{margin:0 0 10px;opacity:.95;max-width:880px}
+.intro .btn{background:#fff;border-color:#fff}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+/* map */
+.map svg{width:100%;height:auto;display:block}
+.map path{stroke:#fff;stroke-width:.8;cursor:pointer;transition:opacity .2s}
+.map path:hover,.map path.sel{stroke:#10202f;stroke-width:2}
+.map path.dim{opacity:.35}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.seg{display:inline-flex;border:1px solid #c9d3de;border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:6px 10px;cursor:pointer;font-size:13px;border-right:1px solid #e3e8ee}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--navy2);color:#fff}
+/* editor */
+.ed{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}
+.outline{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 0;align-self:start;position:sticky;top:64px}
+.outline button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 12px;cursor:pointer;font-size:13px;color:var(--ink)}
+.outline button.l1{font-weight:700;margin-top:6px}
+.outline button.l2{padding-left:24px}
+.outline button.on{background:#e8f1fa;color:#0d4a80;font-weight:600}
+.outline .pres{font-size:10px;color:#fff;background:#7a4cc2;border-radius:8px;padding:0 5px;margin-left:4px}
+.ph{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.ph .t{flex:1;min-width:240px}
+.people{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.person{display:inline-flex;align-items:center;gap:6px;background:#f3f6f9;border:1px solid var(--line);border-radius:999px;padding:2px 9px 2px 3px;font-size:12px}
+.av{width:22px;height:22px;border-radius:50%;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+textarea.tx{width:100%;min-height:110px;border:1px solid #cfd8e2;border-radius:8px;padding:9px 10px;resize:vertical;line-height:1.5}
+textarea.tx[readonly]{background:#f7f9fb;color:#3b4a59}
+.secmeta{font-size:12px;color:var(--mut);margin:6px 0 0}
+.edit-note{background:#f3ecff;border:1px solid #dcc9fb;color:#4b2a86;border-radius:8px;padding:6px 10px;font-size:12px;margin-bottom:8px}
+.ro-note{background:#fff7e0;border:1px solid #f1dc9d;border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.cmt{border-left:3px solid #c8b2f0;background:#faf7ff;padding:6px 10px;margin:6px 0;border-radius:0 6px 6px 0;font-size:13px}
+input.cell{width:100%;border:1px solid transparent;background:transparent;padding:3px 4px;border-radius:4px}
+input.cell:hover{border-color:#cfd8e2}
+input.cell:focus{border-color:var(--blue);background:#fff;outline:none}
+.yn{cursor:pointer;user-select:none;font-weight:700;display:inline-block;min-width:22px;text-align:center;border-radius:4px}
+.yn.y{color:var(--ok)}.yn.n{color:#9aa6b2}
+.ri{display:flex;gap:6px;flex-wrap:wrap}
+.ri label{display:inline-flex;align-items:center;gap:4px;border:1px solid #d3dce6;border-radius:6px;padding:2px 7px;font-size:12px;cursor:pointer;background:#fff}
+.ri label.on{background:#e3efff;border-color:#9cc0ea}
+.prt select{border:1px solid #cfd8e2;border-radius:6px;padding:3px 6px}
+/* sync */
+.flow{width:100%;height:auto}
+.flow .nd rect{fill:#fff;stroke:#b8c6d4;stroke-width:1.5;rx:10}
+.flow .nd.act rect{stroke:var(--blue);stroke-width:2.5;fill:#eef6ff}
+.flow .nd.err rect{stroke:var(--bad);fill:#fff0ee}
+.flow text{font-size:13px;fill:var(--ink)}
+.flow .k{font-size:11px;fill:var(--mut)}
+.flow .ln{stroke:#b8c6d4;stroke-width:2;fill:none}
+.flow .ln.act{stroke:var(--blue);stroke-dasharray:6 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.log{background:#0f1d2b;color:#cfe3f7;font:12px/1.5 ui-monospace,Consolas,monospace;border-radius:8px;padding:10px 12px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.log .e{color:#ff9a8f}.log .g{color:#8fe0a8}.log .y{color:#ffd479}
+.bar{height:8px;background:#e8edf2;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s}
+/* api log */
+#api{position:fixed;right:14px;bottom:14px;z-index:40;width:min(560px,calc(100vw - 28px))}
+#apiT{margin-left:auto;display:flex;align-items:center;gap:8px;background:#0f1d2b;color:#fff;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 14px #0003}
+#apiT b{background:#1f6fb2;border-radius:999px;padding:0 7px;font-size:12px}
+#apiP{display:none;background:#0f1d2b;color:#d7e6f5;border-radius:12px;margin-bottom:8px;box-shadow:0 8px 28px #0004;overflow:hidden}
+#api.open #apiP{display:block}
+#apiP .hd{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid #22374c;font-size:12px}
+#apiP .hd span{flex:1;opacity:.85}
+#apiL{max-height:260px;overflow:auto;font:12px/1.5 ui-monospace,Consolas,monospace;padding:6px 12px}
+#apiL div{padding:2px 0;border-bottom:1px dashed #22374c}
+.m{display:inline-block;min-width:44px;font-weight:700}
+.c2{color:#8fe0a8}.c4{color:#ff9a8f}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(20px);background:#10202f;color:#fff;padding:9px 16px;border-radius:9px;opacity:0;transition:.25s;z-index:60;max-width:min(560px,90vw);font-size:13px;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:#0b1a2a88;display:none;align-items:center;justify-content:center;z-index:70;padding:14px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:12px;max-width:760px;width:100%;max-height:85vh;overflow:auto;padding:16px 18px}
+.docprev{background:#e9edf1;padding:16px;border-radius:10px;max-height:520px;overflow:auto}
+.page{background:#fff;max-width:640px;margin:0 auto;padding:36px 44px;box-shadow:0 2px 10px #0002;font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:12.5px}
+.page h1{font-size:20px;color:#0b3d63}.page h2{font-size:15px;color:#0b3d63;margin-top:16px}.page h3{font-size:13px}
+.page table{font-size:11px;margin:6px 0}.page th,.page td{border:1px solid #c9d3de;padding:3px 5px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.mob-out{display:none}
+.tabsm{display:none}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}
+ nav{display:none}
+ .tabsm{display:flex;overflow-x:auto;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:25;scrollbar-width:none}
+ .tabsm button{border:1px solid #d3dce6;background:#fff;border-radius:999px;padding:6px 12px;white-space:nowrap;font-size:13px}
+ .tabsm button.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+ main{padding:12px 12px 90px}
+ header{padding:0 10px;gap:8px}
+ header .sub,header .ill{display:none}
+ .who span{display:none}
+ .who select{max-width:170px;font-size:12px}
+ .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+ table.cards,table.cards tbody{display:block;width:100%}
+ table.cards td>*{min-width:0}
+ table.cards code{word-break:break-all}
+ table.cards td{flex-wrap:wrap;overflow-wrap:anywhere}
+ .ed{grid-template-columns:1fr}
+ .outline{display:none}
+ .mob-out{display:block;margin-bottom:10px}
+ .mob-out select{width:100%;padding:8px;border-radius:8px;border:1px solid #cfd8e2;background:#fff}
+ h1{font-size:19px}
+ table.cards thead{display:none}
+ table.cards tr{display:block;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:6px 8px;background:#fff}
+ table.cards td{display:flex;justify-content:space-between;gap:10px;border:0;padding:3px 0;text-align:right}
+ table.cards td::before{content:attr(data-l);color:var(--mut);font-size:12px;text-align:left;flex:none;max-width:45%}
+ table.cards td.num{text-align:right}
+ #api{right:8px;bottom:8px}
+ .page{padding:22px 18px}
+}
+.archlist{display:none}@media(max-width:900px){.archsvg{display:none}.archlist{display:block}.archlist .ab{border:1px solid #b8c6d4;border-radius:12px;padding:10px 12px;background:#fff}.archlist .ab b{display:block;font-size:15px}.archlist .ab span{font-size:13px;color:#5d6b7a}.archlist .aa{text-align:center;color:#8aa0b6;font-size:18px;line-height:1.4}}
+
+#tcap{display:none;position:sticky;top:52px;z-index:30;background:#10263d;color:#fff;padding:10px 14px;font-size:15px;line-height:1.35;border-bottom:3px solid #f2b705}
+#tcap.on{display:block}#tcap .tn{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#f2b705;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+#tcap .tn button{background:none;border:1px solid #ffffff66;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px}
+#tcap .dots{display:flex;gap:4px;margin-top:6px}#tcap .dots i{flex:1;height:3px;border-radius:2px;background:#ffffff33}#tcap .dots i.on{background:#f2b705}
+.tap{outline:3px solid #f2b705!important;outline-offset:3px;border-radius:8px;animation:tp 1s ease-in-out infinite}
+@keyframes tp{50%{outline-color:#f2b70555}}
+#tintro{position:fixed;inset:0;z-index:90;background:#0b1b2bcc;display:grid;place-items:center;padding:16px}
+#tintro .bx{background:#fff;border-radius:18px;max-width:520px;padding:24px;box-shadow:0 20px 60px #0006}
+#tintro h2{margin:6px 0 8px;font-size:22px}#tintro p{margin:0 0 16px;font-size:15.5px;line-height:1.5;color:#33414f}
+#tintro .k{font-size:12px;color:#5d6b7a;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+#tintro .row2{display:flex;gap:8px;justify-content:flex-end}
+#tintro button{font:600 15px inherit;border-radius:10px;padding:11px 16px;border:1px solid #cfd8e2;background:#fff}
+#tintro button.go{background:#1f6fb2;border-color:#1f6fb2;color:#fff}
+#btab,#whoBtn,#sheetM{display:none}
+@media(max-width:900px){
+ body{font-size:15px}
+ .tabsm{display:none!important}
+ header{height:56px}
+ .who select{display:none}
+ #whoBtn{display:flex;align-items:center;gap:8px;background:#ffffff1a;border:1px solid #ffffff40;color:#fff;border-radius:999px;padding:4px 10px 4px 4px;font:600 13px inherit;min-height:40px}
+ #whoBtn i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff}
+ #tcap{top:56px}
+ #btab{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fffffffa;border-top:1px solid #d9e1ea;padding:6px 0 calc(6px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ #btab button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 10.5px inherit;color:#7a8794;padding:2px 0;min-height:44px}
+ #btab button svg{width:24px;height:24px}
+ #btab button.on{color:#1f6fb2}
+ main{padding:14px 14px calc(96px + env(safe-area-inset-bottom))!important}
+ #api{bottom:calc(72px + env(safe-area-inset-bottom))!important}
+ h1{font-size:23px!important}
+ .lead{font-size:15px}
+ .intro h2{font-size:19px}.intro p{font-size:14.5px}
+ .btn{min-height:40px}
+ .lead .req,p.small .req{display:none}
+ html{scroll-padding-top:70px;scroll-padding-bottom:110px}
+ .ed{grid-template-columns:minmax(0,1fr)!important}.ed>*{min-width:0}
+ #toast{bottom:calc(130px + env(safe-area-inset-bottom))!important}
+ .lay button,[data-layer]{min-height:40px}
+ #sheetM{position:fixed;inset:0;z-index:80;background:#0b1b2b66;align-items:flex-end}
+ #sheetM.on{display:flex}
+ #sheetM .sh{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+ #sheetM .sh:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#cfd8e2;margin:0 auto 12px}
+ #sheetM h3{margin:0 0 6px;font-size:18px}
+ #sheetM .it{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #edf1f5;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;min-height:56px}
+ #sheetM .it i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff;font-size:13px;flex:none}
+ #sheetM .it b{display:block;font-size:16px}#sheetM .it span{font-size:13px;color:#5d6b7a}
+ #sheetM .it.on{background:#eef5fc;border-radius:10px}
+}
+
+details.tech{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+details.tech summary{cursor:pointer;font-weight:600;color:#1f6fb2}
+.attn{display:grid;gap:8px;margin-bottom:10px}.attn .ac{background:#fff8ec;border:1px solid #f1d39a;border-radius:12px;padding:12px 14px}
+.attn .ah{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.attn .ar{color:var(--bad);margin-top:4px}
+.attn .al{font-size:13px;margin-top:6px;color:var(--warn)}.attn .al.ok{color:var(--ok)}
+.stp{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:#e6edf4;color:#3b4b5c;vertical-align:middle}
+.st-Met{background:#dff3e7;color:#1d6b3d}.st-Needsrevision{background:#fde8d4;color:#9a4a00}
+.showmet{display:none}
+@media(min-width:901px){.stp{display:none}.attn .ah .stp{display:inline-block}}
+@media(max-width:900px){
+ #api:not(.open) #apiT{display:none}
+ #api.open{bottom:calc(72px + env(safe-area-inset-bottom))!important;left:8px;right:8px}
+ table.prt tr.met{display:none!important}body.metopen table.prt tr.met{display:block!important}
+ .showmet{display:block;width:100%;margin:4px 0 12px}
+ table.cards tr{border-radius:14px!important;padding:12px 14px!important;margin-bottom:10px!important;box-shadow:0 1px 2px #0000000d}
+ table.cards td{display:block!important;text-align:left!important;padding:4px 0!important;font-size:15px;line-height:1.4}
+ table.cards td::before{display:block;max-width:none!important;font-size:11.5px!important;text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-bottom:1px}
+ table.cards td:first-child{font-size:16px;font-weight:600}
+ table.cards td:first-child::before{display:none}
+ table.cards td.num{text-align:left!important}
+ table.cards td:empty,table.cards td:has(> .mut:only-child){display:none!important}
+ textarea.cell,input.cell{width:100%;box-sizing:border-box;font-size:15px;padding:9px 10px;border:1px solid #cfd8e2;border-radius:10px;margin-top:4px;font-family:inherit;resize:vertical}
+ select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235d6b7a' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center!important;border:1px solid #cfd8e2!important;border-radius:12px!important;padding:10px 34px 10px 12px!important;font-size:15px!important;min-height:44px;color:#14212e}
+ table.prt td[data-l="Requirement"]{font-size:15px}
+ .attn .ac{font-size:15px}
+}
+
+@media(max-width:900px){
+ .person{font-size:0!important;padding:0!important;border:0!important;background:none!important;margin-right:-6px}
+ .person .av{font-size:12px!important;width:36px;height:36px;border:2px solid #fff;display:inline-grid;place-items:center}
+ .person+.small,.person~p.small{display:none}
+ table.aud tr{display:block!important}
+ table.aud td{display:inline!important;padding:0!important}
+ table.aud td::before{display:none!important}
+ table.aud td[data-l="When"],table.aud td[data-l="Who"]{font-size:13px!important;color:var(--mut);font-weight:400!important}
+ table.aud td[data-l="Who"]::after{content:'';display:block;height:4px}
+ table.aud td[data-l="When"]::after{content:' · '}
+ table.aud td[data-l="Plan"],table.aud td[data-l="Section"]{display:none!important}
+ table.aud td[data-l="Field"]{display:block!important;font-weight:600;font-size:15px}
+ table.aud td[data-l="Old"]{font-size:14px}table.aud td[data-l="Old"]::after{content:'  \2192  ';color:#5d6b7a}
+ table.aud td[data-l="New"]{font-size:14px}
+}
+@media(max-width:900px){.teamnote{display:none!important}.card p.small{font-size:14.5px;line-height:1.5}}@media(max-width:900px){h3.allmet{display:none}body.metopen h3.allmet{display:block}}
+@media(max-width:900px){
+ /* list rows: title + one grey line of facts */
+ table.cards:not(.aud):not(.prt) tr{padding:12px 14px!important}
+ table.cards:not(.aud):not(.prt) td{display:inline!important;font-size:14px;color:#4a5866;padding:0!important}
+ table.cards:not(.aud):not(.prt) td::before{display:inline!important;content:attr(data-l) ' '!important;font-size:12px!important;color:#7a8794!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important;max-width:none!important}
+ table.cards:not(.aud):not(.prt) td:first-child::before{display:none!important}
+ table.cards:not(.aud):not(.prt) td:first-child{display:block!important;color:#14212e;font-size:16px;font-weight:600;margin-bottom:3px}
+ table.cards:not(.aud):not(.prt) td:not(:first-child):not(:last-child)::after{content:'\00a0\00a0\00B7\00a0\00a0';color:#9aa7b4}
+ table.cards:not(.aud):not(.prt) td:has(input,select,textarea,button:not(.sm)){display:block!important;margin-top:6px}
+ table.cards:not(.aud):not(.prt) td:has(input,select,textarea)::before{display:block!important;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:#5d6b7a;font-weight:600}
+ table.cards:not(.aud):not(.prt) td:has(input,select,textarea)::after{content:''!important}
+ table.cards:not(.aud):not(.prt) td:has(> .mut:only-child){display:none!important}
+ table.cards td .btn{margin-top:6px}
+ /* controls */
+ input[type=checkbox]{width:22px;height:22px;accent-color:#1f6fb2;flex:none}
+ label:has(> input[type=checkbox]){display:flex!important;align-items:center;gap:12px;min-height:44px;font-size:15px;border-bottom:1px solid #edf1f5}
+ p .btn,.small .btn,.btn.sm{min-height:44px;font-size:15px}
+ p .btn,.small .btn{display:flex;width:100%;justify-content:center;margin-top:8px}
+ .seg{display:grid!important;grid-template-columns:1fr 1fr;gap:4px}.seg button{min-height:40px;font-size:13.5px}
+ .row:has(> .kpi){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .kpi b{font-size:22px}
+ /* compact plan header */
+ .ph .t > .small.mut,.ph .people,.ph .teamnote{display:none!important}
+ .ph h1{font-size:21px!important;margin:0 0 4px}
+ main textarea{overflow:hidden}
+ /* API log as a proper sheet */
+ #apiT{display:none!important}
+ #api.open{position:fixed!important;left:0!important;right:0!important;top:22vh;bottom:0!important;z-index:85;background:#0f1d2b;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px #0007}
+ #api.open #apiP{display:flex;flex-direction:column;height:100%;max-height:none!important;width:auto!important}
+ #api.open #apiL{flex:1;overflow:auto}
+ .log{white-space:pre-wrap;word-break:break-word;overflow-x:auto}
+ #cmtIn::placeholder{font-size:14px}
+}
+@media(max-width:900px){table.cards:not(.aud):not(.prt) td[data-l="Action"],table.cards:not(.aud):not(.prt) td[data-l="Plan"]{display:block!important;color:#14212e;font-size:15px;margin-bottom:4px}table.cards:not(.aud):not(.prt) td[data-l="Action"]::before,table.cards:not(.aud):not(.prt) td[data-l="Action"]::after{content:""!important;display:none!important}table.cards td:empty{display:none!important}}@media(max-width:900px){.row:has(> .kpi)>.kpi{min-width:0!important;width:auto!important;flex:none!important;padding:10px!important}.kpi span{font-size:12.5px;overflow-wrap:anywhere}}@media(max-width:900px){
+ table.cards:not(.aud):not(.prt) tr{display:flex!important;flex-wrap:wrap;column-gap:14px;row-gap:3px;align-items:baseline}
+ table.cards:not(.aud):not(.prt) td{display:block!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ table.cards:not(.aud):not(.prt) td::after{content:none!important}
+ table.cards:not(.aud):not(.prt) td:first-child,table.cards:not(.aud):not(.prt) td[data-l="Action"],table.cards:not(.aud):not(.prt) td[data-l="Plan"],table.cards:not(.aud):not(.prt) td[data-l="Rule"],table.cards:not(.aud):not(.prt) td[data-l="Decision"],table.cards:not(.aud):not(.prt) td:has(input,select,textarea,button){flex-basis:100%;white-space:normal}
+ table.cards.map td[data-l="Old"],table.cards.map td[data-l="New"]{flex-basis:100%}
+ table.cards code{font-size:12.5px;word-break:normal!important}
+ table.cards td:empty{display:none!important}
+ .row:has(> .kpi){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #api.open{left:0!important;right:0!important;width:auto!important;top:auto!important;height:auto!important;max-height:72vh}
+ #api.open #apiP{width:100%!important;max-width:none!important;box-sizing:border-box;padding:12px 16px 16px;max-height:72vh}
+ #api.open #apiP:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#ffffff55;margin:0 auto 10px}
+ #api.open #apiL{font-size:13.5px;line-height:1.45;color:#dfe7ef;min-height:120px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1f6fb2"/><path d="M5 19l5-6 4 4 4-7 5 9z" fill="#fff"/></svg><span>HM Plan Tool</span></div>
+ <div class="sub">NC Emergency Management · working prototype</div>
+ <span class="pill ill">Fictional plans and sample data</span>
+ <div class="sp"></div>
+ <div class="who"><span>Signed in with Entra ID as</span><select id="who" aria-label="Signed-in user and role"></select><button id="whoBtn" aria-label="Switch user"></button></div>
+</header>
+<div class="tabsm" id="tabsm"></div><div id="tcap" role="status" aria-live="polite"></div>
+<div class="app">
+ <nav id="nav"></nav>
+ <main id="main"></main>
+</div>
+<div id="api"><div id="apiP"><div class="hd"><span>API log: every request this page sends to the (simulated) ASP.NET Core API, with the server's permission check</span><button class="btn sm" id="apiX">Hide</button></div><div id="apiL"></div></div><button id="apiT" aria-expanded="false">API log <b id="apiN">0</b></button></div>
+<div id="toast" role="status"></div><nav id="btab" aria-label="Sections"></nav><div id="sheetM"><div class="sh" id="shB"></div></div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<script>
+const NC={"W":1000,"H":443,"c":[{"f":"37157","n":"Rockingham","d":"M457,91L492,85L514,81L520,123L520,124L463,131L457,91Z","c":[489,104]},{"f":"37069","n":"Franklin","d":"M638,112L647,112L650,101L654,100L657,95L677,94L681,99L692,98L675,158L670,150L656,144L651,139L636,135L635,127L638,112Z","c":[657,118]},{"f":"37151","n":"Randolph","d":"M469,179L527,173L528,181L535,228L511,232L477,239L469,179Z","c":[502,202]},{"f":"37197","n":"Yadkin","d":"M369,150L389,142L393,144L396,138L399,140L404,137L406,140L414,139L416,141L420,156L412,164L416,170L393,173L372,176L369,150Z","c":[398,151]},{"f":"37003","n":"Alexander","d":"M323,192L329,187L337,184L352,182L355,180L360,192L358,207L352,220L347,213L326,221L323,203L323,192Z","c":[340,198]},{"f":"37133","n":"Onslow","d":"M763,265L767,262L783,261L800,267L804,262L811,262L818,269L823,277L827,280L832,283L838,294L838,299L824,310L816,319L796,337L789,333L770,301L768,292L768,271L763,265Z","c":[800,285]},{"f":"37135","n":"Orange","d":"M550,118L562,116L585,112L587,167L580,169L561,170L558,165L550,118Z","c":[567,142]},{"f":"37025","n":"Cabarrus","d":"M395,252L401,251L451,244L435,293L429,290L414,284L410,273L400,267L401,265L395,252Z","c":[413,267]},{"f":"37097","n":"Iredell","d":"M355,180L361,177L372,176L393,173L396,202L393,228L401,251L395,252L381,253L377,257L375,250L377,239L366,227L359,228L352,220L358,207L360,192L355,180Z","c":[374,216]},{"f":"37169","n":"Stokes","d":"M410,97L427,95L454,91L457,91L463,131L416,139L410,97Z","c":[434,106]},{"f":"37081","n":"Guilford","d":"M468,167L463,131L520,124L527,173L469,179L468,167Z","c":[486,157]},{"f":"37145","n":"Person","d":"M556,73L595,66L602,110L585,112L562,116L556,73Z","c":[576,92]},{"f":"37181","n":"Vance","d":"M633,59L648,56L659,89L657,95L654,100L650,101L647,112L638,112L636,111L629,73L629,64L633,59Z","c":[643,86]},{"f":"37107","n":"Lenoir","d":"M738,212L750,208L753,212L762,206L774,196L781,206L786,207L780,213L784,218L779,224L773,223L777,233L769,249L756,261L754,259L751,247L748,242L740,239L736,216L738,212Z","c":[761,224]},{"f":"37045","n":"Cleveland","d":"M290,258L296,260L308,258L321,277L329,285L334,288L336,295L340,297L341,311L337,311L290,316L290,310L294,290L290,258Z","c":[314,287]},{"f":"37175","n":"Transylvania","d":"M156,319L166,314L173,298L190,313L196,332L199,335L182,345L178,349L176,347L163,353L151,359L145,356L152,343L150,339L156,329L156,319Z","c":[168,334]},{"f":"37049","n":"Craven","d":"M786,207L790,207L795,199L800,202L806,191L836,202L844,207L838,217L837,224L844,228L843,238L840,237L842,244L853,249L869,251L877,244L881,246L878,257L872,262L857,265L850,272L836,274L839,270L832,272L827,246L825,238L817,242L816,239L798,232L779,224L784,218L780,213L786,207Z","c":[829,234]},{"f":"37065","n":"Edgecombe","d":"M728,98L737,102L748,103L750,111L756,110L766,113L775,125L777,138L772,137L763,143L760,150L745,165L738,159L731,145L721,142L724,120L728,104L728,98Z","c":[747,126]},{"f":"37027","n":"Caldwell","d":"M266,184L281,180L295,179L310,182L320,189L323,192L323,203L326,221L324,225L320,227L314,225L302,227L295,221L282,216L269,205L275,189L266,184Z","c":[299,203]},{"f":"37147","n":"Pitt","d":"M742,169L745,165L760,150L763,143L772,137L777,138L788,140L799,146L805,164L814,169L809,170L805,176L806,191L800,202L795,199L790,207L786,207L781,206L774,196L767,187L768,184L754,179L742,169Z","c":[780,174]},{"f":"37103","n":"Jones","d":"M756,261L769,249L777,233L773,223L779,224L798,232L816,239L817,242L825,238L827,246L832,272L839,270L836,274L827,280L823,277L818,269L811,262L804,262L800,267L783,261L767,262L763,265L756,261Z","c":[800,255]},{"f":"37067","n":"Forsyth","d":"M416,141L416,139L463,131L468,167L448,168L449,172L436,174L429,179L419,167L416,170L412,164L420,156L416,141Z","c":[431,159]},{"f":"37191","n":"Wayne","d":"M702,187L730,181L734,204L738,212L736,216L740,239L734,245L729,242L715,242L712,245L702,245L692,242L683,234L684,230L699,222L697,212L702,187Z","c":[713,223]},{"f":"37017","n":"Bladen","d":"M627,311L638,306L669,301L673,299L679,304L688,315L698,323L701,331L709,337L710,343L720,348L713,359L704,365L691,366L663,358L645,362L640,360L642,357L639,348L640,346L642,329L635,324L627,311Z","c":[669,335]},{"f":"37149","n":"Polk","d":"M229,294L244,292L266,309L267,319L239,322L223,325L222,312L229,294Z","c":[240,308]},{"f":"37121","n":"Mitchell","d":"M218,185L226,184L229,190L235,190L242,203L240,206L244,212L250,216L244,225L238,226L235,231L231,216L226,212L224,204L215,207L211,202L207,205L205,197L198,200L204,193L216,189L218,185Z","c":[225,204]},{"f":"37053","n":"Currituck","d":"M872,11L893,6L921,0L933,26L942,43L939,44L935,36L931,34L932,29L927,19L920,10L909,11L909,6L903,10L907,17L915,21L919,19L921,28L942,60L943,66L934,60L934,55L925,45L920,44L920,39L907,31L900,33L893,25L872,11Z","c":[918,29]},{"f":"37109","n":"Lincoln","d":"M309,257L375,250L377,257L378,271L321,277L308,258L309,257Z","c":[340,261]},{"f":"37087","n":"Haywood","d":"M109,264L117,261L119,256L128,251L138,252L141,249L144,256L147,255L153,264L158,272L161,270L168,278L166,292L173,298L166,314L156,319L150,317L146,310L127,295L121,292L124,286L117,273L119,269L110,267L109,264Z","c":[139,277]},{"f":"37063","n":"Durham","d":"M585,112L602,110L605,130L612,132L614,139L619,140L619,147L615,154L610,154L608,163L600,164L587,167L585,112Z","c":[605,140]},{"f":"37079","n":"Greene","d":"M730,181L732,181L742,169L754,179L768,184L767,187L774,196L762,206L753,212L750,208L738,212L734,204L730,181Z","c":[749,192]},{"f":"37101","n":"Johnston","d":"M675,158L677,164L684,169L689,173L695,185L702,187L697,212L699,222L684,230L683,234L672,241L663,241L656,235L656,232L637,212L631,210L653,179L675,158Z","c":[674,202]},{"f":"37129","n":"New Hanover","d":"M740,363L744,362L747,355L751,357L763,351L765,355L775,363L778,361L768,383L765,397L762,418L759,400L754,387L751,376L743,369L740,363Z","c":[757,373]},{"f":"37037","n":"Chatham","d":"M528,181L563,174L561,170L580,169L587,167L600,164L600,168L596,203L606,205L601,215L591,209L590,206L582,203L579,205L574,214L569,214L558,223L535,228L528,181Z","c":[575,195]},{"f":"37153","n":"Richmond","d":"M485,291L491,290L495,287L505,285L510,280L537,279L543,284L544,291L553,291L558,293L546,302L546,308L549,314L543,323L544,327L537,331L510,336L512,328L517,320L513,309L508,307L510,302L503,292L496,297L487,295L485,291Z","c":[520,302]},{"f":"37165","n":"Scotland","d":"M537,331L544,327L543,323L549,314L546,308L546,302L558,293L573,305L576,319L579,329L568,351L539,331L537,331Z","c":[553,320]},{"f":"37057","n":"Davidson","d":"M429,179L436,174L449,172L448,168L468,167L469,179L477,239L464,241L459,231L443,219L442,213L437,215L427,213L424,206L425,201L432,197L429,190L434,191L429,179Z","c":[443,199]},{"f":"37007","n":"Anson","d":"M465,342L461,287L463,284L468,292L474,292L479,284L485,291L487,295L496,297L503,292L510,302L508,307L513,309L517,320L512,328L510,336L465,342Z","c":[490,308]},{"f":"37161","n":"Rutherford","d":"M227,284L230,276L237,274L239,275L252,271L256,267L260,270L274,266L275,261L283,254L290,258L294,290L290,310L290,316L278,318L267,319L266,309L244,292L229,294L226,287L227,284Z","c":[259,285]},{"f":"37199","n":"Yancey","d":"M198,200L205,197L207,205L211,202L215,207L224,204L226,212L231,216L235,231L230,244L221,250L214,245L209,235L204,236L197,225L192,224L193,219L189,215L194,210L198,200Z","c":[210,219]},{"f":"37173","n":"Swain","d":"M66,291L86,289L90,282L98,277L101,273L106,273L110,267L119,269L117,273L124,286L121,292L115,291L103,301L103,307L106,311L107,320L97,323L90,327L69,333L68,327L75,323L77,318L77,309L74,311L60,310L52,311L39,310L34,311L39,308L41,302L48,300L53,294L66,291Z","c":[83,300]},{"f":"37091","n":"Hertford","d":"M781,74L784,40L789,38L786,33L777,31L805,25L807,28L803,37L807,46L820,49L825,48L836,55L838,58L835,63L807,70L781,74Z","c":[805,48]},{"f":"37051","n":"Cumberland","d":"M596,267L596,264L619,254L625,249L636,246L649,247L649,257L648,271L652,283L662,289L673,299L669,301L638,306L627,311L619,301L608,297L600,285L595,274L596,267Z","c":[629,277]},{"f":"37193","n":"Wilkes","d":"M295,179L300,174L304,165L300,160L307,153L312,152L310,141L315,138L323,138L329,132L332,127L335,130L339,125L345,128L348,133L354,128L367,137L369,150L372,176L361,177L355,180L352,182L337,184L329,187L323,192L320,189L310,182L295,179Z","c":[330,158]},{"f":"37163","n":"Sampson","d":"M649,247L651,239L656,235L663,241L672,241L683,234L692,242L702,245L704,259L705,260L712,285L710,309L718,312L720,310L709,337L701,331L698,323L688,315L679,304L673,299L662,289L652,283L648,271L649,257L649,247Z","c":[682,277]},{"f":"37137","n":"Pamlico","d":"M844,207L851,212L875,204L875,189L887,189L892,196L887,211L888,218L883,227L863,246L843,238L844,228L837,224L838,217L844,207Z","c":[863,214]},{"f":"37187","n":"Washington","d":"M836,140L839,136L839,127L842,118L847,105L849,106L866,101L879,93L884,97L883,102L888,109L884,121L887,133L860,138L837,142L836,140Z","c":[860,119]},{"f":"37125","n":"Moore","d":"M511,232L535,228L558,223L558,230L568,239L572,246L583,250L579,256L589,262L596,264L596,267L593,268L578,264L569,273L558,293L553,291L544,291L543,284L537,279L532,276L523,261L511,232Z","c":[558,260]},{"f":"37155","n":"Robeson","d":"M568,351L579,329L576,319L594,317L608,297L619,301L627,311L635,324L642,329L640,346L639,348L642,357L640,360L629,370L631,374L626,378L624,388L621,390L569,352L568,351Z","c":[614,345]},{"f":"37171","n":"Surry","d":"M358,104L365,103L391,99L410,97L416,139L416,141L414,139L406,140L404,137L399,140L396,138L393,144L389,142L369,150L367,137L354,128L352,121L357,113L358,104Z","c":[385,127]},{"f":"37031","n":"Carteret","d":"M836,274L850,272L857,265L872,262L878,257L881,246L877,244L881,239L896,233L897,224L902,224L905,232L909,235L916,234L911,226L920,228L924,237L918,248L911,251L904,270L903,280L896,279L894,269L889,267L892,277L885,279L904,284L913,263L921,249L929,238L943,213L948,215L938,227L916,262L907,282L905,293L901,285L885,282L875,283L859,288L838,299L838,294L832,283L827,280L836,274Z","c":[892,259]},{"f":"37005","n":"Alleghany","d":"M307,110L358,104L357,113L352,121L354,128L348,133L345,128L339,125L335,130L332,127L329,132L323,138L319,127L308,114L307,110Z","c":[334,123]},{"f":"37085","n":"Harnett","d":"M583,250L601,215L606,205L631,210L637,212L656,232L656,235L651,239L649,247L636,246L625,249L619,254L596,264L589,262L579,256L583,250Z","c":[619,239]},{"f":"37093","n":"Hoke","d":"M558,293L569,273L578,264L593,268L596,267L595,274L600,285L608,297L594,317L576,319L573,305L558,293Z","c":[583,288]},{"f":"37143","n":"Perquimans","d":"M850,45L861,38L874,53L881,55L887,61L896,73L867,66L878,73L887,74L884,77L875,80L856,79L850,61L851,58L850,45Z","c":[870,63]},{"f":"37077","n":"Granville","d":"M602,110L595,66L602,65L633,59L629,64L629,73L636,111L638,112L635,127L636,135L620,130L612,132L605,130L602,110Z","c":[620,102]},{"f":"37095","n":"Hyde","d":"M975,188L976,190L956,206L950,214L952,205L975,188ZM860,138L887,133L902,131L901,143L911,143L916,126L923,130L928,129L932,128L944,125L950,137L943,145L940,155L938,165L934,166L934,171L927,179L916,178L904,181L887,181L880,177L872,164L884,161L884,155L875,153L866,145L860,138Z","c":[918,160]},{"f":"37189","n":"Watauga","d":"M269,143L280,147L290,157L300,160L304,165L300,174L295,179L281,180L266,184L262,176L252,171L252,163L250,161L255,153L262,149L272,151L269,143Z","c":[274,162]},{"f":"37113","n":"Macon","d":"M67,338L69,333L90,327L97,323L107,320L111,330L116,334L122,332L124,344L135,354L135,357L140,364L97,371L94,370L83,358L77,355L74,350L65,352L68,341L67,338Z","c":[97,345]},{"f":"37043","n":"Clay","d":"M65,352L74,350L77,355L83,358L94,370L97,371L89,372L81,374L45,379L37,380L42,373L41,371L47,365L53,355L65,352Z","c":[66,365]},{"f":"37041","n":"Chowan","d":"M838,58L836,55L842,50L850,45L851,58L850,61L856,79L875,80L871,88L865,92L858,94L853,90L846,91L838,77L837,70L840,59L838,58Z","c":[850,71]},{"f":"37073","n":"Gates","d":"M805,25L805,24L846,16L853,20L854,26L861,38L850,45L842,50L836,55L825,48L820,49L807,46L803,37L807,28L805,25Z","c":[828,35]},{"f":"37139","n":"Pasquotank","d":"M853,20L860,25L885,34L890,44L894,44L904,53L908,55L912,61L899,68L887,61L881,55L874,53L861,38L854,26L853,20Z","c":[881,44]},{"f":"37075","n":"Graham","d":"M33,311L34,311L39,310L52,311L60,310L74,311L77,309L77,318L75,323L68,327L69,333L67,338L52,339L40,345L33,344L29,336L27,328L30,325L28,320L33,311Z","c":[50,323]},{"f":"37039","n":"Cherokee","d":"M0,352L0,350L8,343L10,346L22,344L29,336L33,344L40,345L52,339L67,338L68,341L65,352L53,355L47,365L41,371L42,373L37,380L23,381L1,384L0,352Z","c":[32,355]},{"f":"37019","n":"Brunswick","d":"M724,363L727,360L740,363L743,369L751,376L754,387L759,400L762,418L761,430L756,430L754,426L735,426L711,432L694,443L679,432L681,426L678,422L685,417L686,401L689,398L700,399L704,389L718,385L724,363Z","c":[721,402]},{"f":"37083","n":"Halifax","d":"M692,98L697,83L698,70L696,53L705,52L711,53L725,51L728,55L737,58L739,64L736,68L742,73L752,68L762,83L773,87L782,95L773,99L772,102L766,113L756,110L750,111L748,103L737,102L728,98L716,103L707,104L703,99L692,98Z","c":[733,84]},{"f":"37099","n":"Jackson","d":"M121,292L127,295L146,310L150,317L156,319L156,329L150,339L152,343L145,356L151,359L140,364L135,357L135,354L124,344L122,332L116,334L111,330L107,320L106,311L103,307L103,301L115,291L121,292Z","c":[130,326]},{"f":"37185","n":"Warren","d":"M648,56L679,50L695,47L696,53L698,70L697,83L692,98L681,99L677,94L657,95L659,89L648,56Z","c":[677,74]},{"f":"37131","n":"Northampton","d":"M695,47L710,44L762,34L777,31L786,33L789,38L784,40L781,74L779,79L772,82L773,87L762,83L752,68L742,73L736,68L739,64L737,58L728,55L725,51L711,53L705,52L696,53L695,47Z","c":[745,57]},{"f":"37009","n":"Ashe","d":"M270,114L307,110L308,114L319,127L323,138L315,138L310,141L312,152L307,153L300,160L290,157L280,147L269,143L271,131L268,123L270,114Z","c":[295,135]},{"f":"37021","n":"Buncombe","d":"M153,264L156,260L161,261L171,253L176,252L192,240L204,236L209,235L214,245L221,250L220,253L224,263L222,266L227,270L237,274L230,276L227,284L219,280L216,286L210,285L206,289L187,294L181,292L173,298L166,292L168,278L161,270L158,272L153,264Z","c":[195,268]},{"f":"37023","n":"Burke","d":"M254,208L258,202L269,205L282,216L295,221L302,227L314,225L320,227L324,225L318,240L309,257L308,258L296,260L290,258L283,254L275,261L267,241L252,231L258,224L260,218L254,208Z","c":[285,232]},{"f":"37111","n":"McDowell","d":"M221,250L230,244L235,231L238,226L244,225L250,216L254,208L260,218L258,224L252,231L267,241L275,261L274,266L260,270L256,267L252,271L239,275L237,274L227,270L222,266L224,263L220,253L221,250Z","c":[244,248]},{"f":"37047","n":"Columbus","d":"M621,390L624,388L626,378L631,374L629,370L640,360L645,362L663,358L691,366L704,365L713,359L720,364L724,363L718,385L704,389L700,399L689,398L686,401L685,417L678,422L681,426L679,432L621,390Z","c":[673,385]},{"f":"37033","n":"Caswell","d":"M514,81L519,80L533,77L547,75L556,73L562,116L550,118L520,123L514,81Z","c":[535,92]},{"f":"37089","n":"Henderson","d":"M227,284L226,287L229,294L222,312L223,325L218,322L214,329L208,330L199,335L196,332L190,313L173,298L181,292L187,294L206,289L210,285L216,286L219,280L227,284Z","c":[209,304]},{"f":"37071","n":"Gaston","d":"M321,277L378,271L375,274L383,276L376,280L375,290L378,306L374,308L341,311L340,297L336,295L334,288L329,285L321,277Z","c":[354,288]},{"f":"37177","n":"Tyrrell","d":"M884,97L904,86L916,83L923,87L924,92L921,103L923,109L928,129L923,130L916,126L911,143L901,143L902,131L887,133L884,121L888,109L883,102L884,97Z","c":[906,112]},{"f":"37059","n":"Davie","d":"M396,202L393,173L416,170L419,167L429,179L434,191L429,190L432,197L425,201L424,206L427,213L425,209L417,208L405,201L396,202Z","c":[418,194]},{"f":"37011","n":"Avery","d":"M248,164L250,161L252,163L252,171L262,176L266,184L275,189L269,205L258,202L254,208L250,216L244,212L240,206L242,203L235,190L240,187L248,164Z","c":[252,188]},{"f":"37141","n":"Pender","d":"M709,337L720,310L731,306L734,308L770,301L789,333L796,337L782,354L778,361L775,363L765,355L763,351L751,357L747,355L744,362L740,363L727,360L724,363L720,364L713,359L720,348L710,343L709,337Z","c":[744,345]},{"f":"37035","n":"Catawba","d":"M324,225L326,221L347,213L352,220L359,228L366,227L377,239L375,250L309,257L318,240L324,225Z","c":[343,231]},{"f":"37119","n":"Mecklenburg","d":"M374,308L378,306L375,290L376,280L383,276L375,274L378,271L377,257L381,253L395,252L401,265L400,267L410,273L414,284L429,290L408,319L401,325L391,316L387,312L377,323L374,308Z","c":[390,288]},{"f":"37127","n":"Nash","d":"M675,158L692,98L703,99L707,104L716,103L728,98L728,104L724,120L721,142L684,169L677,164L675,158Z","c":[703,126]},{"f":"37115","n":"Madison","d":"M146,226L151,224L155,228L158,223L158,216L173,204L177,208L178,218L184,219L189,215L193,219L192,224L197,225L204,236L192,240L176,252L171,253L161,261L156,260L153,264L147,255L144,256L141,249L147,236L146,226Z","c":[168,233]},{"f":"37167","n":"Stanly","d":"M451,244L464,241L467,245L474,246L477,254L482,258L480,265L480,275L487,286L485,291L479,284L474,292L468,292L463,284L461,287L452,293L439,295L435,293L451,244Z","c":[467,272]},{"f":"37055","n":"Dare","d":"M956,83L964,84L971,92L972,98L966,98L966,92L956,83ZM975,188L998,172L997,141L994,125L983,102L987,105L996,125L999,141L1000,177L991,180L976,190L975,188ZM939,44L942,43L951,58L961,70L982,100L978,99L964,79L959,74L954,74L946,54L939,44ZM950,137L944,125L932,128L932,113L929,95L933,88L931,86L941,81L950,85L960,101L959,107L965,117L962,121L965,127L961,135L950,137Z","c":[963,108]},{"f":"37195","n":"Wilson","d":"M721,142L731,145L738,159L745,165L742,169L732,181L730,181L702,187L695,185L689,173L684,169L721,142Z","c":[719,167]},{"f":"37061","n":"Duplin","d":"M702,245L712,245L715,242L729,242L734,245L740,239L748,242L751,247L754,259L756,261L763,265L768,271L768,292L770,301L734,308L731,306L720,310L718,312L710,309L712,285L705,260L704,259L702,245Z","c":[732,269]},{"f":"37117","n":"Martin","d":"M766,113L772,102L790,111L791,118L802,117L807,113L811,120L810,125L815,124L820,117L826,121L827,127L831,127L834,121L833,117L842,118L839,127L839,136L836,140L822,152L800,145L799,146L788,140L777,138L775,125L766,113Z","c":[808,125]},{"f":"37183","n":"Wake","d":"M600,164L608,163L610,154L615,154L619,147L619,140L614,139L612,132L620,130L636,135L651,139L656,144L670,150L675,158L653,179L631,210L606,205L596,203L600,168L600,164Z","c":[625,159]},{"f":"37105","n":"Lee","d":"M558,223L569,214L574,214L579,205L582,203L590,206L591,209L601,215L583,250L572,246L568,239L558,230L558,223Z","c":[576,221]},{"f":"37015","n":"Bertie","d":"M772,102L773,99L782,95L773,87L772,82L779,79L781,74L807,70L835,63L833,68L835,78L840,88L847,98L847,105L842,118L833,117L834,121L831,127L827,127L826,121L820,117L815,124L810,125L811,120L807,113L802,117L791,118L790,111L772,102Z","c":[810,102]},{"f":"37159","n":"Rowan","d":"M396,202L405,201L417,208L425,209L427,213L437,215L442,213L443,219L459,231L464,241L451,244L401,251L393,228L396,202Z","c":[425,220]},{"f":"37001","n":"Alamance","d":"M527,173L520,124L520,123L550,118L558,165L561,170L563,174L528,181L527,173Z","c":[539,156]},{"f":"37123","n":"Montgomery","d":"M464,241L477,239L511,232L523,261L532,276L537,279L510,280L505,285L495,287L491,290L485,291L487,286L480,275L480,265L482,258L477,254L474,246L467,245L464,241Z","c":[492,265]},{"f":"37179","n":"Union","d":"M401,325L408,319L429,290L435,293L439,295L452,293L461,287L465,342L437,346L410,350L409,334L401,325Z","c":[429,317]},{"f":"37029","n":"Camden","d":"M852,15L872,11L893,25L900,33L907,31L920,39L920,44L922,52L929,55L916,55L900,43L894,44L890,44L885,34L860,25L853,20L846,16L852,15Z","c":[890,33]},{"f":"37013","n":"Beaufort","d":"M799,146L800,145L822,152L836,140L837,142L860,138L866,145L875,153L884,155L883,158L869,160L866,165L871,171L876,181L860,179L855,181L846,178L833,177L822,173L823,177L831,183L839,182L868,189L875,189L875,204L851,212L844,207L836,202L806,191L805,176L809,170L814,169L805,164L799,146Z","c":[842,171]}]};
+// ---------- helpers ----------
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const fmt=n=>n.toLocaleString('en-US');
+const money=n=>n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(1)+'M':'$'+fmt(Math.round(n/1e3))+'K';
+const req=(...ids)=>ids.map(i=>'<span class="req" title="RFI Attachment A requirement">'+i+'</span>').join('');
+let toastT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||2800)}
+const NOW=new Date('2026-12-26T15:40:00');let clock=NOW.getTime();
+const stamp=()=>{clock+=37000;const d=new Date(clock);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+// ---------- counties, regions, plans ----------
+const C=NC.c.map(c=>({fips:c.f,name:c.n,d:c.d,x:c.c[0],y:c.c[1]}));
+const byName={};C.forEach(c=>byName[c.name]=c);
+const COAST=['New Hanover','Brunswick','Pender','Onslow','Carteret','Pamlico','Craven','Beaufort','Hyde','Dare','Tyrrell','Washington','Currituck','Camden','Pasquotank','Perquimans','Chowan','Bertie','Hertford','Gates','Columbus','Jones'];
+const URBAN={Mecklenburg:9,Wake:9,Guilford:5,Forsyth:4,Durham:3.5,Cumberland:3,Buncombe:2.8,'New Hanover':2.6,Union:2.5,Gaston:2.2,Cabarrus:2.2,Johnston:2.1,Onslow:2,Iredell:1.8,Pitt:1.7,Alamance:1.6,Davidson:1.6,Orange:1.4,Brunswick:1.6,Catawba:1.5,Randolph:1.4,Rowan:1.4,Harnett:1.3,Wayne:1.2,Henderson:1.1,Craven:1.1,Moore:1.1};
+C.forEach(c=>{const r=rng(+c.fips)();c.pop=(URBAN[c.name]||0.35+r*0.7);c.coast=COAST.includes(c.name);c.mtn=c.x<330});
+// k-means into regions (deterministic)
+const OWN=['Mecklenburg','Wake'];
+(function(){const pts=C.filter(c=>!OWN.includes(c.name));const K=14;let cen=[...pts].sort((a,b)=>a.x-b.x).filter((_,i,a)=>i%Math.floor(a.length/K)===0).slice(0,K).map(p=>[p.x,p.y]);
+ for(let it=0;it<30;it++){pts.forEach(p=>{let b=0,bd=1e12;cen.forEach((c,i)=>{const d=(p.x-c[0])**2+((p.y-c[1])*1.15)**2;if(d<bd){bd=d;b=i}});p.k=b});cen=cen.map((c,i)=>{const m=pts.filter(p=>p.k===i);return m.length?[m.reduce((s,p)=>s+p.x,0)/m.length,m.reduce((s,p)=>s+p.y,0)/m.length]:c})}
+ const NAMES=['Blue Ridge','High Country','Foothills','Unifour','Piedmont Triad','Yadkin Valley','Upper Coastal Plain','Kerr-Tar','Sandhills','Lumber River','Neuse River','Pamlico Sound','Albemarle','Cape Fear'];
+ const cf=byName['New Hanover'].k;const order=cen.map((c,i)=>({i,x:c[0]})).filter(o=>o.i!==cf).sort((a,b)=>a.x-b.x);const nm={};order.forEach((o,j)=>nm[o.i]=NAMES[j]);nm[cf]='Cape Fear';
+ C.forEach(c=>{c.region=OWN.includes(c.name)?c.name+' County':nm[c.k]})})();
+const ST={draft:['Drafting update','s-draft'],ncem:['In NCEM review','s-ncem'],fema:['In FEMA review','s-fema'],pend:['Approved pending adoption','s-pend'],appr:['Approved','s-appr'],exp:['Expired','s-exp']};
+const regions=[...new Set(C.map(c=>c.region))];
+const PLANS=regions.map((r,i)=>{const R=rng(i*97+5);const own=r.endsWith('County');const counties=C.filter(c=>c.region===r);
+ const sts=['appr','appr','ncem','fema','draft','pend','appr','draft','exp','appr','ncem','appr','fema','appr','draft','appr'];const st=r==='Cape Fear'?'draft':sts[i%sts.length];
+ const exp=new Date(2026,11,1);const MR={exp:[-4,-1],draft:[7,20],ncem:[2,12],fema:[1,9],pend:[1,5],appr:[24,58]}[st];exp.setMonth(exp.getMonth()+Math.round(MR[0]+R()*(MR[1]-MR[0])));if(r==='Cape Fear')exp.setTime(new Date('2027-09-14').getTime());
+ return {id:'HMP-2027-'+String(i+1).padStart(2,'0'),region:r,name:own?r+' Hazard Mitigation Plan':r+' Regional Hazard Mitigation Plan',type:own?'Local':'Multi-jurisdictional',counties:counties.map(c=>c.name),munis:counties.length*(2+Math.floor(R()*4)),st,exp,progress:st==='draft'?Math.round(30+R()*40):st==='ncem'||st==='fema'?100:100}});
+const planOf=r=>PLANS.find(p=>p.region===r);
+const CF=planOf('Cape Fear');{const o=PLANS.find(p=>p.id==='HMP-2027-07');if(o&&o!==CF){o.id=CF.id}CF.id='HMP-2027-07'}CF.progress=46;PLANS.sort((a,b)=>a.id.localeCompare(b.id));
+// ---------- risk database (Hazus-style loss estimates by recurrence interval) ----------
+const HZ={flood:{n:'Riverine and coastal flood',ri:[10,25,50,100,500]},wind:{n:'Hurricane wind',ri:[10,20,50,100,200,500,1000]},surge:{n:'Storm surge',ri:[10,25,50,100,500]},eq:{n:'Earthquake',ri:[100,250,500,1000,2500]}};
+const HF={flood:c=>c.coast?3.2:c.mtn?1.4:1,wind:c=>c.coast?4:c.mtn?.35:1.1,surge:c=>c.coast&&!['Columbus','Jones','Gates','Hertford','Bertie'].includes(c.name)?3:0,eq:c=>c.mtn?1.6:.7};
+function lossOf(c,h,ri){const r=rng(+c.fips*31+h.length*7)();const f=HF[h](c);if(!f)return null;const g=Math.pow(Math.log10(ri),h==='eq'?2.4:1.7);return Math.round(c.pop*f*g*(0.8+r*0.4)*4.2e6/1000)*1000}
+function bldgOf(c,h,ri){const l=lossOf(c,h,ri);return l==null?null:Math.round(l/61000)}
+let RISK={};// key county|hazard|ri -> record (current, as imported into the app)
+const riskKey=(c,h,ri)=>c+'|'+h+'|'+ri;
+function buildRisk(week){const out={};C.forEach(c=>{Object.keys(HZ).forEach(h=>{HZ[h].ri.forEach(ri=>{let l=lossOf(c,h,ri);if(l==null)return;
+ if(h==='eq'&&ri===2500&&week===0&&CF.counties.includes(c.name))return;// added to Risk DB in the new week
+ let b=bldgOf(c,h,ri);
+ if(week===1&&h==='flood'&&['Pender','Brunswick','New Hanover'].includes(c.name)&&ri>=50){l=Math.round(l*1.18/1000)*1000;b=Math.round(b*1.15)}
+ out[riskKey(c.name,h,ri)]={county:c.name,fips:c.fips,hazard:h,ri,loss:l,bldg:b,src:week===1&&h==='flood'&&c.coast&&ri>=50&&['Pender','Brunswick','New Hanover'].includes(c.name)?'NCFMP flood study 2026 update':'Hazus 6.1 baseline'}})})});return out}
+const RISK_LAST=buildRisk(0);RISK=JSON.parse(JSON.stringify(RISK_LAST));
+let LAST_SYNC='Sun Dec 20, 2:00 AM';let syncHL=new Set();
+// ---------- SHA-256 (plain JS, so it runs anywhere) ----------
+function sha256(str){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ const b=new TextEncoder().encode(str);const l=b.length;const n=((l+9+63)>>6)<<6;const m=new Uint8Array(n);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(n-4,l*8);dv.setUint32(n-8,Math.floor(l*8/4294967296));
+ let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64);const r=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let [a,bb,c,d,e,f,g,hh]=h;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  h=[(h[0]+a)|0,(h[1]+bb)|0,(h[2]+c)|0,(h[3]+d)|0,(h[4]+e)|0,(h[5]+f)|0,(h[6]+g)|0,(h[7]+hh)|0]}
+ return h.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const canon=r=>[r.fips,r.hazard,r.ri,r.loss,r.bldg,r.src].join('|');
+const HASHES={};Object.entries(RISK_LAST).forEach(([k,r])=>HASHES[k]=sha256(canon(r)));
+// ---------- NFIP sample (fields shaped like OpenFEMA) ----------
+const NFIP={};C.forEach(c=>{const R=rng(+c.fips*7);const f=c.coast?(['Dare','New Hanover','Brunswick','Carteret','Onslow','Pender','Currituck'].includes(c.name)?6:2.2):c.mtn?.5:.6;const pol=Math.round(c.pop*f*2400*(0.6+R()*0.8));
+ NFIP[c.name]={policies:pol,coverage:pol*268000*(0.85+R()*.3),claims:Math.round(pol*(c.coast?.42:.18)*(0.6+R()*.8)),paid:0,rl:Math.round(pol*(c.coast?.011:.004)*(0.5+R()))};NFIP[c.name].paid=NFIP[c.name].claims*(c.coast?41000:23000)*(0.7+R()*.6)});
+// ---------- users, roles, plan content ----------
+const USERS=[
+ {id:'jr',n:'J. Rivera',org:'Coastal Plains Planning (contractor)',role:'author',col:'#2b6cb0'},
+ {id:'ak',n:'A. Okafor',org:'NCEM Hazard Mitigation',role:'reviewer',col:'#7a4cc2'},
+ {id:'sa',n:'T. Nguyen',org:'NCEM IT',role:'super',col:'#1d7a46'},
+ {id:'pv',n:'Brunswick County EM',org:'County staff',role:'contrib',col:'#b26a00'},
+ {id:'rp',n:'R. Patel',org:'NCEM Hazard Mitigation',role:'hmadmin',col:'#9c4221'},
+ {id:'fm',n:'FEMA Region 4 planner',org:'FEMA (Entra guest)',role:'fema',col:'#5d6b7a'},
+ {id:'vw',n:'Columbus County manager',org:'County (read only)',role:'viewer',col:'#4a5568'}];
+const ROLE={author:'Plan Author',reviewer:'NCEM HM Reviewer',hmadmin:'NCEM HM Administrator',fema:'FEMA Reviewer (guest)',super:'Super Admin',contrib:'Plan Contributor',viewer:'Read-only Viewer'};
+const CAN={author:{edit:1,comment:1,review:0,admin:0,manage:1,decide:0},contrib:{edit:1,comment:1,review:0,admin:0,manage:0,decide:0},reviewer:{edit:0,comment:1,review:1,admin:0,manage:0,decide:0},fema:{edit:0,comment:1,review:1,admin:0,manage:0,decide:0},hmadmin:{edit:0,comment:1,review:1,admin:0,manage:1,decide:1,run:1},super:{edit:1,comment:1,review:1,admin:1,manage:1,decide:1,run:1},viewer:{edit:0,comment:0,review:0,admin:0,manage:0,decide:0}};
+let me=USERS[0];
+const team={author:[{n:'J. Rivera',org:'Coastal Plains Planning',col:'#2b6cb0'},{n:'M. Chen',org:'Coastal Plains Planning',col:'#c05621'}],contrib:[{n:'Brunswick County EM',org:'County',col:'#b26a00'},{n:'Pender County Planning',org:'County',col:'#2f855a'}],reviewer:[{n:'A. Okafor',org:'NCEM HM',col:'#7a4cc2'},{n:'FEMA Region 4 planner',org:'FEMA',col:'#5d6b7a'}]};
+const DIRECTORY=[{n:'K. Brooks',org:'Coastal Plains Planning',col:'#9b2c2c'},{n:'New Hanover County Planning',org:'County',col:'#2c7a7b'},{n:'L. Ortiz',org:'Atlantic Resilience Group',col:'#553c9a'}];
+const OUT=[
+ ['1','Planning process',[['1.1','Participants and meetings','text'],['1.2','Public involvement','text']]],
+ ['2','Community profile',[['2.1','Participating jurisdictions','juris']]],
+ ['3','Hazard identification and risk assessment',[['3.1','Hazards profiled','hazards'],['3.2','Loss estimates by recurrence interval','ri'],['3.3','NFIP policies, claims and repetitive loss','nfip'],['3.4','High hazard potential dams','hhpd']]],
+ ['4','Capability assessment',[['4.1','Capabilities by jurisdiction','cap'],['4.2','Substantial damage procedures','sdp']]],
+ ['5','Mitigation strategy',[['5.1','Goals','text'],['5.2','Mitigation actions','actions']]],
+ ['6','Plan review',[['6.1','FEMA Plan Review Tool','prt']]],
+ ['7','Plan maintenance',[['7.1','Monitoring, evaluation and updates','text']]]];
+const SEC={};OUT.forEach(o=>o[2].forEach(s=>SEC[s[0]]={id:s[0],t:s[1],k:s[2]}));
+const TEXT={
+ '1.1':'The Cape Fear Regional Hazard Mitigation Planning Committee met six times between March and October 2026. Each participating county and municipality named a point of contact. Meetings were held in Wilmington, Burgaw and Bolivia, with a virtual option, and attendance sheets are kept in Appendix A.',
+ '1.2':'Two public surveys (612 responses) and four open houses gave residents a chance to rank hazards and suggest projects. A draft plan will be posted for 30 days of public comment before adoption.',
+ '5.1':'Goal 1: Reduce flood losses to homes and critical facilities.\nGoal 2: Strengthen local capabilities and codes.\nGoal 3: Improve public awareness of hazards and insurance.\nGoal 4: Protect natural systems that reduce hazard impacts.',
+ '7.1':'The planning committee meets each year in the spring to review action progress, reported by each lead agency. The plan is updated within five years of FEMA approval, or sooner after a declared disaster.'};
+const META={};Object.keys(SEC).forEach((k,i)=>META[k]={by:['J. Rivera','M. Chen','Brunswick County EM'][i%3],at:'Dec '+(10+i%14)+', '+(8+i%4)+':'+String(10+i*7%50).padStart(2,'0')+' AM'});
+const PRES={'3.3':{n:'M. Chen',col:'#c05621'},'4.1':{n:'Brunswick County EM',col:'#b26a00'}};
+const COMMENTS={'3.2':[{by:'A. Okafor',t:'Please include the 500-year flood interval for the coastal counties; it is needed for the critical facilities discussion.'}],'5.2':[{by:'FEMA Region 4 planner',t:'Each action needs a lead agency and a potential funding source (Element C4).'}]};
+const HZPROF=[['flood','Flooding (riverine, coastal, stormwater)',1,'Highly likely'],['wind','Hurricanes and tropical storms',1,'Likely'],['surge','Storm surge',1,'Likely'],['eq','Earthquake',1,'Unlikely'],['tor','Tornadoes and thunderstorms',1,'Likely'],['win','Winter storms',1,'Possible'],['wf','Wildfire',1,'Possible'],['dr','Drought and extreme heat',1,'Possible'],['dam','Dam and levee failure',1,'Unlikely'],['ero','Erosion',1,'Likely'],['inf','Infectious disease',0,'Possible']];
+let PUB={flood:[25,100,500],wind:[10,50,100],surge:[100,500],eq:[500,1000]};
+const CAPCAT={pr:'Planning and regulatory',at:'Administrative and technical',fi:'Financial',eo:'Education and outreach'};
+let CAPS=[
+ ['pr','Comprehensive or land use plan'],['pr','Floodplain management ordinance'],['pr','Building code (NC State Building Code, enforced locally)'],['pr','Stormwater ordinance'],
+ ['at','Certified floodplain manager on staff'],['at','GIS staff or contract'],['at','Emergency manager'],
+ ['fi','Capital improvement program'],['fi','Stormwater utility fee'],['fi','Hazard Mitigation Assistance grant experience'],
+ ['eo','Hazard awareness program'],['eo','StormReady designation'],['eo','Other: Firewise USA community']].map((c,i)=>({id:'C'+(i+1),cat:c[0],t:c[1],other:c[1].startsWith('Other'),v:{}}));
+CAPS.forEach((c,i)=>CF.counties.forEach((j,k)=>{c.v[j]=rng(i*13+k*7+3)()>(c.cat==='fi'?.45:.25)}));
+let SDP={};CF.counties.forEach((j,k)=>{const R=rng(k*5+1);SDP[j]={adopted:R()>.25,staff:Math.floor(R()*5),last:R()>.3?'2025-'+String(1+Math.floor(R()*12)).padStart(2,'0'):''}});
+const HHPD=[{id:'NC-02117',n:'Lake Tabor Dam (fictional)',county:CF.counties[0],eap:'Current (2025)',pop:1240},{id:'NC-03390',n:'Big Swamp Reservoir Dam (fictional)',county:CF.counties[1]||CF.counties[0],eap:'Needs update',pop:380},{id:'NC-04415',n:'Mill Pond Dam No. 2 (fictional)',county:CF.counties[2]||CF.counties[0],eap:'Current (2024)',pop:95}];
+const LIB=[
+ {t:'Acquire and demolish repetitive-loss homes in the 1% annual chance floodplain',h:'Flood',fr:'FRB-0412'},
+ {t:'Elevate flood-prone homes to 2 feet above base flood elevation',h:'Flood',fr:'FRB-0388'},
+ {t:'Install generators and quick-connects at critical shelters',h:'All hazards',fr:''},
+ {t:'Retrofit public buildings with hurricane shutters and roof straps',h:'Hurricane wind',fr:''},
+ {t:'Restore wetlands and living shorelines to reduce surge and erosion',h:'Storm surge',fr:'FRB-0521'},
+ {t:'Update the floodplain ordinance to require freeboard above the state minimum',h:'Flood',fr:''},
+ {t:'Join the Community Rating System to lower flood insurance premiums',h:'Flood',fr:''},
+ {t:'Upsize culverts on repeatedly flooded secondary roads',h:'Flood',fr:'FRB-0447'},
+ {t:'Update the Emergency Action Plan and inundation map for Big Swamp Reservoir Dam (NC-03390)',h:'Dam failure',fr:''}];
+let ACTIONS=[
+ {id:'CF-01',t:LIB[0].t,h:'Flood',j:'Pender County',pr:'High',lead:'Pender County Planning',fund:'FEMA FMA, NCEM',st:'In progress',fr:'FRB-0412'},
+ {id:'CF-02',t:LIB[2].t,h:'All hazards',j:'All jurisdictions',pr:'High',lead:'County EM offices',fund:'',st:'Not started',fr:''},
+ {id:'CF-03',t:LIB[4].t,h:'Storm surge',j:'Brunswick County',pr:'Medium',lead:'Brunswick County',fund:'',st:'Not started',fr:'FRB-0521'},
+ {id:'CF-04',t:LIB[6].t,h:'Flood',j:'New Hanover County',pr:'Medium',lead:'Planning Department',fund:'Local',st:'Complete',fr:''}];
+const PRT=[
+ ['A','Planning process',[['A1','Documents the planning process, including who was involved'],['A2','Documents outreach to neighboring communities and agencies'],['A3','Documents how the public was involved'],['A4','Describes the review of existing plans and studies']]],
+ ['B','Risk assessment',[['B1','Describes the type, location and extent of all hazards'],['B2','Includes information on previous occurrences and probability'],['B3','Describes the impacts of each hazard on the jurisdictions'],['B4','Addresses NFIP insured structures that have been repetitively damaged']]],
+ ['C','Mitigation strategy',[['C1','Describes existing authorities, policies and resources'],['C2','Addresses NFIP participation and compliance'],['C3','Includes goals to reduce long-term vulnerabilities'],['C4','Identifies and analyzes a range of actions, with lead agency and funding'],['C5','Describes how actions are prioritized and implemented']]],
+ ['D','Plan maintenance',[['D1','Describes how the plan will be monitored, evaluated and updated'],['D2','Describes how the plan is integrated into other planning']]],
+ ['E','Plan update',[['E1','Reflects changes in development'],['E2','Reflects progress and changes in priorities']]],
+ ['F','Plan adoption',[['F1','Includes documentation of adoption by each jurisdiction']]],
+ ['G','High hazard potential dams',[['G1','Describes incorporation of HHPD risk data'],['G2','Addresses HHPD in the mitigation goals'],['G3','Links HHPD risk to actions and prioritization']]]];
+let PRTV={};PRT.forEach(e=>e[2].forEach((s,i)=>PRTV[s[0]]={st:'Met',c:'',rev:''}));['E1','E2','F1','G2'].forEach(k=>PRTV[k].st='Not reviewed');PRTV.F1.c='Each jurisdiction adopts after FEMA finds the plan approvable pending adoption.';PRTV.G3={st:'Needs revision',c:'Big Swamp Reservoir Dam (NC-03390) has an Emergency Action Plan that needs updating, but no action addresses it.',rev:'Add a mitigation action for NC-03390 and rank it.'};PRTV.C4={st:'Needs revision',c:'Two actions have no funding source.',rev:'Add a potential funding source to CF-02 and CF-03.'};PRTV.G2={st:'Not reviewed',c:'',rev:''};
+// ---------- audit + api log ----------
+let AUDIT=[
+ {at:'Dec 23 4:05 PM',u:'FEMA Region 4 planner',p:CF.id,s:'6.1',f:'C4 status',o:'Not reviewed',n:'Needs revision'},
+ {at:'Dec 23 2:40 PM',u:'Brunswick County EM',p:CF.id,s:'4.1',f:'Stormwater utility fee (Brunswick)',o:'No',n:'Yes'},
+ {at:'Dec 22 10:02 AM',u:'J. Rivera',p:CF.id,s:'3.2',f:'Published intervals (flood)',o:'100, 500',n:'25, 100, 500'},
+ {at:'Dec 22 9:14 AM',u:'M. Chen',p:CF.id,s:'3.3',f:'Narrative',o:'(empty)',n:'NFIP summary added for all 7 counties'}];
+const SESS=[{u:'J. Rivera',ev:'Sign-in',at:'Dec 26 3:31 PM',ip:'10.44.2.17',res:'Success (MFA)'},{u:'A. Okafor',ev:'Sign-in',at:'Dec 26 1:05 PM',ip:'10.12.8.40',res:'Success (MFA)'},{u:'M. Chen',ev:'Sign-out',at:'Dec 26 12:58 PM',ip:'10.44.2.21',res:'Success'},{u:'unknown',ev:'Sign-in',at:'Dec 26 11:12 AM',ip:'73.21.4.9',res:'Blocked: not a guest of the State tenant'}];
+let APIN=0;
+function api(method,path,need,note){clock+=4000+Math.floor(Math.random()*9000);const ok=!need||CAN[me.role][need];if(!ok&&typeof AUDIT!=='undefined')AUDIT.unshift({at:stamp(),u:me.n,p:CF.id,s:'Security',f:method+' '+path,o:'',n:'Refused (403): '+ROLE[me.role]+' lacks '+need});APIN++;$('#apiN').textContent=APIN;
+ const d=document.createElement('div');d.innerHTML='<span class="mut">'+new Date(clock).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})+'</span> <span class="m">'+method+'</span>'+esc(path)+' <span class="'+(ok?'c2':'c4')+'">'+(ok?(method==='POST'?'201':'200'):'403')+'</span> <span class="mut">'+esc(me.n)+' ('+ROLE[me.role]+')'+(ok?(note?': '+esc(note):''):': policy "'+need+'" denied for this role on '+CF.id)+'</span>';
+ $('#apiL').prepend(d);if(!ok)toast('The server refused: '+ROLE[me.role]+' cannot '+({edit:'edit plan content',review:'change review status',admin:'run admin jobs or Super Admin tools',comment:'comment',manage:'manage plan members'}[need])+'. Checked on the server, not just hidden in the page (SEC_2).',4200);return ok}
+function audit(s,f,o,n){AUDIT.unshift({at:stamp(),u:me.n,p:CF.id,s,f,o:String(o),n:String(n)});META[s]={by:me.n,at:'just now'}}
+// ---------- navigation ----------
+const VIEWS=[['dash','Statewide dashboard','Plans'],['plan','Cape Fear plan (editor)','Plans'],['sync','Weekly data sync','Data'],['mig','Migration rehearsal','Data'],['export','Export to Word','Plans'],['audit','Audit trail and search','Admin'],['how','How it is built','Admin']];
+let view='dash',secId='3.2';
+function renderNav(){let g='',h='';VIEWS.forEach(v=>{if(v[2]!==g){g=v[2];h+='<div class="grp">'+g+'</div>'}h+='<button data-v="'+v[0]+'" class="'+(view===v[0]?'on':'')+'">'+v[1]+(v[0]==='audit'?'<span class="ct">'+AUDIT.length+'</span>':'')+'</button>'});$('#nav').innerHTML=h;
+ $('#tabsm').innerHTML=VIEWS.map(v=>'<button data-v="'+v[0]+'" class="'+(view===v[0]?'on':'')+'">'+v[1].replace(' (editor)','')+'</button>').join('');
+ $$('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));const a=$('#tabsm .on');if(a)a.scrollIntoView({block:'nearest',inline:'center'})}
+function go(v,opt){view=v;if(opt&&opt.sec)secId=opt.sec;render();window.scrollTo(0,0)}
+function render(){renderNav();const f={dash:vDash,plan:vPlan,sync:vSync,mig:vMig,export:vExport,audit:vAudit,how:vHow}[view];$('#main').innerHTML=f();(BIND[view]||(()=>{}))()}
+const BIND={};
+// ---------- dashboard ----------
+let layer='status',selC=null;
+const STCOL={draft:'#f0b13e',ncem:'#5b9be0',fema:'#9b6fe0',pend:'#38b2ac',appr:'#48a868',exp:'#e0574a'};
+function colorOf(c){const p=planOf(c.region);if(layer==='status')return STCOL[p.st];
+ if(layer==='expiry'){const m=(p.exp-NOW)/2.63e9;return m<0?'#c53030':m<12?'#ed8936':m<24?'#f6d365':'#9ad0a8'}
+ const v=layer==='nfip'?NFIP[c.name].policies:NFIP[c.name].rl;const mx=layer==='nfip'?30000:400;const t=Math.min(1,Math.sqrt(v/mx));const a=[230,240,250],b=[14,76,140];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')+')'}
+function legend(){if(layer==='status')return Object.entries(ST).map(([k,v])=>'<span><i style="background:'+STCOL[k]+'"></i>'+v[0]+'</span>').join('');
+ if(layer==='expiry')return [['#c53030','Expired'],['#ed8936','Expires within 12 months'],['#f6d365','12-24 months'],['#9ad0a8','More than 24 months']].map(x=>'<span><i style="background:'+x[0]+'"></i>'+x[1]+'</span>').join('');
+ return '<span><i style="background:rgb(230,240,250)"></i>Fewer</span><span><i style="background:rgb(14,76,140)"></i>More '+(layer==='nfip'?'NFIP policies':'repetitive-loss properties')+'</span><span class="mut">Sample data shaped like OpenFEMA fields</span>'}
+function vDash(){const cnt=k=>PLANS.filter(p=>p.st===k).length;const exp12=PLANS.filter(p=>(p.exp-NOW)/2.63e9<12).length;
+ return `<div class="intro"><h2>The new Hazard Mitigation Plan Tool, working on fictional plans</h2><p>This is how plan authors, NCEM reviewers and admins would use the rebuilt tool. Everything you click really runs here: the Word export builds a real .docx file, the weekly sync really hashes and compares every risk record, and every edit goes through the permission check shown in the API log (bottom right on a computer, under More on a phone).</p>
+ <div class="steps"><button class="btn" data-try="plan">1. Open the Cape Fear plan</button><button class="btn" data-try="rev">2. Switch to the NCEM reviewer</button><button class="btn" data-try="sync">3. Run the weekly sync</button><button class="btn" data-try="export">4. Export to Word</button></div></div>
+ <h1>Statewide plan status</h1><p class="lead">Every county's hazard mitigation plan, its review status and expiry, from one screen. ${req('RA_4','CM_7')}</p>
+ <div class="row" style="margin-bottom:14px"><div class="kpi"><b>${PLANS.length}</b><span>Plans covering 100 counties</span></div><div class="kpi"><b>${cnt('ncem')+cnt('fema')}</b><span>In NCEM or FEMA review</span></div><div class="kpi"><b>${cnt('draft')}</b><span>Updates being drafted</span></div><div class="kpi"><b>${exp12}</b><span>Expire within 12 months (or expired)</span></div></div>
+ <div class="grid2"><div class="card map"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>Map</b><div class="seg" id="layer">${[['status','Plan status'],['expiry','Plan expiry'],['nfip','NFIP policies'],['rl','Repetitive loss']].map(l=>'<button data-l="'+l[0]+'" class="'+(layer===l[0]?'on':'')+'">'+l[1]+'</button>').join('')}</div></div>
+ <svg viewBox="0 0 ${NC.W} ${NC.H}" role="img" aria-label="Map of North Carolina counties">${C.map(c=>'<path d="'+c.d+'" data-f="'+c.fips+'" fill="'+colorOf(c)+'" class="'+(selC===c.name?'sel':'')+'"><title>'+esc(c.name)+' County</title></path>').join('')}</svg>
+ <div class="legend">${legend()}</div><div class="small mut" style="margin-top:4px">County outlines: US Census Bureau. Tap a county.</div></div>
+ <div class="card" id="cinfo">${cinfo()}</div></div>
+ <div class="card"><h2>All plans</h2><div class="tw"><table class="cards"><thead><tr><th>Plan</th><th>Type</th><th class="num">Counties</th><th>Status</th><th>Current plan expires</th><th></th></tr></thead><tbody>${PLANS.map(p=>'<tr><td data-l="Plan"><b>'+esc(p.name)+'</b><div class="small mut">'+p.id+' · fictional</div></td><td data-l="Type">'+p.type+'</td><td data-l="Counties" class="num">'+p.counties.length+'</td><td data-l="Status"><span class="st '+ST[p.st][1]+'">'+ST[p.st][0]+'</span></td><td data-l="Expires">'+p.exp.toLocaleDateString('en-US',{month:'short',year:'numeric'})+'</td><td data-l="">'+(p===CF?'<button class="btn sm pri" data-try="plan">Open</button>':'<span class="small mut">Not assigned to you</span>')+'</td></tr>').join('')}</tbody></table></div></div>`}
+function cinfo(){if(!selC)return '<h2>Pick a county</h2><p class="mut">Tap any county on the map to see its plan, status and flood insurance picture.</p><p class="small mut">Cape Fear counties: '+CF.counties.join(', ')+'.</p>';
+ const c=byName[selC],p=planOf(c.region),n=NFIP[selC];return `<h2>${esc(selC)} County</h2><div class="small mut">FIPS ${c.fips}</div><h3>Plan</h3><div><b>${esc(p.name)}</b> (fictional)<br><span class="st ${ST[p.st][1]}">${ST[p.st][0]}</span> · current plan expires ${p.exp.toLocaleDateString('en-US',{month:'long',year:'numeric'})}</div>
+ <h3>Flood insurance (NFIP, sample)</h3><table><tr><td>Policies in force</td><td class="num">${fmt(n.policies)}</td></tr><tr><td>Coverage</td><td class="num">${money(n.coverage)}</td></tr><tr><td>Claims since 1978</td><td class="num">${fmt(n.claims)}</td></tr><tr><td>Claims paid</td><td class="num">${money(n.paid)}</td></tr><tr><td>Repetitive-loss properties</td><td class="num">${fmt(n.rl)}</td></tr></table>
+ ${p===CF?'<button class="btn pri" style="margin-top:10px" data-try="plan">Open this plan</button>':''}`}
+BIND.dash=()=>{$$('.map path').forEach(pth=>pth.onclick=()=>{const c=C.find(x=>x.fips===pth.dataset.f);selC=c.name;$$('.map path').forEach(q=>q.classList.toggle('sel',q===pth));$('#cinfo').innerHTML=cinfo();bindTry();api('GET','/api/counties/'+c.fips+'/summary');if(innerWidth<900)$('#cinfo').scrollIntoView({behavior:'smooth',block:'start'})});
+ $$('#layer button').forEach(b=>b.onclick=()=>{layer=b.dataset.l;render()});bindTry()};
+function bindTry(){$$('[data-try]').forEach(b=>b.onclick=()=>{const t=b.dataset.try;if(t==='plan')go('plan',{sec:'3.2'});if(t==='rev'){setMe('ak');go('plan',{sec:'6.1'});toast('You are now A. Okafor, NCEM HM Reviewer: you can set review statuses here. Open any other section and try typing: the server refuses the edit.',5000)}if(t==='sync'){setMe('sa');go('sync');toast('Running the sync is an admin job, so you are now T. Nguyen, Super Admin. Press Run sync now.',4500)}if(t==='export')go('export')})}
+// ---------- plan editor ----------
+function vPlan(){const can=CAN[me.role];const s=SEC[secId];
+ const ppl=(arr,role)=>arr.map(p=>'<span class="person"><span class="av" style="background:'+p.col+'">'+p.n.split(' ').map(x=>x[0]).join('').slice(0,2)+'</span>'+esc(p.n)+' <span class="mut">· '+role+'</span></span>').join('');
+ return `<div class="ph"><div class="t"><div class="small mut">${CF.id} · ${CF.type} · ${CF.counties.length} counties, ${CF.munis} municipalities · fictional plan</div><h1>${esc(CF.name)}</h1>
+ <div><span class="st ${ST[CF.st][1]}">${ST[CF.st][0]}</span> <span class="small mut">Update due to NCEM Jun 30, 2027 · ${CF.progress}% of sections drafted</span></div>
+ <div class="people">${ppl(team.author,'Author')}${ppl(team.contrib,'Contributor')}${ppl(team.reviewer,'Reviewer')}${can.manage?'<button class="btn sm" id="addA">+ Add author</button>':''}</div>
+ <div class="teamnote small mut" style="margin-top:4px">Any number of authors, contributors and reviewers per plan; no authorship transfer needed. ${req('CM_6','SEC_2')}</div></div></div>
+ ${!can.edit?'<div class="ro-note"><b>'+ROLE[me.role]+' view.</b> '+(can.review?'You can comment and set Plan Review Tool statuses, but not change plan content.':'Read only.')+' The fields below are locked, and the server also rejects edits from this role. <button class="btn sm" id="forceEdit">Send an edit anyway</button></div>':''}
+ <div class="mob-out"><select id="secSel" aria-label="Section">${OUT.map(o=>'<optgroup label="'+o[0]+'. '+esc(o[1])+'">'+o[2].map(x=>'<option value="'+x[0]+'" '+(x[0]===secId?'selected':'')+'>'+x[0]+' '+esc(x[1])+'</option>').join('')+'</optgroup>').join('')}</select></div>
+ <div class="ed"><div class="outline" aria-label="Plan outline">${OUT.map(o=>'<button class="l1" data-s="'+o[2][0][0]+'">'+o[0]+'. '+esc(o[1])+'</button>'+o[2].map(x=>'<button class="l2 '+(x[0]===secId?'on':'')+'" data-s="'+x[0]+'">'+x[0]+' '+esc(x[1])+(PRES[x[0]]?'<span class="pres">'+esc(PRES[x[0]].n)+'</span>':'')+'</button>').join('')).join('')}<div class="small mut" style="padding:8px 12px">Jump to any sub-section. ${req('CM_10')}</div></div>
+ <div><div class="card">${PRES[secId]?'<div class="edit-note">'+esc(PRES[secId].n)+' is editing this section right now. Edits are saved per field, so you can both work here.</div>':''}
+ <h2>${s.id} ${esc(s.t)}</h2>${secBody(s,can)}<div class="secmeta">Last edited by ${esc(META[s.id].by)}, ${esc(META[s.id].at)} · full version history kept ${req('AUD_3')}</div></div>
+ <div class="card"><h3 style="margin-top:0">Review comments</h3>${(COMMENTS[s.id]||[]).map(c=>'<div class="cmt"><b>'+esc(c.by)+':</b> '+esc(c.t)+'</div>').join('')||'<div class="mut small">No comments on this section.</div>'}
+ ${can.comment?'<div style="display:flex;gap:8px;margin-top:8px"><input id="cmtIn" placeholder="Comment for the authors" style="flex:1;min-width:0;border:1px solid #cfd8e2;border-radius:7px;padding:7px 9px"><button class="btn" id="cmtB">Comment</button></div>':''}</div></div></div>`}
+function ro(can){return can.edit?'':'readonly'}
+function secBody(s,can){const k=s.k;
+ if(k==='text')return '<textarea class="tx" id="tx" '+ro(can)+'>'+esc(TEXT[s.id]||'')+'</textarea><div class="small mut">Changes save when you leave the field and are recorded in the audit trail with old and new values. '+req('AUD_2')+'</div>';
+ if(k==='juris')return '<div class="tw"><table class="cards"><thead><tr><th>County</th><th>FIPS</th><th>Point of contact</th><th class="num">NFIP policies (sample)</th></tr></thead><tbody>'+CF.counties.map(c=>'<tr><td data-l="County">'+esc(c)+'</td><td data-l="FIPS">'+byName[c].fips+'</td><td data-l="Contact">'+esc(c)+' County Emergency Management</td><td data-l="NFIP policies" class="num">'+fmt(NFIP[c].policies)+'</td></tr>').join('')+'</tbody></table></div><div class="small mut">Plus '+CF.munis+' participating municipalities.</div>';
+ if(k==='hazards')return '<p class="small mut">The hazard list is reference data aligned to the State Hazard Mitigation Plan, maintained by NCEM admins. '+req('CM_13')+'</p><div class="tw"><table class="cards"><thead><tr><th>Hazard</th><th>Profiled in this plan</th><th>Probability</th></tr></thead><tbody>'+HZPROF.map((h,i)=>'<tr><td data-l="Hazard">'+esc(h[1])+'</td><td data-l="Profiled"><span class="yn '+(h[2]?'y':'n')+'" data-hz="'+i+'" role="button" tabindex="0">'+(h[2]?'Yes':'No')+'</span></td><td data-l="Probability">'+h[3]+'</td></tr>').join('')+'</tbody></table></div>';
+ if(k==='ri')return riBody(can);
+ if(k==='nfip'){const t=CF.counties.reduce((a,c)=>{const n=NFIP[c];a.p+=n.policies;a.c+=n.claims;a.pd+=n.paid;a.rl+=n.rl;return a},{p:0,c:0,pd:0,rl:0});
+  return '<p class="small">County summaries refresh monthly from OpenFEMA (FimaNfipPolicies, FimaNfipClaims) instead of spreadsheets. '+req('CM_2','DM_3')+'</p><div class="tw"><table class="cards"><thead><tr><th>County</th><th class="num">Policies</th><th class="num">Coverage</th><th class="num">Claims since 1978</th><th class="num">Paid</th><th class="num">Repetitive loss</th></tr></thead><tbody>'+CF.counties.map(c=>{const n=NFIP[c];return '<tr><td data-l="County">'+esc(c)+'</td><td data-l="Policies" class="num">'+fmt(n.policies)+'</td><td data-l="Coverage" class="num">'+money(n.coverage)+'</td><td data-l="Claims" class="num">'+fmt(n.claims)+'</td><td data-l="Paid" class="num">'+money(n.paid)+'</td><td data-l="Repetitive loss" class="num">'+fmt(n.rl)+'</td></tr>'}).join('')+'<tr><td data-l="Region"><b>Region total</b></td><td data-l="Policies" class="num"><b>'+fmt(t.p)+'</b></td><td data-l="" class="num"></td><td data-l="Claims" class="num"><b>'+fmt(t.c)+'</b></td><td data-l="Paid" class="num"><b>'+money(t.pd)+'</b></td><td data-l="Repetitive loss" class="num"><b>'+fmt(t.rl)+'</b></td></tr></tbody></table></div><p class="small mut">Sample figures shaped like the OpenFEMA fields. The live tool pulls North Carolina records monthly from OpenFEMA\'s public API. FEMA\'s repetitive-loss list is not public; when NCEM receives it, an upload screen loads it into the same table. Last OpenFEMA load: Dec 1, 2026 (sample).</p>'}
+ if(k==='hhpd')return '<p class="small">High hazard potential dams that could affect the region, for Plan Review Tool Element G. '+req('CM_20')+'</p><div class="tw"><table class="cards"><thead><tr><th>Dam ID</th><th>Name</th><th>County</th><th>Emergency action plan</th><th class="num">People at risk</th></tr></thead><tbody>'+HHPD.map(d=>'<tr><td data-l="Dam ID">'+d.id+'</td><td data-l="Name">'+esc(d.n)+'</td><td data-l="County">'+esc(d.county)+'</td><td data-l="EAP">'+d.eap+'</td><td data-l="People at risk" class="num">'+fmt(d.pop)+'</td></tr>').join('')+'</tbody></table></div>';
+ if(k==='cap')return capBody(can);
+ if(k==='sdp')return '<p class="small">Substantial Damage Assessment Procedures are a capability type with their own fields. '+req('CM_19')+'</p><div class="tw"><table class="cards"><thead><tr><th>Jurisdiction</th><th>Procedures adopted</th><th class="num">Trained staff</th><th>Last exercise</th></tr></thead><tbody>'+CF.counties.map(j=>'<tr><td data-l="Jurisdiction">'+esc(j)+'</td><td data-l="Adopted"><span class="yn '+(SDP[j].adopted?'y':'n')+'" data-sdp="'+esc(j)+'" role="button" tabindex="0">'+(SDP[j].adopted?'Yes':'No')+'</span></td><td data-l="Trained staff" class="num"><input class="cell" style="text-align:right;max-width:70px" data-sdps="'+esc(j)+'" value="'+SDP[j].staff+'" '+ro(can)+' inputmode="numeric" aria-label="Trained staff, '+esc(j)+'"></td><td data-l="Last exercise">'+(SDP[j].last||'<span class="mut">None recorded</span>')+'</td></tr>').join('')+'</tbody></table></div>';
+ if(k==='actions')return actBody(can);
+ if(k==='prt')return prtBody();
+ return ''}
+function riBody(can){const hz=Object.keys(HZ);
+ return `<p class="small">Choose which recurrence intervals to publish for each hazard. Only the chosen intervals appear in the tables below and in the Word export. Figures come from the NCEM Risk Database (last sync ${LAST_SYNC}). ${req('CM_11','DAT_3')}</p>
+ <div class="tw"><table><thead><tr><th>Hazard</th><th>Publish these recurrence intervals (years)</th></tr></thead><tbody>${hz.map(h=>'<tr><td>'+HZ[h].n+'</td><td><div class="ri">'+HZ[h].ri.map(r=>'<label class="'+(PUB[h].includes(r)?'on':'')+'"><input type="checkbox" data-ri="'+h+'|'+r+'" '+(PUB[h].includes(r)?'checked':'')+' '+(can.edit?'':'disabled')+'>'+fmt(r)+'</label>').join('')+'</div></td></tr>').join('')}</tbody></table></div>
+ ${hz.filter(h=>PUB[h].length).map(h=>riTable(h)).join('')}`}
+function riTable(h){const ris=[...PUB[h]].sort((a,b)=>a-b);const rows=CF.counties.map(c=>({c,v:ris.map(r=>RISK[riskKey(c,h,r)])})).filter(r=>r.v.some(x=>x));if(!rows.length)return '<h3>'+HZ[h].n+'</h3><p class="mut small">No exposure in this region for this hazard.</p>';
+ return '<h3>'+HZ[h].n+': estimated building losses per event</h3><div class="tw"><table class="cards"><thead><tr><th>County</th>'+ris.map(r=>'<th class="num">'+fmt(r)+'-year</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td data-l="County">'+esc(r.c)+'</td>'+r.v.map((x,i)=>{const key=riskKey(r.c,h,ris[i]);return '<td data-l="'+fmt(ris[i])+'-year" class="num '+(syncHL.has(key)?'chg':'')+'" title="'+(x?esc(x.src)+', '+fmt(x.bldg)+' buildings damaged':'Not in the Risk Database')+'">'+(x?money(x.loss):'<span class="mut">n/a</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'+(rows.some(r=>ris.some(ri=>syncHL.has(riskKey(r.c,h,ri))))?'<div class="small" style="margin-top:4px"><span class="chg" style="padding:1px 6px">Highlighted</span> values were updated by this week\'s Risk Database sync.</div>':'')}
+let capJ=null;function capBody(can){const mob=innerWidth<900;if(!capJ)capJ=CF.counties[0];const J=mob?[capJ]:CF.counties;
+ return `<p class="small">Every list is an editable table: authors add rows, including "Other" capabilities, and NCEM admins manage the shared library. Click Yes/No to change a value. ${req('CM_3','CM_18')}</p>${mob?'<label class="small">Jurisdiction <select id="capJ" style="border:1px solid #cfd8e2;border-radius:7px;padding:6px;width:100%;margin:4px 0 8px">'+CF.counties.map(j=>'<option '+(j===capJ?'selected':'')+'>'+esc(j)+'</option>').join('')+'</select></label>':''}
+ <div class="tw"><table><thead><tr><th>Capability</th>${J.map(j=>'<th style="text-align:center">'+esc(j)+'</th>').join('')}</tr></thead><tbody>${Object.entries(CAPCAT).map(([k,n])=>'<tr><td colspan="'+(J.length+1)+'" style="background:#f8fafc;font-weight:700;font-size:12px">'+n+'</td></tr>'+CAPS.filter(c=>c.cat===k).map(c=>'<tr><td>'+(c.other&&can.edit?'<input class="cell" data-capt="'+c.id+'" value="'+esc(c.t)+'" aria-label="Other capability name">':esc(c.t))+'</td>'+J.map(j=>'<td style="text-align:center"><span class="yn '+(c.v[j]?'y':'n')+'" data-cap="'+c.id+'|'+esc(j)+'" role="button" tabindex="0">'+(c.v[j]?'Yes':'No')+'</span></td>').join('')+'</tr>').join('')).join('')}</tbody></table></div>
+ ${can.edit?'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><select id="capCat" style="border:1px solid #cfd8e2;border-radius:7px;padding:6px">'+Object.entries(CAPCAT).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('')+'</select><input id="capNew" placeholder="Other: describe the capability" style="flex:1;min-width:200px;border:1px solid #cfd8e2;border-radius:7px;padding:6px 9px"><button class="btn" id="capAdd">Add capability</button></div>':''}`}
+function actBody(can){return `<p class="small">Pick actions from the regional library (shared with participating jurisdictions) or write new ones. Actions linked to the Flood Resiliency Blueprint keep the link. ${req('CM_1','CM_5','CM_14')}</p>
+ <div class="tw"><table class="cards"><thead><tr><th>ID</th><th>Action</th><th>Hazard</th><th>Jurisdiction</th><th>Priority</th><th>Lead</th><th>Funding</th><th>Status</th><th>Blueprint</th></tr></thead><tbody>${ACTIONS.map(a=>'<tr id="act-'+a.id+'"><td data-l="ID">'+a.id+'</td><td data-l="Action">'+esc(a.t)+'</td><td data-l="Hazard">'+esc(a.h)+'</td><td data-l="Jurisdiction">'+esc(a.j)+'</td><td data-l="Priority">'+a.pr+'</td><td data-l="Lead">'+(can.edit?'<input class="cell" data-al="'+a.id+'" value="'+esc(a.lead)+'" aria-label="Lead agency for '+a.id+'">':esc(a.lead))+'</td><td data-l="Funding">'+(can.edit?'<input class="cell" data-af="'+a.id+'" value="'+esc(a.fund)+'" placeholder="Missing: add a funding source" aria-label="Funding source for '+a.id+'"'+(a.fund?'':' style="border-color:var(--bad)"')+'>':(a.fund?esc(a.fund):'<span style="color:var(--bad)">Missing</span>'))+'</td><td data-l="Status">'+a.st+'</td><td data-l="Blueprint">'+(a.fr?'<span class="req">'+a.fr+'</span>':'<span class="mut">-</span>')+'</td></tr>').join('')}</tbody></table></div>
+ ${can.edit?'<button class="btn pri" id="libOpen" style="margin-top:10px">+ Add from regional library</button>':''}`}
+function liveCheck(k){if(k==='C4'){const bad=ACTIONS.filter(a=>!a.fund||!a.lead||a.lead==='To be assigned');return bad.length?{ok:0,t:'Automatic check: '+bad.map(a=>a.id).join(', ')+' still missing a lead or funding source.'}:{ok:1,t:'Automatic check: every action has a lead agency and a funding source.'}}if(k==='G3'){const d=ACTIONS.filter(a=>/dam/i.test(a.h+' '+a.t));return d.length?{ok:1,t:'Automatic check: '+d.map(a=>a.id).join(', ')+' addresses the high hazard dam.'}:{ok:0,t:'Automatic check: no action addresses a high hazard potential dam yet.'}}return null}
+function prtBody(){const can=CAN[me.role];
+ return `<p class="small">The current FEMA Plan Review Tool, stored as structured records per plan, replaces the old completion checklist. Reviewers set each element's status, comments and required revisions; authors see them and respond. ${req('CM_4','CM_20')}</p>
+ <div class="attn">${Object.entries(PRTV).filter(([k,v])=>v.st==='Needs revision').map(([k,v])=>{const lc=liveCheck(k);return '<div class="ac"><div class="ah"><b>'+k+'</b><span class="stp st-Needsrevision">Needs revision</span></div><div>'+esc(v.c)+'</div>'+(v.rev?'<div class="ar">Fix: '+esc(v.rev)+'</div>':'')+(lc?'<div class="al '+(lc.ok?'ok':'')+'">'+(lc.ok?'\u2714 ':'\u26A0 ')+esc(lc.t)+'</div>':'')+'</div>'}).join('')||'<div class="ac"><b>Nothing needs revision.</b></div>'}</div>
+ <button class="btn showmet" onclick="document.body.classList.toggle('metopen');this.textContent=document.body.classList.contains('metopen')?'Hide met items':'Show all '+${Object.keys(PRTV).length}+' items'">Show all ${Object.keys(PRTV).length} items</button>
+ <div class="row" style="margin-bottom:8px">${['Met','Needs revision','Not reviewed'].map(s=>'<div class="kpi"><b>'+Object.values(PRTV).filter(v=>v.st===s).length+'</b><span>'+s+'</span></div>').join('')}</div>
+ ${PRT.map(e=>'<h3 class="'+(e[2].every(x=>PRTV[x[0]].st==='Met'&&!PRTV[x[0]].c&&!PRTV[x[0]].rev)?'allmet':'')+'">Element '+e[0]+': '+e[1]+(e[0]==='G'?' <span class="req">CM_20</span>':'')+'</h3><div class="tw"><table class="cards prt"><thead><tr><th style="width:56px">Item</th><th>Requirement</th><th style="width:150px">Status</th><th>Reviewer comment / required revision</th></tr></thead><tbody>'+e[2].map(s=>{const v=PRTV[s[0]];return '<tr class="'+(v.st==='Met'&&!v.c&&!v.rev?'met':'att')+'"><td data-l="Item"><b>'+s[0]+'</b> <span class="stp st-'+v.st.replace(/ /g,'')+'">'+v.st+'</span></td><td data-l="Requirement">'+esc(s[1])+'</td><td data-l="Status"><select data-prt="'+s[0]+'" '+(can.review?'':'disabled')+' aria-label="Status of '+s[0]+'">'+['Met','Needs revision','Not reviewed'].map(o=>'<option '+(v.st===o?'selected':'')+'>'+o+'</option>').join('')+'</select></td><td data-l="Comment">'+((lc=>lc?'<div class="small" style="margin-bottom:4px;color:'+(lc.ok?'var(--ok)':'var(--warn)')+'">'+(lc.ok?'\u2714 ':'\u26A0 ')+esc(lc.t)+'</div>':'')(liveCheck(s[0])))+(can.review?'<textarea class="cell" rows="2" data-prtc="'+s[0]+'" placeholder="Reviewer comment" aria-label="Comment on '+s[0]+'">'+esc(v.c)+'</textarea><textarea class="cell" rows="2" style="color:var(--bad)" data-prtr="'+s[0]+'" placeholder="Required revision (if any)" aria-label="Required revision for '+s[0]+'">'+esc(v.rev)+'</textarea>':(v.c?esc(v.c):'')+(v.rev?'<div style="color:var(--bad)"><b>Required:</b> '+esc(v.rev)+'</div>'+(CAN[me.role].edit?'<button class="btn sm" data-addr="'+s[0]+'" style="margin-top:4px">Mark addressed</button>':''):'')+(!v.c&&!v.rev?'<span class="mut">-</span>':''))+'</td></tr>'}).join('')+'</tbody></table></div>').join('')}
+ ${!can.review?'<p class="small mut">Statuses are set by NCEM and FEMA reviewers. Switch to A. Okafor (top right) to review.</p>':''}`}
+BIND.plan=()=>{const can=CAN[me.role];
+ $$('[data-al],[data-af]').forEach(inp=>inp.onchange=()=>{const id=inp.dataset.al||inp.dataset.af,f=inp.dataset.al?'lead':'fund';const a=ACTIONS.find(x=>x.id===id);if(!api('PATCH','/api/plans/7/actions/'+id,'edit',f+' changed')){inp.value=a[f];return}const o=a[f];a[f]=inp.value.trim();audit('5.2','Action '+id+' '+(f==='lead'?'lead agency':'funding source'),o||'(empty)',a[f]||'(empty)');const lc=liveCheck('C4');if(!TOUR)toast(lc.ok?'C4 automatic check now passes: the reviewer will see it next to C4.':lc.t,4200);render()});
+ $$('.outline button').forEach(b=>b.onclick=()=>{secId=b.dataset.s;api('GET','/api/plans/7/sections/'+secId);render()});
+ const ss=$('#secSel');if(ss)ss.onchange=()=>{secId=ss.value;api('GET','/api/plans/7/sections/'+secId);render()};
+ const tx=$('#tx');if(tx){let orig=tx.value;tx.onfocus=()=>{orig=tx.value};tx.onkeydown=e=>{if(!can.edit&&e.key.length===1){api('PUT','/api/plans/7/sections/'+secId,'edit')}};tx.onblur=()=>{if(can.edit&&tx.value!==orig&&api('PUT','/api/plans/7/sections/'+secId,'edit','saved')){audit(secId,'Narrative',orig.slice(0,40)+'…',tx.value.slice(0,40)+'…');TEXT[secId]=tx.value;toast('Saved. Recorded in the audit trail with old and new values.');renderNav();$('.secmeta').innerHTML='Last edited by '+esc(me.n)+', just now · full version history kept '+req('AUD_3')}}}
+ const fe=$('#forceEdit');if(fe)fe.onclick=()=>api('PUT','/api/plans/7/sections/'+secId,'edit');
+ const aa=$('#addA');if(aa)aa.onclick=()=>{const nx=DIRECTORY.shift();if(!nx){toast('Everyone in the sample directory is already on the plan.');return}if(api('POST','/api/plans/7/members','manage','added '+nx.n+' as author')){team.author.push(nx);audit('Plan','Authors','',nx.n+' added');render();toast(nx.n+' added as an author. They see this plan the next time they sign in.')}};
+ $$('[data-ri]').forEach(cb=>cb.onchange=()=>{const [h,r]=cb.dataset.ri.split('|');if(!api('PUT','/api/plans/7/hazards/'+h+'/intervals','edit')){cb.checked=!cb.checked;return}const old=[...PUB[h]].sort((a,b)=>a-b).join(', ')||'none';if(cb.checked)PUB[h].push(+r);else PUB[h]=PUB[h].filter(x=>x!==+r);audit('3.2','Published intervals ('+h+')',old,[...PUB[h]].sort((a,b)=>a-b).join(', ')||'none');render()});
+ $$('[data-hz]').forEach(y=>y.onclick=()=>{if(!api('PUT','/api/plans/7/hazards','edit'))return;const h=HZPROF[+y.dataset.hz];h[2]=h[2]?0:1;audit('3.1','Profiled: '+h[1],h[2]?'No':'Yes',h[2]?'Yes':'No');render()});
+ const tog=y=>{const [id,j]=y.dataset.cap.split('|');if(!api('PUT','/api/plans/7/capabilities/'+id,'edit'))return;const c=CAPS.find(x=>x.id===id);c.v[j]=!c.v[j];audit('4.1',c.t+' ('+j+')',c.v[j]?'No':'Yes',c.v[j]?'Yes':'No');y.className='yn '+(c.v[j]?'y':'n');y.textContent=c.v[j]?'Yes':'No';y.classList.add('hl');renderNav()};
+ $$('[data-cap]').forEach(y=>{y.onclick=()=>tog(y);y.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(y)}}});
+ $$('[data-capt]').forEach(inp=>inp.onchange=()=>{const c=CAPS.find(x=>x.id===inp.dataset.capt);if(!api('PUT','/api/plans/7/capabilities/'+c.id,'edit'))return;audit('4.1','Capability name',c.t,inp.value);c.t=inp.value;toast('Saved.')});
+ const ca=$('#capAdd');if(ca)ca.onclick=()=>{const v=$('#capNew').value.trim();if(!v){toast('Describe the capability first.');return}if(!api('POST','/api/plans/7/capabilities','edit','row added'))return;const t=v.toLowerCase().startsWith('other')?v:'Other: '+v;const c={id:'C'+(CAPS.length+1),cat:$('#capCat').value,t,other:true,v:{}};CF.counties.forEach(j=>c.v[j]=false);CAPS.push(c);audit('4.1','New capability','',t);render();toast('Row added. Each jurisdiction can now mark it Yes or No.')};
+ $$('[data-sdp]').forEach(y=>y.onclick=()=>{const j=y.dataset.sdp;if(!api('PUT','/api/plans/7/sdp/'+encodeURIComponent(j),'edit'))return;SDP[j].adopted=!SDP[j].adopted;audit('4.2','Procedures adopted ('+j+')',SDP[j].adopted?'No':'Yes',SDP[j].adopted?'Yes':'No');render()});
+ $$('[data-sdps]').forEach(inp=>{inp.onkeydown=e=>{if(!can.edit&&e.key.length===1)api('PUT','/api/plans/7/sdp','edit')};inp.onchange=()=>{const j=inp.dataset.sdps;const v=parseInt(inp.value,10);if(!/^\d{1,2}$/.test(inp.value.trim())){toast('Enter a whole number from 0 to 99. The server validates this too.');inp.value=SDP[j].staff;return}if(!api('PUT','/api/plans/7/sdp/'+encodeURIComponent(j),'edit'))return;audit('4.2','Trained staff ('+j+')',SDP[j].staff,v);SDP[j].staff=v;toast('Saved.')}});
+ $$('[data-prt]').forEach(sel=>sel.onchange=()=>{const id=sel.dataset.prt;if(!api('PUT','/api/plans/7/review/'+id,'review')){sel.value=PRTV[id].st;return}const o=PRTV[id].st;PRTV[id].st=sel.value;if(sel.value==='Met'){PRTV[id].rev='';PRTV[id].c=PRTV[id].c?'Resolved: '+PRTV[id].c.replace(/^Resolved: /,''):''}audit('6.1',id+' status',o,sel.value);render();toast('Review status saved. Authors are notified of the change.')});
+ const cj=$('#capJ');if(cj)cj.onchange=()=>{capJ=cj.value;render()};$$('[data-prtc],[data-prtr]').forEach(inp=>inp.onchange=()=>{const id=inp.dataset.prtc||inp.dataset.prtr,f=inp.dataset.prtc?'c':'rev';if(!api('PUT','/api/plans/7/review/'+id,'review')){inp.value=PRTV[id][f];return}audit('6.1',id+(f==='c'?' comment':' required revision'),PRTV[id][f]||'(empty)',inp.value||'(empty)');PRTV[id][f]=inp.value;toast('Saved. The authors see it on 6.1.')});
+ $$('[data-addr]').forEach(b=>b.onclick=()=>{const id=b.dataset.addr;if(!api('PUT','/api/plans/7/review/'+id+'/response','edit','marked addressed'))return;audit('6.1',id+' author response','',"Addressed: "+PRTV[id].rev);PRTV[id].c=(PRTV[id].c?PRTV[id].c+' ':'')+'Author ('+me.n+'): addressed, ready for re-review.';PRTV[id].rev='';render();toast('Marked addressed. The reviewer re-checks it and sets the status.')});
+ $$('[data-hz],[data-sdp]').forEach(y=>y.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();y.click()}});
+ const lo=$('#libOpen');if(lo)lo.onclick=openLib;
+ const cb=$('#cmtB');if(cb)cb.onclick=()=>{const v=$('#cmtIn').value.trim();if(!v)return;if(!api('POST','/api/plans/7/sections/'+secId+'/comments','comment'))return;(COMMENTS[secId]=COMMENTS[secId]||[]).push({by:me.n,t:v});audit(secId,'Comment','',v.slice(0,60));render()}};
+function openLib(){const have=new Set(ACTIONS.map(a=>a.t));$('#mbox').innerHTML='<h2>Regional mitigation action library</h2><p class="small mut">Shared across plans and with participating jurisdictions by read-only link. '+req('CM_5','CM_1')+'</p>'+LIB.map((l,i)=>'<div class="chk" style="border-bottom:1px solid var(--line);padding:8px 0"><div style="flex:1"><b>'+esc(l.t)+'</b><div class="small mut">'+l.h+(l.fr?' · Flood Resiliency Blueprint '+l.fr:'')+'</div></div>'+(have.has(l.t)?'<span class="small mut">In plan</span>':'<button class="btn sm pri" data-lib="'+i+'">Add</button>')+'</div>').join('')+'<div style="text-align:right;margin-top:10px"><button class="btn" id="mclose">Close</button></div>';$('#modal').classList.add('on');
+ $('#mclose').onclick=()=>$('#modal').classList.remove('on');$$('[data-lib]').forEach(b=>b.onclick=()=>{const l=LIB[+b.dataset.lib];if(!api('POST','/api/plans/7/actions','edit','from library'))return;const id='CF-'+String(ACTIONS.length+1).padStart(2,'0');ACTIONS.push({id,t:l.t,h:l.h,j:'All jurisdictions',pr:'Medium',lead:'To be assigned',fund:'HMGP or FMA (to confirm)',st:'Not started',fr:l.fr});audit('5.2','Action '+id,'',l.t.slice(0,50));$('#modal').classList.remove('on');render();const r=$('#act-'+id);if(r){r.classList.add('hl');r.scrollIntoView({block:'center'})}toast(id+' added from the library'+(l.fr?', linked to '+l.fr:'')+'.')})}
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+// ---------- weekly sync ----------
+let syncState={running:false,last:null,log:[]};let RUNNO=4181;
+function vSync(){const L=syncState.last;
+ return `<h1>Weekly Risk Database sync</h1><p class="lead">Every Sunday the tool picks up the latest risk numbers from NCEM's Risk Database and updates only what changed, so every plan uses current figures. ${req('INT_2','DAT_3','DM_3')}</p>
+ <details class="tech"><summary>How it works (technical)</summary><p class="small">A .NET worker service on NCEM's job server reads the Risk Database through read-only views, hashes every record, compares each hash with last week's, and imports only what is new or changed. Every run is logged, and admins are emailed on failure.</p>${flowSvg()}</details>
+ <div class="card"><p class="small mut" style="margin:0">This week the Risk Database received an updated flood study for three coastal counties and new 2,500-year earthquake estimates (simulated).</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><button class="btn pri" id="runSync" ${syncState.running?'disabled':''}>Run sync now</button>${CAN[me.role].run?'':'<span class="small" style="color:var(--warn)">Admin job: switch to T. Nguyen (Super Admin) or R. Patel (HM Administrator) to run it.</span>'}<button class="btn" id="failSync" ${syncState.running?'disabled':''}>Run a failure drill</button><span class="small mut">Last successful run: ${LAST_SYNC}</span></div>
+ <div class="bar" style="margin-top:10px"><i id="sbar"></i></div><div class="small mut" id="sstat" style="margin-top:4px">${L?L.msg:'Ready. '+Object.keys(RISK).length+' records currently imported.'}</div></div>
+ <details class="tech"><summary>How the worker decides what to import (technical)</summary><p class="small">Each record is turned into one fixed text line (county, hazard, interval, loss, buildings, source), and that line is hashed. Same data gives the same hash, so the worker only writes rows whose hash is new or different. This page runs the same steps for real on ${fmt(Object.keys(RISK).length)} records.</p><div class="log">// .NET worker (simplified)
+foreach (var row in riskDb.ReadView("vw_RiskEstimates")) {
+    var line = $"{row.Fips}|{row.Hazard}|{row.Interval}|{row.Loss}|{row.Buildings}|{row.Source}";
+    var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(line)));
+    if (!lastWeek.TryGetValue(row.Key, out var old)) Insert(row, hash);      // new
+    else if (old != hash)                         Update(row, hash);      // changed
+    // equal hash: unchanged, nothing written
+}
+run.Log(read, unchanged, inserted, updated);   // failure: retry 3 times, then email admins</div>${(()=>{const k=Object.keys(RISK)[0],r=RISK[k];return '<p class="small" style="margin:8px 0 0">Example, live from this page: <code>'+esc(canon(r))+'</code> hashes to <code>'+sha256(canon(r)).slice(0,24)+'…</code></p>'})()}</details>
+ <div class="grid2"><div class="card"><h2>Run log</h2><div class="log" id="slog">${syncState.log.join('\n')||'No runs yet in this session.'}</div></div>
+ <div class="card"><h2>Result</h2>${L&&L.ok?'<div class="row"><div class="kpi"><b>'+fmt(L.read)+'</b><span>Records read</span></div><div class="kpi"><b>'+fmt(L.same)+'</b><span>Unchanged (hash match)</span></div></div><div class="row" style="margin-top:10px"><div class="kpi"><b style="color:var(--warn)">'+L.changed.length+'</b><span>Changed, imported</span></div><div class="kpi"><b style="color:var(--ok)">'+L.added.length+'</b><span>New, imported</span></div></div><h3>What changed</h3><div class="tw"><table class="cards"><thead><tr><th>Record</th><th class="num">Old</th><th class="num">New</th><th>Hash last week → this week</th></tr></thead><tbody>'+L.changed.concat(L.added).map(x=>'<tr><td data-l="Record">'+esc(recName(x.k))+'</td><td data-l="Old" class="num">'+(x.o?money(x.o.loss):'<span class="mut">new</span>')+'</td><td data-l="New" class="num">'+money(x.n.loss)+'</td><td data-l="Hash"><code style="font-size:11px">'+(x.oh?x.oh.slice(0,10):'none')+' → '+x.nh.slice(0,10)+'</code></td></tr>').join('')+'</tbody></table></div><button class="btn" id="seePlan" style="margin-top:10px">See the updated Cape Fear tables</button>':L&&!L.ok?'<p style="color:var(--bad)"><b>Run failed.</b> No plan data was changed. Admins were emailed.</p>':'<p class="mut">Run the sync to see what it imports.</p>'}</div></div>
+ <div class="card"><h2>All scheduled data loads</h2><div class="tw"><table class="cards"><thead><tr><th>Source</th><th>Schedule</th><th>Method</th><th>Last run</th></tr></thead><tbody>
+ ${[['NCEM Risk Database','Weekly, Sunday 2:00 AM','Read-only views, hash compare',LAST_SYNC],['OpenFEMA NFIP policies and claims','Monthly','Public REST API, NC filter','Dec 1, 2026'],['OpenFEMA disaster declarations, HMA projects','Monthly','Public REST API','Dec 1, 2026'],['NC OneMap parcels and building footprints','Quarterly','Statewide download','Oct 4, 2026'],['NOAA NCEI storm events','Monthly','Bulk files','Dec 2, 2026'],['Census population and housing','Yearly','Census API','Sep 18, 2026']].map(r=>'<tr><td data-l="Source">'+r[0]+'</td><td data-l="Schedule">'+r[1]+'</td><td data-l="Method">'+r[2]+'</td><td data-l="Last run">'+r[3]+'</td></tr>').join('')}</tbody></table></div><p class="small mut">Dates in this table are sample values.</p></div>`}
+function recName(k){const [c,h,r]=k.split('|');return c+' · '+HZ[h].n+' · '+fmt(+r)+'-year'}
+function flowSvg(){const N=[['n1','NCEM Risk Database','read-only views'],['n2','.NET worker service','Sunday 2:00 AM or on demand'],['n3','Hash compare','SHA-256 per record vs last week'],['n4','Plan tool database','imports new and changed only']];
+ if(innerWidth<900)return '<svg class="flow" viewBox="0 0 340 330" aria-label="How the sync works">'+N.map((n,i)=>(i?'<path class="ln" id="l'+i+'" d="M170 '+(i*84-14)+'V'+(i*84+4)+'"/>':'')+'<g class="nd" id="'+n[0]+'"><rect x="10" y="'+(i*84+4)+'" width="320" height="66" rx="10"/><text x="26" y="'+(i*84+32)+'" font-weight="700">'+n[1]+'</text><text class="k" x="26" y="'+(i*84+52)+'">'+n[2]+'</text></g>').join('')+'</svg>';
+ return '<svg class="flow" viewBox="0 0 980 100" aria-label="How the sync works">'+[1,2,3].map(i=>'<path class="ln" id="l'+i+'" d="M'+(i*245-15)+' 50H'+(i*245+5)+'"/>').join('')+N.map((n,i)=>'<g class="nd" id="'+n[0]+'"><rect x="'+(i*245+5)+'" y="10" width="225" height="80" rx="10"/><text x="'+(i*245+20)+'" y="44" font-weight="700">'+n[1]+'</text><text class="k" x="'+(i*245+20)+'" y="66">'+n[2]+'</text></g>').join('')+'</svg>'}
+function slog(cls,t){syncState.log.push((cls?'<span class="'+cls+'">':'')+esc(t)+(cls?'</span>':''));const el=$('#slog');if(el){el.innerHTML=syncState.log.join('\n');el.scrollTop=1e9}}
+function act(ids,lines,err){['n1','n2','n3','n4'].forEach(n=>{const g=$('#'+n);if(g){g.classList.toggle('act',ids.includes(n));g.classList.toggle('err',err===n)}});['l1','l2','l3'].forEach(l=>{const p=$('#'+l);if(p)p.classList.toggle('act',lines.includes(l))})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function runSync(fail){if(syncState.running)return;if(!api('POST','/api/jobs/risk-sync/run','run','manual run'))return;
+ syncState.running=true;syncState.log=[];render();const bar=()=>$('#sbar'),st=t=>{const e=$('#sstat');if(e)e.textContent=t};
+ const t0=performance.now();RUNNO++;slog('','['+stamp()+'] Risk sync started by '+me.n+' (manual run)');act(['n1'],[]);st('Connecting to the Risk Database views…');await wait(500);
+ if(fail){for(let i=1;i<=3;i++){slog('e','  Attempt '+i+': timeout reading vw_RiskEstimates (SQL error -2)');act(['n1'],[],'n1');await wait(450)}
+  slog('e','SyncRun #'+RUNNO+' FAILED after 3 attempts. No records imported; plan data unchanged.');slog('y','Alert email sent to: NCEM HM Administrators, NCEM IT on-call');act([],[],'n1');syncState.last={ok:false,msg:'Failed safely: nothing imported, admins alerted.'};syncState.running=false;render();return}
+ const SRC=buildRisk(1);const keys=Object.keys(SRC);slog('','  Read '+fmt(keys.length)+' records from vw_RiskEstimates');act(['n1','n2'],['l1']);st('Hashing records…');await wait(300);
+ const changed=[],added=[];let same=0;const NEWH={};
+ for(let i=0;i<keys.length;i++){const k=keys[i];const h=sha256(canon(SRC[k]));NEWH[k]=h;if(!HASHES[k])added.push({k,n:SRC[k],nh:h});else if(HASHES[k]!==h)changed.push({k,o:RISK[k],n:SRC[k],oh:HASHES[k],nh:h});else same++;
+  if(i%230===0){if(bar())bar().style.width=(i/keys.length*100).toFixed(0)+'%';act(['n3'],['l2']);await wait(25)}}
+ if(bar())bar().style.width='100%';slog('','  SHA-256 computed for '+fmt(keys.length)+' records; example '+keys[0].replace(/\|/g,' ')+' = '+NEWH[keys[0]].slice(0,16)+'…');
+ slog('','  Unchanged (hash match): '+fmt(same));slog('y','  Changed: '+changed.length+'   New: '+added.length+'   Removed: '+Object.keys(HASHES).filter(k=>!SRC[k]).length);
+ act(['n4'],['l3']);st('Importing new and changed records…');await wait(500);
+ syncHL=new Set();changed.concat(added).forEach(x=>{RISK[x.k]=x.n;HASHES[x.k]=NEWH[x.k];syncHL.add(x.k)});
+ changed.slice(0,4).forEach(x=>slog('g','  UPDATE '+x.k+'  '+money(x.o.loss)+' -> '+money(x.n.loss)));if(changed.length>4)slog('g','  … and '+(changed.length-4)+' more updates');added.slice(0,3).forEach(x=>slog('g','  INSERT '+x.k+'  '+money(x.n.loss)));if(added.length>3)slog('g','  … and '+(added.length-3)+' more inserts');
+ const secs=((performance.now()-t0)/1000).toFixed(1);LAST_SYNC='today, '+new Date(clock).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ slog('g','['+stamp()+'] Run complete in '+secs+' s. '+(changed.length+added.length)+' records imported, logged to SyncRun #'+RUNNO+'.');
+ if(changed.length+added.length)AUDIT.unshift({at:stamp(),u:'Risk sync worker',p:'All plans',s:'3.2',f:'Risk Database records',o:changed.length+' changed, '+added.length+' new',n:'Imported (SyncRun #'+RUNNO+')'});
+ if(!changed.length&&!added.length)slog('','  Nothing new this week: hashes all match, so nothing was written.');
+ act([],[]);syncState.last={ok:true,read:keys.length,same,changed,added,msg:'Done in '+secs+' s: '+fmt(same)+' unchanged, '+changed.length+' changed, '+added.length+' new.'};syncState.running=false;render()}
+BIND.sync=()=>{const r=$('#runSync');if(r)r.onclick=()=>runSync(false);const f=$('#failSync');if(f)f.onclick=()=>runSync(true);const sp=$('#seePlan');if(sp)sp.onclick=()=>{go('plan',{sec:'3.2'});toast('Updated values are highlighted. New 2,500-year earthquake estimates are available: an author can tick 2,500 to publish them.',5000)}};
+// ---------- migration ----------
+const MIGT=[['Plans','dbo.Plan','hm.Plans',214,0,''],['Plan sections','dbo.PlanSection','hm.PlanSections',6420,0,''],['Hazard records','dbo.HazardData','hm.RiskEstimates',38112,0,''],['Capabilities','dbo.Capability','hm.Capabilities',9850,4,'Orphan jurisdiction ID (jurisdiction deleted in 2019)'],['Mitigation actions','dbo.Action','hm.Actions',4210,2,'Exact duplicate rows (same plan, text, jurisdiction)'],['Users','dbo.UserAccount','Entra ID mapping',386,15,'NCID accounts with no State Entra ID match (inactive since 2022)'],['Attachments','dbo.Document','hm.Documents',1902,0,'']];
+const MIGR={1:[0,0,31,4,2,15,6],2:[0,0,0,4,2,15,0],3:[0,0,0,4,2,15,0]};const MIGW={'Hazard records':'Date format in 31 rows; the mapping script was fixed before the next rehearsal','Attachments':'6 files over the old size limit; copy step fixed'};
+let MIG={n:0,running:false,dec:{}};
+function vMig(){const done=MIG.n;const ex=MIGT.filter(t=>t[4]);const allDec=ex.every(t=>MIG.dec[t[0]]);const go3=done>=3&&allDec;
+ return `<h1>Migration rehearsal</h1><p class="lead">The current site stays live, so migration is scripted and repeatable. Versioned scripts read a fresh copy of production, write the new schema, and log every record moved, changed or rejected. We rehearse three times (months 5, 7 and 8) before the cutover weekend. ${req('DAT_2','DAT_1','CM_8')}</p>
+ <div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="runMig" ${MIG.running||done>=3?'disabled':''}>${done>=3?'All 3 rehearsals done':'Run rehearsal '+(done+1)+' of 3'}</button><span class="small mut">${done>=3?'Last source: copy of production taken in month 8.':'Next run reads a fresh copy of production (rehearsal '+(done+1)+': month '+[5,7,8][done]+').'} Old site untouched.</span></div><div class="bar" style="margin-top:10px"><i id="mbar" style="width:${done?100:0}%"></i></div></div>
+ <div class="card"><h2>Reconciliation report ${done?'(rehearsal '+done+')':''}</h2><div class="tw"><table class="cards"><thead><tr><th>Data</th><th>Old table</th><th>New table</th><th class="num">Old rows</th><th class="num">New rows</th><th class="num">Rejected</th><th>Reason / NCEM decision</th></tr></thead><tbody>
+ ${MIGT.map((t,i)=>{const show=done>0;const rj=done?MIGR[done][i]:0;const why=done===1&&MIGW[t[0]]?MIGW[t[0]]:t[5];return '<tr id="mr'+i+'"><td data-l="Data"><b>'+t[0]+'</b></td><td data-l="Old table"><code>'+t[1]+'</code></td><td data-l="New table"><code>'+t[2]+'</code></td><td data-l="Old rows" class="num">'+fmt(t[3])+'</td><td data-l="New rows" class="num">'+(show?fmt(t[3]-rj):'<span class="mut">-</span>')+'</td><td data-l="Rejected" class="num">'+(show?(rj?'<b style="color:var(--warn)">'+rj+'</b>':'0'):'<span class="mut">-</span>')+'</td><td data-l="Decision">'+(show&&rj?esc(why)+(t[4]?'<br>':'')+(t[4]?'<select data-dec="'+esc(t[0])+'" style="margin-top:4px;border:1px solid #cfd8e2;border-radius:6px;padding:3px" '+(CAN[me.role].decide?'':'disabled')+'><option value="">NCEM decides…</option>'+['Drop and log','Merge into one','Keep and map manually'].map(o=>'<option '+(MIG.dec[t[0]]===o?'selected':'')+'>'+o+'</option>').join('')+'</select>':''):show?'<span style="color:var(--ok)">Counts match</span>':'')+'</td></tr>'}).join('')}</tbody></table></div>
+ ${done?'<h3>How a table moves: the mapping NCEM reviews (Capabilities, excerpt)</h3><div class="tw"><table class="cards map"><thead><tr><th>Old column</th><th>New column</th><th>Rule</th></tr></thead><tbody>'+[['dbo.Capability.CapID','hm.Capabilities.LegacyId','Kept for traceability'],['dbo.Capability.JurisID','hm.Capabilities.JurisdictionId','Looked up in hm.Jurisdictions; no match = rejected and logged'],['dbo.Capability.CapType (free text)','hm.Capabilities.CategoryId','Mapped by the agreed lookup list; "Other" kept as text'],['dbo.Capability.HasCap (Y/N/blank)','hm.Capabilities.HasCapability','Y = true, N = false, blank = null (shown as "Not answered")']].map(r=>'<tr><td data-l="Old"><code>'+r[0]+'</code></td><td data-l="New"><code>'+r[1]+'</code></td><td data-l="Rule" class="small">'+r[2]+'</td></tr>').join('')+'</tbody></table></div><p class="small">Every rejected row is listed in the rejection log with its old ID, so nothing disappears silently. Old IDs are kept on every migrated record for traceability.</p>':''}</div>
+ ${done?`<div class="card"><h2>Side-by-side check of sample plans</h2><p class="small mut">NCEM picks 20 plans; each field in the old site is compared with the new tool. Showing 5 of 20.</p><div class="tw"><table class="cards"><thead><tr><th>Plan (old ID)</th><th class="num">Sections</th><th class="num">Actions</th><th class="num">Hazard rows</th><th>Result</th></tr></thead><tbody>${PLANS.slice(0,5).map((p,i)=>'<tr><td data-l="Plan">'+esc(p.name)+' <span class="mut">(RMT-'+(1040+i*17)+')</span></td><td data-l="Sections" class="num">'+(28+i)+' = '+(28+i)+'</td><td data-l="Actions" class="num">'+(18+i*3)+' = '+(18+i*3)+'</td><td data-l="Hazard rows" class="num">'+fmt(171+i*9)+' = '+fmt(171+i*9)+'</td><td data-l="Result" style="color:var(--ok)">Identical</td></tr>').join('')}</tbody></table></div></div>`:''}
+ <div class="card"><h2>Cutover go / no-go</h2><div class="chk">${done>=3?'✅':'⬜'} Three rehearsals run on fresh production copies</div><div class="chk">${allDec&&done?'✅':'⬜'} NCEM decided every class of rejected record</div><div class="chk">${done?'✅':'⬜'} Sample plans match field by field</div><div class="chk">⬜ NCEM go / no-go meeting (Friday before the cutover weekend)</div>
+ <p style="margin:8px 0 0"><b>${go3?'Ready for NCEM go / no-go.':'Not ready yet.'}</b> <span class="small mut">After go-live the old site stays available read-only, so any record can be checked against its source.</span></p></div>`}
+BIND.mig=()=>{const r=$('#runMig');if(r)r.onclick=async()=>{if(!api('POST','/api/migration/rehearsals','admin','rehearsal '+(MIG.n+1)))return;MIG.running=true;r.disabled=true;for(let i=0;i<=20;i++){const b=$('#mbar');if(b)b.style.width=(i*5)+'%';await wait(60)}MIG.n++;MIG.running=false;render();toast('Rehearsal '+MIG.n+' finished: reconciliation report updated.')};
+ $$('[data-dec]').forEach(s=>s.onchange=()=>{if(!api('PUT','/api/migration/exceptions','decide','NCEM HM Administrator decision'))return;MIG.dec[s.dataset.dec]=s.value;AUDIT.unshift({at:stamp(),u:me.n,p:'Migration',s:'Rehearsal '+MIG.n,f:s.dataset.dec+' rejected rows',o:'',n:s.value||'undecided'});render()})};
+// ---------- export to Word ----------
+let EXP=new Set(['1.1','3.2','3.3','4.1','5.2','6.1']);
+function vExport(){return `<h1>Export to Word</h1><p class="lead">Pick the sections to include. The tool builds an editable Word document (Open XML) with only the recurrence intervals the plan publishes. The same export serves local, multi-jurisdictional, regional and statewide plans and FIS reports. ${req('RA_1','RA_2','RA_3','CM_16','CM_12')}</p>
+ <div class="grid2"><div class="card"><h2>Sections</h2>${OUT.map(o=>'<div style="margin:6px 0 2px;font-weight:700">'+o[0]+'. '+esc(o[1])+'</div>'+o[2].map(s=>'<label class="chk"><input type="checkbox" data-ex="'+s[0]+'" '+(EXP.has(s[0])?'checked':'')+'> '+s[0]+' '+esc(s[1])+'</label>').join('')).join('')}
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="mkDoc">Download Word file (.docx)</button><button class="btn" id="exAll">Select all</button></div><p class="small mut" id="docInfo">Built in your browser here; in the live tool the server builds it with the Open XML SDK.</p></div>
+ <div class="card"><h2>Preview</h2><div class="docprev"><div class="page" id="prev">${docHTML()}</div></div></div></div><div class="card" id="parts" style="display:none"></div>`}
+function docSections(){const out=[];OUT.forEach(o=>o[2].forEach(s=>{if(EXP.has(s[0]))out.push(SEC[s[0]])}));return out}
+function secTable(s){// returns {head:[], rows:[[]]} or text
+ const k=s.k;if(k==='text')return {text:TEXT[s.id]||''};
+ if(k==='juris')return {head:['County','FIPS','NFIP policies'],rows:CF.counties.map(c=>[c,byName[c].fips,fmt(NFIP[c].policies)])};
+ if(k==='hazards')return {head:['Hazard','Profiled','Probability'],rows:HZPROF.map(h=>[h[1],h[2]?'Yes':'No',h[3]])};
+ if(k==='ri')return {multi:Object.keys(HZ).filter(h=>PUB[h].length).map(h=>{const ris=[...PUB[h]].sort((a,b)=>a-b);return {title:HZ[h].n+': estimated building losses per event',head:['County'].concat(ris.map(r=>fmt(r)+'-year')),rows:CF.counties.filter(c=>ris.some(r=>RISK[riskKey(c,h,r)])).map(c=>[c].concat(ris.map(r=>{const x=RISK[riskKey(c,h,r)];return x?money(x.loss):'n/a'})))}})};
+ if(k==='nfip')return {head:['County','Policies','Coverage','Claims','Paid','Repetitive loss'],rows:CF.counties.map(c=>{const n=NFIP[c];return [c,fmt(n.policies),money(n.coverage),fmt(n.claims),money(n.paid),fmt(n.rl)]}),note:'Sample figures shaped like OpenFEMA fields.'};
+ if(k==='hhpd')return {head:['Dam ID','Name','County','EAP','People at risk'],rows:HHPD.map(d=>[d.id,d.n,d.county,d.eap,fmt(d.pop)])};
+ if(k==='cap')return {head:['Capability'].concat(CF.counties),rows:CAPS.map(c=>[c.t].concat(CF.counties.map(j=>c.v[j]?'Yes':'No')))};
+ if(k==='sdp')return {head:['Jurisdiction','Adopted','Trained staff','Last exercise'],rows:CF.counties.map(j=>[j,SDP[j].adopted?'Yes':'No',String(SDP[j].staff),SDP[j].last||'None'])};
+ if(k==='actions')return {head:['ID','Action','Hazard','Jurisdiction','Priority','Lead','Funding','Status'],rows:ACTIONS.map(a=>[a.id,a.t,a.h,a.j,a.pr,a.lead,a.fund||'Missing',a.st])};
+ if(k==='prt')return {head:['Item','Requirement','Status','Comment / required revision'],rows:PRT.flatMap(e=>e[2].map(s=>[s[0],s[1],PRTV[s[0]].st,[PRTV[s[0]].c,PRTV[s[0]].rev?'Required: '+PRTV[s[0]].rev:''].filter(Boolean).join(' ')]))};
+ return {text:''}}
+function htmlTable(t){return '<table><tr>'+t.head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+t.rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'}
+function docHTML(){const ss=docSections();if(!ss.length)return '<p class="mut">Pick at least one section.</p>';let h='<h1>'+esc(CF.name)+'</h1><p><i>'+CF.id+' · Draft for NCEM review · fictional plan and sample data</i></p>';let last='';
+ ss.forEach(s=>{const top=s.id.split('.')[0];if(top!==last){last=top;const o=OUT.find(x=>x[0]===top);h+='<h2>'+top+'. '+esc(o[1])+'</h2>'}h+='<h3>'+s.id+' '+esc(s.t)+'</h3>';const t=secTable(s);
+  if(t.text!=null)h+=esc(t.text).split('\n').map(p=>'<p>'+p+'</p>').join('');else if(t.multi)t.multi.forEach(m=>{h+='<p><b>'+esc(m.title)+'</b></p>'+htmlTable(m)});else{h+=htmlTable(t);if(t.note)h+='<p><i>'+esc(t.note)+'</i></p>'}});return h}
+// --- minimal zip (stored) + docx ---
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder();const parts=[],cent=[];let off=0;
+ files.forEach(([name,str])=>{const nb=enc.encode(name),db=enc.encode(str),crc=crc32(db);const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,0,true);lh.setUint16(12,0x5A21,true);lh.setUint32(14,crc,true);lh.setUint32(18,db.length,true);lh.setUint32(22,db.length,true);lh.setUint16(26,nb.length,true);lh.setUint16(28,0,true);
+  parts.push(new Uint8Array(lh.buffer),nb,db);const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,0,true);ch.setUint16(14,0x5A21,true);ch.setUint32(16,crc,true);ch.setUint32(20,db.length,true);ch.setUint32(24,db.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);cent.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+db.length});
+ const cs=cent.reduce((s,p)=>s+p.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cent,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const X=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wp=(t,style,opt)=>'<w:p>'+(style?'<w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>':'')+'<w:r>'+(opt&&opt.i?'<w:rPr><w:i/></w:rPr>':'')+(opt&&opt.b?'<w:rPr><w:b/></w:rPr>':'')+'<w:t xml:space="preserve">'+X(t)+'</w:t></w:r></w:p>';
+function wtbl(t){const tw=9360;const L=t.head.map((h,i)=>Math.min(40,Math.max(11,String(h).length,...t.rows.map(r=>String(r[i]).length))));const S=L.reduce((a,b)=>a+b,0);const W=L.map(l=>Math.floor(tw*l/S));let ci=0;const cell=(v,hd)=>{const cw=W[ci++%W.length];return '<w:tc><w:tcPr><w:tcW w:w="'+cw+'" w:type="dxa"/>'+(hd?'<w:shd w:val="clear" w:color="auto" w:fill="DCE6F1"/>':'')+'</w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr>'+(hd?'<w:b/>':'')+'<w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">'+X(v)+'</w:t></w:r></w:p></w:tc>'};
+ return '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="'+tw+'" w:type="dxa"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(b=>'<w:'+b+' w:val="single" w:sz="4" w:space="0" w:color="A6B4C2"/>').join('')+'</w:tblBorders></w:tblPr><w:tblGrid>'+W.map(w=>'<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>'+t.head.map(h=>cell(h,1)).join('')+'</w:tr>'+t.rows.map(r=>'<w:tr>'+r.map(c=>cell(c,0)).join('')+'</w:tr>').join('')+'</w:tbl>'+wp('')}
+function buildDocx(){const ss=docSections();let b=wp(CF.name,'Title')+wp(CF.id+' · Draft for NCEM review · fictional plan and sample data',null,{i:1});let last='';
+ ss.forEach(s=>{const top=s.id.split('.')[0];if(top!==last){last=top;const o=OUT.find(x=>x[0]===top);b+=wp(top+'. '+o[1],'Heading1')}b+=wp(s.id+' '+s.t,'Heading2');const t=secTable(s);
+  if(t.text!=null)t.text.split('\n').forEach(p=>b+=wp(p));else if(t.multi)t.multi.forEach(m=>{b+=wp(m.title,null,{b:1});b+=wtbl(m)});else{b+=wtbl(t);if(t.note)b+=wp(t.note,null,{i:1})}});
+ const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+b+'<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>';
+ const sty=(id,name,sz,col,extra)=>'<w:style w:type="paragraph" w:styleId="'+id+'"><w:name w:val="'+name+'"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/>'+(extra||'')+'</w:pPr><w:rPr><w:b/><w:color w:val="'+col+'"/><w:sz w:val="'+sz+'"/></w:rPr></w:style>';
+ const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'+sty('Title','Title',40,'0B3D63')+sty('Heading1','heading 1',30,'0B3D63','<w:outlineLvl w:val="0"/>')+sty('Heading2','heading 2',24,'1F6FB2','<w:outlineLvl w:val="1"/>')+'<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+ const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+ const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+ const drels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+ const core='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>'+X(CF.name)+'</dc:title><dc:creator>HM Plan Tool (prototype)</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">2026-12-26T00:00:00Z</dcterms:created></cp:coreProperties>';
+ LASTPARTS=[['[Content_Types].xml',ct],['_rels/.rels',rels],['word/document.xml',doc],['word/_rels/document.xml.rels',drels],['word/styles.xml',styles],['docProps/core.xml',core]];return zip([['[Content_Types].xml',ct],['_rels/.rels',rels],['word/document.xml',doc],['word/_rels/document.xml.rels',drels],['word/styles.xml',styles],['docProps/core.xml',core]])}
+let LASTPARTS=null;function showParts(){const p=LASTPARTS;if(!p)return;$('#parts').innerHTML='<h2>What is inside the file you just downloaded</h2><p class="small">A .docx is a zip of XML files (Open XML). The tool writes each part from the plan data: headings use Word\'s real Heading styles, so the navigation pane and table of contents work, and tables are real Word tables, not pictures.</p><div class="tw"><table class="cards"><thead><tr><th>Part</th><th class="num">Size</th><th>What it holds</th></tr></thead><tbody>'+p.map(x=>'<tr><td data-l="Part"><code>'+esc(x[0])+'</code></td><td data-l="Size" class="num">'+fmt(x[1].length)+' B</td><td data-l="Holds" class="small">'+({'[Content_Types].xml':'Tells Word what each part is','_rels/.rels':'Points to the main document','word/document.xml':'Every heading, paragraph and table','word/_rels/document.xml.rels':'Links the styles','word/styles.xml':'Title, Heading 1, Heading 2 and table styles','docProps/core.xml':'Title and author shown in File > Info'}[x[0]]||'')+'</td></tr>').join('')+'</tbody></table></div><h3>First lines of word/document.xml</h3><div class="log">'+esc(p[2][1].slice(p[2][1].indexOf('<w:body>'),p[2][1].indexOf('<w:body>')+700).replace(/></g,'>\n<'))+'…</div>';$('#parts').style.display='block'}
+BIND.export=()=>{$$('[data-ex]').forEach(cb=>cb.onchange=()=>{cb.checked?EXP.add(cb.dataset.ex):EXP.delete(cb.dataset.ex);$('#prev').innerHTML=docHTML()});
+ $('#exAll').onclick=()=>{Object.keys(SEC).forEach(k=>EXP.add(k));render()};
+ $('#mkDoc').onclick=()=>{if(!EXP.size){toast('Pick at least one section.');return}if(!api('GET','/api/plans/7/export?format=docx&sections='+[...EXP].join(','),null,'Open XML'))return;const blob=buildDocx();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=CF.id+'_Cape-Fear_draft.docx';document.body.appendChild(a);a.click();a.remove();$('#docInfo').innerHTML='Built <b>'+a.download+'</b> ('+Math.round(blob.size/1024)+' KB, '+EXP.size+' sections, intervals as published in 3.2). Opens and edits in Word, Google Docs or LibreOffice.';showParts(blob);toast(TOUR?'Word file built: real headings, tables and text.':'Word file downloaded. Open it: headings, tables and text are all editable.')}};
+// ---------- audit + search ----------
+let q='';
+function vAudit(){const admin=CAN[me.role].admin;
+ return `<h1>Audit trail and search</h1><p class="lead">Every create, update and delete is stored with who, when, the field, the old value and the new value, in an append-only table. Sign-ins and sign-outs are logged too. ${req('AUD_1','AUD_2','ECM_1')}</p>
+ <div class="card"><h2>Super Admin search ${req('SRC_1','CM_7')}</h2>${admin?'<input id="q" value="'+esc(q)+'" placeholder="Search plans, actions, capabilities, users and audit records (try: flood, Chen, Brunswick)" style="width:100%;border:1px solid #cfd8e2;border-radius:8px;padding:9px 11px"><div id="qr" style="margin-top:8px">'+searchRes()+'</div>':'<p class="mut">Only the Super Admin can search across every plan. <button class="btn sm" id="tryAdmin">Try it as '+esc(me.n)+'</button> <button class="btn sm" id="beAdmin">Switch to T. Nguyen (Super Admin)</button></p>'}</div>
+ <div class="card"><h2>Change history (${AUDIT.length})</h2><div class="tw"><table class="cards aud"><thead><tr><th>When</th><th>Who</th><th>Plan</th><th>Section</th><th>Field</th><th>Old value</th><th>New value</th></tr></thead><tbody>${AUDIT.map((a,i)=>'<tr class="'+(i===0&&a.at.indexOf('Dec 2')!==0?'hl':'')+'"><td data-l="When">'+esc(a.at)+'</td><td data-l="Who">'+esc(a.u)+'</td><td data-l="Plan">'+esc(a.p)+'</td><td data-l="Section">'+esc(a.s)+'</td><td data-l="Field">'+esc(a.f)+'</td><td data-l="Old" class="mut">'+esc(a.o)+'</td><td data-l="New"><b>'+esc(a.n)+'</b></td></tr>').join('')}</tbody></table></div></div>
+ <div class="card"><h2>Sessions</h2><div class="tw"><table class="cards"><thead><tr><th>User</th><th>Event</th><th>When</th><th>IP</th><th>Result</th></tr></thead><tbody>${SESS.map(s=>'<tr><td data-l="User">'+esc(s.u)+'</td><td data-l="Event">'+s.ev+'</td><td data-l="When">'+s.at+'</td><td data-l="IP">'+s.ip+'</td><td data-l="Result" style="'+(s.res.startsWith('Blocked')?'color:var(--bad)':'')+'">'+esc(s.res)+'</td></tr>').join('')}</tbody></table></div></div>`}
+function searchRes(){const t=q.trim().toLowerCase();if(t.length<2)return '<span class="small mut">Type at least 2 letters.</span>';const R=[];
+ PLANS.forEach(p=>{if((p.name+' '+p.counties.join(' ')).toLowerCase().includes(t))R.push(['Plan',p.name+' ('+p.id+')'])});
+ ACTIONS.forEach(a=>{if((a.t+a.j+a.lead+a.h).toLowerCase().includes(t))R.push(['Action',a.id+': '+a.t])});
+ CAPS.forEach(c=>{if(c.t.toLowerCase().includes(t))R.push(['Capability',c.t])});
+ USERS.concat(team.author,team.contrib).forEach(u=>{if((u.n+' '+(u.org||'')).toLowerCase().includes(t))R.push(['User',u.n+' · '+(u.org||'')])});
+ AUDIT.forEach(a=>{if((a.u+a.f+a.n+a.o).toLowerCase().includes(t))R.push(['Audit',a.at+' · '+a.u+' · '+a.f+' → '+a.n])});
+ const seen=new Set();const U=R.filter(r=>{const k=r.join('|');if(seen.has(k))return false;seen.add(k);return true});
+ return U.length?'<div class="small mut">'+U.length+' results</div>'+U.slice(0,25).map(r=>'<div style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="req">'+r[0]+'</span> '+esc(r[1])+'</div>').join(''):'<span class="mut">No results.</span>'}
+BIND.audit=()=>{const i=$('#q');if(i){let tm;i.oninput=()=>{q=i.value;clearTimeout(tm);tm=setTimeout(()=>api('GET','/api/admin/search?q='+encodeURIComponent(q),'admin'),400);$('#qr').innerHTML=searchRes()}}
+ const ta=$('#tryAdmin');if(ta)ta.onclick=()=>api('GET','/api/admin/search?q=flood','admin');const ba=$('#beAdmin');if(ba)ba.onclick=()=>{setMe('sa');render()}};
+// ---------- how it is built ----------
+function vHow(){return `<h1>How it is built</h1><p class="lead">NCEM's standard stack, hosted on NCEM's servers. NCEM owns the code in its GitHub repository from day one.</p>
+ <div class="card"><div class="archlist">${[['Browser','React 18.2 + Bootstrap 5.3, WCAG 2.1 AA'],['Microsoft Entra ID','State tenant sign-in with MFA; contractors and FEMA as guests'],['IIS · ASP.NET Core API (.NET 10)','Checks role and plan on every call'],['SQL Server 2022','EF Core 10, encrypted at rest'],['.NET worker service','Weekly Risk Database sync, monthly OpenFEMA'],['NCEM Risk Database','Read-only views'],['GitHub (NCEM)','Pull requests, Actions, UAT then Production']].map((b,i)=>'<div class="ab"><b>'+b[0]+'</b><span>'+b[1]+'</span></div>'+(i<6?'<div class="aa">\u2193</div>':'')).join('')}<p class="small mut">All servers hosted by NCEM on premises. TLS 1.2+ in transit.</p></div><svg class="archsvg" viewBox="0 0 980 300" style="width:100%;height:auto" aria-label="Architecture">
+ <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#8aa0b6"/></marker></defs>
+ ${[[20,30,190,70,'Browser','React 18.2 + Bootstrap 5.3, WCAG 2.1 AA'],[20,190,190,70,'Microsoft Entra ID','State tenant, contractors as B2B guests, MFA'],[290,30,220,70,'IIS · ASP.NET Core API (.NET 10)','role and plan checks on every call'],[290,190,220,70,'.NET worker service','weekly Risk DB sync, monthly OpenFEMA'],[590,30,180,70,'SQL Server 2022','EF Core 10, TDE, Always Encrypted'],[590,190,180,70,'NCEM Risk Database','read-only views'],[820,30,145,70,'OpenFEMA, NC OneMap','NOAA NCEI, Census'],[820,190,145,70,'GitHub (NCEM)','PRs, Actions, UAT then Prod']].map(b=>'<g><rect x="'+b[0]+'" y="'+b[1]+'" width="'+b[2]+'" height="'+b[3]+'" rx="10" fill="#fff" stroke="#b8c6d4" stroke-width="1.5"/><text x="'+(b[0]+12)+'" y="'+(b[1]+30)+'" font-size="13" font-weight="700">'+b[4]+'</text><text x="'+(b[0]+12)+'" y="'+(b[1]+50)+'" font-size="11" fill="#5d6b7a">'+b[5]+'</text></g>').join('')}
+ ${[[210,65,290,65],[115,100,115,190],[510,65,590,65],[400,190,400,100],[510,225,590,225],[820,90,510,215],[680,190,680,100]].map(l=>'<line x1="'+l[0]+'" y1="'+l[1]+'" x2="'+l[2]+'" y2="'+l[3]+'" stroke="#8aa0b6" stroke-width="2" marker-end="url(#ar)"/>').join('')}
+ <text x="20" y="290" font-size="11" fill="#5d6b7a">All servers hosted by NCEM on premises (Windows Server 2022). TLS 1.2+ in transit. ${'Kalimba'} runs Dev and Test with the same versions.</text></svg></div>
+ <div class="card"><h2>How the server refuses an edit</h2><p class="small">Hiding a button is not security. Every API call is checked on the server against the user's role on that plan. This is the rule the API log shows when it returns 403.</p><div class="log">// ASP.NET Core (simplified)
+[Authorize(Policy = "EditPlanContent")]
+[HttpPut("api/plans/{planId}/sections/{sectionId}")]
+public async Task&lt;IActionResult&gt; SaveSection(int planId, string sectionId, SectionDto dto) { ... }
+
+// policy: the signed-in Entra ID user must be an Author or Contributor on THIS plan, or Super Admin
+options.AddPolicy("EditPlanContent", p =&gt; p.Requirements.Add(new PlanRoleRequirement("Author", "Contributor")));
+// reviewers get "ReviewPlan" (statuses and comments only); viewers get read-only routes</div></div>
+ <div class="card"><h2>What in this prototype is real, and what is simulated</h2><table class="cards"><thead><tr><th>Feature</th><th>In this prototype</th></tr></thead><tbody>
+ <tr><td data-l="Feature">Word export</td><td data-l="Here">Real. A valid .docx is built in the browser from the plan data.</td></tr>
+ <tr><td data-l="Feature">Weekly sync hash compare</td><td data-l="Here">Real SHA-256 over every record and a real diff. The source change is simulated.</td></tr>
+ <tr><td data-l="Feature">Permission checks and API log</td><td data-l="Here">Simulated in the page, standing in for ASP.NET Core authorization policies.</td></tr>
+ <tr><td data-l="Feature">Plans, people, risk figures, NFIP figures, dams</td><td data-l="Here">Fictional or sample data. County outlines are real (US Census Bureau).</td></tr>
+ <tr><td data-l="Feature">Migration rehearsal</td><td data-l="Here">Simulated counts showing the reconciliation report format.</td></tr></tbody></table></div>
+ <div class="card"><h2>Where each requirement shows up</h2><div class="tw"><table class="cards"><thead><tr><th>Requirement</th><th>Where to see it</th></tr></thead><tbody>
+ ${[['CM_2, DM_3','Plan 3.3 NFIP; Weekly data sync schedule'],['CM_3, CM_18','Plan 4.1 capabilities, add "Other" rows'],['CM_4, CM_20','Plan 6.1 FEMA Plan Review Tool, Element G; 3.4 dams'],['CM_5, CM_1','Plan 5.2 regional action library with Blueprint links'],['CM_6, SEC_2','Plan header (authors list); reviewer view and API log 403s'],['CM_10','Plan outline (desktop) or section menu (phone)'],['CM_11','Plan 3.2 recurrence intervals'],['CM_16, RA_1-3','Export to Word'],['CM_19','Plan 4.2 substantial damage procedures'],['INT_2','Weekly data sync'],['DAT_2','Migration rehearsal'],['AUD_1, AUD_2, SRC_1','Audit trail and search'],['RA_4, CM_7','Statewide dashboard']].map(r=>'<tr><td data-l="Requirement">'+r[0].split(', ').map(x=>'<span class="req">'+x+'</span>').join('')+'</td><td data-l="Where">'+r[1]+'</td></tr>').join('')}</tbody></table></div></div>`}
+// ---------- user switch ----------
+function setMe(id){me=USERS.find(u=>u.id===id);$('#who').value=id;SESS.unshift({u:me.n,ev:'Sign-in',at:stamp(),ip:'10.44.'+(id.charCodeAt(0)%9)+'.'+(id.charCodeAt(1)%90+10),res:'Success (MFA)'});api('GET','/api/me',null,'Entra ID token, role '+ROLE[me.role])}
+$('#who').innerHTML=USERS.map(u=>'<option value="'+u.id+'">'+esc(u.n)+' · '+ROLE[u.role]+'</option>').join('');
+$('#who').onchange=()=>{setMe($('#who').value);render();toast('Signed in as '+me.n+' ('+ROLE[me.role]+').')};
+$('#apiT').onclick=()=>{const o=$('#api').classList.toggle('open');$('#apiT').setAttribute('aria-expanded',o)};$('#apiX').onclick=()=>{$('#api').classList.remove('open');$('#apiT').setAttribute('aria-expanded','false')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+api('GET','/api/me',null,'Entra ID token, role '+ROLE[me.role]);
+render();
+
+// ---------- phone shell ----------
+const BT=[['dash','Plans','<path d="M4 5h16v14H4zM4 10h16M10 10v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'],['plan','Editor','<path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'],['sync','Sync','<path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2M19 5v4h-4M5 19v-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'],['export','Word','<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13l1.5 5 1.5-4 1.5 4 1.5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'],['more','More','<circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/>']];
+function shell(){const b=$('#btab');if(!b)return;b.innerHTML=BT.map(t=>'<button data-bt="'+t[0]+'" class="'+((t[0]===view)||(t[0]==='more'&&['mig','audit','how'].includes(view))?'on':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>').join('');
+ $$('[data-bt]').forEach(x=>x.onclick=()=>{const v=x.dataset.bt;if(v==='more')return openSheet('more');go(v)});
+ const ini=me.n.split(/[ .]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();$('#whoBtn').innerHTML='<i style="background:'+me.col+'">'+ini+'</i>'+esc(ROLE[me.role].replace('NCEM ','').replace(' (guest)',''))}
+function openSheet(k){const B=$('#shB');if(k==='more'){B.innerHTML='<h3>More</h3>'+[['apilog','API log','Every request this page sends, with the server\'s permission check'],['mig','Migration rehearsal','Move 214 plans off the old site, three rehearsals'],['audit','Audit trail and search','Every change: who, when, old and new value'],['how','How it is built','Stack, sign-in, roles and permissions']].map(v=>'<button class="it" data-sv="'+v[0]+'"><div><b>'+v[1]+'</b><span>'+v[2]+'</span></div></button>').join('')}
+ else{B.innerHTML='<h3>Switch user</h3><p class="small mut" style="margin:0 0 6px">Signed in with Entra ID. Each role sees and can change different things.</p>'+USERS.map(u=>'<button class="it'+(u.id===me.id?' on':'')+'" data-su="'+u.id+'"><i style="background:'+u.col+'">'+u.n.split(/[ .]+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()+'</i><div><b>'+esc(u.n)+'</b><span>'+esc(ROLE[u.role])+' · '+esc(u.org)+'</span></div></button>').join('')}
+ $('#sheetM').classList.add('on');$$('[data-sv]').forEach(x=>x.onclick=()=>{closeSheet();if(x.dataset.sv==='apilog'){$('#api').classList.add('open');return}go(x.dataset.sv)});$$('[data-su]').forEach(x=>x.onclick=()=>{closeSheet();setMe(x.dataset.su);render()})}
+function closeSheet(){$('#sheetM').classList.remove('on')}
+$('#sheetM').onclick=e=>{if(e.target.id==='sheetM')closeSheet()};$('#whoBtn').onclick=()=>openSheet('who');
+const _render=render;render=function(){_render();shell();if(innerWidth<900)$$('main textarea').forEach(t=>{t.style.height='auto';t.style.height=(t.scrollHeight+6)+'px'})};
+// ---------- the opening: one real case, plays by itself ----------
+let TOUR=null;const TW=ms=>new Promise(r=>{TOUR.t.push(setTimeout(r,ms))});
+function cap(i,n,t){const c=$('#tcap');c.innerHTML='<div class="tn"><span>'+i+' of '+n+' · signed in as '+esc(ROLE[me.role].replace(' (guest)',''))+'</span><button id="tstop">Skip</button></div><div>'+t+'</div><div class="dots">'+Array.from({length:n},(_,k)=>'<i class="'+(k<i?'on':'')+'"></i>').join('')+'</div>';c.classList.add('on');$('#tstop').onclick=endTour}
+function tapOn(el){$$('.tap').forEach(x=>x.classList.remove('tap'));if(el){el.classList.add('tap');const big=el.getBoundingClientRect().height>innerHeight*.45;if(big)window.scrollTo({top:el.getBoundingClientRect().top+scrollY-(innerWidth<900?175:150),behavior:'auto'});else el.scrollIntoView({block:'center',behavior:'auto'})}}
+async function typeInto(el,txt){el.focus();el.value='';for(const ch of txt){if(!TOUR)return;el.value+=ch;await TW(80)}await TW(500);el.dispatchEvent(new Event('change'))}
+function endCard(){endTour();const d=document.createElement('div');d.id='tintro';d.innerHTML='<div class="bx"><div class="k">What you just saw</div><h2>Flag to fixed, in one tool</h2><p>FEMA flagged missing funding. The author fixed it, the automatic check confirmed it, the plan picked up this week\'s flood data, and a Word draft went out for NCEM review. Every step is in the audit trail.</p><div class="row2"><button id="tagain">Watch again</button><button class="go" id="tdone">Try it yourself</button></div></div>';document.body.appendChild(d);$('#tdone').onclick=()=>{d.remove();setMe('jr');go('dash')};$('#tagain').onclick=()=>{d.remove();location.reload()}}
+function endTour(){if(TOUR){TOUR.t.forEach(clearTimeout);HTMLAnchorElement.prototype.click=TOUR.ac}TOUR=null;$('#tcap').classList.remove('on');tapOn(null)}
+async function tour(){$('#tintro')&&$('#tintro').remove();TOUR={t:[],ac:HTMLAnchorElement.prototype.click};HTMLAnchorElement.prototype.click=function(){if(!TOUR)return TOUR_AC.call(this)};const N=7;
+ try{
+ setMe('jr');go('dash');cap(1,N,'All 100 North Carolina counties, in 16 regional hazard plans. We follow one: Cape Fear, on its way to FEMA approval.');await TW(500);{const m=document.querySelector('svg[aria-label^="Map of North Carolina"]');if(m){m.querySelectorAll('path').forEach(pa=>{const c=C.find(x=>x.fips===pa.dataset.f);const on=c&&CF.counties.includes(c.name);pa.style.opacity=on?1:.22;if(on){pa.style.stroke='#10263d';pa.style.strokeWidth='1.6'}});window.scrollTo({top:m.getBoundingClientRect().top+scrollY-(innerWidth<900?200:160),behavior:'auto'})}}await TW(4800);if(!TOUR)return;
+ setMe('fm');go('plan',{sec:'6.1'});cap(2,N,'A FEMA reviewer checks it against FEMA\'s review tool. Item C4 fails: two actions have no funding source.');await TW(400);tapOn($('[data-prt="C4"]')&&$('[data-prt="C4"]').closest('tr'));await TW(5600);if(!TOUR)return;
+ setMe('jr');go('plan',{sec:'5.2'});cap(3,N,'The plan author fixes it: a funding source goes into each empty box.');await TW(700);
+ let f=$('[data-af="CF-02"]');if(f){tapOn(f);await typeInto(f,'HMGP 404 (NCEM)');await TW(600)}if(!TOUR)return;f=$('[data-af="CF-03"]');if(f){tapOn(f);await typeInto(f,'BRIC (FEMA)');}await TW(1800);if(!TOUR)return;
+ setMe('fm');go('plan',{sec:'6.1'});cap(4,N,'The automatic check beside C4 turns green, so the reviewer marks C4 as Met.');await TW(500);const sel=$('[data-prt="C4"]');if(sel){tapOn(sel.closest('tr'));await TW(2400);if(!TOUR)return;sel.value='Met';sel.dispatchEvent(new Event('change'));PRTV.C4.c='Resolved: funding added to CF-02 and CF-03.';PRTV.C4.rev='';render();const r4=$('[data-prt="C4"]');if(r4)tapOn(r4.closest('tr'))}await TW(3600);if(!TOUR)return;
+ setMe('sa');go('sync');cap(5,N,'Before it goes out, the plan needs this week\'s flood data. The weekly sync brings in only the numbers that changed.');await TW(600);const rs=$('#runSync');if(rs){tapOn(rs);await TW(900);if(!TOUR)return;tapOn(null);runSync(false);await TW(2600);const rh=[...document.querySelectorAll('h2')].find(x=>x.textContent.trim()==='Result');if(rh)window.scrollTo({top:rh.getBoundingClientRect().top+scrollY-(innerWidth<900?175:150),behavior:'auto'})}await TW(4200);if(!TOUR)return;
+ setMe('jr');go('export');cap(6,N,'The author exports the fixed, up-to-date plan to Word for NCEM review.');await TW(700);const md=$('#mkDoc');if(md){tapOn(md);await TW(1200);if(!TOUR)return;md.click();await TW(900);const pv=[...document.querySelectorAll('h2')].find(x=>/Preview/.test(x.textContent));if(pv)window.scrollTo({top:pv.getBoundingClientRect().top+scrollY-150,behavior:'auto'})}await TW(4200);if(!TOUR)return;
+ go('audit');cap(7,N,'Every step you just watched is on the record: who, when, old value, new value.');await TW(500);{const h=[...document.querySelectorAll('h2')].find(x=>/Change history/.test(x.textContent));if(h)window.scrollTo({top:h.getBoundingClientRect().top+scrollY-(innerWidth<900?150:120),behavior:'auto'})}await TW(6000);if(!TOUR)return;
+ endCard();return;
+ }catch(e){console.warn(e)}endTour()}
+const TOUR_AC=HTMLAnchorElement.prototype.click;window.__tour=tour;
+document.addEventListener('pointerdown',e=>{if(TOUR&&!e.target.closest('#tcap')&&!e.target.closest('#tintro'))endTour()},true);
+function tourIntro(){if(/notour/.test(location.search))return;const d=document.createElement('div');d.id='tintro';d.innerHTML='<div class="bx"><div class="k">NC Emergency Management · working prototype</div><h2>The new Hazard Mitigation Plan Tool</h2><p>Watch one county plan go from a FEMA reviewer\'s flag to fixed, synced and exported to Word, in about 45 seconds. Everything you see really runs. The plans are fictional.</p><div class="row2"><button id="tskip">Skip</button><button class="go" id="tgo">\u25B6 Watch it</button></div></div>';document.body.appendChild(d);$('#tgo').onclick=tour;$('#tskip').onclick=()=>d.remove()}
+shell();tourIntro();
+</script>
+</body>
+</html>
