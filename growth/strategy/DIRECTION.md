@@ -45,9 +45,6 @@ Last reviewed: 2026-12-28 (Monday review)
 - Never skip tests, never rewrite history, never bulk-regenerate existing pages.
 - Workers append one dated line to growth/strategy/worker-notes.md.
 
-## Guardrails
-- Never risk a Google penalty. $0 spend. Never post as the user personally. Additive PRs only.
-
 ## Open questions for next review
 - Did seo/outreach-queue.md fill and did any backlink land (seo/backlinks-log.md)?
 - Is Search Console reachable? If still no check by Jan 4, hold at 30/day and do not raise.
