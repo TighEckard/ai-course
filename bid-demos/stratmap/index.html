@@ -198,7 +198,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
      <button class="btn" id="svgdl" title="Download the map as an editable vector file">Download SVG</button>
      <button class="btn" id="prt">Print poster</button>
    </div>
-   <div id="ptitle">Division Strategy Map: Chronic Disease, Primary Care and Rural Health<small>Illustrative content, not IDOH data. Read from the bottom up: resources, activities, strategies, outcomes, impact. Dashed boxes need new funding.</small></div><div id="ptools"><div class="lanes"><button data-ln="M" style="--ln-c:#c2416b;--ln-bg:#fbe8ef"><i style="background:#c2416b"></i>Maternal</button><button data-ln="C" style="--ln-c:#0f8a7e;--ln-bg:#e1f4f1"><i style="background:#0f8a7e"></i>Chronic</button><button data-ln="D" style="--ln-c:#4b4fc4;--ln-bg:#e9e9fb"><i style="background:#4b4fc4"></i>Data</button></div><div class="prow"><button class="ib" id="pplay" aria-label="Play the week-by-week build-up">&#9654;</button><div class="pills" role="tablist" aria-label="Map as of week"><button data-ps="1">Wk 2</button><button data-ps="2">Wk 5</button><button data-ps="3">Wk 7</button><button data-ps="4">Wk 9</button><button data-ps="5">Final</button></div><button class="ib" id="popen" aria-label="More options">&#8943;</button></div></div><div class="stagecap" id="stagecap"></div><div class="cvwrap"><div class="canvas" id="canvas"><svg id="map" role="img" aria-label="Strategy map"></svg></div>
+   <div id="ptitle">Division Strategy Map: Chronic Disease, Primary Care and Rural Health<small>Illustrative content, not IDOH data. Read from the bottom up: resources, activities, strategies, outcomes, impact. Dashed boxes need new funding.</small></div><div id="ptools"><div class="lanes"><button data-ln="M" style="--ln-c:#c2416b;--ln-bg:#fbe8ef"><i style="background:#c2416b"></i>Maternal</button><button data-ln="C" style="--ln-c:#0f8a7e;--ln-bg:#e1f4f1"><i style="background:#0f8a7e"></i>Chronic</button><button data-ln="D" style="--ln-c:#4b4fc4;--ln-bg:#e9e9fb"><i style="background:#4b4fc4"></i>Data</button></div><div class="prow"><button class="ib" id="pplay" aria-label="Play the week-by-week build-up">&#9654;</button><div class="pills" role="tablist" aria-label="Map as of week"><button data-ps="1">Wk 2</button><button data-ps="2">Wk 5</button><button data-ps="3">Wk 7</button><button data-ps="4">Wk 9</button><button data-ps="5">Final</button></div><button class="ib" id="popen" aria-label="More options">&#8943;</button></div></div><div class="stagecap" id="stagecap"></div><div id="tnav" style="display:none;background:#fff8e6;border-bottom:1px solid #f0dca6;padding:0 10px 8px"></div><div class="cvwrap"><div class="canvas" id="canvas"><svg id="map" role="img" aria-label="Strategy map"></svg></div>
      <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="zf" aria-label="Fit" style="font-size:13px">Fit</button></div></div>
   </div>
   <aside class="mapside side" id="side" aria-live="polite"></aside>
@@ -244,6 +244,89 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="ih"><div class="box"><div class="pg" id="ipg">1 of 3</div><h2 id="ih"></h2><p id="ip"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="iskip">Skip</button><button class="btn pri" id="inext">Next</button></div></div></div>
 <div class="toast" id="toast" role="status"></div><div id="popts" role="dialog" aria-label="Map options"><div class="sheet"><h3>Map options</h3><div class="opt"><span>View</span><select id="psect"><option value="all">Whole division</option><option value="cd">Chronic Disease section</option><option value="pc">Primary Care section</option><option value="rh">Rural Health section</option></select></div><div class="opt"><span>Show funding gaps</span><button class="sw" id="pgap" aria-label="Show funding gaps"></button></div><div class="opt"><span>See the whole map</span><button class="btn" id="pwhole">Zoom out</button></div><div class="opt" style="border:0;color:var(--mut);font-size:14px">Download SVG and Print poster are on the desktop version.</div><button class="done" id="pdone">Done</button></div></div>
 
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
 <script>
 (function(){
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
@@ -462,21 +545,26 @@ const G=[['Task 1: kickoff and document review',1,2,'#1f2633',[1]],['Task 2: 12 
 $('#gantt').innerHTML=G.map(g=>'<div class="grow"><div style="font-size:13px;padding-right:8px">'+g[0]+'</div><div style="position:relative;height:44px"><div class="gbar" style="left:'+((g[1]-1)/14*100)+'%;width:calc('+((g[2]-g[1]+1)/14*100)+'% - 4px);background:'+g[3]+'">'+(g[4].length?'':(g[2]-g[1]>0?'Weeks '+g[1]+'-'+g[2]:'Wk '+g[1]))+'</div>'+g[4].map(w=>'<div class="ms" style="left:calc('+((w-.5)/14*100)+'% - 8px);top:14px;background:#c0262d;z-index:2" title="On site in Indianapolis"></div>').join('')+'</div></div>').join('');
 // intro
 const IN=[['A strategy map you can click','This is a working example of the map format we deliver: one picture from resources to long-term impact, under the agency\'s three priorities. Content is illustrative.'],['Click any box','Everything that drives it and everything it leads to lights up, with its measure, trend, target and what staff said.'],['Same file, every view','Switch to a section view, show goals needing new funding, open the measures, or print the poster. No license, no hosting needed.']];
-let ii=0;function showI(){$('#ih').textContent=IN[0][0];$('#ip').textContent='How a 14-week project turns the division\'s documents and staff interviews into one picture, from resources to long-term impact. Watch it build, week by week (25 seconds). Content is illustrative.';$('#ipg').textContent='Indiana Department of Health';$('#inext').textContent='\u25B6 Watch it build';$('#iskip').textContent='Skip'}
+let ii=0;function showI(){$('#ih').textContent=IN[0][0];$('#ip').textContent='How a 14-week project turns the division\'s documents and staff interviews into one picture, from resources to long-term impact. Step through how it builds, week by week. Content is illustrative.';$('#ipg').textContent='Indiana Department of Health';$('#inext').textContent='\u25B6 Watch it build';$('#iskip').textContent='Skip'}
 let tourT=[],touring=false;
 const TC=['Week 2: we start from what the division already has.','Week 5: staff interviews add strategies and early results.','Week 7: the outcomes, and the links between them, go in.','Week 9: every outcome gets a measure and a target.','Week 11: the finished map. One picture.'];
 const visN=n=>{const g=document.querySelector('.node[data-id="'+n.id+'"]');return g&&g.style.display!=='none'};
 function frameNew(v){if(innerWidth>=900)return;if(v>=5){setZ(Math.max(.4,(cv.clientWidth-8)/(W-LEFT+40)));cv.scrollTo({left:(LEFT-20)*z,top:(TOP-60)*z});return}
  laneFocus('M');const prev=v>1?STG[v-1].L:[];let ns=N.filter(n=>n.p!=='D'&&STG[v].L.includes(n.L)&&!prev.includes(n.L)&&visN(n));if(!ns.length)ns=N.filter(visN);
  if(v===4){lane='';markLane();const im=N.find(n=>n.L===6);cv.scrollTo({left:(im.x+im.w/2)*z-cv.clientWidth/2,top:Math.max(0,(im.y-150))*z});return}const ys=ns.map(n=>n.y);const y0=Math.min(...ys),y1=Math.max(...ys)+BH;const vh=cv.clientHeight/z;cv.scrollTop=Math.max(0,((y0+y1)/2-vh/2))*z}
-function tour(){$('#intro').style.display='none';touring=true;const cap=$('#stagecap');const say=t=>{cap.style.display='block';cap.textContent=t};let k=1;
- const step=()=>{$('#stage').value=String(k);pick(null);stageApply();fitAll();side();frameNew(k);say(TC[k-1]);k++;
-  if(k<=5)tourT.push(setTimeout(step,5500));
-  else tourT.push(setTimeout(()=>{pick('T2',false);if(innerWidth<900){$('#side').classList.remove('open');lane='M';markLane()}
-   say('Tap any box and its whole chain lights up: what drives it and what it leads to.');
-   tourT.push(setTimeout(()=>{if(sel==='T2'){$('#side').classList.add('open');if(innerWidth<900){laneFocus('M');pick('T2')}}say('Your turn: tap any box.');touring=false;tourT.push(setTimeout(()=>{if($('#stage').value==='5')cap.style.display='none'},6000))},6500))},5500))};
- step()}
-window.__tour=tour;document.addEventListener('pointerdown',e=>{if(tourT.length&&!e.target.closest('#intro')){tourT.forEach(clearTimeout);tourT=[];touring=false}},true);
+const TT=[...TC,'Tap any box and its whole chain lights up: what drives it and what it leads to.'];
+let nav=null,navTok=0;
+const say=t=>{const cap=$('#stagecap');cap.style.display='block';cap.textContent=t};
+function tourGo(j){const tok=++navTok;const k=Math.min(5,j+1);if(!laneX[lane])lane='M';$('#stage').value=String(k);pick(null);stageApply();fitAll();side();
+ if(j<5){frameNew(k)}else{pick('T2',false);if(innerWidth<900){$('#side').classList.remove('open');lane='M';markLane()}}
+ say(TT[j]);nav.at(j);setTimeout(()=>{if(tok===navTok&&nav)nav.done()},1400)}
+function tourEnd(){if(!nav)return;navTok++;nav.destroy();nav=null;$('#tnav').style.display='none';touring=false;
+ if(sel==='T2'){$('#side').classList.add('open');if(innerWidth<900){laneFocus('M');pick('T2')}}say('Your turn: tap any box.');
+ tourT.push(setTimeout(()=>{if($('#stage').value==='5'&&!nav)$('#stagecap').style.display='none'},6000))}
+function tour(){$('#intro').style.display='none';touring=true;if(nav)nav.destroy();const box=$('#tnav');box.innerHTML='';box.style.display='block';
+ nav=StepNav({mount:box,count:TT.length,theme:'light',accent:'#1f2633',skipButton:true,lastLabel:'Try it',go:tourGo,finish:tourEnd,skip:tourEnd,text:i=>TT[i],tap:$('#stagecap')});
+ tourGo(0)}
+window.__tour=tour;document.addEventListener('pointerdown',e=>{if(tourT.length&&!e.target.closest('#intro')){tourT.forEach(clearTimeout);tourT=[]}},true);
 function closeI(){$('#intro').style.display='none';pick('T2',innerWidth<900)}
 $('#inext').onclick=tour;$('#iskip').onclick=closeI;
 (innerWidth<900?fit():0);side();apply();tpl(sel);if(innerWidth>=900)fitAll();

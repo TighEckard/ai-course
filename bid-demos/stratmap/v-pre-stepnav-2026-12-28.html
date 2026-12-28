@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Map: Chronic Disease, Primary Care and Rural Health (illustrative)</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#fffdf9">
+<style>
+:root{--paper:#faf7f1;--ink:#1f2633;--mut:#667085;--line:#e6e0d4;--M:#c2416b;--Ml:#fbe8ef;--C:#0f8a7e;--Cl:#e1f4f1;--D:#4b4fc4;--Dl:#e9e9fb;--X:#8a6d1f;--Xl:#f6efd9;--card:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fffdf9;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{display:flex;gap:10px;align-items:center}.logo svg{flex:none}
+.logo b{display:block;font-size:15px;letter-spacing:.01em}.logo small{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:4px;margin-left:10px;background:#f1ece2;padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:600;color:#4a5262;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.sp{flex:1}.ill{font-size:12px;background:var(--Xl);color:var(--X);border:1px solid #e8d9a8;padding:2px 10px;border-radius:20px;font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.view{display:none}.view.on{display:block}
+/* map */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 61px)}.cvwrap{position:relative;flex:1;min-height:0;display:flex}.cvwrap .canvas{flex:1}.mapcol{display:flex;flex-direction:column;min-height:0;min-width:0}
+.mapside{border-left:1px solid var(--line);background:#fff;overflow:auto;padding:18px}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fffdf9}
+.toolbar select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;background:#fff}
+.lens{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;cursor:pointer}
+.canvas{position:relative;overflow:auto;flex:1;min-height:0;cursor:grab;user-select:none;-webkit-user-select:none}
+.canvas.drag{cursor:grabbing}
+svg#map{display:block;transform-origin:0 0}
+.node rect{fill:#fff;stroke-width:1.5;rx:10;filter:url(#sh);transition:opacity .25s}
+.node text{font-size:15px;fill:var(--ink);pointer-events:none}
+.node .lay{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.node{cursor:pointer;transition:opacity .25s}
+.node:hover rect{stroke-width:2.5}
+.node.sel rect{stroke-width:3.5}
+.node.dim{opacity:.16}.edge.dim{opacity:.06}
+.node.gap rect{stroke-dasharray:6 4}
+.edge{fill:none;stroke:#b9b2a4;stroke-width:1.4;opacity:.55;transition:opacity .25s}
+.edge.hot{stroke-width:2.6;opacity:1;stroke-dasharray:7 6;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.band text{font-size:11px;font-weight:700;letter-spacing:.12em;fill:#9a917f}
+.lane text{font-size:13px;font-weight:700}
+.badge{font-size:10px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
+.chip.M{background:var(--Ml);color:var(--M)}.chip.C{background:var(--Cl);color:var(--C)}.chip.D{background:var(--Dl);color:var(--D)}
+.side h2{font-size:18px;margin:6px 0 8px;line-height:1.3}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
+.side ul{margin:0;padding-left:0;list-style:none}.side li{padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.side li:hover{background:#f6f2ea}.dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+.meas{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffdf9}
+.meas .big{font-size:26px;font-weight:700}
+.quote{border-left:3px solid #d8cfbd;padding:4px 10px;margin:6px 0;font-style:italic;color:#3d4452}
+.quote small{display:block;font-style:normal;color:var(--mut);margin-top:2px}
+.hint{color:var(--mut)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+/* other views */
+.page{max-width:1180px;margin:0 auto;padding:24px 22px 60px}
+.page h1{font-size:24px;margin:0 0 4px}.page .sub{color:var(--mut);margin-bottom:18px}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.prog{height:8px;background:#efe9de;border-radius:4px;position:relative;min-width:120px}.prog i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.prog b{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink)}
+.theme{border-radius:14px;padding:14px;border:1px solid var(--line);background:#fff}
+.sticky{background:#fff6c9;border-radius:4px;padding:9px 10px;margin:8px 0;box-shadow:0 2px 4px #0001;font-size:13px;transform:rotate(-.4deg)}
+.sticky:nth-child(even){background:#e6f3ff;transform:rotate(.5deg)}
+.linkchip{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:10px;background:#f1ece2;font-size:12px;cursor:pointer;border:0;font:inherit;font-size:12px}
+.gantt{position:relative}
+.grow{display:grid;grid-template-columns:240px 1fr;align-items:center;border-bottom:1px solid var(--line);min-height:44px}
+.gbar{position:absolute;height:22px;border-radius:6px;top:11px;color:#fff;font-size:11.5px;font-weight:600;padding:3px 8px;white-space:nowrap;overflow:hidden}
+.ms{position:absolute;top:13px;width:16px;height:16px;transform:rotate(45deg);background:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(14,1fr);font-size:11px;color:var(--mut)}
+.step{display:grid;grid-template-columns:64px 1fr 260px;gap:16px;align-items:start}.step .n{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}.step h3{margin:0 0 4px;font-size:16px}.step .give{font-size:13px;background:#faf7f1;border-radius:10px;padding:10px}.stagecap{padding:8px 16px;background:#fff8e6;border-bottom:1px solid #f0dca6;font-size:13px;display:none}
+@media(max-width:900px){.step{grid-template-columns:52px 1fr}.step .give{grid-column:1/-1}}
+.check li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.check input{width:18px;height:18px}
+/* intro */
+.intro{position:fixed;inset:0;background:#1f263399;z-index:50;display:grid;place-items:center}
+.intro .box{background:#fff;border-radius:18px;max-width:520px;padding:26px;box-shadow:0 20px 60px #0005}
+.intro h2{margin:0 0 8px}.intro .pg{color:var(--mut);font-size:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;opacity:0;transition:.3s;z-index:60;pointer-events:none}.toast.on{opacity:1}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;box-shadow:0 2px 6px #0001}
+#mtab{min-width:860px}@media(max-width:700px){#mtab{min-width:0}#mtab th:nth-child(2),#mtab td:nth-child(2),#mtab th:nth-child(3),#mtab td:nth-child(3),#mtab th:nth-child(5),#mtab td:nth-child(5),#mtab th:nth-child(6),#mtab td:nth-child(6){display:none}#mtab{width:100%;table-layout:fixed}#mtab td,#mtab th{word-wrap:break-word;padding-left:6px;padding-right:6px}#mtab th:nth-child(4),#mtab td:nth-child(4){width:64px}.sidehint{display:none}}@media(max-width:700px){#mkpi{grid-template-columns:1fr 1fr!important}#mkpi>div{padding:12px!important}}#ptitle{display:none}@page{size:landscape;margin:10mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#ptitle{display:block;font:700 20px Segoe UI,Arial,sans-serif;margin:0 0 2px}#ptitle small{display:block;font:400 12px Segoe UI,Arial,sans-serif;color:#8a6d1f;margin-top:2px}header,.toolbar,.mapside,.zoom,.intro,.stagecap,#toast{display:none!important}.mapwrap{display:block;height:auto}.canvas{overflow:visible;height:auto}body{background:#fff}}
+.intro .box{margin:16px}.shut{display:none}@media(max-width:900px){.shut{display:inline-block}}.tabs{scrollbar-width:none}
+@media(max-width:900px){body{overflow-x:hidden}.legend{display:none}#map{margin-bottom:46vh}.zoom{top:auto;bottom:10px}body.sheet .zoom{display:none}.toolbar label[for=sect],.toolbar label[for=stage]{display:none}.toolbar select{max-width:48%}#svgdl,#prt{display:none}.mhint{display:block!important}.toolbar{gap:6px;padding:8px 10px}.toolbar .btn{padding:5px 9px;font-size:13px}.mapside{display:none}.mapside.open{display:block;position:fixed;left:0;right:0;bottom:0;max-height:44vh;z-index:30;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0003;padding-top:10px}.mapside.open:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#d6cfc2;margin:0 auto 8px}.wk{font-size:9px}.wk div{min-width:0;overflow:hidden;text-align:left}.wk div:nth-child(even){visibility:hidden}.grow{grid-template-columns:96px minmax(0,1fr)}.grow>div:first-child{font-size:11px!important}#v-plan .card{overflow:hidden;padding:10px}.gbar{font-size:0;padding:0}.tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}.mapwrap{grid-template-columns:minmax(0,1fr);height:auto}.tabs button{white-space:nowrap}.mapside{overflow-wrap:anywhere}.canvas{height:62vh}.mapside{border-left:0;border-top:1px solid var(--line)}.g3,.g2{grid-template-columns:1fr}.tabs{margin-left:0;overflow-x:auto;max-width:100%}.grow{grid-template-columns:120px 1fr}header{padding:10px 12px}}
+
+:root{color-scheme:light only}
+#ptools,#popts{display:none}
+.tabs .ti,.tabs .ts{display:none}
+@media(max-width:900px){
+ body{font-size:15px;-webkit-text-size-adjust:100%}
+ header{height:56px;flex-wrap:nowrap;padding:0 14px!important;gap:10px}
+ .logo small{display:none}.logo b{font-size:17px}.logo svg{width:30px;height:30px}
+ header .ill{font-size:11px;padding:2px 8px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;margin:0!important;border-radius:0;background:rgba(255,253,249,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid!important;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:45;-webkit-mask-image:none!important;mask-image:none;overflow:visible!important;max-width:none!important;gap:0}
+ .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;font-size:10.5px;font-weight:600;background:none!important;box-shadow:none!important;color:#8b909a;white-space:normal!important;line-height:1.1;border-radius:0}
+ .tabs button[aria-selected=true]{color:var(--ink)}
+ .tabs button[aria-selected=true] .ti{color:var(--M)}
+ .tabs .ti{display:block;width:24px;height:24px}.tabs .ts{display:block}.tabs .tl{display:none}
+ .view{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ #v-map{padding-bottom:0}
+ #v-map .toolbar{display:none!important}
+ .mapwrap{display:block!important;height:auto!important}
+ .mapcol{height:calc(100vh - 56px - 64px);height:calc(100dvh - 56px - 64px - env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ .cvwrap{flex:1;min-height:0}
+ .canvas{height:auto!important}
+ #map{margin-bottom:0!important}
+ #ptools{display:block;background:#fffdf9;border-bottom:1px solid var(--line);padding:8px 10px 8px}
+ #ptools .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ #ptools .lanes button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;font:600 13px/1.15 inherit;color:#4a5262;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+ #ptools .lanes button i{width:9px;height:9px;border-radius:50%;flex:none}
+ #ptools .lanes button.on{border-color:currentColor;background:var(--ln-bg);color:var(--ln-c)}
+ #ptools .prow{display:flex;gap:6px;align-items:center;margin-top:8px}
+ #ptools .pills{display:flex;flex:1;background:#f1ece2;border-radius:12px;padding:3px;gap:2px}
+ #ptools .pills button{flex:1;border:0;background:none;border-radius:9px;padding:8px 0;font:600 13px inherit;color:#5a6170;min-height:36px}
+ #ptools .pills button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+ #ptools .ib{width:42px;height:42px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:16px;display:grid;place-items:center;color:var(--ink)}
+ #ptools .ib.on{background:var(--ink);color:#fff}
+ .toast{bottom:auto!important;top:64px;max-width:88vw;text-align:center}
+ #ptools .pills button{min-height:40px!important}
+ .mapside .btn,#popts .btn{min-height:44px}
+ #popts .sw{width:56px;height:34px;border-radius:17px}#popts .sw:after{width:28px;height:28px}#popts .sw.on:after{left:25px}
+ #mtab td:nth-child(4){white-space:nowrap;font-size:24px!important}
+ #mtab td:nth-child(5) *{font-size:12.5px!important}
+ #v-use table,#v-use tbody{display:block;width:auto!important}
+ #v-use table tr:first-child{display:none}
+ #v-use table tr{display:block;background:#faf7f1;border-radius:14px;padding:12px 14px;margin:0 0 10px}
+ #v-use table td{display:block;border:0!important;padding:0!important}
+ #v-use table td:nth-child(1){font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:4px}
+ #v-use table td:nth-child(2){font-size:16px;line-height:1.4}
+ #v-use table td:nth-child(3){font-size:13.5px;color:var(--mut);margin-top:6px}
+ #v-use table td:nth-child(3):before{content:'Who: ';font-weight:600}
+ .check li{padding:12px 0!important;font-size:15.5px}.check input{width:24px!important;height:24px!important;flex:none}
+ header .ill{font-size:12px!important}
+ .stagecap{font-size:12.5px!important;padding:7px 12px!important;line-height:1.35}
+ .zoom{right:10px!important;bottom:12px!important}.zoom button{width:40px;height:40px}
+ .mapside.open{bottom:calc(62px + env(safe-area-inset-bottom))!important;max-height:56vh!important;z-index:40!important;font-size:15px;padding:12px 18px 18px!important}
+ .mapside.open h2{font-size:20px}
+ #popts{position:fixed;inset:0;z-index:55;background:#1f263366;align-items:flex-end}
+ #popts.on{display:flex}
+ #popts .sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0003}
+ #popts .sheet:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#d6cfc2;margin:0 auto 12px}
+ #popts h3{margin:0 0 12px;font-size:18px}
+ #popts .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
+ #popts select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;max-width:60%}
+ #popts .sw{width:50px;height:30px;border-radius:15px;background:#d9d4ca;position:relative;border:0;flex:none}
+ #popts .sw:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
+ #popts .sw.on{background:#1f7a4d}#popts .sw.on:after{left:23px}
+ #popts .done{width:100%;margin-top:14px;padding:13px;border-radius:12px;border:0;background:var(--ink);color:#fff;font:600 16px inherit}
+ .page{padding:18px 16px!important}
+ .page h1{font-size:24px}
+ .sub{font-size:15px}
+ #mtab,#mtab tbody{display:block;width:auto!important;table-layout:auto!important}
+ #mtab tr:first-child,#mtab tr:has(th){display:none!important}
+ .logo b{white-space:nowrap;font-size:16px!important}.logo>div{min-width:0}.logo b{overflow:hidden;text-overflow:ellipsis}
+ #mtab tr{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+ #mtab td{display:block!important;border:0!important;padding:0!important;max-width:none!important}
+ #mtab td:nth-child(2),#mtab td:nth-child(3),#mtab td:nth-child(6){display:none!important}
+ #mtab td:nth-child(1){grid-column:1/-1;font-size:16px;font-weight:600}
+ #mtab td:nth-child(4){font-size:26px;font-weight:700;align-self:center}
+ #mtab td:nth-child(5){align-self:center}
+ #mtab td:nth-child(7){grid-column:1/-1;font-size:14px}
+ #v-meas .card:has(#mtab){background:none;border:0;padding:0;box-shadow:none}
+ .sidehint{display:none}
+ .intro .box{margin:16px;padding:22px}
+ .intro h2{font-size:22px}.intro p{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1f2633"/><path d="M8 24 L14 16 L19 20 L26 10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="2.6" fill="#f0b6c8"/></svg>
+  <div><b>Division Strategy Map</b><small>Chronic Disease, Primary Care and Rural Health</small></div></div>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" data-v="map" aria-selected="true">Strategy map</button>
+    <button role="tab" data-v="how" aria-selected="false">How we build it</button>
+    <button role="tab" data-v="meas" aria-selected="false">Measures</button>
+    <button role="tab" data-v="input" aria-selected="false">Staff input</button>
+    <button role="tab" data-v="use" aria-selected="false">Putting it to use</button>
+    <button role="tab" data-v="plan" aria-selected="false">14-week plan</button>
+  </div>
+  <span class="sp"></span><span class="ill" title="Content is an illustration of the format, not IDOH data">Illustrative content</span>
+</header>
+
+<section class="view on" id="v-map">
+ <div class="mapwrap">
+  <div class="mapcol">
+   <div class="toolbar">
+     <label for="sect" style="font-weight:600;font-size:13px">View</label>
+     <select id="sect"><option value="all">Whole division</option><option value="cd">Chronic Disease section</option><option value="pc">Primary Care section</option><option value="rh">Rural Health section</option></select>
+     <button class="btn" id="play" title="Watch the map grow from week 2 to week 11">&#9654; Play build-up</button><label for="stage" style="font-weight:600;font-size:13px">Map as of</label><select id="stage"><option value="5">Final (week 11)</option><option value="1">Week 2: document review</option><option value="2">Week 5: after interviews and workshops</option><option value="3">Week 7: draft framework</option><option value="4">Week 9: review round 2</option></select>
+     <label class="lens"><input type="checkbox" id="gap"> Show funding gaps</label>
+     <span class="sp"></span>
+     <div class="legend"><span><span class="chip M">Maternal and infant health</span></span><span><span class="chip C">Prevent chronic disease</span></span><span><span class="chip D">Data quality and transparency</span></span></div>
+     <button class="btn" id="svgdl" title="Download the map as an editable vector file">Download SVG</button>
+     <button class="btn" id="prt">Print poster</button>
+   </div>
+   <div id="ptitle">Division Strategy Map: Chronic Disease, Primary Care and Rural Health<small>Illustrative content, not IDOH data. Read from the bottom up: resources, activities, strategies, outcomes, impact. Dashed boxes need new funding.</small></div><div id="ptools"><div class="lanes"><button data-ln="M" style="--ln-c:#c2416b;--ln-bg:#fbe8ef"><i style="background:#c2416b"></i>Maternal</button><button data-ln="C" style="--ln-c:#0f8a7e;--ln-bg:#e1f4f1"><i style="background:#0f8a7e"></i>Chronic</button><button data-ln="D" style="--ln-c:#4b4fc4;--ln-bg:#e9e9fb"><i style="background:#4b4fc4"></i>Data</button></div><div class="prow"><button class="ib" id="pplay" aria-label="Play the week-by-week build-up">&#9654;</button><div class="pills" role="tablist" aria-label="Map as of week"><button data-ps="1">Wk 2</button><button data-ps="2">Wk 5</button><button data-ps="3">Wk 7</button><button data-ps="4">Wk 9</button><button data-ps="5">Final</button></div><button class="ib" id="popen" aria-label="More options">&#8943;</button></div></div><div class="stagecap" id="stagecap"></div><div class="cvwrap"><div class="canvas" id="canvas"><svg id="map" role="img" aria-label="Strategy map"></svg></div>
+     <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="zf" aria-label="Fit" style="font-size:13px">Fit</button></div></div>
+  </div>
+  <aside class="mapside side" id="side" aria-live="polite"></aside>
+ </div>
+</section>
+
+<section class="view" id="v-how"><div class="page">
+ <h1>How we build the division's map</h1><div class="sub">The map comes out of a disciplined 14-week process. Each step adds a layer, and every box keeps a record of where it came from: a document, an interview or a workshop, plus any change made in review. Click "See it on the map" to watch the map grow.</div>
+ <div id="steps" class="grid" style="gap:12px"></div>
+</div></section>
+<section class="view" id="v-meas"><div class="page">
+ <h1>Measures</h1><div class="sub">Every outcome on the map has at least one measure, a baseline, a target, a data source and an owner. Status compares progress since 2021 with the pace needed to reach the 2030 target (the black tick on each bar; on a phone, tap a card to see it on the map). Click a row to see it on the map. <b>All figures are illustrative, not IDOH data.</b></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:18px" id="mkpi"></div><div style="margin:-4px 0 12px"><button class="btn" id="csv">Download indicator set (CSV, opens in Excel)</button></div>
+ <div class="hint mhint" style="display:none;margin-bottom:6px"><span class="sidehint">Scroll the table sideways for latest value and status.</span></div><div class="card" style="overflow-x:auto"><table id="mtab"></table></div>
+</div></section>
+
+<section class="view" id="v-input"><div class="page">
+ <h1>What staff told us</h1><div class="sub">Themes from 12 interviews with leadership and section staff, and two staff workshops. Each theme links to the boxes on the map it shaped. Together with the document review, every box traces back to a source: click it to see where it came from.</div>
+ <div class="grid g3" id="themes"></div>
+</div></section>
+
+<section class="view" id="v-use"><div class="page">
+ <h1>Putting the map to use</h1><div class="sub">Task 5 tools: how the map moves into planning, budgets, performance reviews and staff conversations.</div>
+ <div class="grid g2">
+  <div class="card"><h3 style="margin-top:0">Implementation checklist</h3><ul class="check" id="chk" style="padding:0;margin:0"></ul><div class="hint" id="chkp" style="margin-top:8px"></div></div>
+  <div class="card"><h3 style="margin-top:0">Where the map is used</h3>
+   <table><tr><th>When</th><th>Use</th><th>Who</th></tr>
+   <tr><td>Each grant application</td><td>Pick the boxes the grant funds; reuse the measures</td><td>Section leads</td></tr>
+   <tr><td>Quarterly</td><td>Review the measures scorecard with leadership</td><td>Division director</td></tr>
+   <tr><td>Annual budget</td><td>Bring goals marked "needs new funding" into budget and grant planning</td><td>Leadership, finance</td></tr>
+   <tr><td>New staff onboarding</td><td>Show where each role sits on the map</td><td>Supervisors</td></tr>
+   <tr><td>Partner meetings</td><td>One-page poster and plain-language summary</td><td>Communications</td></tr></table>
+   <h3>Communication template</h3><div class="quote" style="font-style:normal" id="tplbox"></div><div class="hint">Fills in from the outcome selected on the map (illustrative figures).</div>
+  </div>
+ </div>
+</div></section>
+
+<section class="view" id="v-plan"><div class="page">
+ <h1>14-week plan</h1><div class="sub">Three in-person sessions in Indianapolis (red diamonds, weeks 1, 4 and 10), three review rounds. Each bar ends in its deliverable: weeks 2, 5, 7, 11 and 14.</div>
+ <div class="card"><div class="grow" style="min-height:30px"><div></div><div class="wk" id="wk"></div></div><div id="gantt" class="gantt"></div></div>
+</div></section>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="ih"><div class="box"><div class="pg" id="ipg">1 of 3</div><h2 id="ih"></h2><p id="ip"></p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="iskip">Skip</button><button class="btn pri" id="inext">Next</button></div></div></div>
+<div class="toast" id="toast" role="status"></div><div id="popts" role="dialog" aria-label="Map options"><div class="sheet"><h3>Map options</h3><div class="opt"><span>View</span><select id="psect"><option value="all">Whole division</option><option value="cd">Chronic Disease section</option><option value="pc">Primary Care section</option><option value="rh">Rural Health section</option></select></div><div class="opt"><span>Show funding gaps</span><button class="sw" id="pgap" aria-label="Show funding gaps"></button></div><div class="opt"><span>See the whole map</span><button class="btn" id="pwhole">Zoom out</button></div><div class="opt" style="border:0;color:var(--mut);font-size:14px">Download SVG and Print poster are on the desktop version.</div><button class="done" id="pdone">Done</button></div></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PR={M:'Improve maternal and infant health',C:'Prevent chronic disease',D:'Strengthen data quality and transparency'};
+const LAYERS=['Resources','Activities','Strategies','Near-term outcomes','Intermediate outcomes','Long-term outcomes','Impact'];
+// id, layer, priority lane, text, sections, up-links, funded
+const N=[
+ ['I1',6,'X','Hoosiers live longer, healthier lives in every county',['cd','pc','rh'],[],1],
+ ['L1',5,'M','Infant mortality falls toward the national rate',['pc','rh'],['I1'],1],
+ ['L2',5,'C','Fewer early deaths from heart disease, diabetes and cancer',['cd','pc'],['I1'],1],
+ ['L3',5,'D','Programs and partners act on timely, trusted public data',['cd','pc','rh'],['I1'],1],
+ ['T1',4,'M','More pregnant women start prenatal care in the first trimester',['pc','rh'],['L1'],1],
+ ['T2',4,'M','Fewer pregnancies affected by hypertension or diabetes',['cd','pc'],['L1','L2'],1],
+ ['T3',4,'C','More adults have their blood pressure under control',['cd','pc'],['L2'],1],
+ ['T4',4,'C','More adults are screened for colorectal cancer on time',['cd'],['L2'],1],
+ ['T5',4,'C','Rural residents reach primary care within 30 minutes',['rh','pc'],['L1','L2'],0],
+ ['T6',4,'D','Sections report shared indicators every quarter',['cd','pc','rh'],['L3'],1],
+ ['N1',3,'M','Rural clinics refer high-risk pregnancies within two weeks',['rh','pc'],['T1','T2'],0],
+ ['N2',3,'C','Clinics adopt a standard blood pressure protocol',['cd','pc'],['T3','T2'],1],
+ ['N3',3,'C','More people join diabetes prevention programs',['cd'],['T2','L2'],1],
+ ['N4',3,'C','Community health workers serve 20 rural counties',['rh'],['T5','T1','T4'],0],
+ ['N5',3,'D','One indicator dictionary used across all sections',['cd','pc','rh'],['T6'],1],
+ ['N6',3,'D','County dashboards refresh every month',['cd','pc','rh'],['T6','L3'],0],
+ ['S1',2,'M','Bring chronic disease care into maternal health',['cd','pc'],['N1','N2'],1],
+ ['S2',2,'C','Team-based care and clinical quality improvement',['cd','pc'],['N2','N3'],1],
+ ['S3',2,'C','Strengthen the rural primary care workforce',['rh','pc'],['N1','N4'],0],
+ ['S4',2,'C','Link clinics and communities through health workers',['rh','cd'],['N4','N3'],1],
+ ['S5',2,'D','Build one shared performance system',['cd','pc','rh'],['N5','N6'],1],
+ ['A1',1,'M','Train providers on hypertension in pregnancy',['cd','pc'],['S1'],1],
+ ['A2',1,'C','Quality coaching for health centers and rural clinics',['cd','pc','rh'],['S2','S3'],1],
+ ['A3',1,'C','Expand loan repayment and rural training rotations',['rh','pc'],['S3'],0],
+ ['A4',1,'C','Train and certify community health workers',['rh','cd'],['S4'],1],
+ ['A5',1,'X','Grants to local health departments',['cd','rh'],['S4','S2'],1],
+ ['A6',1,'D','Indicator dictionary and data-sharing agreements',['cd','pc','rh'],['S5'],1],
+ ['A7',1,'D','Public dashboard build and upkeep',['cd','pc','rh'],['S5'],0],
+ ['R1',0,'X','Federal chronic disease grants (CDC)',['cd'],['A1','A2','A4','A5'],1],
+ ['R6',0,'X','Federal rural health and primary care grants (HRSA)',['rh','pc'],['A2','A3','A4'],1],
+ ['R2',0,'X','State funding',['pc','rh'],['A5'],1],
+ ['R3',0,'X','About 35 division staff',['cd','pc','rh'],['A1','A2','A4','A6'],1],
+ ['R4',0,'X','Partners: hospitals, health centers, local health departments',['cd','pc','rh'],['A2','A4','A5'],1],
+ ['R5',0,'X','Data: vital records, BRFSS, hospital discharge',['cd','pc','rh'],['A6','A7'],1]
+].map(a=>({id:a[0],L:a[1],p:a[2],t:a[3],sec:a[4],up:a[5],funded:!!a[6]}));
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));N.forEach(n=>n.down=[]);N.forEach(n=>n.up.forEach(u=>byId[u].down.push(n.id)));
+// measures (illustrative)
+const MS={
+ L1:['Infant deaths per 1,000 live births',6.6,5.5,'',[7.3,7.1,6.8,6.9,6.6],'Vital records','Maternal and Child Health liaison',true],
+ L2:['Early deaths (under 75) from heart disease, diabetes, cancer, per 100,000',212,190,'',[228,224,219,215,212],'Vital records','Division director',true],
+ L3:['Share of division measures published with data under 6 months old',41,90,'%',[22,25,30,36,41],'Division scorecard','Data lead',false],
+ T1:['Births with first-trimester prenatal care',69,76,'%',[67,68,68,69,69],'Birth certificates','Primary Care section',false],
+ T2:['Births to mothers with hypertension or diabetes during pregnancy',9.8,'8.0','%',[9.1,9.4,9.6,9.9,9.8],'Birth certificates (maternal risk factors)','Chronic Disease section',true],
+ T3:['Adults with hypertension whose blood pressure is controlled',58,65,'%',[55,56,56,57,58],'Clinic quality reports','Chronic Disease section',false],
+ T4:['Adults 45-75 up to date on colorectal screening',66,74,'%',[61,63,64,65,66],'BRFSS (even years) and clinic reports','Chronic Disease section',false],
+ T5:['Rural residents within 30 minutes of primary care',78,88,'%',[77,77,78,78,78],'Workforce and facility data','Rural Health section',false],
+ T6:['Shared indicators reported on time each quarter',40,95,'%',[22,25,31,36,40],'Division scorecard','Data lead',false],
+ N1:['High-risk pregnancies referred within 14 days (3 pilot clinics)',47,80,'%',[38,41,44,46,47],'Clinic referral logs (pilot, grant ended 2025)','Rural Health section',false],
+ N2:['Clinics using the standard blood pressure protocol',34,90,' clinics',[12,18,24,30,34],'Quality coaching records','Chronic Disease section',false],
+ N3:['People enrolled in diabetes prevention programs',3100,4500,'',[1700,2100,2500,2800,3100],'Program records','Chronic Disease section',false],
+ N4:['Rural counties with active community health workers',12,20,'',[4,6,8,10,12],'Workforce records','Rural Health section',false],
+ N5:['Division indicators with one agreed definition',12,40,'',[0,3,6,9,12],'Indicator dictionary','Data lead',false],
+ N6:['Counties with a dashboard refreshed in the last 31 days',0,92,'',[0,0,0,0,0],'Dashboard logs (none yet)','Data lead',false]
+};
+const Q={
+ T2:[['We see the same women in our hypertension and our maternal programs, but the programs never talk.','Section lead interview'],['Funding is split, the patient is not.','Staff workshop 1']],
+ T5:[['Some of our counties have one clinic and it closes at four.','Rural Health staff, workshop 2']],
+ N1:[['The referral happens, it just happens at 28 weeks.','Program manager interview']],
+ N4:[['Health workers are the reason people show up. We need them in more counties.','Workshop 2']],
+ N5:[['Every section counts "served" differently.','Data lead interview'],['I spend a week every quarter fixing numbers by hand.','Epidemiologist, workshop 1']],
+ N6:[['Partners ask us for county numbers and we send a PDF from last year.','Communications interview']],
+ S3:[['Recruiting is the strategy. Everything else follows.','Leadership interview']],
+ L3:[['Data quality is one of the agency priorities, so it should be on our map, not beside it.','Division director, kickoff']],
+ T3:[['Control rates move when the whole care team owns the number, not just the doctor.','Quality coach interview']],
+ N2:[['Clinics that use the protocol see results within months.','Quality coach interview']],
+ A7:[['There is no line item for keeping the dashboard alive.','Data lead interview']]
+};
+const THEMES=[
+ ['Programs work in silos','M',['T2','S1'],["Same women, two programs, no shared plan.","Hypertension and maternal staff never meet."],5],
+ ['Rural access is the bottleneck','C',['T5','N4','S3','A3'],["One clinic per county in places.","Recruiting is the strategy."],7],
+ ['We count things differently','D',['N5','T6'],["Every section counts 'served' differently.","A week a quarter fixing numbers."],6],
+ ['Partners want county data now','D',['N6','A7'],["We send last year's PDF.","No budget line for the dashboard."],4],
+ ['Quality coaching works','C',['N2','S2'],["Results within months in clinics using the protocol."],5],
+ ['Think beyond current grants','X',['T2','T5','N1','N6','A3','A7'],["What would we do if funding followed the need?"],8]
+];
+
+const DOCS={R:'Division operational plan, FY2026',G:'CDC chronic disease grant work plan, year 3',E:'Program evaluation report, 2025',S:'IDOH strategic plan (three priorities)',D:'Data and surveillance inventory, 2025'};
+const SRC={I1:['S','Kickoff with leadership','Round 3: wording changed from "statewide" to "in every county"'],
+ L1:['S','Leadership interviews (3)','Round 1: reworded to name the national rate as the benchmark'],L2:['G','Section lead interviews (2)','Round 1: cancer added at leadership request'],L3:['S','Kickoff with leadership','Round 1: moved onto the map from a side note'],
+ T1:['E','Primary Care interview',''],T2:['E','Section lead interview; workshop 1 (silos theme)','Round 1: split from a broader maternal outcome'],T3:['G','Quality coach interview',''],T4:['G','Chronic Disease interview',''],T5:['R','Workshop 2 (rural access theme)','Round 2: 30-minute standard agreed'],T6:['D','Data lead interview',''],
+ N1:['E','Program manager interview','Round 2: "two weeks" made explicit to match the measure'],N2:['G','Quality coach interview',''],N3:['G','Chronic Disease interview',''],N4:['R','Workshop 2','Round 2: "more rural counties" made specific: 20 counties, to match the measure'],N5:['D','Data lead interview; workshop 1',''],N6:['D','Communications interview',''],
+ S1:['E','Workshop 1 (silos theme)','Round 1: new strategy added'],S2:['G','Section lead interviews',''],S3:['R','Leadership interview',''],S4:['G','Workshop 2',''],S5:['D','Data lead interview',''],
+ A1:['G','',''],A2:['G','',''],A3:['R','Workshop 2 (expansion not funded)',''],A4:['G','',''],A5:['R','',''],A6:['D','',''],A7:['D','Data lead interview (not funded today)',''],
+ R1:['G','',''],R2:['R','',''],R3:['R','',''],R4:['R','',''],R5:['D','',''],R6:['R','','']};
+const PAGES={R:'pp. 3-9',G:'section 2',E:'pp. 12-15',S:'p. 4',D:'table 1'};
+const GAP={A3:'HRSA funds today\'s loan repayment awards. Staff asked to double the rural training rotations, and no grant covers that yet.',A7:'No budget line for building or running a public dashboard.',N6:'Depends on the public dashboard, so nothing is in place yet.',N1:'A three-clinic pilot showed results, but its grant ended in 2025. Scaling it up needs new funding.',N4:'Current grants pay for health workers in 12 counties. Reaching 20 needs new funding.',T5:'Current workforce programs hold access steady. Closing the gap to 88% needs new funding.',S3:'HRSA covers today\'s workforce programs. The expansion staff asked for is not funded.'};
+const GAPE={N4:'Current grants pay for health workers in some rural counties. Reaching more needs new funding.',T5:'Current workforce programs hold access steady. Closing the gap needs new funding.'};
+const gapTxt=id=>(+$('#stage').value<4&&GAPE[id])||GAP[id]||'';
+const EARLY={N4:[4,'Community health workers reach more rural counties'],I1:[5,'Hoosiers live longer, healthier lives statewide'],N1:[4,'Rural clinics refer high-risk pregnancies sooner'],T5:[4,'Rural residents reach primary care closer to home']};const FIRST={S1:3};
+function curT(n){const v=+(document.getElementById('stage')||{value:5}).value;const e=EARLY[n.id];return e&&v<e[0]?e[1]:n.t}
+const COL={M:'var(--M)',C:'var(--C)',D:'var(--D)',X:'var(--X)'},HEX={M:'#c2416b',C:'#0f8a7e',D:'#4b4fc4',X:'#8a6d1f'},LIGHT={M:'#fbe8ef',C:'#e1f4f1',D:'#e9e9fb',X:'#f6efd9'};
+// layout
+const W=1500,BW=196,BH=124,ROWH=166,TOP=150,LEFT=120;
+const laneX={M:[LEFT,LEFT+430],C:[LEFT+440,LEFT+900],D:[LEFT+910,W-30]};
+function layout(){for(let L=0;L<7;L++){const row=N.filter(n=>n.L===L);
+  if(L===6){row[0].x=(W+LEFT)/2-170;row[0].w=340;continue}
+  const g={M:[],C:[],D:[],X:[]};row.forEach(n=>g[n.p].push(n));
+  if(g.X.length&&L<=1){ // resources / cross-cutting: spread across whole width
+   const all=row.slice().sort((a,b)=>'MCXD'.indexOf(a.p)-'MCXD'.indexOf(b.p));const span=W-30-LEFT;const step=span/all.length;all.forEach((n,i)=>{n.w=Math.min(BW,step-12);n.x=LEFT+i*step+(step-n.w)/2});continue}
+  ['M','C','D'].forEach(p=>{const a=g[p];const [x0,x1]=laneX[p];const step=(x1-x0)/Math.max(a.length,1);a.forEach((n,i)=>{n.x=x0+i*step+(step-Math.min(BW,step-10))/2;n.w=Math.min(BW,step-10)})})}
+ N.forEach(n=>{n.y=TOP+(6-n.L)*ROWH})}
+layout();
+function txt(n,t,c){return '<g class="'+c+'"'+(c==='te'?' style="display:none"':'')+'>'+wrap(t,n.w-20).map((l,i)=>'<text x="'+(n.x+14)+'" y="'+(n.y+(n.L===6?30:27)+i*18)+'"'+(n.L===6?' style="font-size:16px;font-weight:700"':'')+'>'+esc(l)+'</text>').join('')+'</g>'}
+function wrap(t,w){const words=t.split(' '),lines=[];let cur='';const max=Math.floor(w/8.5);words.forEach(x=>{if((cur+' '+x).trim().length>max){lines.push(cur.trim());cur=x}else cur+=' '+x});lines.push(cur.trim());return lines.slice(0,5)}
+const H=TOP+7*ROWH;
+let svg='<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a39b8b"/></marker><filter id="sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#5b4a2a" flood-opacity=".13"/></filter></defs>';
+svg+='<rect width="'+W+'" height="'+H+'" fill="#faf7f1"/>';
+svg+='<g class="vmv"><rect x="'+LEFT+'" y="18" width="'+(W-30-LEFT)+'" height="96" rx="14" fill="#1f2633"/>'+[['VISION','Every Hoosier has the chance to live a long, healthy life, wherever they live.'],['MISSION','We prevent chronic disease and strengthen primary and rural care through partners, data and programs that work.'],['VALUES','Equity, evidence, partnership, transparency.']].map((v,i)=>{const x=LEFT+24+i*((W-30-LEFT-24)/3);return '<text x="'+x+'" y="46" style="font:700 11px Segoe UI,Arial,sans-serif;letter-spacing:.12em" fill="#f0b6c8">'+v[0]+'</text>'+wrap(v[1],(W-30-LEFT)/3-40).slice(0,3).map((l,k)=>'<text x="'+x+'" y="'+(68+k*17)+'" style="font:14px Segoe UI,Arial,sans-serif" fill="#fff">'+esc(l)+'</text>').join('')}).join('')+'<text x="18" y="72" style="font:700 11px Segoe UI,Arial,sans-serif;letter-spacing:.12em" fill="#9a917f">FRAMEWORK</text></g>';
+['M','C','D'].forEach(p=>{const[x0,x1]=laneX[p];svg+='<g class="lane"><rect x="'+(x0-6)+'" y="'+(TOP+ROWH*1-26)+'" width="'+(x1-x0+2)+'" height="'+(ROWH*4+12)+'" rx="16" fill="'+LIGHT[p]+'" opacity=".55"/><text x="'+(x0+6)+'" y="'+(TOP+ROWH-34)+'" fill="'+HEX[p]+'">'+PR[p].toUpperCase()+'</text></g>'});
+for(let L=0;L<7;L++){const y=TOP+(6-L)*ROWH;svg+='<g class="band"><line x1="16" x2="'+(W-16)+'" y1="'+(y+BH+22)+'" y2="'+(y+BH+22)+'" stroke="#ebe4d6"/><text x="18" y="'+(y+BH/2+4)+'">'+LAYERS[L].toUpperCase().replace(' OUTCOMES','')+'</text>'+(L>=3&&L<=5?'<text x="18" y="'+(y+BH/2+18)+'" style="font-weight:600;letter-spacing:.06em">OUTCOMES</text>':'')+'</g>'}
+svg+='<g id="edges">';N.forEach(n=>n.up.forEach(u=>{const a=byId[u];const x1=n.x+n.w/2,y1=n.y,x2=a.x+a.w/2,y2=a.y+BH;const my=(y1+y2)/2;svg+='<path class="edge" marker-end="url(#ar)" data-a="'+n.id+'" data-b="'+u+'" d="M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+(y2+4)+'"/>'}));svg+='</g><g id="nodes">';
+N.forEach(n=>{const lines=wrap(n.t,n.w-20);const ms=MS[n.id];svg+='<g class="node" tabindex="0" role="button" aria-label="'+esc(n.t)+'" data-id="'+n.id+'"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+BH+'" rx="10" stroke="'+HEX[n.p]+'"/><rect x="'+n.x+'" y="'+n.y+'" width="5" height="'+BH+'" rx="2" fill="'+HEX[n.p]+'" stroke="none" style="filter:none"/>'+
+ txt(n,n.t,'tf')+(EARLY[n.id]?txt(n,EARLY[n.id][1],'te'):'')+
+ '<text x="'+(n.x+n.w-8)+'" y="'+(n.y+12)+'" text-anchor="end" style="font-size:9px;fill:#9a917f;font-weight:700">'+n.id+'</text>'+(ms?'<text class="badge" x="'+(n.x+n.w-10)+'" y="'+(n.y+BH-8)+'" text-anchor="end" fill="'+HEX[n.p]+'">'+fmt(ms[1],ms[3])+' &#8594; '+fmt(ms[2],ms[3])+'</text>':'')+'</g>'});
+svg+='</g>';
+function fmt(v,u){if(typeof v==='string')return v+(u==='%'?'%':'');return (v>=1000?v.toLocaleString():v)+(u==='%'?'%':u==' clinics'?'':u&&u!==''?u:'')}
+const map=$('#map');map.setAttribute('viewBox','0 0 '+W+' '+H);map.setAttribute('width',W);map.setAttribute('height',H);map.innerHTML=svg;
+// zoom/pan
+let z=1;const cv=$('#canvas');function setZ(v){const cx=(cv.scrollLeft+cv.clientWidth/2)/z,cy=(cv.scrollTop+cv.clientHeight/2)/z;z=Math.max(.3,Math.min(2,v));map.setAttribute('width',W*z);map.setAttribute('height',H*z);cv.scrollLeft=cx*z-cv.clientWidth/2;cv.scrollTop=cy*z-cv.clientHeight/2}
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZ(z*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+function fit(){setZ(innerWidth<900?.55:Math.min((cv.clientWidth-10)/W,1))}
+function fitAll(){if(innerWidth<900){setZ(.45);cv.scrollLeft=0;const v=N.filter(n=>{const g=document.querySelector('.node[data-id="'+n.id+'"]');return g&&g.style.display!=='none'});cv.scrollTop=+$('#stage').value>=3||!v.length?0:Math.max(0,Math.min(...v.map(n=>n.y))-50)*z;return}const vs=N.filter(n=>{const g=document.querySelector('.node[data-id="'+n.id+'"]');return g&&g.style.display!=='none'});const y0=+$('#stage').value>=3?0:Math.max(0,Math.min(...vs.map(n=>n.y))-40);const h=H-y0;setZ(Math.min((cv.clientWidth-70)/W,(cv.clientHeight-10)/h,1));cv.scrollLeft=0;cv.scrollTop=y0*z}
+$('#zi').onclick=()=>setZ(z*1.2);$('#zo').onclick=()=>setZ(z/1.2);$('#zf').onclick=fitAll;
+let pd=null;cv.addEventListener('mousedown',e=>{if(e.target.closest('.node,.zoom'))return;pd={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+window.addEventListener('mousemove',e=>{if(!pd)return;cv.scrollLeft=pd.l-(e.clientX-pd.x);cv.scrollTop=pd.t-(e.clientY-pd.y)});window.addEventListener('mouseup',()=>{pd=null;cv.classList.remove('drag')});
+// trace
+function chain(id,dir,acc){acc=acc||new Set();(dir==='down'?byId[id].down:byId[id].up).forEach(x=>{if(!acc.has(x)){acc.add(x);chain(x,dir,acc)}});return acc}
+let sel=null;
+function apply(){const sec=$('#sect').value,gap=$('#gap').checked;let on=null;
+ if(sel){on=new Set([sel,...chain(sel,'down'),...chain(sel,'up')])}
+ $$('.node').forEach(g=>{const n=byId[g.dataset.id];const inSec=sec==='all'||n.sec.includes(sec);g.classList.toggle('dim',!inSec||(on&&!on.has(n.id)));g.classList.toggle('sel',n.id===sel);g.classList.toggle('gap',gap&&!n.funded);g.querySelector('rect').style.fill=gap&&!n.funded?'#fff8e6':''});
+ $$('.edge').forEach(e=>{const a=e.dataset.a,b=e.dataset.b;const hot=on&&on.has(a)&&on.has(b);const inSec=sec==='all'||(byId[a].sec.includes(sec)&&byId[b].sec.includes(sec));e.classList.toggle('hot',!!hot);e.classList.toggle('dim',!inSec||(on&&!hot));e.style.stroke=hot?HEX[byId[sel].p]:''})}
+function spark(arr,tgt,col,mini){const w=300,h=70,mn=Math.min(...arr,tgt)*.95,mx=Math.max(...arr,tgt)*1.05;const X=i=>8+i*(w-60)/(arr.length-1),Y=v=>h-8-(v-mn)/(mx-mn||1)*(h-18);
+ return '<svg width="100%" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><line x1="8" x2="'+(w-8)+'" y1="'+Y(tgt)+'" y2="'+Y(tgt)+'" stroke="'+col+'" stroke-dasharray="4 4" opacity=".6"/>'+(mini?'':'<text x="'+(w-8)+'" y="'+(Y(tgt)-4)+'" text-anchor="end" font-size="10" fill="'+col+'">2030 target</text>')+'<path d="'+arr.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.5"/>'+arr.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+col+'"/>').join('')+(mini?'':'<text x="8" y="'+h+'" font-size="9" fill="#888">2021</text><text x="'+X(arr.length-1)+'" y="'+h+'" font-size="9" fill="#888" text-anchor="middle">2025</text>')+'</svg>'}
+function side(){const s=$('#side');s.classList.toggle('open',!!sel);document.body.classList.toggle('sheet',!!sel);if(!sel){s.innerHTML='<div class="hint" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700">How to read this map</div><h2>Read from the bottom up</h2><p>Resources fund activities, activities carry out strategies, and strategies produce outcomes that add up to long-term impact. Every outcome sits under one of the agency\'s three priorities; shared resources and impact support all three.</p><p><b>Click any box</b> to light up everything that drives it and everything it leads to.</p><h3>Try one</h3><ul>'+['T3','T2','N5','L1'].map(li).join('')+'</ul><h3>At a glance</h3><p>'+glance()+'</p>';bindLi();tpl(null);return}
+ const STV=+$('#stage').value;const vis=id=>{const g=document.querySelector('.node[data-id="'+id+'"]');return g&&g.style.display!=='none'};const n=byId[sel],ms=STV>=4?MS[sel]:null,q=Q[sel]||[];const dn=[...chain(sel,'down')].filter(vis),upc=n.up.filter(vis);
+ s.innerHTML='<button class="btn shut" id="shut" aria-label="Close details" style="float:right">Close</button><div><span class="chip '+(n.p==='X'?'':n.p)+'" style="'+(n.p==='X'?'background:var(--Xl);color:var(--X)':'')+'">'+(n.p==='X'?'Supports all three priorities':PR[n.p])+'</span> <span class="hint" style="font-size:12px">'+LAYERS[n.L]+'</span></div><h2>'+esc(curT(n))+'</h2>'+
+ (!n.funded?'<div class="meas" style="background:#fff8e6;border-color:#f0dca6;margin-bottom:8px"><b>Funding gap.</b> '+esc(gapTxt(n.id))+' A candidate for the next budget or grant cycle.</div>':'')+
+ (ms?'<h3>Measure</h3><div class="meas"><div class="hint">'+esc(ms[0])+'</div><div style="display:flex;gap:18px;align-items:baseline;margin:4px 0"><div><div class="big">'+fmt(ms[1],ms[3])+'</div><div class="hint" style="font-size:12px">Latest</div></div><div><div class="big" style="color:'+HEX[n.p]+'">'+fmt(ms[2],ms[3])+'</div><div class="hint" style="font-size:12px">2030 target</div></div></div>'+spark(ms[4],ms[2],HEX[n.p])+(function(){const pc=Math.max(0,Math.min(1,prog(n.id))),st=STL[status(n.id)];return '<div style="margin:8px 0 6px"><div style="position:relative;height:8px;border-radius:4px;background:#efe9dd"><div style="position:absolute;left:0;top:0;bottom:0;width:'+(pc*100).toFixed(0)+'%;border-radius:4px;background:'+HEX[n.p]+'"></div><div style="position:absolute;top:-3px;bottom:-3px;width:2px;background:#1f2633;left:'+(PACE*100).toFixed(1)+'%"></div></div><div style="font-size:12px;margin-top:4px">'+Math.round(pc*100)+'% of the way to target (black tick = pace needed) &middot; <b style="color:'+st[1]+'">'+st[0]+'</b></div></div>'})()+'<div class="hint" style="font-size:12px">Source: '+esc(ms[5])+' &middot; Owner: '+esc(ms[6])+'<br>Illustrative figures, not IDOH data</div></div>':'')+
+ (upc.length?'<h3>Leads to</h3><ul>'+upc.map(li).join('')+'</ul>':'')+
+ (n.down.filter(vis).length?'<h3>Driven by ('+dn.length+(dn.length===1?' box':' boxes')+' in the full chain)</h3><ul>'+n.down.filter(vis).map(li).join('')+'</ul>':'')+(STV<4&&MS[sel]?'<div class="hint" style="margin-top:10px">Its measure, baseline and target are added in week 9.</div>':'')+
+ '<h3>Where this came from</h3><div class="meas" style="font-size:13px">'+srcHtml(sel)+'</div><h3>What staff said</h3>'+(q.length?q.map(x=>'<div class="quote">"'+esc(x[0])+'"<small>'+esc(x[1])+'</small></div>').join(''):'<div class="hint">'+(SRC[sel][1]?'No quote recorded for this box; see the interview or workshop above.':'No direct quote; this box comes from the document above.')+'</div>')+
+ '<div style="margin-top:16px"><button class="btn" id="clr">Clear selection</button></div>';bindLi();$('#clr').onclick=()=>pick(null);$('#shut').onclick=()=>pick(null);
+ tpl(sel)}
+function srcHtml(id){const x=SRC[id];let h='<div><b>Document:</b> '+esc(DOCS[x[0]])+', '+PAGES[x[0]]+'</div>';if(x[1])h+='<div><b>Heard in:</b> '+esc(x[1])+'</div>';const rd=x[2]?+(x[2].match(/Round (\d)/)||[0,1])[1]:0;const need={1:3,2:4,3:5}[rd];if(x[2]&&(+$('#stage').value)>=need)h+='<div><b>Changed in review:</b> '+esc(x[2])+'</div>';return h+'<div class="hint" style="font-size:11px;margin-top:4px">Illustrative sources</div>'}
+function glance(){const v=+$('#stage').value;const vis=N.filter(n=>{const g=document.querySelector('.node[data-id="'+n.id+'"]');return g&&g.style.display!=='none'&&!g.classList.contains('dim')});const wk={1:'Week 2',2:'Week 5',3:'Week 7',4:'Week 9',5:'Final map'}[v];return wk+($('#sect').value!=='all'?' ('+$('#sect').selectedOptions[0].text+')':'')+': '+vis.length+' boxes'+(v>=4?', '+vis.filter(n=>MS[n.id]).length+' outcomes with measures':', measures come in week 9')+', '+vis.filter(n=>!n.funded).length+' funding gaps named.'}
+const UW={L1:' per 1,000 live births',L2:' per 100,000',N2:' clinics',N3:' people',N4:' counties',N5:' indicators',N6:' counties'};
+function tpl(id){const n=byId[id],ms=MS[id];const box=$('#tplbox');if(+$('#stage').value<4&&ms){box.innerHTML='<span class="hint">Measures and targets are added in week 9. Set "Map as of" to Final to fill this in.</span>';return}if(!ms){box.innerHTML='<span class="hint">Select an outcome on the map (any box with a measure) to fill this in.</span>';return}const strat=nearestStrat(id);
+ box.innerHTML='Our division\'s strategy <b>&ldquo;'+esc(strat?strat.t:n.t)+'&rdquo;</b> helps Indiana reach a clear goal: <b>'+esc(lc(n.t))+'</b>. We track it with one measure, <b>'+esc(lc(ms[0]))+'</b>. '+(+ms[1]===0?'Nothing is in place yet':(ENDED[id]?'It reached <b>'+fmt(ms[1],ms[3])+(UW[id]||'')+'</b> before the pilot ended':'It is <b>'+fmt(ms[1],ms[3])+(UW[id]||'')+'</b> today'))+', and our target is <b>'+fmt(ms[2],ms[3])+(UW[id]||'')+' by 2030</b>.'+(byId[id].funded?'':' Reaching it needs new funding, which this map names as a gap.')}
+const SPREF={N4:'S4',T4:'S4'};function nearestStrat(id){if(SPREF[id]&&byId[SPREF[id]])return byId[SPREF[id]];const dist={[id]:0};let q0=[id];while(q0.length){const nq=[];for(const x of q0)for(const d of byId[x].down){if(dist[d]==null){dist[d]=dist[x]+1;nq.push(d)}}q0=nq}
+ const c=Object.keys(dist).map(k=>byId[k]).filter(x=>x.L===2);if(!c.length)return null;const sc=x=>dist[x.id]+(x.p===byId[id].p?0:1)-0.4*x.sec.filter(q=>byId[id].sec.includes(q)).length;c.sort((a,b)=>sc(a)-sc(b));return c[0]}
+function nearestStratOld(id){const seen={[id]:0};let q=[id],best=null;while(q.length){const nq=[];for(const x of q){for(const d of byId[x].down){if(seen[d]!=null)continue;seen[d]=seen[x]+1;nq.push(d)}}const ss=nq.map(x=>byId[x]).filter(x=>x.L===2);if(ss.length){best=ss.find(x=>x.p===byId[id].p)||ss[0];break}q=nq}return best}
+function lc(t){return /^(Hoosiers|Indiana|BRFSS)/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1)}
+function lower(t){return t.charAt(0).toLowerCase()+t.slice(1)}
+function li(id){const m=byId[id];return '<li data-go="'+id+'"><span class="dot" style="background:'+HEX[m.p]+'"></span><span>'+esc(curT(m))+'</span></li>'}
+function bindLi(){$$('#side li[data-go]').forEach(l=>l.onclick=()=>pick(l.dataset.go))}
+function pick(id,scroll){if(id&&innerWidth<900){window.scrollTo({top:cv.getBoundingClientRect().top+scrollY-4,behavior:'auto'})}if(id&&window.stageApply){const g=document.querySelector('.node[data-id="'+id+'"]');if(g&&g.style.display==='none'){$('#stage').value='5';stageApply()}}if(id&&$('#sect').value!=='all'&&!byId[id].sec.includes($('#sect').value)){$('#sect').selectedIndex=0;toast('Switched to Whole division to show this box')}sel=id;apply();side();if(id&&scroll!==false){const n=byId[id];const cx=(n.x+n.w/2)*z-cv.clientWidth/2,cy=(n.y)*z-(innerWidth<900?6:cv.clientHeight/2);cv.scrollTo({left:cx,top:cy,behavior:'smooth'})}}
+$$('.node').forEach(g=>{g.onclick=()=>pick(g.dataset.id===sel?null:g.dataset.id,innerWidth<900);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.id,false)}}});
+$('#sect').onchange=()=>{if(sel&&$('#sect').value!=='all'&&!byId[sel].sec.includes($('#sect').value))pick(null,false);apply();if(!sel)side();toast($('#sect').selectedOptions[0].text+': same map, same file, filtered')};$('#gap').onchange=()=>{if($('#gap').checked&&sel)pick(null,false);apply();if($('#gap').checked){const k=N.filter(n=>!n.funded).filter(n=>{const g=document.querySelector('.node[data-id="'+n.id+'"]');return g&&g.style.display!=='none'&&!g.classList.contains('dim')}).length;toast(k?k+(k===1?' box is':' boxes are')+' marked as needing new funding (dashed)'+($('#sect').value!=='all'?' in this section':''):'No funding gaps named yet at this stage. They appear from week 5.')}};
+$('#svgdl').onclick=()=>{const c=map.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',W);c.setAttribute('height',H+50);c.setAttribute('viewBox','0 -50 '+W+' '+(H+50));c.querySelector('filter').remove();
+ c.querySelectorAll('.te').forEach(e=>e.remove());c.querySelectorAll('[style]').forEach(e=>{if(e.style.display==='none')e.style.display=''});c.querySelectorAll('.vmv text').forEach(t=>t.removeAttribute('class'));
+ c.querySelectorAll('.node').forEach(g=>{g.removeAttribute('class');g.removeAttribute('tabindex');g.removeAttribute('role');const r=g.querySelectorAll('rect');r[0].setAttribute('fill','#ffffff');r[0].setAttribute('stroke-width','1.5');r[0].removeAttribute('style');g.querySelectorAll('text').forEach(t=>{if(!t.getAttribute('fill'))t.setAttribute('fill','#1f2633');if(!t.style.fontSize)t.style.fontSize='14px';t.style.fontFamily='Segoe UI, Arial, sans-serif'});g.querySelectorAll('.badge').forEach(b=>{b.style.fontSize='10px';b.style.fontWeight='700';b.removeAttribute('class')})});
+ c.querySelectorAll('.edge').forEach(e=>{e.removeAttribute('class');e.setAttribute('fill','none');e.setAttribute('stroke','#b9b2a4');e.setAttribute('stroke-width','1.4');e.removeAttribute('style')});
+ c.querySelectorAll('.band text,.lane text').forEach(t=>{t.style.fontFamily='Segoe UI, Arial, sans-serif';t.style.fontWeight='700';t.style.fontSize=t.closest('.lane')?'13px':'11px';if(!t.getAttribute('fill'))t.setAttribute('fill','#9a917f')});
+ const ttl=document.createElementNS('http://www.w3.org/2000/svg','text');ttl.setAttribute('x','18');ttl.setAttribute('y','-24');ttl.setAttribute('style','font:700 22px Segoe UI, Arial, sans-serif;fill:#1f2633');ttl.textContent='Division Strategy Map: Chronic Disease, Primary Care and Rural Health';c.appendChild(ttl);const nt=ttl.cloneNode();nt.setAttribute('y','-6');nt.setAttribute('style','font:13px Segoe UI, Arial, sans-serif;fill:#8a6d1f');nt.textContent='Illustrative content, not IDOH data. Read from the bottom up: resources, activities, strategies, outcomes, impact.';c.appendChild(nt);
+ const blob=new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(c)],{type:'image/svg+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='strategy-map.svg';a.click();toast('Saved strategy-map.svg: a vector file that opens in any browser and in design and slide tools')};
+let _pr=null;addEventListener('beforeprint',()=>{_pr={st:$('#stage').value,sel,z,gap:$('#gap').checked};$('#gap').checked=true;_pr.sect=$('#sect').value;$('#sect').selectedIndex=0;if(document.activeElement)document.activeElement.blur();$('#stage').value='5';pick(null);stageApply();side();setZ(Math.min(980/W,680/H))});addEventListener('afterprint',()=>{if(!_pr)return;$('#gap').checked=_pr.gap;$('#sect').value=_pr.sect;apply();$('#stage').value=_pr.st;stageApply();setZ(_pr.z);_pr=null;side()});
+$('#prt').onclick=()=>window.print();
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+// tabs
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));$('#toast').classList.remove('on');window.scrollTo(0,0);b.scrollIntoView({block:'nearest',inline:'center'})});
+function goMap(id){$$('.tabs button')[0].click();if($('#stage').value!=='5'){$('#stage').value='5';stageApply();fitAll()}pick(id)}
+// build-up stages
+const STG={1:{L:[0,1],cap:'Week 2: from the document review we list what the division already has and does: funding, staff, partners, data and current activities. Nothing is invented: click any box to see the plan or report it came from.'},
+ 2:{L:[0,1,2,3],cap:'Week 5: 12 interviews and two staff workshops turn into strategies and near-term results. Every new box records the interview or workshop behind it (click one to see it).'},
+ 3:{L:[0,1,2,3,4,5],cap:'Week 7: the draft framework adds intermediate and long-term outcomes and draws the cause-and-effect links. Leadership reviews it in round 1.'},
+ 4:{L:[0,1,2,3,4,5,6],cap:'Week 9: review round 2. The impact statement is drafted, and every outcome gets a measure, baseline, target and owner.'},
+ 5:{L:[0,1,2,3,4,5,6],cap:''}};
+const STEPS=[
+ ['1','Kickoff and document review','Weeks 1-2','#1f2633',"We start by reading everything the division has already written: strategic plans, grant work plans, evaluation reports and logic models. We pull out every program, funding stream, partner and measure, so the map starts from the division's real work, not a template.",'About 20 key documents and a half-day kickoff on site.','Summary of findings and refined plan (week 2).',1],
+ ['2','Listen to the people who do the work','Weeks 3-5','#c2416b','About 12 one-hour interviews with leaders and section leads, then two in-person staff workshops. We code every note by theme, so we can show exactly which comments shaped each part of the map. This is where goals needing new funding come out.','Help scheduling; staff time for interviews and workshops.','Stakeholder input summary (week 5).',2],
+ ['3','Draft the framework','Weeks 5-7','#0f8a7e',"We turn the themes into a vision, priorities and outcome pathways: which strategies lead to which near-term, intermediate and long-term results, all under the agency's three priorities. Leadership reviews it in round 1.",'One review meeting and written comments.','Draft framework with outcome pathways (week 7).',3],
+ ['4','Build and refine the map','Weeks 8-11','#4b4fc4','We lay it out as one clear picture, from resources at the bottom to impact at the top, add a measure to every outcome, and refine wording and layout through two more review rounds, the last one in person.','Review round 2 (virtual) and round 3 (on site).','Final map: PowerPoint, PDF and this interactive version (week 11).',4],
+ ['5','Put it to work','Weeks 11-14','#8a6d1f','We show how the map plugs into grant work plans, budgets, quarterly reviews, onboarding and partner updates, with the checklist, indicator set and communication templates ready to use.','A final handover session.','Implementation guidance and tools (week 14).',5]];
+$('#steps').innerHTML=STEPS.map(x=>'<div class="card step"><div class="n" style="background:'+x[3]+'">'+x[0]+'</div><div><h3>'+x[1]+' <span class="hint" style="font-weight:500;font-size:13px">'+x[2]+'</span></h3><p style="margin:4px 0 10px">'+esc(x[4])+'</p><button class="btn" data-stage="'+x[7]+'">See it on the map</button></div><div class="give"><b>What the division provides</b><br>'+esc(x[5])+'<br><br><b>What you get</b><br>'+esc(x[6])+'</div></div>').join('');
+$$('#steps [data-stage]').forEach(b=>b.onclick=()=>{$$('.tabs button')[0].click();$('#stage').value=b.dataset.stage;pick(null);stageApply();fitAll();side()});
+window.stageApply=stageApply;function stageApply(){const v=+$('#stage').value,st=STG[v];$$('.lane').forEach(l=>l.style.display=v>=2?'':'none');$$('.vmv').forEach(l=>l.style.display=v>=3?'':'none');const cap=$('#stagecap');cap.style.display=st.cap?'block':'none';cap.textContent=st.cap;
+ $$('.node').forEach(g=>{const n=byId[g.dataset.id];g.style.display=(st.L.includes(n.L)&&!(v===1&&!n.funded)&&!(FIRST[n.id]&&v<FIRST[n.id]))?'':'none';const e=EARLY[n.id];if(e){g.querySelector('.tf').style.display=v<e[0]?'none':'';g.querySelector('.te').style.display=v<e[0]?'':'none'}const b=g.querySelector('.badge');if(b)b.style.display=v>=4?'':'none'});
+ $$('.edge').forEach(e=>{const a=byId[e.dataset.a],b=byId[e.dataset.b];e.style.display=(st.L.includes(a.L)&&st.L.includes(b.L)&&(v>=3||b.L<=3)&&!(v===1&&(!a.funded||!b.funded))&&!(FIRST[a.id]&&v<FIRST[a.id])&&!(FIRST[b.id]&&v<FIRST[b.id]))?'':'none'})}
+$('#stage').onchange=()=>{$('#toast').classList.remove('on');pick(null);stageApply();fitAll();side()};
+let playT=null;$('#play').onclick=()=>{if(playT){clearInterval(playT);playT=null;$('#play').innerHTML='&#9654; Play build-up';return}let k=1;const step=()=>{$('#stage').value=String(k);pick(null);stageApply();fitAll();side();if(k>=5){clearInterval(playT);playT=null;$('#play').innerHTML='&#9654; Play build-up'}k++};$('#play').textContent='Stop';step();playT=setInterval(step,3200)};
+// measures view
+const outs=Object.keys(MS);const prog=id=>{const m=MS[id],st=m[4][0],lo=m[7];return Math.max(0,Math.min(1,lo?(st-m[1])/(st-m[2]):(m[1]-st)/(m[2]-st)))};const PACE=4/9;const status=id=>{const m=MS[id],a=m[4],d=a[a.length-1]-a[0];if(a[0]&&Math.abs(d)/Math.abs(a[0])<0.02)return 'bad';if(m[7]?d>0:d<0)return 'worse';if(!byId[id].funded)return prog(id)<0.05?'nf':(ENDED[id]?'ended':'part');const p=prog(id);return p>=PACE?'ok':p>0.05?'slow':'bad'};const onTrack=id=>status(id)==='ok';const STL={ok:['On pace for 2030','#1f7a4d'],slow:['Improving, behind pace','#b26a00'],bad:['Flat or worse','#b3261e'],nf:['Not started: needs new funding','#8a6d1f'],worse:['Getting worse','#b3261e'],part:['Part funded: target needs new funding','#8a6d1f'],ended:['Pilot ended: needs new funding','#8a6d1f']};const ENDED={N1:1};
+$('#mkpi').innerHTML=[['Outcomes with a measure',outs.length+' of '+N.filter(n=>n.L>=3&&n.L<=5).length],['On pace for the 2030 target',outs.filter(x=>status(x)==='ok').length],['Behind pace or needs new funding',outs.filter(x=>['slow','part','ended'].includes(status(x))).length],['Getting worse, flat or not started',outs.filter(x=>['worse','bad','nf'].includes(status(x))).length]].map(k=>'<div class="card"><div class="hint">'+k[0]+'</div><div style="font-size:30px;font-weight:700">'+k[1]+'</div></div>').join('');
+$('#mtab').innerHTML='<tr><th>Outcome</th><th>Measure and source</th><th>2021 baseline</th><th>Latest</th><th>Progress to 2030 target</th><th>Trend</th><th>Owner and status</th></tr>'+outs.map(id=>{const m=MS[id],n=byId[id];const pct=prog(id);const stt=STL[status(id)];
+ return '<tr style="cursor:pointer" data-m="'+id+'"><td style="max-width:260px"><span class="dot" style="display:inline-block;background:'+HEX[n.p]+';margin-right:6px"></span>'+esc(n.t)+'</td><td class="hint" style="max-width:240px">'+esc(m[0])+'<br><span style="font-size:11px">Source: '+esc(m[5])+'</span></td><td>'+fmt(m[4][0],m[3])+'</td><td><b>'+fmt(m[1],m[3])+'</b></td><td><div class="prog"><i style="width:'+(pct*100)+'%;background:'+HEX[n.p]+'"></i><b style="left:'+(PACE*100)+'%" title="Where it should be by now to reach the 2030 target"></b></div><div class="hint" style="font-size:11px;margin-top:3px">'+Math.round(pct*100)+'% of the way to '+fmt(m[2],m[3])+'</div></td><td style="width:120px">'+spark(m[4],m[2],HEX[n.p],true).replace('width="100%"','width="120"')+'</td><td class="hint">'+esc(m[6])+'<br><span style="color:'+stt[1]+';font-weight:600">'+stt[0]+'</span></td></tr>'}).join('');
+$$('#mtab tr[data-m]').forEach(r=>r.onclick=()=>goMap(r.dataset.m));
+$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[['Box ID','Outcome','Priority','Measure','2021 baseline','Latest','2030 target','Unit','Data source','Owner','Status','Note']].concat(outs.map(id=>{const m=MS[id],n=byId[id];return [id,n.t,PR[n.p]||'All',m[0],m[4][0],m[1],m[2],(m[3].trim()||(UW[id]||'').trim()),m[5],m[6],STL[status(id)][0],'Illustrative figures, not IDOH data']}));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='indicator-set.csv';a.click();toast('Saved indicator-set.csv')};
+// themes
+$('#themes').innerHTML=THEMES.map(t=>'<div class="theme" style="border-top:4px solid '+HEX[t[1]]+'"><div style="display:flex;justify-content:space-between"><b>'+esc(t[0])+'</b><span class="hint" style="font-size:12px">'+t[4]+' mentions</span></div>'+t[3].map(s=>'<div class="sticky">'+esc(s)+'</div>').join('')+'<div class="hint" style="font-size:12px;margin-top:8px">Shaped these boxes:</div>'+t[2].map(id=>'<button class="linkchip" data-m="'+id+'">'+esc(byId[id].t)+'</button>').join('')+'</div>').join('');
+$$('#themes .linkchip').forEach(b=>b.onclick=()=>goMap(b.dataset.m));
+// checklist
+const CH=['Leadership signs off the final map','Post the poster in each section and on the intranet','Tag every grant work plan with its map box IDs (shown on each box)','Load the measures into the quarterly scorecard','Name an owner for every measure','Review "needs new funding" goals before the budget request','Use the communication template in partner updates','Revisit the map once a year'];
+const done=new Set([0,1,4]);function drawCh(){$('#chk').innerHTML=CH.map((c,i)=>'<li><input type="checkbox" id="c'+i+'" '+(done.has(i)?'checked':'')+'><label for="c'+i+'">'+c+'</label></li>').join('');$('#chkp').textContent=done.size+' of '+CH.length+' done';$$('#chk input').forEach((x,i)=>x.onchange=()=>{x.checked?done.add(i):done.delete(i);drawCh()})}drawCh();
+// gantt
+$('#wk').innerHTML=Array.from({length:14},(_,i)=>'<div>'+(innerWidth<900?'':'W')+(i+1)+'</div>').join('');
+const G=[['Task 1: kickoff and document review',1,2,'#1f2633',[1]],['Task 2: 12 interviews',3,5,'#c2416b',[]],['Task 2: session with other agency areas',4,5,'#c2416b',[]],['Task 2: staff workshops (on site)',4,4,'#c2416b',[4]],['Task 3: draft framework, review round 1',5,7,'#0f8a7e',[]],['Task 4: map drafts, review round 2',8,9,'#4b4fc4',[]],['Task 4: review round 3 (on site)',10,10,'#4b4fc4',[10]],['Task 4: final map (PDF, PowerPoint, interactive)',11,11,'#4b4fc4',[]],['Task 5: guidance and tools',11,14,'#8a6d1f',[]],['Final deliverables',14,14,'#1f2633',[]]];
+$('#gantt').innerHTML=G.map(g=>'<div class="grow"><div style="font-size:13px;padding-right:8px">'+g[0]+'</div><div style="position:relative;height:44px"><div class="gbar" style="left:'+((g[1]-1)/14*100)+'%;width:calc('+((g[2]-g[1]+1)/14*100)+'% - 4px);background:'+g[3]+'">'+(g[4].length?'':(g[2]-g[1]>0?'Weeks '+g[1]+'-'+g[2]:'Wk '+g[1]))+'</div>'+g[4].map(w=>'<div class="ms" style="left:calc('+((w-.5)/14*100)+'% - 8px);top:14px;background:#c0262d;z-index:2" title="On site in Indianapolis"></div>').join('')+'</div></div>').join('');
+// intro
+const IN=[['A strategy map you can click','This is a working example of the map format we deliver: one picture from resources to long-term impact, under the agency\'s three priorities. Content is illustrative.'],['Click any box','Everything that drives it and everything it leads to lights up, with its measure, trend, target and what staff said.'],['Same file, every view','Switch to a section view, show goals needing new funding, open the measures, or print the poster. No license, no hosting needed.']];
+let ii=0;function showI(){$('#ih').textContent=IN[0][0];$('#ip').textContent='How a 14-week project turns the division\'s documents and staff interviews into one picture, from resources to long-term impact. Watch it build, week by week (25 seconds). Content is illustrative.';$('#ipg').textContent='Indiana Department of Health';$('#inext').textContent='\u25B6 Watch it build';$('#iskip').textContent='Skip'}
+let tourT=[],touring=false;
+const TC=['Week 2: we start from what the division already has.','Week 5: staff interviews add strategies and early results.','Week 7: the outcomes, and the links between them, go in.','Week 9: every outcome gets a measure and a target.','Week 11: the finished map. One picture.'];
+const visN=n=>{const g=document.querySelector('.node[data-id="'+n.id+'"]');return g&&g.style.display!=='none'};
+function frameNew(v){if(innerWidth>=900)return;if(v>=5){setZ(Math.max(.4,(cv.clientWidth-8)/(W-LEFT+40)));cv.scrollTo({left:(LEFT-20)*z,top:(TOP-60)*z});return}
+ laneFocus('M');const prev=v>1?STG[v-1].L:[];let ns=N.filter(n=>n.p!=='D'&&STG[v].L.includes(n.L)&&!prev.includes(n.L)&&visN(n));if(!ns.length)ns=N.filter(visN);
+ if(v===4){lane='';markLane();const im=N.find(n=>n.L===6);cv.scrollTo({left:(im.x+im.w/2)*z-cv.clientWidth/2,top:Math.max(0,(im.y-150))*z});return}const ys=ns.map(n=>n.y);const y0=Math.min(...ys),y1=Math.max(...ys)+BH;const vh=cv.clientHeight/z;cv.scrollTop=Math.max(0,((y0+y1)/2-vh/2))*z}
+function tour(){$('#intro').style.display='none';touring=true;const cap=$('#stagecap');const say=t=>{cap.style.display='block';cap.textContent=t};let k=1;
+ const step=()=>{$('#stage').value=String(k);pick(null);stageApply();fitAll();side();frameNew(k);say(TC[k-1]);k++;
+  if(k<=5)tourT.push(setTimeout(step,5500));
+  else tourT.push(setTimeout(()=>{pick('T2',false);if(innerWidth<900){$('#side').classList.remove('open');lane='M';markLane()}
+   say('Tap any box and its whole chain lights up: what drives it and what it leads to.');
+   tourT.push(setTimeout(()=>{if(sel==='T2'){$('#side').classList.add('open');if(innerWidth<900){laneFocus('M');pick('T2')}}say('Your turn: tap any box.');touring=false;tourT.push(setTimeout(()=>{if($('#stage').value==='5')cap.style.display='none'},6000))},6500))},5500))};
+ step()}
+window.__tour=tour;document.addEventListener('pointerdown',e=>{if(tourT.length&&!e.target.closest('#intro')){tourT.forEach(clearTimeout);tourT=[];touring=false}},true);
+function closeI(){$('#intro').style.display='none';pick('T2',innerWidth<900)}
+$('#inext').onclick=tour;$('#iskip').onclick=closeI;
+(innerWidth<900?fit():0);side();apply();tpl(sel);if(innerWidth>=900)fitAll();
+if(/nointro/.test(location.search)){$('#intro').style.display='none'}else showI();
+window.__pick=pick;
+
+// ---- phone layout ----
+const PH=()=>innerWidth<900;let lane='M';
+const ICO={map:'<path d="M4 6h5v4H4zM15 6h5v4h-5zM9.5 15h5v4h-5zM6.5 10v2.5h11V10M12 12.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',how:'<path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="19" cy="18" r="2" fill="currentColor"/>',meas:'<path d="M5 19V11M10 19V6M15 19v-5M20 19V9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',input:'<path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',use:'<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',plan:'<rect x="4" y="5.5" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16M9 3.5v4M15 3.5v4" stroke="currentColor" stroke-width="1.8"/>'};
+const SHORT={map:'Map',how:'How',meas:'Measures',input:'Staff',use:'Use it',plan:'Plan'};
+$$('.tabs button').forEach(b=>{const v=b.dataset.v;b.innerHTML='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true">'+ICO[v]+'</svg><span class="tl">'+b.textContent+'</span><span class="ts">'+SHORT[v]+'</span>'});
+function laneFocus(p,smooth){lane=p;const [x0,x1]=laneX[p];const zz=Math.min(1.2,(cv.clientWidth-8)/(x1-x0+28));setZ(zz);cv.scrollTo({left:(x0-14)*z,behavior:smooth?'smooth':'auto'});markLane()}
+function markLane(){$$('#ptools [data-ln]').forEach(b=>b.classList.toggle('on',b.dataset.ln===lane))}
+$$('#ptools [data-ln]').forEach(b=>b.onclick=()=>laneFocus(b.dataset.ln,true));
+cv.addEventListener('scroll',()=>{if(!PH()||touring)return;const cx=(cv.scrollLeft+cv.clientWidth/2)/z;let best='M',bd=1e9;Object.entries(laneX).forEach(([k,[a,b]])=>{const d=Math.abs((a+b)/2-cx);if(d<bd){bd=d;best=k}});if(best!==lane){lane=best;markLane()}},{passive:true});
+function phoneFit(){laneFocus(lane);const v=+$('#stage').value;const vs=N.filter(n=>{const g=document.querySelector('.node[data-id="'+n.id+'"]');return g&&g.style.display!=='none'});cv.scrollTop=!vs.length?0:v>=3?(TOP+ROWH-46)*z:Math.max(0,Math.min(...vs.map(n=>n.y))-30)*z}
+const _fitAll=fitAll;fitAll=function(){if(PH())return phoneFit();return _fitAll()};
+$$('#ptools [data-ps]').forEach(b=>b.onclick=()=>{if(playT)$('#play').click();$('#stage').value=b.dataset.ps;$('#stage').onchange()});
+$('#pplay').onclick=()=>$('#play').click();
+setInterval(()=>{if(!PH())return;const v=$('#stage').value;$$('#ptools [data-ps]').forEach(b=>b.classList.toggle('on',b.dataset.ps===v));$('#pplay').classList.toggle('on',!!playT);$('#pplay').innerHTML=playT?'&#10074;&#10074;':'&#9654;'},250);
+$('#popen').onclick=()=>{$('#psect').value=$('#sect').value;$('#pgap').classList.toggle('on',$('#gap').checked);$('#popts').classList.add('on')};
+$('#pdone').onclick=()=>$('#popts').classList.remove('on');$('#popts').onclick=e=>{if(e.target.id==='popts')$('#popts').classList.remove('on')};
+$('#psect').onchange=()=>{const v=$('#psect').value;$('#sect').value=v;$('#sect').onchange();if(v!=='all'){const ns=N.filter(n=>n.sec&&n.sec.includes(v)&&n.L<6);if(ns.length){const cx=ns.reduce((a,n)=>a+n.x+n.w/2,0)/ns.length;cv.scrollTo({left:cx*z-cv.clientWidth/2,top:(Math.min(...ns.map(n=>n.y))-30)*z})}}};
+$('#pgap').onclick=()=>{$('#gap').checked=!$('#gap').checked;$('#pgap').classList.toggle('on',$('#gap').checked);$('#gap').onchange()};
+$('#pwhole').onclick=()=>{$('#popts').classList.remove('on');setZ(Math.max(.3,(cv.clientWidth-8)/W));cv.scrollTo({left:0,top:0})};
+$('#zf').onclick=()=>fitAll();
+if(PH())setTimeout(()=>{phoneFit()},60);
+})();
+</script>
+</body>
+</html>
