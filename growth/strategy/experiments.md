@@ -37,3 +37,7 @@ Each row: idea, how it brings traffic or sales, success signal.
 ## Added by Dec 21 review ($0)
 13. Holiday scam-alert guides: Dec package, gift card, charity and "grandchild in trouble" scams get seasonal search spikes. Ship 3 sharply useful seasonal guides, share on the Eventbrite/Patch listings with ?src=seasonal. Signal: impressions and any signup with guide src within 2 weeks.
 14. "Is this message a scam?" 8-question checklist page (client-side, no data stored) as a linkable asset, then pitch it to library and senior-center resource pages (ties to authority builder). Signal: backlinks logged in seo/backlinks-log.md plus src=scamcheck signups.
+
+## Added by Dec 28 review ($0)
+15. Personal first reply: every real signup gets a short human email from support@riside.com within a day with two concrete class times and "reply and I will run it even if you are the only one". Signal: first attended class and first paid member.
+16. Most real visitors land on "/" not city pages. Add a small "Classes near you" line on the home page linking to the visitor's nearest city page (static list by US state, no tracking), tag with ?src=homecity. Signal: clicks from home to city pages and signup rate.
