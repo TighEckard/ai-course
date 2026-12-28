@@ -20,6 +20,89 @@
 #ld .row{display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;color:#8fa3bb}
 #ld .row b{color:#e8eef6;font-variant-numeric:tabular-nums}
 </style>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
 <script>window.LD=function(p,t){var b=document.getElementById('ldb'),n=document.getElementById('ldn'),s=document.getElementById('lds');if(!b)return;b.style.width=p+'%';n.textContent=p+'%';if(t)s.textContent=t}</script>
 </head>
 <body>
@@ -496,7 +579,7 @@ details.howeta p{margin:0;padding:0 14px 14px}
     </section>
   </div>
 </div>
-<div class="stcard" id="stCard" aria-live="polite"><div class="stdots" id="stDots"></div><div class="stcap" id="stCap"></div><div class="stsub" id="stSub"></div><button class="btn ghost sm stskip" id="stSkip">Skip story</button></div>
+<div class="stcard" id="stCard" aria-live="polite"><div class="stdots" id="stDots"></div><div class="stcap" id="stCap"></div><div class="stsub" id="stSub"></div><div id="stNav"></div><button class="btn ghost sm stskip" id="stSkip" style="display:none">Skip story</button></div>
 <div class="endov" id="end"><div class="intro-card"><div class="pill ok" style="margin-bottom:12px">Your turn</div><h2>Run the response yourself.</h2><p class="ink2">Scrub through the four days, tap any truck or site, request supplies as a state, sign for a delivery, or send a vendor ship notice. "How it decides" explains every rule.</p><button class="btn pri blk" id="endGo">Explore the console</button><button class="btn blk" id="endAgain" style="margin-top:8px">Watch the story again</button><p class="tiny mut" style="text-align:center;margin:10px 0 0">Sample data. Fictional storm, sites, carriers and quantities.</p></div></div>
 <div class="intro" id="intro">
   <div class="intro-card">
@@ -1237,14 +1320,18 @@ function undoHero(){const h=story_hero;if(!h)return;story_hero=null;delete STATE
   h.o.lateAt=h.lateAt;h.o.late=h.late;h.o.autoPod=h.autoPod;h.o.lastArr=h.lastArr;if(h.nAl!=null)STATE.extraAlerts.length=h.nAl;buildHist();dirty=true}
 function finStats(){const k=kpis(96);const n=ORD.filter(o=>o.kind!=='vendor').reduce((a,o)=>a+o.trucks.length,0);return{n,on:Math.round(k.ontime*100)}}
 function startStory(){if(K.sheet.isOpen())K.sheet.close();undoHero();go('live');const fs0=finStats();story={shots:storyShots(),i:-1,st:0,fs:fs0};document.body.classList.add('story');$('#intro').classList.add('off');setPlay(false);playing=false;
-  mv._pad=mv.opt.pad;setTimeout(()=>{mv.resize();mv.opt.pad=mv.w<700?[64,18,190,18]:[60,40,150,40];nextShot()},60)}
-function nextShot(){const S0=story.shots[story.i];if(S0&&S0.end)S0.end();story.i++;const sh=story.shots[story.i];if(!sh){endStory(true);return}story.st=performance.now();now=sh.t0;dirty=true;mv.fit(sh.box);sh.go&&sh.go();
+  mv._pad=mv.opt.pad;setTimeout(()=>{mv.resize();mv.opt.pad=mv.w<700?[64,18,210,18]:[60,40,165,40];storyNav();nextShot()},60)}
+let snav=null;
+function storyNav(){if(snav)snav.destroy();snav=StepNav({mount:$('#stNav'),count:story.shots.length,skipButton:true,lastLabel:'Explore',go:storyGo,finish:()=>endStory(true),skip:()=>endStory(false),text:i=>{const sh=story&&story.shots[i];return sh?(sh.fin?'Four days later: every truckload delivered and signed for. Every number here is sample data.':sh.cap+' '+sh.sub):''},tap:$('#stCap')})}
+function storyGo(k){if(!story)return;if(k>story.i+1||k<=story.i){const S0=story.shots[story.i];if(S0&&S0.end)S0.end();undoHero();focusO=null;selTruck=null;story.shots=storyShots();
+  for(let j=0;j<k;j++){const sh=story.shots[j];story.i=j;now=sh.t1;sh.go&&sh.go()}story.i=k-1;story.skipEnd=true}nextShot()}
+function nextShot(){const S0=story.shots[story.i];if(S0&&S0.end&&!story.skipEnd)S0.end();story.skipEnd=false;story.held=false;story.i++;const sh=story.shots[story.i];if(!sh){endStory(true);return}story.st=performance.now();now=sh.t0;dirty=true;mv.fit(sh.box);sh.go&&sh.go();
   const fs=sh.fin?story.fs:null;
   $('#stCap').innerHTML=sh.fin?`Four days later: ${int(fs.n)} truckloads delivered, ${fs.on}% on time, every one signed for.`:sh.cap;$('#stSub').textContent=sh.fin?'Every number here is sample data from a fictional storm.':sh.sub;
   $('#stDots').innerHTML=story.shots.map((x,j)=>`<i class="${j<story.i?'done':j===story.i?'on':''}"><b style="animation-duration:${x.d}s"></b></i>`).join('');
-  const c=$('#stCard');c.classList.toggle('top',!!sh.top);c.classList.remove('in');void c.offsetWidth;c.classList.add('in')}
-function storyTick(ts){if(!story)return;const sh=story.shots[story.i];if(!sh)return;const f=Math.min(1,(ts-story.st)/(sh.d*1000));if(sh.t1!==sh.t0){now=sh.t0+(sh.t1-sh.t0)*K.ease(Math.min(1,f*1.08));dirty=true}if(f>=1)nextShot()}
-function endStory(done){if(!story)return;const sh=story.shots[story.i];if(sh&&sh.end)sh.end();story=null;focusO=null;undoHero();document.body.classList.remove('story');mv.opt.pad=mv._pad||mv.opt.pad;selTruck=null;
+  const c=$('#stCard');c.classList.toggle('top',!!sh.top);c.classList.remove('in');void c.offsetWidth;c.classList.add('in');snav&&snav.at(story.i)}
+function storyTick(ts){if(!story)return;const sh=story.shots[story.i];if(!sh)return;const f=Math.min(1,(ts-story.st)/(sh.d*1000));if(sh.t1!==sh.t0){now=sh.t0+(sh.t1-sh.t0)*K.ease(Math.min(1,f*1.08));dirty=true}if(f>=1&&!story.held){story.held=true;snav&&snav.done()}}
+function endStory(done){if(!story)return;if(snav){snav.destroy();snav=null}const sh=story.shots[story.i];if(sh&&sh.end)sh.end();story=null;focusO=null;undoHero();document.body.classList.remove('story');mv.opt.pad=mv._pad||mv.opt.pad;selTruck=null;
   setTimeout(()=>{mv.resize();mv.fit(defaultBox())},60);now=30;declared=true;dirty=true;$('#end').classList.add('on')}
 $('#stSkip').onclick=()=>endStory(false);
 $('#endGo').onclick=()=>{$('#end').classList.remove('on')};
