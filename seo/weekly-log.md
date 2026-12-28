@@ -16,3 +16,9 @@
 - Browser: only connected Chrome is deviceId def7a32e (macOS), not the eckartig device 1226a35e. Not used. Search Console check and link outreach skipped; no impression data so no existing-page edits.
 - New pages: none this run (daily batch already adds ~30/day; weekly cap of 3 authority pages not used).
 - Dashboard: riside.json is rewritten by the 3-hourly job, so backlinks stay at 0 here.
+
+## 2026-12-28 (authority run, cloud first)
+- Cloud: 5 new targets queued in seo/outreach-queue.md (LPL CA, Bathurst Library AU, Boroondara AU, Online Tech Tips, Savvy Senior). Improved /ai-classes/san-jose-ca/ (top impression page): added San Jose section with 3 prompts, toll-text scam note, links to /scam-check/, /ai-cheat-sheet/, scam-text guide. No new pages this week (daily batch covers volume).
+- Browser (eckartig Chrome 1226a35e, verified eckartig0@gmail.com): Search Console riside.com, 28d to Dec 26: 2 clicks, 102 impressions, avg position 29.1 (was 37.7). Top pages: home 71 imp / 2 clicks, san-jose-ca 22, guides hub 3, fort-worth-tx 3.
+- Indexing: 1.41K indexed (flat), 1,050 Discovered-not-indexed (up from 844), 13 Crawled-not-indexed (no spike), 127 alternate canonical, 16 404. Google is crawling new pages slowly; hold batch at 30/day, do not raise.
+- Outreach emails: NOT sent. Zoho webmail is signed out (login page), and passwords cannot be entered by the agent. Owner needs to sign support@riside.com back in in the eckartig Chrome. 5 pitches remain QUEUED.

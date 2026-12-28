@@ -11,3 +11,5 @@ Free, legitimate links only, using Riside-branded identities and support@riside.
 - HARO-style quote sites (Qwoted, Featured, Connectively) for AI-and-scams expert quotes
 - Free genuine education/class directories, partner pages, guest posts
 | 2026-12-24 | none | n/a | BLOCKED | Only a non-eckartig Chrome (def7a32e) connected, so no browser or outreach work. Still 0 backlinks. |
+| 2026-12-28 | 5 targets queued | outreach | QUEUED | See seo/outreach-queue.md (LPL, Bathurst Library, Boroondara, Online Tech Tips, Savvy Senior). 0 backlinks earned yet. |
+| 2026-12-28 | Zoho send of queued pitches | email | BLOCKED | Zoho webmail signed out in eckartig Chrome; pitches stay QUEUED. |
