@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Rockland 2027 campaign planner | Kalimba</title>
+<style>
+:root{--n:#0e3a53;--r:#c4472d;--g:#2f6f5e;--bg:#f6f4ef;--c:#fff;--t:#1d2733;--m:#5d6773}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t)}
+header{background:linear-gradient(160deg,#0e3a53,#1d5a6e 60%,#2f6f5e);color:#fff;padding:26px 18px 22px}header .w,main{max-width:980px;margin:0 auto}
+h1{font-size:clamp(24px,5vw,38px);margin:4px 0 6px;line-height:1.15}header p{margin:0;max-width:640px;opacity:.92}
+.note{font-size:13px;opacity:.85;margin-top:10px}
+nav{position:sticky;top:0;background:var(--c);border-bottom:1px solid #ddd;display:flex;overflow-x:auto;justify-content:center;z-index:2}
+nav button{border:0;background:none;padding:14px 16px;font:600 15px system-ui;color:var(--m);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}nav button.on{color:var(--n);border-color:var(--r)}
+main{padding:18px}section{display:none}section.on{display:block}h2{font-size:21px;color:var(--n);margin:6px 0 10px}
+.card{background:var(--c);border-radius:12px;padding:16px;margin:0 0 12px;box-shadow:0 1px 3px #0001}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.row .card{margin:0}
+.big{font-size:30px;font-weight:700;color:var(--n)}.s{color:var(--m);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.seg button{border:1px solid #c9d0d6;background:#fff;border-radius:8px;padding:10px 14px;font:600 14px system-ui;cursor:pointer}.seg button.on{background:var(--n);color:#fff;border-color:var(--n)}
+input[type=range]{width:100%;height:34px;accent-color:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid #e6e6e6;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--g);margin-top:4px}
+ul{padding-left:20px;margin:6px 0}
+@media(max-width:600px){main{padding:12px}td,th{padding:7px 3px;font-size:13px}}
+</style></head><body>
+<header><div class="w"><div>Proposed to Rockland County Economic Development, Tourism and Film &middot; RFP-RC-2026-033</div>
+<h1>One plan for visitors, businesses and film crews</h1>
+<p>Pick an audience, set a media budget, and see the year, the channels and the monthly report the County would receive.</p>
+<div class="note">A working concept by Kalimba LLC. All media figures are planning assumptions or sample data, not County results.</div></div></header>
+<nav id="nav"></nav><main>
+<section id="s0"><h2>Who we are trying to reach</h2><div class="seg" id="seg"></div><div id="aud"></div></section>
+<section id="s1"><h2>Media budget planner</h2><div class="card"><label for="b"><b>Annual paid media:</b> <span id="bv"></span></label><input id="b" type="range" min="10000" max="150000" step="5000" value="40000"><div class="s">Paid media is separate from agency fees and billed at cost. Nothing is bought without County approval.</div></div><div class="row" id="tot"></div><div class="card" style="margin-top:12px"><table id="mix"></table><div class="s">Assumed cost per 1,000 views and per click are shown so the County can challenge them. We replace them with measured costs after the first 60 days.</div></div></section>
+<section id="s2"><h2>2027 campaign calendar (from a March 1 start)</h2><div class="card"><table id="cal"></table></div></section>
+<section id="s3"><h2>Monthly report: sample</h2><div class="s" style="margin-bottom:8px">Illustrative numbers only.</div><div class="row" id="kpi"></div><div class="card" style="margin-top:12px"><table id="rep"></table></div><div class="card"><b>What we would change next month</b><ul><li>Move 15% of video spend to the itinerary page that earns the most hotel clicks.</li><li>Add a midweek offer with two lodging partners.</li><li>Publish location pages for the two County properties film scouts view most.</li></ul></div></section>
+<section id="s4"><h2>First 30 days on explorerocklandny.com</h2><div class="card"><div class="s">Seen on the public site, December 29, 2026. We would confirm each with the County and its website developer.</div><table id="fix"></table></div></section>
+</main>
+<script>
+const A={'Weekend visitors (NYC)':['Long weekenders, couples and families within an hour or two','Paid search, Instagram, YouTube, metro email partners','"A river weekend, 30 miles from Midtown"','Hotel and B&B clicks, itinerary reads'],
+'Small groups':['Clubs, reunions, history and outdoor groups, tour planners','Search, group-travel publications, direct outreach to planners','"Revolutionary history you can walk in a day"','Group inquiries, planner downloads'],
+'Businesses':['Owners and site selectors in all sectors','LinkedIn, business press, search, partner events','"Room to grow, next door to New York City"','Qualified inquiries, meetings booked'],
+'Film productions':['Location managers and producers','Trade listings, search, location library, LinkedIn','"County parks and buildings, permits handled by one department"','Location inquiries, scouting visits']};
+const M=[['Paid search',.25,'click',1.6],['Instagram and Facebook',.30,'views',9],['YouTube video',.20,'views',12],['LinkedIn (business and film)',.10,'views',30],['Regional partners and publications',.15,'views',15]];
+const C=[['Mar','Baseline study, tracking set up, partner meetings','All'],['Apr-May','Spring outdoors and riverfront weekends','Weekend visitors'],['Jun-Aug','Events, farmers markets, family days','Families, small groups'],['Sep-Oct','Fall color, harvest, history weekends','Weekend visitors, groups'],['Nov-Dec','Shop local and holiday stays','Residents, visitors'],['All year','Business attraction stories; film location library','Businesses, productions'],['Jan-Feb 2028','Annual report and next-year plan','County']];
+const F=[['Travel guide is labeled 2025-26 but the file is named 2025','Publish a current, correctly named guide'],['The map opens as a flat picture','Interactive map with filters and tracked lodging links'],['No newsletter signup seen on the home page','Add signup and a monthly visitor email'],['Menus appear twice and a stray character ends the page','Clean up the template with the developer'],['"a number ways" typo in the county overview','Copy edit all top pages']];
+const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString('en-US');
+['Audiences','Budget','Calendar','Report','Website'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>show(i);$('nav').appendChild(b)});
+function show(i){[...$('nav').children].forEach((b,j)=>{b.classList.toggle('on',i===j);$('s'+j).classList.toggle('on',i===j)})}
+function aud(k){[...$('seg').children].forEach(b=>b.classList.toggle('on',b.textContent===k));const a=A[k];$('aud').innerHTML='<div class="row">'+['Who','Where we reach them','Lead message','How we measure it'].map((h,i)=>'<div class="card"><div class="s">'+h+'</div><b>'+a[i]+'</b></div>').join('')+'</div>'}
+Object.keys(A).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>aud(k);$('seg').appendChild(b)});
+function mix(){const t=+$('b').value;let v=0,c=0;$('bv').textContent='$'+f(t);
+$('mix').innerHTML='<tr><th>Channel</th><th class="n">Budget</th><th class="n">Assumed cost</th><th class="n">Buys about</th></tr>'+M.map(m=>{const s=t*m[1],n=m[2]==='click'?s/m[3]:s/m[3]*1000;m[2]==='click'?c+=n:v+=n;return '<tr><td>'+m[0]+'<div class="bar" style="width:'+m[1]*300+'%"></div></td><td class="n">$'+f(s)+'</td><td class="n">$'+m[3]+(m[2]==='click'?' a click':' per 1,000')+'</td><td class="n">'+f(n)+(m[2]==='click'?' clicks':' views')+'</td></tr>'}).join('');
+$('tot').innerHTML='<div class="card"><div class="big">'+f(v)+'</div><div class="s">planned ad views a year</div></div><div class="card"><div class="big">'+f(c)+'</div><div class="s">planned search clicks a year</div></div><div class="card"><div class="big">$'+f(t/12)+'</div><div class="s">average media a month</div></div>'}
+$('b').oninput=mix;
+$('cal').innerHTML='<tr><th>When</th><th>What runs</th><th>Audience</th></tr>'+C.map(r=>'<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+$('kpi').innerHTML=[['18,400','website visits'],['1,260','lodging link clicks'],['74','business and film inquiries'],['4.1%','social engagement rate']].map(k=>'<div class="card"><div class="big">'+k[0]+'</div><div class="s">'+k[1]+' (sample)</div></div>').join('');
+$('rep').innerHTML='<tr><th>Campaign</th><th class="n">Spend</th><th class="n">Clicks</th><th class="n">Cost per click</th></tr>'+[['River weekends',2400,1720],['Revolutionary history',900,510],['Room to grow (business)',600,140],['Film locations',300,95]].map(r=>'<tr><td>'+r[0]+'</td><td class="n">$'+f(r[1])+'</td><td class="n">'+f(r[2])+'</td><td class="n">$'+(r[1]/r[2]).toFixed(2)+'</td></tr>').join('');
+$('fix').innerHTML='<tr><th>What we saw</th><th>What we would do</th></tr>'+F.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+aud(Object.keys(A)[0]);mix();show(+(location.hash.slice(1)||0));
+</script></body></html>
