@@ -17,11 +17,21 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 .bar{height:10px;border-radius:5px;background:var(--g);margin-top:4px}
 ul{padding-left:20px;margin:6px 0}
 @media(max-width:600px){main{padding:12px}td,th{padding:7px 3px;font-size:13px}}
+nav{justify-content:flex-start}nav button:first-child{margin-left:auto}nav button:last-child{margin-right:auto}
+@media(max-width:600px){header{padding:14px 14px 12px}header p{display:none}header .w>div:first-child{font-size:12px;opacity:.85}h1{font-size:21px}.note{font-size:12px;margin-top:4px}nav button{padding:12px 9px;font-size:14px}}
+#in{position:fixed;inset:0;background:#0e3a53;color:#fff;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}#in.off{display:none}
+#art{width:100%;max-width:680px}#in svg{display:block;width:100%;height:auto;max-height:52vh}#cap{font-size:clamp(20px,4.6vw,28px);font-weight:700;line-height:1.3;max-width:640px;margin:14px 0 4px;min-height:2.6em}
+#sub{font-size:15px;opacity:.85;max-width:560px;min-height:3em}.ib{display:flex;gap:10px;margin-top:14px}.ib button{font:600 16px system-ui;padding:12px 22px;border-radius:10px;border:1px solid #ffffff66;background:none;color:#fff;cursor:pointer}.ib .go{background:#c4472d;border-color:#c4472d}
+#replay{border:1px solid #ffffff66;background:none;color:#fff;border-radius:8px;padding:6px 12px;margin-top:10px;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes dash{to{stroke-dashoffset:0}}@keyframes grow{from{transform:scaleX(.15)}to{transform:scaleX(1)}}
+.a{animation:up .7s both}.d{stroke-dasharray:400;stroke-dashoffset:400;animation:dash 1.1s .4s forwards}.g{animation:grow 1.2s .3s both;transform-box:fill-box;transform-origin:left}
+@media(prefers-reduced-motion:reduce){.a,.d,.g{animation:none;stroke-dashoffset:0}}
 </style></head><body>
+<div id="in" role="dialog" aria-label="Introduction"><div id="art"></div><div id="cap"></div><div id="sub"></div><div class="ib"><button id="bk">Back</button><button id="nx" class="go">Next</button><button id="sk">Skip</button></div></div>
 <header><div class="w"><div>Proposed to Rockland County Economic Development, Tourism and Film &middot; RFP-RC-2026-033</div>
 <h1>One plan for visitors, businesses and film crews</h1>
 <p>Pick an audience, set a media budget, and see the year, the channels and the monthly report the County would receive.</p>
-<div class="note">A working concept by Kalimba LLC. All media figures are planning assumptions or sample data, not County results.</div></div></header>
+<div class="note">A working concept by Kalimba LLC. All media figures are planning assumptions or sample data, not County results.</div><button id="replay">Replay the 4-step intro</button></div></header>
 <nav id="nav"></nav><main>
 <section id="s0"><h2>Who we are trying to reach</h2><div class="seg" id="seg"></div><div id="aud"></div></section>
 <section id="s1"><h2>Media budget planner</h2><div class="card"><label for="b"><b>Annual paid media:</b> <span id="bv"></span></label><input id="b" type="range" min="10000" max="150000" step="5000" value="40000"><div class="s">Paid media is separate from agency fees and billed at cost. Nothing is bought without County approval.</div></div><div class="row" id="tot"></div><div class="card" style="margin-top:12px"><table id="mix"></table><div class="s">Assumed cost per 1,000 views and per click are shown so the County can challenge them. We replace them with measured costs after the first 60 days.</div></div></section>
@@ -51,4 +61,18 @@ $('kpi').innerHTML=[['18,400','website visits'],['1,260','lodging link clicks'],
 $('rep').innerHTML='<tr><th>Campaign</th><th class="n">Spend</th><th class="n">Clicks</th><th class="n">Cost per click</th></tr>'+[['River weekends',2400,1720],['Revolutionary history',900,510],['Room to grow (business)',600,140],['Film locations',300,95]].map(r=>'<tr><td>'+r[0]+'</td><td class="n">$'+f(r[1])+'</td><td class="n">'+f(r[2])+'</td><td class="n">$'+(r[1]/r[2]).toFixed(2)+'</td></tr>').join('');
 $('fix').innerHTML='<tr><th>What we saw</th><th>What we would do</th></tr>'+F.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
 aud(Object.keys(A)[0]);mix();show(+(location.hash.slice(1)||0));
+const box=(x,y,t,c,d)=>'<g class="a" style="animation-delay:'+d+'s"><rect x="'+x+'" y="'+y+'" width="170" height="64" rx="12" fill="'+c+'"/><text x="'+(x+85)+'" y="'+(y+39)+'" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">'+t+'</text></g>';
+const T=[['Weekend visitors','#2f6f5e'],['New businesses','#1f6f8b'],['Film shoots','#c4472d']];
+const col=x=>T.map((t,i)=>box(x,20+i*96,t[0],t[1],i*.25)).join('');
+const ln=(y1,y2,c)=>'<path class="d" d="M190 '+y1+' C 280 '+y1+', 280 '+y2+', 370 '+y2+'" fill="none" stroke="'+c+'" stroke-width="5"/>';
+const S=[
+['Rockland wants visitors, businesses and film crews.','Three audiences, one department, one marketing partner.',col(195)],
+['Views alone do not show which spending brought them.','A post can be seen thousands of times and lead to nothing you can point to.',col(10)+[0,1,2].map(i=>ln(52+i*96,148,'#ffffff55')).join('')+'<g class="a" style="animation-delay:1.2s"><circle cx="460" cy="148" r="70" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 9"/><text x="460" y="172" text-anchor="middle" font-size="72" fill="#fff">?</text></g>'],
+['We tie every campaign to something a person does.','A lodging click, a business inquiry, a request to scout a location.',col(10)+['Lodging click','Inquiry','Location request'].map((t,i)=>ln(52+i*96,52+i*96,T[i][1]==='#2f6f5e'?'#7fd1b4':T[i][1]==='#1f6f8b'?'#8fd0ea':'#ff9c85')+box(370,20+i*96,t,T[i][1],1+i*.25)).join('')],
+['Every month, money moves to what worked.','You approve the change. Next: try the planner yourself.',[['River weekends',300,'#7fd1b4'],['History weekends',220,'#8fd0ea'],['Film locations',140,'#ff9c85']].map((r,i)=>'<text x="10" y="'+(50+i*96)+'" font-size="19" fill="#fff">'+r[0]+'</text><rect class="g" x="10" y="'+(62+i*96)+'" width="'+r[1]+'" height="24" rx="8" fill="'+r[2]+'"/>').join('')+'<g class="a" style="animation-delay:1.5s"><rect x="360" y="44" width="190" height="56" rx="12" fill="#c4472d"/><text x="455" y="79" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">+ budget here</text></g>']];
+let s=0;function step(){const x=S[s];$('art').innerHTML='<svg viewBox="0 0 560 296">'+x[2]+'</svg>';$('cap').textContent=x[0];$('sub').textContent=x[1];$('bk').style.visibility=s?'visible':'hidden';$('nx').textContent=s===S.length-1?'Open the planner':'Next'}
+const close=()=>$('in').classList.add('off'),open=()=>{s=0;$('in').classList.remove('off');step();$('nx').focus()};
+$('nx').onclick=()=>{if(s<S.length-1){s++;step()}else close()};$('bk').onclick=()=>{s--;step()};$('sk').onclick=close;$('replay').onclick=open;
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+location.hash?close():open();
 </script></body></html>
