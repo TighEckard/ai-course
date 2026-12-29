@@ -13,6 +13,8 @@ DRY = os.environ.get('DRY_RUN') == '1'
 FROM = 'Riside Learning <support@riside.com>'
 REPLY = 'support@riside.com'
 ZOOM = os.environ.get('ZOOM_LINK', 'https://zoom.us/j/87959078499')
+MEETING_ID, PASSCODE = '879 5907 8499', '209561'
+PASS_NOTE = '<p style="background:#f6f1e4;border-radius:8px;padding:10px 14px">If Zoom asks for it, the <b>Meeting ID is %s</b> and the <b>passcode is %s</b>.</p>' % (MEETING_ID, PASSCODE)
 STATE = 'dash/feed/email_state.json'
 ADDR = 'Riside Learning, 2550 Van Ness Ave, San Francisco, CA 94109'
 # weekday -> (hour ET, class name, agenda)
@@ -46,11 +48,11 @@ import urllib.parse
 
 def gcal(t):
     f = lambda x: x.astimezone(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Free+AI+class+(Riside)&dates=%s/%s&details=%s' % (f(t), f(t + dt.timedelta(hours=1)), urllib.parse.quote('Join: ' + ZOOM))
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Free+AI+class+(Riside)&dates=%s/%s&details=%s' % (f(t), f(t + dt.timedelta(hours=1)), urllib.parse.quote('Join: ' + ZOOM + ' (passcode ' + PASSCODE + ')'))
 
 def ocal(t):
     f = lambda x: x.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    return 'https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=Free+AI+class+(Riside)&startdt=%s&enddt=%s&body=%s' % (f(t), f(t + dt.timedelta(hours=1)), urllib.parse.quote('Join: ' + ZOOM))
+    return 'https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=Free+AI+class+(Riside)&startdt=%s&enddt=%s&body=%s' % (f(t), f(t + dt.timedelta(hours=1)), urllib.parse.quote('Join: ' + ZOOM + ' (passcode ' + PASSCODE + ')'))
 
 def next_class(after):
     for k in range(8):
@@ -79,20 +81,20 @@ def build(kind, name, t, agenda, cname):
                  p('We will email you the Zoom link the day before and again an hour before it starts.') + sign))
     if kind == 'daybefore':
         return ('Tomorrow: your free AI class (%s)' % t.strftime('%a %-I:%M %p ET'),
-            wrap(p('Hi %s,' % n) + p('Your free class is tomorrow:') + p(when) + btn(ZOOM, 'Zoom link for tomorrow') + page_link + agenda_html(agenda) +
+            wrap(p('Hi %s,' % n) + p('Your free class is tomorrow:') + p(when) + btn(ZOOM, 'Zoom link for tomorrow') + PASS_NOTE + page_link + agenda_html(agenda) +
                  p('Have a phone or laptop with the Zoom app (or just a browser). Cannot make it? Reply and we will move you to another time.') + sign))
     if kind == 'hour':
         return ('Starting in 1 hour: your free AI class (Zoom link inside)',
-            wrap(p('Hi %s,' % n) + p('Your free class starts in about an hour, at %s.' % t.strftime('%-I:%M %p ET')) + btn(ZOOM, 'Join on Zoom') +
+            wrap(p('Hi %s,' % n) + p('Your free class starts in about an hour, at %s.' % t.strftime('%-I:%M %p ET')) + btn(ZOOM, 'Join on Zoom') + PASS_NOTE +
                  p('Tip: click it a few minutes early so you are not rushing. Grab a glass of water and bring one question.') + sign))
     if kind == 'live':
         return ('We are live now: join your free AI class',
-            wrap(p('Hi %s,' % n) + p('Class is starting. Click here and come right in, even if you are a few minutes late:') + btn(ZOOM, 'Join the class now') + sign))
+            wrap(p('Hi %s,' % n) + p('Class is starting. Click here and come right in, even if you are a few minutes late:') + btn(ZOOM, 'Join the class now') + PASS_NOTE + sign))
     if kind == 'after':
         nt = next_class(t + dt.timedelta(hours=2))
         return ('Thanks for stopping by, or we missed you',
             wrap(p('Hi %s,' % n) + p('If you joined us, thank you, we hope it was useful. If life got in the way, no problem at all.') +
-                 p('Our next free class is:') + p('<b>%s</b>' % fmt(nt)) + btn(ZOOM, 'Join the next class') +
+                 p('Our next free class is:') + p('<b>%s</b>' % fmt(nt)) + btn(ZOOM, 'Join the next class') + PASS_NOTE +
                  p('Just reply with "yes" and we will keep your seat. Any questions, reply here and a real person will answer.') + sign))
 
 def send(to, subject, body):
