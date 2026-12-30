@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c2340">
+<title>TVET-IS Saint Lucia | Working concept by Kalimba</title>
+<style>:root{--bg:#f4f7fb;--card:#fff;--ink:#0f1b2d;--ink2:#41526b;--mut:#6b7a90;--line:#e2e8f1;--pri:#0b63b6;--pri2:#0a4f92;--sky:#66c4f0;--gold:#f4c20d;--ok:#13855c;--okb:#e5f5ee;--warn:#a36200;--warnb:#fff3dc;--bad:#c0392b;--badb:#fdeceb;--acc:#5b3fd1;--accb:#efebff;--r:14px;--sh:0 1px 2px rgba(16,32,60,.06),0 4px 16px rgba(16,32,60,.06)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri)}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.rail{background:#0c2340;color:#dce7f5;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}
+.brand .lg{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--sky),var(--pri));display:grid;place-items:center;position:relative;overflow:hidden}
+.brand .lg:after{content:"";position:absolute;left:9px;right:9px;bottom:7px;height:13px;background:var(--gold);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.brand .lg:before{content:"";position:absolute;left:13px;right:13px;bottom:7px;height:20px;background:#0c2340;clip-path:polygon(50% 0,100% 100%,0 100%);z-index:1;opacity:.9}
+.brand b{display:block;font-size:15px;color:#fff}.brand small{color:#9fb3cc;font-size:11.5px}
+.rail button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#c6d4e6;padding:9px 10px;border-radius:9px;text-align:left;font-size:14px}
+.rail button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rail button:hover{background:#15335a;color:#fff}.rail button.on{background:#1d4374;color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.rail .sp{flex:1}.rail .more{display:none}.rail button.hid{display:none!important}.btn.fbtn{display:none}.rail .note{font-size:11.5px;color:#8ea4bf;padding:8px 10px;border-top:1px solid #1c3657;margin-top:6px}
+main{min-width:0}
+.top{position:sticky;top:0;z-index:20;background:rgba(244,247,251,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 22px}
+.top h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}.top .sub{color:var(--mut);font-size:12.5px}
+.top .gap{flex:1}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#eef2f8;color:var(--ink2);white-space:nowrap}
+.pill.ok{background:var(--okb);color:var(--ok)}.pill.warn{background:var(--warnb);color:var(--warn)}.pill.bad{background:var(--badb);color:var(--bad)}.pill.acc{background:var(--accb);color:var(--acc)}.pill.pri{background:#e4f0fb;color:var(--pri2)}
+.sample{font-size:11.5px;background:#fff6d6;color:#7a5a00;border:1px solid #f3dd8a;padding:3px 8px;border-radius:99px;white-space:nowrap}
+select.role{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;font-size:13px}
+.view{display:none;padding:20px 22px 60px;max-width:1280px}.view.on{display:block}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}.g21{grid-template-columns:2fr 1fr}.g12{grid-template-columns:1fr 1.4fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.card h3{margin:0 0 10px;font-size:15px}.card h3 small{font-weight:500;color:var(--mut);font-size:12.5px;margin-left:6px}
+.kpi .l{font-size:12.5px;color:var(--mut)}.kpi .v{font-size:28px;font-weight:750;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kpi .s{font-size:12.5px;color:var(--ink2)}
+.how{background:#f0f6fd;border:1px solid #d4e5f7;border-radius:12px;padding:10px 12px;font-size:13px;color:#24476f;margin:0 0 14px}
+.how b{color:#0b3f73}
+.row{display:flex;gap:10px;align-items:center}.row.sb{justify-content:space-between}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.mut{color:var(--mut)}.small{font-size:12.5px}.num{font-variant-numeric:tabular-nums}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13.5px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#c5d2e3}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:var(--pri2)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--pri)}.btn.bad{color:var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:8px;border-bottom:1px solid #eef2f7;vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:#f6f9fd}
+.tablewrap{overflow:auto;max-height:520px}
+.inp{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
+.seg{display:inline-flex;background:#eaf0f7;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}.seg button{border:0;background:none;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.bar{height:8px;background:#e9eef5;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.hb{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.hb .bar{height:12px}
+.chip{display:inline-block;font-size:11.5px;padding:2px 7px;border-radius:6px;background:#eef2f8;color:var(--ink2);margin:1px}
+.match{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:#fff}
+.match .sc{font-size:22px;font-weight:750}
+.cmp{display:grid;grid-template-columns:120px 1fr 1fr;gap:4px 10px;font-size:13px}.cmp .h{color:var(--mut);font-size:12px}.cmp .d{background:#fff3dc;border-radius:4px;padding:0 4px}
+.cert{border:2px solid #0c2340;border-radius:12px;padding:18px;background:linear-gradient(180deg,#fff,#f6f9ff);position:relative}
+.cert .seal{position:absolute;right:16px;top:16px;width:64px;height:64px;border-radius:50%;border:3px solid var(--gold);display:grid;place-items:center;font-size:9px;font-weight:800;color:#0c2340;text-align:center;line-height:1.15;letter-spacing:-.02em;background:#fff}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+pre.code{background:#0d1726;color:#d7e3f4;border-radius:12px;padding:12px;overflow:auto;max-height:420px;font-size:12px;margin:0}
+.unit{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eef2f7;font-size:13.5px}
+.log{font-size:12.5px;max-height:320px;overflow:auto}.log div{padding:6px 0;border-bottom:1px dashed #e6ecf3}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#0c2340;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.3s;z-index:200;max-width:min(560px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.sheet-bg{position:fixed;inset:0;background:rgba(12,35,64,.38);z-index:100;display:none}.sheet-bg.on{display:block}
+.sheet{position:fixed;right:0;top:0;bottom:0;width:min(560px,100vw);background:#fff;z-index:101;transform:translateX(100%);transition:.28s;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.15)}
+.sheet.on{transform:none}.sheet .hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}.sheet .bd{padding:16px 18px;overflow:auto;flex:1}
+.sheet .hd .t{font-weight:700;font-size:17px}.x{border:0;background:#eef2f8;border-radius:9px;width:32px;height:32px;font-size:18px;line-height:1}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--ok)}.dot.off{background:var(--bad)}
+.req{font-size:13px}.req td:first-child{width:46%}
+.flowx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px}.flowx span{background:#eef4fb;border:1px solid #d6e4f3;border-radius:8px;padding:4px 8px}.flowx i{color:var(--mut);font-style:normal}
+/* intro */
+#intro{position:fixed;inset:0;z-index:500;background:#071528;color:#fff;display:flex;flex-direction:column;overflow:hidden}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .cap{position:absolute;left:50%;bottom:max(18px,4vh);transform:translateX(-50%);width:min(860px,94vw);text-align:center;background:rgba(7,21,40,.86);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px}
+#intro .cap .k{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px;min-height:18px}
+#intro .cap .t{font-size:clamp(16px,2.2vw,23px);line-height:1.4;font-weight:600;cursor:pointer}
+#intro .ctl{position:absolute;right:18px;top:16px;display:flex;gap:8px}
+#intro .ctl button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 14px;font-weight:600}
+#intro .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);width:0}
+#intro .ttl{position:absolute;left:18px;top:24px;font-weight:700;font-size:14px;opacity:.85;max-width:calc(100% - 120px)}
+.pulse{animation:pl 1.4s ease-in-out 4}@keyframes pl{0%,100%{box-shadow:0 0 0 0 rgba(11,99,182,.5)}60%{box-shadow:0 0 0 10px rgba(11,99,182,0)}}
+@media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g3,.g21,.g12{grid-template-columns:1fr}}
+@media(max-width:760px){
+ .rail .mx{display:none}.rail .more{display:flex}.btn.fbtn{display:inline-flex}.fwrap:not(.open) .fsel{display:none}.fwrap{gap:8px}.fsel{width:100%}
+ .app{grid-template-columns:1fr}
+ .rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;flex-direction:row;padding:4px;overflow-x:auto;z-index:50;gap:0}
+ .rail .brand,.rail .sp,.rail .note{display:none}
+ .rail{justify-content:space-around}.rail button{flex:1;flex-direction:column;gap:3px;font-size:11px;padding:8px 2px;min-width:0;text-align:center;align-items:center}.rail button svg{width:22px;height:22px}.rail button.on{box-shadow:inset 0 3px 0 var(--gold)}
+ .view{padding:14px 12px 90px}.top{padding:8px 12px;flex-wrap:wrap}.top .sub{display:none}
+ .g2,.g4{grid-template-columns:1fr}.hb{grid-template-columns:110px 1fr 46px}
+ .cmp{grid-template-columns:90px 1fr 1fr}
+ .kpi .v{font-size:24px}
+ table{font-size:12.5px}
+}
+.grid>*{min-width:0}.btn{white-space:nowrap}
+.ro{font-size:12.5px;color:var(--warn);background:var(--warnb);border-radius:8px;padding:4px 8px;display:inline-block}
+@media(max-width:760px){.top h1{font-size:16px;width:100%}.top .gap{display:none}select.role{font-size:12.5px;max-width:58vw}.rail{padding-bottom:max(4px,env(safe-area-inset-bottom))}}
+
+@media(max-width:760px){
+ .toast{bottom:84px}
+ table.rsp thead{display:none}table.rsp,table.rsp tbody{display:block}
+ table.rsp tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+ table.rsp td{display:block;border:0;padding:0}
+ table.rsp td.c2{grid-column:1/-1}
+ .tablewrap.rspw{max-height:none;overflow:visible}
+ #lq{flex-basis:100%}
+ .rail button span{font-size:10.5px;line-height:1.15}
+}
+
+.phx{display:none}
+@media(max-width:760px){table.rsp td.ph{display:none}.phx{display:inline}table.rsp td:last-child:not(.c2){align-self:center;justify-self:end}}
+
+@media(max-width:760px){
+ .sheet .pill,.view .pill{white-space:normal;max-width:100%}
+ table.lbl thead{display:none}table.lbl,table.lbl tbody{display:block}
+ table.lbl tr{display:block;padding:10px 2px;border-bottom:1px solid var(--line)}
+ table.lbl td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}
+ table.lbl td:first-child{display:block;text-align:left;font-weight:600}
+ table.lbl td[data-label]::before{content:attr(data-label);color:var(--mut);font-weight:500;text-align:left}
+ table.lbl td:empty{display:none}
+ .lbl .bar{flex:1;max-width:50%}
+}
+
+@media(max-width:760px){.tablewrap{max-height:none;overflow:visible}}
+
+@media(max-width:760px){table.perm td:has(> span.mut:only-child){display:none}}
+</style>
+</head>
+<body>
+<div id="intro" aria-label="Introduction">
+  <canvas id="icv"></canvas>
+  <div class="ttl">TVET-IS · Saint Lucia · working concept</div>
+  <div class="ctl"><button id="iSkip">Skip</button></div>
+  <div class="cap" id="iCap"><div class="k" id="iK"></div><div class="t" id="iT"></div><div id="iNav"></div></div>
+</div>
+<div class="app">
+  <nav class="rail" id="rail">
+    <div class="brand"><div class="lg"></div><div><b>TVET-IS</b><small>Saint Lucia · SLCTVET</small></div></div>
+    <button data-v="dash" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button>
+    <button data-v="learners"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.4.6 4 2.8 4 6"/></svg><span>Learners</span></button>
+    <button data-v="inst" class="mx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Institutions</span></button>
+    <button data-v="cert"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg><span>Certification</span></button>
+    <button data-v="wbl"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Apprenticeships</span></button>
+    <button data-v="grad" class="mx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Graduates</span></button>
+    <button data-v="api" class="mx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg><span>Integration</span></button>
+    <button data-v="gov" class="mx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg><span>Governance</span></button>
+    <button data-v="reqs" class="mx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>ToR map</span></button>
+    <button id="moreBtn" class="more"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>More</span></button>
+    <div class="sp"></div>
+    <div class="note">Working concept by Kalimba for the CARDTP TVET-IS assignment (LC-DPS-577779-CS-QCBS). All people and figures are fictional sample data.</div>
+  </nav>
+  <main>
+    <div class="top">
+      <div><h1 id="vTitle">Overview</h1><div class="sub" id="vSub"></div></div>
+      <div class="gap"></div>
+      <span class="pill" id="net"><span class="dot"></span> Online</span>
+      <select class="role" id="role" aria-label="Signed-in role">
+        <option value="council">SLCTVET officer (national)</option>
+        <option value="registrar">Registrar · NSDC</option>
+        <option value="assessor">Assessor · NSDC</option>
+        <option value="verifier">Internal verifier · NSDC</option>
+        <option value="employer">Employer · Palm Coast Resort</option>
+        <option value="auditor">Auditor (read only)</option>
+      </select>
+      <span class="sample">Sample data</span>
+    </div>
+    <section class="view on" id="v-dash"></section>
+    <section class="view" id="v-learners"></section>
+    <section class="view" id="v-inst"></section>
+    <section class="view" id="v-cert"></section>
+    <section class="view" id="v-wbl"></section>
+    <section class="view" id="v-grad"></section>
+    <section class="view" id="v-api"></section>
+    <section class="view" id="v-gov"></section>
+    <section class="view" id="v-reqs"></section>
+  </main>
+</div>
+<div class="sheet-bg" id="sbg"></div>
+<aside class="sheet" id="sheet" aria-modal="true" role="dialog"><div class="hd"><div class="grow" id="shT"></div><button class="x" id="shX" aria-label="Close">×</button></div><div class="bd" id="shB"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>'use strict';
+/* TVET-IS Saint Lucia: working concept. All records are fictional sample data generated in the browser. */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function rng(seed){let s=seed>>>0;return()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20261230),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
+const TODAY=new Date('2026-12-30T10:00:00');
+const dstr=d=>d.toISOString().slice(0,10);
+const nowStr=()=>{const d=new Date();return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+
+/* ---------- reference data ---------- */
+const QW={Castries:66,'Gros Islet':28,Babonneau:16,'Anse La Raye':6,Canaries:2,'Soufrière':8,Choiseul:6,Laborie:7,'Vieux Fort':16,Micoud:16,Dennery:13};
+const wq=()=>{let x=R()*184;for(const k in QW){x-=QW[k];if(x<=0)return k}return 'Castries'};
+const QUARTERS=['Castries','Gros Islet','Babonneau','Anse La Raye','Canaries','Soufrière','Choiseul','Laborie','Vieux Fort','Micoud','Dennery'];
+const INST=[
+ {id:'SALCC',n:'Sir Arthur Lewis Community College',q:'Castries',type:'Tertiary',acc:'Approved centre',exp:'2028-06-30'},
+ {id:'NSDC',n:'National Skills Development Centre',q:'Castries',type:'Skills centre',acc:'Approved centre',exp:'2027-09-30'},
+ {id:'VFC',n:'Vieux Fort Comprehensive Secondary (TVET)',q:'Vieux Fort',type:'Secondary',acc:'Approved centre',exp:'2027-03-31'},
+ {id:'BAB',n:'Babonneau Secondary (TVET)',q:'Babonneau',type:'Secondary',acc:'Renewal due',exp:'2027-02-15'},
+ {id:'GIS',n:'Gros Islet Skills Centre',q:'Gros Islet',type:'Skills centre',acc:'Approved centre',exp:'2028-01-31'},
+ {id:'SOU',n:'Soufrière Training Centre',q:'Soufrière',type:'Skills centre',acc:'Provisional',exp:'2027-05-31'}];
+const SECT=[
+ {id:'HOS',n:'Hospitality & tourism',c:'#0b63b6'},{id:'CON',n:'Construction',c:'#c77700'},{id:'AUT',n:'Automotive',c:'#5b3fd1'},
+ {id:'ICT',n:'ICT',c:'#13855c'},{id:'AGR',n:'Agriculture',c:'#6a8f1f'},{id:'BEA',n:'Beauty & wellness',c:'#c2418a'},{id:'CAR',n:'Care & education',c:'#2a8fa8'}];
+const PROG=[
+ {id:'FBS2',n:'Food and Beverage Service',lvl:2,s:'HOS',code:'CCHTH20213',inst:['SALCC','NSDC','GIS','SOU'],units:['Provide food and beverage service','Prepare and serve non-alcoholic beverages','Handle guest complaints','Comply with workplace hygiene','Work-based learning (240 h)']},
+ {id:'CFP2',n:'Commercial Food Preparation',lvl:2,s:'HOS',code:'CCHTH20313',inst:['SALCC','NSDC','VFC','GIS'],units:['Prepare stocks, sauces and soups','Prepare meat, poultry and fish dishes','Prepare pastry and desserts','Apply food safety controls','Work-based learning (240 h)']},
+ {id:'CAR2',n:'Carpentry',lvl:2,s:'CON',code:'CCBCN20412',inst:['NSDC','VFC','BAB'],units:['Read and interpret drawings','Construct timber frames','Install doors and windows','Work safely at heights','Work-based learning (240 h)']},
+ {id:'ELE2',n:'Electrical Installation',lvl:2,s:'CON',code:'CCBCN20812',inst:['SALCC','NSDC','VFC'],units:['Install wiring systems','Install protective devices','Test and inspect installations','Apply electrical safety rules','Work-based learning (240 h)']},
+ {id:'MVR2',n:'Motor Vehicle Repair',lvl:2,s:'AUT',code:'CCMVM20206',inst:['NSDC','VFC'],units:['Service engine systems','Repair braking systems','Diagnose electrical faults','Work-based learning (240 h)']},
+ {id:'CSS2',n:'Computer Systems Support',lvl:2,s:'ICT',code:'CCICT20511',inst:['SALCC','BAB','GIS'],units:['Install and configure hardware','Install operating systems','Support end users','Maintain network connectivity','Work-based learning (240 h)']},
+ {id:'CRP1',n:'Crop Production',lvl:1,s:'AGR',code:'CCAGR10115',inst:['BAB','SOU'],units:['Prepare land for planting','Plant and maintain crops','Harvest and store produce']},
+ {id:'COS2',n:'Cosmetology',lvl:2,s:'BEA',code:'CCBTY20108',inst:['NSDC','GIS'],units:['Perform facial treatments','Perform manicure and pedicure','Apply make-up','Maintain salon hygiene','Work-based learning (240 h)']},
+ {id:'ECD2',n:'Early Childhood Development',lvl:2,s:'CAR',code:'CCECD20212',inst:['SALCC','SOU'],units:['Support child development','Plan play-based activities','Maintain a safe environment','Work with families','Work-based learning (240 h)']}];
+const FN_F=['Aaliyah','Shanice','Kezia','Tamara','Nadia','Jenelle','Sherlyn','Makeda','Anya','Kristal','Danielle','Leandra','Shania','Gabrielle','Ruth','Marisa','Tricia','Natalie','Kimisha','Zara'];
+const FN_M=['Jevon','Kerwin','Marlon','Shervon','Darren','Tevin','Andre','Kendell','Rashad','Shem','Jabari','Curtis','Dwayne','Elvis','Jomo','Nathaniel','Ricky','Travis','Ozzie','Kareem'];
+const SUR=['Joseph','Charles','St. Rose','Alexander','Emmanuel','Edward','Felix','Augustin','Jn Baptiste','Louis','Mathurin','Pierre','Francis','Henry','Polius','Hippolyte','Gustave','Faucher','Lubin','Montoute','Auguste','Lionel','Jules','Remy','Anthony','Isidore','Desir','Leon'];
+const EMP=[
+ {id:'E01',n:'Palm Coast Resort',s:'HOS',q:'Gros Islet'},{id:'E02',n:'Pitons View Hotel',s:'HOS',q:'Soufrière'},{id:'E03',n:'Reduit Bay Suites',s:'HOS',q:'Gros Islet'},
+ {id:'E04',n:'Island Build Contractors',s:'CON',q:'Castries'},{id:'E05',n:'Southern Grid Electrical',s:'CON',q:'Castries'},{id:'E06',n:'South Coast Motors',s:'AUT',q:'Vieux Fort'},
+ {id:'E07',n:'Castries Auto Centre',s:'AUT',q:'Castries'},{id:'E08',n:'Caribbean Tech Support Ltd',s:'ICT',q:'Castries'},{id:'E09',n:'Helpdesk Hub Ltd',s:'ICT',q:'Castries'},
+ {id:'E10',n:'Belle Vue Salon & Spa',s:'BEA',q:'Gros Islet'},{id:'E11',n:'Little Stars Day Care',s:'CAR',q:'Castries'},{id:'E12',n:'Hilltop Pre-School',s:'CAR',q:'Castries'}];
+const EMPBY=s=>EMP.filter(e=>e.s===s);
+const pById=id=>PROG.find(p=>p.id===id),iById=id=>INST.find(i=>i.id===id),sById=id=>SECT.find(s=>s.id===id),eById=id=>EMP.find(e=>e.id===id);
+
+/* ---------- generate learners ---------- */
+const L=[];let seq=10421;
+function nic(){return ri(10,99)+''+ri(1000000,9999999)}
+for(let n=0;n<1840;n++){
+  const p=pick(PROG),sx=(p.s==='CON'||p.s==='AUT')?(R()<.14?'F':'M'):(p.s==='BEA'||p.s==='CAR')?(R()<.9?'F':'M'):(R()<.55?'F':'M');
+  const cohort=pick([2024,2024,2025,2025,2025,2026,2026,2026]);
+  const by=cohort-ri(16,27),dob=new Date(Date.UTC(by,ri(0,11),ri(1,28)));
+  const inst=pick(p.inst);
+  const u=p.units.map(()=>'nys');
+  let status='Enrolled';
+  const finished=cohort<2026;
+  if(finished){if(R()<.11)status='Withdrawn';else status='Completed'}
+  const done=status==='Completed'?p.units.length:status==='Withdrawn'?ri(0,2):ri(0,p.units.length-1);
+  for(let k=0;k<done;k++)u[k]='c';
+  const l={id:'SLU-TV-'+(seq++),fn:sx==='F'?pick(FN_F):pick(FN_M),sn:pick(SUR),sx,dob:dstr(dob),nic:nic(),q:wq(),inst,prog:p.id,sect:p.s,cohort,status,units:u,certs:[],wbl:null,out:null,consent:R()<.93,hist:[{t:cohort+'-09-0'+ri(1,8),w:'Enrolment imported from '+inst,by:'system'}],emis:R()<.88?'EMIS-'+ri(200000,299999):null};
+  if(status==='Completed'){R();const cid='CVQ-'+cohort+'-'+p.id+'-'+String(ri(1000,9999));l.certs.push({id:cid,prog:p.id,date:(cohort+1)+'-0'+ri(6,8)+'-1'+ri(0,9)})}
+  if(p.units.some(x=>x.startsWith('Work-based'))&&(status!=='Enrolled'||R()<.5)){const es=EMPBY(p.s);if(es.length){const hrs=status==='Completed'?240:status==='Withdrawn'?ri(0,120):ri(20,236);l.wbl={emp:pick(es).id,hrs,req:240,mentor:pick(['M. Joseph','S. Felix','D. Charles','R. Pierre','K. Louis']),eval:hrs>=240?pick([4,4,5,5,3]):null}}}
+  if(status==='Completed'){const r=R();const empRate={HOS:.78,CON:.72,AUT:.7,ICT:.74,AGR:.52,BEA:.6,CAR:.68}[p.s];l.out=r<empRate?{m:(m=>cohort>=2025?3:m)(pick([3,6,6,12])),st:R()<.82?'Employed':'Self-employed',sect:R()<.8?p.s:pick(SECT).id,wage:pick(['EC$1,200-1,800','EC$1,800-2,500','EC$2,500-3,500']),src:R()<.7?'LMIS match (NIC contributions)':'Tracer survey'}:(r<empRate+.12?{st:'Further study',src:'EMIS match'}:{st:'Not working',src:'Tracer survey'})}
+  L.push(l)}
+{const h=L[37],p=pById('CFP2');Object.assign(h,{fn:'Shanice',sn:'Joseph',sx:'F',dob:'2005-05-09',q:'Castries',inst:'NSDC',prog:'CFP2',sect:'HOS',cohort:2026,status:'Enrolled',units:p.units.map((u,k)=>k<2?'c':'nys'),certs:[],out:null,consent:true,wbl:{emp:'E01',hrs:160,req:240,mentor:'M. Joseph',eval:null}});h.hist=[{t:'2026-09-03',w:'Enrolment imported from NSDC',by:'system'}]}
+const lById=id=>L.find(l=>l.id===id);
+const EMPN=L.filter(l=>l.status==='Completed'&&l.out&&(l.out.st==='Employed'||l.out.st==='Self-employed')).length;
+
+/* ---------- personnel ---------- */
+const STAFF=[];
+INST.forEach(i=>{const n={SALCC:9,NSDC:8,VFC:5,BAB:4,GIS:4,SOU:3}[i.id];for(let k=0;k<n;k++){const sx=R()<.5?'F':'M';const p=pick(PROG.filter(p=>p.inst.includes(i.id)));const m=ri(-1,30);const ex=new Date(TODAY);ex.setMonth(ex.getMonth()+m);STAFF.push({n:(sx==='F'?pick(FN_F):pick(FN_M))+' '+pick(SUR),inst:i.id,role:pick(['Instructor','Instructor','Instructor / assessor','Internal verifier']),prog:p.id,lic:'A-'+ri(1000,9999),exp:dstr(ex)})}});
+
+/* ---------- state + audit ---------- */
+const S={role:'council',online:true,queue:[],audit:[],filt:{y:'all',s:'all',x:'all',i:'all'},batch:null,certIssued:[]};
+const ROLE={council:'SLCTVET officer',registrar:'Registrar, NSDC',assessor:'Assessor, NSDC',verifier:'Internal verifier, NSDC',employer:'Employer, Palm Coast Resort',auditor:'Auditor'};
+const CENTRE={registrar:'NSDC',assessor:'NSDC',verifier:'NSDC'};const inScope=l=>!CENTRE[S.role]||l.inst===CENTRE[S.role];
+const CAN={
+ importBatch:r=>r==='council'||r==='registrar',
+ decideMatch:r=>r==='council'||r==='registrar',
+ markUnit:r=>r==='assessor',
+ ivSign:r=>r==='verifier',
+ verifySign:r=>r==='council',
+ issueCert:r=>r==='council',
+ logHours:r=>r==='employer'||r==='council',
+ exportData:r=>r!=='employer'};
+function audit(what,before,after,obj,read){S.audit.unshift({t:dstr(TODAY)+' '+nowStr(),who:ROLE[S.role],what,obj:obj||'',before:before??'',after:after??'',read:!!read});if(!S.online&&!read){S.queue.push(what);netUI()}renderAuditBadge()}
+function renderAuditBadge(){const e=$('#auditN');if(e)e.textContent=S.audit.length}
+function deny(act){toast('Your role ('+ROLE[S.role]+') cannot '+act+'. Switch role at the top right.');}
+
+/* ---------- ui helpers ---------- */
+let tt;function toast(m){const t=$('#toast');t.innerHTML=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3600)}
+function sheet(title,body){$('#shT').innerHTML=title;$('#shB').innerHTML=body;$('#sheet').classList.add('on');$('#sbg').classList.add('on');$('#shB').scrollTop=0}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sbg').classList.remove('on')}
+$('#shX').onclick=closeSheet;$('#sbg').onclick=closeSheet;addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+function download(name,text,type){const b=new Blob([text],{type:type||'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const age=dob=>{const d=new Date(dob);if(isNaN(d))return '?';let a=TODAY.getFullYear()-d.getFullYear();if(TODAY<new Date(TODAY.getFullYear(),d.getMonth(),d.getDate()))a--;return a};
+const statusPill=s=>`<span class="pill ${s==='Completed'?'ok':s==='Withdrawn'?'bad':'pri'}">${s}</span>`;
+const how=t=>`<div class="how"><b>How this works:</b> ${t}</div>`;
+
+/* ---------- navigation ---------- */
+const TITLES={dash:['Overview','National TVET picture, computed live from learner records'],learners:['Learners','One national record per learner, from enrolment to first job'],inst:['Institutions & programmes','Approved centres, CVQ programmes, instructors and assessor licences'],cert:['Assessment & certification','Competency sign-off, verification and tamper-proof certificates'],wbl:['Apprenticeships & work-based learning','Placements, hours and employer evaluations'],grad:['Graduate tracking','Where graduates go: work, study, wages, skills gaps'],api:['Integration','EMIS, LMIS, Social Registry and awarding-body links'],gov:['Governance & handover','Roles, audit, privacy, backup, cost of ownership, source code'],reqs:['Terms of reference map','Every scope item and where to see it']};
+function labelTables(){$$('.view.on table:not(.rsp)').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.classList.add('lbl');t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((td,k)=>{if(k&&h[k])td.setAttribute('data-label',h[k])}))})}
+let cur='dash';
+function go(v){if(S.role==='employer'&&!EMPTABS.includes(v))v='wbl';cur=v;$$('#rail button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#moreBtn').classList.toggle('on',['inst','grad','api','gov','reqs'].includes(v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$('#vTitle').textContent=TITLES[v][0];$('#vSub').textContent=TITLES[v][1];(RENDER[v]||(()=>{}))();labelTables();scrollTo(0,0);history.replaceState(null,'','#'+v)}
+$$('#rail button[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('#role').onchange=e=>{S.role=e.target.value;audit('Signed in as '+ROLE[S.role],null,null,'',true);applyRole();toast('Now signed in as <b>'+ROLE[S.role]+'</b>. Screens and buttons follow this role.');go(cur)};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();closeSheet();go(a.dataset.go)}const l=e.target.closest('[data-l]');if(l){openLearner(l.dataset.l)}});
+
+const EMPTABS=['wbl','cert'];
+function applyRole(){const e=S.role==='employer';$$('#rail button[data-v]').forEach(b=>b.classList.toggle('hid',e&&!EMPTABS.includes(b.dataset.v)));$('#moreBtn').classList.toggle('hid',e);if(e&&!EMPTABS.includes(cur))go('wbl')}
+$('#moreBtn').onclick=()=>{sheet('<div class="t">More</div>',['inst','grad','api','gov','reqs'].map(v=>`<button class="btn" style="width:100%;justify-content:flex-start;margin-bottom:8px;padding:12px;white-space:normal;text-align:left;display:block" data-go="${v}">${TITLES[v][0]}<div class="small mut" style="font-weight:400">${TITLES[v][1]}</div></button>`).join(''))};
+/* ---------- filters ---------- */
+function visibleLearners(){const f=S.filt;return L.filter(l=>(f.y==='all'||l.cohort==+f.y)&&(f.s==='all'||l.sect===f.s)&&(f.x==='all'||l.sx===f.x)&&(f.i==='all'||l.inst===f.i)&&inScope(l)&&(S.role!=='employer'||(l.wbl&&l.wbl.emp==='E01')))}
+function filterBar(){const f=S.filt;const o=(v,t,s)=>`<option value="${v}" ${s==v?'selected':''}>${t}</option>`;
+ const nf=['y','s','x','i'].filter(k=>f[k]!=='all').length;return `<div class="row wrap fwrap" style="margin-bottom:14px"><button class="btn fbtn" onclick="this.parentNode.classList.toggle('open')">Filters${nf?' ('+nf+')':''}</button><button class="btn fbtn" onclick="this.parentNode.querySelector('.expCsv').click()">Export CSV</button>
+ <select class="inp fsel" data-f="y">${o('all','All cohorts',f.y)}${[2024,2025,2026].map(y=>o(y,'Cohort '+y,f.y)).join('')}</select>
+ <select class="inp fsel" data-f="s">${o('all','All sectors',f.s)}${SECT.map(s=>o(s.id,s.n,f.s)).join('')}</select>
+ <select class="inp fsel" data-f="x">${o('all','All learners',f.x)}${o('F','Female',f.x)}${o('M','Male',f.x)}</select>
+ <select class="inp fsel" data-f="i">${o('all','All institutions',f.i)}${INST.map(i=>o(i.id,i.n,f.i)).join('')}</select>
+ ${CENTRE[S.role]?'<span class="pill warn">'+ROLE[S.role].split(',')[0]+' view: NSDC learners only</span>':''}${S.role==='employer'?'<span class="pill warn">Employer view: your apprentices only</span>':''}
+ <span class="grow"></span><button class="btn expCsv fsel">Export CSV</button></div>`}
+function bindFilters(rr){const root=$('#v-'+cur);root.querySelectorAll('[data-f]').forEach(s=>s.onchange=()=>{S.filt[s.dataset.f]=s.value;rr()});const x=root.querySelector('.expCsv');if(x)x.onclick=()=>{if(!CAN.exportData(S.role))return deny('export learner data');const v=visibleLearners();const head=['learner_id','first_name','surname','sex','date_of_birth','quarter','institution','programme','cvq_level','cohort','status','units_competent','units_total','certificate_ids','wbl_hours','outcome'];
+ const rows=v.map(l=>{const p=pById(l.prog);return[l.id,l.fn,l.sn,l.sx,l.dob,l.q,l.inst,p.n,p.lvl,l.cohort,l.status,l.units.filter(u=>u==='c').length,p.units.length,l.certs.map(c=>c.id).join(' '),l.wbl?l.wbl.hrs:'',l.out?l.out.st:'']});
+ download('tvetis-learners-'+dstr(TODAY)+'.csv',[head,...rows].map(r=>r.map(csvCell).join(',')).join('\n'));audit('Exported '+v.length+' learner rows (CSV)','','filters: '+JSON.stringify(S.filt));toast('Exported '+fmt(v.length)+' rows. The export is logged in the audit trail.')}}
+
+/* ---------- OVERVIEW ---------- */
+const RENDER={};
+RENDER.dash=()=>{const v=visibleLearners();const enr=v.filter(l=>l.status==='Enrolled').length,comp=v.filter(l=>l.status==='Completed').length,wd=v.filter(l=>l.status==='Withdrawn').length;
+ const fin=comp+wd,certs=v.reduce((a,l)=>a+l.certs.length,0),emp=v.filter(l=>l.out&&(l.out.st==='Employed'||l.out.st==='Self-employed')).length;
+ const wblA=v.filter(l=>l.wbl&&l.status==='Enrolled').length;const fem=v.filter(l=>l.sx==='F').length;
+ const bySect=SECT.map(s=>{const a=v.filter(l=>l.sect===s.id);return{s,n:a.length,f:a.filter(l=>l.sx==='F').length}});const mx=Math.max(...bySect.map(x=>x.n),1);
+ const byQ=QUARTERS.map(q=>({q,n:v.filter(l=>l.q===q).length})).sort((a,b)=>b.n-a.n);const mq=Math.max(...byQ.map(x=>x.n),1);
+ const funnel=[['Finished a programme (completed or withdrew)',fin],['Completed with a CVQ certificate',comp],['In work (3 to 12 months after)',emp]];
+ $('#v-dash').innerHTML=filterBar()+how('every number on this page is counted from the individual learner records below it, so it always matches the registry. Change a filter and the whole page recounts. Click a sector bar to open the learners behind it.')+
+ `<div class="grid g4">
+  <div class="card kpi"><div class="l">Learners in the registry</div><div class="v">${fmt(v.length)}</div><div class="s">${pct(fem,v.length)}% female · ${fmt(enr)} currently enrolled</div></div>
+  <div class="card kpi"><div class="l">Completion rate</div><div class="v">${pct(comp,fin)}<small>%</small></div><div class="s">${fmt(comp)} completed, ${fmt(wd)} withdrew</div></div>
+  <div class="card kpi"><div class="l">CVQ certificates issued</div><div class="v">${fmt(certs)}</div><div class="s">sealed and checkable by any employer</div></div>
+  <div class="card kpi"><div class="l">Graduates in work</div><div class="v">${pct(emp,comp)}<small>%</small></div><div class="s">within 12 months · ${fmt(wblA)} learners on placement now</div></div></div>
+ <div class="grid g21" style="margin-top:14px"><div class="card"><h3>Enrolment by sector <small>bar = all learners, darker part = female</small></h3>${bySect.map(x=>`<div class="hb click" data-sect="${x.s.id}" style="cursor:pointer"><span>${x.s.n}</span><div class="bar" title="${x.f} female of ${x.n}"><i style="width:${x.n/mx*100}%;background:linear-gradient(90deg,${x.s.c} ${pct(x.f,x.n)}%,${x.s.c}66 ${pct(x.f,x.n)}%)"></i></div><b class="num" style="text-align:right">${fmt(x.n)}</b></div>`).join('')}</div>
+ <div class="card"><h3>From training to work</h3>${funnel.map((f,k)=>`<div style="margin:8px 0"><div class="row sb small"><span>${f[0]}</span><b class="num">${fmt(f[1])}</b></div><div class="bar"><i style="width:${pct(f[1],funnel[0][1])}%;background:${['#9db4d0','#0b63b6','#13855c'][k]}"></i></div></div>`).join('')}<p class="small mut" style="margin:10px 0 0">Work status comes from the LMIS match (NIC contributions) where the learner consented, otherwise from the 6 and 12-month tracer survey. <a href="#" data-go="grad">See graduates</a></p></div></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Learners by home quarter</h3>${byQ.map(x=>`<div class="hb"><span>${x.q}</span><div class="bar"><i style="width:${x.n/mq*100}%"></i></div><b class="num" style="text-align:right">${fmt(x.n)}</b></div>`).join('')}</div>
+ <div class="card"><h3>Needs attention</h3>${attention().map(a=>`<div class="unit"><span>${a.t}</span><button class="btn" data-go="${a.go}">${a.b}</button></div>`).join('')}</div></div>`;
+ bindFilters(RENDER.dash);$$('[data-sect]').forEach(e=>e.onclick=()=>{S.filt.s=e.dataset.sect;go('learners')})};
+function attention(){const exp=STAFF.filter(s=>(new Date(s.exp)-TODAY)/864e5<=90).length;const due=(S.cq||[]).filter(q=>!lById(q.lid).certs.length).length;const inst=INST.filter(i=>(new Date(i.exp)-TODAY)/864e5<=90).length;
+ return[{t:`<b>${S.batch?S.batch.rows.filter(r=>!r.dec).length:14}</b> rows in the NSDC enrolment file waiting for a decision`,go:'learners',b:'Review import'},{t:`<b>${due}</b> learners close to a CVQ award at NSDC (each centre has its own queue)`,go:'cert',b:'Award queue'},{t:`<b>${exp}</b> assessor licences expire within 90 days`,go:'inst',b:'See staff'},{t:`<b>${inst}</b> centre approval${inst===1?' is':'s'} due for renewal within 90 days`,go:'inst',b:'See centres'}]}
+
+/* ---------- LEARNERS + IMPORT ---------- */
+function jw(a,b){a=a.toLowerCase().replace(/[^a-z]/g,'');b=b.toLowerCase().replace(/[^a-z]/g,'');if(a===b)return 1;const m=Math.max(0,Math.floor(Math.max(a.length,b.length)/2)-1);const am=new Array(a.length).fill(false),bm=new Array(b.length).fill(false);let mt=0;for(let i=0;i<a.length;i++){for(let j=Math.max(0,i-m);j<Math.min(b.length,i+m+1);j++){if(!bm[j]&&a[i]===b[j]){am[i]=bm[j]=true;mt++;break}}}if(!mt)return 0;let t=0,k=0;for(let i=0;i<a.length;i++)if(am[i]){while(!bm[k])k++;if(a[i]!==b[k])t++;k++}const j=(mt/a.length+mt/b.length+(mt-t/2)/mt)/3;let p=0;while(p<4&&a[p]&&a[p]===b[p])p++;return j+p*.1*(1-j)}
+function matchScore(r,l){let s=0,why=[];const fn=jw(r.fn,l.fn),sn=jw(r.sn,l.sn);s+=fn*25+sn*30;why.push(`first name ${Math.round(fn*100)}% alike`,`surname ${Math.round(sn*100)}% alike`);
+ if(r.dob===l.dob){s+=25;why.push('same date of birth')}else if(r.dob&&l.dob&&r.dob.slice(0,4)===l.dob.slice(0,4)&&r.dob.slice(5)===l.dob.slice(8,10)+'-'+l.dob.slice(5,7)){s+=18;why.push('day and month swapped in date of birth')}
+ if(r.nic&&r.nic===l.nic){s+=20;why.push('same national ID')}else if(r.nic&&l.nic&&r.nic.slice(0,7)===l.nic.slice(0,7)){s+=10;why.push('national ID differs by one digit')}
+ return{s:Math.min(100,Math.round(s)),why}}
+function makeBatch(){const rows=[];const R2=rng(77);const base=L.filter(l=>l.inst==='NSDC'&&l.status==='Enrolled'&&l!==L[37]);
+ // 1-2: real duplicates with typos
+ const d1=L[37],d2=base[11],d3=base[19];
+ rows.push({fn:'Shanice',sn:'Josef',sx:'F',dob:d1.dob,nic:d1.nic,prog:'CFP2',src:'Same person as SLU-TV-10458, surname misspelled in the exam-entry sheet'});
+ rows.push({fn:d2.fn.slice(0,-1)+(d2.fn.slice(-1)==='a'?'ah':'e'),sn:d2.sn,sx:d2.sx,dob:d2.dob.slice(0,5)+d2.dob.slice(8,10)+'-'+d2.dob.slice(5,7),nic:d2.nic,prog:d2.prog,src:'Day and month swapped, first name typo'});
+ rows.push({fn:d3.fn,sn:d3.sn,sx:d3.sx,dob:'',nic:d3.nic.slice(0,8)+((+d3.nic.slice(8)+1)%10),prog:'ELE2',src:'Missing date of birth, ID typo'});
+ // sibling: same surname + address, different DOB/ID -> should NOT merge
+ const sb=base[25];let tw=sb.sx==='F'?pick(FN_F):pick(FN_M);while(tw===sb.fn)tw=sb.sx==='F'?pick(FN_F):pick(FN_M);rows.push({fn:tw,sn:sb.sn,sx:sb.sx,dob:sb.dob,nic:nic(),prog:sb.prog,src:'Likely a twin: same surname and birthday, different first name and ID'});
+ // invalid rows
+ rows.push({fn:'Kerwin',sn:'Desir',sx:'M',dob:'2031-04-02',nic:'1234',prog:'MVR2',src:'Date of birth in the future, ID too short'});
+ rows.push({fn:'',sn:'Mathurin',sx:'F',dob:'2008-02-11',nic:nic(),prog:'COS2',src:'First name blank'});
+ // clean new learners
+ for(let k=0;k<8;k++){const sx=R2()<.5?'F':'M';const p=pById(pick(['FBS2','CFP2','CAR2','ELE2','MVR2','COS2']));rows.push({fn:sx==='F'?pick(FN_F):pick(FN_M),sn:pick(SUR),sx,dob:dstr(new Date(Date.UTC(ri(2003,2010),ri(0,11),ri(1,28)))),nic:nic(),prog:p.id,src:'New learner'})}
+ rows.forEach((r,i)=>{r.n=i+1;r.issues=validate(r);r.cands=r.issues.some(x=>x.hard)?[]:L.map(l=>({l,...matchScore(r,l)})).filter(x=>x.s>=60).sort((a,b)=>b.s-a.s).slice(0,2)});
+ return{name:'NSDC_enrolments_2026-27_update.xlsx',got:'30 Dec 2026, 09:12',rows}}
+function validate(r){const out=[];if(!r.fn)out.push({t:'First name is blank',hard:true});if(!r.dob)out.push({t:'Date of birth missing: can be added later, but the record stays provisional',hard:false});else if(+r.dob.slice(5,7)>12){out.push({t:'Month '+r.dob.slice(5,7)+' does not exist: day and month look swapped',hard:false,fix:r.dob.slice(0,5)+r.dob.slice(8,10)+'-'+r.dob.slice(5,7)})}else{const a=age(r.dob);if(new Date(r.dob)>TODAY)out.push({t:'Date of birth is in the future',hard:true});else if(a<14)out.push({t:'Learner would be '+a+': below minimum TVET age',hard:true})}
+ if(!/^\d{9}$/.test(r.nic||''))out.push({t:'National ID must be 9 digits',hard:true});if(!pById(r.prog))out.push({t:'Unknown programme code',hard:true});return out}
+RENDER.learners=()=>{if(!S.batch)S.batch=makeBatch();const v=visibleLearners();const nz=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');const q=nz(S.lq||'');const shown=v.filter(l=>!q||nz(l.fn+' '+l.sn+' '+l.id+' '+l.nic).includes(q)||nz(l.sn+l.fn).includes(q)).slice(0,200);const b=S.batch,open=b.rows.filter(r=>!r.dec).length;
+ $('#v-learners').innerHTML=`<div class="card" style="margin-bottom:14px;border-color:${open?'#f3dd8a':'#bfe6d3'}"><div class="row sb wrap"><div><h3 style="margin:0">Incoming file: ${b.name}</h3><div class="small mut">Received ${b.got} from the NSDC registrar · ${b.rows.length} rows · ${open?open+' need a decision':'all rows decided'}</div></div><button class="btn pri" id="openBatch">${open?'Review import':'See decisions'}</button></div></div>`+
+ filterBar()+how('every learner has one national ID for life. When a centre sends a file, each row is checked and compared with the whole registry (names compared letter by letter, date of birth, national ID) so the same person is never counted twice. A registrar decides each likely match; nothing merges silently.')+
+ `<div class="card"><div class="row sb wrap" style="margin-bottom:8px"><input class="inp grow" id="lq" placeholder="Search name, learner ID or national ID" value="${esc(S.lq||'')}"><span class="small mut">${fmt(v.length)} match the filters${shown.length<v.length&&!q?' · first 200 shown':''}</span></div>
+ <div class="tablewrap rspw"><table class="rsp"><thead><tr><th>Learner</th><th>Programme</th><th>Centre</th><th>Cohort</th><th>Units</th><th>Status</th></tr></thead><tbody>${shown.map(l=>{const p=pById(l.prog);const c=l.units.filter(u=>u==='c').length;return`<tr class="click" data-l="${l.id}"><td class="c2"><b>${esc(l.fn)} ${esc(l.sn)}</b><div class="small mut mono">${l.id}</div></td><td>${p.n}<div class="small mut">CVQ Level ${p.lvl}<span class="phx"> · ${l.inst} · ${l.cohort} · ${c}/${p.units.length} units</span></div></td><td class="ph">${l.inst}</td><td class="ph">${l.cohort}</td><td class="num ph">${c}/${p.units.length}</td><td>${statusPill(l.status)}</td></tr>`}).join('')}</tbody></table></div></div>`;
+ bindFilters(RENDER.learners);const inp=$('#lq');inp.oninput=()=>{S.lq=inp.value;clearTimeout(inp._t);inp._t=setTimeout(()=>{const pos=inp.selectionStart;RENDER.learners();const n=$('#lq');n.focus();n.setSelectionRange(pos,pos)},250)};$('#openBatch').onclick=openBatch};
+function openBatch(){const b=S.batch;const rowHtml=r=>{const hard=r.issues.filter(i=>i.hard),soft=r.issues.filter(i=>!i.hard);const top=r.cands[0];
+  let body=`<div class="row sb"><b>Row ${r.n}: ${esc(r.fn||'(blank)')} ${esc(r.sn)}</b>${r.dec?`<span class="pill ${r.dec.k==='reject'?'bad':r.dec.k==='merge'?'acc':'ok'}">${r.dec.l}</span>`:hard.length?'<span class="pill bad">Cannot import</span>':top?(top.s>=85?'<span class="pill acc">Same person (score '+top.s+')</span>':'<span class="pill warn">Needs a human look</span>'):'<span class="pill ok">New learner</span>'}</div>
+  <div class="small mut">DOB ${esc(r.dob||'missing')} · ID ${esc(r.nic)} · ${pById(r.prog)?pById(r.prog).n:r.prog}</div>`;
+  if(hard.length||soft.length)body+=`<div style="margin-top:6px">${hard.map(i=>`<span class="pill bad" style="margin:2px">${i.t}</span>`).join('')}${soft.map(i=>`<span class="pill warn" style="margin:2px">${i.t}</span>${i.fix&&!r.dec?` <button class="btn" data-fix="${r.n}">Correct to ${i.fix}</button>`:''}`).join('')}</div>`;
+  if(top&&!r.dec){const l=top.l,d=(a,b)=>a!==b?' class="d"':'';body+=`<div class="match" style="margin-top:8px"><div class="row sb"><div><div class="small mut">Closest existing record</div><b>${esc(l.fn)} ${esc(l.sn)}</b> <span class="mono small">${l.id}</span></div><div style="text-align:right"><div class="sc">${top.s}</div><div class="small mut">match score</div></div></div>
+   <div class="cmp" style="margin-top:8px"><span class="h"></span><span class="h">In file</span><span class="h">In registry</span><span>First name</span><span${d(r.fn,l.fn)}>${esc(r.fn)}</span><span>${esc(l.fn)}</span><span>Surname</span><span${d(r.sn,l.sn)}>${esc(r.sn)}</span><span>${esc(l.sn)}</span><span>Date of birth</span><span${d(r.dob,l.dob)}>${esc(r.dob||'–')}</span><span>${l.dob}</span><span>National ID</span><span${d(r.nic,l.nic)}>${esc(r.nic)}</span><span>${l.nic}</span><span>Centre</span><span>NSDC</span><span>${l.inst}</span></div>
+   <div class="small mut" style="margin-top:6px">Why: ${top.why.join(', ')}.</div></div>`}
+  if(!r.dec&&!CAN.decideMatch(S.role)){body+=`<div class="ro" style="margin-top:8px">Waiting for a registrar decision (read only for your role)</div>`}else if(!r.dec){body+=`<div class="row wrap" style="margin-top:8px">${hard.length?`<button class="btn bad" data-dec="reject" data-r="${r.n}">Return to centre</button>`:top?`<button class="btn ${top.s>=85?'pri':''}" data-dec="merge" data-r="${r.n}">Same person: merge</button><button class="btn" data-dec="new" data-r="${r.n}">Different person: create new</button>`:`<button class="btn pri" data-dec="new" data-r="${r.n}">Create learner record</button>`}</div>`}
+  else body+=`<div class="small mut" style="margin-top:6px">${esc(r.dec.why)} · ${esc(r.dec.by)} at ${r.dec.t}${r.dec.id?` · <a href="#" data-l="${r.dec.id}">${r.dec.id}</a>`:''}</div>`;
+  return `<div class="card" style="margin-bottom:10px;padding:12px">${body}</div>`};
+ const open=b.rows.filter(r=>!r.dec).length;
+ sheet(`<div class="t">Import review</div><div class="small mut">${b.name} · ${open} of ${b.rows.length} rows open</div>`,how('rows with a hard error go back to the centre with the reason. Rows that look like someone already in the registry show the closest record side by side, with differences highlighted. A score of 85 or more is almost always the same person; 60 to 84 needs a human look (twins share a surname and a birthday). Names alone never reach 60, so common names are not flagged.')+(open&&CAN.decideMatch(S.role)?`<div class="row" style="margin-bottom:10px"><button class="btn" id="autoNew">Accept all clean new learners (${b.rows.filter(r=>!r.dec&&!r.cands.length&&!r.issues.some(i=>i.hard)).length})</button></div>`:'')+b.rows.map(rowHtml).join(''));
+ $$('[data-dec]').forEach(x=>x.onclick=()=>decide(+x.dataset.r,x.dataset.dec));$$('[data-fix]').forEach(x=>x.onclick=()=>{if(!CAN.decideMatch(S.role))return deny('correct import rows');const r=S.batch.rows.find(y=>y.n===+x.dataset.fix);const f=r.issues.find(i=>i.fix);const bf=r.dob;r.dob=f.fix;r.issues=validate(r);r.cands=L.map(l=>({l,...matchScore(r,l)})).filter(x=>x.s>=60).sort((a,b)=>b.s-a.s).slice(0,2);audit('Corrected date of birth in import row '+r.n,bf,r.dob,S.batch.name);openBatch()});const an=$('#autoNew');if(an)an.onclick=()=>{if(!CAN.decideMatch(S.role))return deny('approve imports');b.rows.filter(r=>!r.dec&&!r.cands.length&&!r.issues.some(i=>i.hard)).forEach(r=>decide(r.n,'new',true));openBatch();toast('Clean rows imported. Each one is in the audit trail.')}}
+function decide(n,k,quiet){if(!CAN.decideMatch(S.role)){deny('decide import rows');return}const r=S.batch.rows.find(x=>x.n===n);const p=pById(r.prog);if(k!=='reject'&&r.issues.some(i=>i.fix)){toast('Correct the date of birth first: a record cannot be created with an impossible date.');return}
+ if(k==='reject'){r.dec={k,l:'Returned to centre',why:'Reason sent to NSDC: '+r.issues.filter(i=>i.hard).map(i=>i.t).join('; '),by:ROLE[S.role],t:nowStr()};audit('Returned import row '+n+' to NSDC','',r.dec.why,S.batch.name)}
+ else if(k==='merge'){const l=r.cands[0].l;const before=`${l.fn} ${l.sn}, ${l.prog}`;if(r.prog!==l.prog){(l.enr2=l.enr2||[]).push({prog:p.id,inst:'NSDC',cohort:2026,status:'Enrolled'});l.hist.push({t:dstr(TODAY),w:'Second enrolment added: '+p.n+' at NSDC (from NSDC file)',by:ROLE[S.role]})}else l.hist.push({t:dstr(TODAY),w:'Duplicate row from NSDC file merged (score '+r.cands[0].s+')',by:ROLE[S.role]});r.dec={k,l:'Merged',why:'Merged into existing learner (score '+r.cands[0].s+')',by:ROLE[S.role],t:nowStr(),id:l.id};audit('Merged import row '+n+' into '+l.id,before,'kept one record; history updated',l.id)}
+ else{const nl={id:'SLU-TV-'+(seq++),fn:r.fn,sn:r.sn,sx:r.sx,dob:r.dob,nic:r.nic,q:r.q||'Castries',inst:'NSDC',prog:p.id,sect:p.s,cohort:2026,status:'Enrolled',units:p.units.map(()=>'nys'),certs:[],wbl:null,out:null,consent:false,emis:null,prov:!r.dob,hist:[{t:dstr(TODAY),w:'Created from NSDC enrolment file'+(r.cands.length?' after registrar confirmed a different person':''),by:ROLE[S.role]}]};L.push(nl);r.dec={k,l:'Created',why:r.cands.length?'Confirmed different person from '+r.cands[0].l.id:'New learner record',by:ROLE[S.role],t:nowStr(),id:nl.id};audit('Created learner '+nl.id+' from import row '+n,'',nl.fn+' '+nl.sn,nl.id)}
+ if(!quiet){openBatch();if(cur==='learners')RENDER.learners()}}
+function openLearner(id){const l=lById(id);if(!l)return;if(!inScope(l)||(S.role==='employer'&&!(l.wbl&&l.wbl.emp==='E01')))return deny('open learners outside your scope');const p=pById(l.prog),i=iById(l.inst);const w=l.wbl,e=w&&eById(w.emp);
+ if(S.role==='employer'){if(!w||w.emp!=='E01'){toast('Employers can open only their own apprentices.');return}sheet(`<div class="t">${esc(l.fn)} ${esc(l.sn)}</div><div class="small mut">Apprentice at ${e.n}</div>`,`<div class="ro" style="margin-bottom:10px">Employer view: placement details only. Date of birth, national ID and results are not shown to employers.</div><div class="card"><h3>${p.n} <small>CVQ Level ${p.lvl}</small></h3><div class="small mut">${i.n}</div><div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,w.hrs/w.req*100)}%"></i></div><div class="small">${w.hrs} of ${w.req} placement hours · mentor ${w.mentor}${w.eval?' · your rating '+w.eval+'/5':''}</div></div>`);audit('Viewed apprentice placement',null,null,l.id,true);return}
+ sheet(`<div class="t">${esc(l.fn)} ${esc(l.sn)}</div><div class="small mut mono">${l.id}${l.emis?' · linked to '+l.emis:''}</div>`,
+ `<div class="row wrap" style="margin-bottom:10px">${statusPill(l.status)}<span class="pill">${l.sx==='F'?'Female':'Male'} · age ${l.dob?age(l.dob):'?'}</span><span class="pill">${l.q}</span>${l.consent?'<span class="pill ok">Consent: outcome tracking</span>':'<span class="pill warn">No consent for LMIS match</span>'}${l.prov?'<span class="pill warn">Provisional: DOB missing</span>':''}</div>
+ <div class="card" style="margin-bottom:10px"><h3>${p.n} <small>CVQ Level ${p.lvl} · ${p.code}</small></h3><div class="small mut" style="margin-bottom:6px">${i.n} · cohort ${l.cohort}</div>${p.units.map((u,k)=>`<div class="unit"><span>${u}${u.startsWith('Work-based')&&w?` <span class="small mut">(${w.hrs}/${w.req} h)</span>`:''}</span>${l.units[k]==='c'?'<span class="pill ok">Competent</span>':'<span class="pill">Not yet</span>'}</div>`).join('')}</div>
+ ${(l.enr2||[]).map(x=>{const q=pById(x.prog);return`<div class="card" style="margin-bottom:10px"><h3>${q.n} <small>CVQ Level ${q.lvl} · second enrolment</small></h3><div class="small mut">${iById(x.inst).n} · cohort ${x.cohort}</div><div class="small" style="margin-top:6px">0 of ${q.units.length} units competent · ${x.status}</div></div>`}).join('')}
+ ${l.certs.length?`<div class="card" style="margin-bottom:10px"><h3>Certificates</h3>${l.certs.map(c=>`<div class="unit"><span class="mono">${c.id}</span><button class="btn" data-verify="${c.id}">Verify</button></div>`).join('')}</div>`:''}
+ ${w?`<div class="card" style="margin-bottom:10px"><h3>Work-based learning</h3><div class="small">${e.n} · mentor ${w.mentor}</div><div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,w.hrs/w.req*100)}%"></i></div><div class="small mut">${w.hrs} of ${w.req} hours${w.eval?' · employer rating '+w.eval+'/5':''}</div></div>`:''}
+ ${l.out?`<div class="card" style="margin-bottom:10px"><h3>After training</h3><div>${l.out.st}${l.out.m?' within '+l.out.m+' months':''}${l.out.sect?' · '+sById(l.out.sect).n:''}${l.out.wage?' · '+l.out.wage+'/month':''}</div><div class="small mut">Source: ${l.out.src}</div></div>`:''}
+ <div class="card"><h3>Record history</h3><div class="log">${l.hist.slice().reverse().map(h=>`<div><b>${h.t}</b> · ${esc(h.w)} <span class="mut">(${esc(h.by)})</span></div>`).join('')}</div></div>`);
+ $$('[data-verify]').forEach(b=>b.onclick=()=>{S.vId=b.dataset.verify;closeSheet();go('cert');setTimeout(()=>{const x=$('#vIn');if(x){x.value=S.vId;$('#vGo').click()}},50)});audit('Viewed learner record',null,null,l.id,true)}
+
+/* ---------- INSTITUTIONS ---------- */
+RENDER.inst=()=>{const days=d=>Math.round((new Date(d)-TODAY)/864e5);
+ $('#v-inst').innerHTML=how('centres, programmes and instructors are registries too. Each programme is tied to its CVQ occupational standard and units, so assessment and certificates always use the approved version. The system warns 90 days before an assessor licence or a centre approval runs out.')+
+ `<div class="card"><h3>Approved centres</h3><div class="tablewrap"><table><thead><tr><th>Centre</th><th>Quarter</th><th>Type</th><th>Programmes</th><th>Learners</th><th>Approval</th></tr></thead><tbody>${INST.map(i=>{const d=days(i.exp);return`<tr><td><b>${i.n}</b><div class="small mut">${i.id}</div></td><td>${i.q}</td><td>${i.type}</td><td>${PROG.filter(p=>p.inst.includes(i.id)).length}</td><td class="num">${fmt(L.filter(l=>l.inst===i.id).length)}</td><td><span class="pill ${d<=90?'warn':'ok'}">${i.acc}</span><div class="small mut">until ${i.exp}${d<=90?' · '+d+' days':''}</div></td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Programmes <small>CVQ occupational standards</small></h3><div class="tablewrap"><table><thead><tr><th>Programme</th><th>Standard</th><th>Units</th><th>Centres</th></tr></thead><tbody>${PROG.map(p=>`<tr><td><b>${p.n}</b><div class="small mut">${sById(p.s).n} · Level ${p.lvl}</div></td><td class="mono">${p.code}</td><td>${p.units.length}</td><td>${p.inst.join(', ')}</td></tr>`).join('')}</tbody></table></div><p class="small mut">Standard codes are illustrative of the CVQ format.</p></div>
+ <div class="card"><h3>Instructors & assessors <small>${STAFF.length} people</small></h3><div class="tablewrap" style="max-height:440px"><table><thead><tr><th>Name</th><th>Centre</th><th>Role</th><th>Licence</th></tr></thead><tbody>${STAFF.slice().sort((a,b)=>a.exp.localeCompare(b.exp)).map(s=>{const d=days(s.exp);return`<tr><td>${esc(s.n)}<div class="small mut">${pById(s.prog).n}</div></td><td>${s.inst}</td><td class="small">${s.role}</td><td><span class="mono small">${s.lic}</span><div class="small ${d<0?'':'mut'}" style="color:${d<0?'var(--bad)':d<=90?'var(--warn)':''}">${d<0?'expired '+(-d)+' days ago':d<=90?'expires in '+d+' days':'valid to '+s.exp}</div></td></tr>`}).join('')}</tbody></table></div></div></div>`};
+
+/* ---------- CERTIFICATION ---------- */
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function certPayload(c){return JSON.stringify({id:c.id,learner:c.lid,name:c.name,programme:c.prog,level:c.lvl,standard:c.code,centre:c.inst,date:c.date,units:c.units})}
+const REG={};
+function certQueue(){const sh=L[37];const cand=L.filter(l=>l!==sh&&l.inst==='NSDC'&&l.status==='Enrolled'&&!l.certs.length&&pById(l.prog).units.some(u=>u.startsWith('Work-based'))).slice(0,7);
+ cand.forEach((l,k)=>{const p=pById(l.prog);const wi=p.units.findIndex(u=>u.startsWith('Work-based'));l.units=p.units.map(()=>'c');
+  if(!l.wbl){const es=EMPBY(p.s);l.wbl={emp:(es.find(e=>e.id==='E01')||es[0]).id,hrs:0,req:240,mentor:pick(['M. Joseph','S. Felix','D. Charles']),eval:null}}
+  if(k%3===0){l.units[1]='nys';l.wbl.hrs=240;l.wbl.eval=pick([4,5])}            // a taught unit still to sign
+  else if(k%3===1){l.units[wi]='nys';l.wbl.hrs=200;l.wbl.eval=null}              // waiting for placement hours
+  else{l.wbl.hrs=240;l.wbl.eval=5}                                               // ready for verifier
+  if(p.s==='HOS')l.wbl.emp='E01'});
+ return [sh,...cand]}
+const STEP=(on,t)=>`<span style="${on?'background:#e5f5ee;border-color:#bfe6d3':''}">${t}</span>`;
+RENDER.cert=()=>{if(!S.cq)S.cq=certQueue().map(l=>({lid:l.id,a:null,iv:null,ev:null}));const emp=S.role==='employer';
+ const card=(q,k)=>{const l=lById(q.lid),p=pById(l.prog);const open=l.units.map((u,i)=>u!=='c'?i:-1).filter(i=>i>=0);const wi=p.units.findIndex(u=>u.startsWith('Work-based'));const wblOpen=open.includes(wi),taught=open.filter(i=>i!==wi);const unitsDone=!open.length;
+  let act='';
+  if(l.certs.length)act=`<div class="small mono" style="margin-top:6px">${l.certs[0].id}</div>`;
+  else if(taught.length)act=CAN.markUnit(S.role)?`<button class="btn" data-unit="${k}">Assessor: sign "${p.units[taught[0]]}" competent</button>`:`<div class="ro">Waiting for the licensed assessor at ${l.inst} to sign "${p.units[taught[0]]}"</div>`;
+  else if(wblOpen)act=`<div class="ro">Waiting for placement: ${l.wbl.hrs} of ${l.wbl.req} hours${l.wbl.hrs>=l.wbl.req?', not yet rated':''} at ${eById(l.wbl.emp).n}. The unit signs itself off once the employer logs the hours and rates it.</div> <a href="#" data-go="wbl" class="small">Open apprenticeships</a>`;
+  else if(!q.iv)act=CAN.ivSign(S.role)?`<button class="btn" data-iv="${k}">Internal verifier: evidence checked</button>`:`<div class="ro">Waiting for the internal verifier at ${l.inst} (switch role to "Internal verifier, NSDC")</div>`;
+  else if(!q.ev)act=CAN.verifySign(S.role)?`<button class="btn pri" data-ev="${k}">Council: approve and issue CVQ certificate</button>`:`<div class="ro">Waiting for SLCTVET quality assurance (switch role to "SLCTVET officer")</div>`;
+  return`<div class="match"><div class="row sb"><div><b>${esc(l.fn)} ${esc(l.sn)}</b><div class="small mut">${p.n} L${p.lvl} · ${l.inst}</div></div>${l.certs.length?'<span class="pill ok">Issued</span>':unitsDone?'<span class="pill pri">Units complete</span>':`<span class="pill warn">${open.length} unit${open.length>1?'s':''} open</span>`}</div>
+  <div class="flowx" style="margin-top:8px">${STEP(unitsDone,'1 Assessor')}<i>→</i>${STEP(!!q.iv,'2 Verifier')}<i>→</i>${STEP(l.certs.length>0,'3 Council + award')}</div>
+  ${q.a||q.iv||q.ev?`<div class="small mut" style="margin-top:4px">${[q.a&&'units: '+q.a,q.iv&&'verifier: '+q.iv,q.ev&&'Council: '+q.ev].filter(Boolean).join(' · ')}</div>`:''}<div class="row wrap" style="margin-top:8px">${act}</div></div>`};
+ $('#v-cert').innerHTML=how('a learner can be awarded only when every unit is signed competent by a licensed assessor (the work-based unit signs itself off when the employer has logged 240 hours and rated the placement), an internal verifier at the same centre has checked the evidence, and the Council has quality-assured it. Each step needs a different person and role. The certificate is then sealed with a fingerprint (SHA-256) of its exact contents. Any employer can check it here; if one letter is changed, the fingerprint no longer matches.')+
+ `<div class="grid g12">${emp?'':`<div class="card"><h3>Award queue · NSDC <small>${S.cq.length} learners close to completion · each centre has its own queue</small></h3>${S.cq.map(card).join('')}</div>`}
+ <div><div class="card" id="certCard"><h3>Verify a certificate</h3><p class="small mut" style="margin-top:0">Employers, colleges abroad and immigration offices check a certificate by its number. No login needed; it shows only what the certificate already says.</p><div class="row"><input class="inp grow mono" id="vIn" placeholder="e.g. ${S.certIssued[0]||'CVQ-2025-...'}"><button class="btn pri" id="vGo">Verify</button></div><div id="vOut" style="margin-top:12px"></div></div>
+ <div class="card" style="margin-top:14px"><h3>Rules this screen enforces</h3><div class="small"><div class="unit"><span>Only a licensed assessor signs taught units</span><span class="pill ok">on</span></div><div class="unit"><span>Work-based unit needs 240 logged hours and an employer rating</span><span class="pill ok">on</span></div><div class="unit"><span>Verifier must be a different person at the learner's centre</span><span class="pill ok">on</span></div><div class="unit"><span>Council approval required to award</span><span class="pill ok">on</span></div><div class="unit"><span>Certificate contents sealed and publicly checkable</span><span class="pill ok">on</span></div></div></div></div></div>`;
+ $$('[data-unit]').forEach(b=>b.onclick=()=>{if(!CAN.markUnit(S.role))return deny('sign units competent');const q=S.cq[+b.dataset.unit],l=lById(q.lid),p=pById(l.prog);const wi=p.units.findIndex(u=>u.startsWith('Work-based'));const k=l.units.findIndex((u,i)=>u!=='c'&&i!==wi);if(k<0)return;l.units[k]='c';q.a=ROLE[S.role];l.hist.push({t:dstr(TODAY),w:'Unit signed competent: '+p.units[k]+' (assessor licence checked)',by:ROLE[S.role]});audit('Signed unit competent: '+p.units[k],'Not yet','Competent',l.id);RENDER.cert()});
+ $$('[data-iv]').forEach(b=>b.onclick=()=>{if(!CAN.ivSign(S.role))return deny('give internal verifier sign-off');const q=S.cq[+b.dataset.iv],l=lById(q.lid);if(l.inst!==CENTRE.verifier)return toast('The verifier must belong to the learner\'s own centre.');if(q.a===ROLE[S.role])return toast('The person who assessed cannot also verify.');q.iv=ROLE[S.role];l.hist.push({t:dstr(TODAY),w:'Internal verification passed',by:ROLE[S.role]});audit('Internal verifier sign-off','pending','verified',q.lid);RENDER.cert()});
+ $$('[data-ev]').forEach(b=>b.onclick=async()=>{if(!CAN.verifySign(S.role))return deny('approve awards');const q=S.cq[+b.dataset.ev],l=lById(q.lid),p=pById(l.prog);q.ev=ROLE[S.role];const c={id:'CVQ-2026-'+p.id+'-'+String(5000+S.certIssued.length*7+ri(1,6)),lid:l.id,name:l.fn+' '+l.sn,prog:p.n,lvl:p.lvl,code:p.code,inst:iById(l.inst).n,date:dstr(TODAY),units:p.units};c.hash=await sha(certPayload(c));REG[c.id]=c;l.certs.push({id:c.id,prog:p.id,date:c.date});l.status='Completed';l.hist.push({t:dstr(TODAY),w:'Council approved; CVQ certificate issued '+c.id,by:ROLE[S.role]});S.certIssued.unshift(c.id);audit('Approved and issued certificate '+c.id,'','fingerprint '+c.hash.slice(0,16)+'…',l.id);S.vLast=c.id;RENDER.cert();toast('Certificate issued and sealed. Its check is shown under Verify a certificate.');setTimeout(()=>{const c=$('#certCard');if(c)c.scrollIntoView({behavior:'smooth'})},300)});
+ $('#vGo').onclick=()=>{S.vUser=true;verifyCert()};if(S.vLast){$('#vIn').value=S.vLast;verifyCert()}};
+async function ensureReg(id){if(REG[id])return REG[id];const l=L.find(l=>l.certs.some(c=>c.id===id));if(!l)return null;const cc=l.certs.find(c=>c.id===id),p=pById(cc.prog);const c={id,lid:l.id,name:l.fn+' '+l.sn,prog:p.n,lvl:p.lvl,code:p.code,inst:iById(l.inst).n,date:cc.date,units:p.units};c.hash=await sha(certPayload(c));REG[id]=c;return c}
+async function verifyCert(){const id=$('#vIn').value.trim().toUpperCase();const o=$('#vOut');const c=await ensureReg(id);S.vLast=c?id:null;
+ if(!c){o.innerHTML=`<div class="pill bad">No certificate with number ${esc(id||'(blank)')}</div><p class="small mut">Tip: open any completed learner and press Verify, or issue one from the queue.</p>`;return}
+ o.innerHTML=`<div class="cert"><div class="seal">SLCTVET<br>CVQ<br>L${c.lvl}</div><div class="small mut">Caribbean Vocational Qualification</div><div style="font-size:20px;font-weight:750;margin:4px 0;padding-right:84px;outline-offset:3px" id="cName" contenteditable="true" spellcheck="false" title="Try changing a letter">${esc(c.name)}</div><div>${esc(c.prog)} · Level ${c.lvl}</div><div class="small mut">${esc(c.inst)} · awarded ${c.date}</div><div class="small mono" style="margin-top:8px">${c.id}</div></div>
+ <div id="vRes" style="margin-top:10px"></div><p class="small mut">Try it: click the name on the certificate and change one letter, as a forger would. The check reruns on every keystroke.</p>`;
+ const run=async()=>{const t=Object.assign({},c,{name:$('#cName').textContent});const h=await sha(certPayload(t));const ok=h===c.hash;$('#vRes').innerHTML=ok?`<div class="pill ok" style="font-size:13.5px">Valid: matches the national register</div><div class="small mono mut" style="margin-top:6px;word-break:break-all">fingerprint ${h}</div>`:`<div class="pill bad" style="font-size:13.5px">Not valid: this certificate has been altered</div><div class="small mono mut" style="margin-top:6px;word-break:break-all">shown ${h}<br>register ${c.hash}</div>`};$('#cName').oninput=run;run();if(S.vUser)audit('Certificate verification check',null,null,c.id,true);S.vUser=false}
+
+/* ---------- APPRENTICESHIPS ---------- */
+RENDER.wbl=()=>{const act=L.filter(l=>l.wbl&&l.status==='Enrolled'&&(S.role!=='employer'||l.wbl.emp==='E01')&&inScope(l));const byE=EMP.map(e=>({e,n:L.filter(l=>l.wbl&&l.wbl.emp===e.id&&l.status==='Enrolled').length,done:L.filter(l=>l.wbl&&l.wbl.emp===e.id&&l.wbl.hrs>=240).length,r:(a=>a.length?(a.reduce((s,l)=>s+l.wbl.eval,0)/a.length).toFixed(1):'–')(L.filter(l=>l.wbl&&l.wbl.emp===e.id&&l.wbl.eval))}));
+ $('#v-wbl').innerHTML=how('the employer (or the centre for them) logs the hours a learner works on placement and rates them at the end. When the required 240 hours are reached and rated, the work-based learning unit is signed competent automatically, which moves the learner toward certification. Employers see only their own apprentices.')+
+ `<div class="grid g21"><div class="card"><h3>Learners on placement now <small>${act.length}${act.length>60?' · first 60':''}</small></h3><div class="tablewrap rspw"><table class="rsp"><thead><tr><th>Learner</th><th>Employer</th><th>Hours</th><th></th></tr></thead><tbody>${act.slice(0,60).map(l=>{const w=l.wbl;return`<tr><td class="c2"><a href="#" data-l="${l.id}">${esc(l.fn)} ${esc(l.sn)}</a><div class="small mut">${pById(l.prog).n}</div></td><td class="small">${eById(w.emp).n}<div class="mut">mentor ${w.mentor}</div></td><td style="min-width:120px"><div class="bar"><i style="width:${Math.min(100,w.hrs/w.req*100)}%;background:${w.hrs>=w.req?'var(--ok)':'var(--pri)'}"></i></div><div class="small mut num">${w.hrs}/${w.req} h</div></td><td>${w.hrs>=w.req?(w.eval?(w.eval>=3?'<span class="pill ok">Done</span>':'<span class="pill bad">Extended</span>'):`<select class="inp" data-rate="${l.id}" aria-label="Employer rating"><option value="">Rate…</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${n} / 5${n<3?' (not yet competent)':''}</option>`).join('')}</select>`):(CAN.logHours(S.role)?`<button class="btn" data-hrs="${l.id}">+ Log 40 h</button>`:`<span class="small mut">In progress</span>`)}</td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Employers</h3>${byE.filter(x=>S.role!=='employer'||x.e.id==='E01').map(x=>`<div class="unit"><span>${x.e.n}<div class="small mut">${sById(x.e.s).n} · ${x.n} on placement · ${x.done} completed · rating ${x.r}</div></span></div>`).join('')}</div></div>`;
+ $$('[data-hrs]').forEach(b=>b.onclick=()=>{if(!CAN.logHours(S.role))return deny('log placement hours');const l=lById(b.dataset.hrs),w=l.wbl;const bf=w.hrs;w.hrs=Math.min(w.req,w.hrs+40);l.hist.push({t:dstr(TODAY),w:'Placement hours logged: '+bf+' → '+w.hrs,by:ROLE[S.role]});audit('Logged placement hours',bf+' h',w.hrs+' h',l.id);RENDER.wbl();if(w.hrs>=w.req)toast('240 hours reached. Ask the employer to rate the placement to sign off the unit.')});
+ $$('[data-rate]').forEach(b=>b.onchange=()=>{if(!b.value)return;if(!CAN.logHours(S.role)){b.value='';return deny('rate placements')}const n=+b.value;const l=lById(b.dataset.rate),p=pById(l.prog),w=l.wbl;const k=p.units.findIndex(u=>u.startsWith('Work-based'));const bf=l.units[k];
+ if(n>=3){w.eval=n;l.units[k]='c';l.hist.push({t:dstr(TODAY),w:'Employer rating '+n+'/5; work-based learning unit signed competent',by:ROLE[S.role]});audit('Placement rated '+n+'/5, WBL unit competent',bf==='c'?'Competent':'Not yet','Competent',l.id);toast('Rated '+n+'/5. The work-based learning unit is now competent on the learner record.')}
+ else{w.eval=null;w.req+=80;l.hist.push({t:dstr(TODAY),w:'Employer rating '+n+'/5; placement extended by 80 hours',by:ROLE[S.role]});audit('Placement rated '+n+'/5, extended 80 h',w.req-80+' h required',w.req+' h required',l.id);toast('Rated '+n+'/5: not yet competent. The placement is extended by 80 hours and the centre is notified.')}
+ RENDER.wbl()})};
+
+/* ---------- GRADUATES ---------- */
+RENDER.grad=()=>{const comp=visibleLearners().filter(l=>l.status==='Completed');const rows=PROG.map(p=>{const a=comp.filter(l=>l.prog===p.id);const w=a.filter(l=>l.out&&(l.out.st==='Employed'||l.out.st==='Self-employed'));const inF=w.filter(l=>l.out.sect===p.s);const st=a.filter(l=>l.out&&l.out.st==='Further study');return{p,n:a.length,w:w.length,inF:inF.length,st:st.length}}).filter(r=>r.n);
+ const VAC={HOS:410,CON:260,AUT:90,ICT:150,AGR:70,BEA:60,CAR:120};const gy=S.filt.y==='all'?2025:+S.filt.y;const sup=SECT.map(s=>({s,grads:comp.filter(l=>l.sect===s.id&&l.cohort===gy).length,vac:VAC[s.id]}));const mx=Math.max(...sup.map(x=>Math.max(x.grads,x.vac)));
+ $('#v-grad').innerHTML=filterBar()+how('where a graduate has given consent, the system matches them to National Insurance Corporation (NIC) contribution records through the Labour Market Information System to see whether they are working, without asking them again. Everyone else gets a short tracer survey by SMS or WhatsApp at 6 and 12 months. The source of every outcome is shown.')+
+ `<div class="card"><h3>Outcomes by programme <small>${fmt(comp.length)} graduates</small></h3><div class="tablewrap"><table><thead><tr><th>Programme</th><th>Graduates</th><th>In work</th><th>In their trade</th><th>Further study</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.p.n}</b><div class="small mut">Level ${r.p.lvl}</div></td><td class="num">${r.n}</td><td style="min-width:140px"><div class="bar"><i style="width:${pct(r.w,r.n)}%;background:var(--ok)"></i></div><span class="small num">${pct(r.w,r.n)}%</span></td><td class="num">${pct(r.inF,r.w)}%</td><td class="num">${pct(r.st,r.n)}%</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card" style="margin-top:14px"><h3>Supply and demand by sector <small>cohort ${gy} graduates vs. vacancies posted in the LMIS (illustrative)</small></h3>${sup.every(x=>!x.grads)?`<p class="small mut">Cohort ${gy} has no graduates yet. Pick cohort 2024 or 2025.</p>`:''}${sup.map(x=>`<div style="margin:8px 0"><div class="row sb small"><b>${x.s.n}</b><span class="${x.vac>x.grads*1.5?'':'mut'}" style="${x.vac>x.grads*1.5?'color:var(--warn);font-weight:600':''}">${x.vac>x.grads*1.5?'shortage: '+(x.vac-x.grads)+' more jobs than graduates':x.grads>x.vac?'more graduates than vacancies':'roughly balanced'}</span></div><div class="hb" style="margin:2px 0"><span class="small mut">Graduates</span><div class="bar"><i style="width:${x.grads/mx*100}%;background:${x.s.c}"></i></div><b class="num small" style="text-align:right">${x.grads}</b></div><div class="hb" style="margin:2px 0"><span class="small mut">Vacancies</span><div class="bar"><i style="width:${x.vac/mx*100}%;background:#c4cfdd"></i></div><b class="num small" style="text-align:right">${x.vac}</b></div></div>`).join('')}<p class="small mut">This is the view the Council and the Ministry use to decide where to open new places.</p></div>`;
+ bindFilters(RENDER.grad)};
+
+/* ---------- INTEGRATION ---------- */
+const SYS=[{n:'EMIS',d:'Education Management Information System',dir:'both',what:'Secondary school learners moving into TVET; prior attainment',last:'09:05',st:'ok'},{n:'LMIS',d:'Labour Market Information System',dir:'both',what:'Vacancies by occupation; employment match (consented learners)',last:'06:00',st:'ok'},{n:'Social Registry',d:'National social protection registry',dir:'in',what:'Flags learners eligible for stipends and fee waivers',last:'06:10',st:'ok'},{n:'CVQ awarding',d:'Regional CVQ award records',dir:'out',what:'Certificates awarded for regional recognition',last:'yesterday',st:'ok'},{n:'Government SSO',d:'Government identity and sign-in',dir:'in',what:'Staff sign-in, roles from the HR directory',last:'live',st:'ok'}];
+const ENDP=[{m:'GET',p:'/api/v1/learners/{id}',f:a=>{const l=lById(a.toUpperCase());if(!l)return{_st:404,error:'not_found',message:'No learner with id '+a};if(S.role==='employer'&&!(l.wbl&&l.wbl.emp==='E01'))return{_st:403,error:'forbidden',message:'Employers may read only their own apprentices'};if(!inScope(l))return{_st:403,error:'forbidden',message:'Your role may read only learners at '+CENTRE[S.role]};return{id:l.id,name:{first:l.fn,last:l.sn},sex:l.sx,date_of_birth:l.dob,quarter:l.q,emis_id:l.emis,enrolments:[{centre:l.inst,programme:l.prog,cvq_level:pById(l.prog).lvl,cohort:l.cohort,status:l.status,units:pById(l.prog).units.map((u,k)=>({unit:u,result:l.units[k]==='c'?'competent':'not_yet'}))}],certificates:l.certs,work_based_learning:l.wbl&&{employer:eById(l.wbl.emp).n,hours:l.wbl.hrs,required:l.wbl.req},consent:{outcome_tracking:l.consent}}},arg:()=>L[5].id},
+ {m:'GET',p:'/api/v1/certificates/{id}/verify',f:async a=>{const c=await ensureReg(a.toUpperCase());if(!c)return{_st:404,valid:false,reason:'not_found'};return{valid:true,certificate:c.id,holder:c.name,qualification:c.prog,level:c.lvl,awarded:c.date,fingerprint_sha256:c.hash}},arg:()=>(L.find(l=>l.certs.length)||{certs:[{id:''}]}).certs[0].id},
+ {m:'GET',p:'/api/v1/stats/enrolment?sector={code}',f:a=>{const s=SECT.find(x=>x.id===a.toUpperCase());if(!s)return{_st:400,error:'bad_request',message:'Unknown sector code. Use one of: '+SECT.map(x=>x.id).join(', ')};const v=L.filter(l=>l.sect===s.id);return{sector:s.n,learners:v.length,by_cohort:[2024,2025,2026].map(y=>({cohort:y,total:v.filter(l=>l.cohort===y).length,female:v.filter(l=>l.cohort===y&&l.sx==='F').length})),completion_rate:pct(v.filter(l=>l.status==='Completed').length,v.filter(l=>l.status!=='Enrolled').length)/100,generated_at:new Date().toISOString()}},arg:()=>'HOS'},
+ {m:'GET',p:'/api/v1/programmes',f:()=>PROG.map(p=>({code:p.id,title:p.n,cvq_level:p.lvl,standard:p.code,sector:sById(p.s).n,units:p.units.length,centres:p.inst})),arg:()=>''}];
+RENDER.api=()=>{$('#v-api').innerHTML=how('every screen in this concept reads from the same API that other government systems use, so there is one source of truth. Exchanges with EMIS, LMIS and the Social Registry run on schedules with full logs; personal data leaves only where an agreement and the learner\'s consent allow it. The API below runs live on the sample data.')+
+ `<div class="grid g2"><div class="card"><h3>Connected systems <small>simulated in this concept</small></h3>${SYS.map(s=>`<div class="unit"><span><b>${s.n}</b> <span class="small mut">${s.d}</span><div class="small">${s.what}</div><div class="small mut">${s.dir==='both'?'two-way':s.dir==='in'?'into TVET-IS':'out of TVET-IS'} · last sync ${s.last}</div></span>${S.online?'<span class="pill ok">Healthy</span>':'<span class="pill bad">Unreachable</span>'}</div>`).join('')}
+ <div class="row" style="margin-top:12px"><button class="btn" id="netT">${S.online?'Simulate a dropped connection':'Restore the connection'}</button><span class="small mut">Centres keep working offline; changes queue and sync when the line returns.</span></div></div>
+ <div class="card"><h3>API explorer <small>live on sample data</small></h3><div class="row wrap" style="margin-bottom:8px"><select class="inp grow mono" id="ep">${ENDP.map((e,k)=>`<option value="${k}">${e.m} ${e.p}</option>`).join('')}</select></div><div class="row" style="margin-bottom:8px"><input class="inp grow mono" id="eArg"><button class="btn pri" id="eRun">Send</button></div><pre class="code" id="eOut">Press Send</pre></div></div>`;
+ const setArg=()=>{const e=ENDP[+$('#ep').value];$('#eArg').value=e.arg();$('#eArg').style.display=e.p.includes('{')?'':'none'};$('#ep').onchange=setArg;setArg();
+ $('#eRun').onclick=async()=>{const e=ENDP[+$('#ep').value];if(!S.online){$('#eOut').textContent='Network unreachable: this device is offline.\nReads need the national server; changes made in the app are queued on this device.';return}const t0=performance.now();const r=await e.f($('#eArg').value.trim());const st=r&&r._st||200;if(r&&r._st)delete r._st;const TX={200:'OK',400:'Bad Request',403:'Forbidden',404:'Not Found'};$('#eOut').textContent='HTTP/1.1 '+st+' '+TX[st]+'  · '+Math.max(1,Math.round(performance.now()-t0))+' ms\ncontent-type: application/json\n\n'+JSON.stringify(r,null,2);audit('API call '+e.m+' '+e.p+' → '+st,null,null,$('#eArg').value,true)};
+ $('#netT').onclick=()=>{S.online=!S.online;netUI();if(S.online&&S.queue.length){toast(S.queue.length+' queued change'+(S.queue.length>1?'s':'')+' synced to the national server.');audit('Synced '+S.queue.length+' offline changes');S.queue=[]}else if(!S.online)toast('Offline. Keep working: changes are saved on this device and queued.');RENDER.api()}};
+function netUI(){$('#net').innerHTML=S.online?'<span class="dot"></span> Online':`<span class="dot off"></span> Offline · ${S.queue.length} queued`}
+
+/* ---------- GOVERNANCE ---------- */
+const PERM=[['See national totals',{council:1,auditor:1}],['See named learner records',{council:1,auditor:1,registrar:'own centre',assessor:'own centre',verifier:'own centre',employer:'own apprentices'}],['Approve imports and merges',{council:1,registrar:'own centre'}],['Sign units competent',{assessor:'own centre'}],['Internal verification',{verifier:'own centre'}],['Approve and issue certificates',{council:1}],['Log and rate placements',{council:1,employer:'own apprentices'}],['Export data',{council:1,auditor:1,registrar:'own centre',assessor:'own centre',verifier:'own centre'}],['Change system settings',{council:1}]];
+RENDER.gov=()=>{const yrs=S.tcoY||5,users=S.tcoU||250,host=S.tcoH||'gov';const hostY={gov:9600,cloud:14400}[host],supY=Math.round(18000+users*22),traY=6000,secY=4800;const y1=hostY+supY+traY+secY;const tot=hostY*yrs+supY*yrs+traY*Math.min(yrs,2)+traY*0.4*Math.max(0,yrs-2)+secY*yrs;
+ $('#v-gov').innerHTML=how('every view, change, import decision, export and API call is written to an audit trail with who, when, and the value before and after. Try it: do anything in the app and it appears here. Roles decide what each person can see and do; switch role at the top right to see the screens change.')+
+ `<div class="grid g2"><div class="card"><h3>Audit trail <small><span id="auditN">${S.audit.length}</span> entries this session</small></h3><div class="log">${S.audit.length?S.audit.map(a=>`<div><b>${a.t}</b> · ${esc(a.who)} · ${esc(a.what)}${a.obj?` <span class="mono mut">${esc(a.obj)}</span>`:''}${a.before||a.after?`<div class="small mut">${esc(a.before)} → ${esc(a.after)}</div>`:''}</div>`).join(''):'<div class="mut">Nothing yet. Open a learner, review the import, or issue a certificate.</div>'}</div><button class="btn" id="audExp" style="margin-top:10px">Export audit trail (CSV)</button></div>
+ <div class="card"><h3>Who can do what</h3><div class="tablewrap"><table class="perm"><thead><tr><th></th>${Object.keys(ROLE).map(r=>`<th style="${r===S.role?'color:var(--pri)':''}">${ROLE[r].split(',')[0].replace('Internal verifier','Verifier').replace('SLCTVET officer','Council')}</th>`).join('')}</tr></thead><tbody>${PERM.map(p=>`<tr><td class="small">${p[0]}</td>${Object.keys(ROLE).map(r=>`<td style="${r===S.role?'background:#f0f6fd':''}">${p[1][r]===1?'✓':p[1][r]?'<span class="small">✓ '+p[1][r]+'</span>':'<span class="mut">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small mut">Centre staff see only their own centre; employers only their own apprentices. The auditor can read everything and change nothing. Each award needs three different people.</p></div></div>
+ <div class="grid g3" style="margin-top:14px"><div class="card"><h3>Privacy</h3><div class="small">Built for Saint Lucia's Data Protection Act: consent recorded per purpose (outcome tracking, LMIS match), only the data each role needs, personal data encrypted at rest and in transit, a published retention schedule, and a learner can request a copy of their record.</div></div>
+ <div class="card"><h3>Backup & recovery</h3><div class="small">Encrypted backups every 4 hours with a nightly copy held off-island; at most 4 hours of data at risk and service back within 8 hours after a major failure. A full restore is rehearsed twice a year and the result is reported to the Council.</div></div>
+ <div class="card"><h3>Handover, no lock-in</h3><div class="small">The Government owns the source code, data and documentation from day one: code in a Government-controlled repository, open standards (PostgreSQL, REST/JSON, OpenAPI), and a runbook so SLCTVET or any vendor can run it. Ministry ICT staff work beside the build team before the handover month.</div></div></div>
+ <div class="card" style="margin-top:14px"><h3>Total cost of ownership <small>planning estimate for the Council; figures in US$, illustrative</small></h3>
+ <div class="row wrap" style="margin-bottom:10px"><label class="small">Years <select class="inp" id="tY">${[3,5,7].map(y=>`<option ${y==yrs?'selected':''}>${y}</option>`).join('')}</select></label><label class="small">Named users <select class="inp" id="tU">${[100,250,500].map(u=>`<option ${u==users?'selected':''}>${u}</option>`).join('')}</select></label><label class="small">Hosting <select class="inp" id="tH"><option value="gov" ${host==='gov'?'selected':''}>Government data centre</option><option value="cloud" ${host==='cloud'?'selected':''}>Regional cloud</option></select></label></div>
+ <table><tbody><tr><td>Hosting and backups</td><td class="num">$${fmt(hostY)}/yr</td></tr><tr><td>Support, maintenance and updates (${users} users)</td><td class="num">$${fmt(supY)}/yr</td></tr><tr><td>Training and refreshers</td><td class="num">$${fmt(traY)}/yr in years 1-2, then $${fmt(traY*0.4)}/yr</td></tr><tr><td>Security testing and patching</td><td class="num">$${fmt(secY)}/yr</td></tr><tr><td><b>Running cost, year 1</b></td><td class="num"><b>$${fmt(y1)}</b></td></tr><tr><td><b>Running cost over ${yrs} years</b></td><td class="num"><b>$${fmt(Math.round(tot))}</b></td></tr></tbody></table><p class="small mut">The assignment delivers a full TCO model; this calculator shows the shape of it. Licence cost is zero: the system is built on open-source components.</p></div>`;
+ $('#audExp').onclick=()=>{download('tvetis-audit-'+dstr(TODAY)+'.csv',[['time','who','action','object','before','after'],...S.audit.map(a=>[a.t,a.who,a.what,a.obj,a.before,a.after])].map(r=>r.map(csvCell).join(',')).join('\n'));toast('Audit trail exported.')};
+ $('#tY').onchange=e=>{S.tcoY=+e.target.value;RENDER.gov()};$('#tU').onchange=e=>{S.tcoU=+e.target.value;RENDER.gov()};$('#tH').onchange=e=>{S.tcoH=e.target.value;RENDER.gov()}};
+
+/* ---------- ToR MAP ---------- */
+const TOR=[['Requirements analysis, business process reviews and stakeholder consultations','Our approach (EOI section 4); import rules and roles in this concept are the starting point for validation workshops','gov'],
+['Review existing TVET systems, databases, policies and information flows','Import review shows how existing spreadsheets are brought in and cleaned','learners'],
+['System architecture, data architecture, integration framework, technical specifications','Integration tab: one API behind every screen; open standards','api'],
+['Learner, institution, programme, qualification, personnel and employer registries','Learners; Institutions & programmes; Apprenticeships (employers)','learners'],
+['Assessment and certification management','Certification: unit sign-off, internal + Council verification, sealed certificates, public verify','cert'],
+['Apprenticeship and work-based learning programmes','Apprenticeships: placements, hours, employer rating, automatic unit sign-off','wbl'],
+['Graduate tracking and employer engagement','Graduates: LMIS match + tracer survey, outcomes by programme','grad'],
+['Dashboards, analytics, reporting and decision-support tools','Overview (live, filterable, exportable); supply vs. demand by sector','dash'],
+['Integration with EMIS, LMIS, Social Registry and other approved systems','Integration: connected systems, API explorer','api'],
+['Data migration, validation, testing and quality assurance','Import review: validation, duplicate matching, decisions logged','learners'],
+['Data governance, cybersecurity, privacy, backup and disaster recovery','Governance: roles, audit trail, privacy, backup targets','gov'],
+['Training, change management, help desk, knowledge transfer','Governance: handover; EOI section 4 training plan','gov'],
+['Transfer of source code, documentation, IP and operations to the Government','Governance: handover, no lock-in','gov'],
+['Pilot, national rollout, sustainability, Total Cost of Ownership model','Governance: TCO calculator; EOI section 4 rollout plan','gov']];
+RENDER.reqs=()=>{$('#v-reqs').innerHTML=how('this lists every item in the scope of the Terms of Reference and where this working concept shows it. The full design is agreed with SLCTVET during inception.')+`<div class="card"><table class="req"><thead><tr><th>Terms of reference scope item</th><th>Where to see it</th></tr></thead><tbody>${TOR.map(t=>`<tr><td>${t[0]}</td><td>${t[1]} <a href="#" data-go="${t[2]}">Open</a></td></tr>`).join('')}</tbody></table></div>`};
+
+/* ---------- INTRO: one learner's story, step by step ---------- */
+const STORY=[
+ {k:'Who',t:'Saint Lucia trains thousands of people a year in trades, at SALCC, NSDC, secondary schools and in workplaces. Meet Shanice, a cookery learner at NSDC.'},
+ {k:'The problem',t:'Her details sit in two spreadsheets, spelled two ways. The Council counts her twice, and nobody can tell if she finished or found work.'},
+ {k:'Step 1 · One record',t:'TVET-IS checks every row a centre sends. It sees both rows are the same person, and a registrar confirms the merge into one national record.'},
+ {k:'Step 2 · Placement',t:'Her hotel employer logs her 240 placement hours and rates her 5 out of 5. Her work-based learning unit signs itself off.'},
+ {k:'Step 3 · Certificate',t:'Her NSDC assessor, an internal verifier and the Council each sign off. Her CVQ certificate is sealed, so any employer can check it is genuine.'},
+ {k:'Step 4 · Into work',t:'Months later her national insurance record shows she is working as a cook. The Council\'s dashboard counts her once, correctly.'},
+ {k:'Try it',t:'This working concept runs on sample data. You can do every step for Shanice yourself: start with the import waiting from NSDC.'}];
+function intro(){const box=$('#intro');if(/nointro/.test(location.search)){box.remove();return}
+ const cv=$('#icv'),c=cv.getContext('2d');let W,H,dpr;const rs=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)};rs();addEventListener('resize',rs);
+ let step=0,t0=performance.now(),raf,ended=false;const DUR=[2.2,2.2,2.6,2.6,3.0,2.6,1.6];
+ const ease=x=>x<=0?0:x>=1?1:x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+ const end=()=>{if(ended)return;ended=true;cancelAnimationFrame(raf);nav.destroy&&nav.destroy();box.style.transition='opacity .4s';box.style.opacity='0';setTimeout(()=>box.remove(),420);go('learners');setTimeout(()=>{const b=$('#openBatch');b&&b.classList.add('pulse')},300)};
+ const show=i=>{step=i;t0=performance.now();$('#iK').textContent=STORY[i].k;$('#iT').textContent=STORY[i].t;nav.at(i)};
+ const nav=StepNav({mount:$('#iNav'),count:STORY.length,go:show,finish:end,skip:end,text:i=>STORY[i].t,tap:$('#iT'),theme:'dark',accent:'#f4c20d',lastLabel:'Open the app'});
+ $('#iSkip').onclick=end;
+ // drawing helpers
+ const rr=(x,y,w,h,r,fill,stroke,lw)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.5;c.stroke()}};
+ const txt=(s,x,y,size,col,w,al)=>{c.font=(w||600)+' '+size+'px system-ui,-apple-system,Segoe UI,sans-serif';c.fillStyle=col;c.textAlign=al||'center';c.textBaseline='middle';c.fillText(s,x,y)};
+ const paper=(x,y,u,lines,hl,a)=>{c.save();c.globalAlpha=a??1;rr(x-u*2.3,y-u*1.15,u*4.6,u*2.3,u*.25,'#f7f2e4',hl||'rgba(0,0,0,.15)',hl?3:1);lines.forEach((l,k)=>txt(l,x-u*2.05,y-u*.62+k*u*.62,u*(k?0.36:0.42),k?'#4a5568':'#13213a',k?500:700,'left'));c.restore()};
+ const record=(x,y,u,a)=>{c.save();c.globalAlpha=a;rr(x-u*3.3,y-u*1.4,u*6.6,u*2.8,u*.35,'#0b63b6');txt('Shanice Joseph',x,y-u*.6,u*.5,'#fff',700);txt('SLU-TV-10458 · one national record',x,y+u*.05,u*.3,'#cfe6f7',500);txt('Food Preparation · NSDC',x,y+u*.6,u*.3,'#cfe6f7',500);c.restore()};
+ function frame(now){const t=(now-t0)/1000;const p=ease(t/DUR[step]);if(t>=DUR[step]&&!nav.ready)nav.done();
+  c.clearRect(0,0,W,H);const capH=$('#iCap').getBoundingClientRect().height+20;const AH=H-capH-50;const cx=W/2,cy=50+AH/2;const u=Math.max(12,Math.min(W/13,AH/9));
+  if(step===0){// centres, NSDC highlighted, Shanice card
+   const ids=['SALCC','NSDC','VFC','BAB','GIS','SOU'];const Rx=Math.min(W*.38,u*5.2),Ry=Math.min(AH*.38,u*3.4);
+   ids.forEach((n,k)=>{const a=-Math.PI/2+k*Math.PI/3;const x=cx+Math.cos(a)*Rx*ease(p*1.4),y=cy+Math.sin(a)*Ry*ease(p*1.4);const hi=n==='NSDC';c.beginPath();c.arc(x,y,u*.95,0,7);c.fillStyle=hi?'rgba(244,194,13,.18)':'rgba(102,196,240,.1)';c.fill();c.strokeStyle=hi?'#f4c20d':'rgba(102,196,240,.45)';c.lineWidth=hi?2.5:1.2;c.stroke();txt(n,x,y,u*.36,hi?'#ffe58a':'#cfe6f7',700)});
+   const a=ease((t-1)/1);if(a>0){c.save();c.globalAlpha=a;rr(cx-u*2.6,cy-u*.9,u*5.2,u*1.8,u*.4,'#13294a','#f4c20d',2);txt('Shanice Joseph',cx,cy-u*.25,u*.5,'#fff',700);txt('Cookery learner · NSDC',cx,cy+u*.38,u*.34,'#cfe6f7',500);c.restore()}}
+  if(step===1){const dx=Math.min(W*.24,u*3.2);paper(cx-dx,cy-u*.4,u,['Shanice Joseph','DOB 2005-05-09','NSDC enrolments 2026'],null,ease(p*2));paper(cx+dx,cy+u*.4,u,['Shanice Josef','DOB 09/05/2005','NSDC exam entries'],null,ease(p*2-.5));
+   const a=ease((t-1.2)/.8);if(a>0){c.save();c.globalAlpha=a;rr(cx-u*2.2,cy+u*2,u*4.4,u*1,u*.5,'#c0392b');txt('Counted twice',cx,cy+u*2.5,u*.42,'#fff',700);c.restore()}}
+  if(step===2){const dx=Math.min(W*.24,u*3.2)*(1-ease(t/1.3));const a=1-ease((t-1.1)/.5);paper(cx-dx,cy-u*.4*(1-ease(t/1.3)),u,['Shanice Joseph','DOB 2005-05-09','NSDC enrolments 2026'],'#f4c20d',a);paper(cx+dx,cy+u*.4*(1-ease(t/1.3)),u,['Shanice Josef','DOB 09/05/2005','NSDC exam entries'],'#f4c20d',a);
+   if(t<1.4){c.save();c.globalAlpha=ease(t/.4)*(1-ease((t-1)/.4));rr(cx-u*1.7,cy-u*2.6,u*3.4,u*.9,u*.45,'#5b3fd1');txt('Same person · score 96',cx,cy-u*2.15,u*.34,'#fff',700);c.restore()}
+   const b=ease((t-1.2)/.8);if(b>0){record(cx,cy,u,b);c.save();c.globalAlpha=b;rr(cx-u*1.6,cy+u*1.7,u*3.2,u*.85,u*.42,'#13855c');txt('Merged · 1 record',cx,cy+u*2.12,u*.36,'#fff',700);c.restore()}}
+  if(step===3){record(cx,cy-u*1.6,u*.8,1);const bw=Math.min(W*.8,u*9),bx=cx-bw/2,by=cy+u*.6;rr(bx,by,bw,u*.55,u*.27,'#1b2f4d');const f=ease(t/1.8);rr(bx,by,Math.max(u*.55,bw*f),u*.55,u*.27,'#f4c20d');txt('Placement at Palm Coast Resort kitchen',cx,by-u*.45,u*.34,'#cfe6f7',500);txt(Math.round(240*f)+' / 240 hours',cx,by+u*1.05,u*.42,'#fff',700);
+   const a=ease((t-1.8)/.6);if(a>0){c.save();c.globalAlpha=a;for(let k=0;k<5;k++){star(cx-u*1.6+k*u*.8,by+u*2,u*.32)}txt('Employer rating 5 / 5 · work-based unit signed off',cx,by+u*2.8,u*.32,'#9ee6c4',600);c.restore()}}
+  if(step===4){const st=['Assessor','Verifier','Council'];const gw=Math.min(W*.27,u*3.2);st.forEach((s,k)=>{const on=t>.4+k*.55;const x=cx+(k-1)*gw;rr(x-gw*.45,cy-u*2.6,gw*.9,u*.9,u*.45,on?'#13855c':'#1b2f4d',on?null:'rgba(255,255,255,.2)');txt((on?'✓ ':'')+s,x,cy-u*2.15,u*.34,'#fff',700)});
+   const a=ease((t-2)/.8);if(a>0){c.save();c.globalAlpha=a;const w=Math.min(W*.8,u*8),h=u*3;rr(cx-w/2,cy-u*1.1,w,h,u*.3,'#fbf8ef','#0c2340',3);txt('CVQ · Level 2',cx-u*.6,cy-u*.6,u*.3,'#4a5568',600);txt('Shanice Joseph',cx,cy+u*.05,u*.6,'#0c2340',800);txt('Commercial Food Preparation',cx,cy+u*.7,u*.34,'#13213a',600);c.beginPath();c.arc(cx+w/2-u*.9,cy-u*.3,u*.55,0,7);c.strokeStyle='#f4c20d';c.lineWidth=3;c.stroke();txt('SEALED',cx+w/2-u*.9,cy-u*.3,u*.2,'#0c2340',800);rr(cx-u*1.9,cy+u*2.2,u*3.8,u*.8,u*.4,'#13855c');txt('✓ Verified genuine',cx,cy+u*2.6,u*.34,'#fff',700);c.restore()}}
+  if(step===5){const a=ease(t/.8);c.save();c.globalAlpha=a;{const bw=Math.min(W*.86,u*6.4);rr(cx-bw/2,cy-u*2.7,bw,u*1.9,u*.4,'#13294a','#13855c',2)};txt('NIC record · 3 months after award',cx,cy-u*2.2,u*.3,'#9ee6c4',600);txt('Employed as a cook',cx,cy-u*1.45,u*.42,'#fff',700);c.restore();
+   const b=ease((t-1)/.9);if(b>0){c.save();c.globalAlpha=b;const w=Math.min(W*.8,u*8);rr(cx-w/2,cy,w,u*2.6,u*.3,'#fff');txt('Graduates in work',cx-w/2+u*.5,cy+u*.5,u*.3,'#6b7a90',500,'left');txt(fmt(EMPN),cx-w/2+u*.5,cy+u*1.25,u*.8,'#0f1b2d',800,'left');txt('Shanice counted once',cx+w/2-u*.5,cy+u*1.25,u*.34,'#13855c',700,'right');c.restore()}}
+  if(step===6){const a=ease(t/.8);c.save();c.globalAlpha=a;const w=Math.min(W*.82,u*8.4);rr(cx-w/2,cy-u*1.6,w,u*3.2,u*.35,'#fff');txt('NSDC_enrolments_2026-27_update.xlsx',cx,cy-u*.85,u*.38,'#0f1b2d',700);txt('14 rows waiting, including Shanice\'s duplicate',cx,cy-u*.15,u*.32,'#41526b',500);rr(cx-u*1.9,cy+u*.4,u*3.8,u*.9,u*.45,'#0b63b6');txt('Review import',cx,cy+u*.85,u*.36,'#fff',700);c.restore()}
+  raf=requestAnimationFrame(frame)}
+ function star(x,y,r){c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr2=k%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}c.closePath();c.fillStyle='#f4c20d';c.fill()}
+ show(0);raf=requestAnimationFrame(frame)}
+
+/* ---------- boot ---------- */
+S.cq=certQueue().map(l=>({lid:l.id,a:null,iv:null,ev:null}));
+setInterval(()=>{if(!S.online)netUI()},1000);
+const start=(location.hash||'#dash').slice(1);go(TITLES[start]?start:'dash');intro();
+</script>
+</body>
+</html>
