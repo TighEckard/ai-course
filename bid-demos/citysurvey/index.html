@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Resident Survey Studio | Kalimba</title>
+<title>Survey Studio | Kalimba</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -80,7 +80,7 @@ td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-
 .pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 .qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
 .opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
-.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:48px;font-size:15px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:start;cursor:pointer;min-height:48px;font-size:15px}
 .opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
 .phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
@@ -104,7 +104,7 @@ td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-
  <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
 <div class="app">
  <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
-  <div class="brand"><b id="bname"></b><small><span id="bjob"></span> · Resident Survey Studio by Kalimba</small></div><div class="sp"></div>
+  <div class="brand"><b id="bname"></b><small><span id="bjob"></span> · <span id="bstudio">Survey Studio</span> by Kalimba</small></div><div class="sp"></div>
   <span class="sample" title="Respondents in this demo are generated for illustration">Sample data</span></header>
  <nav class="tabbar" aria-label="Sections">
   <button data-tab="home" class="on">Overview</button>
@@ -171,7 +171,7 @@ window.StepNav=function(o){
   addCss();
   const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
   if(o.accent)row.style.setProperty('--sn-acc',o.accent);
-  row.innerHTML='<button type="button" class="sn-bk" aria-label="Previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
   o.mount.appendChild(row);
   if(o.noBack)row.querySelector('.sn-bk').style.display='none';
   const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
@@ -216,7 +216,7 @@ const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 
 /* ---------- buyer versions ---------- */
-const SHORT={qol:'Quality of life',safe:'Public safety',roads:'Street upkeep',traffic:'Traffic',parks:'Parks and trails',rec:'Recreation programs',growth:'Managing growth',housing:'Affordable housing',fin:'Value for taxes',comm:'City information',out:'Outdoor spaces',trans:'Transportation',hous:'Housing',soc:'Social activities',resp:'Respect, inclusion',civ:'Civic, work',info:'Information',health:'Health services',hcare:'Health care',bh:'Mental health',food:'Food',jobs:'Jobs',child:'Child care',youth:'Youth programs',senior:'Older adults',transp:'Transportation'};
+const SHORT={qol:'Quality of life',safe:'Public safety',roads:'Street upkeep',traffic:'Traffic',parks:'Parks and trails',rec:'Recreation programs',growth:'Managing growth',housing:'Affordable housing',fin:'Value for taxes',comm:'City information',out:'Outdoor spaces',trans:'Transportation',hous:'Housing',soc:'Social activities',resp:'Respect, inclusion',civ:'Civic, work',info:'Information',health:'Health services',kinf:'Kept informed',kcamp:'Campus communication',kemer:'Emergency messages',kweb:'Website',kapp:'App and text alerts',klang:'Language access',kvoice:'Say in decisions',kbudg:'Budget clarity',kenr:'Enrollment info',hcare:'Health care',bh:'Mental health',food:'Food',jobs:'Jobs',child:'Child care',youth:'Youth programs',senior:'Older adults',transp:'Transportation'};
 const SAT=['Very satisfied','Somewhat satisfied','Somewhat dissatisfied','Very dissatisfied'];
 const CONFIGS={
  sanramon:{
@@ -308,6 +308,38 @@ const CONFIGS={
   effects:{age:{'18-34':{child:-.12,housing:-.08},'55+':{senior:-.08,transp:-.06}},lang:{'Spanish':{hcare:-.15,jobs:-.06},'Vietnamese':{hcare:-.10},'Other':{bh:-.08}},ten:{'Rent':{housing:-.20,food:-.08}},inc:{'Under $50K':{food:-.15,housing:-.10,child:-.08}}},
   channels:['Service providers','Schools','Faith groups','City website','Social media','Library'],
   priorLabel:''
+ },
+ katy:{
+  buyer:'Katy ISD', short:'Katy ISD', job:'Family and Staff Communications Survey',
+  pop:'more than 94,000 students and nearly 14,000 employees', wave:'Spring survey · 3 weeks', target:1500, modeNote:'Invitations through the District\'s own parent and staff email and text lists (no outside contact lists), a QR code on campus flyers, a call-in option, and paper copies at campus front offices. Every family gets a one-time link so a household answers once.',
+  langs:['English','Español','Tiếng Việt','العربية'], prior:true, aud:'families and staff', aud1:'family or staff member', org:'District', tgtSrc:'District enrollment and staff counts (illustrative for this demo)', tgtShort:'District profile',
+  story:[
+   'Katy ISD is one of the largest districts in Texas. Leaders want to know how well families and staff feel informed, and which channels actually reach them.',
+   'Invitations go out through the District\'s own email and text lists, in four languages. Every household gets a one-time link, so each family is counted once.',
+   'Answers arrive over three weeks. Every one goes through automatic checks: duplicates, speeders, straight-liners and bots are taken out, with the reason recorded.',
+   'Some schools and language groups always answer more than others. We weight the clean answers to the District\'s real mix of elementary, junior high and high school families.',
+   'Leaders get clear results: which messages land, which channels families use, and where trust is low, with margins of error on every number and a comparison with last year.'
+  ],
+  dims:{role:{label:'Respondent',cats:['Parent / guardian','Staff'],target:[.82,.18],resp:[.74,.26]},
+        lvl:{label:'School level',cats:['Elementary','Junior high','High school'],target:[.46,.23,.31],resp:[.55,.21,.24]},
+        lang:{label:'Survey language',cats:['English','Spanish','Other'],target:[.72,.18,.10],resp:[.81,.12,.07]},
+        area:{label:'Area of the District',cats:['North','Central','West'],target:[.31,.36,.33],resp:[.30,.39,.31]}},
+  weightBy:['role','lvl','lang'],
+  topics:[
+   {id:'kinf',q:'How well the District keeps you informed about decisions that affect you',sec:'Being informed',base:.71,imp:.90},
+   {id:'kcamp',q:'Communication from your campus (teachers, principal, front office)',sec:'Being informed',base:.84,imp:.86},
+   {id:'kemer',q:'How quickly and clearly the District communicates during emergencies or closures',sec:'Safety and urgent news',base:.77,imp:.94},
+   {id:'kweb',q:'Finding what you need on the District website',sec:'Channels',base:.52,imp:.72},
+   {id:'kapp',q:'The District app and text alerts',sec:'Channels',base:.69,imp:.66},
+   {id:'klang',q:'Getting information in the language you prefer',sec:'Access',base:.63,imp:.70},
+   {id:'kvoice',q:'Having a real say before big decisions (boundaries, calendar, bonds)',sec:'Trust and voice',base:.41,imp:.85},
+   {id:'kbudg',q:'Understanding how the District spends its budget',sec:'Trust and voice',base:.39,imp:.74},
+   {id:'kenr',q:'Information about programs and choices when enrolling (magnet, CTE, pre-K)',sec:'Enrollment',base:.58,imp:.78}],
+  effects:{role:{'Staff':{kvoice:-.10,kinf:-.05,kweb:+.06}},lvl:{'High school':{kcamp:-.08,kenr:+.05},'Elementary':{kcamp:+.04}},lang:{'Spanish':{klang:-.16,kweb:-.08,kenr:-.07},'Other':{klang:-.20,kweb:-.06}},area:{'West':{kvoice:-.05,kenr:-.06}}},
+  channels:['Campus newsletters and teacher email','District text and app alerts','District website','Facebook / Instagram','Local news','Other parents'],
+  priorLabel:'Last year (illustrative)', board:'Board',glab:[['elementary','junior high','high school'],['elementary families','junior high families','high school families']],introEn:'Katy ISD wants to hear from you. This survey takes about 10 minutes. Your answers are confidential and reported only in groups.',
+  tr:{'Español':{intro:'Katy ISD quiere escuchar su opinión. La encuesta dura unos 10 minutos. Sus respuestas son confidenciales y solo se informan en grupos.'},
+      'Tiếng Việt':{intro:'Katy ISD muốn nghe ý kiến của quý vị. Khảo sát mất khoảng 10 phút. Câu trả lời được giữ bí mật và chỉ báo cáo theo nhóm.'}}
  }
 };
 const SCALES={
@@ -319,7 +351,7 @@ const KEY=(new URLSearchParams(location.search).get('c')||'sanramon').toLowerCas
 const C=CONFIGS[KEY]||CONFIGS.sanramon;
 const DAYS=DAYSOF[KEY]||20, REM=Math.round(DAYS*.4);
 const SC=SCALES[KEY==='piqua'?'rate':KEY==='desmoines'?'met':'sat'];
-document.title=`${C.job} · ${C.buyer} · Resident Survey Studio | Kalimba`;
+document.title=`${C.job} · ${C.buyer} · ${C.aud?'Survey Studio':'Resident Survey Studio'} | Kalimba`;
 
 /* ---------- sample respondents ---------- */
 const R=rng(KEY.length*7919+20261230);
@@ -413,7 +445,7 @@ function vHome(){
   const lowest=[...C.topics].sort((a,b)=>satShare(clean,a.id,true)-satShare(clean,b.id,true)).slice(0,3);
   $('#v-home').innerHTML=`
   <div class="hero card"><div><div class="eyebrow">${esc(C.buyer)} · ${esc(C.job)}</div>
-    <h2>Every number traced from a resident's answer to the Council slide.</h2>
+    <h2>Every number traced from ${C.aud?'a family or staff answer':'a resident\'s answer'} to the ${C.board||'Council'} slide.</h2>
     <p class="mut">${esc(C.modeNote)}</p></div>
     <div class="kpis">
      <div class="kpi"><b>${all.length}</b><span>responses received</span></div>
@@ -427,30 +459,30 @@ function vHome(){
    <div class="card"><h3>What each step does</h3><ol class="steps">
     <li><b>Survey</b> Take the real questionnaire on your phone, in ${C.langs.length} version${C.langs.length>1?'s':''}.</li>
     <li><b>Fieldwork</b> Responses by day and mode, and every quality check with its reason.</li>
-    <li><b>Weighting</b> Who answered vs. the Census profile, and the weights that fix it.</li>
+    <li><b>Weighting</b> Who answered vs. the ${C.tgtShort||'Census profile'}, and the weights that fix it.</li>
     <li><b>Results</b> Every question with its margin of error, split by any group.</li>
-    <li><b>${C.matrix?'Funding matrix':'Priorities'}</b> ${C.matrix?'Need, service gap and impact combined into a ranked funding list.':'Resident priority against rating: what to fix first.'}</li>
-    <li><b>Deliverables</b> Clean dataset, codebook, weights and the Council slides.</li></ol></div>
+    <li><b>${C.matrix?'Funding matrix':'Priorities'}</b> ${C.matrix?'Need, service gap and impact combined into a ranked funding list.':(C.aud?'Priority':'Resident priority')+' against rating: what to fix first.'}</li>
+    <li><b>Deliverables</b> Clean dataset, codebook, weights and the ${C.board||'Council'} slides.</li></ol></div>
   </div>`;
 }
 
 function vSurvey(){
   const T=C.topics, st=S.survey, n=T.length+2;
   const L=C.langs[S.lang];
-  const tr=TR[L]||null;
+  const tr=TR[L]?Object.assign({},TR[L],(C.tr||{})[L]||{}):null;
   let body='';
   if(st.step===0){
-    body=`<div class="qhead">${tr?tr.welcome:'Welcome'}</div><p>${tr?tr.intro:`The ${esc(C.buyer)} wants to hear from you. This survey takes about 12 minutes. Your answers are confidential and reported only in groups.`}</p>
+    body=`<div ${tr&&tr.rtl?'dir="rtl"':''}><div class="qhead">${tr?tr.welcome:'Welcome'}</div><p>${tr?tr.intro:C.introEn?esc(C.introEn):`The ${esc(C.buyer)} wants to hear from you. This survey takes about 12 minutes. Your answers are confidential and reported only in groups.`}</p></div>
     <label class="hp" aria-hidden="true">Leave this blank <input id="hpf" tabindex="-1" autocomplete="off"></label>
     <button class="btn pri blk" data-sv="next">${tr?tr.start:'Start the survey'}</button>`;
   } else if(st.step<=T.length){
     const t=T[st.step-1];
     body=`<div class="qsec">${esc(t.sec)} · ${st.step} of ${T.length}</div>${/\?$/.test(t.q)?'':`<div class="small mut">${esc(SC.stem)}</div>`}<div class="qhead" id="qh">${esc(t.q)}</div>
-    <div class="opts" role="radiogroup" aria-labelledby="qh">${SC.opts.map((o,i)=>`<button role="radio" aria-checked="${st.ans[t.id]===i}" class="opt ${st.ans[t.id]===i?'on':''}" data-a="${i}">${esc((tr&&tr[SC===SCALES.met?'met':'sat'])?tr[SC===SCALES.met?'met':'sat'][i]:o)}</button>`).join('')}
+    <div class="opts" ${tr&&tr.rtl?'dir="rtl"':''} role="radiogroup" aria-labelledby="qh">${SC.opts.map((o,i)=>`<button role="radio" aria-checked="${st.ans[t.id]===i}" class="opt ${st.ans[t.id]===i?'on':''}" data-a="${i}">${esc((tr&&tr[SC===SCALES.met?'met':'sat'])?tr[SC===SCALES.met?'met':'sat'][i]:o)}</button>`).join('')}
     <button class="opt dk ${st.ans[t.id]===9?'on':''}" data-a="9" role="radio" aria-checked="${st.ans[t.id]===9}">${(tr&&tr.dk)||"Don't know"}</button></div>
     <div class="row"><button class="btn ghost" data-sv="back">Back</button><span class="sp"></span><button class="btn pri" data-sv="next" ${st.ans[t.id]==null?'disabled':''}>Next</button></div>`;
   } else if(st.step===T.length+1){
-    body=`<div class="qsec">Last question</div><div class="qhead">Which of these are most important for the ${esc(C.short)} to focus on? Pick up to three.</div>
+    body=`<div class="qsec">Last question</div><div class="qhead">Which of these are most important for ${C.org?'the '+C.org:'the '+esc(C.short)} to focus on? Pick up to three.</div>
     <div class="opts">${T.map(t=>`<button class="opt chk ${st.imp.includes(t.id)?'on':''}" data-imp="${t.id}" aria-pressed="${st.imp.includes(t.id)}">${esc(t.sec)}: ${esc(t.q.replace(/\?$/,''))}</button>`).join('')}</div>
     <div class="row"><button class="btn ghost" data-sv="back">Back</button><span class="sp"></span><button class="btn pri" data-sv="submit">Submit</button></div>`;
   } else {
@@ -460,9 +492,9 @@ function vSurvey(){
   }
   const ownDemo=S.survey.demo||{};
   $('#v-survey').innerHTML=`<div class="grid2 sv">
-   <div class="phone ${L==='Large print'?'lp':''}" aria-label="Survey preview as a resident sees it on a phone"><div class="pbar"><span>${esc(C.buyer)}</span><span class="mut">${st.step&&st.step<=n-1?Math.round(st.step/(n-1)*100)+'%':''}</span></div>
+   <div class="phone ${L==='Large print'?'lp':''}" aria-label="Survey preview as a ${C.aud1||'resident'} sees it on a phone"><div class="pbar"><span>${esc(C.buyer)}</span><span class="mut">${st.step&&st.step<=n-1?Math.round(st.step/(n-1)*100)+'%':''}</span></div>
      <div class="pprog"><i style="width:${Math.min(100,st.step/(n-1)*100)}%"></i></div><div class="pbody">${body}</div></div>
-   <div class="card"><h3>Built for every resident</h3>
+   <div class="card"><h3>Built for every ${C.aud1?'family and staff member':'resident'}</h3>
      <div class="seg" role="tablist" aria-label="Survey version">${C.langs.map((l,i)=>`<button class="${i===S.lang?'on':''}" data-lang="${i}">${esc(l)}</button>`).join('')}</div>
      <p class="small mut">${C.langs.length>2?'In this demo the welcome page and answer choices switch language; in the live survey every question is translated by a professional translator and checked by a second native speaker before launch. ':''}${C.paper?'The paper version uses the same questions in large print, with a prepaid return envelope. ':''}Works with screen readers and keyboard only; large tap targets; no time limits.</p>
      <h3>About you</h3>${C.dims.lang?'<p class="small mut">Survey language is taken from the version you choose above.</p>':''}
@@ -477,6 +509,7 @@ const TR={
  'Tiếng Việt':{met:['Được đáp ứng đầy đủ','Phần lớn được đáp ứng','Được đáp ứng một phần','Không được đáp ứng'],welcome:'Xin chào',intro:'Thành phố muốn nghe ý kiến của quý vị. Khảo sát mất khoảng 12 phút. Câu trả lời được giữ bí mật và chỉ báo cáo theo nhóm.',start:'Bắt đầu khảo sát',sat:['Rất hài lòng','Khá hài lòng','Không hài lòng lắm','Rất không hài lòng'],dk:'Không biết'},
  'Русский':{met:['Полностью удовлетворена','В основном удовлетворена','Частично удовлетворена','Не удовлетворена'],welcome:'Здравствуйте',intro:'Город хочет услышать ваше мнение. Опрос займёт около 12 минут. Ответы конфиденциальны и публикуются только в обобщённом виде.',start:'Начать опрос',sat:['Полностью доволен','Скорее доволен','Скорее недоволен','Совсем недоволен'],dk:'Не знаю'},
  'Soomaali':{met:['Si buuxda ayaa loo daboolay','Inta badan waa la daboolay','Qayb ahaan','Lama daboolin'],welcome:'Soo dhawoow',intro:'Magaaladu waxay rabtaa inay maqasho fikirkaaga. Sahankan wuxuu qaadanayaa ilaa 12 daqiiqo. Jawaabahaagu waa sir, waxaana lagu soo warbixiyaa koox ahaan.',start:'Bilow sahanka',sat:['Aad baan ugu qanacsanahay','Waan ku qanacsanahay','Kuma qanacsani','Haba yaraatee kuma qanacsani'],dk:'Ma garanayo'},
+ 'العربية':{welcome:'مرحبًا',intro:'تريد المنطقة التعليمية أن تسمع رأيك. يستغرق الاستبيان حوالي 10 دقائق. إجاباتك سرية ولا تُنشر إلا في مجموعات.',start:'ابدأ الاستبيان',sat:['راضٍ جدًا','راضٍ إلى حد ما','غير راضٍ إلى حد ما','غير راضٍ على الإطلاق'],dk:'لا أعرف',rtl:true},
  'Large print':{welcome:'Welcome',intro:'Your city wants to hear from you. This survey takes about 12 minutes. Your answers are confidential and reported only in groups. The paper version is printed in 16-point type.',start:'Start the survey'}
 };
 
@@ -485,7 +518,7 @@ function submitOwn(){
   let r=respondents.find(x=>x.own);
   if(!r){r={id:'R'+String(1001+respondents.length),own:true,demo:{},ans:{},flags:[]};respondents.push(r)}
   DIMS.forEach(d=>{r.demo[d]=(st.demo&&st.demo[d])||C.dims[d].cats[0]});
-  if(C.dims.lang){const L=C.langs[S.lang];r.demo.lang=L==='English'?'English':L==='Español'?'Spanish':L==='Tiếng Việt'?'Vietnamese':'Other'}
+  if(C.dims.lang){const L=C.langs[S.lang];r.demo.lang=L==='English'?'English':L==='Español'?'Spanish':(L==='Tiếng Việt'&&C.dims.lang.cats.includes('Vietnamese'))?'Vietnamese':'Other'}
   C.topics.forEach(t=>{r.ans[t.id]=st.ans[t.id]===9?null:st.ans[t.id]});
   r.imp=st.imp.slice(); r.day=S.day; r.mode='Online'; r.secs=Math.round(secs);
   r.honeypot=!!($('#hpf')&&$('#hpf').value)||!!st.hp;
@@ -521,7 +554,7 @@ function vField(){
     </div>
     <div class="card"><h3>Held-back responses, with the reason</h3><div class="tbl"><table><thead><tr><th>ID</th><th>Day</th><th>Time</th><th>Reason</th><th>Same as</th></tr></thead><tbody>
      ${[...flagged.filter(r=>r.own),...flagged.filter(r=>!r.own)].slice(0,80).map(r=>`<tr class="${r.own?'me':''}"><td>${r.id}${r.own?' (you)':''}</td><td>${r.day}</td><td>${Math.floor(r.secs/60)}m ${r.secs%60}s</td><td>${r.flags.join(', ')}</td><td>${r.flags.includes('duplicate')?r.dupOf:''}</td></tr>`).join('')}</tbody></table></div>
-     <p class="small mut">Held-back responses (including partials) stay in the raw file with their flag, so the City can audit every decision.</p></div>
+     <p class="small mut">Held-back responses (including partials) stay in the raw file with their flag, so the ${C.org||'City'} can audit every decision.</p></div>
    </div>`;
   $('#day').oninput=e=>{S.day=+e.target.value;recompute();vField();};
 }
@@ -531,16 +564,16 @@ function vWeight(){
   const ws=clean.map(r=>r.w).sort((a,b)=>a-b);
   $('#v-weight').innerHTML=`<div class="card"><div class="row sb"><h3>Who answered, compared with ${esc(C.short)}</h3>
    <div class="seg"><button class="${!S.weighted?'on':''}" data-w="0">Before weighting</button><button class="${S.weighted?'on':''}" data-w="1">After weighting</button></div></div>
-   <p class="small mut">The tick on each bar is the Census target (ACS 5-year, rounded; illustrative for this demo). Weighted on ${C.weightBy.map(d=>C.dims[d].label.toLowerCase()).join(', ')} by raking, ${W.iters} passes, weights trimmed to 0.3-3.5.</p>
+   <p class="small mut">The tick on each bar is the ${C.tgtSrc||'Census target (ACS 5-year, rounded; illustrative for this demo)'}. Weighted on ${C.weightBy.map(d=>C.dims[d].label.toLowerCase()).join(', ')} by raking, ${W.iters} passes, weights trimmed to 0.3-3.5.</p>
    <div class="grid3">${wd.map(d=>`<div><h4>${esc(C.dims[d].label)}</h4>${C.dims[d].cats.map((c,i)=>bar(esc(c),share(clean,r=>r.demo[d]===c,S.weighted),{tgt:C.dims[d].target[i]})).join('')}</div>`).join('')}</div></div>
    <div class="grid2"><div class="card"><h3>Margin of error</h3>
      <div class="kpis two"><div class="kpi"><b>±${(moe(clean.length,1)*100).toFixed(1)}%</b><span>simple random sample of ${clean.length}</span></div>
      <div class="kpi"><b>±${(moe(clean.length,W.deff)*100).toFixed(1)}%</b><span>after weighting (design effect ${W.deff.toFixed(2)})</span></div></div>
      <label class="fld">Plan a sample size <input type="range" id="nplan" min="100" max="1200" step="25" value="${C.target}"></label>
      <p id="nplanv" class="small"></p></div>
-    <div class="card"><h3>Weight spread</h3><p class="small mut">Smallest ${ws[0].toFixed(2)}, median ${ws[Math.floor(ws.length/2)].toFixed(2)}, largest ${ws[ws.length-1].toFixed(2)}. Weights above 3.5 are trimmed so no single answer counts too much.</p>${other.length?`<p class="small mut">${other.map(d=>C.dims[d].label).join(', ')}: checked against Census after weighting and reported, not used as a weighting variable; a large gap triggers extra outreach to that group during fieldwork.</p>`:''}
+    <div class="card"><h3>Weight spread</h3><p class="small mut">Smallest ${ws[0].toFixed(2)}, median ${ws[Math.floor(ws.length/2)].toFixed(2)}, largest ${ws[ws.length-1].toFixed(2)}. Weights above 3.5 are trimmed so no single answer counts too much.</p>${other.length?`<p class="small mut">${other.map(d=>C.dims[d].label).join(', ')}: checked against ${C.tgtShort||'Census'} after weighting and reported, not used as a weighting variable; a large gap triggers extra outreach to that group during fieldwork.</p>`:''}
      ${hist(ws)}</div></div>`;
-  const upd=()=>{const n=+$('#nplan').value;$('#nplanv').innerHTML=`<b>${n} completes</b> → ±${(moe(n,W.deff)*100).toFixed(1)}% at 95% confidence with this design effect. ${C.moeStd?(moe(n,W.deff)<=C.moeStd?'Meets':'Does not meet')+' the City\'s ±'+C.moeStd*100+'% standard.':''}`};
+  const upd=()=>{const n=+$('#nplan').value;$('#nplanv').innerHTML=`<b>${n} completes</b> → ±${(moe(n,W.deff)*100).toFixed(1)}% at 95% confidence with this design effect. ${C.moeStd?(moe(n,W.deff)<=C.moeStd?'Meets':'Does not meet')+' the '+(C.org||'City')+'\'s ±'+C.moeStd*100+'% standard.':''}`};
   $('#nplan').oninput=upd;upd();
 }
 function hist(ws){const b=[...Array(14)].map(()=>0);ws.forEach(w=>b[Math.min(13,Math.floor(w/.25))]++);const m=Math.max(...b);
@@ -594,14 +627,14 @@ function vPriority(){
      <p class="small mut o2">On a phone the table shows score and dollars; open on a computer for each part of the score. Service gap values are placeholders until the provider review is done. The dollar split is a starting point for the Committee's discussion, not a recommendation.</p></div>`;
   }
   $('#v-priority').innerHTML=`<div class="card"><h3>What to fix first: priority against ${KEY==='sanramon'?'satisfaction':'rating'}</h3>
-   <p class="small mut">Across: share of residents who picked the item as a top-three focus. Up: share ${SC.metric}. Dashed lines are the averages. Bottom-right = many residents call it a priority and it scores below average: fix these first.</p>
+   <p class="small mut">Across: share of ${C.aud||'residents'} who picked the item as a top-three focus. Up: share ${SC.metric}. Dashed lines are the averages. Bottom-right = many ${C.aud||'residents'} call it a priority and it scores below average: fix these first.</p>
    <svg viewBox="-44 -14 ${W_+70} ${H_+50}" class="chart quad" role="img" aria-label="Importance vs satisfaction chart">
     <rect x="0" y="0" width="${X(mi)}" height="${Y(ms)}" class="qz z1"/><rect x="${X(mi)}" y="0" width="${W_-X(mi)}" height="${Y(ms)}" class="qz z2"/>
     <rect x="0" y="${Y(ms)}" width="${X(mi)}" height="${H_-Y(ms)}" class="qz z3"/><rect x="${X(mi)}" y="${Y(ms)}" width="${W_-X(mi)}" height="${H_-Y(ms)}" class="qz z4"/>
     <line x1="${X(mi)}" x2="${X(mi)}" y1="0" y2="${H_}" class="rl"/><line x1="0" x2="${W_}" y1="${Y(ms)}" y2="${Y(ms)}" class="rl"/>
     <text x="${W_-6}" y="${H_-8}" text-anchor="end" class="ql">FIX FIRST</text><text x="${W_-6}" y="16" text-anchor="end" class="ql">KEEP IT UP</text><text x="6" y="16" class="ql">STRENGTHS</text><text x="6" y="${H_-8}" class="ql">WATCH</text>
     ${labs.map(l=>`<g class="pt"><circle cx="${l.x}" cy="${l.y}" r="6"/><text x="${l.lx}" y="${l.ly}" text-anchor="${l.anchor}">${esc(l.p.lab)}</text></g>`).join('')}
-    <text x="${W_/2}" y="${H_+30}" text-anchor="middle" class="tt">more residents call it a top priority →</text><text x="-30" y="${H_/2}" transform="rotate(-90 -30 ${H_/2})" text-anchor="middle" class="tt">${SC.axis} →</text>
+    <text x="${W_/2}" y="${H_+30}" text-anchor="middle" class="tt">more ${C.aud||'residents'} call it a top priority →</text><text x="-30" y="${H_/2}" transform="rotate(-90 -30 ${H_/2})" text-anchor="middle" class="tt">${SC.axis} →</text>
     <text x="0" y="${H_+14}" class="tt">${pct(i0)}</text><text x="${W_}" y="${H_+14}" text-anchor="end" class="tt">${pct(i1)}</text><text x="-6" y="${H_}" text-anchor="end" class="tt">${pct(s0)}</text><text x="-6" y="8" text-anchor="end" class="tt">${pct(s1)}</text>
    </svg></div>${matrix}`;
 }
@@ -611,18 +644,18 @@ function vDeliver(){
   const lowest=[...C.topics].sort((a,b)=>satShare(clean,a.id,true)-satShare(clean,b.id,true));
   const focus=C.topics.map(t=>({t,v:share(clean,r=>r.imp.includes(t.id),true)})).sort((a,b)=>b.v-a.v).slice(0,3);
   $('#v-deliver').innerHTML=`<div class="grid2">
-   <div class="card"><h3>Files the City owns</h3>
+   <div class="card"><h3>Files the ${C.org||'City'} owns</h3>
     <button class="btn blk" data-dl="data">Clean weighted dataset (CSV, ${clean.length} rows)</button>
     <button class="btn blk" data-dl="raw">Raw file with quality flags (CSV, ${respondents.filter(r=>r.day<=S.day).length} rows)</button>
     <button class="btn blk" data-dl="codebook">Codebook and data dictionary (CSV)</button>
     <button class="btn blk" data-dl="method">Methodology and weighting note (TXT)</button>
-    <p class="small mut">Sample data in this demo; the real files have the same layout. Also delivered: questionnaire, translated versions, fieldwork report, written report, Council slides and timeline.</p></div>
-   <div class="card"><h3>Council slides (preview)</h3>
+    <p class="small mut">Sample data in this demo; the real files have the same layout. Also delivered: questionnaire, translated versions, fieldwork report, written report, ${C.board||'Council'} slides and timeline.</p></div>
+   <div class="card"><h3>${C.board||'Council'} slides (preview)</h3>
     <div class="slide"><div class="sl-h">${esc(C.job)} · key findings</div><ul>
-     <li>${clean.length} residents, ±${(moe(clean.length,W.deff)*100).toFixed(1)} points margin of error, weighted to the Census profile.</li>
+     <li>${clean.length} ${C.aud||'residents'}, ±${(moe(clean.length,W.deff)*100).toFixed(1)} points margin of error, weighted to the ${C.tgtShort||'Census profile'}.</li>
      <li>Highest: ${esc(SHORT[lowest[lowest.length-1].id])}, ${pct(satShare(clean,lowest[lowest.length-1].id,true))} ${SC.metric}.</li>
      <li>Lowest: ${esc(SHORT[lowest[0].id])} (${pct(satShare(clean,lowest[0].id,true))}) and ${esc(SHORT[lowest[1].id])} (${pct(satShare(clean,lowest[1].id,true))}).</li></ul></div>
-    <div class="slide"><div class="sl-h">Where residents want focus: top-three picks</div>${focus.map(x=>bar(esc(SHORT[x.t.id]),x.v,{moe:moe(clean.length,W.deff,x.v)})).join('')}<div class="small mut">Base: ${clean.length} weighted completes. ± = margin of error in points.</div></div>
+    <div class="slide"><div class="sl-h">Where ${C.aud||'residents'} want focus: top-three picks</div>${focus.map(x=>bar(esc(SHORT[x.t.id]),x.v,{moe:moe(clean.length,W.deff,x.v)})).join('')}<div class="small mut">Base: ${clean.length} weighted completes. ± = margin of error in points.</div></div>
     <p class="small mut">Plain charts, large type, one message per slide, base and margin of error on every chart.</p></div></div>`;
 }
 function csv(rows){return rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
@@ -634,7 +667,7 @@ function doDL(k){
   if(k==='data') download(slug+'_clean_weighted.csv',csv([[...head,'weight'],...clean.map(r=>[...row(r),r.w.toFixed(4)])]));
   if(k==='raw') download(slug+'_raw_flagged.csv',csv([[...head,'duration_sec','qc_flags','duplicate_of'],...respondents.filter(r=>r.day<=S.day).map(r=>[...row(r),r.secs,r.flags.join(' '),r.flags.includes('duplicate')?r.dupOf:''])]));
   if(k==='codebook') download(slug+'_codebook.csv',csv([['variable','label','values'],['resp_id','Response ID','text'],['day','Fieldwork day (0-'+DAYS+')','number'],['mode','Response mode','Online; Phone; Paper'],...DIMS.map(d=>[d,C.dims[d].label,C.dims[d].cats.join('; ')]),...C.topics.map(t=>[t.id,t.q,SC.opts.map((o,i)=>(i+1)+'='+o).join('; ')+'; blank=Don\'t know']),['top3','Top-three focus areas','space-separated variable names'],['weight','Raking weight, mean 1, trimmed 0.3-3.5','number'],['duration_sec','Time to complete in seconds','number'],['qc_flags','Quality-check flags',Object.keys(FLAGTXT).join('; ')],['duplicate_of','Earlier response from the same household or device','response ID']]));
-  if(k==='method') download(slug+'_methodology.txt',[`${C.buyer} - ${C.job}`,`Sample data for demonstration.`,``,`Responses received: ${respondents.filter(r=>r.day<=S.day).length}`,`Held back by quality checks (incl. partials): ${respondents.filter(r=>r.day<=S.day&&r.flags.length).length}`,...Object.entries(FLAGTXT).map(([k,v])=>`  ${k}: ${v}`),`Clean completes: ${clean.length}`,``,`Weighting: raking (iterative proportional fitting) on ${C.weightBy.map(d=>C.dims[d].label).join(', ')} to ACS 5-year targets (illustrative values in this demo); ${W.iters} passes; weights trimmed to 0.3-3.5 and re-normalised to mean 1.`,`Design effect: ${W.deff.toFixed(3)}`,`Margin of error (95%, p=0.5): +/-${(moe(clean.length,W.deff)*100).toFixed(1)} points`].join('\r\n'),'text/plain');
+  if(k==='method') download(slug+'_methodology.txt',[`${C.buyer} - ${C.job}`,`Sample data for demonstration.`,``,`Responses received: ${respondents.filter(r=>r.day<=S.day).length}`,`Held back by quality checks (incl. partials): ${respondents.filter(r=>r.day<=S.day&&r.flags.length).length}`,...Object.entries(FLAGTXT).map(([k,v])=>`  ${k}: ${v}`),`Clean completes: ${clean.length}`,``,`Weighting: raking (iterative proportional fitting) on ${C.weightBy.map(d=>C.dims[d].label).join(', ')} to ${C.tgtSrc||'ACS 5-year targets (illustrative values in this demo)'}; ${W.iters} passes; weights trimmed to 0.3-3.5 and re-normalised to mean 1.`,`Design effect: ${W.deff.toFixed(3)}`,`Margin of error (95%, p=0.5): +/-${(moe(clean.length,W.deff)*100).toFixed(1)} points`].join('\r\n'),'text/plain');
 }
 
 /* ---------- shell ---------- */
@@ -676,7 +709,7 @@ function intro(){
   function draw(now){
     const w=cv.width,h=cv.height,k=Math.min(1,(now-t0)/1600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     ctx.clearRect(0,0,w,h);const s=devicePixelRatio;
-    const port=h>w*1.1, area=port?{x:w*.08,y:h*.16,w:w*.84,h:h*.38}:{x:w*.08,y:h*.12,w:w*.84,h:h*.5};const GL=port?['younger','middle','older']:['younger residents','middle-aged','older residents'];
+    const port=h>w*1.1, area=port?{x:w*.08,y:h*.16,w:w*.84,h:h*.38}:{x:w*.08,y:h*.12,w:w*.84,h:h*.5};const GL=C.glab?(port?C.glab[0]:C.glab[1]):(port?['younger','middle','older']:['younger residents','middle-aged','older residents']);
     dots.forEach((d,i)=>{
       let x=area.x+d.x*area.w,y=area.y+d.y*area.h,r=3.2*s,a=.35,c='#8aa0b8';
       if(step>=1){if(d.ans){a=.95;c=COL[d.g]}else a=step===1?.35*(1-e)+.12:.12}
@@ -690,7 +723,7 @@ function intro(){
     if(step===3){ctx.fillStyle='#41556b';ctx.font=`${12*s}px system-ui`;ctx.fillText(port?'bigger dot = answer counts more':'bigger dot = group that answered less, so each answer counts a little more',area.x,area.y-8*s)}
     if(step>=1&&step<4){ctx.font=`${12*s}px system-ui`;GL.forEach((l,i)=>{ctx.fillStyle=COL[i];ctx.fillText('● '+l,area.x+i*(port?80:130)*s,area.y+area.h+24*s)})}
     if(step>=4){ctx.font=`600 ${13*s}px system-ui`;ctx.textAlign='center';GL.forEach((l,i)=>{ctx.fillStyle=COL[i];ctx.fillText(l,area.x+area.w*(.2+i*.3),area.y+area.h+26*s)});
-      ctx.fillStyle='#41556b';ctx.font=`${12*s}px system-ui`;ctx.fillText(port?'clean answers, weighted to the city':'clean answers by group, each weighted to its true share of the city',area.x+area.w/2,area.y-8*s);ctx.textAlign='start'}
+      ctx.fillStyle='#41556b';ctx.font=`${12*s}px system-ui`;ctx.fillText(port?'clean answers, weighted to the '+(C.org||'city').toLowerCase():'clean answers by group, each weighted to its true share of the '+(C.org||'city').toLowerCase(),area.x+area.w/2,area.y-8*s);ctx.textAlign='start'}
     if(k<1||step===2||step===3) raf=requestAnimationFrame(draw); else if(nav) nav.done();
   }
   let nav;
@@ -703,7 +736,7 @@ function intro(){
 
 /* ---------- boot ---------- */
 recompute();
-$('#bname').textContent=C.buyer;$('#bjob').textContent=C.job;
+$('#bname').textContent=C.buyer;$('#bjob').textContent=C.job;$('#bstudio').textContent=C.aud?'Survey Studio':'Resident Survey Studio';
 const qs=new URLSearchParams(location.search);
 if(qs.has('nointro')||!window.StepNav){$('#intro').remove();go(location.hash.slice(1)in VIEWS?location.hash.slice(1):'home')} else intro();
 window.__demo={C,respondents,get clean(){return clean},W:()=>W,S,recompute,moe};
