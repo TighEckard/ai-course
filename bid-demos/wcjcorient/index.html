@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>WCJC New Student Orientation | APP2CAP prototype by Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(180deg,#fff,#f8fafc);overflow:hidden}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+
+:root{--acc:#1f4e8c;--acc2:#0f8a72;--gold:#c98a12}
+.tabbar button.on{background:#e8eff8}
+.tabbar i{font-style:normal}.tabbar .sh{display:none}
+@media (max-width:700px){@media (max-width:560px){.tabbar{gap:2px;padding:6px 8px}.tabbar button{padding:8px 7px}.tabbar button span{margin-right:4px}.tabbar .lg{display:none}.tabbar .sh{display:inline}}}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:8px;z-index:200;background:#fff;padding:8px 12px;border-radius:8px}
+/* scenario cards */
+.scn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.scn button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px;cursor:pointer;min-height:120px}
+.scn button:hover{border-color:var(--acc)}.scn b{display:block;font-size:16px;margin:2px 0 4px}.scn .l{font-size:12px;font-weight:800;color:var(--acc2);letter-spacing:.05em}
+.scn p{margin:0;font-size:13.5px;color:var(--mut)}
+/* student device */
+.dev{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:18px;align-items:start}
+.frame{border:10px solid #16202c;border-radius:32px;background:#fff;overflow:hidden;box-shadow:0 18px 44px rgba(16,24,40,.16);transition:max-width .4s,border-radius .4s;max-width:380px;width:100%;margin:0 auto}
+.frame.lap{max-width:640px;border-radius:14px;border-width:12px 12px 22px}
+.fbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 6px;font-size:12.5px;font-weight:700;color:#334}
+.fbody{padding:14px 16px 18px;min-height:540px}
+.stmeta{font-size:12px;color:var(--mut)}
+.mod{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:7px;cursor:pointer;min-height:52px}
+.mod .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:#eef1f5;color:var(--mut)}
+.mod.done .n{background:var(--acc2);color:#fff}.mod.cur{border-color:var(--acc);box-shadow:0 0 0 2px #dbe6f4}.mod.cur .n{background:var(--acc);color:#fff}
+.mod b{display:block;font-size:14px}.mod small{color:var(--mut);font-size:12px}
+.ring{width:64px;height:64px}.ring circle{fill:none;stroke-width:8}.ring .bg{stroke:#eef1f5}.ring .fg{stroke:var(--acc2);stroke-linecap:round;transition:stroke-dashoffset .4s}
+.next{background:#f1f6fc;border:1px solid #d6e3f3;border-radius:12px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+.back{border:0;background:transparent;color:var(--acc);font-weight:700;cursor:pointer;padding:6px 0;min-height:36px}
+.mh{font-size:19px;font-weight:800;line-height:1.25;margin:4px 0 8px}
+.ch{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin:6px 0;cursor:pointer;min-height:46px;font-size:14px}
+.ch.on{border-color:var(--acc);background:#eef4fb;font-weight:700}.ch small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.vid{position:relative;border-radius:12px;overflow:hidden;background:#0f2742;aspect-ratio:16/9}.vid canvas{width:100%;height:100%;display:block}
+.vcap{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.78);color:#fff;font-size:13.5px;padding:5px 8px;border-radius:6px;text-align:center;min-height:1.4em}
+.vctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.vctl button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font-weight:600;cursor:pointer;min-height:38px;font-size:13px}
+.trn{font-size:13px;background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;max-height:150px;overflow:auto}.trn p{margin:3px 0}.trn p.on{background:#fff4d6}
+.wage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}.wage:first-child{border-top:0}
+.dm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px}.dm div{border:1px solid var(--line);border-radius:9px;padding:6px}.dm b{display:block;font-size:11.5px;color:var(--mut);text-transform:uppercase}
+.dm div.ms{border-color:var(--gold);background:#fff8e8}
+.slot{display:inline-block;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;margin:4px 4px 0 0;cursor:pointer;font-size:13px;min-height:40px}.slot.on{border-color:var(--acc2);background:#e6f6f1;font-weight:700}
+.crs{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.crs:first-child{border-top:0}.crs input{width:20px;height:20px;margin-top:2px}
+.crs small{display:block;color:var(--mut)}.crs .cf{color:#b22c2c;font-weight:700}
+.cert{border:2px solid var(--gold);border-radius:14px;padding:16px;text-align:center;background:linear-gradient(180deg,#fffdf6,#fff)}.cert b{display:block;font-size:18px;margin:6px 0}
+.lock{font-size:13px;background:#fdf1f1;border:1px solid #f1c9c9;border-radius:10px;padding:8px 10px;margin:8px 0;color:#7a2222}
+.q{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.q b{display:block;font-size:14px;margin-bottom:4px}.q label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:4px 0;min-height:32px}
+.q label input{width:18px;height:18px;margin-top:2px;flex:none}.q.ok{border-color:#9fdcc6;background:#f3fbf8}.q.no{border-color:#f1c9c9;background:#fdf6f6}
+/* console */
+.cons{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.rec:first-child{border-top:0}
+.rec code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.rec .why{grid-column:1/-1;color:var(--mut);font-size:12.5px}
+.rule2{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.rule2:first-child{border-top:0}.rule2 input{width:20px;height:20px;margin-top:1px;flex:none}
+.msg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}.msg .row{flex-wrap:wrap;gap:6px}.msg p{margin:6px 0 0;font-size:13px;color:#334;white-space:pre-line}
+.log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#0f1b2b;color:#cfe0f5;border-radius:10px;padding:10px 12px;max-height:260px;overflow:auto}
+.log div{padding:2px 0;border-bottom:1px solid #1d2c42}.log .ok{color:#7fe0bd}.log .er{color:#ff9d9d}.log .wa{color:#ffd38a}.log .mu{color:#8ea3bd}
+.clock{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#f6f8fb;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:12px}
+.clock b{font-variant-numeric:tabular-nums}
+.health{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.health div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;background:#fafbfd}.health b{display:block;font-size:20px}.health span{font-size:11.5px;color:var(--mut)}
+/* staff */
+.roles{display:flex;gap:6px;flex-wrap:wrap}.roles button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 11px;font-weight:600;cursor:pointer;min-height:40px;font-size:13.5px}.roles button.on{border-color:var(--acc);background:#eef4fb;color:var(--acc)}
+.filt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.filt select{width:100%;padding:7px;border:1px solid var(--line);border-radius:9px;background:#fff;min-height:40px}.filt label{font-size:12px;color:var(--mut)}
+.sbar{display:flex;height:34px;border-radius:9px;overflow:hidden;margin:10px 0 6px;background:#eef1f5}.sbar span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+.st-a{background:#9aa9ba}.st-s{background:#5b8fd1}.st-p{background:#e2a03f}.st-c{background:#0f8a72}.st-o{background:#cf4a4a}
+.cmp{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:6px;font-size:13px;align-items:center}.cmp>div{padding:6px 8px;border-bottom:1px solid #f0f2f5}.cmp .h{font-weight:700;color:var(--mut);font-size:12px}
+.mfa{position:fixed;inset:0;background:rgba(15,27,43,.55);display:grid;place-items:center;z-index:90}.mfa .box{background:#fff;border-radius:16px;padding:20px;max-width:360px;width:calc(100% - 30px)}
+.mfa input{font-size:22px;letter-spacing:.3em;text-align:center;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:10px;margin:10px 0}
+.ed textarea,.ed input{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px}.ed textarea{min-height:88px}
+.ver{font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}.ver:first-child{border-top:0}
+del{background:#fde8e8;color:#8a1f1f}ins{background:#e3f6ef;color:#0b5e47;text-decoration:none}
+.req{display:grid;grid-template-columns:minmax(0,1fr) 128px 120px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.req:first-child{border-top:0}
+.req button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-weight:600;cursor:pointer;font-size:12.5px;min-height:36px}
+.src{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;text-align:center;background:#eef1f5;color:#445}.src.nat{background:#e3f6ef;color:#0b6a52}.src.cfg{background:#e8eff8;color:#1f4e8c}.src.svc{background:#fff4e2;color:#8a5a14}.src.cus{background:#f3eafc;color:#5b2a8a}
+.gantt{font-size:12.5px}.gr{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0}.gt{position:relative;height:16px;background:#f2f4f7;border-radius:5px}.gt i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--acc)}.gt i.p{background:var(--acc2)}.gt i.g{background:var(--gold)}
+.gm{display:grid;grid-template-columns:160px repeat(7,minmax(0,1fr));gap:0;font-size:10.5px;color:var(--mut);margin-bottom:2px}
+.fbody .seg{display:flex;width:100%}.fbody .seg button{flex:1}
+.flash{animation:fl 1.4s}@keyframes fl{from{background:#fff3c4}to{background:transparent}}
+@media (max-width:900px){.dev,.cons{grid-template-columns:1fr}.scn{grid-template-columns:1fr}.filt{grid-template-columns:1fr 1fr}.health{grid-template-columns:1fr 1fr}.req{grid-template-columns:minmax(0,1fr) 110px}.req button{grid-column:1/-1;justify-self:start}.gr,.gm{grid-template-columns:96px minmax(0,1fr)}.gm span:not(:first-child){display:none}.gm{display:none}}
+@media (max-width:520px){.fbody{min-height:0;padding:12px}.frame{border-width:6px;border-radius:22px}.dm{grid-template-columns:1fr 1fr}.cmp{font-size:12px}.cmp>div{padding:5px 4px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="intro" role="dialog" aria-label="Introduction"><canvas id="icv" aria-hidden="true"></canvas><div id="ititle"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5-9-5zM7 11.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5"/></svg></div>
+  <div class="brand"><b>WCJC New Student Orientation</b><small>Wharton County Junior College · RFP 26_00003 · working prototype by Kalimba</small></div><div class="sp"></div>
+  <span class="sample" title="All students, messages and records in this demo are synthetic. Banner and CRM connections are simulated.">Synthetic data</span></header>
+ <nav class="tabbar" aria-label="Sections">
+  <button data-tab="home" class="on"><i class="lg">Overview</i><i class="sh">Home</i></button>
+  <button data-tab="stu"><span>A</span><i class="lg">Student orientation</i><i class="sh">Student</i></button>
+  <button data-tab="int"><span>B</span><i class="lg">Enrollment and follow-up</i><i class="sh">Enroll</i></button>
+  <button data-tab="staff"><span>C</span><i class="lg">Staff, reports, security</i><i class="sh">Staff</i></button>
+  <button data-tab="plan"><i class="lg">Plan, security and price</i><i class="sh">Plan</i></button>
+ </nav>
+ <main class="views" id="main">
+  <section class="view on" id="v-home"></section><section class="view" id="v-stu"></section><section class="view" id="v-int"></section>
+  <section class="view" id="v-staff"></section><section class="view" id="v-plan"></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>n<1?'$'+n.toFixed(2):'$'+Math.round(n).toLocaleString('en-US');
+const pct=x=>Math.round(x*100)+'%';
+const LS='wcjc-orient-demo-v1';
+
+/* ---------------- Orientation content (sample; WCJC writes and approves the real text) ---------------- */
+const MODS=[
+ {id:'welcome',t:'Welcome to WCJC and APP2CAP',min:5,req:'Watch the welcome video or read its transcript'},
+ {id:'goal',t:'Find your goal',min:10,req:'Save a career or transfer goal and a matching pathway'},
+ {id:'map',t:'Your degree map and Degree Works',min:6,req:'Review your degree map and the 15-credit milestone'},
+ {id:'adv',t:'Meet your advisor',min:4,req:'Book a first advising appointment'},
+ {id:'plan',t:'Plan your first semester',min:9,req:'Build a first-term plan that fits your schedule'},
+ {id:'aid',t:'Paying for college',min:6,req:'Tell Financial Aid if you need help, or confirm you are set'},
+ {id:'sup',t:'Support, technology and campus help',min:5,req:'Open your support checklist'},
+ {id:'check',t:'Knowledge check',min:5,req:'Score 80% or higher (retries allowed)'}];
+const CLUSTERS=[
+ {id:'health',t:'Health Science',adv:'Health Science advisor',progs:[
+  {p:'Associate Degree Nursing',c:'AAS',w:38,d:'High',tr:'RN-to-BSN at a partner university'},
+  {p:'Radiologic Technology',c:'AAS',w:31,d:'High',tr:'BS Radiologic Sciences'},
+  {p:'Dental Hygiene',c:'AAS',w:40,d:'Steady',tr:'BS Dental Hygiene'}]},
+ {id:'ind',t:'Manufacturing, Energy and Trades',adv:'Technical programs advisor',progs:[
+  {p:'Process Technology',c:'AAS',w:34,d:'High',tr:'BAAS in Industrial Management'},
+  {p:'Welding Technology',c:'Certificate',w:24,d:'High',tr:'Stackable to an AAS'},
+  {p:'Industrial Instrumentation',c:'AAS',w:33,d:'Steady',tr:'BAAS options'}]},
+ {id:'bus',t:'Business and Technology',adv:'Business and IT advisor',progs:[
+  {p:'Business Management',c:'AAS',w:27,d:'Steady',tr:'BBA with a partner university'},
+  {p:'Computer Information Technology',c:'AAS',w:30,d:'High',tr:'BS Information Technology'}]},
+ {id:'pub',t:'Public Service and Education',adv:'Public service advisor',progs:[
+  {p:'Criminal Justice',c:'AAS',w:26,d:'Steady',tr:'BS Criminal Justice'},
+  {p:'Teaching (Associate of Arts in Teaching)',c:'AAT',w:29,d:'High',tr:'Teacher certification at a university'}]},
+ {id:'tr',t:'University transfer',adv:'Transfer advisor',progs:[
+  {p:'Associate of Arts (transfer)',c:'AA',w:null,d:null,tr:'Core curriculum that transfers to Texas public universities'},
+  {p:'Associate of Science (transfer)',c:'AS',w:null,d:null,tr:'Science and engineering transfer path'}]}];
+const SLOTS=['Mon 9:00 AM · Wharton campus','Tue 11:00 AM · video call','Wed 3:30 PM · Sugar Land','Sat 10:00 AM · video call'];const SLOT_WHEN=['morn','morn','aft','sat'];
+const AVAIL=[['morn','Mornings (before noon)'],['aft','Afternoons (noon to 5 PM)'],['eve','Evenings (after 5 PM)'],['sat','Saturdays'],['none','I am free most of the time']];
+const COURSES=[
+ {c:'EDUC 1300',t:'Learning Framework (first-year success)',f:'Online',when:'online',h:3,core:true},
+ {c:'ENGL 1301',t:'Composition I',f:'In person',when:'morn',time:'MW 9:00-10:20 AM',h:3},
+ {c:'ENGL 1301',t:'Composition I',f:'Online',when:'online',h:3,alt:true},
+ {c:'MATH 1314',t:'College Algebra',f:'In person',when:'aft',time:'TR 1:00-2:20 PM',h:3},
+ {c:'MATH 1314',t:'College Algebra',f:'Hybrid',when:'eve',time:'T 6:00-8:30 PM + online',h:3,alt:true},
+ {c:'BIOL 2401',t:'Anatomy and Physiology I',f:'In person + lab',when:'morn',time:'MW 8:00-11:00 AM',h:4,path:'health'},
+ {c:'PSYC 2301',t:'General Psychology',f:'Online',when:'online',h:3},
+ {c:'HIST 1301',t:'United States History I',f:'Saturday',when:'sat',time:'Sat 9:00 AM-12:00 PM',h:3}];
+const DATES=[['Registration opens','Apr 5'],['First day of classes','Aug 23'],['Census day (enrollment counted for aid)','Sep 8'],['Last day to withdraw with a W','Nov 12']];
+const QUIZ=[
+ {q:'By how many semester credit hours does WCJC expect you to enter a declared program?',o:['6','15','30','60'],a:1,m:'Your degree map and Degree Works',fb:'WCJC expects students to be in a declared program by 15 semester credit hours, so exploring early matters.'},
+ {q:'You need help with the FAFSA. What is the best next step?',o:['Wait until classes start','Use the "Ask Financial Aid" referral in this orientation','Ask a classmate','Skip financial aid'],a:1,m:'Paying for college',fb:'The referral goes straight to WCJC Financial Aid, who follow up with you.'},
+ {q:'Where do you check which courses count toward your degree?',o:['Degree Works','A search engine','The bookstore','Social media'],a:0,m:'Your degree map and Degree Works',fb:'Degree Works shows your degree requirements and what you have completed.'},
+ {q:'What happens on census day?',o:['Grades are posted','Your enrollment is counted, which affects financial aid','The semester ends','Nothing'],a:1,m:'Plan your first semester',fb:'Changes after census day can affect your aid, so check with Financial Aid before dropping.'},
+ {q:'Which office arranges accommodations for a disability?',o:['Accessibility Services','Athletics','Parking','Admissions'],a:0,m:'Support, technology and campus help',fb:'Accessibility Services arranges accommodations; you can contact them before classes begin.'}];
+/* editable content shown to students (Scenario C publishes changes here) */
+const CONTENT={tutor:{label:'Tutoring hours (Support module)',v:'Free tutoring: Monday to Thursday, 9 AM to 7 PM, in person at each campus and online.',ver:1,
+  hist:[{v:1,by:'Orientation admin',at:'May 24, 2027',txt:'Free tutoring: Monday to Thursday, 9 AM to 7 PM, in person at each campus and online.'}]},
+ fadl:{label:'Financial Aid priority date (Paying for college module)',v:'Priority date for Fall 2027 aid: June 1.',ver:1,hist:[{v:1,by:'Orientation admin',at:'May 24, 2027',txt:'Priority date for Fall 2027 aid: June 1.'}]}};
+
+/* ---------------- Student state (saved in this browser, so pause and resume really works) ---------------- */
+const fresh=()=>({done:{},open:null,avail:[],cluster:null,prog:null,goalType:null,mapSeen:false,dw:false,appt:null,courses:[],aid:null,sup:false,ans:{},score:null,tries:0,completeAt:null,dev:'phone',saved:null,lastMod:null,vidEnd:false,trn:false});
+let ST=fresh();
+try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&s.done)ST=Object.assign(fresh(),s)}catch(e){}
+let resumed=ST.saved?{at:ST.saved,dev:ST.dev}:null;
+function save(){recheck();if(ST.completeAt&&B.recs['W00410227']&&B.wb.length&&B.wb[0].payload.status==='COMPLETE')writeMaria(true);ST.saved=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}}
+const isDone=id=>!!ST.done[id];
+let rechecking=false;
+function recheck(){if(rechecking)return;rechecking=true;const lost=[];MODS.forEach(m=>{if(ST.done[m.id]&&!req(m.id)){delete ST.done[m.id];lost.push(m.t)}});
+ if(lost.length){log('student','Module reopened (requirement no longer met): '+lost.join(', '))}
+ if(ST.completeAt&&MODS.some(m=>!ST.done[m.id])){ST.completeAt=null;withdrawMaria(lost.map(x=>'"'+x+'" requirement no longer met'))}rechecking=false}
+function req(id){switch(id){
+ case 'welcome':return ST.vidEnd||ST.trn;case 'goal':return !!(ST.cluster&&ST.prog!=null&&ST.goalType);
+ case 'map':return ST.mapSeen;case 'adv':return ST.appt!=null&&!ST.avail.includes(SLOT_WHEN[ST.appt]);case 'plan':return ST.courses.length>=3&&!conflicts().length&&ST.avail.length>0;
+ case 'aid':return !!ST.aid;case 'sup':return ST.sup;case 'check':return ST.score!=null&&ST.score>=.8}}
+function markDone(id){if(req(id)&&!ST.done[id]){ST.done[id]=new Date().toISOString();B.mariaLast=B.day;log('student','Module completed: '+MODS.find(m=>m.id===id).t);
+  if(Object.keys(ST.done).length===MODS.length&&!ST.completeAt){ST.completeAt=new Date().toISOString();ST.completeDay=B.day;B.seq=(B.seq||0)+1;onMariaComplete()}}save()}
+const progress=()=>MODS.filter(m=>isDone(m.id)).length/MODS.length;
+const remainingMin=()=>MODS.filter(m=>!isDone(m.id)).reduce((a,m)=>a+m.min,0);
+function conflicts(){return ST.courses.map(i=>COURSES[i]).filter(c=>c.when!=='online'&&ST.avail.includes(c.when))}
+const credits=()=>ST.courses.reduce((a,i)=>a+COURSES[i].h,0);
+
+/* ---------------- Synthetic roster for the staff side ---------------- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const FN=['Ava','Noah','Mia','Liam','Sofia','Elijah','Camila','Mateo','Harper','Lucas','Isabella','Ethan','Zoe','Daniel','Layla','Gabriel','Chloe','Adrian','Nora','Josiah','Ariana','Caleb','Elena','Isaac','Valeria','Owen','Maya','Julian','Lily','Andres'];
+const LN=['Garcia','Smith','Hernandez','Johnson','Lopez','Williams','Martinez','Brown','Rodriguez','Davis','Perez','Miller','Sanchez','Wilson','Ramirez','Moore','Torres','Taylor','Flores','Thomas','Rivera','Jackson','Gomez','White','Diaz'];
+const CAMP=['Wharton','Sugar Land','Richmond','Bay City'];const TYPES=['FTIC','FTIC','FTIC','FTIC','Transfer','Returning','Dual credit'];
+const ROSTER=[];const DONE_DAYS=[];
+for(let i=0;i<140;i++){const pilot=i<25;const type=TYPES[Math.floor(rnd()*TYPES.length)];const cl=CLUSTERS[Math.floor(rnd()*CLUSTERS.length)].id;
+ const r=rnd();let st;if(pilot)st=r<.83?'c':r<.9?'p':r<.95?'s':'o';else st=r<.38?'c':r<.6?'p':r<.75?'s':r<.88?'a':'o';
+ const score=st==='c'?Math.round((pilot?.8+rnd()*.2:.82+rnd()*.18)*100)/100:null;
+ const pr=CLUSTERS.find(c=>c.id===cl).progs;const pgi=Math.floor(rnd()*pr.length);ROSTER.push({pathway:pr[pgi].p,doneAt:null,id:'W00'+(398000+i*37),name:FN[i%FN.length]+' '+LN[(i*7)%LN.length],type,campus:CAMP[Math.floor(rnd()*4)],term:pilot?'Summer 2027 pilot':'Fall 2027',
+  cohort:pilot?'Pilot (May 17)':(i%2?'Invited Jun 7':'Invited Jun 8'),cluster:cl,st,score,goal:st==='c'||(st==='p'&&rnd()<.6),mins:st==='c'?Math.round(38+rnd()*30):null,
+  prog:st==='c'?100:st==='p'?Math.round(30+rnd()*55):st==='s'?Math.round(5+rnd()*20):st==='o'?Math.round(10+rnd()*45):0,stall:st==='o'?Math.round(8+rnd()*5):null})}
+
+const FMT={month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'};ROSTER.forEach((r,i)=>{if(r.st==='c'){const base=r.cohort==='Pilot (May 17)'?new Date(2027,4,17):r.cohort==='Invited Jun 7'?new Date(2027,5,7):new Date(2027,5,8);const span=r.cohort==='Pilot (May 17)'?17:12;const d=new Date(base);d.setDate(d.getDate()+1+(i*5)%span);d.setHours(9+i%11,(i*7)%60);r.doneAt=d.toLocaleString('en-US',FMT)}});
+/* ---------------- Scenario B: integration + communications simulation ---------------- */
+const B={day:0,synced:false,rules:{r2:true,r3:true,r4:true},recs:{},errors:[],keys:{},out:[],crm:[],wb:[],logs:[],tpl:{inv:'pending',r1:'pending',r2:'pending',done:'approved'},health:{synced:0,wb:0,failed:0,retried:0,dups:0},
+ jordan:{mod:2,last:0}, invited:{}};
+const DAY0=new Date(2027,5,21);
+function simDate(d){const x=new Date(DAY0);x.setDate(x.getDate()+(d||0));return x.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function cohortOf(id){return B.invited&&B.invited[id]!=null?'Invited '+simDate(B.invited[id]):'Not invited yet'}
+function fmtDone(){const d=new Date(DAY0);d.setDate(d.getDate()+(ST.completeDay||0));const t=new Date(ST.completeAt);d.setHours(t.getHours(),t.getMinutes());return d.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}
+const dstr=d=>{const x=new Date(DAY0);x.setDate(x.getDate()+d);return x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
+const BATCH=[
+ {id:'W00410227',name:'Maria Delgado',type:'FTIC',campus:'Wharton',term:'202710',age:19,phone:'(979) 555-0142',credits:0},
+ {id:'W00410301',name:'Jordan Ellis',type:'FTIC',campus:'Richmond',term:'202710',age:18,phone:'(281) 555-0187',credits:0},
+ {id:'W00410322',name:'Aaliyah Brooks',type:'Transfer',campus:'Sugar Land',term:'202710',age:22,phone:'(281) 555-0110',credits:18},
+ {id:'W00410340',name:'Luis Ortega',type:'Dual credit',campus:'Bay City',term:'202710',age:16,phone:'(979) 555-0164',credits:0,guardian:false},
+ {id:'W00410355',name:'Sam Nguyen',type:'Returning',campus:'Wharton',term:'202710',age:31,phone:'(979) 555-0133',credits:9,away:3},
+ {id:'W00410361',name:'Emily Carter',type:'FTIC',campus:'Sugar Land',term:'',age:18,phone:'(281) 555-0199',credits:0},
+ {id:'W00410301',name:'Jordan Ellis',type:'FTIC',campus:'Sugar Land',term:'202710',age:18,phone:'(281) 555-0187',credits:0,resend:true},
+ {id:'W00410377',name:'Diego Ramirez',type:'FTIC',campus:'Bay City',term:'202710',age:18,phone:'(979) 555-0121',credits:0}];
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(16).slice(0,6)}
+function blog(cls,t){B.logs.unshift({cls,t:`[${dstr(B.day)}] ${t}`});if(B.logs.length>80)B.logs.pop()}
+function assign(r){if(!r.term)return{err:'Missing admit term in the feed'};const c=r.age<18;const cw=c?' · Always-on: under 18, texts wait for guardian consent':'';
+ if(r.type==='Transfer'&&B.rules.r2&&r.credits>=12)return{path:'Exempt',why:`Rule 2: transfer student with ${r.credits} college credits is exempt`+cw,consent:c};
+ if(r.type==='Dual credit'&&B.rules.r3)return{path:'Core modules 1-3, 6, 7',why:'Rule 3: dual credit student: core modules 1-3, 6 and 7 required'+cw,consent:c};
+ if(r.type==='Returning'&&B.rules.r4&&(r.away||0)>=2)return{path:'Core modules 3-7',why:`Rule 4: returning after ${r.away} years: core modules 3-7 required`+cw,consent:c};
+ return{path:'All 8 core modules',why:'Rule 1: all 8 core modules required'+cw,consent:c}}
+function sync(){let n=0,d=0,e=0;blog('mu','Banner sync started (Ethos API, read-only scope: admitted applicants for term 202710)');
+ BATCH.forEach(r=>{const key=`${r.id}:${r.term||'none'}:${hash(JSON.stringify(r))}`;const ex=B.recs[r.id];
+  if(B.keys[key]){blog('mu',`${r.id} unchanged (same record key ${key.split(':')[2]}): skipped`);return}
+  const a=assign(r);
+  if(a.err){if(ex){blog('mu',`${r.id} incomplete record ignored: account already exists`);return}if(!B.errors.find(x=>x.id===r.id)){B.errors.push({id:r.id,name:r.name,err:a.err,rec:r,tries:0});B.health.failed++;e++;blog('er',`${r.id} ${r.name}: ${a.err}. Held in the exception queue; no account created`)}return}
+  B.keys[key]=1;
+  if(ex){Object.assign(ex,r,{a});d++;B.health.dups++;blog('wa',`${r.id} sent again by Banner: matched existing account, updated campus to ${r.campus}. No duplicate created`);return}
+  B.recs[r.id]=Object.assign({},r,{a,acct:'created',status:'Assigned',mod:0});n++;if(B.errors.some(x=>x.id===r.id)){B.errors=B.errors.filter(x=>x.id!==r.id);blog('ok',`${r.id}: exception cleared from the queue (record now complete)`)}B.health.synced++;blog('ok',`${r.id} ${r.name}: account created, SSO role "student", ${a.path}`);
+  if(r.id==='W00410227'&&ST.completeAt){B.recs[r.id].status='Complete';blog('mu','Maria Delgado already finished orientation: sending her held completion now');writeMaria()}});
+ B.synced=true;blog('mu',`Sync finished: ${n} new, ${d} matched, ${e} exception${e===1?'':'s'}`);audit('Integration','Banner sync run');paintInt()}
+function reassess(){Object.values(B.recs).forEach(r=>{const a=assign(r);if(a.path!==r.a.path){blog('wa',`${r.id} ${r.name}: rule change moved them from ${r.a.path} to ${a.path}`);r.a=a}});paintInt()}
+function fixErr(id){const x=B.errors.find(e=>e.id===id);if(!x)return;x.rec=Object.assign({},x.rec,{term:'202710'});BATCH.forEach(b=>{if(b.id===id)b.term='202710'});x.fixed=true;blog('mu',`${id}: admit term corrected in Banner by the Registrar (simulated)`);paintInt()}
+function retry(id){const x=B.errors.find(e=>e.id===id);if(!x)return;x.tries++;B.health.retried++;
+ const r=x.rec;const a=assign(r);if(a.err){blog('er',`${id} retry ${x.tries}: still failing (${a.err})`);paintInt();return}
+ const key=`${r.id}:${r.term}:${hash(JSON.stringify(r))}`;if(B.keys[key]||B.recs[id]){B.errors=B.errors.filter(e=>e.id!==id);blog('mu',`${id} retry: account already created by the last sync: exception closed`);paintInt();return}
+ B.keys[key]=1;B.recs[r.id]=Object.assign({},r,{a,acct:'created',status:'Assigned',mod:0});B.health.synced++;B.errors=B.errors.filter(e=>e.id!==id);
+ blog('ok',`${id} ${r.name}: retry succeeded, account created once, ${a.path}`);audit('Integration','Exception retried: '+id);paintInt()}
+const TPL={inv:{n:'Invitation',ch:'Email + text',body:'Hi {first}, welcome to WCJC! Your new student orientation is ready. It takes about 50 minutes and you can stop and pick up later on any device: {link}'},
+ r1:{n:'Reminder (3 days without progress)',ch:'Text',body:'Hi {first}, {progress}: {link}. Questions? Reply HELP.'},
+ r2:{n:'Reminder (7 days) + advisor follow-up',ch:'Email + CRM task',body:'Hi {first}, your advisor will reach out this week to help you finish orientation and plan your first semester.'},
+ done:{n:'Completion notice',ch:'Email',body:'Congratulations {first}, you finished orientation! Your goal and first-term plan are on file with your advisor.'}};
+function send(tk,r,extra){const dk=`${tk}:${r.id}`;if(B.out.find(o=>o.dk===dk)){B.health.dups++;blog('mu',`${TPL[tk].n} to ${r.name} already sent: duplicate suppressed`);return false}
+ if(B.tpl[tk]!=='approved'){B.held=B.held||{};if(!B.held[dk]){B.held[dk]=1;blog('wa',`${TPL[tk].n} to ${r.name} held: message not approved by WCJC yet`)}return false}
+ let ch=TPL[tk].ch;if(r.a&&r.a.consent&&!r.guardian&&/text/i.test(ch)){if(/^text$/i.test(ch)){B.held=B.held||{};if(!B.held['c'+dk]){B.held['c'+dk]=1;blog('wa',`Text to ${r.name} held: waiting for guardian consent (dual credit, under 18)`)}return false}
+  ch='Email only';blog('wa',`${r.name}: email sent, text held until guardian consent is on file`)}
+ B.out.unshift({dk,tk,to:r.name,id:r.id,ch,day:B.day,body:TPL[tk].body.replace('{first}',r.name.split(' ')[0]).replace('{link}','orient.wcjc.edu/s/'+hash(r.id)).replace('{progress}',(extra||'')+'')});blog('ok',`Sent "${TPL[tk].n}" to ${r.name} (${ch})`);return true}
+function invite(){if(!B.synced){toast('Run the Banner sync first');return}if(B.tpl.inv!=='approved'){toast('Approve the Invitation message first (Messages, director sign-in)');blog('wa','Invitations held: the Invitation message is not approved by WCJC yet');paintInt();return}let n=0;const tc=($('#tgC')||{}).value||'all',tt=($('#tgT')||{}).value||'all';Object.values(B.recs).forEach(r=>{if(r.a.path==='Exempt'||r.status==='Complete'||B.invited[r.id]!=null)return;if((tc!=='all'&&r.campus!==tc)||(tt!=='all'&&r.type!==tt))return;if(send('inv',r)){n++;B.invited[r.id]=B.day;if(r.id==='W00410301'){r.status='In progress';r.mod=2;B.jordan.last=B.day}else if(r.status==='Assigned')r.status='Invited'}});
+ audit('Orientation admin',`Invitations run to ${tc==='all'?'all campuses':tc}, ${tt==='all'?'all types':tt} (${n} sent)`);if(!n)toast('No one new to invite in that group');paintInt()}
+function lastAct(r){if(r.id==='W00410301')return B.jordan.last;if(r.id==='W00410227'&&Object.keys(ST.done).length)return Math.max(B.invited[r.id],B.mariaLast!=null?B.mariaLast:B.invited[r.id]);return B.invited[r.id]}
+function pctOf(r){if(r.id==='W00410301')return 25;if(r.id==='W00410227')return Math.round(Object.keys(ST.done).length/MODS.length*100);return 0}
+function advance(n){for(let i=0;i<n;i++){B.day++;
+  Object.values(B.recs).forEach(r=>{if(B.invited[r.id]==null||r.status==='Complete'||r.a.path==='Exempt')return;if(r.id==='W00410227'&&ST.completeAt)return;
+   const idle=B.day-lastAct(r);const sent=k=>B.out.some(o=>o.dk===k+':'+r.id);const pc=pctOf(r);
+   if(idle>=3&&!sent('r1')){if(send('r1',r,pc?'you are '+pc+'% through orientation. Pick up where you left off':'your orientation is ready and takes about 50 minutes. Start here')&&r.id!=='W00410227')r.status='Reminded'}
+   if(idle>=7&&!sent('r2')){if(send('r2',r)){if(r.id!=='W00410227')r.status='Advisor follow-up';const adv=r.id==='W00410301'?'Technical programs advisor':r.id==='W00410227'&&ST.cluster?CLUSTERS.find(c=>c.id===ST.cluster).adv:'First-year advisor';
+     B.crm.unshift({day:B.day,t:`Task for ${adv}: help ${r.name} finish orientation (${pc?pc+'% done':'not started'}, ${idle} days without progress)`,id:r.id});blog('ok',`CRM: advisor follow-up task created for ${r.name}`)}}});}
+ paintInt()}
+function withdrawMaria(lost){audit('System','Completion withdrawn for Maria Delgado ('+lost.join(', ')+')');const m=B.recs['W00410227'];if(!m)return;m.status='In progress';const payload={student:'W00410227',status:'WITHDRAWN',reason:lost.join(', ')};const key=hash(JSON.stringify(payload)+B.wb.length);B.wb.unshift({day:B.day,payload,key});B.health.wb++;blog('wa','Correction sent to Banner: Maria Delgado completion withdrawn ('+lost.join(', ')+')');B.crm.unshift({day:B.day,t:'Event "orientation_reopened" for Maria Delgado: advisor notified',id:'W00410227'})}
+function onMariaComplete(){const m=B.recs['W00410227'];if(!m){blog('mu','Maria finished orientation before the first Banner sync: completion held and sent once her record syncs');audit('System','Completion recorded for Maria Delgado (held for sync)');return}writeMaria()}
+function writeMaria(upd){const m=B.recs['W00410227'];if(!m||!ST.completeAt)return;const g=ST.cluster?CLUSTERS.find(c=>c.id===ST.cluster):null;const p=g&&ST.prog!=null?g.progs[ST.prog]:null;
+ const sd=new Date(DAY0);sd.setDate(sd.getDate()+B.day);const tm=new Date(ST.completeAt);sd.setHours(tm.getHours(),tm.getMinutes());
+ const payload={student:'W00410227',status:'COMPLETE',completed_at:fmtDone(),score:Math.round((ST.score||0)*100),goal:ST.goalType,pathway:p?p.p:null,advisor_appt:SLOTS[ST.appt]||null,aid_referral:ST.aid==='help'||ST.aid==='unsure'};
+ let key=hash(JSON.stringify(payload))+'-'+(B.seq||1);if(upd){if(B.wb[0]&&JSON.stringify(B.wb[0].payload)===JSON.stringify(payload))return;key+='-u'+B.wb.length}else if(B.wb.some(w=>w.key===key))return;B.wb.unshift({day:B.day,payload,key});B.health.wb++;blog('ok',upd?'Banner writeback updated for Maria Delgado: goal, pathway, appointment or aid changed after completion (new key '+key+')':'Banner writeback sent for Maria Delgado: orientation complete, goal and pathway (key '+key+', sent once)');
+ B.crm.unshift({day:B.day,t:'Event "'+(upd?'orientation_record_updated':'orientation_completed')+'" for Maria Delgado to advising caseload'+(p?` (pathway: ${p.p})`:''),id:'W00410227'});
+ m.status='Complete';if(!B.out.some(o=>o.dk==='done:'+m.id))send('done',m);
+ audit('System','Completion written back for Maria Delgado')}
+
+/* ---------------- Scenario C: staff, roles, audit ---------------- */
+const ROLES={admin:{n:'Orientation admin',mfa:true,can:['dash','edit','export']},appr:{n:'Student Services director (approver)',mfa:true,can:['dash','approve','export']},
+ adv:{n:'Advisor',mfa:false,can:['dash']},it:{n:'IT / integration',mfa:true,can:['audit']},help:{n:'Help desk',mfa:false,can:['lookup']}};
+const C={role:'admin',mfaOk:{},f:{term:'all',type:'all',campus:'all',cluster:'all',cohort:'all'},edit:'tutor',draft:null,pend:{},sched:[],audit:[]};
+function audit(role,a){C.audit.unshift({t:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'}),role,a});if(C.audit.length>60)C.audit.pop();const el=$('#auditList');if(el)el.innerHTML=auditHTML()}
+const auditVis=()=>C.role==='help'?C.audit.filter(x=>/sign-in|Switched|account|code/i.test(x.a)&&!/score|Knowledge|goal|pathway|complet/i.test(x.a)):C.audit;
+const auditHTML=()=>auditVis().length?auditVis().map(x=>`<div><span class="mu">${x.t}</span> <b>${esc(x.role)}</b>: ${esc(x.a)}</div>`).join(''):'<div class="mu">No actions yet in this session.</div>';
+function log(who,a){audit(who==='student'?'Student (Maria D.)':who,a)}
+
+/* ---------------- Views ---------------- */
+const REQS=[
+ ['Experience','Mobile, browser-based, no app download','nat','stu'],['Experience','Pause and resume across devices','nat','stu'],['Experience','Dashboard with progress, next steps, completion','nat','stu'],
+ ['Experience','WCJC controls invitations, access, assignments, exemptions','cfg','int'],['Curriculum','APP2CAP pathway built with WCJC experts','svc','plan'],['Curriculum','Measurable objectives, adult-learning design','svc','plan'],
+ ['Curriculum','WCJC review, revision, approval of each module','nat','staff'],['Curriculum','Career clusters, credentials, transfer, wages, demand','cfg','stu'],['Curriculum','Advising expectations and scheduling','cfg','stu'],
+ ['Curriculum','Registration, formats, calendar checkpoints','cfg','stu'],['Curriculum','Financial Aid contact and referral workflow','nat','stu'],['Curriculum','Tutoring, library, testing, accessibility, counseling','cfg','stu'],
+ ['Curriculum','15-credit-hour declared program expectation','cfg','stu'],['Assessment','Required activities, pass scores, completion rules','nat','stu'],['Assessment','Links, downloadable checklists, task prompts','nat','stu'],
+ ['Assessment','Completion confirmation only when criteria are met','nat','stu'],['Messages','Email and text invitations, reminders, completion notices','nat','int'],['Messages','Automatic reminders for not started / partial','nat','int'],
+ ['Messages','Targeting by student type, campus, term, status','cfg','int'],['Messages','WCJC approval of every automated message','nat','int'],['Messages','Completion data and triggers to the CRM','cus','int'],
+ ['Design','Clear navigation, module times, progress cues','nat','stu'],['Design','Staff edit links, text, contacts, dates, images','nat','staff'],['Access','Keyboard, screen reader, headings, focus, contrast','nat','stu'],
+ ['Access','Synchronized captions and transcripts','nat','stu'],['Access','Accessible assessments and downloads','nat','stu'],['Access','Readable for every age and digital skill level','svc','stu'],
+ ['Systems','Automated accounts and roles from WCJC data feeds','cus','int'],['Systems','Banner 9 SaaS via approved APIs or secure files','cus','int'],['Systems','Enrollment, progress, completion and timestamps sent back','cus','int'],
+ ['Systems','Assignment and exemption rules','cfg','int'],['Systems','Integration documentation and data dictionary','svc','plan'],['Systems','Reconciliation and retries without duplicates','nat','int'],
+ ['Reports','Role-based access for each staff group','nat','staff'],['Reports','Assigned, started, in progress, completed, overdue','nat','staff'],['Reports','Filters by term, type, campus, cohort, program','nat','staff'],
+ ['Reports','CSV export (opens in Excel) and scheduled reports','nat','staff'],['Reports','Auditable records with timestamps and history','nat','staff'],['Reports','Compare outcomes across cohorts','nat','staff'],
+ ['Security','FERPA handling and authorized access','svc','plan'],['Security','Encryption, security controls, incident response','nat','plan'],['Security','Hosting, subprocessors, retention, deletion disclosed','svc','plan'],
+ ['Security','TX-RAMP / SOC 2 / equivalent assurance','svc','plan'],['Security','Least privilege, admin MFA, audit logs','nat','staff'],['Security','Data ownership, export, return, deletion','svc','plan'],
+ ['Security','Backup, recovery, 99.9% uptime, continuity','nat','plan'],['Delivery','Implementation plan, milestones, acceptance','svc','plan'],['Delivery','Discovery and curriculum mapping workshops','svc','plan'],
+ ['Delivery','Student pilot and structured acceptance testing','svc','plan'],['Delivery','Training and job aids by role','svc','plan'],['Delivery','Updates, releases, upgrades, maintenance','svc','plan'],['Delivery','Post-launch stabilization and improvement','svc','plan']];
+const SRC={nat:['Native','nat'],cfg:['Configurable','cfg'],svc:['Professional service','svc'],cus:['Custom integration','cus']};
+const TABN={stu:'A · Student',int:'B · Enrollment',staff:'C · Staff',plan:'Plan'};
+function vHome(){const counts={};REQS.forEach(r=>counts[r[2]]=(counts[r[2]]||0)+1);
+ $('#v-home').innerHTML=`<div class="card"><div class="eyebrow">Wharton County Junior College · Fall 2027 required orientation</div>
+ <h2>From application to a first-semester plan, on any phone, connected to Banner and your advisors.</h2>
+ <p class="mut">A working prototype of the platform we propose for RFP 26_00003. Every screen runs on synthetic students; the Banner and CRM connections are simulated on screen and labelled as such. Try the three scenarios the College asked to see.</p>
+ <div class="scn">
+  <button data-go="stu"><span class="l">SCENARIO A</span><b>Student onboarding</b><p>Maria works afternoons. She starts on her phone, stops, and resumes on a laptop. Goal, pathway, Degree Works, advisor, first-term plan, Financial Aid referral, verified completion.</p></button>
+  <button data-go="int"><span class="l">SCENARIO B</span><b>Enrollment and follow-up</b><p>Banner sync assigns students by rule. Jordan stalls and gets reminders, then an advisor task. An integration error is fixed and retried with no duplicates.</p></button>
+  <button data-go="staff"><span class="l">SCENARIO C</span><b>Staff, reporting and security</b><p>Edit and approve content, filter cohorts, find incomplete students, export completion and goal data, role-based access, admin sign-in code and audit log.</p></button></div></div>
+ <div class="card"><div class="row sb"><h3 style="margin:0">Every mandatory requirement, and where to see it</h3><span class="small mut">${REQS.length} items · ${counts.nat} native · ${counts.cfg} configurable · ${counts.cus} custom integration · ${counts.svc} professional service</span></div>
+ <p class="small mut">Classification follows Section 4, item 4 of the RFP. Nothing here is third-party or unavailable. The full matrix, filled in, comes with our proposal.</p>
+ <div>${REQS.map(r=>`<div class="req"><span><b class="small mut">${r[0]}</b> · ${esc(r[1])}</span><span class="src ${SRC[r[2]][1]}">${SRC[r[2]][0]}</span><button data-go="${r[3]}">Show me: ${TABN[r[3]]}</button></div>`).join('')}</div></div>`}
+
+/* ---- Scenario A ---- */
+function ring(p){const c=2*Math.PI*26;return`<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}" transform="rotate(-90 32 32)"/></svg>`}
+function nextMod(){return MODS.find(m=>!isDone(m.id))}
+function vStu(){const lap=ST.dev==='lap';
+ $('#v-stu').innerHTML=`<div class="dev"><div><div class="frame${lap?' lap':''}" id="frame"><div class="fbar"><span>${lap?'Laptop · Chrome':'9:41 · Phone'}</span><span>orient.wcjc.edu</span></div><div class="fbody" id="fbody"></div></div>
+ <div class="row" style="justify-content:center;flex-wrap:wrap;gap:8px"><button class="btn" id="swDev">${lap?'Back to phone':'Stop here and continue on a laptop'}</button><button class="btn ghost" id="rst">Start over</button></div></div>
+ <div><div class="card"><div class="eyebrow">Scenario A · student onboarding</div><h3>Maria Delgado (synthetic), first-time student, works 1 PM to 9 PM</h3>
+ <p class="small">She opens the invitation text on her phone during a break. Progress saves after every step on our servers (in this demo, in your browser), so she can stop, reload the page or switch devices and continue where she left off.</p>
+ <ul class="small" style="padding-left:18px;margin:6px 0"><li>Career and transfer exploration saves a goal and pathway that go to Banner and her advisor.</li><li>Degree Works and advisor booking are one tap away.</li><li>The first-term planner flags classes that clash with her work hours.</li><li>Financial Aid help creates a referral staff can follow up.</li><li>Completion is confirmed only after every required activity and an 80% knowledge check.</li></ul></div>
+ <div class="card"><h3>What WCJC staff see for Maria right now</h3><div id="stuStaff"></div></div></div></div>`;
+ paintStu()}
+function paintStu(){const b=$('#fbody');if(!b)return;const m=ST.open?MODS.find(x=>x.id===ST.open):null;b.innerHTML=m?modHTML(m):dashHTML();
+ paintStuStaff()}
+function paintStuStaff(){if(!$('#stuStaff'))return;const g=ST.cluster?CLUSTERS.find(c=>c.id===ST.cluster):null,p=g&&ST.prog!=null?g.progs[ST.prog]:null;
+ $('#stuStaff').innerHTML=`<div class="rec"><span>Status</span><b>${ST.completeAt?'<span class="pill ok">Completed</span>':Object.keys(ST.done).length?'<span class="pill warn">In progress</span>':'<span class="pill">Assigned</span>'}</b></div>
+ <div class="rec"><span>Progress</span><b>${pct(progress())} · about ${remainingMin()} min left</b></div><div class="rec"><span>Goal and pathway</span><b>${p?esc((ST.goalType==='transfer'?'Transfer: ':'Career: ')+p.p):'Not chosen yet'}</b></div>
+ <div class="rec"><span>Advising</span><b>${ST.appt!=null?esc(SLOTS[ST.appt]):'No appointment yet'}</b></div><div class="rec"><span>Financial Aid</span><b>${ST.aid==='help'?'<span class="pill warn">Referral: needs FAFSA help</span>':ST.aid==='unsure'?'<span class="pill warn">Referral: eligibility question</span>':ST.aid==='set'?'Says aid is set':'Not answered'}</b></div>
+ <div class="rec"><span>Knowledge check</span><b>${ST.score==null?'Not taken':pct(ST.score)+` (attempt ${ST.tries})`}</b></div>
+ ${ST.completeAt?`<div class="rec"><span>Banner and CRM</span><b>${B.recs['W00410227']&&B.wb.length&&B.wb[0].payload.status==='COMPLETE'?'Written to Banner '+fmtDone():'Held until her Banner record syncs'}</b><span class="why">See Scenario B, "Writeback to Banner" (simulated connection).</span></div>`:''}`}
+function dashHTML(){const nm=nextMod();const p=progress();
+ return`${resumed?`<div class="next" role="status"><b>Welcome back, Maria.</b> Picked up where you left off (saved ${esc(resumed.at)}). ${nm?'Next: '+esc(nm.t):''}</div>`:''}
+ <div class="row" style="gap:12px">${ring(p)}<div><div class="stmeta">New Student Orientation · Fall 2027</div><b style="font-size:17px">${p>=1?'All done!':pct(p)+' complete'}</b><div class="stmeta">${p>=1?'Completion confirmed':`About ${remainingMin()} minutes left · stop any time`}</div></div></div>
+ ${ST.completeAt?certHTML():`<div class="next"><b>Next step:</b> ${esc(nm.t)} <span class="stmeta">(${nm.min} min)</span><br><button class="btn pri" data-mod="${nm.id}" style="margin-top:6px">${Object.keys(ST.done).length?'Continue':'Start orientation'}</button></div>`}
+ <div role="list" aria-label="Orientation modules">${MODS.map((m,i)=>`<button role="listitem" class="mod${isDone(m.id)?' done':''}${nm&&nm.id===m.id?' cur':''}" data-mod="${m.id}"><span class="n">${isDone(m.id)?'✓':i+1}</span><span><b>${esc(m.t)}</b><small>${m.min} min · ${esc(m.req)}</small></span><span class="pill ${isDone(m.id)?'ok':''}">${isDone(m.id)?'Done':nm&&nm.id===m.id?'Next':'To do'}</span></button>`).join('')}</div>`}
+function certHTML(){const g=CLUSTERS.find(c=>c.id===ST.cluster),p=g&&g.progs[ST.prog];return`<div class="cert" role="status"><div class="stmeta">Wharton County Junior College</div><b>Orientation complete</b>
+ <div>Maria Delgado · Fall 2027</div><div class="stmeta">${fmtDone()} · knowledge check ${pct(ST.score)}</div><div class="small" style="margin-top:6px">Goal: ${esc(p?p.p:'')} · Advising: ${esc(SLOTS[ST.appt]||'')}</div></div>`}
+function modHead(m){const i=MODS.indexOf(m);return`<button class="back" data-home>← All modules</button><div class="stmeta">Module ${i+1} of ${MODS.length} · about ${m.min} min</div><div class="mh">${esc(m.t)}</div>`}
+function modFoot(m){const ok=req(m.id);const i=MODS.indexOf(m);return`<div class="${ok?'next':'lock'}">${ok?'<b>Required activity done.</b>':'<b>To finish this module:</b> '+esc(m.req)}</div>
+ <button class="btn pri blk" data-finish="${m.id}" ${ok?'':'disabled'}>${isDone(m.id)?'Back to my progress':i<MODS.length-1?'Save and continue':'Finish orientation'}</button>`}
+function modHTML(m){let h=modHead(m);
+ if(m.id==='welcome'){h+=`<div class="vid"><canvas id="vcv" width="640" height="360" aria-hidden="true"></canvas><div class="vcap" id="vcap" aria-live="off"></div></div>
+  <div class="vctl"><button id="vplay">▶ Play</button><button id="vcc" aria-pressed="true">Captions: on</button><button id="vtr" aria-expanded="false">Transcript</button></div>
+  <div class="trn" id="trn" hidden>${VTXT.map((t,i)=>`<p data-i="${i}">${esc(t)}</p>`).join('')}<label class="small"><input type="checkbox" id="trnok" ${ST.trn?'checked':''}> I read the transcript</label></div>
+  <p class="small">First, when do you usually work or have other commitments? Pick all that apply. (We use this to flag class clashes in module 5.)</p>
+  ${AVAIL.map(a=>`<button class="ch${ST.avail.includes(a[0])?' on':''}" data-av="${a[0]}" aria-pressed="${ST.avail.includes(a[0])}">${a[1]}</button>`).join('')}`}
+ if(m.id==='goal'){const g=ST.cluster?CLUSTERS.find(c=>c.id===ST.cluster):null;
+  h+=`<p class="small">Pick a career cluster to explore. Wages and demand are illustrative here; the live version uses Texas labor market data for WCJC's service area.</p>
+  <div>${CLUSTERS.map(c=>`<button class="ch${ST.cluster===c.id?' on':''}" data-cl="${c.id}" aria-pressed="${ST.cluster===c.id}">${esc(c.t)}</button>`).join('')}</div>
+  ${g?`<h4>Pathways in ${esc(g.t)}</h4>${g.progs.map((p,i)=>`<button class="ch${ST.prog===i?' on':''}" data-pg="${i}" aria-pressed="${ST.prog===i}">${esc(p.p)} <small>${p.c}${p.w?` · about $${p.w}/hr in the region (illustrative) · demand: ${p.d}`:''} · transfer: ${esc(p.tr)}</small></button>`).join('')}
+   <h4>Is your goal a career or a transfer?</h4><div class="seg" role="group" aria-label="Goal type"><button data-gt="career" class="${ST.goalType==='career'?'on':''}">Career after WCJC</button><button data-gt="transfer" class="${ST.goalType==='transfer'?'on':''}">Transfer to a university</button></div>`:''}`}
+ if(m.id==='map'){const g=ST.cluster?CLUSTERS.find(c=>c.id===ST.cluster):null,p=g&&ST.prog!=null?g.progs[ST.prog]:null;
+  h+=`<p class="small">${p?`Your sample degree map for <b>${esc(p.p)}</b>.`:'Choose a goal in module 2 to see your own degree map. Here is a general one.'} WCJC expects every student to be in a declared program by <b>15 semester credit hours</b>.</p>
+  <div class="dm"><div><b>Semester 1</b>12 credits · core + intro course</div><div class="ms"><b>By 15 credits</b>Declare your program ★</div><div><b>Semester 2-3</b>Program courses</div><div><b>Semester 4</b>Finish, then career or transfer</div></div>
+  <button class="btn blk" id="dwBtn">Open Degree Works (opens the College's Degree Works in a new tab)</button>${ST.dw?'<p class="small mut">Degree Works handoff: in production this link opens your own audit after single sign-on. Here it is simulated.</p>':''}
+  <label class="chk small" style="display:flex;gap:8px;margin-top:8px"><input type="checkbox" id="mapOk" ${ST.mapSeen?'checked':''}> I reviewed my degree map and the 15-credit milestone</label>`}
+ if(m.id==='adv'){const g=ST.cluster?CLUSTERS.find(c=>c.id===ST.cluster):null;
+  h+=`<p class="small">Your advisor is matched to your career cluster: <b>${esc(g?g.adv:'General advisor')}</b>. They help you choose classes, check your pathway and reach the 15-credit milestone. Book a first meeting:</p>
+  <div>${SLOTS.map((s,i)=>{const busy=(ST.avail||[]).includes(SLOT_WHEN[i]);return `<button class="slot${ST.appt===i?' on':''}" data-slot="${i}" aria-pressed="${ST.appt===i}" ${busy?'disabled title="During your busy times"':''}>${esc(s)}${busy?' · during your busy times':''}</button>`}).join('')}</div>
+  <p class="small mut">In production the slots come from WCJC's advising scheduler; booking here is simulated.</p>`}
+ if(m.id==='plan'){const cf=conflicts();
+  h+=`<p class="small">Pick at least three different classes for your first semester (one section each). We check them against when you said you work or are busy (${ST.avail.length?ST.avail.map(a=>AVAIL.find(x=>x[0]===a)[1]).join(', '):'<b>not answered yet: go back to module 1</b>'}).</p>
+  <div>${COURSES.map((c,i)=>{const on=ST.courses.includes(i);const bad=on&&cf.includes(c);return`<label class="crs"><input type="checkbox" data-cr="${i}" ${on?'checked':''}><span><b>${c.c}</b> ${esc(c.t)} <small>${c.f}${c.time?' · '+c.time:''} · ${c.h} credits${c.core?' · recommended for first-time students':''}</small>${bad?'<small class="cf">Clashes with your work or other commitments: pick another section</small>':''}</span></label>`}).join('')}</div>
+  <div class="next small"><b>${credits()} credits</b> selected${credits()>=12?' (full-time)':credits()?' (part-time)':''}. Key dates (sample, set by WCJC): ${DATES.map(d=>`${d[0]}: ${d[1]}`).join(' · ')}</div>`}
+ if(m.id==='aid'){h+=`<p class="small">${esc(CONTENT.fadl.v)} Grants do not have to be paid back; loans do. Your aid depends on your enrollment, so talk to Financial Aid before you drop a class.</p>
+  <h4>Where are you with financial aid?</h4>
+  ${[['set','I filed the FAFSA and my aid is set'],['help','I need help with the FAFSA or verification documents'],['unsure','I am not sure if I qualify']].map(o=>`<button class="ch${ST.aid===o[0]?' on':''}" data-aid="${o[0]}" aria-pressed="${ST.aid===o[0]}">${o[1]}</button>`).join('')}
+  ${ST.aid&&ST.aid!=='set'?`<div class="next small"><b>Referral sent to WCJC Financial Aid.</b> They will contact you (target: within 2 business days, set by WCJC). You can also visit any campus office or call the number on your checklist.</div>`:''}`}
+ if(m.id==='sup'){h+=`<p class="small">${esc(CONTENT.tutor.v)}</p><ul class="small" style="padding-left:18px">
+  <li>Library: research help in person and by chat</li><li>Testing Center: placement and make-up tests</li><li>Accessibility Services: accommodations, start before classes</li><li>Counseling: free and confidential</li><li>Technology: student email, the student portal and D2L Brightspace, with first-login steps</li></ul>
+  <button class="btn blk" id="chkDl">Download my first-semester checklist (text file)</button>`}
+ if(m.id==='check'){const passed=ST.score!=null&&ST.score>=.8;
+  h+=`<p class="small">Five questions. You need 4 of 5 (80%). You can retry as often as you need.</p>
+  ${QUIZ.map((q,i)=>{const a=ST.ans[i];const sub=ST.score!=null&&ST.marks!==false;const ok=sub&&a===q.a;return`<fieldset class="q${sub?(ok?' ok':' no'):''}" style="border:1px solid var(--line)"><legend style="padding:0 4px"><b>${i+1}. ${esc(q.q)}</b></legend>
+   ${q.o.map((o,j)=>`<label><input type="radio" name="q${i}" data-q="${i}" value="${j}" ${a===j?'checked':''} ${passed?'disabled':''}>${esc(o)}</label>`).join('')}${sub?`<div class="small fb ${ok?'':'mut'}">${ok?'Correct. '+esc(q.fb):'Not quite. Look back at the "'+esc(q.m||'')+'" module, then try again.'}</div>`:''}</fieldset>`}).join('')}
+  ${passed?'':`<button class="btn pri blk" id="qSub">${ST.score==null?'Check my answers':'Try again'}</button>`}
+  ${ST.score!=null?`<div class="${passed?'next':'lock'}" role="status">Score: ${pct(ST.score)} (attempt ${ST.tries}). ${passed?'Passed.':'You need 80%. Change your answers and try again.'}</div>`:''}
+  ${MODS.slice(0,7).some(x=>!isDone(x.id))?`<div class="lock small">Completion is confirmed only when modules 1 to 7 are done too. Still open: ${MODS.slice(0,7).filter(x=>!isDone(x.id)).map(x=>esc(x.t)).join(', ')}.</div>`:''}`}
+ return h+modFoot(m)}
+const VTXT=['Welcome to Wharton County Junior College.','APP2CAP is our promise: we walk with you from your application to your credential, transfer or career.','In the next 50 minutes you will choose a goal, see your degree map and meet your advisor.','You will build a first-semester plan that fits your life, including work.','And you will learn where to get help: tutoring, Financial Aid, counseling and more.','You can stop any time. Your progress is saved. Let\'s get started.'];
+let vid={t:0,on:false,cc:true,raf:0,last:0};
+function vidDraw(){const cv=$('#vcv');if(!cv)return;const x=cv.getContext('2d'),w=cv.width,h=cv.height;const T=vid.t;const i=Math.min(VTXT.length-1,Math.floor(T/3.4));
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#123a6b');g.addColorStop(1,'#0f8a72');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.globalAlpha=.16;for(let k=0;k<14;k++){x.fillStyle='#fff';x.beginPath();x.arc((k*97+T*22)%w,(k*53)%h,18+k%5*6,0,7);x.fill()}x.globalAlpha=1;
+ x.fillStyle='#fff';x.textAlign='center';x.font='800 30px system-ui';x.fillText(['Welcome to WCJC','APP2CAP','Your goal · your map · your advisor','A plan that fits your life','Help is here','Let\'s get started'][i],w/2,h*.42);
+ x.font='600 16px system-ui';x.globalAlpha=.85;x.fillText('Sample welcome video · WCJC records the real one',w/2,h*.42+34);x.globalAlpha=1;
+ x.fillStyle='rgba(255,255,255,.35)';x.fillRect(20,h-14,w-40,4);x.fillStyle='#ffd27a';x.fillRect(20,h-14,(w-40)*Math.min(1,T/(VTXT.length*3.4)),4);
+ const cap=$('#vcap');if(cap){cap.textContent=vid.cc?VTXT[i]:'';cap.style.visibility=vid.cc?'visible':'hidden'}$$('#trn p').forEach(p=>p.classList.toggle('on',+p.dataset.i===i))}
+function vidLoop(now){if(!vid.on)return;const dt=Math.min(.1,(now-(vid.last||now))/1000);vid.last=now;vid.t+=dt;
+ if(vid.t>=VTXT.length*3.4){vid.t=VTXT.length*3.4-.01;vid.on=false;if(!ST.vidEnd){ST.vidEnd=true;save();toast('Video watched: required activity done')}vidDraw();refreshFoot();const b=$('#vplay');if(b)b.textContent='↺ Replay';return}
+ vidDraw();vid.raf=requestAnimationFrame(vidLoop)}
+function refreshFoot(){paintStuStaff();const m=MODS.find(x=>x.id===ST.open);if(!m)return;const f=$('[data-finish]');if(!f)return;const ok=req(m.id);f.disabled=!ok;const box=f.previousElementSibling;box.className=ok?'next':'lock';box.innerHTML=ok?'<b>Required activity done.</b>':'<b>To finish this module:</b> '+esc(m.req)}
+function openMod(id){cancelAnimationFrame(vid.raf);vid.on=false;ST.open=id;ST.lastMod=id;resumed=null;save();paintStu();const fb=$('#frame');if(fb&&innerWidth<900)scrollTo({top:fb.getBoundingClientRect().top+scrollY-118,behavior:'smooth'});
+ if(id==='welcome'){vid.t=ST.vidEnd?0:vid.t;vidDraw()}const h=$('.mh');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
+function checklist(){const g=CLUSTERS.find(c=>c.id===ST.cluster),p=g&&ST.prog!=null?g.progs[ST.prog]:null;
+ const t=`My first-semester checklist - Wharton County Junior College (sample)\n\nGoal: ${p?p.p:'(choose in module 2)'}\nAdvising appointment: ${ST.appt!=null?SLOTS[ST.appt]:'(book in module 4)'}\nClasses: ${ST.courses.map(i=>COURSES[i].c+' '+COURSES[i].t).join('; ')||'(choose in module 5)'}\n\nKey dates:\n${DATES.map(d=>'- '+d[0]+': '+d[1]).join('\n')}\n\nHelp:\n- ${CONTENT.tutor.v}\n- Financial Aid: visit any campus office\n- Accessibility Services: request accommodations before classes start\n- Counseling: free and confidential\n\nRemember: be in a declared program by 15 semester credit hours.\n`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));a.download='WCJC-first-semester-checklist.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ---- Scenario B ---- */
+function vInt(){$('#v-int').innerHTML=`<div class="card"><div class="eyebrow">Scenario B · enrollment and follow-up (Banner and CRM connections simulated)</div>
+ <h3>New admits arrive from Banner, are assigned by WCJC's rules, and get followed up until they finish</h3>
+ <div class="clock"><span>Simulated date: <b id="bday"></b> <span class="mut">(simulation resets when the page reloads)</span></span><span class="sp"></span><button class="btn" id="bSync" style="margin:0">1. Run Banner sync</button><label class="small">To <select id="tgC" aria-label="Target campus"><option value="all">all campuses</option>${CAMP.map(c=>`<option>${c}</option>`).join('')}</select></label><label class="small"><select id="tgT" aria-label="Target student type"><option value="all">all types</option>${['FTIC','Transfer','Returning','Dual credit'].map(c=>`<option>${c}</option>`).join('')}</select></label><button class="btn" id="bInv" style="margin:0">2. Send invitations</button><button class="btn" id="bAdv1" style="margin:0">+1 day</button><button class="btn" id="bAdv3" style="margin:0">+3 days</button></div>
+ <div class="health" id="bHealth"></div></div>
+ <div class="cons"><div><div class="card"><h3>Synced students and their assignment</h3><div id="bRecs"></div></div>
+  <div class="card"><h3>Exception queue</h3><p class="small mut">Bad records never create half-made accounts. They wait here with a reason; once fixed in Banner, a retry processes them exactly once.</p><div id="bErr"></div></div>
+  <div class="card"><h3>Writeback to Banner and CRM handoff</h3><div id="bWb"></div></div></div>
+ <div><div class="card"><h3>Assignment rules (WCJC sets these)</h3>
+  <div class="rule2"><input type="checkbox" checked disabled id="r1"><label for="r1"><b>Rule 1.</b> Everyone not covered below: all 8 core modules required (always on)</label></div>
+  <div class="rule2"><input type="checkbox" id="r2" ${B.rules.r2?'checked':''}><label for="r2"><b>Rule 2.</b> Transfer students with 12 or more college credits: exempt</label></div>
+  <div class="rule2"><input type="checkbox" id="r3" ${B.rules.r3?'checked':''}><label for="r3"><b>Rule 3.</b> Dual credit students: core modules 1-3, 6 and 7 only</label></div>
+  <div class="rule2"><input type="checkbox" id="r4" ${B.rules.r4?'checked':''}><label for="r4"><b>Rule 4.</b> Returning after 2+ years away: core modules 3-7 only</label></div>
+  <div class="rule2"><input type="checkbox" checked disabled id="r5"><label for="r5"><b>Always on.</b> Students under 18: texts wait for guardian consent (follows WCJC's consent rules; cannot be switched off here)</label></div>
+  <p class="small mut" style="margin:6px 0 0">Rules choose which of the 8 core modules each group must finish (base price). Separately written versions for transfer, returning, adult, workforce and dual credit students are an option.</p></div>
+  <div class="card"><h3>Messages need WCJC approval before anything sends</h3><div id="bTpl"></div></div>
+  <div class="card"><h3>Integration log</h3><div class="log" id="bLog" aria-live="polite"></div></div></div></div>`;paintInt()}
+function paintInt(){if(!$('#bday'))return;$('#bday').textContent=dstr(B.day);const H=B.health;
+ $('#bHealth').innerHTML=[['Accounts created',H.synced],['Sent back to Banner',H.wb],['Exceptions',B.errors.length],['Duplicates prevented',H.dups]].map(x=>`<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ const rs=Object.values(B.recs);$('#bRecs').innerHTML=rs.length?rs.map(r=>{if(r.id==='W00410227'&&r.status!=='Complete'&&Object.keys(ST.done).length)r.status='In progress';return r}).map(r=>`<div class="rec"><span><b>${esc(r.name)}</b> <code>${r.id}</code> · ${r.type} · ${r.campus}</span><span class="pill ${r.a.path==='Exempt'?'':r.status==='Complete'?'ok':/Remind|follow/.test(r.status)?'warn':''}">${esc(r.a.path==='Exempt'?'Exempt':r.status)}</span><span class="why">${r.a.path!=='Exempt'?'<b>'+esc(r.a.path)+'</b> · ':''}${esc(r.a.why)}${r.a.path==='Exempt'&&B.invited[r.id]!=null?' · invitation went out before the rule changed; no reminders will be sent':''}${r.id==='W00410301'&&B.invited[r.id]!=null&&r.status!=='Complete'?` · last activity ${dstr(B.jordan.last)} (stopped at module 3)`:''}</span></div>`).join(''):'<p class="small mut">Nothing synced yet. Press "Run Banner sync". The simulated feed holds 8 records, including one with a missing term and one sent twice.</p>';
+ $('#bErr').innerHTML=B.errors.length?B.errors.map(e=>`<div class="rec"><span><b>${esc(e.name)}</b> <code>${e.id}</code></span><span class="pill bad">${e.fixed?'Fixed in Banner':'Error'}</span><span class="why">${esc(e.err)}${e.tries?` · ${e.tries} retr${e.tries>1?'ies':'y'}`:''}</span><span class="row" style="grid-column:1/-1;gap:6px">${e.fixed?'':`<button class="btn" data-fix="${e.id}" style="margin:0">Fix in Banner (simulated)</button>`}<button class="btn" data-retry="${e.id}" style="margin:0">Retry</button></span></div>`).join(''):`<p class="small mut">${B.synced?'Empty: every record processed.':'Empty.'}</p>`;
+ $('#bWb').innerHTML=(B.wb.length||B.crm.length)?B.wb.map(w=>`<div class="rec"><span><b>Banner writeback</b> · ${dstr(w.day)}</span><span class="pill ok">Sent once</span><span class="why mono">${esc(JSON.stringify(w.payload))}</span></div>`).join('')+B.crm.map(c=>`<div class="rec"><span><b>CRM</b> · ${dstr(c.day)}</span><span class="pill">Handoff</span><span class="why">${esc(c.t)}</span></div>`).join(''):
+  `<p class="small mut">Nothing yet. Let Jordan stall for 7 simulated days, or finish Maria's orientation in Scenario A: her completion, goal and pathway are written back here.</p>`;
+ $('#bTpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<div class="msg"><div class="row sb"><b>${t.n}</b><span class="pill ${B.tpl[k]==='approved'?'ok':'warn'}">${B.tpl[k]==='approved'?'Approved':'Waiting for approval'}</span></div><p>${esc(t.body)}</p><div class="row sb"><span class="small mut">${t.ch}</span>${B.tpl[k]==='approved'?'':`<button class="btn" data-appr="${k}" style="margin:0">Approve (Student Services director sign-in)</button>`}</div></div>`).join('')+
+  (B.out.length?`<h4>Sent (${B.out.length})</h4>`+B.out.slice(0,8).map(o=>`<div class="rec"><span>${esc(o.to)} · ${esc(TPL[o.tk].n)}</span><span class="small mut">${dstr(o.day)} · ${esc(o.ch)}</span></div>`).join(''):'');
+ $('#bLog').innerHTML=B.logs.length?B.logs.map(l=>`<div class="${l.cls}">${esc(l.t)}</div>`).join(''):'<div class="mu">Waiting for the first sync.</div>'}
+
+/* ---- Scenario C ---- */
+function liveStall(r){if(!r||B.invited[r.id]==null||r.status==='Complete')return null;const d=B.day-lastAct(r);return d>=7?d:null}
+function liveSt(r,base){return liveStall(r)?'o':base}
+function liveRows(){const out=[];const g=ST.cluster?CLUSTERS.find(c=>c.id===ST.cluster):null,p=g&&ST.prog!=null?g.progs[ST.prog]:null;const n=Object.keys(ST.done).length;
+ out.push({id:'W00410227',name:'Maria Delgado',type:'FTIC',campus:'Wharton',term:'Fall 2027',cohort:cohortOf('W00410227'),cluster:ST.cluster||'',st:ST.completeAt?'c':liveSt(B.recs['W00410227'],n?'p':'a'),score:ST.completeAt?ST.score:null,goal:!!p,pathway:p?p.p:'',doneAt:ST.completeAt?fmtDone():null,mins:null,prog:Math.round(n/8*100),stall:ST.completeAt?null:liveStall(B.recs['W00410227']),live:true});
+ Object.values(B.recs).forEach(r=>{if(r.id==='W00410227'||r.a.path==='Exempt')return;out.push({id:r.id,name:r.name,type:r.type,campus:r.campus,term:'Fall 2027',cohort:cohortOf(r.id),cluster:r.id==='W00410301'&&B.invited[r.id]!=null?'ind':'',st:r.status==='Complete'?'c':liveSt(r,pctOf(r)?'p':'a'),score:null,goal:r.id==='W00410301'&&B.invited[r.id]!=null,pathway:r.id==='W00410301'&&B.invited[r.id]!=null?CLUSTERS.find(c=>c.id==='ind').progs[0].p:'',doneAt:null,mins:null,prog:r.id==='W00410301'&&B.invited[r.id]!=null?25:0,stall:liveStall(r),live:true})});return out}
+function filtered(){const f=C.f;return liveRows().concat(ROSTER).filter(r=>(C.role!=='adv'||r.cluster==='health')&&(f.term==='all'||r.term===f.term)&&(f.type==='all'||r.type===f.type)&&(f.campus==='all'||r.campus===f.campus)&&(C.role==='adv'||f.cluster==='all'||r.cluster===f.cluster)&&(f.cohort==='all'||r.cohort===f.cohort))}
+const STN={a:'Assigned, not started',s:'Started',p:'In progress',c:'Completed',o:'Overdue'};
+function needMfa(k){return ROLES[k].mfa&&!C.mfaOk[k]}
+function vStaff(){const R=ROLES[C.role];
+ $('#v-staff').innerHTML=`<div class="card"><div class="eyebrow">Scenario C · staff, reporting and security</div><h3>Sign in as a staff role (single sign-on; admin roles also need a code)</h3>
+ <div class="roles" role="group" aria-label="Staff role">${Object.entries(ROLES).map(([k,r])=>`<button data-role="${k}" class="${C.role===k?'on':''}" aria-pressed="${C.role===k}">${r.n}${r.mfa?' 🔒':''}</button>`).join('')}</div>
+ <p class="small mut" style="margin:8px 0 0">${esc(R.n)} can: ${R.can.map(c=>({dash:'see dashboards',edit:'edit content (needs approval to publish)',approve:'approve content and messages',export:'export data',audit:'read audit and integration logs',roles:'manage roles',lookup:'look up a student\'s status'}[c])).join(', ')}. Everything else is hidden, not just greyed out.</p></div>
+ <div id="cBody"></div>`;paintStaff()}
+function paintStaff(){const b=$('#cBody');if(!b)return;const R=ROLES[C.role];
+ if(needMfa(C.role)){b.innerHTML=`<div class="card"><p>This role needs the second sign-in step. <button class="btn pri" id="mfaGo">Enter sign-in code</button></p></div>`;return}
+ let h='';
+ if(R.can.includes('dash')){const rs=filtered();const n=rs.length||1;const cnt={a:0,s:0,p:0,c:0,o:0};rs.forEach(r=>cnt[r.st]++);
+  const opt=(k,arr)=>`<label>${{term:'Entry term',type:'Student type',campus:'Campus',cluster:'Career cluster',cohort:'Cohort'}[k]}<select data-f="${k}"><option value="all">All</option>${arr.map(a=>`<option value="${esc(a[0])}" ${C.f[k]===a[0]?'selected':''}>${esc(a[1])}</option>`).join('')}</select></label>`;
+  const adv=C.role==='adv';const inc=rs.filter(r=>r.st!=='c').sort((a,b)=>(b.st==='o')-(a.st==='o')||a.prog-b.prog);
+  
+  h+=`<div class="card"><div class="row sb"><h3 style="margin:0">Orientation status${adv?' · your caseload (Health Science)':''}</h3><span class="small mut">${rs.length} students</span></div>
+  <div class="filt">${opt('term',[['Summer 2027 pilot','Summer 2027 pilot'],['Fall 2027','Fall 2027']])}${opt('type',[['FTIC','First-time (FTIC)'],['Transfer','Transfer'],['Returning','Returning'],['Dual credit','Dual credit']])}${opt('campus',CAMP.map(c=>[c,c]))}${adv?'':opt('cluster',CLUSTERS.map(c=>[c.id,c.t]))}${opt('cohort',[...new Set(liveRows().concat(ROSTER).map(r=>r.cohort))].sort((a,b)=>{const t=x=>/Not/.test(x)?9e15:+new Date(x.replace(/^\D*?(\w{3} \d+).*$/,'$1 2027'));return t(a)-t(b)}).map(c=>[c,c]))}</div>
+  <div class="sbar" role="img" aria-label="${Object.entries(cnt).map(([k,v])=>STN[k]+' '+v).join(', ')}">${['a','s','p','c','o'].map(k=>cnt[k]?`<span class="st-${k}" style="width:${cnt[k]/n*100}%">${cnt[k]/n>.07?cnt[k]:''}</span>`:'').join('')}</div>
+  <div class="legend">${['a','s','p','c','o'].map(k=>`<span><i class="st-${k}"></i>${STN[k]}: ${cnt[k]}</span>`).join('')}</div>
+  <h4>Not finished (${inc.length})${inc.length>40?' <span class="small mut">· showing the 40 most urgent; the CSV has all</span>':''}</h4><div class="tbl"><table class="m"><thead><tr><th>Student</th><th>Status</th><th>Progress</th><th class="o">Type</th><th class="o">Campus</th><th class="o">Term</th></tr></thead><tbody>${inc.slice(0,40).map(r=>`<tr><td>${esc(r.name)} <span class="mut mono">${r.id}</span></td><td>${STN[r.st]}${r.stall?` · ${r.stall} days idle`:''}</td><td>${r.prog}%</td><td class="o">${r.type}</td><td class="o">${r.campus}</td><td class="o">${r.term}</td></tr>`).join('')||(rs.length?'<tr><td colspan="6">Everyone in this view has finished.</td></tr>':'<tr><td colspan="6">No students match these filters.</td></tr>')}</tbody></table></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">${R.can.includes('export')?`<button class="btn" id="csv">Export completion and goal data (CSV)</button><button class="btn" id="sch">Schedule this report weekly</button>`:'<span class="small mut">Exports are not part of this role.</span>'}</div>${C.sched.length?`<p class="small">Scheduled: ${C.sched.map(esc).join(' · ')}</p>`:''}</div>`;
+  const grp=(arr)=>{const n=arr.length||1;const c=arr.filter(r=>r.st==='c');return{n:arr.length,comp:c.length/n,score:c.length?c.reduce((a,r)=>a+r.score,0)/c.length:null,goal:arr.filter(r=>r.goal).length/n,mins:c.length?c.map(r=>r.mins).sort((a,b)=>a-b)[Math.floor(c.length/2)]:null}};
+  const base=ROSTER.filter(r=>(C.role==='adv'?r.cluster==='health':(C.f.cluster==='all'||r.cluster===C.f.cluster))&&(C.f.type==='all'||r.type===C.f.type)&&(C.f.campus==='all'||r.campus===C.f.campus));
+  const A=grp(base.filter(r=>r.term==='Summer 2027 pilot')),Bf=grp(base.filter(r=>r.term==='Fall 2027'));const v=(x,f)=>x==null?'n/a':f(x);
+  h+=`<div class="card"><h3>Compare cohorts (respects the type, campus and cluster filters)</h3><div class="cmp"><div class="h">Measure</div><div class="h">Student pilot, May (n=${A.n})</div><div class="h">Fall 2027 to date (n=${Bf.n})</div>
+  <div>Completion rate</div><div>${pct(A.comp)}</div><div>${pct(Bf.comp)}</div><div>Average knowledge-check score (completers)</div><div>${v(A.score,pct)}</div><div>${v(Bf.score,pct)}</div>
+  <div>Students with a goal on file</div><div>${pct(A.goal)}</div><div>${pct(Bf.goal)}</div><div>Median minutes to finish</div><div>${v(A.mins,x=>x+' min')}</div><div>${v(Bf.mins,x=>x+' min')}</div></div>
+  <p class="small mut">Fall is still open, so its completion rate is lower by design. Numbers are synthetic.</p></div>`}
+ if(R.can.includes('edit')||R.can.includes('approve')){const it=CONTENT[C.edit];
+  h+=`<div class="card ed"><h3>Content: update and approve</h3><label class="small mut">Item <select id="cItem">${Object.entries(CONTENT).map(([k,c])=>`<option value="${k}" ${C.edit===k?'selected':''}>${esc(c.label)}${C.pend[k]?' (waiting for approval)':''}</option>`).join('')}</select></label>
+  <p class="small">Live text (version ${it.ver}): <b>${esc(it.v)}</b></p>
+  ${C.pend[C.edit]?`<div class="next small"><b>Waiting for approval:</b> ${diff(it.v,C.pend[C.edit].txt)}<br><span class="mut">Submitted by ${esc(C.pend[C.edit].by)} at ${esc(C.pend[C.edit].at)}</span></div>
+   ${R.can.includes('approve')?`<div class="row" style="gap:8px"><button class="btn pri" id="cAppr">Approve and publish</button><button class="btn" id="cRej">Send back</button></div>`:'<p class="small mut">Switch to the Student Services director role to approve it.</p>'}`:
+   R.can.includes('edit')?`<textarea id="cTxt" aria-label="New text">${esc(it.v)}</textarea><button class="btn pri" id="cSub">Submit for approval</button>`:'<p class="small mut">No changes waiting. Admins submit edits; you approve them.</p>'}
+  <h4>Version history</h4>${it.hist.slice().reverse().map(x=>`<div class="ver">v${x.v} · ${esc(x.at)} · ${esc(x.by)}: ${esc(x.txt)}</div>`).join('')}</div>`}
+ if(R.can.includes('lookup')){h+=`<div class="card"><h3>Help desk lookup</h3><p class="small">Maria Delgado <code>W00410227</code>: ${ST.completeAt?'completed':pct(progress())+' complete'}, last saved ${esc(ST.saved||'never')}. The help desk sees status and can resend a link, but not quiz answers or aid notes.</p><button class="btn" id="hdLink">Resend orientation link</button></div>`}
+ if(R.can.includes('audit')){h+=`<div class="card"><h3>Integration and security</h3><ul class="small" style="padding-left:18px"><li>Roles come from the identity provider (SAML 2.0 or OpenID Connect); accounts are added and removed by Banner or SCIM events.</li><li>Admin roles need a second sign-in step.</li><li>Data is encrypted in transit (TLS 1.2+) and at rest (AES-256), hosted and backed up in US data centers only.</li><li>Every staff action below is recorded with time and role, and kept for the contract term.</li></ul><p class="small">Integration health right now: ${B.health.synced} accounts created, ${B.errors.length} exceptions open, ${B.health.dups} duplicates prevented (see Scenario B).</p></div>`}
+ h+=C.role==='help'?`<div class="card"><h3>Audit log (help desk view)</h3><p class="small mut">Help desk sees sign-in and account events only; scores, goals and completions are hidden for this role.</p><div class="log" id="auditList">${auditHTML()}</div></div>`:`<div class="card"><h3>Audit log (this session)</h3><div class="log" id="auditList">${auditHTML()}</div></div>`;
+ b.innerHTML=h}
+function diff(a,b){const A=a.split(' '),Bw=b.split(' ');let i=0;while(i<A.length&&i<Bw.length&&A[i]===Bw[i])i++;let j=0;while(j<A.length-i&&j<Bw.length-i&&A[A.length-1-j]===Bw[Bw.length-1-j])j++;
+ return esc(A.slice(0,i).join(' '))+' <del>'+esc(A.slice(i,A.length-j).join(' '))+'</del> <ins>'+esc(Bw.slice(i,Bw.length-j).join(' '))+'</ins> '+esc(A.slice(A.length-j).join(' '))}
+function csv(){const rs=filtered();const head='student_id,name,term,cohort,student_type,campus,career_cluster,goal_pathway,status,progress_pct,completed,completed_at,knowledge_check,goal_on_file,minutes';
+ const rows=rs.map(r=>[r.id,r.name,r.term,r.cohort,r.type,r.campus,(CLUSTERS.find(c=>c.id===r.cluster)||{t:'Not chosen yet',s:'—'}).t,r.goal?r.pathway:'',STN[r.st],r.prog,r.st==='c'?'yes':'no',r.doneAt||'',r.score==null?'':Math.round(r.score*100),r.goal?'yes':'no',r.mins||''].map(v=>/[",]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(','));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([head+'\n'+rows.join('\n')+'\n'],{type:'text/csv'}));a.download='wcjc-orientation-completion-'+rs.length+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+ audit(ROLES[C.role].n,`Exported ${rs.length} rows (CSV)`)}
+function mfa(k,cb){const code='246810';const w=document.createElement('div');w.className='mfa';w.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="mfh"><h3 id="mfh">${esc(ROLES[k].n)}: second sign-in step</h3><p class="small">Enter the 6-digit code from your authenticator app. <span class="mut">(Demo code: ${code})</span></p><input id="mfc" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="Sign-in code"><div id="mfe" class="small" style="color:#b22c2c;min-height:1.2em" role="alert"></div><div class="row" style="gap:8px"><button class="btn pri" id="mfOk">Verify</button><button class="btn" id="mfX">Cancel</button></div></div>`;
+ document.body.appendChild(w);const inp=$('#mfc');inp.focus();const done=()=>w.remove();
+ const ok=()=>{if(inp.value.trim()===code){C.mfaOk[k]=true;audit(ROLES[k].n,'Signed in with second step');done();paintStaff();if(cb)cb()}else{audit(ROLES[k].n,'Failed sign-in code');$('#mfe').textContent='That code is not right. Try again.';inp.select()}};
+ $('#mfOk').onclick=ok;inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok();if(e.key==='Escape')done()});$('#mfX').onclick=done}
+
+/* ---- Plan, security, price (matches the proposal) ---- */
+const PRICE={base:[['Setup and configuration: platform, WCJC branding, assignment rules, single sign-on',3900],['Curriculum collaboration: discovery workshops, APP2CAP mapping, 8 core modules written with WCJC, captions and transcripts',4800],['Banner 9 SaaS integration: accounts, assignments, progress and completion writeback, CRM handoff, data dictionary',3600],['Testing: student pilot, acceptance testing, accessibility testing',1400],['Training and job aids for editors, admins, advisors and help desk',900]],
+ sub:7800,opts:[['Spanish version of the core modules (translation and review)',2600,'one-time'],['Full Financial Aid module (FAFSA, verification, SAI, aid offers, SAP)',2400,'one-time'],['Business Office module (payments, plans, refunds, cancellation)',1200,'one-time'],
+  ['Technology, policies, rights, safety and belonging modules',1800,'one-time'],['Advanced quizzes, branching scenarios, module analytics and surveys',1500,'one-time'],['Tailored content versions for transfer, returning, adult, workforce and dual credit students; access after completion',2800,'one-time'],
+  ['D2L Brightspace connection (LTI 1.3)',2200,'one-time'],['Live session scheduling with attendance',900,'one-time'],['Professional video production',350,'per finished minute'],['24/7 critical outage support',1500,'per year'],['Messages above the included 25,000 a year',0.01,'per email or text']]};
+const oneTime=()=>PRICE.base.reduce((a,x)=>a+x[1],0);
+function vPlan(){const ot=oneTime(),y1=ot+PRICE.sub,tot=y1+PRICE.sub*2;
+ const G=[['Discovery and curriculum mapping',0,3,''],['Platform setup and branding',1,4,''],['Module writing and WCJC approvals',1,9,''],['Banner and CRM integration',2,9,''],['Accessibility testing',7,9,''],['Student pilot and corrections',7,10,'p'],['Staff training',9,10,'p'],['Live for Fall 2027 invitations',10,11,'g'],['Stabilization, then monthly reviews',11,14,'']];
+ $('#v-plan').innerHTML=`<div class="grid2"><div class="card"><div class="eyebrow">Implementation</div><h3>Ten weeks from contract to live, built around WCJC approvals</h3><p class="small mut" style="margin:0 0 6px">Fall 2027 invitations go out in week 11.</p>
+ <div class="gantt"><div class="gm"><span></span>${['Wk 1-2','Wk 3-4','Wk 5-6','Wk 7-8','Wk 9-10','Wk 11-12','Wk 13-14'].map(x=>`<span>${x}</span>`).join('')}</div>${G.map(g=>`<div class="gr"><span>${g[0]}</span><div class="gt"><i class="${g[3]}" style="left:${g[1]/14*100}%;width:${(g[2]-g[1])/14*100}%"></i></div></div>`).join('')}</div>
+ <p class="small">Week 1 is the week the contract is signed. Each module goes to WCJC for review, edits and written approval before it is published. If the contract is signed by late March 2027, Fall 2027 invitations start by early June, with the student pilot in May (weeks 8 to 10).</p>
+ <h4>What WCJC provides</h4><ul class="small" style="padding-left:18px"><li>Subject experts for about 4 workshops (2 hours each) and module reviews</li><li>Banner test environment access and about 25 to 35 hours of Banner staff time across the project</li><li>Single sign-on setup with WCJC IT; logo, colors and photos</li></ul></div>
+ <div class="card"><div class="eyebrow">Security and data</div><h3>Built for student records</h3><ul class="small" style="padding-left:18px">
+ <li>FERPA: WCJC owns its data; we use it only to run the service, never to train AI models. The platform has no AI features that touch student data.</li>
+ <li>Hosting: Amazon Web Services, US regions only, with backups in a second US region. US-based staff only.</li>
+ <li>Encryption: TLS 1.2+ in transit, AES-256 at rest. Least-privilege roles, admin second sign-in step, full audit log.</li>
+ <li>Availability: 99.9% monthly uptime target; recovery point 1 hour, recovery time 4 hours; restore tests every quarter.</li>
+ <li>Incidents: WCJC notified within 24 hours of a suspected incident, with updates until it is closed.</li>
+ <li>Exit: full export (CSV and JSON, with timestamps and message history) at any time and at the end, then certified deletion.</li>
+ <li>Texas: TX-RAMP Level 2 certification in place before contract execution (our TX-RAMP request is under way); completed HECVAT included with the proposal.</li></ul></div></div>
+ <div class="card"><div class="eyebrow">Price (matches our proposal)</div><h3>Three-year total: ${money(tot)}</h3>
+ <div class="tbl" style="max-height:none"><table class="pr m"><thead><tr><th>Item</th><th style="text-align:right">Price</th></tr></thead><tbody>
+ ${PRICE.base.map(x=>`<tr><td>${esc(x[0])}</td><td style="text-align:right">${money(x[1])}</td></tr>`).join('')}
+ <tr><td><b>One-time setup subtotal</b></td><td style="text-align:right"><b>${money(ot)}</b></td></tr>
+ <tr><td>Annual subscription: hosting, license for all WCJC students, support, maintenance and upgrades, Banner connection upkeep after Ellucian updates, up to 25,000 emails and texts a year</td><td style="text-align:right">${money(PRICE.sub)}/yr</td></tr>
+ <tr><td>Year 1 (setup + subscription)</td><td style="text-align:right">${money(y1)}</td></tr><tr><td>Year 2</td><td style="text-align:right">${money(PRICE.sub)}</td></tr><tr><td>Year 3</td><td style="text-align:right">${money(PRICE.sub)}</td></tr>
+ <tr class="tot"><td>Three-year total, base scope</td><td style="text-align:right">${money(tot)}</td></tr></tbody></table></div>
+ <p class="small mut">We expect no Ellucian licenses beyond what WCJC already has for Ethos-based integrations; if discovery shows one is needed, we name it and its cost before any work. Renewal years rise at most 3% a year.</p>
+ <h4>Options, priced separately</h4><div class="tbl" style="max-height:none"><table class="m"><tbody>${PRICE.opts.map(x=>`<tr><td>${esc(x[0])}</td><td style="text-align:right;white-space:nowrap">${money(x[1])} ${x[2]}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+/* ---------------- Routing and events ---------------- */
+const VIEWS={home:vHome,stu:vStu,int:vInt,staff:vStaff,plan:vPlan};
+function go(t){if(!VIEWS[t])t='home';$$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
+ cancelAnimationFrame(vid.raf);vid.on=false;VIEWS[t]();if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);scrollTo({top:0})}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.dataset.tab){go(t.dataset.tab);return}if(t.dataset.go){go(t.dataset.go);return}
+ if(t.dataset.mod){openMod(t.dataset.mod);return}
+ if(t.hasAttribute('data-home')){cancelAnimationFrame(vid.raf);vid.on=false;ST.open=null;save();paintStu();return}
+ if(t.dataset.finish){const id=t.dataset.finish;markDone(id);const i=MODS.findIndex(m=>m.id===id);const nx=MODS.slice(i+1).find(m=>!isDone(m.id))||MODS.find(m=>!isDone(m.id));if(nx&&!ST.completeAt)openMod(nx.id);else{ST.open=null;save();paintStu();if(ST.completeAt){toast(B.recs['W00410227']?'Orientation complete: confirmation sent':'Orientation complete: confirmation goes out when her Banner record syncs');scrollTo({top:0,behavior:'smooth'})}}return}
+ if(t.id==='swDev'){save();const from=ST.dev;ST.dev=from==='lap'?'phone':'lap';resumed={at:ST.saved,dev:from};const keep=ST.open;ST.open=null;save();vStu();if(keep)toast('Saved. Same progress on the '+(ST.dev==='lap'?'laptop':'phone'));audit('Student (Maria D.)','Switched device, progress resumed');return}
+ if(t.id==='rst'){if(ST.completeAt&&B.recs['W00410227']&&B.recs['W00410227'].status==='Complete')withdrawMaria(['student restarted orientation']);ST=fresh();resumed=null;vid.t=0;try{localStorage.removeItem(LS)}catch(e){}save();vStu();return}
+ if(t.dataset.av){const k=t.dataset.av;if(k==='none')ST.avail=ST.avail.includes('none')?[]:['none'];else{ST.avail=ST.avail.filter(x=>x!=='none');ST.avail=ST.avail.includes(k)?ST.avail.filter(x=>x!==k):[...ST.avail,k]}save();$$('[data-av]').forEach(b=>{const on=ST.avail.includes(b.dataset.av);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});refreshFoot();return}
+ if(t.id==='vplay'){if(vid.on){vid.on=false;t.textContent='▶ Play';return}if(vid.t>=VTXT.length*3.4-.05)vid.t=0;vid.on=true;vid.last=0;t.textContent='❚❚ Pause';vid.raf=requestAnimationFrame(vidLoop);return}
+ if(t.id==='vcc'){vid.cc=!vid.cc;t.textContent='Captions: '+(vid.cc?'on':'off');t.setAttribute('aria-pressed',vid.cc);vidDraw();return}
+ if(t.id==='vtr'){const tr=$('#trn');tr.hidden=!tr.hidden;t.setAttribute('aria-expanded',!tr.hidden);return}
+ if(t.dataset.cl){ST.cluster=t.dataset.cl;ST.prog=null;save();paintStu();return}if(t.dataset.pg!=null&&t.dataset.pg!==undefined&&t.hasAttribute('data-pg')){ST.prog=+t.dataset.pg;save();paintStu();return}
+ if(t.dataset.gt){ST.goalType=t.dataset.gt;save();paintStu();return}
+ if(t.id==='dwBtn'){ST.dw=true;save();paintStu();toast('Degree Works would open here after single sign-on (simulated)');audit('Student (Maria D.)','Opened Degree Works link');return}
+ if(t.hasAttribute('data-slot')){ST.appt=+t.dataset.slot;save();paintStu();audit('Student (Maria D.)','Booked advising: '+SLOTS[ST.appt]);return}
+ if(t.dataset.aid){ST.aid=t.dataset.aid;save();paintStu();if(ST.aid!=='set')audit('Student (Maria D.)','Financial Aid referral created');return}
+ if(t.id==='chkDl'){checklist();ST.sup=true;save();refreshFoot();return}
+ if(t.id==='qSub'){const all=QUIZ.every((q,i)=>ST.ans[i]!=null);if(!all){toast('Answer all five questions first');return}ST.tries++;ST.marks=true;ST.score=QUIZ.filter((q,i)=>ST.ans[i]===q.a).length/QUIZ.length;save();paintStu();audit('Student (Maria D.)',`Knowledge check attempt ${ST.tries}: ${pct(ST.score)}`);const s=$('[role=status]',);return}
+ if(t.id==='bSync'){sync();return}if(t.id==='bInv'){invite();return}if(t.id==='bAdv1'){advance(1);return}if(t.id==='bAdv3'){advance(3);return}
+ if(t.dataset.fix){fixErr(t.dataset.fix);return}if(t.dataset.retry){retry(t.dataset.retry);return}
+ if(t.dataset.appr){const k=t.dataset.appr;const doit=()=>{B.tpl[k]='approved';blog('ok',`Message "${TPL[k].n}" approved by Student Services director`);audit('Student Services director (approver)','Approved message: '+TPL[k].n);paintInt()};if(needMfa('appr')||C.role!=='appr'){C.mfaOk.appr=false;mfa('appr',doit)}else doit();return}
+ if(t.dataset.role){C.role=t.dataset.role;audit(ROLES[C.role].n,'Switched to this role');vStaff();if(needMfa(C.role))mfa(C.role);return}
+ if(t.id==='mfaGo'){mfa(C.role);return}
+ if(t.id==='csv'){csv();return}if(t.id==='sch'){const d=Object.entries(C.f).filter(x=>x[1]!=='all').map(x=>x[0]==='cluster'?(CLUSTERS.find(c=>c.id===x[1])||{t:x[1]}).t:x[1]).join(', ')||'all students';const s=`Mondays 8 AM to Student Services: ${d}`;if(!C.sched.includes(s)){C.sched.push(s);audit(ROLES[C.role].n,'Scheduled weekly report: '+d)}paintStaff();return}
+ if(t.id==='cSub'){const v=$('#cTxt').value.trim();const it=CONTENT[C.edit];if(!v||v===it.v){toast('Change the text first');return}C.pend[C.edit]={k:C.edit,txt:v,by:ROLES[C.role].n,at:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};audit(ROLES[C.role].n,'Submitted change for approval: '+it.label);paintStaff();return}
+ if(t.id==='cAppr'){const it=CONTENT[C.pend[C.edit].k];it.ver++;it.v=C.pend[C.edit].txt;it.hist.push({v:it.ver,by:C.pend[C.edit].by+', approved by '+ROLES[C.role].n,at:simDate(B.day)+', '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),txt:it.v});audit(ROLES[C.role].n,'Approved and published v'+it.ver+': '+it.label);delete C.pend[C.edit];paintStaff();toast('Published: students see the new text now (Scenario A)');return}
+ if(t.id==='cRej'){audit(ROLES[C.role].n,'Sent change back: '+CONTENT[C.pend[C.edit].k].label);delete C.pend[C.edit];paintStaff();return}
+ if(t.id==='hdLink'){audit('Help desk','Resent orientation link to Maria Delgado');toast('Link resent (simulated)');return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.cr!=null&&t.hasAttribute('data-cr')){const i=+t.dataset.cr;ST.courses=ST.courses.filter(x=>x!==i&&!(t.checked&&COURSES[x].c===COURSES[i].c));if(t.checked)ST.courses.push(i);save();paintStu();const el=$(`[data-cr="${i}"]`);if(el)el.focus();return}
+ if(t.dataset.q!=null&&t.hasAttribute('data-q')){ST.ans[+t.dataset.q]=+t.value;if(ST.score!=null&&ST.score<.8){ST.marks=false;$$('fieldset.q').forEach(f=>{f.classList.remove('ok','no');const d=f.querySelector('.fb');if(d)d.remove()})}save();return}
+ if(t.id==='mapOk'){ST.mapSeen=t.checked;save();refreshFoot();return}
+ if(t.id==='trnok'){ST.trn=t.checked;save();refreshFoot();return}
+ if(['r2','r3','r4'].includes(t.id)){B.rules[t.id]=t.checked;blog('mu',`Rule ${t.id.slice(1)} turned ${t.checked?'on':'off'} by Orientation admin`);audit('Orientation admin',`Rule ${t.id.slice(1)} ${t.checked?'on':'off'}`);reassess();return}
+ if(t.dataset.f){C.f[t.dataset.f]=t.value;paintStaff();const s=$(`[data-f="${t.dataset.f}"]`);if(s)s.focus();return}
+ if(t.id==='cItem'){C.edit=t.value;paintStaff();return}});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ---------------- Intro story ---------------- */
+const STORY=[
+ 'Fall 2027: every first-time student at Wharton County Junior College must finish orientation before their first semester, whether they study in Wharton, Sugar Land, Richmond, Bay City or El Campo.',
+ 'Meet Maria. She works 1 to 9 PM and starts orientation on her phone during a break, then gets busy and stops at "Find your goal". In most colleges nobody notices until classes begin.',
+ 'Three days later an approved text reminder brings her back where she left off. Our platform walks Maria to a first-semester plan: a goal, a pathway, an advisor, classes that fit her work hours, and Financial Aid help.',
+ 'Behind the scenes it talks to Banner and the CRM. Students are assigned by WCJC\'s rules and nudged when they stall. Maria\'s completion, goal and pathway are written back once, without duplicates.',
+ 'WCJC staff approve every module and message, see who is stuck by campus and cohort, and export the data the grant needs. Ready for Fall 2027.'];
+function intro(){const box=$('#intro'),cap=$('#icap'),cv=$('#icv'),ctx=cv.getContext('2d');let step=0,t0=0,raf=0,nav;
+ function size(){const r=box.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}size();addEventListener('resize',size);
+ const dots=[];let s2=3;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;for(let i=0;i<70;i++)dots.push({c:i%5,sp:.5+r2(),off:r2(),stall:r2()<.28,stallAt:.25+r2()*.4,y:r2()});
+ const CP=[[.42,.5,'Wharton',-1],[.72,.22,'Sugar Land',-1],[.6,.34,'Richmond',1],[.52,.8,'Bay City',1],[.22,.42,'El Campo',-1]];
+ function draw(now){const w=cv.width,h=cv.height,s=devicePixelRatio,T=(now-t0)/1000,port=h>w*1.1;const k=Math.min(1,T/1.4);ctx.clearRect(0,0,w,h);ctx.textAlign='center';
+  const top=h*(port?.1:.1),bot=h*(port?.58:.62),L=w*.08,Rr=w*.92;
+  if(step===0){ctx.fillStyle='#e3ebf4';ctx.beginPath();ctx.ellipse(w*.5,(top+bot)/2,w*(port?.42:.3),(bot-top)*.48,-.2,0,7);ctx.fill();
+   CP.forEach((c,i)=>{const x=L+(Rr-L)*c[0],y=top+(bot-top)*c[1];ctx.globalAlpha=Math.min(1,k*2-i*.2);ctx.fillStyle='#1f4e8c';ctx.beginPath();ctx.arc(x,y,9*s,0,7);ctx.fill();ctx.fillStyle='#16202c';ctx.font=`700 ${(port?12:14)*s}px system-ui`;ctx.fillText(c[2],x,y+(c[3]<0?-16:26)*s)});
+   ctx.globalAlpha=1;dots.forEach((d,i)=>{const c=CP[d.c];const x=L+(Rr-L)*c[0],y=top+(bot-top)*c[1];const u=((T*.25*d.sp+d.off)%1);const an=d.off*6.283,sx=x+Math.cos(an)*w*(port?.3:.18)*(1-u),sy=y+Math.sin(an)*(bot-top)*.3*(1-u);ctx.globalAlpha=Math.min(1,u*3)*k;ctx.fillStyle='#0f8a72';ctx.beginPath();ctx.arc(sx,sy,3.5*s,0,7);ctx.fill()});ctx.globalAlpha=1;
+   ctx.fillStyle='#41556b';ctx.font=`600 ${(port?12:14)*s}px system-ui`;ctx.fillText('about 5,500 students · 4 campuses plus classes in El Campo',w/2,bot+28*s,w*.92)}
+  if(step===1||step===2){const y0=(top+bot)/2;ctx.strokeStyle='#cbd6e2';ctx.lineWidth=6*s;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(L,y0);ctx.lineTo(Rr,y0);ctx.stroke();
+   const st=step===2?['Welcome','Goal','Degree map','Advisor','First term','Financial Aid','Support','Check']:['Invite','Day 3','Day 7','Day 14','First day'];st.forEach((l,i)=>{const x=L+(Rr-L)*i/(st.length-1);ctx.fillStyle=step===2?'#1f4e8c':'#9aa9ba';ctx.beginPath();ctx.arc(x,y0,(step===2?8:7)*s,0,7);ctx.fill();
+    ctx.save();ctx.translate(x,y0+(i%2?-(port?30:40):(port?40:50))*s);if(port&&step===2)ctx.rotate(-.6);ctx.fillStyle='#16202c';ctx.font=`600 ${(port?9.5:12)*s}px system-ui`;ctx.fillText(l,0,0);ctx.restore()});
+   dots.slice(0,40).forEach((d,i)=>{let u=(T*.12*d.sp+d.off*.3);if(step===1){if(d.stall)u=Math.min(u,d.stallAt);u=Math.min(u,1)}else u=Math.min(1,u*1.1);const x=L+(Rr-L)*u,y=y0+(d.y-.5)*(bot-top)*.14;
+    const red=step===1&&d.stall&&u>=d.stallAt-.001;ctx.fillStyle=red?'#cf4a4a':u>=1?'#0f8a72':'#5b8fd1';ctx.beginPath();ctx.arc(x,y,(red?5:4)*s,0,7);ctx.fill()});
+   {let u=step===1?Math.min(.36,T*.2):Math.min(1,T*.22);const x=L+(Rr-L)*u,y=y0;const st1=step===1&&u>=.36;ctx.fillStyle=st1?'#cf4a4a':u>=1?'#0f8a72':'#c98a12';ctx.strokeStyle='#fff';ctx.lineWidth=2.5*s;ctx.beginPath();ctx.arc(x,y,9*s,0,7);ctx.fill();ctx.stroke();
+    const lb=step===1?(st1?'Maria · stopped at "Find your goal"':'Maria · works 1-9 PM'):(u>=1?'Maria · complete':'Maria · reminder sent day 3');ctx.font=`800 ${(port?11:13)*s}px system-ui`;const tw=ctx.measureText(lb).width+16*s;const lx=Math.max(L+tw/2,Math.min(Rr-tw/2,x)),ly=y0+(port?-64:-74)*s;
+    ctx.fillStyle='#fff';ctx.strokeStyle='#c98a12';ctx.lineWidth=1.5*s;ctx.beginPath();ctx.roundRect(lx-tw/2,ly-14*s,tw,22*s,8*s);ctx.fill();ctx.stroke();ctx.fillStyle='#16202c';ctx.fillText(lb,lx,ly+2*s);ctx.strokeStyle='#c98a12';ctx.beginPath();ctx.moveTo(x,ly+8*s);ctx.lineTo(x,y-10*s);ctx.stroke()}
+   if(step===1){ctx.fillStyle='#cf4a4a';ctx.font=`700 ${(port?12:14)*s}px system-ui`;ctx.fillText('stalled · nobody notices',w/2,bot+24*s)}else{ctx.fillStyle='#0f8a72';ctx.font=`700 ${(port?12:14)*s}px system-ui`;ctx.fillText('8 short modules · about 50 minutes · stop and resume any time',w/2,bot+24*s,w*.9)}}
+  if(step===3){const y0=(top+bot)/2;const nodes=[['Banner 9',.15],['Orientation',.5],['CRM + advisors',.85]];nodes.forEach(n=>{const x=w*n[1];const bw=Math.min(w*.26,180*s),bh=56*s;ctx.fillStyle=n[0]==='Orientation'?'#1f4e8c':'#fff';ctx.strokeStyle='#1f4e8c';ctx.lineWidth=2*s;ctx.beginPath();ctx.roundRect(x-bw/2,y0-bh/2,bw,bh,10*s);ctx.fill();ctx.stroke();ctx.fillStyle=n[0]==='Orientation'?'#fff':'#1f4e8c';ctx.font=`800 ${(port?11:15)*s}px system-ui`;ctx.fillText(n[0],x,y0+5*s)});
+   const lab=[['admits + rules',.15,.5,-1],['completion, goal',.5,.15,1],['nudges, tasks',.5,.85,-1]];lab.forEach((l,i)=>{const u=((T*.35+i/3)%1);const x=w*(l[1]+(l[2]-l[1])*u),y=y0+l[3]*44*s;ctx.fillStyle=i===1?'#c98a12':'#0f8a72';ctx.beginPath();ctx.roundRect(x-8*s,y-6*s,16*s,12*s,3*s);ctx.fill();ctx.fillStyle='#41556b';ctx.font=`600 ${(port?10:12)*s}px system-ui`;ctx.fillText(l[0],w*(l[1]+l[2])/2,y0+l[3]*66*s)});
+   ctx.fillStyle='#41556b';ctx.font=`600 ${(port?11:13)*s}px system-ui`;ctx.fillText('every record has a key: retries never create duplicates',w/2,bot+30*s,w*.9);
+   ctx.fillStyle='#8a5a14';ctx.font=`700 ${(port?11:13)*s}px system-ui`;ctx.fillText('Maria: COMPLETE · goal: Associate Degree Nursing · advisor booked · sent once',w/2,top+(bot-top)*.12,w*.92)}
+  if(step===4){const bw=Math.min(w*.7,560*s),x0=w/2-bw/2;const rows=[['Completed',.62,'#0f8a72'],['In progress',.2,'#e2a03f'],['Not started',.12,'#9aa9ba'],['Overdue',.06,'#cf4a4a']];rows.forEach((r,i)=>{const y=top+(bot-top)*(.12+i*.22);ctx.fillStyle='#eef1f5';ctx.fillRect(x0,y,bw,22*s);ctx.fillStyle=r[2];ctx.fillRect(x0,y,bw*r[1]*k,22*s);ctx.textAlign='left';ctx.fillStyle='#16202c';ctx.font=`700 ${(port?11:13)*s}px system-ui`;ctx.fillText(r[0],x0,y-6*s);ctx.textAlign='right';ctx.fillStyle='#46566a';ctx.fillText(Math.round(r[1]*k*100)+'%',x0+bw,y-6*s);if(i===3){ctx.font=`500 ${(port?10:12)*s}px system-ui`;ctx.fillText('illustrative mid-June snapshot',x0+bw,y+40*s)}ctx.textAlign='center'});
+   ctx.fillStyle='#41556b';ctx.font=`600 ${(port?11:13)*s}px system-ui`;ctx.fillText('filter by campus · term · student type · cohort · program  →  export',w/2,bot+26*s,w*.9);
+   const ry=top+(bot-top)*.98,rw=Math.min(w*.8,560*s);ctx.globalAlpha=k;ctx.fillStyle='#fff';ctx.strokeStyle='#0f8a72';ctx.lineWidth=1.5*s;ctx.beginPath();ctx.roundRect(w/2-rw/2,ry-16*s,rw,26*s,8*s);ctx.fill();ctx.stroke();ctx.fillStyle='#16202c';ctx.font=`600 ${(port?10.5:12.5)*s}px system-ui`;ctx.fillText('Maria Delgado · Wharton · Completed · Nursing · Tue 11 AM advising',w/2,ry+2*s,rw-12*s);ctx.globalAlpha=1}
+  if(k<1||step>=0)raf=requestAnimationFrame(draw);if(k>=1&&nav&&!nav.ready)nav.done()}
+ function play(i){step=i;t0=performance.now();cap.textContent=STORY[i];cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);nav.at(i)}
+ function close(){cancelAnimationFrame(raf);box.classList.add('off');setTimeout(()=>box.remove(),400);nav&&nav.destroy();go(location.hash.slice(1))}
+ nav=StepNav({mount:$('#inav'),count:STORY.length,go:play,finish:close,skip:close,text:i=>STORY[i],skipButton:true,tap:cap,theme:'light',accent:'#1f4e8c',lastLabel:'Open the demo'});
+ $('#ititle').textContent=innerWidth<600?'WCJC · New Student Orientation':'Wharton County Junior College · New Student Orientation · RFP 26_00003';play(0)}
+
+const qs=new URLSearchParams(location.search);
+if(qs.has('nointro')||!window.StepNav||location.hash.length>1){const i=$('#intro');if(i)i.remove();go(location.hash.slice(1))}else intro();
+window.__demo={ST,B,C,ROSTER,go,sync,invite,advance,retry,fixErr,filtered,req,conflicts,oneTime,PRICE};
+})();
+</script>
+</body>
+</html>
