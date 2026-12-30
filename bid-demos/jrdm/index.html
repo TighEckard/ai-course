@@ -1,90 +1,1359 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Juvenile Referral and Detention · prototype</title>
-<style>
-:root{--ink:#16243a;--blue:#24507a;--lb:#e9eff6;--line:#d0d9e4;--ok:#2e7d32;--warn:#a85d00;--bad:#b3261e}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f4f6f9;font-size:14px}
-header{background:var(--blue);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px}header b{font-size:16px}.sp{flex:1}
-header select{padding:4px;border-radius:4px;border:0}
-.banner{background:#fff4e0;color:#6b4300;padding:6px 18px;font-size:12px;border-bottom:1px solid #f0d9a8}
-main{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 80px)}
-nav{background:#fff;border-right:1px solid var(--line);padding:12px}nav h4{margin:10px 0 6px;font-size:11px;text-transform:uppercase;color:#667}
-nav a{display:block;padding:7px 9px;border-radius:5px;cursor:pointer}nav a.on{background:var(--lb);font-weight:bold}
-section{padding:16px 22px}h2{margin:0 0 4px;font-size:19px}.sub{color:#556;margin:0 0 14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
-table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;font-size:13px}th{background:var(--lb)}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:pointer;font:inherit}.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.red{background:var(--bad)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:bold}.due{background:#fde7e5;color:var(--bad)}.soon{background:#fff1cc;color:#7a5600}.okp{background:#dff0e0;color:var(--ok)}.seal{background:#ece6f8;color:#5b3aa6}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.note{font-size:12px;color:#556}.mono{font-family:Consolas,monospace;font-size:12px}
-.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.kpi div{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px}.kpi b{display:block;font-size:20px}
-.flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.flow span{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 9px}.flow i{color:#889}
-select,input{font:inherit;padding:4px}
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123a63">
+<title>Juvenile Referral and Detention | Working prototype for WA AOC RFI-20261020 | Kalimba</title>
+<meta name="description" content="Working prototype for the Washington Administrative Office of the Courts RFI-20261020, Juvenile Referral and Detention Management. Synthetic data only.">
+<style>/* Kalimba demo kit: design tokens + app components for office-software demos.
+   Phone-first. Dark by default; add class "light" on <html> for a light theme. */
+:root{
+  --bg:#0a0f16;--bg2:#0f1620;--panel:#121b27;--panel2:#172231;--line:#223044;--line2:#2c3d55;
+  --ink:#e8eef6;--ink2:#a9b7c9;--mut:#6f819a;
+  --acc:#4c9dff;--acc2:#7cc4ff;--accbg:rgba(76,157,255,.14);
+  --ok:#2fd08a;--okbg:rgba(47,208,138,.13);--warn:#ffb547;--warnbg:rgba(255,181,71,.14);
+  --bad:#ff5d6c;--badbg:rgba(255,93,108,.14);--vio:#a98bff;--viobg:rgba(169,139,255,.14);
+  --r:14px;--r2:10px;--sh:0 10px 30px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --tabh:62px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+html.light{--bg:#f4f6f9;--bg2:#eef1f5;--panel:#fff;--panel2:#f7f9fb;--line:#e3e8ee;--line2:#d3dbe5;--ink:#0e1726;--ink2:#435063;--mut:#7a8797;--sh:0 8px 24px rgba(16,24,40,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mut{color:var(--mut)}.ink2{color:var(--ink2)}.small{font-size:12px}.tiny{font-size:11px}
+.mono{font-family:var(--mono);font-size:12px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- App shell ---------- */
+.app{display:grid;height:100%;grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+.topbar{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 16px 10px;background:linear-gradient(180deg,var(--bg) 60%,transparent);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.01em;font-size:15px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--acc),#6be3ff);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 6px 16px rgba(76,157,255,.35)}
+.brand .logo svg{stroke:#04101f;stroke-width:2.2}
+.brand small{display:block;font-weight:500;color:var(--mut);font-size:11px;letter-spacing:0}
+.topbar .sp{flex:1}
+.views{overflow:hidden;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(var(--tabh) + var(--sab) + 18px);display:none}
+.view.on{display:block;animation:vin .28s ease}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:6px 6px calc(6px + var(--sab));background:rgba(10,15,22,.82);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--line)}
+html.light .tabbar{background:rgba(255,255,255,.85)}
+.tabbar button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mut);font-size:10.5px;font-weight:550;cursor:pointer;position:relative}
+.tabbar button svg.i{width:22px;height:22px}
+.tabbar button.on{color:var(--acc2)}
+.tabbar .dot{position:absolute;top:3px;left:calc(50% + 7px);min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+@media(min-width:900px){
+  .app{grid-template-columns:76px 1fr;grid-template-rows:auto 1fr}
+  .topbar{grid-column:2;padding:14px 22px}
+  .views{grid-column:2}
+  .view{padding:0 22px 24px}
+  .tabbar{position:static;grid-row:1/3;grid-column:1;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 8px;border-top:0;border-right:1px solid var(--line);background:var(--bg2)}
+  .tabbar button{flex:none;padding:10px 0;border-radius:12px}
+  .tabbar button.on{background:var(--accbg)}
+  .tabbar .rail-logo{margin:0 auto 14px}
+}
+.tabbar .rail-logo{display:none}
+@media(min-width:900px){.tabbar .rail-logo{display:grid}}
+
+/* ---------- Building blocks ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card.flush{padding:0;overflow:hidden}
+.card h3,.sec h3{margin:0;font-size:13px;font-weight:650;letter-spacing:.01em}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sec{margin:18px 2px 8px;display:flex;align-items:baseline;justify-content:space-between}
+.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:650}
+.grid{display:grid;gap:12px}
+.stack>*+*{margin-top:12px}
+.row{display:flex;align-items:center;gap:10px}
+.row.wrap{flex-wrap:wrap}.row.sb{justify-content:space-between}.grow{flex:1;min-width:0}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;background:var(--panel2);color:var(--ink2);border:1px solid var(--line)}
+.pill.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.pill.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.pill.acc{background:var(--accbg);color:var(--acc2);border-color:transparent}
+.pill.vio{background:var(--viobg);color:var(--vio);border-color:transparent}
+.pill .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.live .d{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;border:1px solid var(--line2);background:var(--panel2);padding:9px 13px;font-weight:600;font-size:13.5px;cursor:pointer;transition:transform .08s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled,.btn[disabled]{opacity:.42;filter:saturate(.35);cursor:not-allowed;transform:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#03101f}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#03140c}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--acc2);padding:6px 8px}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.btn.blk{width:100%;padding:13px}
+.btn.icon{padding:8px;border-radius:10px}
+
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1;border:0;background:none;padding:7px 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.seg button .c{color:var(--mut);font-weight:500;margin-left:4px}
+
+/* KPI tiles; .kpis scrolls sideways on phone */
+.kpis{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 4px;scrollbar-width:none}
+.kpis::-webkit-scrollbar{display:none}
+.kpi{flex:0 0 46%;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 8px;min-width:150px}
+.kpi .l{font-size:11.5px;color:var(--mut);font-weight:550;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:24px;font-weight:680;letter-spacing:-.02em;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:12px;color:var(--mut);font-weight:550;margin-left:3px}
+.kpi .s{font-size:11px;color:var(--ink2);margin-top:1px}
+.kpi svg.sp{display:block;width:100%;height:30px;margin-top:4px}
+@media(min-width:900px){.kpis{margin:0;padding:0;overflow:visible;display:grid;grid-template-columns:repeat(var(--kc,5),1fr)}.kpi{min-width:0}}
+
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}
+.li:first-child{border-top:0}
+.li:active,.li:hover{background:var(--panel2)}
+.li .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--panel2);border:1px solid var(--line)}
+.li .t{font-weight:600;font-size:14px}
+.li .sub{font-size:12px;color:var(--mut);margin-top:1px}
+.li .r{text-align:right;flex:none}
+.prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:7px}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:2px;transition:width .4s}
+.prog.ok i{background:var(--ok)}.prog.bad i{background:var(--bad)}.prog.warn i{background:var(--warn)}
+
+/* stacked bar */
+.sbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
+.sbar i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend b{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* alert feed */
+.feed .it{display:flex;gap:11px;padding:12px 14px;border-top:1px solid var(--line);animation:fin .35s ease}
+.feed .it:first-child{border-top:0}
+.feed .it .bar{width:3px;border-radius:2px;flex:none;background:var(--warn)}
+.feed .it.bad .bar{background:var(--bad)}.feed .it.ok .bar{background:var(--ok)}.feed .it.acc .bar{background:var(--acc)}
+.feed .it .m{font-size:13px}.feed .it .w{font-size:11px;color:var(--mut);margin-top:2px}
+@keyframes fin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* stepper (order lifecycle) */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.step:last-child{padding-bottom:0}
+.step .k{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);display:grid;place-items:center;flex:none;z-index:1}
+.step .k svg{width:12px;height:12px;stroke-width:3}
+.step::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line2)}
+.step:last-child::before{display:none}
+.step.done .k{background:var(--ok);border-color:var(--ok);color:#03140c}
+.step.done::before{background:var(--ok)}
+.step.now .k{border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.step .tt{font-weight:600;font-size:13.5px}.step .ts{font-size:12px;color:var(--mut)}
+
+/* sheet: bottom sheet on phone, right drawer on desktop */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92%;background:var(--bg2);border-top-left-radius:20px;border-top-right-radius:20px;border:1px solid var(--line);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+.sheet.on{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line2);margin:8px auto 2px;flex:none}
+.sheet .sh-h{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;flex:none}
+.sheet .sh-h h2{margin:0;font-size:17px;font-weight:680;letter-spacing:-.01em}
+.sheet .sh-b{overflow-y:auto;padding:4px 16px calc(20px + var(--sab));-webkit-overflow-scrolling:touch}
+@media(min-width:900px){.sheet{left:auto;top:0;width:460px;max-height:none;border-radius:0;border-left:1px solid var(--line);transform:translateX(105%)}.sheet .grab{display:none}.sheet .sh-h{padding-top:18px}}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--sab) + 14px);transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;font-weight:600;font-size:13px;box-shadow:var(--sh);transition:all .3s;display:flex;gap:8px;align-items:center;max-width:90vw}
+.toast{pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){.toast{bottom:24px}}
+
+.field{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+.field:first-child{border-top:0}
+.qty{display:flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.qty button{border:0;background:var(--panel2);width:34px;height:32px;font-size:18px;cursor:pointer}
+.qty span{min-width:54px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.sig{width:100%;height:150px;background:var(--panel);border:1px dashed var(--line2);border-radius:12px;touch-action:none;display:block}
+
+.sample{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:650;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:4px 9px;letter-spacing:.02em;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-weight:550}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line2);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.chips::-webkit-scrollbar{display:none}
+.gauge{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:visible}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.gauge .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink2);border-radius:1px}
+.gauge .mk span{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap}
+
+/* scroll hint: fade at the right edge of sideways scrollers on phones */
+@media(max-width:899px){.kpis,.chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:40px}
+.seg{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+.chip{min-height:40px}
+.btn.sm{min-height:36px}
+.qty button{width:44px;height:40px}
+</style>
+<style>html.light{--bg:#f3f5f8;--bg2:#eaeef3;--panel:#fff;--panel2:#f6f8fb;--line:#e1e6ed;--line2:#cfd7e2;--ink:#0f1b2b;--ink2:#3e4c5f;--mut:#556275;
+ --acc:#1d5fa8;--acc2:#1d5fa8;--accbg:rgba(29,95,168,.09);--ok:#11845a;--okbg:rgba(17,132,90,.1);--warn:#a86400;--warnbg:rgba(214,138,0,.12);--bad:#c22f3e;--badbg:rgba(194,47,62,.09);--vio:#6a4fc7;--viobg:rgba(106,79,199,.1)}
+body{font-size:14px}
+.sbx{background:#123a63;color:#e8f1fb;font-size:11.5px;text-align:center;padding:4px 10px;position:relative;z-index:30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbx .short{display:none}
+@media(max-width:700px){.sbx .long{display:none}.sbx .short{display:inline}}
+.app{height:calc(100% - 22px)}
+.wrap{max-width:1280px;margin:0 auto;padding-top:2px}
+.hide-s{}.show-s{display:none}
+@media(max-width:600px){.hide-s{display:none}.show-s{display:inline}}
+.topbar .brand small{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.logo{width:30px;height:30px;border-radius:9px;background:#123a63;display:grid;place-items:center}.logo svg{width:18px;height:18px;stroke:#fff}
+.who{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;text-align:left}
+.who small{display:block;color:var(--mut);font-size:10.5px}
+@media(max-width:600px){.who small{display:none}.who{padding:5px 8px}}
+.tabbar .mob{display:none}
+@media(max-width:899px){.tabbar .dsk{display:none}.tabbar .mob{display:flex}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.card h3{margin:0;font-size:15px}
+.h1{font-size:20px;font-weight:700;margin:4px 0 2px;letter-spacing:-.01em}
+.lead{color:var(--ink2);font-size:13.5px;max-width:860px}
+.row{display:flex;align-items:center;gap:8px}.row.wrap{flex-wrap:wrap}.sp{flex:1}
+.g2{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.g3{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:1000px){.g2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.g2e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.how{border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--ink2);margin:8px 0 12px}
+.how b{color:var(--ink)}
+.how summary{cursor:pointer;font-weight:650;color:var(--ink);list-style:none}.how summary::-webkit-details-marker{display:none}
+.how summary:before{content:'';display:inline-block;width:6px;height:6px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg);margin:0 9px 2px 1px;transition:transform .2s cubic-bezier(.23,1,.32,1)}.how[open] summary:before{transform:rotate(45deg)}
+.how ol,.how ul{margin:6px 0 0 18px;padding:0}.how li{margin:3px 0}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font-weight:600;color:var(--mut);font-size:11.5px;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--panel)}
+table.t td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t tr.click{cursor:pointer}table.t tr.click:hover td{background:var(--accbg)}
+.scrollx{overflow-x:auto}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--bg2);color:var(--ink2);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.acc{background:var(--accbg);color:var(--acc)}.pill.vio{background:var(--viobg);color:var(--vio)}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.inp,select.inp,textarea.inp{width:100%;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink)}
+select.inp{width:auto}
+.num{font-variant-numeric:tabular-nums}
+.big{font-size:30px;font-weight:750;letter-spacing:-.02em;line-height:1.1}
+.kv2{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;font-size:13px}.kv2 dt{color:var(--mut)}.kv2 dd{margin:0}
+@media(max-width:600px){.kv2{grid-template-columns:1fr}.kv2 dt{margin-top:6px}}
+.figlink{color:var(--acc);font-weight:700;border-bottom:1px dashed var(--acc);cursor:pointer;padding:0 1px}
+.figlink.stale{color:var(--bad);border-color:var(--bad)}
+/* KPI tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(min-width:1000px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.tile:hover{border-color:var(--line2)}
+.tile .v{font-size:24px;font-weight:750;letter-spacing:-.02em}.tile .l{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.tile.warn .v{color:var(--warn)}.tile.bad .v{color:var(--bad)}.tile.ok .v{color:var(--ok)}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:12.5px;cursor:pointer}
+@media(max-width:600px){.bar{grid-template-columns:96px minmax(0,1fr) 52px}}
+.bar .tr{height:14px;position:relative;overflow:visible;border-left:1px solid var(--line2,#c9d2de);background:linear-gradient(90deg,transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px))}
+.bar .tr i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--acc);transition:width .4s cubic-bezier(.23,1,.32,1)}
+.bar .tr i.low{background:var(--warn)}
+.bar .tr .tg{position:absolute;top:-4px;bottom:-4px;left:80%;width:0;border-left:1.5px dashed var(--mut)}
+.bar:hover .tr i{filter:brightness(1.08)}
+.bar .n svg{width:13px;height:13px;vertical-align:-2px;margin-right:3px;color:var(--warn)}
+.bax{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;font-size:11px;color:var(--mut);margin-bottom:-2px}
+.bax .tl{position:relative;height:14px}.bax .tl b{position:absolute;left:80%;transform:translateX(-50%);font-weight:600;white-space:nowrap}
+@media(max-width:600px){.bax{grid-template-columns:96px minmax(0,1fr) 52px}}
+.tip{position:fixed;z-index:90;max-width:280px;background:#0f1d33;color:#fff;font-size:12px;line-height:1.4;padding:7px 10px;border-radius:8px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.bar .n{text-align:right;font-weight:650}
+/* import */
+.flagsum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.fl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--panel)}
+.fl.done{border-color:rgba(17,132,90,.35);background:linear-gradient(90deg,var(--okbg),var(--panel) 50%)}
+.fl .top{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.fl .rn{font:600 11.5px var(--mono);color:var(--mut);min-width:48px}
+.fl .k{font-weight:700}
+.fl .dt{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.fl .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fl .dec{font-size:12.5px;margin-top:6px;color:var(--ok)}
+.raw{font:12px var(--mono);max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.raw table{border-collapse:collapse;width:100%}.raw td,.raw th{padding:4px 7px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+.raw th{position:sticky;top:0;background:var(--panel2);font-weight:600;color:var(--mut)}
+.raw tr.f td{background:var(--warnbg)}.raw tr.f.done td{background:var(--okbg)}
+.steps3{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.steps3 span{font-size:12px;padding:4px 10px;border-radius:20px;background:var(--bg2);color:var(--mut);font-weight:600}
+.steps3 span.on{background:var(--acc);color:#fff}.steps3 span.dn{background:var(--okbg);color:var(--ok)}
+.result{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.result .was{color:var(--mut);text-decoration:line-through;font-size:20px;font-weight:650}
+/* narratives */
+.ned{border:1px solid var(--line2);border-radius:10px;background:#fff;min-height:220px;padding:18px 22px;font-family:Charter,'Bitstream Charter','Sitka Text',Cambria,Georgia,serif;font-size:15.5px;line-height:1.65;max-width:72ch;outline:none}
+.ned:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+.ned p{margin:0 0 10px}
+.ned table{border-collapse:collapse;margin:6px 0}.ned td{border:1px solid var(--line2);padding:4px 8px;min-width:60px}
+.evl{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:650;padding:0 6px;border-radius:6px;background:var(--accbg);color:var(--acc);cursor:pointer;white-space:nowrap;user-select:all}
+.evl.bad{background:var(--badbg);color:var(--bad)}
+.cmt{background:rgba(255,200,40,.28);border-bottom:2px solid #e0a800;cursor:pointer}
+.tb{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.tb button{min-width:32px}
+.saved{font-size:11.5px;color:var(--mut)}
+.issue{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:8px 10px;border-radius:8px;margin-bottom:6px}
+.issue.bad{background:var(--badbg)}.issue.warn{background:var(--warnbg)}.issue.ok{background:var(--okbg);color:var(--ok)}
+.diff .a{background:var(--okbg);color:var(--ok)}.diff .d{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.presence{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.av{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:10px;font-weight:700;color:#fff;background:#7a5bd1}
+/* faculty */
+.st{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.st.qualified{background:var(--okbg);color:var(--ok)}.st.justified{background:var(--viobg);color:var(--vio)}.st.pending{background:var(--warnbg);color:var(--warn)}.st.gap{background:var(--badbg);color:var(--bad)}
+.chk{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:4px 0}
+.chk .y{color:var(--ok);font-weight:800}.chk .n{color:var(--bad);font-weight:800}
+/* plans */
+.tree{font-size:13px}.tree ul{list-style:none;margin:0 0 0 16px;padding:0;border-left:1px dashed var(--line2)}.tree>ul{margin-left:0;border:0}
+.tree li{margin:3px 0;padding-left:8px}.tree .nd{cursor:pointer;padding:2px 6px;border-radius:6px}.tree .nd.on{background:var(--accbg);color:var(--acc);font-weight:650}
+.prog{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+/* lineage */
+.lin{border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:8px 0}
+.lin .s{font-size:12.5px;color:var(--ink2);font-weight:650}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;margin:6px 0}
+.crumb button{background:var(--bg2);border:0;border-radius:6px;padding:3px 8px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--acc)}
+/* requirements */
+.rq{border-bottom:1px solid var(--line);padding:9px 2px;display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:center}
+@media(max-width:600px){.rq{grid-template-columns:1fr auto}.rq .id{grid-column:1/-1}}
+.rq .id{font:600 12px var(--mono);color:var(--mut)}.rq .nm{font-weight:650;font-size:13.5px}.rq .ds{font-size:12.5px;color:var(--ink2)}
+.hl{outline:3px solid #f2a900 !important;outline-offset:3px;border-radius:8px;transition:outline-color .3s}
+/* tour */
+.tour{position:fixed;left:0;right:0;bottom:calc(var(--tabh) + var(--sab) + 8px);z-index:70;display:flex;justify-content:center;pointer-events:none;padding:0 10px}
+@media(min-width:900px){.tour{bottom:22px;left:88px}}
+.tcap{pointer-events:auto;max-width:760px;width:100%;background:rgba(10,22,40,.94);color:#fff;border-radius:14px;padding:12px 16px 10px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.ttxt{font-size:16px;line-height:1.4;font-weight:550;min-height:44px}
+@media(max-width:600px){.ttxt{font-size:15px}}
+.tprog{height:3px;background:rgba(255,255,255,.18);border-radius:2px;margin-bottom:8px;overflow:hidden}.tprog i{display:block;height:100%;width:0;background:#7cc4ff}
+.tctl{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:6px}.tctl .tiny{color:#b9c8da;margin-right:auto}
+.tctl .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff}
+.spot{position:fixed;left:0;top:0;z-index:65;border-radius:12px;box-shadow:0 0 0 3px #f2a900,0 0 0 9999px rgba(10,20,35,.32);pointer-events:none;transition:transform .35s cubic-bezier(.23,1,.32,1),width .35s cubic-bezier(.23,1,.32,1),height .35s cubic-bezier(.23,1,.32,1)}@media (prefers-reduced-motion:reduce){.spot{transition:none}}
+/* loader */
+.loader{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s}
+.loader.off{opacity:0;pointer-events:none}
+.loader .lg{width:54px;height:54px;border-radius:15px;background:#123a63;display:grid;place-items:center}.loader .lg svg{width:30px;height:30px;stroke:#fff}
+.loader .ltxt{font-size:13px;color:var(--ink2)}
+.loader .lbar{width:220px;height:5px;border-radius:3px;background:var(--bg2);overflow:hidden}.loader .lbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+/* phone: wide tables become cards */
+@media(max-width:600px){
+ table.t.cz,table.t.cz tbody,table.t.cz tr,table.t.cz td{display:block;width:auto;min-width:0}
+ table.t.cz tr:first-child{display:none}
+ table.t.cz tr{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:6px 10px;background:var(--panel)}
+ table.t.cz td{border:0;padding:3px 0 3px 112px;white-space:normal;overflow-wrap:anywhere;min-height:1.4em}table.t.cz td::after{content:'';display:table;clear:both}
+ table.t.cz td::before{content:attr(data-l);float:left;width:104px;margin-left:-112px;color:var(--mut);font-size:11.5px;padding-top:1px}
+ table.t.cz td[data-l=""]{padding-left:0}table.t.cz td[data-l=""]::before{display:none}table.t.cz td[data-l=""]::before{display:none}
+ .card{padding:12px}
+ .view{padding-left:10px;padding-right:10px}
+}
+@media print{.sbx,.tabbar,.topbar,.tour,.spot,.noprint{display:none!important}.app{display:block;height:auto}.views,.view{position:static;overflow:visible}.view{display:none}.view.on{display:block}}
+[hidden]{display:none!important}
+select.inp,input.inp{max-width:100%;min-width:0}label.tiny{max-width:100%}@media(max-width:700px){label.tiny{display:flex;flex-direction:column;align-items:stretch;width:100%}}
+.view.on{animation:none}
+
+/* motion pass (emil-design-eng): press feedback, no 'all' transitions, hover only on real pointers */
+.btn,.tile,.bar,.fl,[data-go]{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .16s,border-color .16s,box-shadow .16s}
+.tile:active,.bar:active{transform:scale(.985)}
+@media (hover:none){.bar:hover .tr i{filter:none}}
+@media (prefers-reduced-motion:reduce){.btn,.tile,.td,.bar,.fl,[data-go],.bar .tr i,.how summary:before{transition:background-color .16s,border-color .16s,opacity .16s!important;transform:none!important}.tour,.spot{animation:none!important}}
+::selection{background:#cfe0f7}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.todo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+@media(max-width:800px){.todo{grid-template-columns:1fr}}
+.td{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer;line-height:1.4}
+.td b{color:var(--ink);font-weight:700}
+.td>svg{flex:none;width:20px;height:20px;color:var(--ok)}
+.td.bad>svg{color:var(--bad)}.td.warn>svg{color:var(--warn)}
+.td span{flex:1}
+.td em{font-style:normal;font-weight:650;font-size:13px;color:var(--acc);padding:6px 10px;border-radius:8px;background:var(--accbg);flex:none}
+@media(hover:hover){.td:hover{border-color:var(--line2);box-shadow:0 2px 8px rgba(15,27,43,.06)}}
+.td:active{transform:scale(.985)}
+.cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700}
+.ned .evl{font-family:var(--font,system-ui,-apple-system,'Segoe UI',sans-serif)}
+.who .mobn{display:none}
+@media(max-width:600px){.who b:not(.mobn){display:none}.who .mobn{display:block}.who small{display:none}}
+.bulk{border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.toast{width:max-content;max-width:min(92vw,520px)}
+@media (pointer:coarse){.btn{min-height:40px}.btn.sm{min-height:36px}.how summary{padding:6px 0}}
+.fl .acts .btn{white-space:normal;text-align:left;max-width:100%}.ned .evl{max-width:100%;white-space:normal}
+.nocz td,.nocz th{white-space:nowrap}
+.nw{white-space:nowrap}
+@media(max-width:600px){.fl input.inp{font-size:13px}.fl input.inp::placeholder{font-size:12px}}
+/* ---- jrdm ---- */
+.kpis4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+@media(max-width:700px){.kpis4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis4 .k{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}.kpis4 .k b{display:block;font-size:24px;font-weight:750}.kpis4 .k span{font-size:12px;color:var(--mut)}
+.kpis4 .k.bad b{color:var(--bad)}
+ul.why{list-style:none;margin:6px 0;padding:0}ul.why li{margin:5px 0;font-size:13px;line-height:1.45}
+.cite{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--accbg);color:var(--acc);margin-right:4px;white-space:nowrap}
+.cite.loc{background:rgba(106,79,199,.1);color:var(--vio)}
+.skip{font-size:12px;color:var(--warn);margin-top:4px}
+.ev{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--panel2)}
+pre.json{margin:6px 0 0;font-size:11.5px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2);max-height:220px;overflow:auto}
+.clk{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0}.clk.late{border-color:var(--bad);background:var(--badbg)}.clk.done{opacity:.7}
+.clk .big,.rcgrid .big,.result .big{font-size:19px;font-weight:720;margin:2px 0;letter-spacing:-.01em}
+.badt{color:var(--bad)}
+.rcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.rcgrid{grid-template-columns:minmax(0,1fr)}}
+.warnbox{border:1px solid var(--bad);background:var(--badbg);color:var(--bad);border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+.result{display:block;border-left:3px solid var(--acc);padding:4px 10px;margin:8px 0}
+ul.rclog{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px;color:var(--ink2)}ul.rclog li{padding:2px 0}
+.hol{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px}.hol span{white-space:nowrap}
+.hbar{display:grid;grid-template-columns:130px minmax(0,1fr) 30px;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}.hbar i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--acc)}.hbar b{text-align:right}
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.frm label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+@media(max-width:520px){.frm{grid-template-columns:minmax(0,1fr)}}
+.li.ubtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:10px 12px;margin:4px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;font:inherit;color:var(--ink)}
+.li.ubtn.on{border-color:var(--acc);background:var(--accbg)}
+tr.best td{background:var(--accbg)}
+.clockbar .btn{margin:2px 0}
+.whysheet p{margin:4px 0 8px}
+input,select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--ink)}
+body.touring .view{padding-bottom:calc(var(--tabh) + var(--sab) + 240px)}
+@media(max-width:600px){.topbar .brand small{display:none}.topbar .brand{font-size:13.5px;line-height:1.2}}
+.todo{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.tdi{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink2)}
+button.tdi{cursor:pointer}button.tdi:active{transform:scale(.97)}
+.tdi svg.i{width:16px;height:16px}.tdi b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.tdi.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}.tdi.bad b{color:var(--bad)}.tdi.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}.tdi.ok{color:var(--ok)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+table.t td{overflow-wrap:anywhere}
+body.touring .toast{display:none}
 </style>
 </head>
 <body>
-<header><b>Juvenile Referral and Detention</b><span>Washington juvenile courts · statewide</span><span class="sp"></span>
-<label>Jurisdiction <select id="county"><option>Thurston</option><option>Walla Walla/Columbia</option><option>Spokane</option></select></label>
-<label>Role <select id="role"><option value="intake">Intake officer</option><option value="det">Detention officer</option><option value="sup">Supervisor</option></select></label></header>
-<div class="banner">Working prototype built for AOC RFI-20261020 by Kalimba LLC. All youth, cases and rules are synthetic examples; nothing here is real court data.</div>
-<main>
-<nav><h4>Referrals</h4><a data-v="queue" class="on">Intake queue</a><a data-v="ref">Referral detail</a><h4>Detention</h4><a data-v="det">Facility roster</a><h4>Records</h4><a data-v="seal">Seal or destroy</a><a data-v="rules">County rules</a><a data-v="int">Integrations</a></nav>
-<section id="view"></section>
-</main>
-<script>
-const today=new Date('2027-01-04T09:00:00');
-const youth=[["J-1048821","A. Rivera",15,"Thurston"],["J-1050377","T. Nguyen",16,"Thurston"],["J-0997410","M. Brooks",14,"Walla Walla/Columbia"],["J-1012290","K. Patel",17,"Spokane"],["J-1061133","D. Harris",13,"Thurston"],["J-1039902","S. Lopez",16,"Walla Walla/Columbia"],["J-1044675","R. King",15,"Spokane"]];
-const types=["Offender","Diversion","Truancy","At-Risk Youth","CHINS","Dependency","Probation violation","Offender"];
-const refs=youth.map((y,i)=>({id:"R-27-"+(3100+i),jn:y[0],name:y[1],age:y[2],county:y[3],type:types[i],stage:["Intake","Screening","Diversion offered","Intake","Screening","Filed","Intake"][i],recv:new Date(today-86400000*[1,4,9,2,6,12,0][i]),sealed:false,destroyed:false}));
-const rules={"Thurston":{screen:3,div:10},"Walla Walla/Columbia":{screen:5,div:14},"Spokane":{screen:2,div:10},"_state":{screen:5,div:14}};
-const det=[{jn:"J-1050377",name:"T. Nguyen",unit:"B2",admit:"2027-01-03 22:40",fa:"2027-01-05 13:30",checks:[],conf:null},{jn:"J-1044675",name:"R. King",unit:"A1",admit:"2027-01-04 02:15",fa:"2027-01-05 09:00",checks:[],conf:null}];
-const audit=[];let view="queue",selRef=refs[0].id;
-const $=s=>document.querySelector(s);const cty=()=>$('#county').value;const role=()=>$('#role').value;
-const rl=c=>rules[c]||rules._state;
-function dueInfo(r){const R=rl(r.county);const lim=r.stage==="Diversion offered"?R.div:R.screen;const d=lim-Math.floor((today-r.recv)/86400000);return {d,cls:d<0?'due':d<=1?'soon':'okp',txt:d<0?`${-d} day(s) overdue`:d===0?'due today':`${d} day(s) left`}}
-function log(w){audit.unshift({t:new Date().toISOString().slice(0,16).replace('T',' '),who:role(),w})}
-function nav(){document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('on',a.dataset.v===view);a.onclick=()=>{view=a.dataset.v;render()}})}
-function render(){nav();const v=$('#view');const mine=refs.filter(r=>r.county===cty()&&!r.destroyed);
-if(view==="queue"){v.innerHTML=`<h2>Intake queue: ${cty()}</h2><p class="sub">Work ordered by statutory and local deadlines. Only referrals in your jurisdiction are shown.</p>
-<div class="kpi"><div><b>${mine.length}</b>open referrals</div><div><b>${mine.filter(r=>dueInfo(r).d<0).length}</b>overdue</div><div><b>${det.length}</b>youth in detention statewide</div><div><b>${rl(cty()).screen} days</b>local screening deadline</div></div>
-<div class="card"><table><tr><th>Referral</th><th>Youth</th><th>Juvenile #</th><th>Type</th><th>Stage</th><th>Deadline</th><th></th></tr>${mine.map(r=>{const d=dueInfo(r);return `<tr><td class="mono">${r.id}</td><td>${r.sealed?'<span class="pill seal">Sealed</span>':r.name} </td><td class="mono">${r.jn}</td><td>${r.type}</td><td>${r.stage}</td><td><span class="pill ${d.cls}">${d.txt}</span></td><td><button class="btn sec" data-r="${r.id}">Open</button></td></tr>`}).join('')||'<tr><td colspan=7>No open referrals.</td></tr>'}</table></div>`;
-v.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{selRef=b.dataset.r;view="ref";render()});}
-if(view==="ref"){const r=refs.find(x=>x.id===selRef);if(!r||r.destroyed){v.innerHTML='<h2>Referral</h2><p class="sub">This referral was destroyed under RCW 13.50.270.</p>';return}
-const allowed=r.county===cty();const steps=["Intake","Screening","Diversion offered","Filed","Disposition","Closed"];const i=steps.indexOf(r.stage);
-v.innerHTML=`<h2>Referral ${r.id}</h2><p class="sub">${r.type} · ${r.county} · received ${r.recv.toISOString().slice(0,10)}</p>
-${!allowed?'<div class="card" style="border-color:var(--bad)"><b>Access limited.</b> This referral belongs to another jurisdiction. A time-limited sharing grant is required, and the request is audited.</div>':`
-<div class="card"><div class="row"><b>${r.sealed?'Sealed record':r.name}</b><span class="mono">${r.jn}</span><span>Age ${r.age}</span><span class="pill ${dueInfo(r).cls}">${dueInfo(r).txt}</span></div>
-<p class="note">Person index: 1 match in SC-CMS (case 27-8-00${r.age}1-34), 0 in CLJ-CMS. Juvenile number is the statewide key.</p></div>
-<div class="card"><b>Workflow</b><div class="flow">${steps.map((s,k)=>`<span style="${k<i?'background:#dff0e0':k===i?'background:#fff1cc;font-weight:bold':''}">${s}</span>${k<steps.length-1?'<i>→</i>':''}`).join('')}</div>
-<div class="row" style="margin-top:10px"><button class="btn" id="adv" ${i>=steps.length-1||role()==='det'?'disabled':''}>Move to ${steps[i+1]||'-'}</button><span class="note">Moving to Filed sends the referral to SC-CMS and creates a court notification.</span></div></div>`}`;
-const a=$('#adv');if(a)a.onclick=()=>{r.stage=steps[i+1];if(r.stage==="Diversion offered")r.recv=new Date(today);log(`${r.id} moved to ${r.stage}`+(r.stage==="Filed"?'; sent to SC-CMS':''));render()};}
-if(view==="det"){v.innerHTML=`<h2>Detention roster</h2><p class="sub">Room checks every 15 minutes; room confinement requires a supervisor review within 1 hour (example local rule).</p>
-<div class="card"><table><tr><th>Youth</th><th>Unit</th><th>Admitted</th><th>First appearance</th><th>Last check</th><th>Confinement</th><th></th></tr>${det.map((d,k)=>`<tr><td>${d.name} <span class="mono">${d.jn}</span></td><td>${d.unit}</td><td>${d.admit}</td><td><span class="pill soon">${d.fa}</span></td><td>${d.checks[0]||'<span class="pill due">none logged</span>'}</td><td>${d.conf?`<span class="pill due">since ${d.conf} · review due</span>`:'No'}</td><td><button class="btn sec" data-c="${k}" ${role()!=='det'?'disabled':''}>Log check</button> <button class="btn sec" data-f="${k}" ${role()!=='det'?'disabled':''}>${d.conf?'End':'Start'} confinement</button></td></tr>`).join('')}</table>
-<p class="note">${role()!=='det'?'Switch role to Detention officer to log checks.':'Checks and confinement times are stamped automatically and cannot be edited later.'}</p></div>`;
-v.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const d=det[b.dataset.c];const t=new Date().toTimeString().slice(0,5);d.checks.unshift(t+' calm, in room');log(`Room check ${d.jn} unit ${d.unit}`);render()});
-v.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const d=det[b.dataset.f];const t=new Date().toTimeString().slice(0,5);if(d.conf){log(`Confinement ended ${d.jn} (started ${d.conf})`);d.conf=null}else{d.conf=t;log(`Confinement started ${d.jn}; supervisor review timer set`)}render()});}
-if(view==="seal"){const r=refs.find(x=>x.id===selRef)||refs[0];
-v.innerHTML=`<h2>Seal or destroy: ${r.id}</h2><p class="sub">${r.type} · ${r.county}</p>
-<div class="card"><table><tr><th></th><th>Seal (RCW 13.50.260)</th><th>Destroy (RCW 13.50.270)</th></tr>
-<tr><td>Identifying data</td><td>Hidden from users without the sealed-records role</td><td>Removed permanently</td></tr>
-<tr><td>Statewide counts and reports</td><td>Still counted, de-identified</td><td>Removed from every report and future EDR feed</td></tr>
-<tr><td>Reversible</td><td>Yes, by court order (unseal)</td><td>No</td></tr><tr><td>Approval</td><td>Supervisor</td><td>Supervisor plus second approver</td></tr></table>
-<div class="row" style="margin-top:10px"><select id="pick">${refs.filter(x=>!x.destroyed).map(x=>`<option ${x.id===r.id?'selected':''}>${x.id}</option>`).join('')}</select>
-<button class="btn" id="sealb" ${role()!=='sup'||r.sealed?'disabled':''}>Seal</button><button class="btn red" id="destb" ${role()!=='sup'?'disabled':''}>Destroy (needs second approver)</button></div>
-<p class="note">${role()!=='sup'?'Switch role to Supervisor.':'Each action records the order or reason and is written to the immutable audit log.'}</p></div>`;
-$('#pick').onchange=e=>{selRef=e.target.value;render()};
-const sb=$('#sealb');if(sb)sb.onclick=()=>{r.sealed=true;log(`${r.id} sealed (court order 27-SEAL-0${r.age})`);render()};
-const db=$('#destb');if(db)db.onclick=()=>{if(!r.pendingDestroy){r.pendingDestroy=true;log(`${r.id} destruction requested; awaiting second approver`);$('#destb').textContent='Second approver: confirm destroy'}else{r.destroyed=true;log(`${r.id} destroyed; non-identifying certificate kept; EDR feed updated`);render()}};}
-if(view==="rules"){const R=rl(cty());v.innerHTML=`<h2>County rules: ${cty()}</h2><p class="sub">Statewide baseline with optional local overrides. No code per jurisdiction.</p>
-<div class="card"><table><tr><th>Rule</th><th>Statewide</th><th>${cty()}</th></tr><tr><td>Screening deadline (days)</td><td>${rules._state.screen}</td><td>${R.screen}</td></tr><tr><td>Diversion response window (days)</td><td>${rules._state.div}</td><td>${R.div}</td></tr></table>
-<p class="note">Walla Walla/Columbia is one joint district serving two counties, configured once.</p></div><div class="card"><b>Audit log</b><table>${audit.map(a=>`<tr><td class="mono">${a.t}</td><td>${a.who}</td><td>${a.w}</td></tr>`).join('')||'<tr><td>No actions yet in this session.</td></tr>'}</table></div>`;}
-if(view==="int"){v.innerHTML=`<h2>Integrations</h2><p class="sub">One integration layer for two independent court systems and the data repository.</p>
-<div class="card"><div class="flow"><span>SC-CMS</span><i>⇄</i><span><b>Integration layer</b><br><small>REST + events, person matching, daily reconciliation</small></span><i>⇄</i><span>CLJ-CMS</span></div><div class="flow" style="margin-top:10px"><span>JRDM</span><i>→ filtered feed, honors sealing/destruction →</i><span>AOC EDR</span><i>·</i><span>JCAT reads person + referral</span><i>·</i><span>AOC Supervision module (juvenile #)</span></div></div>`;}
+<div class="sbx"><b>Prototype</b> · synthetic data<span class="long">: no real youth, cases or court data. Court system connections are simulated; the deadlines, decisions, sealing and destruction dates are real rules code running in your browser.</span><span class="short">, real rules code</span></div>
+<div class="app">
+  <nav class="tabbar">
+    <div class="brand rail-logo"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div></div>
+    <button data-tab="home" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Queue</span></button>
+    <button data-tab="ref"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg><span>Referral</span></button>
+    <button data-tab="det"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Detention</span><b class="dot" id="dotDet" hidden></b></button>
+    <button data-tab="rec"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Records</span></button>
+    <button data-tab="rules" class="dsk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6M18 3v6a6 6 0 0 1-6 6"/></svg><span>County rules</span></button>
+    <button data-tab="rep" class="dsk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a4.5 4.5 0 0 0 0 7M15.5 8.5a4.5 4.5 0 0 1 0 7"/></svg><span>Reports</span></button>
+    <button data-tab="audit" class="dsk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Audit</span></button>
+    <button data-tab="req" class="dsk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>What AOC asked</span></button>
+    <button data-more class="mob"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>More</span></button>
+  </nav>
+  <header class="topbar">
+    <div class="brand"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div><div><span class="hide-s">Juvenile Referral and Detention</span><span class="show-s">Juvenile Referral &amp; Detention</span><small>Washington juvenile courts · statewide (prototype)</small></div></div>
+    <div class="sp"></div>
+    <button class="btn ghost sm" id="bTour"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg><span class="hide-s">Watch the story</span><span class="show-s">Story</span></button>
+    <button class="who" id="who"></button>
+  </header>
+  <div class="views">
+    <section class="view on" id="v-home"><div class="wrap" id="homeW"></div></section>
+    <section class="view" id="v-ref"><div class="wrap" id="refW"></div></section>
+    <section class="view" id="v-det"><div class="wrap" id="detW"></div></section>
+    <section class="view" id="v-rec"><div class="wrap" id="recW"></div></section>
+    <section class="view" id="v-rules"><div class="wrap" id="rulesW"></div></section>
+    <section class="view" id="v-rep"><div class="wrap" id="repW"></div></section>
+    <section class="view" id="v-audit"><div class="wrap" id="auditW"></div></section>
+    <section class="view" id="v-req"><div class="wrap" id="reqW"></div></section>
+  </div>
+</div>
+<div class="tour" id="tour" hidden><div class="tcap"><div class="tprog"><i id="tBar"></i></div><div class="ttxt" id="tTxt"></div><div id="tNav"></div></div></div>
+<div class="spot" id="spot" hidden></div>
+<div class="loader" id="loader"><div class="lg"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div><div class="ltxt" id="ldTxt">Opening the prototype…</div><div class="lbar"><i id="ldBar"></i></div></div>
+<script>/* Kalimba demo kit: small helpers for office-software demos (no dependencies). */
+(function(){
+const K=window.K={};
+K.$=(s,r=document)=>r.querySelector(s);
+K.$$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---- numbers / time ---- */
+K.fmt=v=>{const a=Math.abs(v);if(a>=1e6)return(v/1e6).toFixed(a>=1e7?1:2).replace(/\.0+$/,'')+'M';if(a>=1e4)return Math.round(v/1e3)+'K';if(a>=1e3)return(v/1e3).toFixed(1).replace(/\.0$/,'')+'K';return Math.round(v).toLocaleString()};
+K.int=v=>Math.round(v).toLocaleString();
+K.pct=v=>Math.round(v*100)+'%';
+K.rng=seed=>{let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}};
+K.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+K.lerp=(a,b,f)=>a+(b-a)*f;
+K.ease=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+
+/* ---- icons (stroke, 24 grid) ---- */
+const I={
+ truck:'<path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+ box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+ meal:'<path d="M4 11h16v2a8 8 0 0 1-16 0z"/><path d="M8 4v4M12 3v5M16 4v4"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ bed:'<path d="M3 18V8M21 18v-5a3 3 0 0 0-3-3H9v6"/><path d="M3 15h18"/><circle cx="6" cy="11.5" r="1.5"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+ check:'<path d="m4 12 5 5L20 6"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ live:'<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a4.5 4.5 0 0 0 0 7M15.5 8.5a4.5 4.5 0 0 1 0 7"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+ plug:'<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
+ pause:'<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',
+ back:'<path d="m15 6-6 6 6 6"/>',
+ storm:'<path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M12 4c-5 0-8 3-8 6 2-2 5-2 5-2M12 20c5 0 8-3 8-6-2 2-5 2-5 2"/>',
+ pin:'<path d="M12 21s7-6.2 7-12A7 7 0 0 0 5 9c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ wh:'<path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/>',
+ shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ split:'<path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6M18 3v6a6 6 0 0 1-6 6"/>',
+ file:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'
+};
+K.icon=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+
+/* ---- sparkline (svg string) ---- */
+K.spark=(vals,color='var(--acc)',opt={})=>{
+  const w=120,h=30,n=vals.length;if(n<2)return `<svg class="sp" viewBox="0 0 ${w} ${h}"></svg>`;
+  const mx=opt.max??Math.max(...vals,1),mn=opt.min??0;
+  const pts=vals.map((v,i)=>[i/(n-1)*w,h-2-((v-mn)/(mx-mn||1))*(h-6)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  const id='g'+Math.random().toString(36).slice(2,7);
+  return `<svg class="sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w} ${h}L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>`;
+};
+
+/* ---- tabs / router ---- */
+K.tabs=(onChange)=>{
+  const btns=K.$$('.tabbar [data-tab]');
+  const go=id=>{btns.forEach(b=>b.classList.toggle('on',b.dataset.tab===id));K.$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));onChange&&onChange(id)};
+  btns.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+  return go;
+};
+K.seg=(el,onChange)=>{el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;K.$$('button',el).forEach(x=>x.classList.toggle('on',x===b));onChange(b.dataset.v)})};
+
+/* ---- sheet ---- */
+let scrim,sheet;
+K.sheet={
+  open(title,body,opt={}){
+    if(!scrim){scrim=document.createElement('div');scrim.className='scrim';document.body.appendChild(scrim);scrim.onclick=()=>K.sheet.close();
+      sheet=document.createElement('div');sheet.className='sheet';document.body.appendChild(sheet);
+      let y0=null;sheet.addEventListener('touchstart',e=>{if(e.target.closest('.grab,.sh-h'))y0=e.touches[0].clientY},{passive:true});
+      sheet.addEventListener('touchmove',e=>{if(y0!=null){const dy=e.touches[0].clientY-y0;if(dy>0)sheet.style.transform=`translateY(${dy}px)`}},{passive:true});
+      sheet.addEventListener('touchend',e=>{if(y0!=null){const dy=e.changedTouches[0].clientY-y0;sheet.style.transform='';if(dy>90)K.sheet.close();y0=null}});}
+    sheet.innerHTML=`<div class="grab"></div><div class="sh-h"><div class="grow">${title}</div><button class="btn icon" data-close aria-label="Close">${K.icon('x')}</button></div><div class="sh-b">${body}</div>`;
+    sheet.querySelector('[data-close]').onclick=()=>K.sheet.close();
+    requestAnimationFrame(()=>{scrim.classList.add('on');sheet.classList.add('on')});
+    K.sheet.el=sheet.querySelector('.sh-b');K.sheet.onclose=opt.onclose;return K.sheet.el;
+  },
+  body(html){if(K.sheet.el)K.sheet.el.innerHTML=html;return K.sheet.el},
+  close(){if(!sheet)return;scrim.classList.remove('on');sheet.classList.remove('on');const f=K.sheet.onclose;K.sheet.onclose=null;K.sheet.el=null;f&&f()},
+  isOpen(){return !!(sheet&&sheet.classList.contains('on'))}
+};
+
+/* ---- toast ---- */
+let toastEl,toastT;
+K.toast=(msg,icon='check')=>{if(!toastEl){toastEl=document.createElement('div');toastEl.className='toast';document.body.appendChild(toastEl)}
+  toastEl.innerHTML=K.icon(icon)+'<span>'+msg+'</span>';toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2600)};
+
+/* ---- signature pad ---- */
+K.sigpad=cv=>{const D=devicePixelRatio||1;const r=cv.getBoundingClientRect();cv.width=r.width*D;cv.height=r.height*D;const c=cv.getContext('2d');c.scale(D,D);
+  c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#fff';
+  let drawing=false,last=null,len=0;const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  cv.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);c.beginPath();c.moveTo(...last);c.lineTo(...p);c.stroke();len+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;cv.dispatchEvent(new Event('sig'))});
+  cv.addEventListener('pointerup',()=>drawing=false);
+  return{get len(){return len},clear(){c.clearRect(0,0,cv.width,cv.height);len=0},
+    auto(){/* draws a sample cursive signature */const w=r.width,h=r.height;const R=Math.min(h*.16,16);c.beginPath();
+      for(let i=0;i<=260;i++){const f=i/260,a=f*Math.PI*2*5.5,env=(f<.16?1.9:0.55+0.35*Math.sin(f*17))*(1-f*.3),x=w*.14+f*w*.62+R*.8*env*Math.sin(a),y=h*.52-R*env*(Math.cos(a)*1.1)+(f>.55?Math.sin(f*9)*R*.3:0);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+      c.beginPath();c.moveTo(w*.12,h*.78);c.bezierCurveTo(w*.35,h*.7,w*.6,h*.86,w*.86,h*.68);c.stroke();len=400;cv.dispatchEvent(new Event('sig'))}};
+};
+
+/* ---- geo: Albers USA (lower 48), matches us-atlas states-albers-10m (975x610) ---- */
+const R=Math.PI/180,p1=29.5*R,p2=45.5*R,n=(Math.sin(p1)+Math.sin(p2))/2,C=Math.cos(p1)**2+2*n*Math.sin(p1);
+const raw=(lon,lat)=>{const l=(lon+96)*R,f=lat*R,r=Math.sqrt(C-2*n*Math.sin(f))/n,t=n*l;return[r*Math.sin(t),Math.sqrt(C)/n-r*Math.cos(t)]};
+const c0=raw(-96.6,38.7);
+K.proj=(lon,lat)=>{const q=raw(lon,lat);return[487.5+1300*(q[0]-c0[0]),305-1300*(q[1]-c0[1])]};
+
+/* ---- MapView: canvas map with pan / pinch / wheel zoom. draw(ctx, view) is called every frame. ---- */
+K.MapView=class{
+  constructor(cv,opt){this.cv=cv;this.opt=opt;this.k=1;this.x=0;this.y=0;this.target=null;this.paths=null;this.ptrs=new Map();
+    const G=window.USGEO;this.states=G.states.map(s=>({...s,p:new Path2D(s.d)}));this.inner=new Path2D(G.inner);this.nation=new Path2D(G.nation);
+    this.resize();addEventListener('resize',()=>this.resize());
+    cv.addEventListener('pointerdown',e=>{this.ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);this.target=null;this.moved=0});
+    cv.addEventListener('pointermove',e=>{if(!this.ptrs.has(e.pointerId))return;const prev=[...this.ptrs.values()];const old=this.ptrs.get(e.pointerId);this.ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+      if(this.ptrs.size===1){this.x+=e.clientX-old[0];this.y+=e.clientY-old[1];this.moved+=Math.abs(e.clientX-old[0])+Math.abs(e.clientY-old[1])}
+      else if(this.ptrs.size===2){const now=[...this.ptrs.values()];const d0=Math.hypot(prev[0][0]-prev[1][0],prev[0][1]-prev[1][1]),d1=Math.hypot(now[0][0]-now[1][0],now[0][1]-now[1][1]);const b=cv.getBoundingClientRect();const cx=(now[0][0]+now[1][0])/2-b.left,cy=(now[0][1]+now[1][1])/2-b.top;this.zoomAt(cx,cy,d1/(d0||1));this.moved+=99}});
+    const up=e=>{const was=this.ptrs.size===1&&this.moved<6;this.ptrs.delete(e.pointerId);if(was&&opt.onTap){const b=cv.getBoundingClientRect();opt.onTap(e.clientX-b.left,e.clientY-b.top)}};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>this.ptrs.delete(e.pointerId));
+    cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();this.zoomAt(e.clientX-b.left,e.clientY-b.top,Math.exp(-e.deltaY*0.0015));this.target=null},{passive:false});
+  }
+  resize(){const b=this.cv.getBoundingClientRect();this.w=b.width;this.h=b.height;const D=this.D=Math.min(devicePixelRatio||1,2.5);this.cv.width=b.width*D;this.cv.height=b.height*D;if(this.box)this.fit(this.box,true)}
+  zoomAt(cx,cy,f){const k2=K.clamp(this.k*f,this.minK||0.5,(this.minK||1)*14);f=k2/this.k;this.x=cx-(cx-this.x)*f;this.y=cy-(cy-this.y)*f;this.k=k2}
+  /* fit a box [x0,y0,x1,y1] in map units */
+  fit(box,instant){this.box=box;const pad=this.opt.pad||[20,20,20,20];const W=this.w-pad[1]-pad[3],H=this.h-pad[0]-pad[2];const k=Math.min(W/(box[2]-box[0]),H/(box[3]-box[1]));
+    const t={k,x:pad[3]+(W-(box[2]-box[0])*k)/2-box[0]*k,y:pad[0]+(H-(box[3]-box[1])*k)/2-box[1]*k};this.minK=k*0.6;
+    if(instant){Object.assign(this,t);this.target=null}else this.target=t}
+  toScreen(p){return[this.x+p[0]*this.k,this.y+p[1]*this.k]}
+  frame(){const c=this.cv.getContext('2d');if(this.target){const t=this.target,f=0.14;this.k+=(t.k-this.k)*f;this.x+=(t.x-this.x)*f;this.y+=(t.y-this.y)*f;if(Math.abs(t.k-this.k)<1e-3*t.k&&Math.abs(t.x-this.x)<.3)this.target=null}
+    c.setTransform(this.D,0,0,this.D,0,0);c.clearRect(0,0,this.w,this.h);
+    c.save();c.translate(this.x,this.y);c.scale(this.k,this.k);
+    const o=this.opt;c.fillStyle=o.land||'#141e2b';c.fill(this.nation);
+    if(o.stateFill)for(const s of this.states){const f=o.stateFill(s);if(f){c.fillStyle=f;c.fill(s.p)}}
+    c.lineWidth=0.7/this.k;c.strokeStyle=o.border||'rgba(140,170,210,.18)';c.stroke(this.inner);
+    c.lineWidth=1.1/this.k;c.strokeStyle=o.coast||'rgba(140,170,210,.32)';c.stroke(this.nation);
+    o.drawMap&&o.drawMap(c,this);c.restore();o.draw&&o.draw(c,this)}
+};
+})();
+</script>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+/* JRDM rules engine: Washington juvenile court rules as configuration, every result carries its "why".
+   Times are wall-clock Pacific times held in Date objects read with UTC getters (no time-zone drift).
+   Our reading of the law, to be confirmed with AOC in discovery. */
+const E = (() => {
+  const DAY = 864e5, HOUR = 36e5, MIN = 6e4;
+  const pad = (n) => String(n).padStart(2, '0');
+  const ymd = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  const at = (s) => new Date(s.length <= 10 ? s + 'T00:00:00Z' : s + (s.endsWith('Z') ? '' : 'Z'));
+  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fD = (d) => `${WD[d.getUTCDay()]} ${MO[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+  const fT = (d) => { let h = d.getUTCHours(), m = d.getUTCMinutes(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(m)} ${ap}`; };
+  const fDT = (d) => `${fD(d)}, ${fT(d)}`;
+
+  /* ---- court holidays (RCW 1.16.050 legal holidays; Saturday ones observed Friday, Sunday ones Monday) ---- */
+  const nth = (y, m, wd, n) => { const d = new Date(Date.UTC(y, m, 1)); const off = (wd - d.getUTCDay() + 7) % 7; return new Date(Date.UTC(y, m, 1 + off + 7 * (n - 1))); };
+  const last = (y, m, wd) => { const d = new Date(Date.UTC(y, m + 1, 0)); const off = (d.getUTCDay() - wd + 7) % 7; return new Date(Date.UTC(y, m + 1, -off)); };
+  const obs = (d) => { const w = d.getUTCDay(); return w === 6 ? new Date(d - DAY) : w === 0 ? new Date(+d + DAY) : d; };
+  const HCACHE = {};
+  function holidays(y) {
+    if (HCACHE[y]) return HCACHE[y];
+    const L = [
+      ['New Year\'s Day', obs(new Date(Date.UTC(y, 0, 1)))], ['Martin Luther King Jr. Day', nth(y, 0, 1, 3)], ['Presidents\' Day', nth(y, 1, 1, 3)],
+      ['Memorial Day', last(y, 4, 1)], ['Juneteenth', obs(new Date(Date.UTC(y, 5, 19)))], ['Independence Day', obs(new Date(Date.UTC(y, 6, 4)))],
+      ['Labor Day', nth(y, 8, 1, 1)], ['Veterans Day', obs(new Date(Date.UTC(y, 10, 11)))], ['Thanksgiving Day', nth(y, 10, 4, 4)],
+      ['Day after Thanksgiving', new Date(+nth(y, 10, 4, 4) + DAY)], ['Christmas Day', obs(new Date(Date.UTC(y, 11, 25)))],
+    ];
+    const m = new Map(L.map(([n, d]) => [ymd(d), n]));
+    // New Year's of the next year observed on Fri Dec 31 of this year
+    const ny = obs(new Date(Date.UTC(y + 1, 0, 1))); if (ny.getUTCFullYear() === y) m.set(ymd(ny), 'New Year\'s Day (observed)');
+    return (HCACHE[y] = m);
+  }
+  const holidayName = (d) => holidays(d.getUTCFullYear()).get(ymd(d)) || null;
+  const isJudicial = (d) => { const w = d.getUTCDay(); return w !== 0 && w !== 6 && !holidayName(d); };
+  const dayStart = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  const excluded = (d) => { const w = d.getUTCDay(); return w === 0 ? 'Sunday' : w === 6 ? 'Saturday' : holidayName(d); };
+
+  // add N hours, not counting Saturdays, Sundays or court holidays (RCW 13.40.050(1)); returns {due, skipped:[{date,why}]}
+  function addHoursExcluding(start, hours) {
+    let t = +start, left = hours * HOUR; const skipped = [];
+    let guard = 0;
+    while (left > 0 && guard++ < 400) {
+      const d = new Date(t), ds = dayStart(d), next = +ds + DAY, why = excluded(d);
+      if (why) { skipped.push({ date: ds, why }); t = next; continue; }
+      const take = Math.min(left, next - t); left -= take; t += take;
+    }
+    return { due: new Date(t), skipped };
+  }
+  // end of the next judicial day after the start (JuCR 7.3): 5:00 PM that day
+  function endOfNextJudicialDay(start, closeHour = 17) {
+    let d = new Date(+dayStart(start) + DAY); const skipped = [];
+    while (!isJudicial(d)) { skipped.push({ date: d, why: excluded(d) }); d = new Date(+d + DAY); }
+    return { due: new Date(+d + closeHour * HOUR), skipped };
+  }
+  function addJudicialDays(start, n, close) { let d = dayStart(start), k = 0; const skipped = []; while (k < n) { d = new Date(+d + DAY); if (isJudicial(d)) k++; else skipped.push({ date: d, why: excluded(d) }); } return { due: new Date(+d + (close || 17) * HOUR), skipped }; }
+  const addYears = (d, n) => new Date(Date.UTC(d.getUTCFullYear() + n, d.getUTCMonth(), d.getUTCDate()));
+  const ageOn = (dob, d) => { let a = d.getUTCFullYear() - dob.getUTCFullYear(); const m = d.getUTCMonth() - dob.getUTCMonth(); if (m < 0 || (m === 0 && d.getUTCDate() < dob.getUTCDate())) a--; return a; };
+  // "1st Tue", "3rd Wed": first such court day strictly after date (skips holidays to the next judicial day)
+  function nextRegular(after, rule) {
+    const [n, wd] = rule; let y = after.getUTCFullYear(), m = after.getUTCMonth();
+    for (let k = 0; k < 30; k++) { let d = nth(y, m, wd, n); while (!isJudicial(d)) d = new Date(+d + DAY); if (+d > +dayStart(after)) return d; m++; if (m > 11) { m = 0; y++; } }
+    return null;
+  }
+
+  /* ---- offenses and the filing / diversion decision (RCW 13.40.070) ---- */
+  const CLS = { M: 'misdemeanor', GM: 'gross misdemeanor', C: 'class C felony', B: 'class B felony', A: 'class A felony' };
+  function decide(ref, off, county) {
+    const why = []; const first = (ref.priorAdj || 0) + (ref.priorDiv || 0) === 0;
+    if (off.sex) return { result: 'File', must: true, why: [{ rule: 'RCW 13.40.070(5)', text: 'Sex offenses must be filed with the court.' }] };
+    if (off.violent && !off.excepted) return { result: 'File', must: true, why: [{ rule: 'RCW 13.40.070(5)', text: `${off.name} is a violent offense, so it must be filed.` }] };
+    if (ref.returned) return { result: 'File', must: true, why: [{ rule: 'RCW 13.40.070(5)', text: 'Returned by the diversion unit, so it must be filed.' }] };
+    if (ref.wantsCourt) return { result: 'File', must: true, why: [{ rule: 'RCW 13.40.070(5)', text: 'The youth asked for the case to go to court.' }] };
+    if ((off.cls === 'M' || off.cls === 'GM') && first) return { result: 'Divert', must: true, why: [{ rule: 'RCW 13.40.070(6)', text: `First offense and a ${CLS[off.cls]}, so it must go to diversion.` }] };
+    why.push({ rule: 'RCW 13.40.070(8)', text: first ? `A ${CLS[off.cls]} is not on the must-file or must-divert lists, so the prosecutor may file or divert.` : `Not a first offense (${ref.priorAdj || 0} prior adjudications, ${ref.priorDiv || 0} diversions), so the prosecutor may file or divert.` });
+    if (off.violent && off.excepted) why.unshift({ rule: 'RCW 13.40.070(5)', text: `${off.name} is excepted from the must-file rule.` });
+    const pol = county && county.divertFirstC;
+    if (pol && first && off.cls === 'C' && off.property) { why.push({ rule: `${county.name} setting`, text: 'Local policy: first-time class C property felonies are recommended for diversion.', local: true }); return { result: 'Divert (recommended)', must: false, why }; }
+    return { result: 'Prosecutor decides', must: false, why };
+  }
+
+  /* ---- detention clocks ---- */
+  function detentionClocks(booked, settings) {
+    const pc = new Date(+booked + 48 * HOUR);
+    const hear = endOfNextJudicialDay(booked, settings.courtCloses || 17);
+    const info = addHoursExcluding(booked, 72);
+    return [
+      { id: 'pc', name: 'Judge finds probable cause', due: pc, rule: 'JuCR 7.3(a)', how: '48 hours after a warrantless arrest, counted straight through.', skipped: [] },
+      { id: 'hear', name: 'Detention hearing', due: hear.due, rule: 'JuCR 7.3', how: `By the end of the next judicial day (court closes at ${(settings.courtCloses || 17) - 12}:00 PM in this county's settings).`, skipped: hear.skipped },
+      { id: 'info', name: 'Information filed (or youth released)', due: info.due, rule: 'RCW 13.40.050(1)(a)', how: '72 hours, not counting Saturdays, Sundays or court holidays.', skipped: info.skipped },
+    ];
+  }
+
+  /* ---- room confinement and isolation (RCW 13.22.020) ---- */
+  const RC = { checkMin: 15, capH: 4, longH: 24 };
+  function rcStatus(ep, now, prior, priorAuths, priorLong, runPrior) {
+    if (!ep) return null;
+    const end = ep.ended ? +ep.ended : +now, mins = (end - +ep.start) / MIN;
+    const checks = ep.checks.slice().sort((a, b) => a - b);
+    let lastT = +ep.start; const missed = [];
+    for (const c of checks) { const gap = (+c - lastT) / MIN; if (gap > RC.checkMin + 0.01) missed.push({ from: new Date(lastT + RC.checkMin * MIN), at: c, n: Math.ceil(gap / RC.checkMin) - 1 }); lastT = +c; }
+    const nextDue = new Date(lastT + RC.checkMin * MIN);
+    const overdueNow = !ep.ended && +now > +nextDue;
+    const authsNeeded = Math.floor((mins + (prior || 0)) / (RC.capH * 60));
+    const given = ep.auths.length + (priorAuths || 0); const authOk = given >= authsNeeded;
+    const run = mins + (runPrior == null ? (prior || 0) : runPrior); const needLong = run >= RC.longH * 60 && !ep.longAuth && !priorLong;
+    return { mins, nextDue, overdueNow, missed, authsNeeded, authOk, needLong, nextAuthAt: new Date(+ep.start + Math.max(0, (given + 1) * RC.capH * 60 - (prior || 0)) * MIN), prior: prior || 0, given, run };
+  }
+
+  /* ---- sealing (RCW 13.50.260) ---- */
+  function sealing(c, youth, county) {
+    const why = [];
+    const sealedBy = (c.disposition === 'Acquitted' || c.disposition === 'Dismissed') ? { status: 'Sealed at once', date: c.dispDate, why: [{ rule: 'RCW 13.50.260(2)', text: c.disposition === 'Acquitted' ? 'An acquittal is sealed right away.' : 'A dismissal with prejudice is sealed right away.' }] } : c.sealedOn ? { status: 'Sealed', date: c.sealedOn, why: [{ rule: 'RCW 13.50.260(1)', text: `Sealed at the regular sealing hearing on ${fD(c.sealedOn)}.` }] } : null;
+    if (sealedBy && !c.laterCharge) return sealedBy;
+    if (sealedBy && c.laterCharge) return { status: 'Sealing undone', date: c.laterCharge.date, why: [{ rule: 'RCW 13.50.260(8)(b)', text: `A later ${c.laterCharge.kind} (${fD(c.laterCharge.date)}) undoes the sealing. The record is open again.` }] };
+    if (c.off.mso || c.off.sex || c.off.drug) {
+      const k = c.off.sex ? 'a sex offense' : c.off.drug ? 'a drug offense' : 'a most serious offense';
+      const wait = c.off.cls === 'A' ? 5 : 2; const from = c.releaseDate && +c.releaseDate > +c.dispDate ? c.releaseDate : c.dispDate;
+      return { status: 'No automatic hearing', date: addYears(from, wait), why: [{ rule: 'RCW 13.50.260(1)(c)', text: `This is ${k}, so no administrative sealing hearing is set.` }, { rule: 'RCW 13.50.260(4)', text: `The youth may ask the court to seal after ${wait} consecutive years in the community since ${c.releaseDate && +c.releaseDate > +c.dispDate ? 'release' : 'disposition'} with no new offense (earliest ${fD(addYears(from, wait))}), if restitution is paid and nothing is pending.` }] };
+    }
+    const b18 = addYears(youth.dob, 18);
+    const cands = [['18th birthday', b18], ['end of probation', c.probEnd], ['release from confinement', c.releaseDate]].filter((x) => x[1]);
+    const lat = cands.reduce((a, b) => (+b[1] > +a[1] ? b : a));
+    const rule = county.sealDay; const h = nextRegular(lat[1], rule);
+    why.push({ rule: 'RCW 13.50.260(1)(b)', text: `Set for the first regular sealing hearing after the latest of: ${cands.map((x) => `${x[0]} (${fD(x[1])})`).join(', ')}. Latest: ${lat[0]}.` });
+    why.push({ rule: `${county.name} setting`, text: `Regular sealing hearings: ${ordinal(rule[0])} ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][rule[1]]} of each month.`, local: true });
+    why.push({ rule: 'RCW 13.50.260(1)(d)', text: c.restitutionOwed > 0 ? `At the hearing the record is sealed only if restitution to the victim is paid ($${c.restitutionOwed} still owed today).` : 'Restitution is paid, so it will be sealed at that hearing if supervision has ended.' });
+    return { status: 'Hearing set', date: h, why };
+  }
+  const ordinal = (n) => ['', '1st', '2nd', '3rd', '4th'][n];
+
+  /* ---- destruction (RCW 13.50.270) ---- */
+  function destruction(c, youth, history) {
+    if (!c.diversion) return null;
+    if (!c.completed) return { status: 'Not yet', date: null, why: [{ rule: 'RCW 13.50.270(1)', text: 'Diversion records are destroyed automatically only after the agreement is completed.' }] };
+    const b18 = addYears(youth.dob, 18);
+    if (c.restitutionOwed > 0) return { status: 'On hold', date: null, why: [{ rule: 'RCW 13.50.270(1)(a)', text: `Restitution of $${c.restitutionOwed} is still owed, so it is not destroyed automatically.` }] };
+    if (+c.completed < +at('2018-06-07')) return { status: 'On request', date: addYears(youth.dob, 23), why: [{ rule: 'RCW 13.50.270(3)', text: 'Completed before June 7, 2018, so destruction is on request.' }] };
+    const elig = +b18 > +c.completed ? b18 : c.completed; const due = new Date(+elig + 90 * DAY);
+    return { status: c.projected ? 'Automatic once completed' : 'Automatic', date: due, elig, why: [{ rule: 'RCW 13.50.270(1)', text: `${c.projected ? `Once diversion is completed (projected ${fD(c.completed)}) with` : 'Completed diversion,'} no restitution owed, age 18 on ${fD(b18)}. Eligible ${fD(elig)}; destroyed within 90 days, by ${fD(due)}, with no hearing.` }, { rule: 'AOC report', text: 'Listed on AOC\'s quarterly report of records due for destruction.' }] };
+  }
+
+  /* ---- identity match against the statewide person index ---- */
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  function jw(a, b) {
+    if (a === b) return 1; const m = Math.max(0, Math.floor(Math.max(a.length, b.length) / 2) - 1); const am = [], bm = []; let mt = 0;
+    for (let i = 0; i < a.length; i++) for (let j = Math.max(0, i - m); j < Math.min(b.length, i + m + 1); j++) if (!bm[j] && a[i] === b[j]) { am[i] = bm[j] = 1; mt++; break; }
+    if (!mt) return 0; let t = 0, k = 0; for (let i = 0; i < a.length; i++) if (am[i]) { while (!bm[k]) k++; if (a[i] !== b[k]) t++; k++; }
+    const j = (mt / a.length + mt / b.length + (mt - t / 2) / mt) / 3; let p = 0; while (p < 4 && a[p] === b[p]) p++; return j + p * 0.1 * (1 - j);
+  }
+  const bestPart = (x, y) => { const X = norm(x).split(' '), Y = norm(y).split(' '); let b = 0; for (const u of X) for (const v of Y) b = Math.max(b, jw(u, v)); return b; };
+  function matchScore(q, p) {
+    const reasons = []; const f = bestPart(q.first, p.first), l = bestPart(q.last, p.last); let dob = 0;
+    if (q.dob === p.dob) { dob = 1; reasons.push('same date of birth'); }
+    else { const [y1, m1, d1] = q.dob.split('-'), [y2, m2, d2] = p.dob.split('-'); if (y1 === y2 && m1 === d2 && d1 === m2) { dob = 0.8; reasons.push('date of birth with day and month swapped'); } else if (y1 === y2 && m1 === m2) { dob = 0.4; reasons.push('same birth month and year'); } }
+    if (f > 0.99) reasons.push('same first name'); else if (f > 0.8) reasons.push(`first name close (${p.first})`);
+    if (l > 0.99) reasons.push('same last name'); else if (l > 0.85) reasons.push(`last name close (${p.last})`);
+    const s = 0.3 * f + 0.3 * l + 0.4 * dob; return { s, reasons };
+  }
+  function findPerson(q, index) {
+    const r = index.map((p) => ({ p, ...matchScore(q, p) })).sort((a, b) => b.s - a.s).slice(0, 3);
+    const top = r[0]; const verdict = !top || top.s < 0.75 ? 'new' : top.s >= 0.9 ? 'match' : 'review';
+    return { verdict, top: r };
+  }
+
+  return { DAY, HOUR, MIN, at, ymd, fD, fT, fDT, holidays, holidayName, isJudicial, addHoursExcluding, endOfNextJudicialDay, addJudicialDays, addYears, ageOn, nextRegular, decide, detentionClocks, RC, rcStatus, sealing, destruction, findPerson, matchScore, CLS, ordinal };
+})();
+if (typeof module !== 'undefined') module.exports = E;
+/* Synthetic data only. No real youth, cases or court data. */
+const D = (() => {
+  const at = E.at;
+  const COUNTIES = ['Adams', 'Asotin', 'Benton', 'Chelan', 'Clallam', 'Clark', 'Columbia', 'Cowlitz', 'Douglas', 'Ferry', 'Franklin', 'Garfield', 'Grant', 'Grays Harbor', 'Island', 'Jefferson', 'King', 'Kitsap', 'Kittitas', 'Klickitat', 'Lewis', 'Lincoln', 'Mason', 'Okanogan', 'Pacific', 'Pend Oreille', 'Pierce', 'San Juan', 'Skagit', 'Skamania', 'Snohomish', 'Spokane', 'Stevens', 'Thurston', 'Wahkiakum', 'Walla Walla', 'Whatcom', 'Whitman', 'Yakima'];
+  const JOINT = { 'Asotin/Garfield': ['Asotin', 'Garfield'], 'Pacific/Wahkiakum': ['Pacific', 'Wahkiakum'], 'Walla Walla/Columbia': ['Walla Walla', 'Columbia'], 'Ferry/Stevens/Pend Oreille': ['Ferry', 'Stevens', 'Pend Oreille'] };
+  const inJoint = new Set(Object.values(JOINT).flat());
+  const COURTS = [...Object.keys(JOINT), ...COUNTIES.filter((c) => !inJoint.has(c))].sort();
+  // statewide defaults (settings, not law) and county overrides
+  const BASE = { screenDays: 10, sealDay: [2, 3], courtCloses: 17, divertFirstC: false };
+  const OVR = {
+    'Walla Walla/Columbia': { screenDays: 3, sealDay: [3, 3], divertFirstC: true },
+    'Thurston': { screenDays: 5, sealDay: [1, 2] },
+    'Spokane': { screenDays: 7, sealDay: [2, 4], courtCloses: 16 },
+    'Yakima': { screenDays: 5, divertFirstC: true },
+  };
+  const OFF = {
+    THEFT3: { name: 'Theft 3rd degree (shoplifting)', cls: 'GM', property: true },
+    MM3: { name: 'Malicious mischief 3rd degree', cls: 'GM', property: true },
+    MIP: { name: 'Minor in possession of alcohol', cls: 'M' },
+    ASLT4: { name: 'Assault 4th degree', cls: 'GM' },
+    PSP2: { name: 'Possessing stolen property 2nd degree', cls: 'C', property: true },
+    TMV: { name: 'Taking a motor vehicle without permission 2nd degree', cls: 'C', property: true },
+    BURG2: { name: 'Burglary 2nd degree', cls: 'B', property: true },
+    ROB2: { name: 'Robbery 2nd degree', cls: 'B', violent: true, excepted: true },
+    ASLT2: { name: 'Assault 2nd degree', cls: 'B', violent: true, excepted: true },
+    ROB1: { name: 'Robbery 1st degree', cls: 'A', violent: true, mso: true },
+    VUCSA: { name: 'Possession with intent to deliver (drug offense)', cls: 'C', drug: true },
+    SEX: { name: 'Sex offense under chapter 9A.44 (details restricted)', cls: 'B', sex: true, mso: true },
+  };
+  for (const k in OFF) OFF[k].code = k;
+  const TYPES = ['Offender', 'Probation violation', 'Warrant', 'At-risk youth (ARY)', 'Child in need of services (CHINS)', 'Truancy', 'Dependency (shelter care)', 'Out-of-county courtesy'];
+  // statewide person index sample (the real index holds 8.2 million records)
+  const FN = ['Aiden', 'Ava', 'Bryce', 'Camila', 'Dante', 'Elena', 'Gabe', 'Hana', 'Isaac', 'Jada', 'Kai', 'Lena', 'Mateo', 'Mya', 'Noah', 'Olivia', 'Priya', 'Quinn', 'Rosa', 'Sam', 'Tariq', 'Uma', 'Victor', 'Wren', 'Xavier', 'Yesenia', 'Zane', 'Jordan', 'Malia', 'Owen'];
+  const LN = ['Alvarez', 'Bennett', 'Chen', 'Dawson', 'Escobar', 'Fischer', 'Garza', 'Hughes', 'Iverson', 'Jensen', 'Kowalski', 'Lopez', 'Morales', 'Nguyen', 'Okafor', 'Petrov', 'Quintero', 'Reyes', 'Sato', 'Torres-Lopez', 'Underwood', 'Vasquez', 'Whitehorse', 'Xiong', 'Young', 'Zamora', 'Kline', 'Patel', 'Ramirez', 'Harlow'];
+  const rnd = K.rng(2027); const INDEX = []; let jn = 1050000;
+  for (let i = 0; i < 238; i++) { const y = 2005 + Math.floor(rnd() * 8), m = 1 + Math.floor(rnd() * 12), d = 1 + Math.floor(rnd() * 28);
+    INDEX.push({ jn: 'J-' + (jn += 97 + Math.floor(rnd() * 300)), first: FN[Math.floor(rnd() * FN.length)], last: LN[Math.floor(rnd() * LN.length)], dob: `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, court: COURTS[Math.floor(rnd() * COURTS.length)], since: 2012 + Math.floor(rnd() * 14) }); }
+  INDEX.push({ jn: 'J-1077342', first: 'Mya', last: 'Torres-Lopez', dob: '2011-08-14', court: 'Walla Walla/Columbia', since: 2023, note: 'Truancy petition, 2023 (not an offense)', adj: 0, div: 0 });
+  INDEX.push({ jn: 'J-1064410', first: 'Maya', last: 'Torrez', dob: '2010-03-02', court: 'Yakima', since: 2024 });
+  INDEX.push({ jn: 'J-1069915', first: 'Dante', last: 'Kowalski', dob: '2010-05-21', court: 'Thurston', since: 2025, note: '1 prior adjudication (2025)', adj: 1, div: 0 });
+  const NOW = at('2026-12-31T16:10');
+  // referrals: received date, court, youth as reported by the referring agency
+  const REFS = [
+    { id: 'R-26-4471', court: 'Walla Walla/Columbia', recv: '2026-12-29T10:20', agency: 'Walla Walla Police Dept.', type: 'Offender', off: 'THEFT3', youth: { first: 'Maya', last: 'Torres', dob: '2011-08-14' }, priorAdj: 0, priorDiv: 0, stage: 'Screening', story: true },
+    { id: 'R-26-4466', court: 'Walla Walla/Columbia', recv: '2026-12-23T14:05', agency: 'Columbia County Sheriff', type: 'Offender', off: 'PSP2', youth: { first: 'Owen', last: 'Harlow', dob: '2010-11-30' }, priorAdj: 0, priorDiv: 0, stage: 'Screening' },
+    { id: 'R-26-4459', court: 'Walla Walla/Columbia', recv: '2026-12-18T09:40', agency: 'College Place Police Dept.', type: 'Truancy', off: null, youth: { first: 'Jada', last: 'Quintero', dob: '2012-02-09' }, priorAdj: 0, priorDiv: 0, stage: 'Intake' },
+    { id: 'R-26-4475', court: 'Walla Walla/Columbia', recv: '2026-12-30T16:45', agency: 'Walla Walla Police Dept.', type: 'Offender', off: 'ASLT4', youth: { first: 'Kai', last: 'Bennett', dob: '2009-06-17' }, priorAdj: 1, priorDiv: 1, stage: 'Intake' },
+    { id: 'R-26-3102', court: 'Thurston', recv: '2026-12-21T11:15', agency: 'Olympia Police Dept.', type: 'Offender', off: 'MM3', youth: { first: 'Isaac', last: 'Reyes', dob: '2011-01-12' }, priorAdj: 0, priorDiv: 0, stage: 'Screening' },
+    { id: 'R-26-3108', court: 'Thurston', recv: '2026-12-28T08:30', agency: 'Lacey Police Dept.', type: 'Offender', off: 'ROB2', youth: { first: 'Victor', last: 'Morales', dob: '2009-09-03' }, priorAdj: 1, priorDiv: 0, stage: 'Prosecutor review' },
+    { id: 'R-26-3110', court: 'Thurston', recv: '2026-12-31T16:10', agency: 'Tumwater Police Dept.', type: 'Offender', off: 'BURG2', youth: { first: 'Dante', last: 'Kowalski', dob: '2010-05-21' }, priorAdj: 0, priorDiv: 0, stage: 'Detained', detained: true, story2: true },
+    { id: 'R-26-3095', court: 'Thurston', recv: '2026-12-15T13:00', agency: 'Thurston County Sheriff', type: 'Child in need of services (CHINS)', off: null, youth: { first: 'Wren', last: 'Xiong', dob: '2012-07-25' }, priorAdj: 0, priorDiv: 0, stage: 'Intake' },
+    { id: 'R-26-5512', court: 'Spokane', recv: '2026-12-22T15:50', agency: 'Spokane Police Dept.', type: 'Offender', off: 'MIP', youth: { first: 'Priya', last: 'Patel', dob: '2010-04-04' }, priorAdj: 0, priorDiv: 0, stage: 'Screening' },
+    { id: 'R-26-5519', court: 'Spokane', recv: '2026-12-29T12:10', agency: 'Spokane Valley Police', type: 'Offender', off: 'VUCSA', youth: { first: 'Zane', last: 'Fischer', dob: '2009-12-12' }, priorAdj: 0, priorDiv: 1, stage: 'Prosecutor review' },
+    { id: 'R-26-2208', court: 'Yakima', recv: '2026-12-24T10:00', agency: 'Yakima Police Dept.', type: 'Offender', off: 'TMV', youth: { first: 'Mateo', last: 'Garza', dob: '2011-10-19' }, priorAdj: 0, priorDiv: 0, stage: 'Screening' },
+    { id: 'R-26-2211', court: 'Yakima', recv: '2026-12-30T09:25', agency: 'Union Gap Police Dept.', type: 'Offender', off: 'ASLT2', youth: { first: 'Rosa', last: 'Vasquez', dob: '2009-03-28' }, priorAdj: 0, priorDiv: 0, stage: 'Prosecutor review' },
+  ];
+  // detention roster (synthetic facilities)
+  const DET = [
+    { ref: 'R-26-3110', who: 'Dante K.', age: 16, court: 'Thurston', facility: 'Thurston County Juvenile Detention', unit: 'B', room: 'B-07', booked: '2026-12-31T16:10', warrantless: true },
+    { ref: 'R-26-3108', who: 'Victor M.', age: 17, court: 'Thurston', facility: 'Thurston County Juvenile Detention', unit: 'A', room: 'A-03', booked: '2026-12-28T08:30', warrantless: true, hearingHeld: true, infoFiled: '2026-12-29T15:00' },
+    { ref: 'R-26-2211', who: 'Rosa V.', age: 17, court: 'Yakima', facility: 'Yakima County Juvenile Detention', unit: 'C', room: 'C-12', booked: '2026-12-30T09:25', warrantless: true },
+    { ref: 'R-26-4475', who: 'Kai B.', age: 17, court: 'Walla Walla/Columbia', facility: 'Walla Walla County Juvenile Detention', unit: 'A', room: 'A-02', booked: '2026-12-30T16:45', warrantless: true },
+  ];
+  // closed cases for sealing / destruction
+  const CASES = [
+    { id: 'C-25-1190', who: 'Jordan Petrov', jn: 'J-1061230', dob: '2009-11-02', court: 'Walla Walla/Columbia', off: 'ASLT4', disposition: 'Adjudicated', dispDate: '2026-07-14', probEnd: '2027-06-30', restitutionOwed: 0, story: true },
+    { id: 'C-24-0544', who: 'Hana Sato', jn: 'J-1058812', dob: '2008-04-19', court: 'Spokane', off: 'BURG2', disposition: 'Adjudicated', dispDate: '2024-09-03', probEnd: '2025-09-03', releaseDate: null, restitutionOwed: 340 },
+    { id: 'C-24-0901', who: 'Tariq Okafor', jn: 'J-1052240', dob: '2008-12-01', court: 'Yakima', off: 'ROB1', disposition: 'Adjudicated', dispDate: '2024-02-20', probEnd: '2025-02-20', releaseDate: '2026-01-15', restitutionOwed: 0 },
+    { id: 'C-25-0233', who: 'Elena Chen', jn: 'J-1066501', dob: '2009-01-30', court: 'Thurston', off: 'MIP', diversion: true, completed: '2025-06-01', restitutionOwed: 0 },
+    { id: 'C-25-0612', who: 'Gabe Iverson', jn: 'J-1067008', dob: '2010-02-14', court: 'Yakima', off: 'MM3', diversion: true, completed: '2026-02-10', restitutionOwed: 120 },
+    { id: 'C-26-0077', who: 'Lena Dawson', jn: 'J-1071190', dob: '2009-08-08', court: 'Walla Walla/Columbia', off: 'VUCSA', disposition: 'Adjudicated', dispDate: '2026-04-02', probEnd: '2026-10-02', restitutionOwed: 0 },
+    { id: 'C-26-0188', who: 'Sofia Lind', jn: 'J-1070456', dob: '2010-09-12', court: 'Walla Walla/Columbia', off: 'ASLT4', disposition: 'Dismissed', dispDate: '2026-11-04', restitutionOwed: 0, note: 'Dismissed with prejudice' },
+    { id: 'C-22-0311', who: 'Ben Arroyo', jn: 'J-1041877', dob: '2004-06-30', court: 'Walla Walla/Columbia', off: 'MM3', disposition: 'Adjudicated', dispDate: '2021-10-12', probEnd: '2022-04-12', sealedOn: '2022-08-17', restitutionOwed: 0 },
+    { id: 'C-26-0150', who: 'Noah Underwood', jn: 'J-1072333', dob: '2010-06-06', court: 'Spokane', off: 'TMV', disposition: 'Dismissed', dispDate: '2026-05-19', restitutionOwed: 0 },
+  ];
+  const ROLES = ['Intake officer', 'Detention officer', 'Detention superintendent', 'Court administrator', 'AOC administrator'];
+  const USERS = [
+    { id: 'u1', name: 'Rachel Ortiz', role: 'Intake officer', court: 'Walla Walla/Columbia' },
+    { id: 'u2', name: 'Marcus Lee', role: 'Detention officer', court: 'Thurston' },
+    { id: 'u3', name: 'Dana Whitfield', role: 'Court administrator', court: 'Walla Walla/Columbia' },
+    { id: 'u4', name: 'Sam Brennan', role: 'Intake officer', court: 'Thurston' },
+    { id: 'u6', name: 'Pat Kim', role: 'Detention superintendent', court: 'Thurston' },
+    { id: 'u7', name: 'Lee Park', role: 'Court administrator', court: 'Thurston' },
+    { id: 'u5', name: 'Alex Moreno', role: 'AOC administrator', court: 'Statewide' },
+  ];
+  // permission, then [intake, detention, superintendent, court admin, AOC admin]
+  const PERMS = [
+    ['See youth records in own court', 1, 1, 1, 1, 0], ['See statewide counts (no names)', 0, 0, 0, 0, 1], ['Screen and route referrals', 1, 0, 0, 1, 0],
+    ['Record room checks', 0, 1, 1, 0, 0], ['Authorize confinement past 4 hours', 0, 0, 1, 0, 0], ['Change county settings', 0, 0, 0, 1, 0],
+    ['Record hearings, filings and releases', 0, 1, 1, 1, 0], ['Approve confinement past 24 hours', 0, 0, 0, 1, 0],
+    ['Change the statewide baseline (by release)', 0, 0, 0, 0, 1], ['Open a sealed record (court order on file)', 0, 0, 0, 1, 0],
+  ];
+  return { COUNTIES, JOINT, COURTS, BASE, OVR, OFF, TYPES, INDEX, NOW, REFS, DET, CASES, ROLES, USERS, PERMS };
+})();
+/* JRDM prototype app: views, state, audit. Rules live in engine.js; data in data.js (synthetic). */
+const { $, $$ } = K;
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const S = {};
+const REQ_SHOW = {};
+function resetState() {
+  S.user = 'u1'; S.now = new Date(+D.NOW); S.ovr = JSON.parse(JSON.stringify(D.OVR));
+  S.refs = D.REFS.map((r) => ({ ...r, youth: { ...r.youth }, linked: null, routed: null, events: [] }));
+  S.det = D.DET.map((d) => ({ ...d, rc: null, rcPast: [], rcLog: [] }));
+  S.refs.forEach((r) => { r.detained = S.det.some((d) => d.ref === r.id); const d = S.det.find((x) => x.ref === r.id); if (d && d.infoFiled) { r.routed = 'Charged (information filed)'; r.linked = r.linked || 'J-10' + (60000 + S.refs.indexOf(r) * 13); } });
+  S.cases = D.CASES.map((c) => ({ ...c, laterCharge: null, opened: false }));
+  S.audit = [
+    { at: '2026-12-31 08:02', who: 'JCS bridge', what: 'Nightly sync: 1,214 person records checked, 0 differences', obj: 'bridge', court: 'Statewide' },
+    { at: '2026-12-31 07:30', who: 'AOC report', what: 'Quarterly destruction report: 3 records due statewide', obj: 'RCW 13.50.270', court: 'Statewide' },
+  ];
+  S.curRef = 'R-26-4471'; S.curDet = 'R-26-3110'; S.curCase = 'C-23-0718'; S.ruleCourt = 'Walla Walla/Columbia'; S.changes = []; S.touched = 0; S.newRef = null;
 }
-$('#county').onchange=render;$('#role').onchange=render;render();
+const me = () => D.USERS.find((u) => u.id === S.user);
+const can = (perm) => { const row = D.PERMS.find((p) => p[0] === perm); return !!(row && row[1 + D.ROLES.indexOf(me().role)]); };
+const deny = (what) => K.toast(`${/^[aeiou]/i.test(me().role) ? 'An' : 'A'} ${me().role.toLowerCase()} can't ${what}. Switch user at the top right to try another role.`, 'shield');
+const settings = (court) => Object.assign({ name: court }, D.BASE, S.ovr[court] || {});
+const sees = (court) => me().court === 'Statewide' ? false : me().court === court;
+const stamp = () => { const d = S.now; return `${E.ymd(d)} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+function audit(what, obj, court) { S.audit.unshift({ at: stamp(), who: me().name + ' (' + me().role + ')', what, obj: obj || '', court: court || me().court }); if (!(typeof TOUR !== 'undefined' && TOUR.on)) S.touched++; }
+const off = (code) => D.OFF[code];
+const ageOf = (dob) => E.ageOn(E.at(dob), S.now);
+const short = (y) => `${y.first} ${y.last[0]}.`;
+const span = (ms) => ms < E.HOUR ? Math.max(1, Math.round(ms / E.MIN)) + ' min' : ms < 48 * E.HOUR ? Math.round(ms / E.HOUR) + ' h' : Math.round(ms / E.DAY) + ' days';
+const fDue = (d) => { const ms = +d - +S.now; if (ms < 0) return `<span class="pill bad">${span(-ms)} overdue</span>`; return `<span class="pill ${ms < 24 * E.HOUR ? 'warn' : 'ok'}">${span(ms)} left</span>`; };
+function whyList(why) { return `<ul class="why">${why.map((w) => `<li><span class="cite ${w.local ? 'loc' : ''}">${esc(w.rule)}</span> ${esc(w.text)}</li>`).join('')}</ul>`; }
+function skippedTxt(sk) { return sk.length ? `<div class="skip">Not counted: ${sk.map((s) => `${E.fD(s.date)} (${esc(s.why)})`).join(', ')}</div>` : ''; }
+function openWhy(title, html) { K.sheet.open(title, `<div class="whysheet">${html}</div><p class="tiny mut">Rules are our reading of Washington law and court rules, to be confirmed with AOC during discovery. County settings are editable on the County rules screen.</p>`); }
+
+/* screening deadline for a referral: county setting in judicial days */
+function refDue(r) {
+  const st = settings(r.court);
+  if (r.detained) { const d = S.det.find((x) => x.ref === r.id); const cl = clocks(d).filter((c) => !c.done); const n = cl.sort((a, b) => a.due - b.due)[0]; if (n) return { due: n.due, label: n.name, why: [{ rule: n.rule, text: n.how }], skipped: n.skipped }; }
+  const x = E.addJudicialDays(E.at(r.recv), st.screenDays, st.courtCloses);
+  return { due: x.due, label: 'Intake screening', why: [{ rule: `${r.court} setting`, text: `Screen within ${st.screenDays} judicial days of receipt, by court closing at ${st.courtCloses - 12}:00 PM (statewide default is ${D.BASE.screenDays} days).`, local: true }], skipped: x.skipped };
+}
+
+/* ---------------- Queue ---------------- */
+const R = {};
+R.home = () => {
+  const u = me(), W = $('#homeW');
+  if (u.court === 'Statewide') {
+    const rows = D.COURTS.map((c) => { const rs = S.refs.filter((r) => r.court === c && !r.routed); const dn = S.det.filter((d) => d.court === c && inDet(d)).length; return { c, open: rs.length, over: rs.filter((r) => { const q = refDue(r); return q && +q.due < +S.now; }).length, det: dn, o: !!S.ovr[c] }; });
+    W.innerHTML = `<div class="h1">Statewide view</div><p class="lead">AOC administrators see counts for all ${D.COURTS.length} juvenile courts (39 counties, including 4 joint districts), not youth names. Names stay with each court.</p>
+      <div class="card" id="stateCard"><div class="scrollx"><table class="t cards"><tr><th>Court</th><th>Open referrals</th><th>Past deadline</th><th>In detention</th><th>Settings</th></tr>${rows.map((r) => `<tr><td data-l="Court"><b>${esc(r.c)}</b></td><td data-l="Open" class="num">${r.open}</td><td data-l="Past deadline" class="num">${r.over ? `<span class="pill bad">${r.over}</span>` : '0'}</td><td data-l="Detention" class="num">${r.det}</td><td data-l="Settings">${r.o ? '<span class="pill acc">Local overrides</span>' : '<span class="mut">Statewide defaults</span>'}</td></tr>`).join('')}</table></div></div>`;
+    return;
+  }
+  const mine = S.refs.filter((r) => r.court === u.court).map((r) => ({ r, q: refDue(r) })).sort((a, b) => (a.r.routed ? 1 : 0) - (b.r.routed ? 1 : 0) || +a.q.due - +b.q.due);
+  const open = mine.filter((x) => !x.r.routed), over = open.filter((x) => +x.q.due < +S.now).length, today = open.filter((x) => +x.q.due >= +S.now && +x.q.due - +S.now < E.DAY).length;
+  const detN = S.det.filter((d) => d.court === u.court && inDet(d)).length; const st = settings(u.court);
+  W.innerHTML = `<div class="h1">Intake queue: ${esc(u.court)}</div><p class="lead">Ordered by the nearest legal or local deadline. You see only youth in your court. Every date has a <b>Why</b> that shows the rule behind it. Demo clock: <b>${E.fDT(S.now)}</b>.</p>
+   <div class="todo" id="todo">${over ? `<button class="tdi bad" data-why="${open.find((x) => +x.q.due < +S.now).r.id}">${K.icon('alert')}<b>${over}</b> past deadline</button>` : `<span class="tdi ok">${K.icon('check')}Nothing past deadline</span>`}${today ? `<span class="tdi warn">${K.icon('clock')}<b>${today}</b> due in the next 24 hours</span>` : ''}<span class="tdi">${K.icon('list')}<b>${open.length}</b> open referral${open.length === 1 ? '' : 's'}</span>${detN ? `<button class="tdi" data-go="det">${K.icon('shield')}<b>${detN}</b> in detention</button>` : ''}</div>
+   <div class="card" id="queueCard"><div class="hd"><h3>Referrals</h3><span class="tiny mut">Local screening deadline: ${st.screenDays} judicial days${S.ovr[u.court] && S.ovr[u.court].screenDays != null ? ' (county setting)' : ' (statewide default)'}</span><div class="sp"></div><button class="btn sm" id="bNewRef">${K.icon('plus')}New referral</button></div>
+   <div class="scrollx"><table class="t cards"><tr><th>Referral</th><th>Youth</th><th>Type</th><th>Stage</th><th>Next deadline</th><th></th></tr>
+   ${mine.map(({ r, q }) => `<tr class="click" data-ref="${r.id}" id="q-${r.id}"><td data-l="Referral" class="mono">${r.id}</td><td data-l="Youth">${esc(short(r.youth))}<div class="tiny mut">age ${ageOf(r.youth.dob)}</div></td><td data-l="Type">${esc(r.type)}${r.off ? `<div class="tiny mut">${esc(off(r.off).name)}</div>` : ''}</td><td data-l="Stage">${r.routed ? `<span class="pill ok">${esc(r.routed)}</span>` : esc(r.stage)}</td><td data-l="Next deadline">${r.routed ? '<span class="mut">Done</span>' : `${esc(q.label)}<div>${fDue(q.due)} <span class="tiny mut">${E.fDT(q.due)}</span></div>`}</td><td>${r.routed ? '' : `<button class="btn sm ghost" data-why="${r.id}">Why this date?</button>`}</td></tr>`).join('')}</table></div></div>`;
+  $('#bNewRef').onclick = () => newRefSheet();
+};
+/* phone: wide tables become one card per row (labels from the header) */
+(function () { let q = 0; const cz = () => { q = 0; document.querySelectorAll('table.t').forEach((t) => { const hr = t.querySelector('tr'); if (!hr) return; const hs = [...hr.querySelectorAll('th')].map((h) => h.textContent.trim()); if (hs.length < 3 || t.classList.contains('nocz')) return; t.classList.add('cz'); t.querySelectorAll('tr').forEach((tr) => { if (tr === hr) return; [...tr.children].forEach((td, i) => { if (td.dataset.l == null) td.dataset.l = hs[i] || ''; }); }); }); };
+  window.__cz = cz; new MutationObserver(() => { if (!q) q = requestAnimationFrame(cz); }).observe(document.body, { childList: true, subtree: true }); })();
+document.addEventListener('click', (e) => {
+  const w = e.target.closest('[data-why]'); if (w) { e.stopPropagation(); const r = S.refs.find((x) => x.id === w.dataset.why); const q = refDue(r); openWhy(`${q.label}: ${E.fDT(q.due)}`, `<p><b>${esc(r.id)}</b>, received ${E.fDT(E.at(r.recv))} from ${esc(r.agency)}.</p>${whyList(q.why)}${skippedTxt(q.skipped)}`); audit(`Viewed deadline reason for ${r.id}`, r.id); return; }
+  const tr = e.target.closest('tr[data-ref]'); if (tr) { S.curRef = tr.dataset.ref; go('ref'); }
+});
+
+/* ---------------- Referral ---------------- */
+function idResult(r) { return E.findPerson(r.youth, D.INDEX); }
+const person = (jn) => D.INDEX.find((p) => p.jn === jn);
+function priorsOf(r) { const p = r.linked && person(r.linked); return { ...r, priorAdj: (r.priorAdj || 0) + ((p && p.adj) || 0), priorDiv: (r.priorDiv || 0) + ((p && p.div) || 0), fromIndex: p && (p.adj || p.div) ? p.jn : null }; }
+R.ref = () => {
+  const W = $('#refW'); const r = S.refs.find((x) => x.id === S.curRef);
+  if (!r || !sees(r.court)) { W.innerHTML = `<div class="h1">Referral</div><div class="card"><p>${r ? `${esc(r.id)} belongs to ${esc(r.court)}. As ${esc(me().name)} (${esc(me().court)}), you can't open it. Access follows each user's court.` : 'Pick a referral from the queue.'}</p><button class="btn" data-go="home">Back to the queue</button></div>`; if (r) audit(`Blocked: tried to open ${r.id} (${r.court})`, r.id); return; }
+  const o = r.off && off(r.off), st = settings(r.court), m = idResult(r), q = refDue(r), pr = priorsOf(r), dec = o ? E.decide(pr, o, st) : null;
+  const top = m.top[0];
+  const idCard = `<div class="card" id="idCard"><div class="hd"><h3>1. Who is this youth?</h3>${r.linked ? `<span class="pill ok">Linked to ${r.linked}</span>` : m.verdict === 'match' ? '<span class="pill acc">Likely match found</span>' : m.verdict === 'review' ? '<span class="pill warn">Needs a person to check</span>' : '<span class="pill">No match: new number</span>'}</div>
+    <p class="small">Referred as <b>${esc(r.youth.first)} ${esc(r.youth.last)}</b>, born ${E.fD(E.at(r.youth.dob))}. Searched the statewide person index (sample of ${D.INDEX.length} records here; the real index holds 8.2 million).</p>
+    <table class="t cards"><tr><th>Juvenile number</th><th>Name on file</th><th>Born</th><th>Match</th><th>Why</th></tr>${m.top.map((x, i) => `<tr${i === 0 ? ' class="best"' : ''}><td data-l="Number" class="mono">${x.p.jn}</td><td data-l="Name">${esc(x.p.first)} ${esc(x.p.last)}<div class="tiny mut">${esc(x.p.court)}${x.p.note ? ' · ' + esc(x.p.note) : ''}</div></td><td data-l="Born">${E.fD(E.at(x.p.dob))}</td><td data-l="Match"><b class="num">${Math.round(x.s * 100)}%</b></td><td data-l="Why" class="small">${esc(x.reasons.join(', ') || 'little in common')}</td></tr>`).join('')}</table>
+    ${r.linked && person(r.linked) ? `<div class="how"><b>Statewide history for ${r.linked}:</b> ${esc(person(r.linked).note || 'no earlier referrals')}</div>` : ''}<div class="row wrap" style="margin-top:8px">${r.linked ? '' : m.verdict !== 'new' ? `<button class="btn pri sm" id="bLink">Confirm: same youth (${top.p.jn})</button><button class="btn sm" id="bNewNo">Different youth: assign a new number</button>` : '<button class="btn pri sm" id="bNewNo">Assign a new juvenile number</button>'}</div>
+    <details class="how"><summary>How matching works</summary><p>Names are compared part by part (so "Torres" finds "Torres-Lopez", and "Maya" finds "Mya"), and the date of birth counts most, including a day and month typed the wrong way round. 90% or more: suggested as the same youth, and staff confirm. 75 to 89%: a person must check. Below 75%: a new statewide juvenile number. A link is never made without a person confirming it, and a wrong link can be undone with full history.</p></details></div>`;
+  const decCard = o ? `<div class="card" id="decCard"><div class="hd"><h3>2. File or divert?</h3><span class="pill ${dec.must ? 'acc' : 'warn'}">${esc(dec.result)}${dec.must ? ' (required by law)' : ''}</span></div>
+    <p class="small"><b>${esc(o.name)}</b>, ${esc(E.CLS[o.cls])}. Prior adjudications ${pr.priorAdj}, prior diversions ${pr.priorDiv}${r.linked ? ` (statewide history for ${r.linked} included)` : '. <b>Confirm who the youth is first</b>: their statewide history is added to these counts'}.</p>${whyList(dec.why)}
+    <div class="row wrap">${r.routed ? `<span class="pill ok">${esc(r.routed)}</span>` : `<button class="btn ${/Divert/.test(dec.result) ? 'pri' : ''} sm" data-route="Diversion">Route to diversion</button><button class="btn ${dec.result === 'File' ? 'pri' : ''} sm" data-route="Prosecutor">Send to the prosecutor</button>`}</div></div>`
+    : `<div class="card" id="decCard"><div class="hd"><h3>2. Route</h3></div><p class="small">${esc(r.type)} referrals are not offenses, so there is no file-or-divert decision. They follow their own workflow (petition, services, review hearings).</p>${r.routed ? `<span class="pill ok">${esc(r.routed)}</span>` : '<button class="btn sm" data-route="Petition review">Send to petition review</button>'}</div>`;
+  const dueCard = r.routed ? `<div class="card" id="dueCard"><div class="hd"><h3>3. Deadline</h3><span class="pill ok">Intake done</span></div><p class="small">${esc(r.routed)}. ${r.detained ? 'The detention clocks keep running on the Detention screen until the youth is released.' : 'No intake deadline is left on this referral.'}</p></div>` : `<div class="card" id="dueCard"><div class="hd"><h3>3. Deadline</h3>${fDue(q.due)}</div><p class="small"><b>${esc(q.label)}</b> by <b>${E.fDT(q.due)}</b></p>${whyList(q.why)}${skippedTxt(q.skipped)}</div>`;
+  const evCard = `<div class="card" id="evCard"><div class="hd"><h3>4. What other systems receive</h3><span class="tiny mut">Simulated connections</span></div>${r.events.length ? r.events.map((ev) => `<div class="ev"><div class="row"><b>${esc(ev.to)}</b><span class="sp"></span><span class="tiny mut">${esc(ev.at)}</span></div><pre class="json">${esc(JSON.stringify(ev.body, null, 2))}</pre></div>`).join('') : '<p class="small mut">Nothing sent yet. Routing the referral sends the right message: a referral packet to the prosecutor&rsquo;s charging queue (the SC-CMS case opens when charges are filed), or a diversion record to the statewide data feed (EDR) when it is diverted.</p>'}</div>`;
+  W.innerHTML = `<div class="row wrap"><button class="btn ghost sm" data-go="home">${K.icon('back')}Queue</button><div class="h1" style="margin-left:4px">${esc(r.id)} · ${esc(short(r.youth))}, ${ageOf(r.youth.dob)}</div></div>
+    <p class="lead">${esc(r.type)} referral from ${esc(r.agency.replace(/\.$/, ''))}, received ${E.fDT(E.at(r.recv))}. Court: <b>${esc(r.court)}</b>${D.JOINT[r.court] ? ` (joint juvenile court for ${D.JOINT[r.court].join(' and ')} counties)` : ''}.</p>
+    <div class="g2e g2">${idCard}<div>${decCard}${dueCard}</div></div>${evCard}`;
+  const bl = $('#bLink'); if (bl) bl.onclick = () => { r.linked = top.p.jn; audit(`Linked ${r.id} to ${top.p.jn} (match ${Math.round(top.s * 100)}%)`, r.id); K.toast(`Linked to ${top.p.jn}. Statewide history added to this referral.`); R.ref(); };
+  const bn = $('#bNewNo'); if (bn) bn.onclick = () => { const n = 'J-' + (1080000 + S.refs.indexOf(r) * 7 + 3); r.linked = n; audit(`Assigned new juvenile number ${n} to ${r.id}`, r.id); K.toast(`New statewide juvenile number ${n} assigned.`); R.ref(); };
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-route]'); if (!b) return; const r = S.refs.find((x) => x.id === S.curRef);
+  if (!can('Screen and route referrals')) return deny('route referrals');
+  if (!r.linked) { K.toast('Confirm who the youth is first (step 1).', 'users'); highlight('#idCard'); return; }
+  const to = b.dataset.route; const o = r.off && off(r.off); const dec = o ? E.decide(priorsOf(r), o, settings(r.court)) : null;
+  if (dec && dec.must && ((dec.result === 'Divert' && to !== 'Diversion') || (dec.result === 'File' && to !== 'Prosecutor'))) {
+    K.toast(`State law requires "${dec.result}" here (${dec.why[0].rule}). The system won't route it the other way.`, 'shield'); return; }
+  r.routed = to === 'Diversion' ? 'Routed to diversion' : to === 'Prosecutor' ? 'Sent to the prosecutor' : 'Sent to petition review';
+  const base = { juvenileNumber: r.linked, referral: r.id, court: r.court, offense: o ? o.name : r.type, receivedAt: r.recv };
+  if (to === 'Prosecutor') r.events.push({ to: "Prosecutor's charging queue: referral packet (SC-CMS case opens when the information is filed)", at: stamp(), body: { ...base, caseType: 'Juvenile offender', filingRule: dec ? dec.why[0].rule : '', scCms: 'pending charging decision' } });
+  if (to === 'Diversion') { const cid = 'C-26-' + String(900 + S.cases.length).padStart(4, '0'); const done = new Date(+S.now + 70 * E.DAY); const pp = person(r.linked); S.cases.push({ id: cid, who: pp ? `${pp.first} ${pp.last}` : `${r.youth.first} ${r.youth.last}`, jn: r.linked, dob: r.youth.dob, court: r.court, off: r.off || 'MIP', diversion: true, completed: E.ymd(done), restitutionOwed: 0, note: `Diversion agreement from referral ${r.id}; completion date is projected` }); S.curCase = cid; }
+  if (to === 'Diversion') r.events.push({ to: 'AOC EDR feed: diversion record (filtered set)', at: stamp(), body: { ...base, diversionUnit: r.court + ' community accountability board', sealed: false, destructionRule: 'RCW 13.50.270(1) when completed and age 18' } });
+  if (to === 'Petition review') r.events.push({ to: 'SC-CMS: petition review queue', at: stamp(), body: base });
+  audit(`${r.routed}: ${r.id}`, r.id); K.toast(r.routed + '.'); R.ref();
+});
+function newRefSheet() {
+  const u = me(); if (!can('Screen and route referrals')) return deny('create referrals');
+  K.sheet.open('New referral (try your own)', `<p class="small mut">Type a youth and an offense. The identity match and the file-or-divert rule run as you go.</p>
+   <div class="frm"><label>First name<input id="nF" value="Maya" maxlength="40"></label><label>Last name<input id="nL" value="Torres" maxlength="40"></label><label>Date of birth<input id="nD" type="date" value="2011-08-14" min="2000-01-01" max="2016-12-31"></label>
+   <label>Offense<select id="nO">${Object.values(D.OFF).map((o) => `<option value="${o.code}">${esc(o.name)} (${E.CLS[o.cls]})</option>`).join('')}</select></label>
+   <label>Prior adjudications<input id="nA" type="number" min="0" max="20" value="0"></label><label>Prior diversions<input id="nV" type="number" min="0" max="20" value="0"></label></div>
+   <div id="nOut"></div><div class="row wrap" style="margin-top:10px"><button class="btn pri" id="nAdd">Add to my queue</button></div>`);
+  const upd = () => { const y = { first: $('#nF').value.trim(), last: $('#nL').value.trim(), dob: $('#nD').value }; const o = off($('#nO').value); const ref = { priorAdj: Math.max(0, +$('#nA').value || 0), priorDiv: Math.max(0, +$('#nV').value || 0) };
+    if (!y.first || !y.last || !/^\d{4}-\d\d-\d\d$/.test(y.dob)) { $('#nOut').innerHTML = '<p class="small" style="color:var(--bad)">Enter a first name, last name and date of birth.</p>'; return null; }
+    const age = E.ageOn(E.at(y.dob), S.now); if (age < 8 || age > 17) { $('#nOut').innerHTML = `<p class="small" style="color:var(--bad)">That birth date makes the youth ${age}. Juvenile offender referrals are for youth aged 8 to 17 at the time of the offense (this prototype checks age on today's date).</p>`; return null; }
+    const m = E.findPerson(y, D.INDEX); const t = m.top[0]; const hp = m.verdict === 'match' && t.p ? t.p : null; const ref2 = { ...ref, priorAdj: ref.priorAdj + ((hp && hp.adj) || 0), priorDiv: ref.priorDiv + ((hp && hp.div) || 0) }; const d = E.decide(ref2, o, settings(u.court));
+    $('#nOut').innerHTML = `<div class="how"><b>Identity:</b> ${m.verdict === 'new' ? 'no match, a new juvenile number would be assigned' : `${Math.round(t.s * 100)}% match with ${t.p.first} ${t.p.last} (${t.p.jn}): ${esc(t.reasons.join(', '))}. ${m.verdict === 'match' ? 'Suggested as the same youth; staff confirm.' : 'A person must check.'}`}<br><b>Decision:</b> ${esc(d.result)}${hp && (hp.adj || hp.div) ? ` <span class="tiny">(counts the history of ${hp.jn}: ${esc(hp.note)}; you confirm the match after adding)</span>` : ''}${whyList(d.why)}</div>`; return { y, o, ref }; };
+  ['nF', 'nL', 'nD', 'nO', 'nA', 'nV'].forEach((id) => { $('#' + id).oninput = upd; }); upd();
+  $('#nAdd').onclick = () => { const v = upd(); if (!v) return; const id = 'R-26-' + String(5000 + S.refs.length); S.refs.push({ id, court: u.court, recv: E.ymd(S.now) + 'T' + E.fT(S.now).replace(/ (AM|PM)/, (x) => '').padStart(5, '0'), agency: u.name + ' (entered by hand)', type: 'Offender', off: v.o.code, youth: v.y, priorAdj: v.ref.priorAdj, priorDiv: v.ref.priorDiv, stage: 'Intake', linked: null, routed: null, events: [] });
+    const nr = S.refs[S.refs.length - 1]; nr.recv = `${E.ymd(S.now)}T${String(S.now.getUTCHours()).padStart(2, '0')}:${String(S.now.getUTCMinutes()).padStart(2, '0')}`;
+    audit(`Created referral ${id}`, id); K.sheet.close(); S.curRef = id; go('ref'); };
+}
+
+/* ---------------- Detention ---------------- */
+const inDet = (d) => !d.released;
+function rcPrior(d) { // earlier confinement episodes inside the last 24 hours (RCW 13.22.020: 4 hours in any 24): minutes, authorizations, 24-hour approval
+  const from = +S.now - 24 * E.HOUR; let m = 0, au = 0;
+  for (const ep of d.rcPast) { const a = Math.max(+ep.start, from), b = Math.min(+ep.ended, +S.now); if (b > a) { m += (b - a) / E.MIN; au += ep.auths.length; } }
+  // the 24-hour approval looks at the whole run: episodes with breaks under 2 hours count as one continuous confinement
+  let run = 0, lg = false, next = d.rc ? +d.rc.start : +S.now;
+  for (let i = d.rcPast.length - 1; i >= 0; i--) { const ep = d.rcPast[i]; if (next - +ep.ended >= 2 * E.HOUR) break; run += (+ep.ended - +ep.start) / E.MIN; lg = lg || !!ep.longAuth; next = +ep.start; }
+  return { m, au, lg, run };
+}
+const rcSt = (d) => { if (!d.rc) return null; const p = rcPrior(d); return E.rcStatus(d.rc, S.now, p.m, p.au, p.lg, p.run); };
+const rcAlarm = (d) => { if (!d.rc || d.rc.ended) return false; const st = rcSt(d); return st.overdueNow || !st.authOk || st.needLong; };
+R.det = () => {
+  const W = $('#detW'); const u = me();
+  const list = S.det.filter((d) => sees(d.court) && inDet(d));
+  if (u.court === 'Statewide') { const n = S.det.filter(inDet); W.innerHTML = `<div class="h1">Detention</div><div class="card"><p>Statewide: ${n.length} youth in detention across ${new Set(n.map((d) => d.facility)).size} facilities. Names and rooms are visible only to staff of each court.</p></div>`; return; }
+  const cur = list.find((d) => d.ref === S.curDet) || list[0];
+  const rows = list.map((d) => { const cl = clocks(d); const n = cl.filter((c) => !c.done).sort((a, b) => a.due - b.due)[0]; const st = rcSt(d);
+    return `<tr class="click" data-det="${d.ref}"${cur && d.ref === cur.ref ? ' style="background:var(--accbg)"' : ''}><td data-l="Youth"><b>${esc(d.who)}</b>, ${d.age}<div class="tiny mut mono">${d.ref}</div></td><td data-l="Room">${esc(d.room)}</td><td data-l="Booked">${E.fDT(E.at(d.booked))}</td><td data-l="Next legal deadline">${n ? `${esc(n.name)}<div>${fDue(n.due)}</div>` : '<span class="mut">All met</span>'}</td><td data-l="Room confinement">${d.rc && !d.rc.ended ? (rcAlarm(d) ? '<span class="pill bad">Needs action</span>' : '<span class="pill warn">In room</span>') : '<span class="mut">No</span>'}</td></tr>`; }).join('');
+  let detail = '';
+  if (cur) {
+    const cl = clocks(cur); const info = cl.find((c) => c.id === 'info'); const straight = new Date(+E.at(cur.booked) + 72 * E.HOUR);
+    const WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const infoWhy = info.skipped.length ? `<details class="how"><summary>Why the filing deadline is ${WDL[info.due.getUTCDay()]}, not ${WDL[straight.getUTCDay()]}</summary><p>72 hours straight from ${E.fDT(E.at(cur.booked))} would be ${E.fDT(straight)}. But the 72 hours do not run on Saturdays, Sundays or court holidays. Not counted here: ${info.skipped.map((s) => `${E.fD(s.date)} (${esc(s.why)})`).join(', ')}. So the deadline is ${E.fDT(info.due)}. Court holidays come from RCW 1.16.050, including observed days.</p></details>` : '';
+    const act = (id, label, done) => done ? `<span class="pill ok">${esc(label)}: ${esc(done)}</span>` : `<button class="btn sm" id="${id}">${esc(label)}</button>`;
+    detail = `<div class="card" id="clockCard"><div class="hd"><h3>Legal clocks for ${esc(cur.who)}</h3><span class="tiny mut">Started at booking, ${E.fDT(E.at(cur.booked))}</span></div>
+      ${cl.map((c) => `<div class="clk ${c.done ? 'done' : +c.due < +S.now ? 'late' : ''}" id="clk-${c.id}"><div class="row"><b>${esc(c.name)}</b><span class="sp"></span>${c.done ? '<span class="pill ok">Met</span>' : fDue(c.due)}</div><div class="big">${E.fDT(c.due)}</div><div class="small"><span class="cite">${esc(c.rule)}</span> ${esc(c.how)}</div>${skippedTxt(c.skipped)}</div>`).join('')}
+      ${infoWhy}<div class="row wrap" style="margin-top:8px">${act('dHear', 'Record detention hearing held', cur.hearingHeld && String(cur.hearingHeld).replace('T', ' '))}${act('dInfo', 'Record information filed', cur.infoFiled && String(cur.infoFiled).replace('T', ' '))}<button class="btn sm" id="dRel">Release youth</button></div></div>
+      <div class="card" id="rcCard"><div class="hd"><h3>Room confinement</h3><span class="tiny mut">RCW 13.22.020</span></div>${rcPanel(cur)}</div>`;
+  }
+  W.innerHTML = `<div class="h1">Detention: ${esc(u.court)}</div><p class="lead">Every youth's legal clocks start at booking. Staff see what is due next, and room confinement is timed so checks are never missed. Demo clock: <b>${E.fDT(S.now)}</b>.</p>
+    <div class="card clockbar" id="demoClock"><div class="row wrap"><b>Demo clock</b><span class="num">${E.fDT(S.now)}</span><span class="sp"></span><span class="tiny mut">Move time forward:</span>${[['+5 min', 5], ['+15 min', 15], ['+1 hour', 60], ['+4 hours', 240], ['+1 day', 1440]].map(([l, m]) => `<button class="btn sm" data-adv="${m}">${l}</button>`).join('')}<button class="btn sm ghost" data-adv="reset">Back to the start</button></div></div>
+    <div class="card"><div class="scrollx"><table class="t cards"><tr><th>Youth</th><th>Room</th><th>Booked</th><th>Next legal deadline</th><th>Room confinement</th></tr>${rows || '<tr><td colspan="5" class="mut">No youth in detention for your court.</td></tr>'}</table></div></div>${detail}`;
+};
+function clocks(d) { return E.detentionClocks(E.at(d.booked), settings(d.court)).map((c) => ({ ...c, done: (c.id === 'hear' && !!d.hearingHeld) || (c.id === 'info' && !!d.infoFiled) || (c.id === 'pc' && !!d.hearingHeld) })); }
+const RC_REASONS = ['Youth is a danger to others (imminent harm)', 'Youth is a danger to self (with mental health staff notified)', 'Youth asked for time alone (voluntary)', 'Facility emergency or lockdown'];
+const hm = (m) => `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`;
+function rcStartUI(d) {
+  const prior = rcPrior(d).m;
+  return `<div class="row wrap"><select id="rcWhy" aria-label="Reason" style="max-width:100%">${RC_REASONS.map((r) => `<option>${esc(r)}</option>`).join('')}</select><button class="btn sm pri" id="rcStart">Start room confinement</button></div>${prior ? `<p class="small">Already ${hm(prior)} in room confinement in the last 24 hours. That time counts toward the 4-hour limit.</p>` : ''}`;
+}
+function rcPanel(d) {
+  const law = `<details class="how"><summary>What the law asks for</summary><ul><li>A visual check at least every 15 minutes, each one recorded.</li><li>No more than 4 hours in any 24 unless the reason is documented, there is a plan to bring the youth back, and the superintendent or a designee authorizes it, again every 4 hours.</li><li>Past 24 hours, the DCYF secretary or the juvenile court administrator must approve.</li><li>End it as soon as the reason has passed.</li></ul><p class="tiny mut">Our assumption, to confirm with AOC: for the 24-hour step, breaks under 2 hours count as one continuous run. The law gives no number.</p></details>`;
+  const log = d.rcLog.slice(-10).reverse().map((l) => `<li><span class="mono tiny">${esc(l.at)}</span> ${esc(l.t)}</li>`).join('');
+  if (!d.rc) return `<p class="small">Not in room confinement. Starting one records the reason and starts the 15-minute check timer.</p>${rcStartUI(d)}${law}`;
+  const ep = d.rc; const st = rcSt(d);
+  if (ep.ended) { const mins = (+ep.ended - +ep.start) / E.MIN; const mc = st.missed.reduce((a, m) => a + m.n, 0);
+    return `<p class="small"><span class="pill ok">Ended ${E.fT(ep.ended)}</span> after ${hm(mins)}: ${ep.checks.length} check${ep.checks.length === 1 ? '' : 's'} recorded, ${mc ? `<b style="color:var(--bad)">${mc} missed</b>` : 'none missed'}, ${ep.auths.length} authorization${ep.auths.length === 1 ? '' : 's'}.</p>${rcStartUI(d)}<ul class="rclog">${log}</ul>${law}`; }
+  const mins = st.mins; const late = ep.auths.filter((a) => a.late > 0);
+  const soon = +st.nextAuthAt - +S.now <= 30 * E.MIN;
+  return `<div class="rcgrid"><div><div class="tiny mut">In room for</div><div class="big num">${hm(mins)}</div><div class="small">${esc(ep.reason)}${st.prior ? `<br>plus ${hm(st.prior)} earlier in the last 24 hours` : ''}${st.run - st.mins > st.prior + 1 ? `<br>${hm(st.run)} in this run (breaks under 2 hours don't reset it)` : ''}</div></div>
+    <div><div class="tiny mut">Next visual check due</div><div class="big num ${st.overdueNow ? 'badt' : ''}">${E.fT(st.nextDue)}</div><div class="small">${st.overdueNow ? `<span class="pill bad">Overdue by ${span(+S.now - +st.nextDue)}</span>` : `${Math.max(0, Math.round((+st.nextDue - +S.now) / E.MIN))} min from now`}</div></div>
+    <div><div class="tiny mut">Superintendent authorizations</div><div class="big num">${st.given} given</div><div class="small">${!st.authOk ? `<span class="pill bad">Needed now: the limit was reached at ${E.fT(st.nextAuthAt)}</span>` : `Next needed at ${E.fT(st.nextAuthAt)}`}</div></div></div>
+    ${st.missed.length ? `<div class="warnbox">Missed checks: ${st.missed.map((m) => `${m.n} between ${E.fT(m.from)} and ${E.fT(m.at)}`).join('; ')}. They stay on the record.</div>` : ''}
+    ${late.length ? `<div class="warnbox">Authorization given late: ${late.map((a) => `${span(a.late * E.MIN)} after the limit (${E.fT(a.at)})`).join('; ')}.</div>` : ''}
+    ${st.needLong ? `<div class="warnbox">Past 24 hours in room confinement${st.run > st.mins + 1 ? ' (counting short breaks as one run)' : ''}: needs approval from the juvenile court administrator or the DCYF secretary.</div>` : ''}${ep.longAuth ? `<p class="small"><span class="pill ok">Past-24-hour approval: ${esc(ep.longAuth)}</span></p>` : ''}
+    <div class="row wrap" style="margin-top:8px"><button class="btn sm pri" id="rcCheck">Record visual check</button>${!st.authOk || soon ? '<input id="rcPlan" maxlength="200" placeholder="Plan to return the youth to the unit" aria-label="Plan to return the youth to the unit" style="min-width:220px"><button class="btn sm" id="rcAuth">Authorize 4 more hours</button>' : ''}${st.needLong ? '<button class="btn sm" id="rcLong">Approve past 24 hours</button>' : ''}<button class="btn sm" id="rcEnd">End room confinement</button></div>
+    <ul class="rclog">${log}</ul>`;
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('tr[data-det]'); if (t) { S.curDet = t.dataset.det; audit(`Opened detention record ${t.dataset.det}`, t.dataset.det); R.det(); return; }
+  const a = e.target.closest('[data-adv]'); if (a) { if (a.dataset.adv === 'reset') S.now = new Date(+D.NOW); else S.now = new Date(+S.now + (+a.dataset.adv) * E.MIN); render(CUR); badges(); return; }
+  const d = S.det.find((x) => x.ref === S.curDet); if (!d || !$('#detW').contains(e.target)) return; const id = e.target.closest('button') && e.target.closest('button').id;
+  const log = (t) => d.rcLog.push({ at: stamp(), t: t + ' (' + me().name + ')' });
+  const done = () => { R.det(); badges(); };
+  if (id === 'rcStart') { if (!can('Record room checks')) return deny('start room confinement'); if (d.rc && d.rc.ended) d.rcPast.push(d.rc); d.rc = { start: new Date(+S.now), reason: $('#rcWhy').value, checks: [], auths: [], ended: null, longAuth: null }; log('Room confinement started: ' + d.rc.reason); audit(`Started room confinement for ${d.who}`, d.ref); done(); }
+  if (id === 'rcCheck') { if (!can('Record room checks')) return deny('record room checks'); const st = rcSt(d); const late = st.overdueNow ? ` (late: due ${E.fT(st.nextDue)})` : ''; d.rc.checks.push(new Date(+S.now)); log('Visual check recorded' + late); audit(`Visual check: ${d.who}${late}`, d.ref); done(); }
+  if (id === 'rcAuth') { if (!can('Authorize confinement past 4 hours')) return deny('authorize room confinement past 4 hours (the superintendent or a designee must)'); const p = $('#rcPlan').value.trim(); if (p.length < 8) { K.toast('Write the plan to return the youth to the unit first.', 'file'); return; }
+    const st = rcSt(d); const lateMin = Math.round((+S.now - +st.nextAuthAt) / E.MIN); d.rc.auths.push({ at: new Date(+S.now), plan: p, late: lateMin > 0 ? lateMin : 0 }); log(`Authorized 4 more hours${lateMin > 0 ? ` (late by ${span(lateMin * E.MIN)})` : ''}. Plan: ${p}`); audit(`Authorized room confinement past 4 hours: ${d.who}${lateMin > 0 ? ' (late)' : ''}`, d.ref); done(); }
+  if (id === 'rcLong') { if (!can('Approve confinement past 24 hours')) return deny('approve room confinement past 24 hours (the juvenile court administrator must)'); d.rc.longAuth = `${me().name}, ${stamp()}`; log('Approved room confinement past 24 hours'); audit(`Approved room confinement past 24 hours: ${d.who}`, d.ref); done(); }
+  if (id === 'rcEnd') { if (!can('Record room checks')) return deny('end room confinement'); d.rc.ended = new Date(+S.now); log('Room confinement ended'); audit(`Ended room confinement: ${d.who}`, d.ref); done(); }
+  if (id === 'dHear' || id === 'dInfo' || id === 'dRel') { if (!can('Record hearings, filings and releases')) return deny('record hearings, filings or releases');
+    if (id === 'dHear') { d.hearingHeld = stamp(); audit(`Recorded detention hearing held: ${d.who}`, d.ref); }
+    if (id === 'dInfo') { const r = S.refs.find((x) => x.id === d.ref); if (r && !r.linked) { K.toast('Confirm who the youth is on the referral first.', 'users'); return; } if (r && r.routed !== 'Sent to the prosecutor') { K.toast('The referral must be sent to the prosecutor before charges are filed.', 'file'); return; } d.infoFiled = stamp(); if (r) r.routed = 'Charged (information filed)'; if (r) r.events.push({ to: 'SC-CMS (superior court case system): information filed, juvenile offender case opened', at: stamp(), body: { juvenileNumber: r.linked || '(confirm identity)', referral: r.id, court: r.court, offense: r.off ? off(r.off).name : r.type, filedAt: stamp(), detained: true } }); audit(`Recorded information filed: ${d.who}`, d.ref); K.toast('Information filed. SC-CMS case opened (simulated).'); }
+    if (id === 'dRel') { if (d.rc && !d.rc.ended) { d.rc.ended = new Date(+S.now); log('Room confinement ended at release'); } d.released = stamp(); const r = S.refs.find((x) => x.id === d.ref); if (r) r.detained = false; audit(`Released from detention: ${d.who}`, d.ref); K.toast(`${d.who} released. The referral returns to the normal screening deadline.`); }
+    done(); }
+});
+
+/* ---------------- Records: seal or destroy ---------------- */
+function caseResult(c) { const y = { dob: E.at(c.dob) }; const st = settings(c.court); const cc = { ...c, off: off(c.off), dispDate: c.dispDate && E.at(c.dispDate), probEnd: c.probEnd && E.at(c.probEnd), releaseDate: c.releaseDate && E.at(c.releaseDate), completed: c.completed && E.at(c.completed), sealedOn: c.sealedOn && E.at(c.sealedOn), laterCharge: c.laterCharge && { ...c.laterCharge, date: E.at(c.laterCharge.date) } };
+  cc.projected = !!(c.completed && +E.at(c.completed) > +S.now); return c.diversion ? E.destruction(cc, y) : E.sealing(cc, y, st); }
+const isSealed = (c) => !c.diversion && (c.disposition === 'Dismissed' || c.disposition === 'Acquitted' || !!c.sealedOn) && !c.laterCharge;
+R.rec = () => {
+  const W = $('#recW'); const u = me();
+  const list = S.cases.filter((c) => sees(c.court));
+  if (u.court === 'Statewide') { W.innerHTML = `<div class="h1">Records</div><div class="card"><p>Statewide: ${S.cases.length} closed cases in this sample. AOC sees counts of records due for sealing hearings and destruction, not names: ${S.cases.filter((c) => c.diversion).length} diversion records tracked for destruction.</p></div>`; return; }
+  const cur = list.find((c) => c.id === S.curCase) || list[0];
+  const rows = list.map((c) => { const r = caseResult(c); const sealed = isSealed(c);
+    return `<tr class="click" data-case="${c.id}"${cur && c.id === cur.id ? ' style="background:var(--accbg)"' : ''}><td data-l="Case" class="mono">${c.id}</td><td data-l="Youth">${sealed && !c.opened ? '<span class="mut">Sealed record</span>' : esc(c.who)}</td><td data-l="Offense">${sealed && !c.opened ? '<span class="mut">Hidden</span>' : esc(off(c.off).name)}</td><td data-l="Outcome">${c.diversion ? 'Diversion' : esc(c.disposition)}</td><td data-l="What happens next">${r ? `<span class="pill ${/undone|hold/i.test(r.status) ? 'bad' : /Sealed|Automatic|Hearing/.test(r.status) ? 'acc' : 'warn'}">${esc(r.status)}</span> ${r.date ? E.fD(r.date) : ''}` : ''}</td></tr>`; }).join('');
+  let detail = '';
+  if (cur) { const r = caseResult(cur); const sealed = isSealed(cur);
+    detail = `<div class="card" id="caseCard"><div class="hd"><h3>${esc(cur.id)} · ${sealed && !cur.opened ? 'Sealed record' : esc(cur.who)}</h3><span class="tiny mut">${esc(cur.court)}</span></div>
+     ${sealed && !cur.opened ? `<p class="small">This record is sealed. It is hidden from searches, the queue and the statewide data feed, and treated as if it never happened. It opens only with a court order on file, and every opening is logged.</p><button class="btn sm" id="bOpenSealed">Open with a court order on file</button>` : `
+     <p class="small">${esc(off(cur.off).name)} (${esc(E.CLS[off(cur.off).cls])}). Born ${E.fD(E.at(cur.dob))}. ${cur.diversion ? `Diversion ${cur.completed ? (+E.at(cur.completed) > +S.now ? 'projected to finish' : 'completed') + ' ' + E.fD(E.at(cur.completed)) : 'in progress'}.` : `${esc(cur.disposition)} ${E.fD(E.at(cur.dispDate))}${cur.probEnd ? `, probation ends ${E.fD(E.at(cur.probEnd))}` : ''}${cur.releaseDate ? `, released ${E.fD(E.at(cur.releaseDate))}` : ''}.`}${cur.note ? ' ' + esc(cur.note) + '.' : ''}</p>
+     <div class="result"><div class="tiny mut">${cur.diversion ? 'Destruction (RCW 13.50.270)' : 'Sealing (RCW 13.50.260)'}</div><div class="big">${esc(r.status)}${r.date ? ': ' + E.fD(r.date) : ''}</div></div>${whyList(r.why)}
+     ${isSealed(cur) || cur.laterCharge ? `<div class="row wrap" style="margin-top:8px">${cur.laterCharge ? '<button class="btn sm" id="bClear">Remove the later charge (demo)</button>' : '<button class="btn sm" id="bLater">Add a later adult felony charge (demo)</button><span class="tiny mut">Shows what happens to a sealed record when the person is later charged as an adult.</span>'}</div>` : ''}
+     <div class="small mut" style="margin-top:8px">Statewide data feed (EDR): ${sealed ? 'withheld while sealed' : cur.diversion ? 'sent until destroyed, then a delete message is sent' : 'sent'}.</div>`}</div>`; }
+  W.innerHTML = `<div class="h1">Seal or destroy: ${esc(u.court)}</div><p class="lead">Washington has two different rules: sealing hides a record (RCW 13.50.260), destruction deletes it (RCW 13.50.270). The system works out which applies to each case, and when, and shows why.</p>
+    <div class="card"><div class="scrollx"><table class="t cards"><tr><th>Case</th><th>Youth</th><th>Offense</th><th>Outcome</th><th>What happens next</th></tr>${rows}</table></div></div>${detail}`;
+  const o = $('#bOpenSealed'); if (o) o.onclick = () => { if (!can('Open a sealed record (court order on file)')) { audit(`Blocked: tried to open sealed record ${cur.id}`, cur.id); return deny('open a sealed record'); } cur.opened = true; audit(`Opened SEALED record ${cur.id} under court order`, cur.id); R.rec(); };
+  const l = $('#bLater'); if (l) l.onclick = () => { cur.laterCharge = { kind: 'adult felony charge', date: E.ymd(S.now) }; audit(`Recorded later adult felony charge on ${cur.id}: sealing order nullified`, cur.id); R.rec(); };
+  const c = $('#bClear'); if (c) c.onclick = () => { cur.laterCharge = null; audit(`Removed later charge on ${cur.id} (demo)`, cur.id); R.rec(); };
+};
+document.addEventListener('click', (e) => { const t = e.target.closest('tr[data-case]'); if (t) { S.curCase = t.dataset.case; const c = S.cases.find((x) => x.id === S.curCase); if (!isSealed(c)) audit(`Viewed record ${c.id}`, c.id); R.rec(); } });
+
+/* ---------------- County rules ---------------- */
+const WDN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function snapshot() { const m = {}; for (const r of S.refs) if (!r.routed) { const q = refDue(r); m[r.id] = +q.due; } for (const c of S.cases) { const x = caseResult(c); m[c.id] = x && x.date ? +x.date : 0; } for (const r of S.refs) if (r.off) m['d' + r.id] = E.decide(r, off(r.off), settings(r.court)).result; return m; }
+R.rules = () => {
+  const W = $('#rulesW'); const u = me();
+  const editable = (c) => (can('Change county settings') && u.court === c);
+  const c = u.court === 'Statewide' ? S.ruleCourt : u.court; S.ruleCourt = c; const st = settings(c), o = S.ovr[c] || {};
+  const LAW = [['Information filed or youth released', '72 hours, not counting weekends and court holidays', 'RCW 13.40.050(1)(a)'], ['Detention hearing', 'End of the next judicial day', 'JuCR 7.3'], ['Probable cause after warrantless arrest', '48 hours', 'JuCR 7.3(a)'], ['Must divert', 'First misdemeanor or gross misdemeanor', 'RCW 13.40.070(6)'], ['Must file', 'Sex offenses and violent offenses (except assault 2 and robbery 2)', 'RCW 13.40.070(5)'], ['Room confinement checks', 'Every 15 minutes; 4-hour cap without superintendent sign-off', 'RCW 13.22.020'], ['Sealing hearing', 'First regular hearing after age 18, end of probation or release; not for most serious, sex or drug offenses', 'RCW 13.50.260(1)'], ['Diversion records destroyed', 'Within 90 days of age 18 and completion, no restitution owed', 'RCW 13.50.270(1)']];
+  const ed = editable(c); const pick = u.court === 'Statewide';
+  W.innerHTML = `<div class="h1">County rules</div><p class="lead">Washington law is the locked baseline. Each court can set its own local practice on top, and every date in the system recomputes the moment a setting changes. Courts change settings, not code.</p>
+   ${pick ? `<div class="card"><label class="small">Court <select id="ruleCourt">${D.COURTS.map((x) => `<option${x === c ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label> <span class="tiny mut">AOC administrators see every court's settings; each court changes its own.</span></div>` : ''}
+   <div class="card" id="setCard"><div class="hd"><h3>${esc(c)} settings</h3>${D.JOINT[c] ? `<span class="pill acc">Joint court: ${D.JOINT[c].join(', ')}</span>` : ''}${ed ? '<span class="pill ok">You can edit these</span>' : `<span class="tiny mut">${can('Change county settings') ? 'You can only change your own court' : 'Read only for ' + esc(u.role.toLowerCase()) + 's'}</span>`}</div>
+   <table class="t cards"><tr><th>Setting</th><th>Statewide default</th><th>${esc(c)}</th></tr>
+    <tr><td data-l="Setting">Intake screening deadline</td><td data-l="Default">${D.BASE.screenDays} judicial days</td><td data-l="This court">${ed ? `<input type="number" id="sScreen" min="1" max="30" value="${st.screenDays}" aria-label="Screening deadline in judicial days" style="width:70px"> judicial days` : `${st.screenDays} judicial days`}${o.screenDays != null ? ' <span class="pill acc">local</span>' : ''}</td></tr>
+    <tr><td data-l="Setting">Regular sealing hearing</td><td data-l="Default">${E.ordinal(D.BASE.sealDay[0])} ${WDN[D.BASE.sealDay[1]]} monthly</td><td data-l="This court">${ed ? `<select id="sSealN" aria-label="Which week">${[1, 2, 3, 4].map((n) => `<option value="${n}"${st.sealDay[0] === n ? ' selected' : ''}>${E.ordinal(n)}</option>`).join('')}</select> <select id="sSealW" aria-label="Weekday">${[1, 2, 3, 4, 5].map((w) => `<option value="${w}"${st.sealDay[1] === w ? ' selected' : ''}>${WDN[w]}</option>`).join('')}</select> monthly` : `${E.ordinal(st.sealDay[0])} ${WDN[st.sealDay[1]]} monthly`}${o.sealDay ? ' <span class="pill acc">local</span>' : ''}</td></tr>
+    <tr><td data-l="Setting">Court closes (end of a judicial day)</td><td data-l="Default">5:00 PM</td><td data-l="This court">${ed ? `<select id="sClose" aria-label="Court closes">${[16, 17].map((h) => `<option value="${h}"${st.courtCloses === h ? ' selected' : ''}>${h - 12}:00 PM</option>`).join('')}</select>` : `${st.courtCloses - 12}:00 PM`}${o.courtCloses != null ? ' <span class="pill acc">local</span>' : ''}</td></tr>
+    <tr><td data-l="Setting">Recommend diversion for first class C property felonies</td><td data-l="Default">No</td><td data-l="This court">${ed ? `<label><input type="checkbox" id="sDivC"${st.divertFirstC ? ' checked' : ''}> Yes</label>` : st.divertFirstC ? 'Yes' : 'No'}${o.divertFirstC != null ? ' <span class="pill acc">local</span>' : ''}</td></tr></table>
+   <div id="chgOut">${S.changes.length ? `<div class="how"><b>Last change recomputed:</b><ul>${S.changes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}</div></div>
+   <div class="card"><div class="hd"><h3>Statewide baseline from law (locked)</h3><span class="tiny mut">${K.icon('shield')} Changed only by AOC with a release, when the law changes</span></div><table class="t cards"><tr><th>Rule</th><th>What it requires</th><th>Source</th></tr>${LAW.map((l) => `<tr><td data-l="Rule"><b>${esc(l[0])}</b></td><td data-l="Requires">${esc(l[1])}</td><td data-l="Source"><span class="cite">${esc(l[2])}</span></td></tr>`).join('')}</table></div>
+   <div class="card"><div class="hd"><h3>Court holidays used in every count</h3><span class="tiny mut">RCW 1.16.050, observed days included</span></div><div class="hol">${[...E.holidays(2027)].map(([d, n]) => `<span><b>${E.fD(E.at(d))}</b> ${esc(n)}</span>`).join('')}</div></div>`;
+  const rc = $('#ruleCourt'); if (rc) rc.onchange = () => { S.ruleCourt = rc.value; S.changes = []; R.rules(); };
+  const apply = (k, v, label) => { const before = snapshot(); S.ovr[c] = Object.assign({}, S.ovr[c] || {}, { [k]: v }); const after = snapshot(); const ch = [];
+    for (const r of S.refs) { if (before[r.id] && after[r.id] && before[r.id] !== after[r.id]) ch.push(`${r.id} (${short(r.youth)}): ${refDue(r).label.toLowerCase()} due ${E.fDT(new Date(before[r.id]))} → ${E.fDT(new Date(after[r.id]))}`); if (before['d' + r.id] !== after['d' + r.id]) ch.push(`${r.id}: decision ${before['d' + r.id]} → ${after['d' + r.id]}`); }
+    for (const x of S.cases) if (before[x.id] !== after[x.id]) ch.push(`${x.id}: ${x.diversion ? 'destruction' : 'sealing hearing'} ${before[x.id] ? E.fD(new Date(before[x.id])) : 'none'} → ${after[x.id] ? E.fD(new Date(after[x.id])) : 'none'}`);
+    S.changes = ch.length ? ch : ['No open item in this court is affected by this setting right now.'];
+    audit(`Changed ${c} setting: ${label}. ${ch.length} item${ch.length === 1 ? '' : 's'} recomputed`, c); R.rules(); };
+  const s1 = $('#sScreen'); if (s1) s1.onchange = () => { const v = Math.round(+s1.value); if (!(v >= 1 && v <= 30)) { K.toast('Enter 1 to 30 judicial days.', 'file'); s1.value = st.screenDays; return; } apply('screenDays', v, `screening deadline ${st.screenDays} → ${v} judicial days`); };
+  const sn = $('#sSealN'), sw = $('#sSealW'); if (sn) { const f = () => apply('sealDay', [+sn.value, +sw.value], `sealing hearings → ${E.ordinal(+sn.value)} ${WDN[+sw.value]}`); sn.onchange = f; sw.onchange = f; }
+  const sc = $('#sClose'); if (sc) sc.onchange = () => apply('courtCloses', +sc.value, `court closes → ${+sc.value - 12}:00 PM`);
+  const dc = $('#sDivC'); if (dc) dc.onchange = () => apply('divertFirstC', dc.checked, `recommend diversion for first class C property felonies → ${dc.checked ? 'yes' : 'no'}`);
+};
+
+/* ---------------- Reports ---------------- */
+R.rep = () => {
+  const W = $('#repW'); const u = me(); const scope = u.court === 'Statewide' ? S.refs : S.refs.filter((r) => r.court === u.court);
+  const byType = {}; for (const r of scope) byType[r.type] = (byType[r.type] || 0) + 1;
+  const byCourt = {}; for (const d of S.det) if (u.court === 'Statewide' || d.court === u.court) byCourt[d.facility] = (byCourt[d.facility] || 0) + 1;
+  const mx = Math.max(1, ...Object.values(byType));
+  W.innerHTML = `<div class="h1">Reports</div><p class="lead">Two of the 38 standard reports (18 referral, 20 detention), scoped to what you are allowed to see: ${u.court === 'Statewide' ? 'statewide counts' : esc(u.court)}. Each exports to a real CSV file.</p>
+   <div class="g2e g2"><div class="card" id="repA"><div class="hd"><h3>Open referrals by type</h3><button class="btn sm" data-csv="type">CSV</button></div>${Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="hbar"><span>${esc(k)}</span><i style="width:${v / mx * 100}%"></i><b class="num">${v}</b></div>`).join('') || '<p class="mut">None.</p>'}</div>
+   <div class="card" id="repB"><div class="hd"><h3>Youth in detention by facility</h3><button class="btn sm" data-csv="det">CSV</button></div><table class="t cards"><tr><th>Facility</th><th>Youth</th></tr>${Object.entries(byCourt).map(([k, v]) => `<tr><td data-l="Facility">${esc(k)}</td><td data-l="Youth" class="num">${v}</td></tr>`).join('')}</table></div></div>
+   <p class="tiny mut">A report designer for ad hoc and saved reports is part of our design; it is not in this prototype.</p>`;
+  W.querySelectorAll('[data-csv]').forEach((b) => b.onclick = () => { const rows = b.dataset.csv === 'type' ? [['Referral type', 'Open referrals'], ...Object.entries(byType)] : [['Facility', 'Youth in detention'], ...Object.entries(byCourt)];
+    const csv = `# Scope: ${u.court}; synthetic prototype data; generated ${stamp()}\n` + rows.map((r) => r.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = b.dataset.csv === 'type' ? 'referrals_by_type.csv' : 'detention_by_facility.csv'; a.click(); audit(`Exported report ${a.download}`, 'reports'); });
+};
+
+/* ---------------- Audit ---------------- */
+R.audit = () => { const u = me(); const st = u.court === 'Statewide'; const list = S.audit.filter((a) => a.court === u.court); const others = S.audit.filter((a) => a.court !== 'Statewide'); const nC = new Set(others.map((a) => a.court)).size;
+  $('#auditW').innerHTML = `<div class="h1">Audit log${st ? ': statewide' : ': ' + esc(u.court)}</div><p class="lead">Every view, search, change, block, seal and export, with who and when. Append-only: there is no edit or delete here, and in production it is written to write-once storage. ${st ? `Court entries name youth, so they stay with each court. AOC sees system entries and counts: <b>${others.length}</b> court entries today across <b>${nC}</b> court${nC === 1 ? '' : 's'}.` : 'You see entries for your own court.'}</p>
+  <div class="card" id="auditCard"><div class="scrollx"><table class="t cards"><tr><th>When</th><th>Who</th><th>What</th><th>Record</th></tr>${list.slice(0, 80).map((a) => `<tr><td data-l="When" class="mono tiny">${esc(a.at)}</td><td data-l="Who">${esc(a.who)}</td><td data-l="What"${/Blocked|SEALED/.test(a.what) ? ' style="color:var(--bad)"' : ''}>${esc(a.what)}</td><td data-l="Record" class="mono tiny">${esc(a.obj)}</td></tr>`).join('')}</table></div></div>`; };
+
+/* ---------------- What AOC asked ---------------- */
+const REQS = [
+  ['1', 'Juvenile referral and case management', 'Prototype', 'Intake queue by deadline, identity check, file-or-divert rule, routing.', 'home'],
+  ['2', 'Detention episode management', 'Prototype', 'Legal clocks from booking, room confinement checks and authorizations.', 'det'],
+  ['3', 'Statewide person index and identity', 'Prototype', 'Explainable match against the person index; staff confirm; new numbers.', 'ref'],
+  ['4', 'Reports (18 referral, 20 detention)', 'Prototype (2 of 38)', 'Two standard reports with real CSV export, scoped by access.', 'rep'],
+  ['5', 'Forms and letters', 'Design', 'Template library with county versions; not in this prototype.', null],
+  ['6', 'Documents', 'Design', 'Upload, OCR, sealing-aware access; not in this prototype.', null],
+  ['7', 'Alerts', 'Prototype', 'Deadline and overdue-check alerts on the queue and detention screens.', 'det'],
+  ['8', 'Notifications and events', 'Prototype', 'Routing sends a case to SC-CMS or a diversion record to the EDR feed (simulated).', 'ref'],
+  ['9', 'Administration of users, roles, jurisdictions', 'Prototype', 'Switch user: access follows role and court; blocked attempts are logged.', 'audit'],
+  ['10', 'Integrations (SC-CMS, CLJ-CMS, EDR, JCAT)', 'Prototype (simulated)', 'Message payloads shown on each referral; sealed records withheld from the feed.', 'rec'],
+  ['RCW', 'Sealing and destruction under RCW 13.50.260 and 13.50.270', 'Prototype', 'Both rules computed per case, with reasons and the later-charge rule.', 'rec'],
+  ['Local', 'County rules over a statewide baseline, including joint districts', 'Prototype', 'Edit a setting and watch every affected date recompute.', 'rules'],
+];
+R.req = () => { $('#reqW').innerHTML = `<div class="h1">What AOC asked, and where it is</div><p class="lead">The ten capabilities in AOC's Capability Response Matrix, plus two Washington-specific needs. "Design" means described in our response, not built in this prototype.</p>
+  <div class="card"><table class="t cards"><tr><th>#</th><th>Capability</th><th>Status</th><th>Where</th><th></th></tr>${REQS.map((r) => `<tr><td data-l="#" class="mono">${r[0]}</td><td data-l="Capability"><b>${esc(r[1])}</b></td><td data-l="Status"><span class="pill ${/Design/.test(r[2]) ? '' : 'ok'}">${esc(r[2])}</span></td><td data-l="Where" class="small">${esc(r[3])}</td><td>${r[4] ? `<button class="btn sm" data-show="${r[0]}">Show me</button>` : ''}</td></tr>`).join('')}</table></div>`; };
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-show]'); if (!b) return; const r = REQS.find((x) => x[0] === b.dataset.show); if (!r) return;
+  const need = { home: ['u1'], ref: ['u1'], det: ['u2'], rec: ['u3'], rules: ['u3'], rep: ['u1'], audit: [S.user] }[r[4]];
+  if (need && !need.includes(S.user) && !['audit'].includes(r[4])) { S.user = need[0]; K.toast(`Switched to ${me().name} (${me().role}, ${me().court}) to show this.`, 'users'); }
+  if (r[4] === 'ref') S.curRef = 'R-26-4471'; if (r[4] === 'det') S.curDet = 'R-26-3110'; if (r[4] === 'rec') S.curCase = 'C-25-1190';
+  go(r[4]); const tgt = { home: '#queueCard', ref: r[0] === '8' ? '#evCard' : '#idCard', det: r[0] === '7' ? '#clockCard' : '#rcCard', rep: '#repA', audit: '#auditCard', rec: '#caseCard', rules: '#setCard' }[r[4]]; setTimeout(() => highlight(tgt), 80); });
+
+/* ---------------- shell ---------------- */
+let go, CUR = 'home';
+function render(t) { t = t || CUR; R[t] && R[t](); badges(); window.__cz && __cz(); }
+function renderAll() { Object.keys(R).forEach((k) => R[k]()); badges(); window.__cz && __cz(); }
+function badges() {
+  const n = S.det.filter((d) => sees(d.court) && inDet(d) && rcAlarm(d)).length; const b = $('#dotDet'); if (b) { b.hidden = !n; b.textContent = n; }
+  const u = me(); $('#who').innerHTML = `${K.icon('users')}<span><b>${esc(u.name)}</b><small>${esc(u.role)} · ${esc(u.court)}</small></span>`;
+}
+function highlight(sel) { const el = typeof sel === 'string' ? $(sel) : sel; if (!el) return; el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 2600); }
+document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+function userSheet() { K.sheet.open('Switch user', `<p class="small mut">Access follows each person's role and court. Try a Thurston officer opening a Walla Walla referral.</p>${D.USERS.map((u) => `<button class="li ubtn${u.id === S.user ? ' on' : ''}" data-u="${u.id}"><b>${esc(u.name)}</b><span class="small mut">${esc(u.role)} · ${esc(u.court)}</span></button>`).join('')}
+  <details class="how"><summary>Who can do what</summary><table class="t"><tr><th>Permission</th>${D.ROLES.map((r) => `<th class="tiny">${esc(r)}</th>`).join('')}</tr>${D.PERMS.map((p) => `<tr><td class="small">${esc(p[0])}</td>${p.slice(1).map((v) => `<td>${v ? K.icon('check') : ''}</td>`).join('')}</tr>`).join('')}</table></details>`);
+  $$('[data-u]').forEach((b) => b.onclick = () => { S.user = b.dataset.u; audit(`Signed in`, ''); K.sheet.close(); renderAll(); go(CUR); K.toast(`Now ${me().name}, ${me().role} (${me().court}).`, 'users'); }); }
+function moreSheet() { K.sheet.open('More', [['rules', 'County rules', 'split'], ['rep', 'Reports', 'live'], ['audit', 'Audit log', 'check'], ['req', 'What AOC asked', 'search']].map(([t, n, i]) => `<button class="li ubtn" data-mt="${t}">${K.icon(i)}<b>${n}</b></button>`).join(''));
+  $$('[data-mt]').forEach((b) => b.onclick = () => { K.sheet.close(); go(b.dataset.mt); }); }
+function boot() {
+  const ld = (p, t) => { $('#ldBar').style.width = p + '%'; if (t) $('#ldTxt').textContent = t; };
+  ld(30, 'Loading Washington court calendars…'); resetState();
+  Object.keys(R).forEach((k) => { const f = R[k]; R[k] = () => { f(); window.__cz && __cz(); }; });
+  ld(70, 'Applying county settings…');
+  const g = K.tabs((id) => { CUR = id; render(id); if (id === 'ref') { const r = S.refs.find((x) => x.id === S.curRef); if (r && sees(r.court)) audit(`Opened referral ${r.id}`, r.id); } $('.view.on').scrollTop = 0; });
+  go = (id) => g(id);
+  $('#who').onclick = userSheet; $('[data-more]').onclick = moreSheet; $('#bTour').onclick = () => startTour();
+  renderAll(); go('home'); ld(100, 'Ready'); setTimeout(() => $('#loader').classList.add('off'), 150);
+  const q = new URLSearchParams(location.search); let seen = false; try { seen = localStorage.getItem('jrdm_story') === '1'; } catch (e) {}
+  if (q.get('tab')) go(q.get('tab'));
+  if (!q.has('notour') && (q.has('tour') || !seen)) setTimeout(() => startTour(), 300);
+  window.__ready = true;
+}
+window.HUB = { S, go: (t) => go(t), reset: () => { resetState(); renderAll(); }, E, D };
+/* Story: drives the real app, one step at a time, with the shared StepNav controls (Next / Back / Auto-play / Skip). */
+const TOUR = { on: false, i: -1, gen: 0, nav: null, sel: null, raf: 0, cur: null, hurry: false };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function spot(sel, pad = 6) {
+  const sp = $('#spot'); TOUR.sel = sel; TOUR.pad = pad; const el = typeof sel === 'string' ? $(sel) : sel;
+  if (!el || !el.getClientRects().length) { sp.hidden = true; return; }
+  const sc = el.closest('.sheet .sh-b') || document.querySelector('.view.on'); const r = el.getBoundingClientRect();
+  const capH = ($('#tour .tcap') || { offsetHeight: 170 }).offsetHeight + 30; const room = innerHeight - capH; const top = 60;
+  if (r.top < top || r.bottom > room) { const want = r.height < room - top ? top + (room - top - r.height) / 2 : top; if (sc) sc.scrollTop += r.top - want; }
+  sp.hidden = false; if (!TOUR.raf) spotLoop();
+}
+function spotLoop() {
+  TOUR.raf = requestAnimationFrame(() => { TOUR.raf = 0; const sp = $('#spot'); if (!TOUR.on || sp.hidden) return; const s = TOUR.sel; const el = typeof s === 'string' ? $(s) : s;
+    if (el && el.isConnected && el.getClientRects().length) { const r = el.getBoundingClientRect(), p = TOUR.pad; sp.style.transform = `translate(${r.left - p}px,${r.top - p}px)`; sp.style.width = (r.width + p * 2) + 'px'; sp.style.height = (r.height + p * 2) + 'px'; }
+    spotLoop(); });
+}
+const as = (id) => { S.user = id; badges(); };
+const click = (sel) => { const b = $(sel); if (b) b.click(); return !!b; };
+const setVal = (sel, v) => { const el = $(sel); if (!el) return; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
+function adv(min) { S.now = new Date(+S.now + min * E.MIN); }
+
+/* Each step: t = caption, run(fast) = what happens. In fast mode (replaying earlier steps for Back) no waits. */
+const pause = async (ms) => { const end = Date.now() + ms; while (Date.now() < end && !TOUR.hurry) await sleep(40); };
+const STEPS = [
+  { t: "Washington's juvenile courts still track youth in a 20-year-old system, with many legal deadlines kept by hand. Here is how one statewide system handles two youth: Maya, from referral to the day her record is destroyed, and Dante, through detention. Rachel is an intake officer in the joint Walla Walla and Columbia court.",
+    run: async (f) => { as('u1'); go('home'); spot('#queueCard'); } },
+  { t: 'Maya T., 15, was referred for shoplifting. Her court screens referrals in 3 judicial days, not the state default of 10, so her deadline is Monday, January 4 at 5 PM. New Year\'s Day and the weekend are not counted.',
+    run: async (f) => { spot('#q-R-26-4471', 3); } },
+  { t: 'Who is she? The police wrote "Maya Torres". The statewide person index finds "Mya Torres-Lopez", same birthday, with a 2023 truancy case. The system explains the match, and Rachel confirms it. It never links on its own.',
+    run: async (f) => { const g = TOUR.gen; S.curRef = 'R-26-4471'; go('ref'); spot('#idCard'); if (!f) await pause(2200); click('#bLink'); spot(innerWidth < 700 ? '#idCard tr.best' : '#idCard'); } },
+  { t: 'Her statewide history has no earlier offense, and third-degree theft is a gross misdemeanor. State law says that case must go to diversion, not to court. The system shows the rule and will not route it the other way.',
+    run: async (f) => { spot('#decCard'); } },
+  { t: 'Rachel routes it. A diversion agreement is opened, and a diversion record goes to the statewide data feed. That connection is simulated here; the message is the real content it would carry.',
+    run: async (f) => { click('[data-route="Diversion"]'); spot('#evCard'); } },
+  { t: 'Years ahead: once she completes diversion and turns 18, the law says her record is destroyed within 90 days, with no hearing. The date is worked out now and listed on the report AOC uses each quarter.',
+    run: async (f) => { go('rec'); spot('#caseCard'); } },
+  { t: 'Now detention. Dante K., 16, was booked in Thurston County at 4:10 PM on Thursday, December 31. Marcus, a detention officer, sees three legal clocks that started at booking.',
+    run: async (f) => { as('u2'); S.curDet = 'R-26-3110'; go('det'); spot('#clockCard'); } },
+  { t: '72 hours would be Sunday. But that clock skips weekends and court holidays, and Friday is New Year\'s Day. So the charges must be filed, or Dante released, by Wednesday, January 6 at 4:10 PM.',
+    run: async (f) => { spot('#clk-info', 4); } },
+  { t: 'Sam, Thurston\'s intake officer, confirms Dante\'s identity, which brings in his 2025 adjudication, and sends the referral to the prosecutor for a charging decision. When the charges are filed, the case opens in the superior court system, SC-CMS, with no retyping (simulated connection).',
+    run: async (f) => { const g = TOUR.gen; as('u4'); S.curRef = 'R-26-3110'; go('ref'); click('#bLink'); if (!f) await pause(1400); click('[data-route="Prosecutor"]'); spot('#evCard'); } },
+  { t: 'Later that evening Dante is put in his room after a fight. The law asks for a visual check at least every 15 minutes. Marcus records each one, and a late check would turn the screen red and stay on the record.',
+    run: async (f) => { as('u2'); go('det'); adv(50); click('#rcStart'); adv(14); click('#rcCheck'); adv(15); click('#rcCheck'); spot('#rcCard'); } },
+  { t: 'At 4 hours the law requires a reason, a plan to bring him back, and the superintendent\'s sign-off. Marcus can\'t give it. Pat, the superintendent, writes the plan and authorizes 4 more hours, on time.',
+    run: async (f) => { const g = TOUR.gen; for (let k = 0; k < 14; k++) { adv(15); click('#rcCheck'); } adv(1); render('det'); spot('#rcCard');
+      if (!f) await pause(2600); as('u6'); render('det'); const p = $('#rcPlan'); if (p) p.value = 'Return to unit B after a calm talk with his counselor'; click('#rcAuth'); spot('#rcCard'); } },
+  { t: 'Every county works a little differently. Dana, the Walla Walla court administrator, moves sealing hearings to the 1st Monday. Jordan P.\'s hearing moves from November 17 to December 6, 2027 by itself. Courts change settings, not code.',
+    run: async (f) => { const g = TOUR.gen; as('u3'); S.changes = []; go('rules'); if (!f) await pause(1500); const n = $('#sSealN'), w = $('#sSealW'); if (n && w) { n.value = '1'; w.value = '1'; n.dispatchEvent(new Event('change', { bubbles: true })); } spot(innerWidth < 700 ? '#chgOut' : '#setCard'); } },
+  { t: 'Access follows each person\'s court. Sam, in Thurston, tries to open Maya\'s referral and is blocked. The attempt is logged. Each court sees only its own log, and AOC sees counts, not names.',
+    run: async (f) => { const g = TOUR.gen; as('u4'); S.curRef = 'R-26-4471'; go('ref'); if (!f) await pause(1600); go('audit'); spot('#auditCard tr:nth-child(2)'); } },
+  { t: 'That is the job: the right deadline, the right rule and the right access for every youth, in every county. Now try it yourself. "What AOC asked" lists each capability with a Show me button.',
+    run: async (f) => { $('#spot').hidden = true; as('u1'); go('req'); } },
+];
+async function settle() { if (TOUR.cur) { TOUR.hurry = true; try { await TOUR.cur; } catch (e) { console.error(e); } TOUR.hurry = false; TOUR.cur = null; } }
+async function playStep(i) {
+  const g = ++TOUR.gen; TOUR.i = i; $('#tTxt').textContent = STEPS[i].t; $('#tBar').style.width = ((i + 1) / STEPS.length * 100) + '%'; K.sheet.close();
+  TOUR.nav.at(i); TOUR.cur = STEPS[i].run(false); await TOUR.cur; TOUR.cur = null; await sleep(450); if (g === TOUR.gen && TOUR.on) TOUR.nav.done();
+}
+async function jump(i) {
+  await settle(); // a step left early finishes its action first, so the story state always matches the captions
+  if (i <= TOUR.i) { TOUR.gen++; resetState(); renderAll(); for (let k = 0; k < i; k++) await STEPS[k].run(true); }
+  else for (let k = TOUR.i + 1; k < i; k++) await STEPS[k].run(true);
+  playStep(i);
+}
+function startTour() {
+  if (TOUR.on) return; K.sheet.close(); resetState(); renderAll(); TOUR.on = true; TOUR.i = -1; $('#tour').hidden = false; document.body.classList.add('touring');
+  if (TOUR.nav) TOUR.nav.destroy(); $('#tNav').innerHTML = '';
+  TOUR.nav = StepNav({ mount: $('#tNav'), count: STEPS.length, go: (i) => jump(i), finish: () => endTour(true), skip: () => endTour(false), text: (i) => STEPS[i].t, skipButton: true, tap: $('#tTxt'), theme: 'dark', accent: '#7cc4ff', lastLabel: 'Try it' });
+  jump(0);
+}
+async function endTour(finished) {
+  await settle(); TOUR.on = false; TOUR.gen++; $('#tour').hidden = true; document.body.classList.remove('touring'); $('#spot').hidden = true; if (TOUR.nav) { TOUR.nav.destroy(); TOUR.nav = null; }
+  try { localStorage.setItem('jrdm_story', '1'); } catch (e) {}
+  resetState(); renderAll(); go(finished ? 'req' : 'home');
+  K.toast(finished ? 'Fresh sample data loaded. Rachel Ortiz, intake, Walla Walla and Columbia.' : 'Story skipped. You are Rachel Ortiz, intake officer. Watch it any time from the top bar.', 'check');
+}
+window.__T = { steps: STEPS.length, jump: (i) => { if (!TOUR.on) startTour(); return jump(i); }, state: () => S, end: () => endTour(true) };
+boot();
 </script>
 </body>
 </html>
