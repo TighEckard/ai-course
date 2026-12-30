@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nature-based prevention value explorer · Kalimba</title><meta name="robots" content="noindex">
+<style>:root{--ink:#16231d;--mut:#5a6862;--line:#dde5e0;--bg:#f4f7f5;--acc:#1f7a4d;--c1:#1f7a4d;--c2:#4f9bd9;--c3:#e3a83b;--neg:#c0533b}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}.top b{font-size:17px}.sub{display:block;color:var(--mut);font-size:12.5px}.topr{display:flex;gap:8px;align-items:center}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f0d58a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ghost{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--ink)}.ghost.sm{padding:5px 9px;font-size:12.5px}
+.tabs{display:flex;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mut);font-weight:600;white-space:nowrap}.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+main{padding:14px;max-width:1320px;margin:0 auto}.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;align-items:start}.main{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:sticky;top:52px;max-height:calc(100vh - 64px);overflow:auto;scroll-margin-top:60px}
+.panel h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}.panel h3:first-child{margin-top:0}
+.panel label{display:block;font-size:13.5px;margin:0 0 9px}.panel select{width:100%;margin-top:3px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff}.panel input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:flex!important;gap:7px;align-items:flex-start}.chk input{margin-top:3px;accent-color:var(--acc)}
+.mx{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}.mx.on{border-color:var(--acc);background:#f1f8f4}.mx .h{display:flex;gap:7px;align-items:flex-start}.mx .h input{margin-top:3px;accent-color:var(--acc)}
+.mx .q{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:22px;color:var(--mut);font-size:12.5px}.mx .q input{width:90px;padding:4px;border:1px solid var(--line);border-radius:6px}
+.tab{display:none}.tab.on{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:15.5px}.card h3 small{font-weight:400;color:var(--mut);font-size:12.5px}
+.muted{color:var(--mut)}.sm{font-size:12.5px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:700;line-height:1.15}.kpi .s{font-size:12px;color:var(--mut)}.kpi.hl{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.plain{background:#f1f8f4;border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0 0}
+.bar{display:grid;grid-template-columns:minmax(120px,34%) 1fr 128px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.trk{position:relative;height:18px;background:#eef3f0;border-radius:4px}.trk i{position:absolute;top:0;bottom:0;border-radius:4px}.trk .rg{position:absolute;top:7px;height:4px;background:rgba(0,0,0,.45);border-radius:2px}
+.bar .n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.trk .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:#8a9a92}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:5px 6px}td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+.st{display:inline-block;width:22px;text-align:center;border-radius:5px;font-weight:700;font-size:12px}.st.A{background:#dff3e6;color:#17663a}.st.B{background:#e5eefb;color:#2c5aa0}.st.C{background:#fdebd8;color:#9a4d12}
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;margin:6px 0 12px}.ch div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;position:relative;background:#fbfdfc}.ch div b{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.ch div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:#8a9a92;font-weight:700}.chh{font-weight:700;margin:10px 0 2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.req{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:4px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:10px;border-radius:2px;display:inline-block}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px 14px 28px}.phone-only{display:none}.setl{background:var(--acc);color:#fff;text-decoration:none;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-weight:600;text-align:center}
+.mini{display:none}
+/* intro */
+.intro{position:fixed;inset:0;z-index:50;background:#0f1c16;color:#fff;display:flex;flex-direction:column}.in-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}.brand{font-weight:700}
+.ghost.dk{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.cap{max-width:760px;margin:0 auto 22px;padding:14px 18px;background:rgba(15,28,22,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;width:calc(100% - 24px)}.cap p{margin:0;font-size:18px;text-align:center}.kick{text-align:center;font-size:12px;color:#9fc9b2;margin-bottom:4px;letter-spacing:.05em;text-transform:uppercase}
+.node{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;text-align:center;font-size:14px;transition:all .8s;min-width:120px;background:#1a2b23;z-index:2}.node b{display:block;font-size:19px;color:#ffd27a}.node.dim{opacity:.25}
+.node.pay{border-color:#ffb08a}.node.nat{border-color:#7fe0a8;background:#1d3a2b}
+svg.flows{position:absolute;inset:0;width:100%;height:100%}svg.flows path{fill:none;stroke-linecap:round;transition:stroke-width .8s,opacity .8s}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.panel{position:static;max-height:none}.grid .main{order:-1}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.ch{grid-template-columns:1fr 1fr}.ch div:not(:last-child)::after{display:none}
+ .phone-only{display:block}.sub{display:none}.top{flex-wrap:wrap}main{padding:10px}.cap p{font-size:16px}.bar{grid-template-columns:104px 1fr 96px;font-size:12.5px}
+ body.on-sum .mini{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#16231d;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}footer{padding-bottom:70px}.node{min-width:0;max-width:44%;font-size:12px;padding:6px 8px}.node b{font-size:15px}}
+@media (max-width:520px){.kpi .v{font-size:20px}.badge{font-size:11px}}
+
+.cards{display:none}.evc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;display:grid;gap:3px}.capn{color:var(--neg);font-size:12px}
+.mini.hide{opacity:0;pointer-events:none}.mini{transition:opacity .2s}
+.oc{display:grid;grid-template-columns:minmax(150px,30%) 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13.5px}.oc b{font-size:14px}
+@media (max-width:900px){#evtab table{display:none}.cards{display:block}#evtab.tw{overflow:visible}.oc{grid-template-columns:1fr}}
+
+.stage.tiny .node{font-size:11px;padding:3px 8px;min-width:0}.stage.tiny .node b{font-size:13px}
+</style></head><body class="on-sum">
+<div id="intro" class="intro" role="dialog" aria-label="Introduction">
+ <div class="in-top"><span class="brand">Nature-based prevention: who pays, who benefits</span><button id="skip" class="ghost dk">Skip intro</button></div>
+ <div class="stage" id="stage" aria-hidden="true"></div>
+ <div class="cap"><div class="kick" id="kick"></div><p id="captxt"></p><div id="navmount"></div></div>
+</div>
+<header class="top"><div><b>Nature-based prevention value explorer</b><span class="sub">Real terms, present values · Prototype by Kalimba for the Nature Towns and Cities and The Crown Estate study · Green Book and ENCA consistent</span></div>
+ <div class="topr"><span class="badge">Illustrative values, not evidence</span><button id="replay" class="ghost sm">Replay intro</button></div></header>
+<nav class="tabs" id="tabs" role="tablist">
+ <button data-t="sum" aria-selected="true">Value</button><button data-t="who">Who pays, who benefits</button><button data-t="chain">Logic chains</button><button data-t="sens">Uncertainty</button><button data-t="coi">Cost of not investing</button><button data-t="ev">Evidence register</button><button data-t="req">Brief checklist</button></nav>
+<main>
+<div class="grid">
+<aside class="panel" id="ctl">
+ <h3>Place</h3>
+ <label>Case study<select id="place"></select></label>
+ <p class="muted sm" id="placenote"></p>
+ <h3>Interventions and scale</h3>
+ <div id="mix"></div>
+ <h3>Appraisal settings</h3>
+ <label>Appraisal period<select id="years"><option value="30">30 years</option><option value="60">60 years (long-lived assets such as trees)</option></select></label>
+ <label class="chk"><input type="checkbox" id="healthRate" checked> Discount health effects at 1.5% (Green Book)</label>
+ <label>Optimism bias on capital costs: <b id="obv">25%</b><input type="range" id="ob" min="0" max="0.6" step="0.05" value="0.25"></label>
+ <label>Share of people reached by two schemes that give the same benefit (their benefit is counted once): <b id="ovv">30%</b><input type="range" id="overlap" min="0" max="0.8" step="0.05" value="0.3"></label>
+ <label class="chk"><input type="checkbox" id="equity"> Apply distributional weights to wellbeing values in deprived places (shown next to the unweighted result)</label>
+</aside>
+<div class="main">
+ <a href="#ctl" class="phone-only setl">Change place, interventions and settings ↓</a>
+ <section id="t-sum" class="tab on">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h3>Present value of benefits, by kind</h3><div id="catbars"></div><p class="plain" id="plain"></p></div>
+  <div class="two"><div class="card"><h3>By theme</h3><div id="themebars"></div></div><div class="card"><h3>Strength of the evidence behind the value</h3><div id="strbars"></div><p class="muted sm">A: strong (official values or robust UK studies). B: moderate (good studies, transferred). C: weak (few studies or qualitative); reported, but never claimed as cashable: a weak cashable value is counted as non-cashable instead.</p></div></div>
+  <div class="card"><h3>Double counting removed</h3><div id="adj"></div></div>
+ </section>
+ <section id="t-who" class="tab"><div class="card"><h3>Who pays and who benefits <small>present values</small></h3><div id="whobars"></div><p class="plain" id="whotxt"></p></div>
+  <div class="card"><h3>Benefits by organisation and kind</h3><div id="whotab" class="tw"></div></div></section>
+ <section id="t-chain" class="tab"><div class="card"><h3>Natural capital logic chains <small>asset → ecosystem service → benefit → value</small></h3><div id="chains"></div><p class="muted sm">In the study each link is tied to an indicator from Natural England's Natural Capital Indicators (NERR076), so the value can be tracked as the asset changes.</p></div></section>
+ <section id="t-sens" class="tab"><div class="card"><h3>What moves the answer most <small>each value set to its low and high end</small></h3><div id="tornado"></div></div>
+  <div class="card"><h3>Ranges <small>500 runs, every value drawn between its low and high</small></h3><div id="unc"></div></div></section>
+ <section id="t-coi" class="tab"><div class="card"><h3>What not investing costs <small>the harm this mix would prevent, for the brief's first question</small></h3><div id="coi"></div></div></section>
+ <section id="t-ev" class="tab"><div class="card"><h3>Evidence register <small>illustrative values; the study replaces each with sourced evidence</small></h3><div id="evtab" class="tw"></div><div class="row"><button id="dl" class="ghost">Download workbook (CSV)</button></div></div></section>
+ <section id="t-req" class="tab"><div class="card"><h3>What the brief asks for, and where to see it</h3><div id="reqs"></div></div></section>
+</div></div>
+</main>
+<div id="mini" class="mini"></div>
+<footer>Prototype by Kalimba LLC for the Study on the Economic Value of Nature-Based Prevention (closing 15 January 2027). All values are illustrative placeholders to show the method; they are not estimates and do not come from the case-study projects.</footer>
+<script>/* Illustrative unit values for the demo. NOT evidence: the study replaces every number with values from the evidence review
+   (published valuations, benefit transfer, case-study data), each with a source and an evidence-strength rating. */
+window.NV_DATA=(function(){
+const CAT={cash:'Cashable saving',non:'Non-cashable saving',wide:'Wider economic and wellbeing value'};
+const WHO={NHS:'NHS England and providers',DHSC:'DHSC and public health',LA:'Local authorities',WAT:'Water companies',INS:'Households and insurers',EMP:'Employers',DWP:'DWP',SCH:'Schools',RES:'Residents and communities',SOC:'Society (carbon, biodiversity)',DEV:'Housing developers and providers'};
+const THEME={health:'Health and wellbeing',climate:'Climate resilience',edu:'Educational benefits',env:'Environmental benefits',work:'Place, employment and productivity'};
+// pathway: [id, label, theme, category, beneficiary, low, central, high (annual £ per unit), strength (A strong, B moderate, C weak), method, overlap group, health discounting?, logic chain [service, benefit], ramp years]
+const INT=[
+ {id:'trees',name:'Street trees and urban forest',unit:'trees',q:2000,capex:1200,opex:25,life:40,payer:'LA',
+  p:[['aq','Cleaner air: fewer respiratory admissions','health','non','NHS',2,8,15,'B','Avoided health costs per tonne of pollutant removed (damage costs)','air',0,['Pollutant removal by canopy','Fewer respiratory illnesses'],10],
+     ['heat','Cooler streets: fewer heat-related admissions','climate','non','NHS',1,3,8,'C','Avoided heat-related admissions and deaths, benefit transfer','heat',0,['Shade and evaporative cooling','Less heat stress'],10],
+     ['storm','Rain intercepted: less load on drains','climate','cash','WAT',2,4,8,'B','Avoided drainage treatment and capacity costs','water',0,['Rainfall interception','Lower surface water runoff'],10],
+     ['amen','Greener streets residents value','env','wide','RES',10,20,40,'B','Hedonic property value studies, benefit transfer','amenity',0,['Visual amenity, shade','Higher local quality of life'],8],
+     ['co2','Carbon stored','env','wide','SOC',3,5,9,'A','Government carbon values per tonne','carbon',0,['Carbon sequestration','Lower net emissions'],15]]},
+ {id:'park',name:'Urban parks and green infrastructure',unit:'hectares improved',q:10,capex:250000,opex:15000,life:30,payer:'LA',
+  p:[['pa','More physical activity: lower disease risk','health','non','NHS',4000,9000,18000,'B','Avoided NHS treatment costs from more activity (cost-of-illness studies)','activity',0,['Accessible, attractive green space','More walking and play'],2],
+     ['mh','Better mental wellbeing','health','wide','RES',12000,25000,50000,'B','Wellbeing valuation (WELLBY) per visit, benefit transfer','mental',1,['Contact with nature','Lower stress, better mood'],2],
+     ['mhc','Fewer mental health treatments','health','non','NHS',1000,3000,6000,'C','Avoided GP and talking-therapy costs','mentalcost',0,['Contact with nature','Less anxiety and depression'],3],
+     ['prod','Fewer sick days','work','wide','EMP',500,2000,4000,'C','Sickness absence costs avoided, benefit transfer','prod',0,['Healthier workforce nearby','Lower sickness absence'],3],
+     ['edu','Outdoor learning and fewer lost school days','edu','wide','SCH',200,800,2000,'C','Attendance and attainment studies (weak, mostly qualitative)','edu',0,['Space for outdoor learning','Better attention and attendance'],3]]},
+ {id:'suds',name:'Urban sustainable drainage (SuDS) and rain gardens',unit:'hectares drained',q:20,capex:180000,opex:3000,life:40,payer:'LA',
+  p:[['fld','Less surface water flooding of homes and roads','climate','wide','INS',3000,6000,12000,'B','Expected annual damage avoided (depth-damage curves)','flood',0,['Water stored and slowed','Fewer flooded properties'],1],
+     ['hwy','Fewer highway flood repairs','climate','cash','LA',300,1000,2000,'C','Local authority repair and response costs','floodla',0,['Water stored and slowed','Less highway damage'],1],
+     ['sew','Deferred sewer upgrades','climate','cash','WAT',2000,5000,9000,'B','Avoided sewer capacity investment (water company plans)','water',0,['Less water entering sewers','Spare network capacity'],1],
+     ['ram','Planted streets residents value','env','wide','RES',500,2000,4000,'C','Hedonic and stated preference, benefit transfer','amenity',0,['Planted, greener streets','Higher local quality of life'],2]]},
+ {id:'gsp',name:'Green social prescribing and ecotherapy',unit:'participants a year',q:600,capex:0,opex:450,life:10,payer:'NHS',
+  p:[['gp','Fewer GP appointments','health','non','NHS',50,120,200,'B','Avoided GP consultations, programme evaluations','mentalcost',0,['Supported time in nature','Better self-managed health'],1],
+     ['wb','Wellbeing gain for participants','health','wide','RES',800,1800,3500,'B','Wellbeing valuation (WELLBY) from programme evaluations','mental',1,['Supported time in nature','Higher life satisfaction'],1],
+     ['ben','Some return to work: earnings and output gained','work','wide','RES',0,300,900,'C','Earnings gains from employment outcomes, net of benefit transfers (weak evidence)','work',0,['Confidence and routine','Moves towards work'],1],
+     ['gpr','Fewer prescriptions','health','cash','NHS',10,40,90,'C','Medication costs avoided (weak evidence)','meds',0,['Supported time in nature','Less reliance on medication'],1]]},
+ {id:'river',name:'Urban river restoration and wetland creation',unit:'km restored',q:3,capex:900000,opex:10000,life:40,payer:'LA',
+  p:[['rfl','Flood damage avoided','climate','wide','INS',15000,40000,80000,'B','Expected annual damage avoided','flood',0,['More room for water','Lower flood peaks'],2],
+     ['rec','Recreation and wellbeing','health','wide','RES',30000,60000,120000,'B','Recreation visit values, benefit transfer','mental',0,['Accessible riverside','More visits and activity'],3],
+     ['wq','Cleaner water','env','cash','WAT',3000,10000,20000,'C','Avoided treatment costs','wq',0,['Natural filtration','Better water quality'],3],
+     ['bio','Biodiversity gain','env','wide','SOC',5000,15000,30000,'C','Biodiversity unit prices (indicative)','bio',0,['Restored habitat','More species'],5]]},
+ {id:'nfm',name:'Urban natural flood management (incl. beavers)',unit:'properties protected',q:300,capex:8000,opex:80,life:30,payer:'LA',
+  p:[['nfl','Flood damage avoided','climate','wide','INS',400,900,2000,'B','Expected annual damage avoided per property','flood',0,['Water slowed upstream','Fewer flooded homes'],2],
+     ['nmh','Less flood-related mental ill health','health','non','NHS',50,120,300,'B','Mental health costs after flooding avoided','floodmh',0,['Fewer flooded homes','Less trauma and anxiety'],2],
+     ['ner','Lower emergency response costs','climate','cash','LA',20,60,150,'C','Local authority response and recovery costs','floodla',0,['Fewer flood events','Less emergency response'],2]]},
+ {id:'comm',name:'Community nature programmes',unit:'volunteers a year',q:400,capex:0,opex:300,life:10,payer:'LA',
+  p:[['cwb','Volunteer wellbeing','health','wide','RES',400,900,1800,'B','Volunteering wellbeing values (WELLBY)','mental',1,['Volunteering outdoors','Higher life satisfaction'],1],
+     ['lon','Less loneliness: lower care demand','health','non','LA',50,150,350,'C','Avoided social care and health costs from loneliness','lonely',0,['Social contact','Less isolation'],1],
+     ['skl','Skills and employability','work','wide','RES',30,100,250,'C','Skills gains valued by wage returns (weak)','skills',0,['Practical skills','Better job prospects'],1]]},
+ {id:'regen',name:'Nature-based neighbourhood regeneration',unit:'homes in area',q:3000,capex:600,opex:15,life:30,payer:'DEV',
+  p:[['rpa','More walking and active travel','health','non','NHS',8,20,40,'C','Avoided treatment costs from activity','activity',0,['Green routes and streets','More active travel'],3],
+     ['rmh','Neighbourhood wellbeing','health','wide','RES',25,60,120,'C','Wellbeing valuation, benefit transfer','mental',1,['Greener neighbourhood','Better mood and pride in place'],3],
+     ['rhv','Neighbourhood desirability','work','wide','DEV',30,90,180,'C','Hedonic property value studies (part transfer, not additive with amenity)','amenity',0,['Greener neighbourhood','Higher demand for homes'],3],
+     ['rht','Cooler homes in heatwaves','climate','non','NHS',2,5,12,'C','Heat-related health costs avoided','heat',0,['Shade and cooling','Less heat stress'],5]]}];
+// Case studies from the ITT's longlist. Scales here are illustrative examples, NOT project data.
+const PLACES=[
+ {id:'ports',name:'Portsmouth: Cool Spaces Network',dep:1.15,flood:0.8,heat:1.4,mix:{trees:1500,park:6}},
+ {id:'birm',name:'Birmingham: Urban Forest Masterplan',dep:1.25,flood:1.0,heat:1.2,mix:{trees:5000,regen:4000}},
+ {id:'bcp',name:'Bournemouth, Christchurch and Poole: Urban Forest',dep:0.95,flood:1.0,heat:1.2,mix:{trees:3000}},
+ {id:'plym',name:'Plymouth: ecotherapy and flood mitigation (beavers)',dep:1.10,flood:1.4,heat:0.9,mix:{gsp:500,nfm:250,comm:300}},
+ {id:'isl',name:'Islington: Parks for Health and Highway Greening',dep:1.25,flood:1.0,heat:1.3,mix:{park:8,gsp:400,trees:1200,suds:6}},
+ {id:'manc',name:'Manchester: CyanLines (active travel and greening)',dep:1.20,flood:1.1,heat:1.1,mix:{trees:2500,regen:3000,suds:10}},
+ {id:'wlrp',name:'West London Regional Park (incl. Ealing Beaver Project)',dep:1.05,flood:1.5,heat:1.1,mix:{river:4,nfm:400,park:20,trees:2000}}];
+return {CAT,WHO,THEME,INT,PLACES};
+})();
+</script><script>/* Valuation engine: Green Book style present values, overlap rules, uncertainty, sensitivity. Runs in browser and node. */
+(function(root){
+const D=root.NV_DATA;
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function tri(r,lo,c,hi){const u=r();if(hi<=lo)return c;const f=(c-lo)/(hi-lo);return u<f?lo+Math.sqrt(u*(hi-lo)*(c-lo)):hi-Math.sqrt((1-u)*(hi-lo)*(hi-c))}
+// Green Book discount factors: 3.5% to year 30, 3.0% years 31-75; health effects 1.5% then 1.29%
+function df(t,health,o){const a=health&&o.healthRate?[0.015,0.0129]:[0.035,0.03];let f=1;for(let y=1;y<=t;y++)f/=1+(y<=30?a[0]:a[1]);return f}
+// value of one pathway in a year, before discounting
+function flow(p,q,val,place,o,t){const ramp=Math.max(1,p[13]||1);return q*val*placeMult(p,place,o)*Math.min(1,t/ramp)}
+function placeMult(p,place,o){if(!place)return 1;let m=1;
+ if(p[2]==='health')m*=place.dep;if(p[10]==='flood'||p[10]==='floodla'||p[10]==='floodmh')m*=place.flood;if(p[10]==='heat')m*=place.heat;
+ if(o.equity&&p[11])m*=1+0.6*(place.dep-1); // optional distributional weight, on wellbeing values only (shown next to the unweighted result)
+ return m}
+// Annual value stream of one pathway for one intervention scale; returns PV
+function pvPath(it,p,q,val,place,o){const T=o.years,d=o.delay||0;let pv=0;for(let t=1;t<=T;t++)pv+=flow(p,q,val,place,o,t)*df(t+d,p[11],o);return pv}
+function costFlow(it,q,o,t){let c=t===0?q*it.capex*(1+o.ob):q*it.opex;if(t>0&&it.capex&&t%it.life===0&&t<o.years)c+=q*it.capex*(1+o.ob);return c}
+function pvCost(it,q,o){const d=o.delay||0;let pv=0;for(let t=0;t<=o.years;t++)pv+=costFlow(it,q,o,t)*df(t+d,0,o);return pv}
+// o: {mix:{id:qty}, place, years, ob, overlap, healthRate, equity, draw(fn)|null, scale:{pathId:mult}}
+function evaluate(o,pick){
+ const rows=[];let costs=[];
+ for(const it of D.INT){const q=o.mix[it.id]||0;if(!q)continue;
+  costs.push({id:it.id,name:it.name,payer:it.payer,pv:pvCost(it,q,o)});
+  for(const p of it.p){let v=pick?pick(it,p):(p[5]+p[6]+p[7])/3;if(o.scale&&o.scale[p[0]]!=null)v=o.scale[p[0]];
+   const down=p[3]==='cash'&&p[8]==='C'; // weak evidence: never claimed as cashable, counted as non-cashable
+   rows.push({int:it.id,intName:it.name,id:p[0],label:p[1],theme:p[2],cat:down?'non':p[3],down,val:v,q,who:p[4],strength:p[8],method:p[9],group:p[10],pv:pvPath(it,p,q,v,o.place,o),adj:0})}}
+ // overlap rule: same benefit group from two or more interventions in the same place -> keep the largest in full,
+ // reduce the others by the overlap factor (same people, same pathway, counted once)
+ const groups={};rows.forEach(r=>(groups[r.group]=groups[r.group]||[]).push(r));
+ const adjustments=[];
+ for(const g in groups){const rs=groups[g].filter(r=>r.pv>0);const ints=new Set(rs.map(r=>r.int));if(ints.size<2)continue;
+  rs.sort((a,b)=>b.pv-a.pv);const top=rs[0];
+  rs.slice(1).forEach(r=>{if(r.int===top.int)return;const cut=r.pv*o.overlap;r.adj=-cut;adjustments.push({group:g,label:r.label,int:r.intName,cut,keep:top.intName})})}
+ rows.forEach(r=>r.net=r.pv+r.adj);
+ const sum=f=>rows.reduce((t,r)=>t+(f(r)?r.net:0),0);
+ const B=sum(()=>1),C=costs.reduce((t,c)=>t+c.pv,0);
+ const by=(k)=>{const m={};rows.forEach(r=>m[r[k]]=(m[r[k]]||0)+r.net);return m};
+ return {rows,costs,B,C,npv:B-C,bcr:C?B/C:0,cat:by('cat'),theme:by('theme'),who:by('who'),adjustments,str:by('strength')};
+}
+function uncertainty(o,n){const out=[];for(let k=0;k<n;k++){const r=rng(17+k*7919);const e=evaluate(o,(it,p)=>tri(r,p[5],p[6],p[7]));out.push(e)}
+ const q=(a,p)=>{const s=a.slice().sort((x,y)=>x-y);const i=(s.length-1)*p,l=Math.floor(i),h=Math.ceil(i);return s[l]+(s[h]-s[l])*(i-l)};
+ const pick=f=>{const a=out.map(f);return [q(a,.1),q(a,.5),q(a,.9)]};
+ return {B:pick(e=>e.B),bcr:pick(e=>e.bcr),npv:pick(e=>e.npv),cat:Object.fromEntries(Object.keys(D.CAT).map(c=>[c,pick(e=>e.cat[c]||0)])),pBCR1:out.filter(e=>e.bcr>1).length/n}}
+function tornado(o){const base=evaluate(o).B,res=[];
+ for(const it of D.INT){if(!o.mix[it.id])continue;for(const p of it.p){const lo=evaluate(Object.assign({},o,{scale:{[p[0]]:p[5]}})).B,hi=evaluate(Object.assign({},o,{scale:{[p[0]]:p[7]}})).B;res.push({label:p[1],int:it.name,lo:lo-base,hi:hi-base})}}
+ return res.sort((a,b)=>(b.hi-b.lo)-(a.hi-a.lo))}
+// yearly flows for the workbook: undiscounted benefits by kind (after overlap), costs, discount factors
+function yearly(o,e){const out=[];for(let t=0;t<=o.years;t++){const y={t,dfStd:df(t,0,o),dfHealth:df(t,1,o),cost:0,cash:0,non:0,wide:0};
+ for(const it of D.INT){const q=o.mix[it.id]||0;if(q)y.cost+=costFlow(it,q,o,t)}
+ if(t>0)for(const r of e.rows){const it=D.INT.find(i=>i.id===r.int),p=it.p.find(x=>x[0]===r.id);const k=r.pv?r.net/r.pv:1;y[r.cat]+=flow(p,r.q,r.val,o.place,o,t)*k}
+ out.push(y)}return out}
+// present value of the benefits that would be lost during a wait of d years (harm not prevented in the meantime)
+function forgone(o,e,d){let s=0;for(const r of e.rows){const it=D.INT.find(i=>i.id===r.int),p=it.p.find(x=>x[0]===r.id);const k=r.pv?r.net/r.pv:1;for(let t=1;t<=Math.min(d,o.years);t++)s+=flow(p,r.q,r.val,o.place,o,t)*k*df(t,p[11],o)}return s}
+root.NV={evaluate,uncertainty,tornado,df,pvCost,yearly,placeMult,forgone};
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>(function(){
+const D=window.NV_DATA,V=window.NV,$=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const GRP={air:'cleaner air',heat:'cooler places',water:'less water in sewers and drains',amenity:'nicer streets and homes nearby',carbon:'carbon stored',activity:'more physical activity',mental:'mental wellbeing',mentalcost:'fewer mental health treatments',prod:'fewer sick days',edu:'school benefits',flood:'flood damage avoided',floodla:'council flood response',wq:'cleaner water',bio:'biodiversity',floodmh:'mental health after floods',work:'return to work',meds:'fewer prescriptions',lonely:'less loneliness',skills:'skills'};
+const CATC={cash:'#1f7a4d',non:'#4f9bd9',wide:'#e3a83b'};
+const THC={health:'#1f7a4d',climate:'#4f9bd9',edu:'#9b6dd6',env:'#7aa84a',work:'#e3a83b'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmt(v,sign){const a=Math.abs(v),s=v<0?'−':(sign&&v>0?'+':'');if(a>=1e6)return s+'£'+(a/1e6).toFixed(a>=1e8?0:1)+'m';if(a>=1e3)return s+'£'+Math.round(a/1e3)+'k';return s+'£'+Math.round(a)}
+const r2=x=>x.toFixed(2);const pc=x=>x>0&&x<.005?'under 1%':Math.round(x*100)+'%';const SG=w=>w==='DWP';
+const st={place:'wlrp',mix:{},years:30,ob:0.25,overlap:0.3,healthRate:true,equity:false,custom:false};
+function placeObj(){return D.PLACES.find(p=>p.id===st.place)}
+function opts(){return {mix:st.mix,place:placeObj(),years:st.years,ob:st.ob,overlap:st.overlap,healthRate:st.healthRate,equity:false}}
+const lc=n=>/^[A-Z]{2,}/.test(n)?n:n.charAt(0).toLowerCase()+n.slice(1);
+function setPlace(id){st.place=id;st.mix=Object.assign({},placeObj().mix);st.custom=false;buildMix()}
+// controls
+function buildCtl(){$('#place').innerHTML=D.PLACES.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('#place').value=st.place;
+ $('#place').onchange=e=>{setPlace(e.target.value);render()};
+ $('#years').onchange=e=>{st.years=+e.target.value;render()};$('#healthRate').onchange=e=>{st.healthRate=e.target.checked;render()};$('#equity').onchange=e=>{st.equity=e.target.checked;render()};
+ $('#ob').oninput=e=>{st.ob=+e.target.value;$('#obv').textContent=Math.round(st.ob*100)+'%';render()};
+ $('#overlap').oninput=e=>{st.overlap=+e.target.value;$('#ovv').textContent=Math.round(st.overlap*100)+'%';render()};buildMix()}
+function buildMix(){$('#mix').innerHTML=D.INT.map(it=>{const q=st.mix[it.id]||0;return `<div class="mx${q?' on':''}" data-id="${it.id}"><label class="h"><input type="checkbox" ${q?'checked':''} aria-label="Include ${esc(it.name)}"><span>${esc(it.name)}</span></label>${q?`<div class="q"><input type="number" min="1" step="1" value="${q}" aria-label="${esc(it.unit)}"> ${esc(it.unit)}</div>`:''}</div>`}).join('');
+ $$('#mix .mx').forEach(el=>{const id=el.dataset.id,it=D.INT.find(i=>i.id===id);
+  el.querySelector('.h input').onchange=e=>{st.mix[id]=e.target.checked?(placeObj().mix[id]||it.q):0;st.custom=true;buildMix();render()};
+  const n=el.querySelector('.q input');if(n)n.onchange=e=>{let v=Math.round(+e.target.value);if(!(v>0)){v=1}if(v>it.q*50){v=it.q*50;el.querySelector('.q').insertAdjacentHTML('beforeend',`<span class="capn">capped at ${v.toLocaleString('en-GB')}</span>`)}e.target.value=v;st.mix[id]=v;st.custom=true;render()}});
+ const p=placeObj();$('#placenote').textContent=(st.custom?'Your own mix, starting from this place. ':'Example mix for this place, ')+`place factors: deprivation ×${p.dep.toFixed(2)} (scales health need), flood exposure ×${p.flood.toFixed(2)}, heat exposure ×${p.heat.toFixed(2)}. The scales are illustrative, not project data.`}
+// bars
+function hbar(label,v,max,color,rg,title){const w=max?Math.max(0,v)/max*100:0;return `<div class="bar"${title?` title="${esc(title)}"`:''}><span>${label}</span><div class="trk"><i style="left:0;width:${w}%;background:${color}"></i>${rg?`<span class="rg" style="left:${Math.max(0,rg[0])/max*100}%;width:${Math.max(0,rg[2]-rg[0])/max*100}%"></span>`:''}</div><span class="n">${fmt(v)}</span></div>`}
+let E,U,T;
+function render(){const o=opts();const any=Object.values(st.mix).some(q=>q>0);
+ if(!any){$('#kpis').innerHTML='<div class="kpi" style="grid-column:1/-1">Pick at least one intervention on the left to see its value.</div>';E=null;const msg='<p class="muted">Pick at least one intervention on the left to see this.</p>';['#catbars','#themebars','#strbars','#adj','#whobars','#whotab','#chains','#tornado','#unc','#evtab','#coi'].forEach(s=>$(s).innerHTML=msg);$('#plain').textContent='';$('#whotxt').textContent='';$('#mini').textContent='Pick an intervention';$('#dl').disabled=true;return}
+ $('#dl').disabled=false;
+ E=V.evaluate(o);U=V.uncertainty(o,500);T=V.tornado(o);
+ const k=(l,v,s,hl)=>`<div class="kpi${hl?' hl':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+ $('#kpis').innerHTML=k('Benefits (present value)',fmt(E.B),`80% range ${fmt(U.B[0])} to ${fmt(U.B[2])}`)+k('Costs (present value)',fmt(E.C),`incl. ${Math.round(st.ob*100)}% optimism bias on capital`)+k('Benefit-cost ratio',r2(E.bcr),`80% range ${r2(U.bcr[0])} to ${r2(U.bcr[2])}`,1)+k('Chance benefits beat costs',Math.round(U.pBCR1*100)+'%',`net present social value ${fmt(E.npv)}`);
+ if(st.equity){const Ew=V.evaluate(Object.assign({},o,{equity:true}));$('#kpis').insertAdjacentHTML('beforeend',`<div class="kpi" style="grid-column:1/-1"><div class="s">Headline figures are unweighted. With distributional weights on wellbeing values in deprived places: benefits <b>${fmt(Ew.B)}</b>, benefit-cost ratio <b>${r2(Ew.bcr)}</b>. The Green Book asks for both to be shown side by side.</div></div>`)}
+ $('#mini').textContent=`Benefit-cost ${r2(E.bcr)} (${r2(U.bcr[0])}–${r2(U.bcr[2])}) · benefits ${fmt(E.B)} · costs ${fmt(E.C)}`;
+ const cm=Math.max(...Object.keys(D.CAT).map(c=>U.cat[c][2]),...Object.values(E.cat),1);
+ $('#catbars').innerHTML=Object.keys(D.CAT).map(c=>hbar(D.CAT[c],E.cat[c]||0,cm,CATC[c],U.cat[c],'Bar: central estimate. Dark line: 80% range')).join('')+'<p class="muted sm">Bar: central estimate. Dark line: 80% range from 500 runs.</p>';
+ const cash=E.cat.cash||0,cashP=Math.round(cash/E.B*100),cashW={};E.rows.filter(r=>r.cat==='cash').forEach(r=>cashW[r.who]=(cashW[r.who]||0)+r.net);
+ const topCash=Object.entries(cashW).sort((a,b)=>b[1]-a[1])[0];const bc=E.bcr;
+ const cashShare=cash/E.B,topShare=topCash?topCash[1]/cash:0;
+ const p1=`Over ${st.years} years, each £1 spent returns about £${r2(bc)} in value${bc<1?', so on these illustrative values the scheme does not pay back':''}.`;
+ const p2=cash<=0?' None of that value is cashable (money a budget could actually release) on current evidence, which the study would say plainly.':` ${cashShare<0.005?'Under 1%':(cashShare<0.5?'Only ':'')+pc(cashShare)} of that value is cashable (money a budget could actually release)${topCash?`, and ${topShare>0.5?'most of it':'the largest share'} lands with ${lc(D.WHO[topCash[0]])}`:''}.`;
+ const p3=cashShare<0.95?' The rest frees up capacity in public services or improves lives without releasing a budget.':'';
+ $('#plain').textContent=p1+p2+p3;
+ const th=Object.keys(D.THEME).filter(t=>E.theme[t]),tm=Math.max(...th.map(t=>E.theme[t]),1);
+ $('#themebars').innerHTML=th.map(t=>hbar(D.THEME[t],E.theme[t],tm,THC[t])).join('');
+ const sm=Math.max(...['A','B','C'].map(s=>E.str[s]||0),1),SL={A:'A: strong',B:'B: moderate',C:'C: weak'};
+ $('#strbars').innerHTML=['A','B','C'].map(s=>hbar(SL[s]+` (${pc((E.str[s]||0)/E.B)})`,E.str[s]||0,sm,{A:'#2f8a55',B:'#4f7fc0',C:'#d08a3b'}[s])).join('');
+ $('#adj').innerHTML=E.adjustments.length?'<p class="muted sm" style="margin-top:0">Where two interventions deliver the same benefit to the same people, the largest is kept in full and the others are cut by the overlap share set on the left.</p><table><tr><th>Benefit</th><th>Reduced</th><th>Kept in full</th><th class="n">Removed</th></tr>'+E.adjustments.map(a=>`<tr><td>${esc(GRP[a.group]||a.group)}</td><td>${esc(a.label)} (${esc(a.int)})</td><td>${esc(a.keep)}</td><td class="n">${fmt(a.cut)}</td></tr>`).join('')+`<tr><td colspan="3"><b>Total removed</b></td><td class="n"><b>${fmt(E.adjustments.reduce((t,a)=>t+a.cut,0))}</b></td></tr></table>`:'<p class="muted">No overlapping benefits in this mix. Add a second intervention (for example parks next to river restoration) to see the rule work.</p>';
+ renderWho();renderChains();renderSens();renderEv();renderCoi()}
+function renderWho(){const pay={};E.costs.forEach(c=>pay[c.payer]=(pay[c.payer]||0)+c.pv);
+ const orgs=Object.keys(D.WHO).filter(w=>(pay[w]||0)>0||(E.who[w]||0)>0).sort((a,b)=>((E.who[b]||0)+(pay[b]||0))-((E.who[a]||0)+(pay[a]||0)));
+ const m=Math.max(...orgs.map(w=>Math.max(pay[w]||0,E.who[w]||0)),1);
+ $('#whobars').innerHTML='<div class="leg"><span><i style="background:var(--neg)"></i>Pays (costs)</span><span><i style="background:var(--acc)"></i>Benefits</span></div>'+orgs.map(w=>{const c=pay[w]||0,b=E.who[w]||0;return `<div class="bar"><span>${esc(D.WHO[w])}</span><div class="trk"><span class="z" style="left:50%"></span><i style="right:50%;width:${c/m*50}%;background:var(--neg)"></i><i style="left:50%;width:${b/m*50}%;background:var(--acc)"></i></div><span class="n">${c?fmt(-c)+' / ':''}${fmt(b)}</span></div>`}).join('');
+ const payers=Object.entries(pay).sort((a,b)=>b[1]-a[1]),p0=payers[0];const share=p0?(E.who[p0[0]]||0)/E.B:0;const top=orgs.filter(w=>w!==(p0&&p0[0])).sort((a,b)=>(E.who[b]||0)-(E.who[a]||0))[0];
+ const FUND=['NHS','DHSC','WAT','LA','DWP','SCH','EMP','DEV'];const cof=orgs.filter(w=>w!==(p0&&p0[0])&&FUND.includes(w)&&(E.who[w]||0)>=0.1*E.B).sort((a,b)=>(E.who[b]||0)-(E.who[a]||0))[0];
+ $('#whotxt').textContent=p0?`${D.WHO[p0[0]]} ${SG(p0[0])?'pays':'pay'} ${Math.round(p0[1]/E.C*100)}% of the cost but ${SG(p0[0])?'receives':'receive'} ${pc(share)} of the benefits. ${top?`The largest other beneficiary is ${lc(D.WHO[top])} (${fmt(E.who[top]||0)}). `:''}`+(E.bcr<1?`On these values the scheme does not pay back overall, so a co-funding case would need stronger benefits or lower costs first.`:cof?`That gap makes the case for ${lc(D.WHO[cof])} to co-fund (they gain ${fmt(E.who[cof])}).`:`No single other organisation gains enough to co-fund on its own; most of the gain is wider value to people and society, so the case rests on that value and on pooled funding.`):'';
+ const cats=Object.keys(D.CAT);const cell={};E.rows.forEach(r=>{cell[r.who]=cell[r.who]||{};cell[r.who][r.cat]=(cell[r.who][r.cat]||0)+r.net});
+ $('#whotab').innerHTML='<table><tr><th>Organisation</th><th class="n">Pays</th>'+cats.map(c=>`<th class="n">${D.CAT[c]}</th>`).join('')+'<th class="n">Net position</th></tr>'+orgs.map(w=>{const b=E.who[w]||0,c=pay[w]||0;return `<tr><td>${esc(D.WHO[w])}</td><td class="n">${c?fmt(c):'–'}</td>${cats.map(k=>`<td class="n">${cell[w]&&cell[w][k]?fmt(cell[w][k]):'–'}</td>`).join('')}<td class="n">${fmt(b-c,1)}</td></tr>`}).join('')+'</table>'}
+function renderChains(){let h='';for(const it of D.INT){const q=st.mix[it.id];if(!q)continue;h+=`<div class="chh">${esc(it.name)} <span class="muted sm">(${q.toLocaleString('en-GB')} ${esc(it.unit)})</span></div>`;
+ for(const p of it.p){const r=E.rows.find(x=>x.int===it.id&&x.id===p[0]);h+=`<div class="ch"><div><b>Asset</b>${esc(it.name.split(' and ')[0])}</div><div><b>Service</b>${esc(p[12][0])}</div><div><b>Benefit</b>${esc(p[12][1])}</div><div style="border-color:${CATC[r.cat]}"><b>Value</b>${esc(p[1])}<br><span class="sm">${fmt(r.net)} · ${D.CAT[r.cat]}${r.down?' (weak evidence)':''} · ${esc(D.WHO[p[4]])} · <span class="st ${p[8]}">${p[8]}</span></span></div></div>`}}
+ $('#chains').innerHTML=h}
+function renderSens(){const t=T.slice(0,10),m=Math.max(...t.map(x=>Math.max(-x.lo,x.hi)),1);
+ $('#tornado').innerHTML=`<div class="leg"><span><i style="background:var(--neg)"></i>Value at its low end</span><span><i style="background:var(--acc)"></i>Value at its high end</span></div>`+t.map(x=>`<div class="bar"><span>${esc(x.label)} <span class="muted sm">(${esc(x.int)})</span></span><div class="trk"><span class="z" style="left:50%"></span><i style="right:50%;width:${Math.max(0,-x.lo)/m*50}%;background:var(--neg)"></i><i style="left:50%;width:${Math.max(0,x.hi)/m*50}%;background:var(--acc)"></i></div><span class="n">${fmt(x.lo)} / ${fmt(x.hi,1)}</span></div>`).join('')+`<p class="muted sm">Change in total benefits (${fmt(E.B)}) when one value moves to the end of its range and everything else stays put. The study spends its evidence effort on the top rows.</p>`;
+ const row=(l,a,f)=>`<tr><td>${l}</td><td class="n">${f(a[0])}</td><td class="n">${f(a[1])}</td><td class="n">${f(a[2])}</td></tr>`;
+ $('#unc').innerHTML='<table><tr><th></th><th class="n">Low (10th)</th><th class="n">Middle</th><th class="n">High (90th)</th></tr>'+row('Benefits',U.B,fmt)+row('Net present social value',U.npv,v=>fmt(v))+row('Benefit-cost ratio',U.bcr,r2)+Object.keys(D.CAT).map(c=>row(D.CAT[c],U.cat[c],fmt)).join('')+`</table><p class="plain">In ${Math.round(U.pBCR1*100)}% of runs the benefits are larger than the costs. Each value is drawn from a triangle between its low, most likely and high ends; the headline uses each triangle's average, so it sits inside these ranges. Costs are held fixed in these runs: cost risk is covered by the optimism bias setting.</p>`}
+const OUT=[['Flood damage',['flood','floodla']],['Poor mental health',['mental','mentalcost','floodmh']],['Physical inactivity, obesity and related disease',['activity']],['Air pollution',['air']],['Heat stress',['heat']],['Social isolation and community resilience',['lonely','skills']],['Lost school days and learning',['edu']],['Other value forgone (water, carbon, nature, work, amenity)',null]];
+function renderCoi(){const o=opts(),yr=V.yearly(o,E),full=yr[yr.length-1];const ann={};let other=0;const known=OUT.filter(x=>x[1]).flatMap(x=>x[1]);
+ // annual value at full maturity, by the brief's outcomes
+ const yT=st.years;E.rows.forEach(r=>{const it=D.INT.find(i=>i.id===r.int),pp=it.p.find(x=>x[0]===r.id);const k=r.pv?r.net/r.pv:1;const v=r.q*r.val*V.placeMult(pp,o.place,o)*k;const g=known.includes(r.group)?OUT.find(x=>x[1]&&x[1].includes(r.group))[0]:OUT[7][0];ann[g]=(ann[g]||0)+v});
+ const tot=Object.values(ann).reduce((t,v)=>t+v,0),m=Math.max(...Object.values(ann),1);
+ const d5=5,d10=10;const W={NHS:'the NHS',LA:'councils',INS:'households',WAT:'water companies',EMP:'employers',SCH:'schools',};const hit=Object.keys(W).filter(w=>E.rows.some(r=>r.who===w&&r.net>0)).map(w=>W[w]);const lostv=[];if(E.rows.some(r=>r.who==='RES'&&r.net>0))lostv.push('wellbeing for residents');if(E.rows.some(r=>r.who==='SOC'&&r.net>0))lostv.push('carbon and nature value');if(E.rows.some(r=>r.who==='DEV'&&r.net>0))lostv.push('neighbourhood value');const J=x=>x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0]||'';const lst=(hit.length?'costs falling on '+J(hit):'')+(hit.length&&lostv.length?', plus lost ':lostv.length?'lost ':'')+J(lostv);
+ const wait=d=>`${fmt(V.forgone(o,E,d))} of benefits lost during the wait (gross: costs move back too)`;
+ $('#coi').innerHTML=`<p class="plain" style="margin-top:0">Without these schemes, about <b>${fmt(tot)} a year</b> of harm keeps happening once they would have been fully working: ${lst}.</p>`+
+ OUT.map(([n])=>ann[n]?hbar(n,ann[n],m,'#c0533b'):'').join('')+
+ `<h3 style="margin-top:14px">The price of waiting</h3><div class="oc"><b>Start in 5 years</b><span>${wait(d5)}</span></div><div class="oc"><b>Start in 10 years</b><span>${wait(d10)}</span></div>`+
+ `<p class="muted sm">In the study this tab is built from national cost-of-illness and damage figures for each outcome (for example flood damage estimates, NHS reference costs, and published costs of physical inactivity, air pollution and poor mental health), then the share each intervention could prevent. Here it shows the avoided harm this mix would deliver, by the brief's outcomes, at illustrative values.</p>`}
+function evRows(){const out=[];for(const it of D.INT){const q=st.mix[it.id];if(!q)continue;for(const p of it.p){const r=E.rows.find(x=>x.int===it.id&&x.id===p[0]);out.push({it,p,q,r})}}return out}
+function renderEv(){const R=evRows();
+ $('#evtab').innerHTML='<table><tr><th>Intervention</th><th>Benefit</th><th>Kind</th><th>Who gains</th><th class="n">Low</th><th class="n">Most likely</th><th class="n">High</th><th>Strength</th><th>Method</th><th class="n">Present value</th></tr>'+R.map(({it,p,r})=>`<tr><td>${esc(it.name)}</td><td>${esc(p[1])}${p[11]?' <span class="muted sm">(health rate)</span>':''}</td><td>${D.CAT[r.cat]}${r.down?'<br><span class="muted sm">cashable if proven; weak evidence, so counted as non-cashable</span>':''}</td><td>${esc(D.WHO[p[4]])}</td><td class="n">£${p[5].toLocaleString('en-GB')}</td><td class="n">£${p[6].toLocaleString('en-GB')}</td><td class="n">£${p[7].toLocaleString('en-GB')}</td><td><span class="st ${p[8]}">${p[8]}</span></td><td class="sm">${esc(p[9])}</td><td class="n">${fmt(r.net)}${r.adj?`<br><span class="muted sm">after ${fmt(r.adj)} overlap</span>`:''}</td></tr>`).join('')+'</table><div class="cards">'+R.map(({it,p,r})=>`<div class="evc"><b>${esc(p[1])}</b><div class="muted sm">${esc(it.name)}</div><div class="sm">${D.CAT[r.cat]}${r.down?' (weak evidence, so not claimed as cashable)':''} · ${esc(D.WHO[p[4]])} · <span class="st ${p[8]}">${p[8]}</span></div><div class="sm">£${p[5].toLocaleString('en-GB')} / £${p[6].toLocaleString('en-GB')} / £${p[7].toLocaleString('en-GB')} a unit a year (low / likely / high)</div><div class="sm muted">${esc(p[9])}</div><div><b>${fmt(r.net)}</b> present value${r.adj?` (after ${fmt(r.adj)} overlap)`:''}</div></div>`).join('')+'</div><p class="muted sm">Low, most likely and high are annual £ per unit (per tree, hectare, participant, km or property). All are illustrative placeholders.</p>'}
+function csv(){if(!E)return;const q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const L=[];const p=placeObj();
+ L.push(['Nature-based prevention value explorer: workbook export (illustrative values, not evidence). Prices in real terms; year 0 = build year.']);
+ L.push(['Place',p.name],['Appraisal years',st.years],['Optimism bias',st.ob],['Overlap share',st.overlap],['Health discount 1.5%',st.healthRate?'yes':'no'],['Distributional weights',st.equity?'shown separately: weighted BCR '+r2(V.evaluate(Object.assign({},opts(),{equity:true})).bcr)+'; figures below unweighted':'no'],[]);
+ L.push(['Summary','Central','Low (10th)','High (90th)']);L.push(['PV benefits £',Math.round(E.B),Math.round(U.B[0]),Math.round(U.B[2])]);L.push(['PV costs £',Math.round(E.C)]);L.push(['Benefit-cost ratio',r2(E.bcr),r2(U.bcr[0]),r2(U.bcr[2])]);L.push(['Share of runs with BCR above 1',U.pBCR1]);L.push([]);
+ L.push(['Intervention','Quantity','Unit','Pathway','Theme','Kind','Beneficiary','Low £/unit/yr','Most likely','High','Value used (expected)','Strength','Method','Overlap group','Health discount rate','Ramp-up years','Place multiplier','PV before overlap £','Overlap adjustment £','PV after overlap £']);
+ evRows().forEach(({it,p,q,r})=>L.push([it.name,q,it.unit,p[1],D.THEME[p[2]],D.CAT[r.cat],D.WHO[p[4]],p[5],p[6],p[7],r.val.toFixed(2),p[8],p[9],GRP[p[10]]||p[10],p[11]?'yes':'no',p[13]||1,V.placeMult(p,placeObj(),opts()).toFixed(3),Math.round(r.pv),Math.round(r.adj),Math.round(r.net)]));
+ L.push([]);L.push(['Costs','Payer','PV £']);E.costs.forEach(c=>L.push([c.name,D.WHO[c.payer],Math.round(c.pv)]));
+ L.push([]);L.push(['Yearly flows (real terms, undiscounted, benefits after overlap)']);L.push(['Year','Discount factor (3.5%/3.0%)','Discount factor health (1.5%/1.29%)','Costs £','Cashable £','Non-cashable £','Wider value £']);
+ V.yearly(opts(),E).forEach(y=>L.push([y.t,y.dfStd.toFixed(5),y.dfHealth.toFixed(5),Math.round(y.cost),Math.round(y.cash),Math.round(y.non),Math.round(y.wide)]));
+ const b=new Blob([L.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nature-value-workbook-'+st.place+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#dl').onclick=csv;
+const REQ=[['Three kinds of benefit kept apart: cashable, non-cashable, wider value','Value','sum'],['Green Book discounting (3.5%, 1.5% for health, lower rates after 30 years) and optimism bias','Value','sum'],['All eight interventions named in the brief','Controls (left)',''],['All five themes: health, climate, education, environment, place and work','Value','sum'],['Case studies from the brief\'s longlist','Controls (left)',''],['Natural capital logic chains','Logic chains','chain'],['Who pays and who benefits, by organisation','Who pays, who benefits','who'],['Places and communities: deprivation and distributional weights (shown next to unweighted)','Controls (left)',''],['Overlaps between schemes taken out, with the rule shown','Value (bottom)','sum'],['Cost of not investing, and of waiting','Cost of not investing','coi'],['Weak evidence never claimed as cashable; transfers left out of social value','Evidence register','ev'],['Strength of evidence shown for every value','Evidence register','ev'],['Sensitivity analysis and ranges','Uncertainty','sens'],['Editable workbook with every calculation','Evidence register (download)','ev']];
+$('#reqs').innerHTML=REQ.map(r=>`<div class="req"><span>✓ ${esc(r[0])}</span>${r[2]?`<button class="ghost sm" data-go="${r[2]}">${esc(r[1])}</button>`:`<span class="muted sm">${esc(r[1])}</span>`}</div>`).join('');
+$$('#reqs [data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));
+function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.body.classList.toggle('on-sum',t==='sum');window.scrollTo({top:0})}
+$$('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+// intro
+const CAPS=['A council restores a river, plants street trees and improves its parks. The council pays.','Most of the payoff lands somewhere else: with residents, households, the NHS and others.','Each benefit is sorted into cashable savings, non-cashable savings and wider value, and overlaps between schemes are taken out.','So the study can show each organisation what it gains, and who could help fund the next scheme.'];
+let nav=null;
+function introScene(i){const e=V.evaluate({mix:D.PLACES.find(p=>p.id==='wlrp').mix,place:D.PLACES.find(p=>p.id==='wlrp'),years:30,ob:.25,overlap:.3,healthRate:true,equity:false});
+ const topCat=w=>Object.entries(e.rows.filter(r=>r.who===w).reduce((m,r)=>(m[r.cat]=(m[r.cat]||0)+r.net,m),{})).sort((a,b)=>b[1]-a[1])[0][0];
+ const W0=$('#stage').clientWidth,H0=$('#stage').clientHeight,nar=W0<700,tiny=!nar&&H0<330;const ben=Object.entries(e.who).sort((a,b)=>b[1]-a[1]).slice(0,nar?4:tiny?3:5);
+ const short={NHS:'NHS',INS:'Households and insurers',WAT:'Water companies',RES:'Residents',SOC:'Society',LA:'Council (back)',EMP:'Employers',DWP:'DWP',SCH:'Schools',DEV:'Developers',DHSC:'DHSC'};
+ const W=$('#stage').clientWidth,H=$('#stage').clientHeight;const pos={pay:[nar?.5:.14,nar?.12:tiny?.28:.5],nat:[nar?.5:.42,nar?.34:.5]};
+ ben.forEach((b,k)=>pos[b[0]]=nar?[[.26,.74][k%2],.5+.2*Math.floor(k/2)]:[.8,(tiny?.18:.14)+k*((tiny?.64:.72)/(ben.length-1))]);
+ let svg=`<svg class="flows" viewBox="0 0 ${W} ${H}">`;const P=k=>[pos[k][0]*W,pos[k][1]*H];
+ const [px,py]=P('pay'),[nx,ny]=P('nat');svg+=`<path d="M${px} ${py} L${nx} ${ny}" stroke="#ffb08a" stroke-width="${i>=0?10:0}" opacity=".7"/>`;
+ const bm=ben[0][1];ben.forEach(([w,v])=>{const [bx,by]=P(w);
+  const col=i>=2?CATC[topCat(w)].replace('#1f7a4d','#5fd394'):'#7fe0a8';const d=nar?`M${nx} ${ny} C${nx} ${(ny+by)/2},${bx} ${(ny+by)/2},${bx} ${by}`:`M${nx} ${ny} C${(nx+bx)/2} ${ny},${(nx+bx)/2} ${by},${bx} ${by}`;
+  svg+=`<path d="${d}" stroke="${col}" stroke-width="${i>=1?Math.max(3,v/bm*(nar?18:26)):0}" opacity="${i>=1?.75:0}"/>`});svg+='</svg>';
+ let h=svg+`<div class="node pay" style="left:${px}px;top:${py}px">Council pays<b>${fmt(e.C)}</b></div><div class="node nat" style="left:${nx}px;top:${ny}px">River, trees, parks<b>${fmt(e.B)}</b><span class="sm">${i>=2&&tiny?'after '+fmt(e.adjustments.reduce((t,a)=>t+a.cut,0))+' overlap removed':'value over 30 years'}</span></div>`;
+ $('#stage').classList.toggle('tiny',tiny);
+ ben.forEach(([w,v])=>{const [bx,by]=P(w);h+=`<div class="node${i<1?' dim':''}" style="left:${bx}px;top:${by}px">${short[w]||D.WHO[w]}<b>${fmt(v)}</b>${i>=2&&!tiny?`<span class="sm">${{cash:'mostly cashable',non:'mostly non-cashable',wide:'wider value'}[topCat(w)]}</span>`:''}</div>`});
+ if(i>=2&&!tiny)h+=`<div class="node" style="left:${nar?W*.5:tiny?W*.14:W*.42}px;top:${nar?H*.87:H*.86}px;border-style:dashed">Overlap removed<b>${fmt(e.adjustments.reduce((t,a)=>t+a.cut,0))}</b><span class="sm">same benefit, same people</span></div>`;
+ $('#stage').innerHTML=h}
+function goStep(i){$('#kick').textContent=`${i+1} of ${CAPS.length} · illustrative example: West London Regional Park`;$('#captxt').textContent=CAPS[i];introScene(i);nav.at(i);setTimeout(()=>nav&&nav.done(),700)}
+let cur=0;
+function openIntro(){$('#intro').hidden=false;if(nav)nav.destroy();nav=window.StepNav({mount:$('#navmount'),count:CAPS.length,go:i=>{cur=i;goStep(i)},finish:closeIntro,skip:closeIntro,text:i=>CAPS[i],theme:'dark',accent:'#7fe0a8',lastLabel:'Open the explorer',tap:$('#captxt')});cur=0;goStep(0)}
+function closeIntro(){$('#intro').hidden=true;if(nav){nav.destroy();nav=null}}
+$('#skip').onclick=closeIntro;$('#replay').onclick=openIntro;
+addEventListener('resize',()=>{if(!$('#intro').hidden)introScene(cur)});
+buildCtl();setPlace(st.place);render();
+if('IntersectionObserver' in window){new IntersectionObserver(es=>es.forEach(en=>$('#mini').classList.toggle('hide',en.isIntersecting||en.boundingClientRect.top>0))).observe($('#kpis'))}
+if(/[?&]nointro/.test(location.search))closeIntro();else openIntro();
+})();
+</script>
+</body></html>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEET model prototype · Kalimba for Youth Futures Foundation</title>
+<meta name="robots" content="noindex">
+<style>:root{--ink:#17202c;--mut:#5b6675;--line:#dfe4ea;--bg:#f5f7f9;--card:#fff;--acc:#2f5fd0;--acc2:#e0582f;--teal:#1b8a7a;--neet:#d9483b;--neet2:#f2a65a}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;cursor:pointer}select,input{font:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.top b{font-size:17px}.sub{display:block;color:var(--mut);font-size:12.5px}.topr{display:flex;gap:8px;align-items:center}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f0d58a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ghost{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--ink)}.ghost:hover{border-color:var(--acc)}
+.sm{font-size:12.5px}.ghost.sm{padding:5px 9px}
+.pri{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+.tabs{display:flex;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mut);font-weight:600;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+main{padding:14px;max-width:1320px;margin:0 auto}.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:sticky;top:52px;max-height:calc(100vh - 64px);overflow:auto}
+.panel h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}.panel h3:first-child{margin-top:0}
+.panel label{display:block;font-size:13.5px;margin:0 0 9px}.panel select{width:100%;margin-top:3px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.panel input[type=range]{width:100%;accent-color:var(--acc)}.panel small{display:block;color:var(--mut);font-size:11.5px;font-weight:400}
+details summary{cursor:pointer;font-size:13.5px;color:var(--acc);margin:6px 0 8px;font-weight:600}
+.pol{display:flex;gap:8px;align-items:flex-start;padding:6px 7px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;font-size:13.5px;cursor:pointer}
+.pol input{margin-top:3px;accent-color:var(--acc)}.pol.on{border-color:var(--acc);background:#f2f6ff}.pol small{display:block;color:var(--mut);font-size:11.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:15.5px}.card h3 small{font-weight:400;color:var(--mut);font-size:12.5px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.muted{color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:700;line-height:1.15}.kpi .s{font-size:12px;color:var(--mut)}
+.kpi.hl{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.two>*{min-width:0}#ctl{scroll-margin-top:60px}.two .card{margin-bottom:14px}
+.chart svg{width:100%;height:auto;display:block}.plain{background:#f2f6ff;border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th{text-align:left;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:5px 6px}td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.inl{font-size:14px}.inl input{width:72px;padding:5px;margin:0 4px;border:1px solid var(--line);border-radius:6px}.inl select{padding:5px;border:1px solid var(--line);border-radius:6px}
+.solveout{font-weight:600}
+.dbar{display:grid;grid-template-columns:120px 1fr 80px;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}.dtrack{position:relative;height:16px;background:#f0f2f5;border-radius:4px}.dtrack i{position:absolute;top:0;bottom:0;border-radius:4px}.dtrack .z{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#99a}
+.ev{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:10px;font-weight:600;white-space:nowrap}.ev.x{background:#e3f4ea;color:#1d6b3a}.ev.q{background:#e8eefc;color:#2a4fa8}.ev.i{background:#f3ecfb;color:#6a3ea1}.ev.b{background:#fff1e6;color:#9a4a12}.ev.s{background:#eef0f3;color:#4a5462}
+.pass{color:#1d7a3e;font-weight:700}.fail{color:#c0392b;font-weight:700}
+pre{background:#0f1720;color:#dbe7f3;border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45;max-height:420px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;font-size:13px}.steps div{background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:8px}
+.conv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13.5px}.conv select{width:auto}.conv input,.conv select{min-width:90px;padding:5px;border:1px solid var(--line);border-radius:6px;margin:3px 4px 0 0}.conv label{display:block}
+.cvout{margin-top:10px;background:#f7f9fb;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}
+.flag{font-size:11.5px;font-weight:700;color:#9a4a12;background:#fff1e6;border-radius:10px;padding:1px 7px}.okf{font-size:11.5px;font-weight:700;color:#1d6b3a;background:#e3f4ea;border-radius:10px;padding:1px 7px}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px 14px 28px}
+.req{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}.req button{white-space:nowrap}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid #c8d2e6;border-top-color:var(--acc);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-1px;margin-right:5px}@keyframes sp{to{transform:rotate(360deg)}}
+/* intro */
+.intro{position:fixed;inset:0;z-index:50;background:#0e1622;color:#fff;display:flex;flex-direction:column}
+.intro[hidden]{display:none}.in-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}.brand{font-weight:700;letter-spacing:.02em}
+.intro .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+#ic{flex:1;width:100%;min-height:0}
+.cap{max-width:760px;margin:0 auto 22px;padding:14px 18px;background:rgba(14,22,34,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;width:calc(100% - 24px)}
+.cap p{margin:0;font-size:18px;line-height:1.45;text-align:center}.kick{text-align:center;font-size:12px;color:#9fb3d1;margin-bottom:4px;letter-spacing:.05em;text-transform:uppercase}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.grid .main{order:-1}.panel{position:static;max-height:none}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.conv{grid-template-columns:1fr}
+ .top{flex-wrap:wrap}.sub{display:none}.cap p{font-size:16px}main{padding:10px}.dbar{grid-template-columns:92px 1fr 64px}}
+@media (max-width:520px){.kpi .v{font-size:20px}.steps{grid-template-columns:1fr}.badge{font-size:11px}}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;margin:2px 0 4px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{display:inline-block;width:18px;border-radius:2px}
+.phone-only{display:none}.setl{background:#2f5fd0;color:#fff;text-decoration:none;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-weight:600;text-align:center}@media (max-width:900px){.phone-only{display:block}}
+.bp{border:1px dashed #b9c6e4;border-radius:8px;padding:2px 8px 8px;margin-bottom:8px}.bp input[type=text],.bp input[type=number]{width:100%;padding:5px;border:1px solid var(--line);border-radius:6px;margin-top:3px}.bpr{display:flex;gap:8px}.bpr label{flex:1}.bp .pri{width:100%;margin-top:2px}
+.mini{display:none}
+@media (max-width:900px){.mini{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#17202c;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}footer{padding-bottom:70px}}
+.mini.fl{animation:fl .9s}@keyframes fl{0%{background:#2f5fd0}100%{background:#17202c}}
+@media (max-width:700px){.lo-hide{display:none}}
+body:not(.on-scen) .mini{display:none!important}
+</style></head>
+<body class="on-scen">
+<div id="intro" class="intro" role="dialog" aria-label="Introduction">
+ <div class="in-top"><span class="brand">NEET model prototype</span><button id="skip" class="ghost">Skip intro</button></div>
+ <canvas id="ic" aria-hidden="true"></canvas>
+ <div class="cap" id="capbox"><div class="kick" id="kick">1 of 5</div><p id="captxt"></p><div id="navmount"></div></div>
+</div>
+<header class="top">
+ <div><b>NEET model prototype</b><span class="sub">Built by Kalimba for the Youth Futures Foundation NEET model tender · runs in your browser</span></div>
+ <div class="topr"><span class="badge">Illustrative data, not LEO</span><button id="replay" class="ghost sm">Replay intro</button></div>
+</header>
+<nav class="tabs" role="tablist" id="tabs">
+ <button role="tab" data-t="scen" aria-selected="true">Scenarios</button>
+ <button role="tab" data-t="flows">Flows</button>
+ <button role="tab" data-t="local">Local estimates</button>
+ <button role="tab" data-t="levers">Lever library</button>
+ <button role="tab" data-t="valid">Validation</button>
+ <button role="tab" data-t="code">Code and handover</button>
+ <button role="tab" data-t="req">Brief checklist</button>
+</nav>
+<main>
+<section id="t-scen" class="tab on">
+ <div class="grid">
+  <aside class="panel" id="ctl">
+   <h3>Where and who</h3>
+   <label>Area<select id="area"></select></label>
+   <label>Group<select id="group"></select></label>
+   <h3>Economy</h3>
+   <label>Economic path<select id="scen"><option value="central">Central</option><option value="optimistic">Optimistic</option><option value="pessimistic">Pessimistic</option><option value="recession">Recession (downturn and recovery)</option><option value="custom">My own path</option></select></label>
+   <label id="upk" hidden>Unemployment peak in 2029: <b id="upkv">7.0%</b><input type="range" id="upeak" min="5" max="10" step="0.1" value="7"></label>
+   <label>Health-related inactivity<select id="htrend"><option value="0">Stays at 2026 level</option><option value="0.03">Keeps rising (2022-25 trend)</option><option value="-0.03">Eases back</option></select></label>
+   <label>Change in job vacancies in area: <b id="vacv">0%</b><input type="range" id="vac" min="-20" max="20" step="1" value="0"><small>Target feature: needs a defensible regional link in the design phase.</small></label>
+   <h3>Policies <small>(illustrative settings)</small></h3>
+   <div id="pols"></div>
+   <details class="bp"><summary>+ Build your own policy</summary>
+    <label>Name<input id="bp_name" type="text" placeholder="e.g. Mentoring for care leavers"></label>
+    <label>Lever<select id="bp_lev"></select></label>
+    <label>Reach at full roll-out (% of eligible)<input id="bp_reach" type="number" value="30" min="1" max="100"></label>
+    <div class="bpr"><label>Ages from<input id="bp_a0" type="number" value="16" min="16" max="24" step="1"></label><label>to<input id="bp_a1" type="number" value="24" min="16" max="24"></label></div>
+    <label>Effect size (%)<input id="bp_eff" type="number" step="1"><small id="bp_effn"></small></label>
+    <button id="bp_add" class="pri" type="button">Add and switch on</button><div id="bp_msg" class="muted sm"></div></details>
+   <label>Reach, compared with plan: <b id="scalev">100%</b><input type="range" id="scale" min="0" max="2" step="0.05" value="1"></label>
+   <details><summary>Package rules</summary>
+    <label>Start of roll-out<select id="polStart"><option value="2027.5">September 2027</option><option value="2028.5">September 2028</option></select></label>
+    <label>Displacement of job entries: <b id="dispv">25%</b><input type="range" id="disp" min="0" max="0.6" step="0.05" value="0.25"></label>
+    <label>Overlap discount where several levers move the same flow: <b id="thetav">0.85</b><input type="range" id="theta" min="0.5" max="1" step="0.05" value="0.85"></label>
+   </details>
+   <label>Show results for<select id="year"></select></label>
+  </aside>
+  <div class="main">
+   <a href="#ctl" class="phone-only setl">Change area, group, economy and policies ↓</a>
+   <div class="kpis" id="kpis"></div>
+   <div class="card"><div class="ch"><h3 id="chtitle">NEET rate</h3><span class="muted" id="uncst"></span></div><div id="chart" class="chart"></div>
+    <p class="plain" id="plain"></p></div>
+   <div class="two">
+    <div class="card"><h3>What drives the change <small id="dech"></small></h3><div id="dec"></div><p class="muted sm">Each bar is the change in the number of NEET young people from 2027, split into population, economy and policy, so a briefing can say what is behind a result.</p></div>
+    <div class="card"><h3>Policies one by one, and as a package</h3><div id="singles"></div></div>
+   </div>
+   <div class="card"><h3>What would it take to reach a target?</h3>
+    <div class="row"><label class="inl">Target NEET rate <input type="number" id="target" step="0.1" value="12.5" min="5" max="25">%</label><button id="solve" class="pri">Find the reach needed</button><span id="solveout" class="solveout"></span></div>
+    <p class="muted sm">Searches for how far the selected policies would need to reach (as a multiple of planned reach) to hit the target in the chosen year.</p></div>
+   <div class="card"><h3>Where the range comes from <small>(share of the spread in the policy effect)</small></h3><div id="srcs"><button id="runsrc" class="ghost">Split the range by source</button></div>
+    <p class="muted sm">Sampling and estimation uncertainty in the transition rates, uncertainty in policy effect sizes, and economic scenario uncertainty are each run on their own. Structural uncertainty (the model's form) is tested separately on the Validation tab and logged in words.</p></div>
+  </div>
+ </div>
+</section>
+<section id="t-flows" class="tab"><div class="card"><h3>Flows into and out of NEET <small id="flh"></small></h3><div id="flchart" class="chart"></div><div id="fltab"></div>
+ <p class="muted sm">Stocks come from flows: each quarter, the model moves each group of young people between education, apprenticeships, work and NEET, with NEET split into unemployed and inactive and into spells under or over six months. Young people who leave NEET for work stay flagged for a year, because they are more likely to return.</p></div></section>
+<section id="t-local" class="tab"><div class="card"><h3>Current-year local estimates for two pilot mayoral strategic authorities</h3><div class="row"><label class="inl">Pilot area <select id="msa"><option value="gm">Greater Manchester</option><option value="wm">West Midlands</option></select></label><label class="inl">Reliable if the 90% range is narrower than <select id="relw"><option value="3">±1.5 pp</option><option value="3.5" selected>±1.75 pp</option><option value="4">±2 pp</option></select></label></div>
+ <div id="lochart"></div><div id="lotab"></div>
+ <div class="steps"><div><b>1. Roll forward.</b> LEO runs at least two years behind, so the model rolls the latest LEO year forward to 2026 with the transition rates.</div><div><b>2. Check against timely data.</b> DfE 16-17 NEET and not known figures, DWP claimant and Universal Credit data and ONS population estimates.</div><div><b>3. Combine.</b> Each authority's estimate weights the direct figure and the model figure by how precise each is, so small authorities lean on the model.</div><div><b>4. Publish only what is reliable.</b> Authorities whose range is too wide are shown but flagged, as the brief asks.</div></div></div></section>
+<section id="t-levers" class="tab"><div class="card"><h3>Evidence-to-lever library <small>(illustrative values; the real library uses the Toolkit and Youth Futures' starting evidence)</small></h3><div id="levtab"></div></div>
+ <div class="card"><h3>Worked example: from an evidence estimate to a lever setting</h3><p>An evaluation reports that a programme raises the share of unemployed young people in work after a year. The model needs a change in the quarterly rate of moving from unemployment into work. This converts one into the other.</p>
+ <div class="conv"><label>Share in work after the follow-up without the programme<input type="number" id="cv0" value="45" step="1">%</label><label>Effect reported by the evaluation<input type="number" id="cvd" value="5.1" step="0.1"> percentage points</label><label>Follow-up period<select id="cvq"><option value="4" selected>12 months</option><option value="2">6 months</option><option value="8">24 months</option></select></label></div>
+ <div id="cvout" class="cvout"></div></div></section>
+<section id="t-valid" class="tab"><div class="card"><h3>Automated tests <small>run live in your browser</small></h3><div id="tests"><p class="muted">Running tests…</p></div></div>
+ <div class="card"><h3>Back-test: start the model in 2015 and compare with what happened</h3><div id="btchart" class="chart"></div><p class="muted sm" id="btnote"></p></div></section>
+<section id="t-code" class="tab"><div class="two">
+ <div class="card"><h3>How the Python model is organised</h3><pre id="repo"></pre><p class="muted sm">The model is a Python package in a repository Youth Futures owns from day one. Every scenario is a settings file plus one command. This page runs the same equations in your browser so you can try them now.</p></div>
+ <div class="card"><h3>This scenario as a settings file</h3><pre id="yaml"></pre><div class="row"><button id="dlyaml" class="ghost">Download settings</button><button id="dlcsv" class="ghost">Download results (CSV)</button></div></div></div>
+ <div class="card"><h3>Core of the projection engine (Python)</h3><pre id="py"></pre></div></section>
+<section id="t-req" class="tab"><div class="card"><h3>What the brief asks for, and where to see it here</h3><div id="reqs"></div></div></section>
+</main>
+<div id="mini" class="mini" aria-live="polite"></div>
+<footer>Prototype by Kalimba LLC for the Youth Futures Foundation NEET model tender (closing 18 January 2027). All figures are illustrative and do not come from LEO or any official dataset.</footer>
+<script id="msrc" type="text/plain">/* NEET transitions model engine (demo). Cell-based quarterly Markov model.
+   Cells: region x group x age(16..24) x state. Same code runs in the page and in node tests.
+   ALL NUMBERS ARE ILLUSTRATIVE: the real model takes its starting population and transition
+   coefficients from the LEO exports agreed with the LEO provider. */
+(function(root){
+const S=['ED','AP','WK','WR','NU1','NU2','NI1','NI2'];
+const SN={ED:'Education',AP:'Apprenticeship / training',WK:'Work',WR:'Work (left NEET in last year)',NU1:'NEET unemployed, under 6 months',NU2:'NEET unemployed, 6+ months',NI1:'NEET inactive, under 6 months',NI2:'NEET inactive, 6+ months'};
+const NS=8, NEET=[4,5,6,7], NA=9; // ages 16..24
+const ISN=[0,0,0,0,1,1,1,1];
+const REG=[ // code, name, pop16-24 (k), NEET entry mult, exit mult, econ sensitivity
+ ['NE','North East',300,1.24,0.88,1.15],['NW','North West',800,1.12,0.95,1.08],['YH','Yorkshire and the Humber',610,1.12,0.95,1.08],
+ ['EM','East Midlands',540,1.04,0.98,1.02],['WM','West Midlands',680,1.15,0.93,1.10],['EE','East of England',660,0.95,1.02,0.95],
+ ['LN','London',960,0.97,1.04,1.00],['SE','South East',980,0.85,1.08,0.90],['SW','South West',590,0.88,1.05,0.92]];
+const GRP=[ // code, name, share, NEET entry mult, exit mult, inactive tilt
+ ['OT','No identified risk factor',0.72,1.00,1.00,1.0],['LA','Low attainment at 16 (no SEND)',0.15,1.75,0.80,1.2],
+ ['SD','SEND',0.11,2.10,0.68,1.8],['CL','Care experienced',0.02,2.90,0.60,1.5]];
+const NR=REG.length, NG=GRP.length;
+const band=a=>a<2?0:(a<5?1:2); // 16-17, 18-20, 21-24
+// Base quarterly hazards [band0,band1,band2] for the reference group, region and economy
+const B={
+ ED:{AP:[.010,.014,.005],WK:[.012,.060,.075],NU1:[.006,.024,.020],NI1:[.004,.012,.010]},
+ AP:{ED:[.005,.004,.002],WK:[.030,.055,.060],NU1:[.009,.010,.008],NI1:[.003,.004,.004]},
+ WK:{ED:[.012,.008,.004],AP:[.008,.005,.002],NU1:[.020,.015,.011],NI1:[.006,.005,.005]},
+ WR:{ED:[.012,.008,.004],AP:[.008,.005,.002],NU1:[.044,.033,.024],NI1:[.013,.011,.011],WK:[.25,.25,.25]},
+ NU1:{WR:[.20,.24,.24],ED:[.07,.035,.015],AP:[.022,.018,.010],NI1:[.035,.035,.035],NU2:[.42,.42,.42]},
+ NU2:{WR:[.10,.12,.12],ED:[.025,.018,.008],AP:[.010,.010,.006],NI2:[.050,.050,.050]},
+ NI1:{WR:[.05,.06,.06],ED:[.045,.030,.012],NU1:[.06,.06,.06],NI2:[.45,.45,.45]},
+ NI2:{WR:[.020,.025,.025],ED:[.015,.012,.005],NU2:[.03,.03,.03]}};
+// Calibration step (stands in for fitting to LEO flows): scale entry and long-duration exit hazards so the
+// 2026 starting point matches about 1 in 8 NEET, roughly half unemployed and half inactive.
+const CAL={kin:1.1,kni:1.1,kx2:2.4,kxi:2.4};
+for(const s in B)for(const t in B[s]){const v=B[s][t],N4=['NU1','NU2','NI1','NI2'];
+ if((t==='NU1'||t==='NI1')&&!N4.includes(s))B[s][t]=v.map(x=>x*CAL.kin*(t==='NI1'?CAL.kni:1));
+ if(s==='NU2'&&t!=='NI2')B[s][t]=v.map(x=>x*CAL.kx2);
+ if((s==='NI2'||s==='NI1')&&t!=='NI2')B[s][t]=v.map(x=>x*CAL.kxi);}
+const INTO_NEET=new Set(['NU1','NI1']), OUT_NEET=new Set(['WR','ED','AP']);
+const TRL=[];for(const s in B)for(const t in B[s]){const i=S.indexOf(s),N4=i>=4;TRL.push({s,t,i,j:S.indexOf(t),k:s+t,v:B[s][t],into:INTO_NEET.has(t)&&!N4,out:OUT_NEET.has(t)&&N4,work:s==='WK'||s==='WR',inact:s==='NI1'||s==='NI2'})}
+// Ten levers (indicative list in the ITT). Effects are relative changes to the transitions named.
+const LEVERS=[
+ {id:1,name:'Prevention before 16',does:'Lower risk profile at 16: fewer start NEET; fewer early moves to NEET for SEND and low-attainment pupils',c:.10,lo:.03,hi:.18,ev:'International evidence',src:'NEET Risk Index + Outcomes Framework; early-intervention studies'},
+ {id:2,name:'Staying in learning at 16-18',does:'Fewer moves from education to NEET at 16-18',c:.12,lo:.04,hi:.20,ev:'UK quasi-experimental',src:'DfE participation and retention data; Toolkit'},
+ {id:3,name:'Re-engagement in learning',does:'More moves from NEET to education',c:.20,lo:.05,hi:.35,ev:'UK quasi-experimental',src:'Youth Employment Toolkit'},
+ {id:4,name:'Employment support (unemployed)',does:'More moves from unemployed NEET to work',c:.15,lo:.06,hi:.25,ev:'UK experimental',src:'Youth Employment Toolkit (cNMA)'},
+ {id:5,name:'Support for inactive, incl. health',does:'More moves from inactive NEET to work or learning',c:.18,lo:.05,hi:.30,ev:'International experimental',src:'Toolkit; IPS trials'},
+ {id:6,name:'Staying in work',does:'Fewer moves from work to NEET',c:.08,lo:.02,hi:.15,ev:'International evidence',src:'Evidence and Gap Map'},
+ {id:7,name:'Apprenticeship and training places',does:'More entries to apprenticeships/training; fewer drop-outs to NEET',c:.25,lo:.10,hi:.40,ev:'UK quasi-experimental',src:'Toolkit; apprenticeship statistics'},
+ {id:8,name:'Labour demand and cost of hiring',does:'More moves from unemployed NEET to work (net of displacement)',c:.06,lo:0,hi:.12,ev:'International evidence',src:'Hiring-subsidy evaluations'},
+ {id:9,name:'Wage floor',does:'Change in moves from work to unemployment for affected ages',c:0,lo:-.03,hi:.06,ev:'Breakeven test (evidence lacking)',src:'ASHE / LFS hourly pay needed (not in LEO)'},
+ {id:10,name:'Benefits and conditionality',does:'Moves between NEET states and work, from SimPaths results',c:0,lo:-.05,hi:.08,ev:'From SimPaths (if commissioned)',src:'SimPaths / UKMOD exchange file'}];
+// Illustrative policies built from levers. reach = share of the eligible group the policy reaches at full roll-out.
+const POLICIES=[
+ {id:'yg',name:'Earn-or-learn guarantee for 18-21s',note:'Welfare and employment support offer',lv:{3:.35,4:.50},ages:[2,5]},
+ {id:'hs',name:'Faster health and employment support',note:'Faster access to health services for NEET young people',lv:{5:.40},ages:[0,8]},
+ {id:'ap',name:'More Level 2 and 3 apprenticeships',note:'Apprenticeship system reform',lv:{7:.30},ages:[0,8]},
+ {id:'fe',name:'More further education capacity',note:'FE places and college retention',lv:{2:.45,3:.20},ages:[0,4]},
+ {id:'jg',name:'Expanded Jobs Guarantee',note:'Paid work placements for long-term unemployed',lv:{4:.35,8:.40},ages:[2,8]},
+ {id:'pv',name:'Early identification before 16',note:'Attendance and SEND support, risk indicators',lv:{1:.50},ages:[0,1]}];
+const SCEN={ // unemployment rate path (%), health-related inactivity index (2026=0)
+ central:{name:'Central',u:y=>4.9-0.05*Math.min(4,y-2026)},
+ optimistic:{name:'Optimistic',u:y=>4.9-0.25*Math.min(4,y-2026)},
+ pessimistic:{name:'Pessimistic',u:y=>4.9+0.3*Math.min(4,y-2026)},
+ recession:{name:'Recession (downturn and recovery)',u:y=>{const t=y-2027.5;return 4.9+(t<0?0:(t<1.5?2.4*t/1.5:Math.max(0,2.4-0.8*(t-1.5))))}}};
+// Back-test inputs: unemployment (%) and health-inactivity index by year (illustrative, shaped like published series)
+const HIST={u:{2015:5.4,2016:4.9,2017:4.4,2018:4.1,2019:3.8,2020:4.6,2021:4.6,2022:3.7,2023:4.0,2024:4.3,2025:4.8,2026:4.9},
+ h:{2015:0,2016:0,2017:.02,2018:.03,2019:.05,2020:.10,2021:.14,2022:.22,2023:.30,2024:.34,2025:.35,2026:.35},
+ neet:{2015:11.3,2016:11.0,2017:11.1,2018:11.3,2019:11.0,2020:12.3,2021:11.6,2022:11.9,2023:12.5,2024:12.9,2025:12.8}};
+const COH=y=>1+0.012*Math.min(4,Math.max(0,y-2026))-0.008*Math.max(0,y-2030); // 16-year-old cohort size index
+const U0=4.9, EU_IN=0.09, EU_OUT=0.09, GH=1.9; // economy + health elasticities
+const COVID=y=>(y>=2020&&y<2021)?1.35:1;
+
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function tri(r,lo,c,hi){const u=r();if(hi<=lo)return c;const f=(c-lo)/(hi-lo);return u<f?lo+Math.sqrt(u*(hi-lo)*(c-lo)):hi-Math.sqrt((1-u)*(hi-lo)*(hi-c))}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+
+// Effective lever multipliers for a set of active policies. Overlap rule: within one lever, reach combines as 1-prod(1-r)
+// (people reached by two policies benefit once). Across levers acting on the same move: combined with an interaction discount.
+function leverReach(pols,scale){const R={};for(const p of pols){for(const k in p.lv){const r=Math.min(1,p.lv[k]*scale);R[k]=1-(1-(R[k]||0))*(1-r)}}return R}
+
+function run(o){
+ // o: {start, end, scen|upath, hpath, regions:[idx], pols:[policy], eff:{lever:effect}, polStart, disp, theta, seed, noise, scale, struct}
+ const y0=o.start||2026.75, y1=o.end||2036.75, nq=Math.round((y1-y0)*4);
+ const r=rng(o.seed||7), noise=o.noise||0;
+ const regs=o.regions||REG.map((_,i)=>i);
+ const eps={}; for(const s in B)for(const t in B[s])eps[s+t]=noise?Math.exp(noise*gauss(r)):1;
+ const eff=o.eff||{};
+ const KIN=o.kin||1;
+ const disp=o.disp==null?.25:o.disp, theta=o.theta==null?.85:o.theta;
+ // Reach is combined per lever AND per age, using only the policies that cover that age (no reach leaks across ages).
+ const sc=o.scale==null?1:o.scale, EVA=[];
+ for(let k=0;k<=10;k++){EVA.push([]);for(let a=0;a<NA;a++){let miss=1;for(const p of o.pols||[]){if(p.lv[k]&&a>=p.ages[0]&&a<=p.ages[1])miss*=1-Math.min(1,p.lv[k]*sc)}
+   const R=1-miss;EVA[k].push(R>0?R*(eff[k]!=null?eff[k]:LEVERS[k-1].c):0)}}
+ const inAge=(k,a)=>EVA[k][a]!==0;
+ // population
+ const P=new Float64Array(NR*NG*NA*NS);
+ const idx=(g,gr,a,s)=>(((g*NG+gr)*NA+a)*NS+s);
+ if(o.P0)P.set(o.P0);else if(!o._raw)P.set(burnIn(4.9,.35));else{const init=steady();
+ for(const g of regs)for(let gr=0;gr<NG;gr++)for(let a=0;a<NA;a++)for(let s=0;s<NS;s++)P[idx(g,gr,a,s)]=REG[g][2]*1000/NA*GRP[gr][2]*init[gr][a][s];}
+ const out={t:[],stock:[],rate:[],nu:[],ni:[],lt:[],inflow:[],outflow:[],returns:[],pop:[],byGroup:[],byReg:[],bgN:[],ageOut:[],ageIn:[]};
+ for(let q=0;q<nq;q++){
+  const y=y0+q/4, yr=Math.floor(y);
+  const u=o.upath?o.upath(y):(SCEN[o.scen||'central'].u(y));
+  const h=o.hpath?o.hpath(y):(HIST.h[Math.min(2026,Math.max(2015,yr))]+(o.htrend||0)*Math.max(0,y-2026.75));
+  const ramp=Math.max(0,Math.min(1,(y-(o.polStart||2027.5))/1+0.25));
+  let AO=0,AI=0;let st=0,nu=0,ni=0,lt=0,inf=0,ouf=0,ret=0,pop=0; const bg=new Float64Array(NG), bgn=null, bgp=new Float64Array(NG), br=new Float64Array(NR), brp=new Float64Array(NR);
+  const Pn=new Float64Array(P.length);
+  for(const g of regs){
+   const [,,,rin,rout,rs]=REG[g];
+   const vac=o.vac&&o.vac[g]?o.vac[g]:0; // % change in vacancies in region
+   const fin=Math.exp(EU_IN*rs*(u-U0))*COVID(y), fout=Math.exp(-EU_OUT*rs*(u-U0))*(1+0.35*vac/100), fh=Math.exp(GH*(h-0.35));
+   for(let gr=0;gr<NG;gr++){
+    const [,,,gin,gout,gtilt]=GRP[gr];
+    const cache={};
+    for(let a=0;a<NA;a++){
+     const b=band(a);let key=b;for(let k=1;k<=10;k++)key+='|'+EVA[k][a];key+=(a<=1)+''+(a<=2);
+     let M=cache[key];
+     if(!M){M=cache[key]=new Float64Array(NS*NS);const tot=new Float64Array(NS);
+      for(const tr of TRL){const i=tr.i,s=tr.s,t=tr.t;let hz=tr.v[b]*eps[tr.k];
+       if(tr.into){hz*=rin*gin*(tr.work?fin:1)*KIN;if(t==='NI1')hz*=gtilt*fh;
+        let red=1;
+        if(s==='ED'&&a<=2&&inAge(2,a))red*=1-ramp*EVA[2][a];
+        if(s==='ED'&&a<=1&&(gr===1||gr===2)&&inAge(1,a))red*=1-ramp*EVA[1][a]/2;
+        if(tr.work&&inAge(6,a))red*=1-ramp*EVA[6][a];
+        if(s==='AP'&&inAge(7,a))red*=1-ramp*EVA[7][a]/2;
+        if(tr.work&&t==='NU1'&&inAge(9,a))red*=1+ramp*EVA[9][a];
+        hz*=red;}
+       else if(tr.out){hz*=rout*gout*(t==='WR'?fout:1);if(tr.inact)hz/=Math.sqrt(gtilt);
+        let m=1,n=0;
+        if(t==='ED'&&inAge(3,a)){m*=1+ramp*EVA[3][a];n++}
+        if(t==='WR'&&!tr.inact){if(inAge(4,a)){m*=1+ramp*EVA[4][a]*(1-disp);n++}if(inAge(8,a)){m*=1+ramp*EVA[8][a]*(1-disp);n++}if(inAge(10,a)){m*=1+ramp*EVA[10][a];n++}}
+        if((t==='WR'||t==='ED')&&tr.inact&&inAge(5,a)){m*=1+ramp*EVA[5][a];n++}
+        if(t==='AP'&&inAge(7,a)){m*=1+ramp*EVA[7][a];n++}
+        if(n>1)m=1+(m-1)*theta;hz*=m;}
+       else if(t==='AP'&&s==='ED'&&inAge(7,a))hz*=1+ramp*EVA[7][a];
+       if(o.struct==='noduration'&&(t==='NU2'||t==='NI2'))hz=0;
+       M[i*NS+tr.j]=hz;tot[i]+=hz}
+      for(let i=0;i<NS;i++){let tt=tot[i];if(tt>0.98){for(let j=0;j<NS;j++)M[i*NS+j]*=0.98/tt;tt=0.98}M[i*NS+i]=1-tt}}
+     const base=idx(g,gr,a,0);
+     for(let i=0;i<NS;i++){const v=P[base+i];if(!v)continue;for(let j=0;j<NS;j++){const m=M[i*NS+j];if(m){Pn[base+j]+=v*m;
+        const fi=ISN[i],fj=ISN[j]; if(!fi&&fj)inf+=v*m; if(fi&&!fj)ouf+=v*m; if(i===3&&fj)ret+=v*m;}}}
+    }}}
+  P.set(Pn);
+  // annual ageing in September (q where y%1==0.5 -> after Q3)
+  if(Math.abs((y+0.25)%1-0.75)<1e-6){
+   const cs=o.flatCoh?1:COH(yr);let ao=0,ai=0;
+   for(const g of regs)for(let gr=0;gr<NG;gr++)for(let s=4;s<NS;s++)ao+=P[idx(g,gr,NA-1,s)];
+   for(const g of regs)for(let gr=0;gr<NG;gr++){
+    for(let a=NA-1;a>0;a--)for(let s=0;s<NS;s++)P[idx(g,gr,a,s)]=P[idx(g,gr,a-1,s)];
+    const ent=entry(gr,ramp*EVA[1][0],REG[g][3]);
+    for(let s=0;s<NS;s++){P[idx(g,gr,0,s)]=REG[g][2]*1000/NA*GRP[gr][2]*cs*ent[s];if(s>=4)ai+=P[idx(g,gr,0,s)]}
+   }
+   AO=ao;AI=ai;}
+  for(const g of regs)for(let gr=0;gr<NG;gr++)for(let a=0;a<NA;a++){const base=idx(g,gr,a,0);
+   for(let s=0;s<NS;s++){const v=P[base+s];pop+=v;bgp[gr]+=v;brp[g]+=v;if(s>=4){st+=v;bg[gr]+=v;br[g]+=v;if(s<6)nu+=v;else ni+=v;if(s===5||s===7)lt+=v}}}
+  out.t.push(y+0.25);out.ageOut.push(AO);out.ageIn.push(AI);out.stock.push(st);out.rate.push(100*st/pop);out.nu.push(nu);out.ni.push(ni);out.lt.push(lt);out.inflow.push(inf);out.outflow.push(ouf);out.returns.push(ret);out.pop.push(pop);
+  out.byGroup.push(Array.from(bg,(v,i)=>100*v/bgp[i]));out.bgN.push(Array.from(bg));out.byReg.push(Array.from(br,(v,i)=>brp[i]?100*v/brp[i]:0));
+ }
+ out.P=P;return out;
+}
+const _bi={};
+function burnIn(u,h){const k=u+'|'+h;if(!_bi[k])_bi[k]=run({start:2017.75,end:2026.75,upath:()=>u,hpath:()=>h,P0:null,_raw:1}).P.slice();return _bi[k]}
+function entry(gr,e1,rin){const g=GRP[gr];let ne=0.045*g[3]*(rin||1);if(e1)ne*=1-e1;const ni=ne*0.45*g[5]/(1+0.45*(g[5]-1)),nu=ne-ni;
+ return [0.95-ne,0.03,0.02,0,nu,0,ni,0]}
+let _steady=null;
+function steady(){ // starting distribution by group and age: burn-in of the base model (stands in for the LEO starting population)
+ if(_steady)return _steady;
+ const res=[];for(let gr=0;gr<NG;gr++){res.push([]);}
+ // simple per-age chain: simulate a cohort from 16 to 24 with base rates, average region
+ for(let gr=0;gr<NG;gr++){let v=entry(gr);const gg=GRP[gr];
+  for(let a=0;a<NA;a++){res[gr].push(v.slice());
+   for(let q=0;q<4;q++){const nv=new Array(NS).fill(0);
+    for(let i=0;i<NS;i++){const row=B[S[i]];let tot=0;const b=band(a);
+     for(const t in row){let hz=row[t][b];if(INTO_NEET.has(t)&&i<4){hz*=gg[3];if(t==='NI1')hz*=gg[5]}else if(OUT_NEET.has(t)&&i>=4){hz*=gg[4];if(S[i][1]==='I')hz/=Math.sqrt(gg[5])}
+      tot+=hz;nv[S.indexOf(t)]+=v[i]*hz}nv[i]+=v[i]*(1-tot)}
+    v=nv}}}
+ return _steady=res;
+}
+root.NM={B,CAL,burnIn,S,SN,NS,NEET,NA,REG,GRP,LEVERS,POLICIES,SCEN,HIST,COH,run,rng,tri,leverReach};
+})(typeof window!=='undefined'?window:globalThis);
+
+/* Scenario jobs (runs inside a Web Worker in the page; also loadable in node for tests). Needs NM. */
+(function(root){
+const N=root.NM;
+const YRS=[2027,2028,2029,2030,2031,2032,2033,2034,2035,2036];
+function ann(o,arr){const m={};o.t.forEach((x,i)=>{const y=Math.floor(x-0.001);(m[y]=m[y]||[]).push(arr[i])});return YRS.map(y=>m[y]?m[y].reduce((a,b)=>a+b)/m[y].length:NaN)}
+function series(o,grp){ // annual rate (%) and NEET count for the group
+ if(grp==='all')return {ageIn:ann(o,o.ageIn).map(x=>x*4),ageOut:ann(o,o.ageOut).map(x=>x*4),rate:ann(o,o.rate),n:ann(o,o.stock),inflow:ann(o,o.inflow).map(x=>x*4),outflow:ann(o,o.outflow).map(x=>x*4),returns:ann(o,o.returns).map(x=>x*4),lt:ann(o,o.lt),nu:ann(o,o.nu),ni:ann(o,o.ni)};
+ return {rate:ann(o,o.byGroup.map(v=>v[grp])),n:ann(o,o.bgN.map(v=>v[grp]))};
+}
+function opts(s,extra){
+ const regions=s.area==='EN'?null:[+s.area];
+ const vac={};if(s.vac){if(regions)vac[regions[0]]=s.vac;else N.REG.forEach((_,i)=>vac[i]=s.vac)}
+ const o={eff:Object.assign({},s.eff||{}),regions,scen:s.scen,htrend:s.htrend,vac,polStart:s.polStart,disp:s.disp,theta:s.theta,scale:s.scale};
+ if(s.scen==='custom'){const pk=s.upeak;o.scen=null;o.upath=y=>{const t=y-2027.5;return 4.9+(t<0?0:(t<1.5?(pk-4.9)*t/1.5:(pk-4.9)*Math.max(0,1-(t-1.5)/3)))}}
+ return Object.assign(o,extra||{});
+}
+const polsOf=s=>N.POLICIES.concat(s.custom||[]).filter(p=>s.pols.includes(p.id));
+function central(s){
+ const yi=YRS.indexOf(s.year);
+ const b=N.run(opts(s)), sc=N.run(opts(s,{pols:polsOf(s)}));
+ const B=series(b,s.group), C=series(sc,s.group);
+ const singles=polsOf(s).map(p=>{const r=series(N.run(opts(s,{pols:[p]})),s.group);return {id:p.id,name:p.name,d:r.n[yi]-B.n[yi]}});
+ // decomposition of change in NEET count between 2027 and the chosen year
+ const A0=series(N.run(opts(s,{flatCoh:true,scen:null,upath:()=>4.9,htrend:0,vac:{}})),s.group);
+ const P1=series(N.run(opts(s,{scen:null,upath:()=>4.9,htrend:0,vac:{}})),s.group);
+ const dec={start:B.n[0],end:C.n[yi],dyn:A0.n[yi]-A0.n[0],pop:(P1.n[yi]-P1.n[0])-(A0.n[yi]-A0.n[0]),econ:(B.n[yi]-B.n[0])-(P1.n[yi]-P1.n[0]),policy:C.n[yi]-B.n[yi]};
+ return {B,C,singles,dec,yi};
+}
+function uncertainty(s,draws,each){ // common random numbers: each draw uses the same seed for baseline and scenario
+ const yi=YRS.indexOf(s.year), pols=polsOf(s), out=[];
+ const src=s.src||{samp:1,eff:1,econ:1};
+ for(let k=0;k<draws;k++){
+  const r=N.rng(1000+k*7919), eff={};
+  N.LEVERS.forEach(l=>{const x=src.eff?N.tri(r,l.lo,l.c,l.hi):l.c;eff[l.id]=(s.eff&&s.eff[l.id]!=null)?s.eff[l.id]:x});
+  let shift=0;if(src.econ){shift=(r()-0.5)*1.6}
+  const ex={seed:2000+k,noise:src.samp?0.04:0};
+  if(src.econ){const base=opts(s);const f=base.upath||(y=>N.SCEN[s.scen].u(y));ex.scen=null;ex.upath=y=>f(y)+shift*Math.min(1,Math.max(0,y-2026.75)/2)}
+  const b=series(N.run(opts(s,ex)),s.group), c=series(N.run(opts(s,Object.assign({pols,eff},ex))),s.group);
+  out.push({rate:c.rate,brate:b.rate,d:c.n.map((v,i)=>v-b.n[i]),dr:c.rate.map((v,i)=>v-b.rate[i])});
+  if(each)each(out,k);
+ }
+ return out;
+}
+function solve(s){ // reach multiplier needed for the selected policies to reach the target rate in the chosen year
+ const yi=YRS.indexOf(s.year), pols=polsOf(s);
+ if(!pols.length)return {ok:false,msg:'Pick at least one policy.'};
+ const f=k=>series(N.run(opts(s,{pols,scale:k})),s.group).rate[yi];
+ const r0=f(0), r1=f(1), rmax=f(3);
+ if(r0<=s.target)return {ok:true,k:0,r0,r1,rmax,msg:'The baseline already meets the target.'};
+ if(rmax>s.target)return {ok:false,k:3,r0,r1,rmax,msg:'Not reachable with these policies alone, even at three times their planned reach.'};
+ let lo=0,hi=3;for(let i=0;i<12;i++){const m=(lo+hi)/2;if(f(m)>s.target)lo=m;else hi=m}
+ return {ok:true,k:hi,r0,r1,rmax};
+}
+function backtest(health){ // re-fits ONE level parameter (entry rates into NEET) on 2015-19 only, then runs 2020-25 unseen
+ const yr=y=>Math.max(2015,Math.min(2025,Math.floor(y)));
+ const sim=kin=>{const P0=N.run({start:2004.75,end:2014.75,upath:()=>5.4,hpath:()=>0,_raw:1,kin}).P;
+  const o=N.run({start:2014.75,end:2025.75,P0,kin,upath:y=>N.HIST.u[yr(y)],hpath:y=>health?N.HIST.h[yr(y)]:0});
+  const m={};o.t.forEach((x,i)=>{const y=Math.floor(x-0.001);if(y>=2015)(m[y]=m[y]||[]).push(o.rate[i])});
+  return Object.keys(m).map(y=>({y:+y,model:m[y].reduce((a,b)=>a+b)/m[y].length,obs:N.HIST.neet[y]}))};
+ const bias=rows=>rows.filter(r=>r.y<=2019).reduce((t,r)=>t+r.model-r.obs,0);
+ let lo=0.7,hi=1.4;for(let i=0;i<10;i++){const m=(lo+hi)/2;if(bias(sim(m))<0)lo=m;else hi=m}
+ const kin=(lo+hi)/2,rows=sim(kin);
+ const err=a=>a.reduce((t,r)=>t+Math.abs(r.model-r.obs),0)/a.length;
+ return {rows,kin,calib:err(rows.filter(r=>r.y<=2019)),oos:err(rows.filter(r=>r.y>=2020))};
+}
+function tests(){
+ const T=[];const t0=Date.now();
+ const b=N.run({});
+ // 1 conservation: population changes only at the September cohort change
+ let worst=0;for(let i=1;i<b.pop.length;i++){if(Math.abs(b.t[i]%1-0.75)<1e-6)continue;worst=Math.max(worst,Math.abs(b.pop[i]-b.pop[i-1])/b.pop[i-1])}
+ T.push({name:'People are conserved between cohort changes',thr:'drift under 0.0001%',val:(worst*100).toExponential(1)+'%',pass:worst<1e-6});
+ const z=N.run({pols:N.POLICIES,scale:0});let dz=0;z.rate.forEach((v,i)=>dz=Math.max(dz,Math.abs(v-b.rate[i])));
+ T.push({name:'A policy with zero reach gives exactly the baseline',thr:'difference = 0',val:dz.toExponential(1)+' pp',pass:dz<1e-9});
+ const up=N.run({upath:()=>5.9});const d1=series(up,'all').rate[4]-series(b,'all').rate[4];
+ T.push({name:'1-point rise in unemployment raises NEET by a sensible amount',thr:'+0.2 to +1.5 pp',val:'+'+d1.toFixed(2)+' pp',pass:d1>0.2&&d1<1.5});
+ const sb=series(b,'all').n[4],P=N.POLICIES,one=P.map(p=>series(N.run({pols:[p]}),'all').n[4]-sb);let wst=-Infinity,wn='',cnt=0;
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const cs=[[i,j]];for(let k=j+1;k<P.length;k++)cs.push([i,j,k]);
+  for(const c of cs){cnt++;const pk=series(N.run({pols:c.map(x=>P[x])}),'all').n[4]-sb,sum=c.reduce((t,x)=>t+one[x],0),ex=Math.abs(pk)-Math.abs(sum);if(ex>wst){wst=ex;wn=c.map(x=>P[x].name.split(' ')[0]+' '+P[x].name.split(' ')[1]).join(' + ')}}}
+ T.push({name:`Overlapping policies never double count: all ${cnt} pairs and triples of the 6 policies (default settings)`,thr:'package <= sum of singles',val:`closest: ${wn}, ${Math.round(-wst)} under the sum`,pass:wst<=0});
+ const r1=series(N.run({pols:[N.POLICIES[0]],scale:0.5}),'all').rate[4],r2=series(N.run({pols:[N.POLICIES[0]],scale:1}),'all').rate[4];
+ T.push({name:'More reach means fewer NEET',thr:'rate falls as reach rises',val:r1.toFixed(2)+'% to '+r2.toFixed(2)+'%',pass:r2<r1});
+ const a=N.run({noise:.04,seed:5}).rate[20],c=N.run({noise:.04,seed:5}).rate[20];
+ T.push({name:'Same settings and seed reproduce the same result',thr:'identical',val:a===c?'identical':'differs',pass:a===c});
+ const bt=backtest(true);
+ T.push({name:'Back-test from 2015, years not used for calibration (2020-25)',thr:'mean error under 0.75 pp',val:bt.oos.toFixed(2)+' pp',pass:bt.oos<0.75});
+ const sm=N.REG.reduce((t,_,g)=>t+N.run({regions:[g]}).stock[8],0);const tot=b.stock[8];
+ T.push({name:'Regions add up to England',thr:'difference under 0.01%',val:(100*Math.abs(sm-tot)/tot).toExponential(1)+'%',pass:Math.abs(sm-tot)/tot<1e-4});
+ return {T,ms:Date.now()-t0,bt,bt0:backtest(false)};
+}
+root.NC={YRS,central,uncertainty,solve,backtest,tests,series,opts};
+})(typeof self!=='undefined'?self:globalThis);
+</script>
+<script id="wsrc" type="text/plain">/* Worker message handler (appended after model.js + compute.js in the worker blob) */
+let jobId=0;
+self.onmessage=e=>{
+ const m=e.data;jobId=m.id;
+ try{
+  if(m.job==='central'){self.postMessage({id:m.id,job:'central',r:NC.central(m.s)})}
+  else if(m.job==='unc'){const D=m.draws||30;NC.uncertainty(m.s,D,(out,k)=>{if(k%5===4||k===D-1)self.postMessage({id:m.id,job:'unc',r:out.slice(),done:k===D-1,D})})}
+  else if(m.job==='src'){ // contribution of each uncertainty source, one at a time
+   const res={};for(const k of ['samp','eff','econ']){const s=Object.assign({},m.s,{src:{samp:k==='samp',eff:k==='eff',econ:k==='econ'}});res[k]=NC.uncertainty(s,16).map(x=>x.d[NC.YRS.indexOf(m.s.year)])}
+   self.postMessage({id:m.id,job:'src',r:res})}
+  else if(m.job==='solve'){self.postMessage({id:m.id,job:'solve',r:NC.solve(m.s)})}
+  else if(m.job==='tests'){self.postMessage({id:m.id,job:'tests',r:NC.tests()})}
+ }catch(err){self.postMessage({id:m.id,job:'error',msg:String(err&&err.stack||err)})}
+};
+</script>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const MSRC=$('#msrc').textContent, WSRC=$('#wsrc').textContent;
+(0,eval)(MSRC); // defines window.NM and window.NC on the main thread too (small jobs, tests of the converter)
+const N=window.NM, YRS=window.NC.YRS;
+const fmtK=v=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e5?Math.round(a/1e3)+'k':a>=1e3?(a/1e3).toFixed(1)+'k':String(Math.round(a/10)*10))};
+const sg=v=>(v<0?'−':v>0?'+':'')+fmtK(Math.abs(v));
+const fmtN=v=>Math.round(v).toLocaleString('en-GB');
+const pct=(v,d=1)=>v.toFixed(d)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=(arr,p)=>{const a=arr.slice().sort((x,y)=>x-y);const i=(a.length-1)*p,l=Math.floor(i),h=Math.ceil(i);return a[l]+(a[h]-a[l])*(i-l)};
+
+// ---------- state ----------
+const st={custom:[],eff:{},area:'EN',group:'all',scen:'central',upeak:7,htrend:0,vac:0,pols:['yg','hs','ap'],scale:1,polStart:2027.5,disp:.25,theta:.85,year:2031,target:12.5};
+const areaName=a=>a==='EN'?'England':N.REG[+a][1];
+const groupName=g=>g==='all'?'all young people':N.GRP[+g][1];
+let R=null, U=null, uid=0, wk=null;
+
+// ---------- controls ----------
+$('#area').innerHTML='<option value="EN">England</option>'+N.REG.map((r,i)=>`<option value="${i}">${r[1]}</option>`).join('');
+$('#group').innerHTML='<option value="all">All young people 16-24</option>'+N.GRP.map((g,i)=>`<option value="${i}">${g[1]}</option>`).join('');
+$('#year').innerHTML=YRS.slice(1).map(y=>`<option ${y===2031?'selected':''}>${y}</option>`).join('');
+const allPols=()=>N.POLICIES.concat(st.custom);
+function renderPols(){$('#pols').innerHTML=allPols().map(p=>{const k=Object.keys(p.lv);return `<label class="pol ${st.pols.includes(p.id)?'on':''}"><input type="checkbox" value="${p.id}" ${st.pols.includes(p.id)?'checked':''}><span>${esc(p.name)}<small>${esc(p.note)} · lever${k.length>1?'s':''} ${k.join(', ')} · ages ${16+p.ages[0]}-${16+p.ages[1]}</small></span></label>`}).join('')}
+renderPols();
+$('#bp_lev').innerHTML=N.LEVERS.map(l=>`<option value="${l.id}">${l.id}. ${esc(l.name)}</option>`).join('');
+const RED=[1,2,6];const bpEff=()=>{const l=N.LEVERS[+$('#bp_lev').value-1];$('#bp_eff').value=Math.round(l.c*100);$('#bp_effn').textContent=(RED.includes(l.id)?'Size of the REDUCTION in the moves named (enter a positive number). ':'')+`Allowed range ${Math.round(l.lo*100)} to ${Math.round(l.hi*100)}% (library central ${Math.round(l.c*100)}%).`};
+$('#bp_lev').addEventListener('change',bpEff);bpEff();
+$('#bp_add').addEventListener('click',()=>{const lev=+$('#bp_lev').value,rr=+$('#bp_reach').value,reach=rr/100,a0=+$('#bp_a0').value,a1=+$('#bp_a1').value,ef=+$('#bp_eff').value/100,L=N.LEVERS[lev-1];
+ if(!(rr>0&&rr<=100)){$('#bp_msg').textContent='Reach must be between 1% and 100%.';return}
+ if(!(a0>=16&&a1<=24&&a1>=a0)){$('#bp_msg').textContent='Ages must be between 16 and 24, from no higher than to.';return}
+ if(!(ef>=L.lo-1e-9&&ef<=L.hi+1e-9)){$('#bp_msg').textContent=`Effect must be within the evidence range for lever ${lev}: ${Math.round(L.lo*100)} to ${Math.round(L.hi*100)}%.`;return}
+ const id='c'+(st.custom.length+1);const nm=($('#bp_name').value||'').trim()||('My policy '+(st.custom.length+1));
+ st.custom.push({id,name:nm,note:'Your policy, '+Math.round(reach*100)+'% reach',lv:{[lev]:reach},ages:[a0-16,a1-16]});
+ const l=N.LEVERS[lev-1];const chg=true;st.eff[lev]=ef;
+ st.pols.push(id);renderPols();$('#bp_msg').textContent=`Added "${nm}" and switched it on.`+(chg?` Lever ${lev} now uses ${Math.round(ef*100)}% (fixed, not drawn from a range) for every policy that pulls it.`:'');$('#bp_name').value='';schedule();flashMini()});
+const bind=(id,key,conv,lab)=>{const el=$('#'+id);el.addEventListener('input',()=>{st[key]=conv(el.value);if(lab)lab();if(id==='scen')$('#upk').hidden=st.scen!=='custom';schedule()})};
+bind('area','area',v=>v);bind('group','group',v=>v==='all'?'all':+v);bind('scen','scen',v=>v);
+bind('upeak','upeak',Number,()=>$('#upkv').textContent=pct(st.upeak));
+bind('htrend','htrend',Number);bind('vac','vac',Number,()=>$('#vacv').textContent=(st.vac>0?'+':'')+st.vac+'%');
+bind('scale','scale',Number,()=>$('#scalev').textContent=Math.round(st.scale*100)+'%');
+bind('polStart','polStart',Number);bind('disp','disp',Number,()=>$('#dispv').textContent=Math.round(st.disp*100)+'%');
+bind('theta','theta',Number,()=>$('#thetav').textContent=st.theta.toFixed(2));bind('year','year',Number);
+$('#pols').addEventListener('change',e=>{const c=e.target;if(!c.matches('input'))return;st.pols=$$('#pols input:checked').map(x=>x.value);c.closest('.pol').classList.toggle('on',c.checked);schedule();flashMini()});
+$('#target').addEventListener('change',()=>{st.target=Number($('#target').value)});
+
+// ---------- worker ----------
+function newWorker(){if(wk)wk.terminate();const b=new Blob([MSRC+'\n'+WSRC],{type:'text/javascript'});wk=new Worker(URL.createObjectURL(b));wk.onmessage=onMsg;return wk}
+let tmr=null;function schedule(){clearTimeout(tmr);tmr=setTimeout(go,140)}
+function go(){uid++;R=null;U=null;$('#uncst').innerHTML='<span class="spin"></span>Running the model…';$('#solveout').textContent='';$('#srcs').innerHTML='<button id="runsrc" class="ghost">Split the range by source</button>';
+ newWorker().postMessage({id:uid,job:'central',s:snap()});}
+const snap=()=>JSON.parse(JSON.stringify(st));
+function onMsg(e){const m=e.data;if(m.id!==uid&&m.job!=='tests')return;
+ if(m.job==='error'){$('#uncst').textContent='Model error: '+m.msg.split('\n')[0];return}
+ if(m.job==='central'){R=m.r;draw();if(st.pols.length){$('#uncst').innerHTML='<span class="spin"></span>Working out the range…';wk.postMessage({id:uid,job:'unc',s:snap(),draws:40})}else $('#uncst').textContent='No policy selected: showing the baseline only'}
+ if(m.job==='unc'){U=m.r;draw();$('#uncst').innerHTML=m.done?`Ranges from ${m.D} runs (500 in the full model): policy effect sizes, transition rates and the economic path all varied`:`<span class="spin"></span>Range from ${m.r.length} of ${m.D} runs…`}
+ if(m.job==='solve')showSolve(m.r);
+ if(m.job==='src')showSrc(m.r);
+}
+
+// ---------- charts ----------
+function line(el,o){
+ const cw=el.clientWidth||760,W=Math.max(340,Math.min(1300,cw)),H=o.h||(W<500?260:280),L=48,Rr=16,T=14,B=30;const xs=o.x;const n=xs.length;
+ let lo=Infinity,hi=-Infinity;o.s.forEach(s=>s.v.forEach(v=>{if(isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));if(o.band)o.band.lo.concat(o.band.hi).forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});
+ if(o.extra)o.extra.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});
+ const pad=(hi-lo)*0.15||0.5;lo-=pad;hi+=pad;if(o.zero)lo=Math.min(lo,0);
+ const X=i=>L+(W-L-Rr)*i/(n-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ const step=niceStep((hi-lo)/5);let g='';for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e8ecf1"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#5b6675">${o.yf(v)}</text>`}
+ xs.forEach((x,i)=>{if((n<=12&&W>=500)||i%2===0)g+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#5b6675">${x}</text>`});
+ if(o.shade)g+=`<rect x="${X(o.shade[0])}" y="${T}" width="${X(o.shade[1])-X(o.shade[0])}" height="${H-T-B}" fill="#f4f6fa"/><text x="${(X(o.shade[0])+X(o.shade[1]))/2}" y="${H-B-8}" text-anchor="middle" font-size="11" fill="#5b6675">${o.shadeLabel||''}</text>`;
+ if(o.band)g+=`<path d="${o.band.hi.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}${o.band.lo.map((v,i)=>'L'+X(n-1-i)+' '+Y(o.band.lo[n-1-i])).join('')}Z" fill="${o.band.c}" opacity=".22"/>`;
+ o.s.forEach(s=>{g+=`<path d="${s.v.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="6 5"':''}/>`;if(s.dots)s.v.forEach((v,i)=>g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${s.c}"/>`)});
+ if(o.mark!=null)g+=`<line x1="${X(o.mark)}" x2="${X(o.mark)}" y1="${T}" y2="${H-B}" stroke="#99a3b3" stroke-dasharray="3 4"/>`;
+ const leg=o.s.filter(s=>s.l).map(s=>`<span><i style="${s.dash?'border-top:3px dashed '+s.c+';height:0':'background:'+s.c+';height:4px'}"></i>${esc(s.l)}</span>`).join('')+(o.band&&o.band.l?`<span><i style="background:${o.band.c};opacity:.3;height:12px"></i>${esc(o.band.l)}</span>`:'');
+ el.innerHTML=`<div class="leg">${leg}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria||'chart')}">${g}</svg>`;
+}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p}
+
+// ---------- scenario view ----------
+function draw(){if(!R)return;const yi=YRS.indexOf(st.year), B=R.B, C=R.C, hasP=st.pols.length>0;
+ const d=C.n[yi]-B.n[yi], dr=C.rate[yi]-B.rate[yi];
+ let band=null,dlo=null,dhi=null,d95=null;
+ if(U&&U.length>=5){const lo=YRS.map((_,i)=>B.rate[i]+q(U.map(u=>u.dr[i]),.1)),hi=YRS.map((_,i)=>B.rate[i]+q(U.map(u=>u.dr[i]),.9));band={lo,hi,c:'#2f5fd0',l:'80% range of the policy effect'};dlo=q(U.map(u=>u.d[yi]),.1);dhi=q(U.map(u=>u.d[yi]),.9);d95=[q(U.map(u=>u.d[yi]),.025),q(U.map(u=>u.d[yi]),.975)]}
+ const rng=dlo!=null?`change 80%: ${sg(dlo)} to ${sg(dhi)} · 95%: ${sg(d95[0])} to ${sg(d95[1])}`:(hasP?'range: working…':'');
+ $('#kpis').innerHTML=[
+  ['Baseline NEET rate, '+st.year,pct(B.rate[yi]),fmtN(B.n[yi])+' young people'],
+  ['With selected policies',hasP?pct(C.rate[yi]):'–',hasP?fmtN(C.n[yi])+' young people':'pick a policy'],
+  [hasP&&d>0?'More NEET young people':'Fewer NEET young people',hasP?fmtK(Math.abs(d)):'–',hasP?rng:'',1],
+  ['Change in rate',hasP?(dr>0?'+':'')+dr.toFixed(2)+' pp':'–',hasP?'percentage points vs baseline':'']
+ ].map(k=>`<div class="kpi ${k[3]?'hl':''}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+ $('#chtitle').textContent=`NEET rate, ${areaName(st.area)}, ${groupName(st.group)}`;
+ line($('#chart'),{x:YRS,s:[{v:B.rate,c:'#8a94a3',l:'Baseline',dash:1},{v:hasP?C.rate:B.rate,c:'#2f5fd0',l:hasP?'With policies':'Baseline'}],band:hasP?band:null,yf:v=>v.toFixed(1)+'%',mark:yi,aria:'NEET rate projection'});
+ // plain words
+ const sc={central:'the central economic path',optimistic:'the optimistic economic path',pessimistic:'the pessimistic economic path',recession:'a recession in 2028 with recovery',custom:`unemployment peaking at ${pct(st.upeak)} in 2029`}[st.scen];
+ let txt=`On ${sc}, about ${fmtN(B.n[yi])} young people (${pct(B.rate[yi])}) in ${areaName(st.area)}${st.group==='all'?'':' in the group "'+groupName(st.group)+'"'} would be NEET in ${st.year}.`;
+ if(hasP&&Math.abs(d)<5)txt+=' At this reach the selected policies make no measurable difference.';else if(hasP){const dn=d<0,big=R.singles.slice().sort((a,b)=>dn?a.d-b.d:b.d-a.d)[0];txt+=` The ${st.pols.length>1?'package':'policy'} would mean about ${fmtK(Math.abs(d))} ${dn?'fewer':'more'} NEET young people${dlo!=null?' (change '+sg(dlo)+' to '+sg(dhi)+')':''}, a ${dn?'fall':'rise'} of ${Math.abs(dr).toFixed(2)} points.${st.pols.length>1&&big&&Math.sign(big.d)===Math.sign(d)?' The largest single contribution comes from "'+big.name+'".':''}`}
+ $('#plain').textContent=txt;
+ // decomposition
+ const dc=R.dec, parts=[['Population',dc.pop+dc.dyn,'#8a94a3'],['Economy and health',dc.econ,'#e0582f'],['Policy',dc.policy,'#2f5fd0']];
+ const mx=Math.max(1,...parts.map(p=>Math.abs(p[1])));
+ $('#dech').textContent=`2027 to ${st.year}`;
+ $('#dec').innerHTML=`<div class="muted sm">${fmtN(dc.start)} in 2027 → ${fmtN(dc.end)} in ${st.year}</div>`+parts.map(p=>{const w=45*Math.abs(p[1])/mx;return `<div class="dbar"><span>${p[0]}</span><div class="dtrack"><span class="z"></span><i style="background:${p[2]};left:${p[1]<0?50-w:50}%;width:${w}%"></i></div><span class="n" style="text-align:right">${p[1]>0?'+':''}${fmtK(p[1])}</span></div>`}).join('');
+ // singles
+ if(!hasP)$('#singles').innerHTML='<p class="muted">Pick one or more policies on the left.</p>';
+ else{const sum=R.singles.reduce((t,s)=>t+s.d,0);
+  $('#singles').innerHTML=`<table><thead><tr><th>Policy</th><th class="n">Change in NEET, ${st.year}</th></tr></thead><tbody>${R.singles.map(s=>`<tr><td>${esc(s.name)}</td><td class="n">${sg(s.d)}</td></tr>`).join('')}
+  ${R.singles.length>1?`<tr><td>Sum of the policies run one at a time</td><td class="n">${sg(sum)}</td></tr><tr><td><b>Package, with overlap and displacement rules</b></td><td class="n"><b>${sg(d)}</b></td></tr>`:''}</tbody></table>
+  ${R.singles.length>1?`<p class="muted sm">The package counts each young person once: where two policies reach the same group through the same lever, reach combines rather than adds, and several levers on the same move are discounted (${st.theta.toFixed(2)}). ${pkgNote(sum,d)}</p>`:''}`}
+ drawFlows();yaml();
+ $('#mini').innerHTML=hasP?`<b>${fmtK(Math.abs(d))}</b> ${d<0?'fewer':'more'} NEET in ${st.year} · ${pct(C.rate[yi])} vs ${pct(B.rate[yi])} baseline${dlo!=null?' · change '+sg(dlo)+' to '+sg(dhi):''}`:`Baseline ${pct(B.rate[yi])} in ${st.year} · pick a policy`;
+}
+function pkgNote(sum,d){const sgs=R.singles.map(x=>Math.sign(Math.round(x.d)));
+ if(Math.abs(sum)<50&&Math.abs(d)<50)return 'These policies make almost no difference here, so there is nothing to combine.';
+ if(sgs.includes(1)&&sgs.includes(-1))return 'Some of these policies lower NEET and some raise it, so the package is their net effect; compare each row with the package.';
+ if(Math.abs(sum-d)<0.005*Math.abs(sum))return 'These policies act on different moves, so there is little overlap to remove.';
+ if(Math.abs(d)<Math.abs(sum))return 'Overlap removed: '+fmtK(Math.abs(sum)-Math.abs(d))+'.';
+ const lv=new Set();allPols().filter(p=>st.pols.includes(p.id)).forEach(p=>Object.keys(p.lv).forEach(k=>lv.add(+k)));
+ const ex=lv.has(5)&&(lv.has(3)||lv.has(4))?'support for inactive young people moves some into job search or learning, where re-engagement or employment support then helps them further':'one policy moves young people into a state where another policy then acts on them';
+ return 'These policies reinforce each other by '+fmtK(Math.abs(d)-Math.abs(sum))+': '+ex+'. No one is counted twice; the gain comes from the sequence.'}
+function flashMini(){const m=$('#mini');m.classList.remove('fl');void m.offsetWidth;m.classList.add('fl')}
+$('#solve').addEventListener('click',()=>{const tv=$('#target').value;st.target=Number(tv);if(!R){return}if(tv===''||!(st.target>=5&&st.target<=25)){$('#solveout').textContent='Enter a target NEET rate between 5% and 25%.';return}$('#solveout').innerHTML='<span class="spin"></span>Searching…';wk.postMessage({id:uid,job:'solve',s:snap()})});
+function showSolve(r){const el=$('#solveout');if(!r.ok){el.innerHTML=`<span style="color:#c0392b">${esc(r.msg)}</span>${r.rmax?` Best reachable: ${pct(r.rmax,2)}.`:''}`;return}
+ if(r.k===0){el.textContent=r.msg;return}
+ el.textContent=`About ${Math.round(r.k*100)}% of planned reach is needed to get to ${st.target}% in ${st.year} (planned reach gives ${pct(r.r1,2)}).`}
+document.addEventListener('click',e=>{if(e.target.id==='runsrc'){if(!R||!st.pols.length){$('#srcs').innerHTML='<p class="muted">Pick a policy first.</p>';return}$('#srcs').innerHTML='<span class="spin"></span>Running each source on its own…';wk.postMessage({id:uid,job:'src',s:snap()})}});
+function showSrc(r){const v=k=>{const a=r[k];const m=a.reduce((t,x)=>t+x,0)/a.length;return a.reduce((t,x)=>t+(x-m)*(x-m),0)/a.length};
+ const parts=[['Policy effect sizes',v('eff'),'#2f5fd0'],['Sampling and estimation of rates',v('samp'),'#1b8a7a'],['Economic path',v('econ'),'#e0582f']];const tot=parts.reduce((t,p)=>t+p[1],0)||1;
+ $('#srcs').innerHTML=parts.map(p=>`<div class="dbar"><span>${p[0]}</span><div class="dtrack"><i style="background:${p[2]};left:0;width:${100*p[1]/tot}%"></i></div><span style="text-align:right">${Math.round(100*p[1]/tot)}%</span></div>`).join('')+`<p class="muted sm">Share of the variance in "fewer NEET in ${st.year}" when each source is varied alone (16 runs each). Where effect sizes dominate, better evidence on the lever matters more than more data.</p>`}
+
+// ---------- flows ----------
+function drawFlows(){if(!R||!R.B.inflow){$('#flchart').innerHTML='<p class="muted">Flows are shown for all young people. Set Group to "All young people" on the Scenarios tab.</p>';$('#fltab').innerHTML='';return}
+ const B=R.B,C=R.C,hasP=st.pols.length>0;$('#flh').textContent=`${areaName(st.area)}, per year`;
+ line($('#flchart'),{zero:1,x:YRS,s:[{v:B.inflow,c:'#d9483b',l:'Into NEET (baseline)',dash:1},{v:B.outflow,c:'#1b8a7a',l:'Out of NEET (baseline)',dash:1}].concat(hasP?[{v:C.inflow,c:'#d9483b',l:'Into NEET, policies'},{v:C.outflow,c:'#1b8a7a',l:'Out of NEET, policies'}]:[]),yf:v=>fmtK(v),aria:'flows'});
+ const rows=YRS.map((y,i)=>`<tr><td>${y}</td><td class="n">${fmtK(C.inflow[i])}</td><td class="n">${fmtK(C.outflow[i])}</td><td class="n">${fmtK(C.returns[i])}</td><td class="n">${pct(100*C.returns[i]/C.outflow[i],0)}</td><td class="n">${pct(100*C.lt[i]/C.n[i],0)}</td><td class="n">${fmtK(C.ageIn[i])}</td><td class="n">${fmtK(C.ageOut[i])}</td><td class="n">${pct(100*C.nu[i]/C.n[i],0)} / ${pct(100*C.ni[i]/C.n[i],0)}</td></tr>`).join('');
+ $('#fltab').innerHTML=`<p class="muted sm phone-only">Swipe the table sideways for all columns.</p><div class="tw"><table><thead><tr><th>Year</th><th class="n">Moves into NEET</th><th class="n">Moves out of NEET</th><th class="n">Returns within a year of leaving</th><th class="n">Returns as share of exits</th><th class="n">NEET 6+ months</th><th class="n">Start at 16 already NEET</th><th class="n">Turn 25 while NEET (leave the model)</th><th class="n">Unemployed / inactive</th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted sm">${hasP?'With the selected policies.':'Baseline.'} A move counts each time a young person changes state in a quarter, so one person can be counted more than once in a year. Moves into NEET run above moves out even when the stock is flat because the population turns over every September: young people turning 25 leave the model (some while NEET) and a new cohort of 16-year-olds joins. The two cohort columns show those changes.</p>`}
+
+// ---------- local estimates ----------
+const LA={gm:{reg:1,name:'Greater Manchester',las:[['Manchester',78,1.18],['Bolton',30,1.08],['Bury',19,0.92],['Oldham',27,1.15],['Rochdale',24,1.12],['Salford',29,1.05],['Stockport',28,0.80],['Tameside',23,1.06],['Trafford',22,0.74],['Wigan',32,0.97]]},
+ wm:{reg:4,name:'West Midlands',las:[['Birmingham',150,1.12],['Coventry',55,0.98],['Dudley',30,0.98],['Sandwell',36,1.16],['Solihull',20,0.80],['Walsall',29,1.10],['Wolverhampton',29,1.12]]}};
+function local(){const k=$('#msa').value,cfg=LA[k],W=Number($('#relw').value);
+ const base=N.run({regions:[cfg.reg],end:2027.0});const rr=base.rate[base.rate.length-1];
+ const rr0=N.rng(k==='gm'?11:23);
+ const rows=cfg.las.map(([n,pop,dep])=>{const model=rr*dep, seM=0.9+0.15*Math.abs(dep-1)*10;const seD=Math.min(4,6/Math.sqrt(pop/4));const direct=model+(rr0()-0.5)*2*seD;
+  const w=seM*seM/(seM*seM+seD*seD);const comb=w*direct+(1-w)*model;const se=Math.sqrt(1/(1/(seM*seM)+1/(seD*seD)));const lo=comb-1.645*se,hi=comb+1.645*se;return {n,pop,direct,seD,model,seM,w,comb,lo,hi,ok:(hi-lo)<=W}});
+ const mn=Math.min(...rows.map(r=>Math.min(r.lo,r.direct-1.645*r.seD))),mxv=Math.max(...rows.map(r=>Math.max(r.hi,r.direct+1.645*r.seD)));
+ const Wd=Math.max(360,$('#lochart').clientWidth||760),Hh=30*rows.length+40,L=Wd<500?96:120,X=v=>L+(Wd-L-20)*(v-mn+1)/(mxv-mn+2);
+ let g='';for(let v=Math.ceil(mn);v<=mxv;v+=2)g+=`<line x1="${X(v)}" x2="${X(v)}" y1="10" y2="${Hh-24}" stroke="#eef1f5"/><text x="${X(v)}" y="${Hh-8}" font-size="11" text-anchor="middle" fill="#5b6675">${v}%</text>`;
+ rows.forEach((r,i)=>{const y=24+i*30;g+=`<text x="${L-8}" y="${y+4}" font-size="12" text-anchor="end">${r.n}</text><line x1="${X(r.direct-1.645*r.seD)}" x2="${X(r.direct+1.645*r.seD)}" y1="${y-6}" y2="${y-6}" stroke="#c4cbd6" stroke-width="2"/><circle cx="${X(r.direct)}" cy="${y-6}" r="3.5" fill="#8a94a3"/><line x1="${X(r.lo)}" x2="${X(r.hi)}" y1="${y+4}" y2="${y+4}" stroke="${r.ok?'#2f5fd0':'#e0a05a'}" stroke-width="4" stroke-linecap="round"/><circle cx="${X(r.comb)}" cy="${y+4}" r="5" fill="${r.ok?'#2f5fd0':'#e07b2f'}"/>`});
+ g+=`<g transform="translate(${L},2)"><circle cx="4" cy="4" r="3.5" fill="#8a94a3"/><text x="12" y="8" font-size="11">Direct figure alone</text><circle cx="140" cy="4" r="5" fill="#2f5fd0"/><text x="150" y="8" font-size="11">${Wd<500?'Combined (90%)':'Combined estimate, 90% range'}</text></g>`;
+ $('#lochart').innerHTML=`<svg viewBox="0 0 ${Wd} ${Hh}" style="width:100%;height:auto">${g}</svg>`;
+ $('#lotab').innerHTML=`<div class="tw"><table><thead><tr><th>Authority</th><th class="n lo-hide">Pop. 16-24</th><th class="n lo-hide">Direct figure</th><th class="n lo-hide">Model figure</th><th class="n lo-hide">Weight on direct</th><th class="n">Estimate 2026</th><th class="n">90% range</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.n}</td><td class="n lo-hide">${r.pop}k</td><td class="n lo-hide">${pct(r.direct)} ±${(1.645*r.seD).toFixed(1)}</td><td class="n lo-hide">${pct(r.model)}</td><td class="n lo-hide">${Math.round(r.w*100)}%</td><td class="n"><b>${pct(r.comb)}</b></td><td class="n">${pct(r.lo)} to ${pct(r.hi)}</td><td>${r.ok?'<span class="okf">Reliable</span>':'<span class="flag">Range too wide</span>'}</td></tr>`).join('')}</tbody></table></div><p class="muted sm">Illustrative figures. The model figure starts from the ${N.REG[cfg.reg][1]} projection for 2026 (${pct(rr)}) and adjusts it for each authority's risk mix; the direct figure stands in for DfE, DWP and APS data. Smaller authorities have noisier direct figures, so their estimate leans on the model.</p>`}
+$('#msa').addEventListener('change',local);$('#relw').addEventListener('change',local);
+
+// ---------- lever library + converter ----------
+const evc=e=>/^UK exp/.test(e)?'x':/^UK/.test(e)?'q':/^Intern/.test(e)?'i':/^Breakeven/.test(e)?'b':'s';
+function levers(){$('#levtab').innerHTML=`<div class="tw"><table><thead><tr><th>#</th><th>Lever</th><th>Moves it changes</th><th class="n">Central</th><th class="n">Range</th><th>Evidence strength</th><th>Starting source</th><th>Used by</th></tr></thead><tbody>${N.LEVERS.map(l=>{const by=N.POLICIES.filter(p=>p.lv[l.id]).map(p=>p.name).join('; ')||'–';const dn=[1,2,6].includes(l.id)?-1:1;const f=v=>{v*=dn;return (v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*100))+'%'};return `<tr><td>${l.id}</td><td><b>${esc(l.name)}</b></td><td>${esc(l.does)}</td><td class="n">${l.c?f(l.c):'0 (test)'}</td><td class="n">${dn<0?f(l.hi)+' to '+f(l.lo):f(l.lo)+' to '+f(l.hi)}</td><td><span class="ev ${evc(l.ev)}">${esc(l.ev)}</span></td><td>${esc(l.src)}</td><td class="sm">${esc(by)}</td></tr>`}).join('')}</tbody></table></div><p class="muted sm">Central values and ranges are relative changes to the quarterly rate of the moves named, for the people a policy reaches. Policy effects in runs are drawn across the range. Lever 9 has no evidence-based setting yet, so it is run as a breakeven test: how big would the effect need to be to matter. Lever 10 takes SimPaths results if Youth Futures commissions them. Two settings are deliberately scaled and logged as assumptions: lever 1 applies half its effect to early moves into NEET at 16-17 (its full effect is on the risk profile at 16), and lever 7 applies half its effect to apprenticeship drop-outs. Policies phase in over four quarters from their start date.</p><div class="row"><button id="be" class="ghost">Run the breakeven test for lever 9</button><span id="beout"></span></div>`}
+document.addEventListener('click',e=>{if(e.target.id!=='be')return;const out=$('#beout');out.innerHTML='<span class="spin"></span>Running…';setTimeout(()=>{
+ const pol=[{id:'wf',lv:{9:1},ages:[0,4]}],yi=4,base=window.NC.series(N.run({}),'all').rate[yi];
+ const f=x=>window.NC.series(N.run({pols:pol,eff:{9:x}}),'all').rate[yi]-base;let lo=0,hi=0.5;
+ for(let i=0;i<14;i++){const m=(lo+hi)/2;if(f(m)<0.1)lo=m;else hi=m}
+ out.textContent=`A wage-floor change would need to raise the rate of moving from work to unemployment for 16-20 year olds by about ${Math.round(hi*100)}% to add 0.1 points to England's NEET rate in 2031. Evidence on minimum-wage effects can then be judged against that bar.`},30)});
+function conv(){const p0=Number($('#cv0').value)/100,dd=Number($('#cvd').value)/100,nq=Number($('#cvq').value);const el=$('#cvout');
+ if(!(p0>0&&p0<1)||!(p0+dd>0&&p0+dd<1)){el.textContent='Enter shares between 0% and 100%.';return}
+ const h0=1-Math.pow(1-p0,1/nq),h1=1-Math.pow(1-p0-dd,1/nq),rel=h1/h0-1;
+ el.innerHTML=`Without the programme, ${pct(p0*100,0)} in work after ${nq*3} months means a quarterly rate of moving into work of <b>${pct(h0*100)}</b>. With ${dd>=0?'+':'−'}${Math.abs(dd*100).toFixed(1)} points it is <b>${pct(h1*100)}</b>. So the lever setting is a <b>${(rel>0?'+':'')+(rel*100).toFixed(0)}%</b> change to the move from unemployment to work, for the people the programme reaches.${Math.abs(rel-N.LEVERS[3].c)<0.006?' This matches the central value used for lever 4 in this prototype.':' (Lever 4 in this prototype uses +'+Math.round(N.LEVERS[3].c*100)+'% as its central value.)'} In the real library the range comes from the confidence interval of the estimate, and the label from the study design.`}
+['cv0','cvd','cvq'].forEach(i=>$('#'+i).addEventListener('input',conv));
+
+// ---------- validation ----------
+let testsDone=false,lastBT=null;function runTests(){if(testsDone)return;testsDone=true;const b=new Blob([MSRC+'\n'+WSRC],{type:'text/javascript'});const w=new Worker(URL.createObjectURL(b));
+ w.onmessage=e=>{const r=e.data.r;if(e.data.job==='error'){$('#tests').textContent=e.data.msg;return}w.terminate();
+  $('#tests').innerHTML=`<table><thead><tr><th>Test</th><th>Pass threshold</th><th>Result</th><th></th></tr></thead><tbody>${r.T.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.thr)}</td><td>${esc(t.val)}</td><td class="${t.pass?'pass':'fail'}">${t.pass?'PASS':'FAIL'}</td></tr>`).join('')}</tbody></table><p class="muted sm">${r.T.filter(t=>t.pass).length} of ${r.T.length} passed in ${(r.ms/1000).toFixed(1)} s. In the real model these are pytest tests that run on every change in the repository; thresholds are agreed with Youth Futures and the expert panel at break point 1.</p>`;
+  lastBT=r;drawBT(r)};
+ w.postMessage({id:0,job:'tests'})}
+function drawBT(r){const rows=r.bt.rows,rows0=r.bt0.rows;
+  line($('#btchart'),{x:rows.map(x=>x.y),s:[{v:rows.map(x=>x.obs),c:'#17202c',l:'Observed (illustrative)',dots:1},{v:rows.map(x=>x.model),c:'#2f5fd0',l:'Model with health input'},{v:rows0.map(x=>x.model),c:'#e0582f',l:'Model, economy only',dash:1}],shade:[0,4],shadeLabel:'Years used to fit',yf:v=>v.toFixed(1)+'%',aria:'back-test'});
+  $('#btnote').textContent=`The back-test re-fits one parameter (the overall level of moves into NEET) on 2015-19 only, then runs 2020-25 without seeing them. 2020 carries a stated lockdown assumption: moves into NEET from work are 35% higher in that year. Mean error in the years used to fit (2015-19): ${r.bt.calib.toFixed(2)} pp. In years not used (2020-25): ${r.bt.oos.toFixed(2)} pp with the health-related inactivity input, ${r.bt0.oos.toFixed(2)} pp with the economy alone. Unemployment alone cannot explain the post-2021 rise, which was driven by ill-health and inactivity; the model takes health-related inactivity as an input path, so scenarios can test it. The observed line is an illustrative series shaped like published LFS estimates; the real back-test uses LEO and LFS. Agreement in the fitted years is reported separately from out-of-sample accuracy, as the brief asks.`}
+
+// ---------- code + settings ----------
+$('#repo').textContent=`neet-model/                      (repository owned by Youth Futures)
+├── pyproject.toml / uv.lock       pinned dependencies (numpy, pandas, pyyaml, pytest)
+├── Dockerfile                     same environment on any machine
+├── inputs/leo/2027-06_export_v3/  every LEO export, versioned, with a manifest
+├── inputs/levers/library.csv      lever library: central, range, source, evidence label
+├── scenarios/milburn_package.yaml one settings file per scenario
+├── neet/
+│   ├── states.py                  states, groups, geography, time step
+│   ├── engine.py                  projection engine (transitions, ageing, cohorts)
+│   ├── align.py                   alignment to LFS rates and Youth Futures projections
+│   ├── policy.py                  levers, policies, packages, overlap, displacement
+│   ├── uncertainty.py             draws for rates, effect sizes and economic paths
+│   ├── local.py                   current-year local estimates (roll-forward + combine)
+│   └── explain.py                 population / economy / policy breakdown
+├── tests/                         validation tests with agreed thresholds
+└── docs/                          technical report, assumption log, user guide
+
+$ neet run scenarios/milburn_package.yaml --draws 500   # results/ + run log`;
+$('#py').textContent=`import numpy as np
+
+def project(pop0, rates, years, scenario, levers=None, rng=None):
+    """Project a population of cells [area, group, age, state] quarter by quarter.
+
+    pop0    : array (A, G, AGE, S)    starting population from the LEO export
+    rates   : RateModel               LEO coefficients (+ their covariance) -> hazards
+    scenario: Scenario                unemployment, vacancies and health paths by area
+    levers  : list[LeverSetting]      reach, effect, timing, target group
+    """
+    pop, out = pop0.copy(), []
+    for t in quarters(years):
+        H = rates.hazards(t, scenario, draw=rng)          # (A, G, AGE, S, S) per-quarter
+        if levers:
+            H = apply_levers(H, levers, t)                # overlap + displacement rules
+        P = to_transition_matrix(H)                       # rows sum to 1
+        pop = np.einsum("agks,agkst->agkt", pop, P)       # move people between states
+        if is_cohort_change(t):
+            pop = age_on(pop, entrants=rates.cohort_16(t, levers))
+        out.append(summarise(pop))                        # stocks, flows, durations
+    return Results(out)
+
+def test_people_are_conserved(base_run):
+    for prev, cur in base_run.quarter_pairs(skip_cohort_change=True):
+        assert abs(cur.total - prev.total) / prev.total < 1e-6`;
+function yamlTxt(){return `scenario: my_scenario
+area: ${st.area==='EN'?'england':N.REG[+st.area][0]}
+group: ${st.group==='all'?'all':N.GRP[+st.group][0]}
+years: [2027, 2036]
+economy:
+  path: ${st.scen}${st.scen==='custom'?'\n  unemployment_peak_2029: '+st.upeak:''}
+  health_inactivity_trend: ${st.htrend}
+  vacancy_change_pct: ${st.vac}
+policies:
+${st.pols.length?st.pols.map(id=>{const p=allPols().find(x=>x.id===id);return `  - id: ${id}\n    name: "${p.name.replace(/["\\]/g,"")}"\n    ages: [${16+p.ages[0]}, ${16+p.ages[1]}]\n    levers: {${Object.entries(p.lv).map(([k,v])=>k+': '+Math.min(1,v*st.scale).toFixed(2)).join(', ')}}   # reach at full roll-out`}).join('\n'):'  []'}
+effect_overrides: {${Object.entries(st.eff).map(([k,v])=>'lever_'+k+': '+v).join(', ')}}
+results_year: ${st.year}
+package_rules:
+  start: ${st.polStart===2027.5?'2027-09':'2028-09'}
+  displacement: ${st.disp}
+  overlap_discount: ${st.theta}
+uncertainty:
+  draws: 500
+  sources: [rates, effect_sizes, economy]
+inputs:
+  leo_export: inputs/leo/2027-06_export_v3   # illustrative name
+  lever_library: inputs/levers/library.csv`}
+function yaml(){$('#yaml').textContent=yamlTxt()}
+const dl=(name,txt,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('#dlyaml').addEventListener('click',()=>dl('neet_scenario.yaml',yamlTxt(),'text/yaml'));
+$('#dlcsv').addEventListener('click',()=>{if(!R)return;const yi=YRS;const polN=allPols().filter(p=>st.pols.includes(p.id)).map(p=>p.name).join(' + ')||'none';const lines=['year,area,group,economic_path,health_trend,vacancy_change_pct,policies,reach_vs_plan,displacement,overlap_discount,start,baseline_rate_pct,scenario_rate_pct,baseline_neet,scenario_neet,fewer_neet,fewer_neet_p10,fewer_neet_p90,effect_overrides,data'];
+ YRS.forEach((y,i)=>{const lo=U&&U.length>=5?Math.round(-q(U.map(u=>u.d[i]),.9)):'',hi=U&&U.length>=5?Math.round(-q(U.map(u=>u.d[i]),.1)):'';const effo=Object.entries(st.eff).map(([k,v])=>'lever'+k+'='+v).join(' ')||'none';lines.push([y,areaName(st.area),groupName(st.group),st.scen==='custom'?'custom peak '+st.upeak:st.scen,st.htrend,st.vac,polN,st.scale,st.disp,st.theta,st.polStart===2027.5?'2027-09':'2028-09',R.B.rate[i].toFixed(3),R.C.rate[i].toFixed(3),Math.round(R.B.n[i]),Math.round(R.C.n[i]),Math.round(R.B.n[i]-R.C.n[i]),lo,hi,effo,'illustrative'].map(v=>/[,"]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(','))});dl('neet_results.csv',lines.join('\n'),'text/csv')});
+
+// ---------- brief checklist ----------
+const REQ=[['Stocks and flows by region and group','scen','flows'],['Baseline projection over 5 to 10 years under economic scenarios, incl. a recession path and your own path','scen'],['Policies as levers with no fixed limit; packages without double counting','scen'],['What it would take to reach a target NEET rate','scen'],['Results as ranges; sources of uncertainty separated','scen'],['Plain-language explanation of what drives a result (population, economy, policy)','scen'],['Unemployed vs inactive NEET, spell length, returns to NEET','flows'],['Current-year local estimates for two pilot mayoral strategic authorities, with reliability','local'],['Evidence-to-lever library with ranges and evidence-strength labels; breakeven test where evidence is lacking','levers'],['One policy worked through from evidence to lever setting','levers'],['Validation tests with thresholds; back-test from 2015; calibration vs out-of-sample','valid'],['Scripts and settings files; Youth Futures-owned repository; reproducible environment','code'],['User-defined vacancy changes by area (target feature)','scen']];
+$('#reqs').innerHTML=REQ.map(r=>`<div class="req"><span>${esc(r[0])}</span><button class="ghost sm" data-go="${r[1]}">Show me</button></div>`).join('');
+$('#reqs').addEventListener('click',e=>{const t=e.target.dataset.go;if(t)tab(t)});
+
+// ---------- tabs ----------
+function tab(t){document.body.classList.toggle('on-scen',t==='scen');$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+ if(t==='valid')runTests();if(t==='local')local();if(t==='scen'||t==='flows')draw();if(t==='valid'&&lastBT)drawBT(lastBT);window.scrollTo({top:0})}
+let rsz=null;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(()=>{draw();if(document.querySelector('#t-local').classList.contains('on'))local();if(lastBT)drawBT(lastBT)},200)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+
+// ---------- intro ----------
+const CAPS=['About one in eight young people aged 16 to 24 in England are not in education, employment or training: NEET. The number has risen since the pandemic, driven by ill-health as well as unemployment.',
+ 'Every quarter, some young people move into NEET and others move out, into work, learning or an apprenticeship. The model follows those moves for each region and group, using rates from the LEO data.',
+ 'The longer someone is NEET, the harder it is to leave. So the model tracks how long each spell lasts, and whether someone who found work slips back.',
+ 'A policy pulls a lever on one of these moves: for example, faster moves from unemployment into work. Its size comes from the Youth Employment Toolkit, with a range, so every result is a range too.',
+ 'Youth Futures and mayoral strategic authorities can then compare policies in their own area, see what drives each result, and ask what it would take to reach a target.'];
+const cv=$('#ic'),cx=cv.getContext('2d');let dots=[],stepI=0,raf=0,lastT=0,boost=0,split=0,introOn=false;
+const BOX=[['Education',0.17,0.30,'#2f5fd0'],['Apprenticeship',0.39,0.30,'#6b8ee8'],['Work',0.62,0.30,'#1b8a7a'],['NEET: unemployed',0.36,0.74,'#d9483b'],['NEET: inactive',0.64,0.74,'#f2a65a']];
+function initDots(){dots=[];const n=window.innerWidth<600?160:240;for(let i=0;i<n;i++){const r=Math.random();const s=r<0.4?0:r<0.5?1:r<0.875?2:r<0.94?3:4;const d={s,lt:Math.random()<0.6,x:0,y:0,tx:0,ty:0};place(d,true);dots.push(d)}}
+function boxXY(s){const W=cv.width,H=cv.height,dpr=window.devicePixelRatio||1;if(W/dpr<640){const X=[0.18,0.5,0.82,0.32,0.68];return [X[s]*W,BOX[s][2]*H]}return [BOX[s][1]*W,BOX[s][2]*H]}
+function place(d,snap){const [bx,by]=boxXY(d.s);const W=cv.width,H=cv.height;const bw=Math.min(W*0.19,260),bh=H*0.24;let ox=(Math.random()-0.5)*bw*0.8,oy=(Math.random()-0.5)*bh*0.62+bh*0.06;
+ if(d.s>=3&&split){ox=(d.lt?0.22:-0.22)*bw+(Math.random()-0.5)*bw*0.36}
+ d.tx=bx+ox;d.ty=by+oy;if(snap){d.x=d.tx;d.y=d.ty}}
+function tickMoves(){const H=[[0,0,0.05,0.012,0.012],[0.01,0,0.06,0.01,0.004],[0.01,0.006,0,0.02,0.008],[0.04,0.02,0.18*(1+boost),0,0.03],[0.04,0.01,0.05,0.04,0]];
+ for(const d of dots){if(stepI===0)break;const row=H[d.s];const r=Math.random();let acc=0;const lt=d.s>=3&&d.lt?0.45:1;for(let j=0;j<5;j++){acc+=row[j]*(d.s>=3?lt:1);if(r<acc){d.s=j;d.lt=false;d.flash=1;place(d);break}}
+  if(d.s>=3&&!d.lt&&Math.random()<0.25){d.lt=true;place(d)}}}
+function drawIntro(ts){if(!introOn)return;raf=requestAnimationFrame(drawIntro);const W=cv.width,H=cv.height,dpr=window.devicePixelRatio||1;
+ if(ts-lastT>650){lastT=ts;tickMoves()}
+ cx.clearRect(0,0,W,H);const bw=Math.min(W*0.19,260),bh=H*0.24;
+ // arrows
+ cx.lineCap='round';const ar=(a,b,w,c,dx)=>{let [x1,y1]=boxXY(a),[x2,y2]=boxXY(b);dx=(dx||0)*bw;const dn=y2>y1;y1+=dn?bh/2:-bh/2;y2+=dn?-bh/2:bh/2;x1+=dx;x2+=dx;cx.strokeStyle=c;cx.fillStyle=c;cx.lineWidth=w*dpr;cx.beginPath();cx.moveTo(x1,y1);cx.bezierCurveTo(x1,(y1+y2)/2,x2,(y1+y2)/2,x2,y2);cx.stroke();const hs=(6+w)*dpr,sg=dn?1:-1;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x2-hs*0.7,y2-sg*hs);cx.lineTo(x2+hs*0.7,y2-sg*hs);cx.closePath();cx.fill()};
+ if(stepI>=1){ar(0,3,2,'rgba(255,111,97,.55)',0.1);ar(2,3,2,'rgba(255,111,97,.55)',-0.25);ar(3,2,stepI>=3?2+5*boost:2,stepI>=3?'rgba(120,230,200,.9)':'rgba(120,230,200,.5)',0.12);ar(4,0,2,'rgba(120,230,200,.45)',0)}
+ const nar=W/dpr<640, SHORT=['Education','Training','Work','Unemployed','Inactive'];
+ BOX.forEach((b,i)=>{const [x,y]=boxXY(i);cx.fillStyle='rgba(255,255,255,.05)';cx.strokeStyle=i>=3&&stepI===0?'rgba(255,120,110,.8)':'rgba(255,255,255,.22)';cx.lineWidth=1.5*dpr;rr(x-bw/2,y-bh/2,bw,bh,12*dpr);cx.fill();cx.stroke();
+  cx.fillStyle='#e8eef7';cx.font=`600 ${(nar?11:13)*dpr}px system-ui`;cx.textAlign='center';cx.fillText(nar?SHORT[i]:b[0],x,y-bh/2+16*dpr);
+  if(i>=3&&split){cx.font=`${11*dpr}px system-ui`;cx.fillStyle='#9fb3d1';cx.font=`${(nar?9.5:11)*dpr}px system-ui`;cx.fillText(nar?'<6 m':'under 6 months',x-bw*0.25,y+bh/2-7*dpr);cx.fillText(nar?'6 m+':'6+ months',x+bw*0.25,y+bh/2-7*dpr);cx.strokeStyle='rgba(255,255,255,.15)';cx.beginPath();cx.moveTo(x,y-bh/2+26*dpr);cx.lineTo(x,y+bh/2-20*dpr);cx.stroke()}});
+ if(stepI>=3){const [x1,y1]=boxXY(3),[x2,y2]=boxXY(2);cx.fillStyle='#78e6c8';cx.font=`700 ${12.5*dpr}px system-ui`;cx.textAlign='left';if(nar){cx.font=`700 ${11*dpr}px system-ui`;cx.textAlign='center';cx.fillText('Lever 4: employment support',W/2,y2-bh/2-14*dpr)}else cx.fillText('Lever 4: employment support',x1+bw*0.2,y1-bh/2-14*dpr)}
+ for(const d of dots){d.x+=(d.tx-d.x)*0.06;d.y+=(d.ty-d.y)*0.06;const neet=d.s>=3;cx.fillStyle=neet?(d.s===3?'#ff6f61':'#ffb36b'):(stepI===0?'rgba(200,214,235,.45)':'rgba(200,214,235,.8)');
+  cx.beginPath();cx.arc(d.x,d.y,(d.flash>0?3.6:2.6)*dpr,0,6.283);cx.fill();if(d.flash>0)d.flash-=0.03}
+ if(stepI===4&&!nar){const W2=W*0.24;const x0=W*0.84-W2/2,y0=H*0.08;cx.fillStyle='rgba(255,255,255,.06)';rr(x0,y0,W2,H*0.36,10*dpr);cx.fill();cx.fillStyle='#e8eef7';cx.font=`600 ${12*dpr}px system-ui`;cx.textAlign='left';cx.fillText('NEET rate by region (illustrative)',x0+10*dpr,y0+18*dpr);
+  N.REG.forEach((r,i)=>{const v=[16.4,14.4,14.4,13.3,14.9,12.0,12.1,10.5,11.0][i];const yy=y0+30*dpr+i*(H*0.36-40*dpr)/9;cx.fillStyle='#9fb3d1';cx.font=`${10.5*dpr}px system-ui`;cx.fillText(r[0],x0+10*dpr,yy+9*dpr);cx.fillStyle='#6b8ee8';cx.fillRect(x0+38*dpr,yy,(W2-70*dpr)*v/18,9*dpr)})}}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function sizeCv(){const dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();cv.width=Math.max(300,r.width*dpr);cv.height=Math.max(200,r.height*dpr);dots.forEach(d=>place(d,true))}
+let nav=null;
+function goStep(i){stepI=i;$('#kick').textContent=`${i+1} of ${CAPS.length}`;$('#captxt').textContent=CAPS[i];split=i>=2?1:0;boost=i>=3?1.2:0;dots.forEach(d=>place(d));nav.at(i);setTimeout(()=>nav&&nav.done(),900)}
+function openIntro(){$('#intro').hidden=false;introOn=true;sizeCv();initDots();if(nav)nav.destroy();
+ nav=window.StepNav({mount:$('#navmount'),count:CAPS.length,go:goStep,finish:closeIntro,skip:closeIntro,text:i=>CAPS[i],theme:'dark',accent:'#7fa6ff',lastLabel:'Open the model',tap:$('#captxt')});goStep(0);cancelAnimationFrame(raf);raf=requestAnimationFrame(drawIntro)}
+function closeIntro(){introOn=false;cancelAnimationFrame(raf);$('#intro').hidden=true;if(nav){nav.destroy();nav=null}}
+$('#skip').addEventListener('click',closeIntro);$('#replay').addEventListener('click',openIntro);
+window.addEventListener('resize',()=>{if(introOn)sizeCv()});
+
+// ---------- start ----------
+levers();conv();
+const qs=new URLSearchParams(location.search);
+if(qs.has('nointro'))closeIntro();else openIntro();
+if(qs.get('tab'))tab(qs.get('tab'));
+go();
+})();
+</script>
+</body></html>
