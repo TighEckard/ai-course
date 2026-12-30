@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Survey Studio | Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(180deg,#fff,#f8fafc);overflow:hidden}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+/* survey phone */
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:start;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+.neg{color:#c0392b;font-style:normal;font-weight:600}tr.muted td{opacity:.62}table.cip select{max-width:200px;font-size:13px;padding:4px}.kpi .bt{margin-top:6px;height:8px}#v-plan .tbl{max-height:none}.chk1{display:flex;gap:8px;align-items:center;font-size:14px;align-self:center}.chk1 input{width:18px;height:18px}#v-plan .bv{white-space:normal}.phc{border:1px solid var(--line);border-radius:10px;padding:10px}.phc b{font-size:20px}.phc ul{margin:6px 0 0;padding-left:16px;font-size:13px}.fcap .fr{display:grid;grid-template-columns:110px 1fr 230px;gap:12px;align-items:center;margin:6px 0;font-size:14px}.fcap em{font-style:normal}@media(max-width:640px){.fcap .fr{grid-template-columns:1fr;gap:2px}}input[type=range]{min-height:28px}table.pir td,table.pir th{white-space:nowrap}@media(max-width:640px){table.cip thead{display:none}table.cip tr{display:block;padding:10px 4px;border-bottom:1px solid var(--line)}table.cip td{display:block;border:0;padding:2px 6px}table.cip td.o{display:none}table.cip td:nth-child(1){display:none}table.cip td:nth-child(3)::before{content:"Score: ";color:var(--mut)}table.cip td:nth-child(4)::before{content:"Cost: ";color:var(--mut)}table.cip td:nth-child(5)::before{content:"Yearly running cost: ";color:var(--mut)}table.cip td:nth-child(6)::before{content:"New staff: ";color:var(--mut)}table.cip select{max-width:100%;width:100%}}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Introduction"><canvas id="icv" aria-hidden="true"></canvas><div id="ititle"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+  <div class="brand"><b id="bname"></b><small><span id="bjob"></span> · <span id="bstudio">Survey Studio</span> by Kalimba</small></div><div class="sp"></div>
+  <span class="sample" title="Respondents in this demo are generated for illustration">Sample data</span></header>
+ <nav class="tabbar" aria-label="Sections">
+  <button data-tab="home" class="on">Overview</button>
+  <button data-tab="survey"><span>1</span>Survey</button>
+  <button data-tab="field"><span>2</span>Fieldwork</button>
+  <button data-tab="weight"><span>3</span>Weighting</button>
+  <button data-tab="results"><span>4</span>Results</button>
+  <button data-tab="priority"><span>5</span>Priorities</button>
+  <button data-tab="plan"><span>6</span>Ten-year plan</button>
+  <button data-tab="deliver"><span>7</span>Deliverables</button>
+ </nav>
+ <main class="views">
+  <section class="view on" id="v-home"></section><section class="view" id="v-survey"></section><section class="view" id="v-field"></section>
+  <section class="view" id="v-weight"></section><section class="view" id="v-results"></section><section class="view" id="v-priority"></section><section class="view" id="v-plan"></section><section class="view" id="v-deliver"></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>/* Resident Survey Studio: shared demo for community survey and needs-assessment bids.
+   City of Milton parks and recreation version.
+   Every number on screen is computed in the page from the sample respondents below:
+   quality checks, raking weights, margins of error, cross-tabs and priority scores are real code. */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- buyer versions ---------- */
+const SHORT={qol:'Quality of life',safe:'Public safety',roads:'Street upkeep',traffic:'Traffic',parks:'Parks and trails',rec:'Recreation programs',growth:'Managing growth',housing:'Affordable housing',fin:'Value for taxes',comm:'City information',out:'Outdoor spaces',trans:'Transportation',hous:'Housing',soc:'Social activities',resp:'Respect, inclusion',civ:'Civic, work',info:'Information',health:'Health services',kinf:'Kept informed',kcamp:'Campus communication',kemer:'Emergency messages',kweb:'Website',kapp:'App and text alerts',klang:'Language access',kvoice:'Say in decisions',kbudg:'Budget clarity',kenr:'Enrollment info',hcare:'Health care',bh:'Mental health',food:'Food',jobs:'Jobs',child:'Child care',youth:'Youth programs',senior:'Older adults',transp:'Transportation'};
+const SAT=['Very satisfied','Somewhat satisfied','Somewhat dissatisfied','Very dissatisfied'];
+const CONFIGS={
+ milton:{
+  buyer:'City of Milton, GA', short:'Milton', job:'Parks and Recreation Master Plan',
+  pop:'about 41,300 residents (2020 Census)', wave:'Mail + web survey · 4 weeks', target:450, moeStd:.05,
+  modeNote:'Invitations mailed to a random sample of Milton addresses, answered online, on paper or by phone, in English or Spanish. In the real study a separate open online survey lets anyone take part; its answers get their own report and are never mixed into these statistically valid results.',
+  langs:['English','Español'], prior:false, cip:true,
+  short2:{trail:'Trails',green:'Greenspace',fields:'Athletic fields',yth:'Youth programs',indoor:'Indoor rec space',pool:'Aquatics',court:'Tennis, pickleball',equi:'Equestrian',actad:'Active adults',adapt:'Adaptive rec',maint:'Park upkeep',pinfo:'Program info'},
+  story:[
+   'Milton has grown to 41,000 residents and added about 445 acres of greenspace since its 2019 Parks Master Plan. The next ten years of park spending need fresh, reliable input.',
+   'We mail invitations to a random sample of Milton addresses, so every household has a known chance to be asked. Residents answer online, on paper or by phone, in English or Spanish.',
+   'Every response goes through automatic checks. Duplicates, speeders, straight-liners and bots are taken out, and the reason is recorded.',
+   'Some groups answer more than others. We weight the clean answers to Milton\'s Census profile, so the results speak for the whole city within about ±5 points.',
+   'The results feed straight into a ranked ten-year capital plan: what to build, fix or protect first, what it costs to run, and how it is paid for.'
+  ],
+  dims:{age:{label:'Age',cats:['18-34','35-54','55+'],target:[.20,.42,.38],resp:[.13,.41,.46]},
+        kids:{label:'Children under 18 at home',cats:['Yes','No'],target:[.44,.56],resp:[.50,.50]},
+        area:{label:'Area of Milton',cats:['North (Birmingham, Hopewell)','Central (Crabapple)','South and east (Deerfield, Windward)'],target:[.30,.35,.35],resp:[.36,.36,.28]},
+        use:{label:'Visited a City park in the last 12 months',cats:['Yes','No'],target:null,resp:[.80,.20]}},
+  weightBy:['age','kids','area'],
+  topics:[
+   {id:'trail',q:'Walking, biking and nature trails',sec:'Trails and greenspace',base:.70,imp:.92},
+   {id:'green',q:'Protected greenspace and natural areas',sec:'Trails and greenspace',base:.78,imp:.74},
+   {id:'fields',q:'Athletic fields available for practices and games',sec:'Athletics',base:.42,imp:.70},
+   {id:'yth',q:'Youth sports and recreation programs',sec:'Athletics',base:.70,imp:.64},
+   {id:'indoor',q:'Indoor space for classes, fitness and events',sec:'Facilities',base:.30,imp:.76},
+   {id:'pool',q:'The Milton City Pool and swim programs',sec:'Facilities',base:.54,imp:.42},
+   {id:'court',q:'Tennis and pickleball courts',sec:'Facilities',base:.56,imp:.50},
+   {id:'equi',q:'Equestrian trails and facilities',sec:'Outdoor recreation',base:.48,imp:.30},
+   {id:'actad',q:'Programs for active adults and seniors',sec:'Programs',base:.50,imp:.52},
+   {id:'adapt',q:'Programs and play spaces for people with disabilities',sec:'Programs',base:.45,imp:.36},
+   {id:'maint',q:'Upkeep and cleanliness of parks and restrooms',sec:'Maintenance',base:.80,imp:.60},
+   {id:'pinfo',q:'Finding out about programs and events',sec:'Communication',base:.62,imp:.38}],
+  effects:{age:{'55+':{actad:-.10,trail:+.03},'18-34':{court:-.07,indoor:-.04}},kids:{'Yes':{fields:-.12,yth:-.05,indoor:-.06,adapt:-.03}},area:{'South and east (Deerfield, Windward)':{trail:-.10,fields:-.05},'North (Birmingham, Hopewell)':{equi:+.08}},use:{'No':{pinfo:-.16,maint:-.04,trail:-.06}}},
+  channels:['City email newsletter','City website','Facebook / Instagram','Nextdoor','Signs at parks','Schools and leagues'],
+  board:'Council',
+  tr:{'Español':{intro:'La Ciudad de Milton quiere escuchar su opinión sobre parques y recreación. La encuesta dura unos 12 minutos. Sus respuestas son confidenciales y solo se informan en grupos.'}}
+ }
+};
+const SCALES={
+ sat:{opts:SAT,stem:'How satisfied are you with:',metric:'satisfied',low:'Lowest satisfaction right now',axis:'more satisfied'},
+ rate:{opts:['Excellent','Good','Fair','Poor'],stem:'How would you rate Milton for:',metric:'rated good or excellent',low:'Lowest-rated right now',axis:'rated better'},
+ met:{opts:['Fully met','Mostly met','Partly met','Not met'],stem:'How well is this need met for your household:',metric:'needs mostly or fully met',low:'Least-met needs right now',axis:'needs better met'}};
+const DAYSOF={milton:28};
+const KEY='milton';
+const C=CONFIGS[KEY]||CONFIGS.milton;
+if(C.short2)Object.assign(SHORT,C.short2);
+const DAYS=DAYSOF[KEY]||20, REM=Math.round(DAYS*.4);
+const SC=SCALES.sat;
+document.title=`${C.job} · ${C.buyer} · ${C.aud?'Survey Studio':'Resident Survey Studio'} | Kalimba`;
+
+/* ---------- sample respondents ---------- */
+const R=rng(KEY.length*7919+20261230);
+function pick(p){let u=R(),a=0;for(let i=0;i<p.length;i++){a+=p[i];if(u<=a)return i}return p.length-1}
+const DIMS=Object.keys(C.dims);
+const RAW=Math.round(C.target*1.16);
+const respondents=[];
+const start=Date.UTC(2027,3,5);
+for(let i=0;i<RAW;i++){
+  const r={id:'R'+String(1001+i),demo:{},ans:{},flags:[],own:false};
+  DIMS.forEach(d=>{r.demo[d]=C.dims[d].cats[pick(C.dims[d].resp)]});
+  // day of arrival: front-loaded with a bump after the reminder on day 8
+  let day=Math.floor(Math.pow(R(),1.7)*(DAYS+1)); if(R()<.18) day=REM+Math.floor(R()*4); r.day=Math.min(DAYS,day);
+  r.mode=C.paper?(r.demo.mode==='Paper'?'Paper':'Online'):(R()<.86?'Online':(R()<.5?'Phone':'Paper'));
+  if(C.paper) r.mode=r.demo.mode;
+  r.secs=Math.round(380+R()*520);
+  C.topics.forEach(t=>{
+    let p=t.base;
+    DIMS.forEach(d=>{const e=(C.effects[d]||{})[r.demo[d]];if(e&&e[t.id])p+=e[t.id]});
+    p=Math.max(.04,Math.min(.97,p+(R()-.5)*.06));
+    // 4-point scale: satisfied split into very/somewhat
+    const sat=R()<p; r.ans[t.id]= sat?(R()<p*.62?0:1):(R()<.62?2:3);
+  });
+  r.imp=C.topics.map(t=>({id:t.id,k:R()*t.imp})).sort((x,y)=>y.k-x.k).slice(0,R()<.8?3:2).map(x=>x.id);
+  respondents.push(r);
+}
+// plant realistic problems for the quality checks
+const pool=respondents.slice(); const take=n=>{const out=[];for(let k=0;k<n&&pool.length;k++){out.push(pool.splice(Math.floor(R()*pool.length),1)[0])}return out};
+const nBad=Math.round(RAW*.115);
+take(Math.round(nBad*.30)).forEach(r=>{r.secs=Math.round(55+R()*60)});              // speeders
+take(Math.round(nBad*.30)).forEach(r=>{const v=R()<.5?0:3;C.topics.forEach(t=>r.ans[t.id]=v);r.secs=Math.round(140+R()*90)}); // straight-liners
+take(Math.round(nBad*.22)).forEach(r=>{const i=+r.id.slice(1)-1001;if(i>0){const o=respondents[Math.floor(R()*i)];r.dupOf=o.id;r.demo=Object.assign({},o.demo);r.day=Math.min(DAYS,o.day+Math.floor(R()*5));C.topics.forEach(t=>{if(R()<.8)r.ans[t.id]=o.ans[t.id]})}}); // duplicate household / device
+take(Math.round(nBad*.18)).forEach(r=>{r.honeypot=true;r.secs=Math.round(20+R()*30)}); // bot filled the hidden field
+let medianSecs=0;
+function runQC(){
+  const s=respondents.map(r=>r.secs).sort((a,b)=>a-b); medianSecs=s[Math.floor(s.length/2)];
+  respondents.forEach(r=>{
+    r.flags=[];
+    if(r.honeypot) r.flags.push('bot');
+    if(r.secs<medianSecs/3) r.flags.push('speeder');
+    const vals=C.topics.map(t=>r.ans[t.id]); if(vals.length>=6&&vals[0]!=null&&vals.every(v=>v===vals[0])&&(vals[0]===0||vals[0]===3)) r.flags.push('straight-line');
+    if(r.dupOf&&r.dupOf!==r.id) r.flags.push('duplicate');
+    const ans=C.topics.map(t=>r.ans[t.id]), got=ans.filter(v=>v!=null);
+    if(got.length<C.topics.length/2) r.flags.push('partial');
+    if(FLAGTXT.contradictory&&r.ans.qol===0&&got.length>=4&&got.filter(v=>v===3).length>=got.length-2) r.flags.push('contradictory');
+  });
+}
+const FLAGTXT0={'partial':'Answered fewer than half of the rating questions (kept as a partial, not counted as a complete)','contradictory':'Very satisfied overall but very dissatisfied with nearly everything','bot':'Hidden question answered (automated form filler)','speeder':'Finished in under a third of the median time','straight-line':'Same extreme answer to every rating question','duplicate':'Same household or device as an earlier response'};
+const FLAGTXT=Object.assign({},FLAGTXT0);if(!C.topics.some(t=>t.id==='qol'))delete FLAGTXT.contradictory;
+
+/* ---------- raking (iterative proportional fitting) ---------- */
+let rakeLog=[];
+function rake(clean){
+  const wdims=C.weightBy.filter(d=>C.dims[d].target);
+  clean.forEach(r=>r.w=1); rakeLog=[];
+  for(let it=0;it<40;it++){
+    let maxDev=0;
+    wdims.forEach(d=>{
+      const cats=C.dims[d].cats, tg=C.dims[d].target, tot=clean.reduce((a,r)=>a+r.w,0);
+      cats.forEach((c,i)=>{const mem=clean.filter(r=>r.demo[d]===c),sw=mem.reduce((a,r)=>a+r.w,0);if(!sw)return;const f=(tg[i]*tot)/sw;maxDev=Math.max(maxDev,Math.abs(f-1));mem.forEach(r=>r.w*=f)});
+    });
+    rakeLog.push(maxDev); if(maxDev<0.0005)break;
+  }
+  // trim extreme weights at 0.3x-3.5x, re-normalise to mean 1
+  clean.forEach(r=>r.w=Math.max(.3,Math.min(3.5,r.w)));
+  const m=clean.reduce((a,r)=>a+r.w,0)/clean.length; clean.forEach(r=>r.w/=m);
+  const sw=clean.reduce((a,r)=>a+r.w,0), sw2=clean.reduce((a,r)=>a+r.w*r.w,0);
+  return {deff:clean.length*sw2/(sw*sw), iters:rakeLog.length};
+}
+function moe(n,deff=1,p=.5){return 1.96*Math.sqrt(deff*p*(1-p)/n)}
+
+/* ---------- state ---------- */
+const S={day:DAYS,lang:0,xdim:DIMS[0],topic:C.topics[0].id,weighted:true,survey:{step:0,ans:{},imp:[],t0:0}};
+let clean=[],W={deff:1,iters:0};
+function recompute(){
+  runQC();
+  clean=respondents.filter(r=>r.day<=S.day&&!r.flags.length);
+  W=rake(clean);
+}
+
+/* ---------- helpers for charts ---------- */
+function share(list,fn,w=true){let a=0,b=0;list.forEach(r=>{const x=w?r.w:1;b+=x;if(fn(r))a+=x});return b?a/b:0}
+function satShare(list,id,w){return share(list.filter(r=>r.ans[id]!=null),r=>r.ans[id]<=1,w)}
+function bar(label,v,opts={}){const m=opts.moe!=null?`<span class="moe">±${(opts.moe*100).toFixed(1)}</span>`:'';const tgt=opts.tgt!=null?`<i class="tgt" style="left:${opts.tgt*100}%"></i>`:'';
+ return `<div class="br"><div class="bl">${label}</div><div class="bt"><b style="width:${Math.max(.5,v*100)}%;${opts.color?'background:'+opts.color:''}"></b>${tgt}</div><div class="bv">${pct(v)}${m}</div></div>`}
+
+/* ---------- views ---------- */
+function vHome(){
+  const all=respondents.filter(r=>r.day<=S.day), bad=all.filter(r=>r.flags.length);
+  const m=moe(clean.length,W.deff);
+  const lowest=[...C.topics].sort((a,b)=>satShare(clean,a.id,true)-satShare(clean,b.id,true)).slice(0,3);
+  $('#v-home').innerHTML=`
+  <div class="hero card"><div><div class="eyebrow">${esc(C.buyer)} · ${esc(C.job)}</div>
+    <h2>Every number traced from ${C.aud?'a family or staff answer':'a resident\'s answer'} to the ${C.board||'Council'} slide.</h2>
+    <p class="mut">${esc(C.modeNote)}</p></div>
+    <div class="kpis">
+     <div class="kpi"><b>${all.length}</b><span>responses received</span></div>
+     <div class="kpi"><b>${bad.length}</b><span>held back by quality checks</span></div>
+     <div class="kpi"><b>${clean.length}</b><span>clean completes (target ${C.target})</span></div>
+     <div class="kpi"><b>±${(m*100).toFixed(1)}%</b><span>margin of error at 95%, after weighting</span></div>
+    </div></div>
+  <div class="grid2">
+   <div class="card"><h3>${SC.low}</h3><p class="small mut">Share ${SC.metric}, weighted, with margin of error.</p>${lowest.map(t=>bar(esc(t.q),satShare(clean,t.id,true),{moe:moe(clean.length,W.deff,satShare(clean,t.id,true))})).join('')}
+    <button class="btn ghost" data-go="results">Open all results →</button></div>
+   <div class="card"><h3>What each step does</h3><ol class="steps">
+    <li><b>Survey</b> Take the real questionnaire on your phone, in ${C.langs.length} version${C.langs.length>1?'s':''}.</li>
+    <li><b>Fieldwork</b> Responses by day and mode, and every quality check with its reason.</li>
+    <li><b>Weighting</b> Who answered vs. the ${C.tgtShort||'Census profile'}, and the weights that fix it.</li>
+    <li><b>Results</b> Every question with its margin of error, split by any group.</li>
+    <li><b>${C.matrix?'Funding matrix':'Priorities'}</b> ${C.matrix?'Need, service gap and impact combined into a ranked funding list.':(C.aud?'Priority':'Resident priority')+' against rating: what to fix first.'}</li>
+    ${C.cip?'<li><b>Ten-year plan</b> Survey priorities turned into a ranked capital plan, field capacity and running costs.</li>':''}<li><b>Deliverables</b> Clean dataset, codebook, weights and the ${C.board||'Council'} slides.</li></ol></div>
+  </div>`;
+}
+
+function vSurvey(){
+  const T=C.topics, st=S.survey, n=T.length+2;
+  const L=C.langs[S.lang];
+  const tr=TR[L]?Object.assign({},TR[L],(C.tr||{})[L]||{}):null;
+  let body='';
+  if(st.step===0){
+    body=`<div ${tr&&tr.rtl?'dir="rtl"':''}><div class="qhead">${tr?tr.welcome:'Welcome'}</div><p>${tr?tr.intro:C.introEn?esc(C.introEn):`The ${esc(C.buyer)} wants to hear from you. This survey takes about 12 minutes. Your answers are confidential and reported only in groups.`}</p></div>
+    <label class="hp" aria-hidden="true">Leave this blank <input id="hpf" tabindex="-1" autocomplete="off"></label>
+    <button class="btn pri blk" data-sv="next">${tr?tr.start:'Start the survey'}</button>`;
+  } else if(st.step<=T.length){
+    const t=T[st.step-1];
+    body=`<div class="qsec">${esc(t.sec)} · ${st.step} of ${T.length}</div>${/\?$/.test(t.q)?'':`<div class="small mut">${esc(SC.stem)}</div>`}<div class="qhead" id="qh">${esc(t.q)}</div>
+    <div class="opts" ${tr&&tr.rtl?'dir="rtl"':''} role="radiogroup" aria-labelledby="qh">${SC.opts.map((o,i)=>`<button role="radio" aria-checked="${st.ans[t.id]===i}" class="opt ${st.ans[t.id]===i?'on':''}" data-a="${i}">${esc((tr&&tr[SC===SCALES.met?'met':'sat'])?tr[SC===SCALES.met?'met':'sat'][i]:o)}</button>`).join('')}
+    <button class="opt dk ${st.ans[t.id]===9?'on':''}" data-a="9" role="radio" aria-checked="${st.ans[t.id]===9}">${(tr&&tr.dk)||"Don't know"}</button></div>
+    <div class="row"><button class="btn ghost" data-sv="back">Back</button><span class="sp"></span><button class="btn pri" data-sv="next" ${st.ans[t.id]==null?'disabled':''}>Next</button></div>`;
+  } else if(st.step===T.length+1){
+    body=`<div class="qsec">Last question</div><div class="qhead">Which of these are most important for ${C.org?'the '+C.org:'the '+esc(C.short)} to focus on? Pick up to three.</div>
+    <div class="opts">${T.map(t=>`<button class="opt chk ${st.imp.includes(t.id)?'on':''}" data-imp="${t.id}" aria-pressed="${st.imp.includes(t.id)}">${esc(t.sec)}: ${esc(t.q.replace(/\?$/,''))}</button>`).join('')}</div>
+    <div class="row"><button class="btn ghost" data-sv="back">Back</button><span class="sp"></span><button class="btn pri" data-sv="submit">Submit</button></div>`;
+  } else {
+    const me=respondents.find(r=>r.own);
+    body=`<div class="qhead">Thank you.</div>${me?(me.flags.length?`<p>Your response was received and <b>held back by the quality checks</b>: ${me.flags.map(f=>esc(FLAGTXT[f])).join('; ')}. Real respondents in that situation are reviewed by an analyst, never deleted silently.</p>`:`<p>Your response passed every quality check and is now <b>one of ${clean.length} clean completes</b>. It has a weight of <b>${me.w.toFixed(2)}</b> based on what you picked under "About you".</p>`):''}
+    <button class="btn pri blk" data-go="results">See it in the results</button><button class="btn ghost blk" data-sv="restart">Take it again</button>`;
+  }
+  const ownDemo=S.survey.demo||{};
+  $('#v-survey').innerHTML=`<div class="grid2 sv">
+   <div class="phone ${L==='Large print'?'lp':''}" aria-label="Survey preview as a ${C.aud1||'resident'} sees it on a phone"><div class="pbar"><span>${esc(C.buyer)}</span><span class="mut">${st.step&&st.step<=n-1?Math.round(st.step/(n-1)*100)+'%':''}</span></div>
+     <div class="pprog"><i style="width:${Math.min(100,st.step/(n-1)*100)}%"></i></div><div class="pbody">${body}</div></div>
+   <div class="card"><h3>Built for every ${C.aud1?'family and staff member':'resident'}</h3>
+     <div class="seg" role="tablist" aria-label="Survey version">${C.langs.map((l,i)=>`<button class="${i===S.lang?'on':''}" data-lang="${i}">${esc(l)}</button>`).join('')}</div>
+     <p class="small mut">${C.langs.length>1?'In this demo the welcome page and answer choices switch language; in the live survey every question is translated by a professional translator and checked by a second native speaker before launch. ':''}${C.paper?'The paper version uses the same questions in large print, with a prepaid return envelope. ':''}Works with screen readers and keyboard only; large tap targets; no time limits.</p>
+     <h3>About you</h3>${C.dims.lang?'<p class="small mut">Survey language is taken from the version you choose above.</p>':''}
+     ${DIMS.filter(d=>d!=='lang'&&d!=='mode').map(d=>`<label class="fld">${esc(C.dims[d].label)}${C.weightBy.includes(d)?'':' <span class="mut">(reported, not weighted)</span>'}<select data-demo="${d}">${C.dims[d].cats.map(c=>`<option ${ownDemo[d]===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`).join('')}
+     <p class="small mut">Try it: rush through in a few seconds, or give the same extreme answer to everything, and watch the quality checks catch it.</p>
+   </div></div>`;
+  if(st.step>0&&!st.t0) st.t0=performance.now();
+}
+const TR={
+ 'Español':{met:['Totalmente cubierta','Mayormente cubierta','Parcialmente cubierta','No cubierta'],welcome:'Bienvenido',intro:'La ciudad quiere escuchar su opinión. La encuesta dura unos 12 minutos. Sus respuestas son confidenciales y solo se informan en grupos.',start:'Comenzar la encuesta',sat:['Muy satisfecho','Algo satisfecho','Algo insatisfecho','Muy insatisfecho'],dk:'No sé'},
+ 'Large print':{welcome:'Welcome',intro:'Your city wants to hear from you. This survey takes about 12 minutes. Your answers are confidential and reported only in groups. The paper version is printed in 16-point type.',start:'Start the survey'}
+};
+
+function submitOwn(){
+  const st=S.survey; if(st.secs==null) st.secs=(performance.now()-st.t0)/1000*30; const secs=st.secs; // the demo has 10 short screens; the real survey is about 12 minutes, so time is scaled up
+  let r=respondents.find(x=>x.own);
+  if(!r){r={id:'R'+String(1001+respondents.length),own:true,demo:{},ans:{},flags:[]};respondents.push(r)}
+  DIMS.forEach(d=>{r.demo[d]=(st.demo&&st.demo[d])||C.dims[d].cats[0]});
+  if(C.dims.lang){const L=C.langs[S.lang];r.demo.lang=L==='English'?'English':L==='Español'?'Spanish':(L==='Tiếng Việt'&&C.dims.lang.cats.includes('Vietnamese'))?'Vietnamese':'Other'}
+  C.topics.forEach(t=>{r.ans[t.id]=st.ans[t.id]===9?null:st.ans[t.id]});
+  r.imp=st.imp.slice(); r.day=S.day; r.mode='Online'; r.secs=Math.round(secs);
+  r.honeypot=!!($('#hpf')&&$('#hpf').value)||!!st.hp;
+  recompute();
+}
+
+function vField(){
+  const all=respondents.filter(r=>r.day<=S.day);
+  const byDay=[...Array(DAYS+1)].map((_,d)=>respondents.filter(r=>r.day===d));
+  let cum=0;const D_=DAYS; const pts=byDay.map((l,d)=>{cum+=l.filter(r=>!r.flags.length).length;return cum});
+  const max=Math.max(C.target,pts[DAYS])*1.08;
+  const W_=620,H_=180;
+  const path=pts.map((v,d)=>`${d?'L':'M'}${(d/D_*W_).toFixed(1)},${(H_-v/max*H_).toFixed(1)}`).join('');
+  const shown=pts.slice(0,S.day+1).map((v,d)=>`${d?'L':'M'}${(d/D_*W_).toFixed(1)},${(H_-v/max*H_).toFixed(1)}`).join('');
+  const modes={};all.filter(r=>!r.flags.length).forEach(r=>modes[r.mode]=(modes[r.mode]||0)+1);
+  const fl={};all.forEach(r=>r.flags.forEach(f=>fl[f]=(fl[f]||0)+1));
+  const flagged=all.filter(r=>r.flags.length);
+  $('#v-field').innerHTML=`<div class="card"><div class="row sb"><h3>Clean completes by day</h3><span class="pill">${C.wave}</span></div>
+   <svg viewBox="-34 -10 ${W_+50} ${H_+34}" class="chart" role="img" aria-label="Clean completes by day">
+    <line x1="0" x2="${W_}" y1="${H_-C.target/max*H_}" y2="${H_-C.target/max*H_}" class="tl"/><text x="${W_}" y="${H_-C.target/max*H_-5}" text-anchor="end" class="tt">target ${C.target}</text>
+    <line x1="${REM/D_*W_}" x2="${REM/D_*W_}" y1="0" y2="${H_}" class="rl"/><text x="${REM/D_*W_+4}" y="12" class="tt">reminder sent</text>
+    <path d="${path}" class="ghostp"/><path d="${shown}" class="mainp"/>
+    <circle cx="${S.day/D_*W_}" cy="${H_-pts[S.day]/max*H_}" r="5" class="dotp"/>
+    ${[0,.25,.5,.75,1].map(f=>Math.round(f*DAYS)).map(d=>`<text x="${d/D_*W_}" y="${H_+18}" text-anchor="middle" class="tt">day ${d}</text>`).join('')}
+    <text x="-8" y="${H_}" text-anchor="end" class="tt">0</text><text x="-8" y="${H_-C.target/max*H_+4}" text-anchor="end" class="tt">${C.target}</text>
+   </svg>
+   <label class="fld row"><span>Fieldwork day <b id="dayv">${S.day}</b> of ${DAYS}</span><input type="range" min="2" max="${DAYS}" value="${S.day}" id="day" aria-label="Fieldwork day"></label>
+   <p class="small mut">Drag to replay the fieldwork. Every view (weighting, results, priorities) recalculates from the responses received by that day.</p></div>
+   <div class="grid2">
+    <div class="card"><h3>By response mode</h3>${Object.entries(modes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>bar(k,v/Math.max(1,clean.length),{})).join('')}
+     <h3 style="margin-top:14px">Quality checks (${flagged.length} of ${all.length} held back)</h3>
+     ${Object.keys(FLAGTXT).map(f=>`<div class="qc"><span class="pill ${fl[f]?'warn':''}">${fl[f]||0}</span><div><b>${f}</b><div class="small mut">${FLAGTXT[f]}${f==='speeder'?` (median ${Math.floor(medianSecs/60)} min ${medianSecs%60}s)`:''}</div></div></div>`).join('')}
+    </div>
+    <div class="card"><h3>Held-back responses, with the reason</h3><div class="tbl"><table><thead><tr><th>ID</th><th>Day</th><th>Time</th><th>Reason</th><th>Same as</th></tr></thead><tbody>
+     ${[...flagged.filter(r=>r.own),...flagged.filter(r=>!r.own)].slice(0,80).map(r=>`<tr class="${r.own?'me':''}"><td>${r.id}${r.own?' (you)':''}</td><td>${r.day}</td><td>${Math.floor(r.secs/60)}m ${r.secs%60}s</td><td>${r.flags.join(', ')}</td><td>${r.flags.includes('duplicate')?r.dupOf:''}</td></tr>`).join('')}</tbody></table></div>
+     <p class="small mut">Held-back responses (including partials) stay in the raw file with their flag, so the ${C.org||'City'} can audit every decision.</p></div>
+   </div>`;
+  $('#day').oninput=e=>{$('#dayv').textContent=e.target.value};$('#day').onchange=e=>{S.day=+e.target.value;recompute();vField();$('#day').focus();};
+}
+
+function vWeight(){
+  const wd=C.weightBy;const other=DIMS.filter(d=>C.dims[d].target&&!C.weightBy.includes(d));
+  const ws=clean.map(r=>r.w).sort((a,b)=>a-b);
+  $('#v-weight').innerHTML=`<div class="card"><div class="row sb"><h3>Who answered, compared with ${esc(C.short)}</h3>
+   <div class="seg"><button class="${!S.weighted?'on':''}" data-w="0">Before weighting</button><button class="${S.weighted?'on':''}" data-w="1">After weighting</button></div></div>
+   <p class="small mut">The tick on each bar is the ${C.tgtSrc||'Census target (ACS 5-year, rounded; illustrative for this demo)'}. Weighted on ${C.weightBy.map(d=>C.dims[d].label.toLowerCase()).join(', ')} by raking, ${W.iters} passes, weights trimmed to 0.3-3.5.</p>
+   <div class="grid3">${wd.map(d=>`<div><h4>${esc(C.dims[d].label)}</h4>${C.dims[d].cats.map((c,i)=>bar(esc(c),share(clean,r=>r.demo[d]===c,S.weighted),{tgt:C.dims[d].target[i]})).join('')}</div>`).join('')}</div></div>
+   <div class="grid2"><div class="card"><h3>Margin of error</h3>
+     <div class="kpis two"><div class="kpi"><b>±${(moe(clean.length,1)*100).toFixed(1)}%</b><span>simple random sample of ${clean.length}</span></div>
+     <div class="kpi"><b>±${(moe(clean.length,W.deff)*100).toFixed(1)}%</b><span>after weighting (design effect ${W.deff.toFixed(2)})</span></div></div>
+     <label class="fld">Plan a sample size <input type="range" id="nplan" min="100" max="1200" step="25" value="${C.target}"></label>
+     <p id="nplanv" class="small"></p></div>
+    <div class="card"><h3>Weight spread</h3><p class="small mut">Smallest ${ws[0].toFixed(2)}, median ${ws[Math.floor(ws.length/2)].toFixed(2)}, largest ${ws[ws.length-1].toFixed(2)}. Weights above 3.5 are trimmed so no single answer counts too much.</p>${other.length?`<p class="small mut">${other.map(d=>C.dims[d].label).join(', ')}: checked against ${C.tgtShort||'Census'} after weighting and reported, not used as a weighting variable; a large gap triggers extra outreach to that group during fieldwork.</p>`:''}
+     ${hist(ws)}</div></div>`;
+  const upd=()=>{const n=+$('#nplan').value;$('#nplanv').innerHTML=`<b>${n} completes</b> → ±${(moe(n,W.deff)*100).toFixed(1)}% at 95% confidence with this design effect. ${C.moeStd?(moe(n,W.deff)<=C.moeStd?'Meets':'Does not meet')+' the '+(C.org||'City')+'\'s ±'+C.moeStd*100+'% standard.':''}`};
+  $('#nplan').oninput=upd;upd();
+}
+function hist(ws){const b=[...Array(14)].map(()=>0);ws.forEach(w=>b[Math.min(13,Math.floor(w/.25))]++);const m=Math.max(...b);
+ return `<svg viewBox="0 0 280 122" class="chart hist" role="img" aria-label="Histogram of weights">${b.map((v,i)=>`<rect x="${i*20+2}" y="${90-v/m*80}" width="16" height="${v/m*80}" class="hb"/>`).join('')}${[0,1,2,3].map(x=>`<text x="${x*80}" y="104" class="tt">${x}</text>`).join('')}<text x="140" y="120" text-anchor="middle" class="tt">weight per response</text></svg>`}
+
+function sig(a,na,b,nb){const p=(a*na+b*nb)/(na+nb);const se=Math.sqrt(p*(1-p)*(1/na+1/nb))*Math.sqrt(W.deff);return se>0&&Math.abs(a-b)/se>1.96}
+function vResults(){
+  const t=C.topics.find(x=>x.id===S.topic), d=S.xdim, D=C.dims[d];
+  const tot=satShare(clean,t.id,true);
+  const groups=D.cats.map(c=>{const l=clean.filter(r=>r.demo[d]===c&&r.ans[t.id]!=null);return{c,n:l.length,v:satShare(l,t.id,true)}});
+  const rest=g=>{const l=clean.filter(r=>r.demo[d]!==g.c&&r.ans[t.id]!=null);return{n:l.length,v:satShare(l,t.id,true)}};
+  const prior=C.prior?Math.max(.05,Math.min(.97,t.base+(((t.id.charCodeAt(0)*13)%9)-4)/100)):null;
+  $('#v-results').innerHTML=`<div class="grid2 res">
+   <div class="card"><h3>All questions · share ${SC.metric}</h3><p class="small mut">Weighted, n = ${clean.length}. Tap a question to break it down.</p>
+    ${C.topics.map(x=>`<button class="qrow ${x.id===S.topic?'on':''}" data-topic="${x.id}">${bar(esc(x.q),satShare(clean,x.id,true),{moe:moe(clean.filter(r=>r.ans[x.id]!=null).length,W.deff,satShare(clean,x.id,true))})}</button>`).join('')}</div>
+   <div class="card"><h3>${esc(t.q)}</h3><div class="small mut">${esc(t.sec)}</div>
+    <div class="stack">${SC.opts.map((s,i)=>{const v=share(clean.filter(r=>r.ans[t.id]!=null),r=>r.ans[t.id]===i,true);return `<span class="s${i}" style="width:${v*100}%" title="${s}: ${pct(v)}">${v>.07?pct(v):''}</span>`}).join('')}</div>
+    <div class="legend">${SC.opts.map((s,i)=>`<span><i class="s${i}"></i>${s}</span>`).join('')}</div>
+    <div class="row sb" style="margin-top:12px"><h4>Split by</h4><select id="xdim" aria-label="Split by">${DIMS.map(k=>`<option value="${k}" ${k===d?'selected':''}>${esc(C.dims[k].label)}</option>`).join('')}</select></div>
+    ${groups.map(g=>{const o=rest(g);const s=g.n>=30&&o.n>=30&&sig(g.v,g.n,o.v,o.n);if(g.n<30)return `<div class="br"><div class="bl">${esc(g.c)} <span class="mut">n=${g.n}</span></div><div class="bt"></div><div class="bv mut small">too few to report</div></div>`;return bar(`${esc(g.c)} <span class="mut">n=${g.n}</span>${s?` <span class="pill ${g.v<o.v?'bad':'ok'}" title="Different from everyone else at 95% confidence">${g.v<o.v?'lower':'higher'}</span>`:''}`,g.v,{moe:moe(Math.max(g.n,1),W.deff,g.v)})}).join('')}
+    <p class="small mut">A tag means the group differs from everyone else at 95% confidence, after allowing for weighting. Groups under 30 answers are not reported; if a key group is that small we add targeted outreach or an oversample before fieldwork closes.</p>
+    ${C.prior?`<h4>Compared with the last wave</h4>${bar(esc(C.priorLabel),prior,{color:'#9aa9b9'})}${bar('This wave',tot,{moe:moe(clean.length,W.deff,tot)})}<p class="small mut">${Math.abs(tot-prior)>moe(clean.length,W.deff,tot)*1.4?`Change of ${((tot-prior)*100).toFixed(0)} points is larger than the combined margin of error.`:'Change is within the margin of error: no real movement.'} Same question wording both waves.</p>`:''}
+   </div></div>`;
+}
+
+function vPriority(){
+  const pts=C.topics.map(t=>{const imp=share(clean,r=>r.imp.includes(t.id),true);const sat=satShare(clean,t.id,true);return{t,imp,sat,lab:SHORT[t.id]||t.sec}});
+  const mi=pts.reduce((a,p)=>a+p.imp,0)/pts.length, ms=pts.reduce((a,p)=>a+p.sat,0)/pts.length;
+  const W_=560,H_=340;
+  const i0=Math.max(0,Math.min(...pts.map(p=>p.imp))-.05), i1=Math.max(...pts.map(p=>p.imp))+.05;
+  const s0=Math.max(0,Math.min(...pts.map(p=>p.sat))-.08), s1=Math.min(1,Math.max(...pts.map(p=>p.sat))+.08);
+  const X=v=>(v-i0)/(i1-i0)*W_, Y=v=>H_-(v-s0)/(s1-s0)*H_;
+  // label placement: right of the dot unless near the right edge; nudge down while overlapping another label
+  const placed=[];
+  const labs=pts.map(p=>{const x=X(p.imp),y=Y(p.sat),right=x<W_-120,lx=right?x+11:x-11;let ly=y+4;
+    for(let k=0;k<8&&placed.some(q=>Math.abs(q.y-ly)<14&&Math.abs(q.x-lx)<120);k++) ly+=14;
+    placed.push({x:lx,y:ly});return{p,x,y,lx,ly,anchor:right?'start':'end'}});
+  let matrix='';
+  $('#v-priority').innerHTML=`<div class="card"><h3>What to fix first: priority against ${SC===SCALES.sat?'satisfaction':'rating'}</h3>
+   <p class="small mut">Across: share of ${C.aud||'residents'} who picked the item as a top-three focus. Up: share ${SC.metric}. Dashed lines are the averages. Bottom-right = many ${C.aud||'residents'} call it a priority and it scores below average: fix these first.</p>
+   <svg viewBox="-44 -14 ${W_+70} ${H_+50}" class="chart quad" role="img" aria-label="Importance vs satisfaction chart">
+    <rect x="0" y="0" width="${X(mi)}" height="${Y(ms)}" class="qz z1"/><rect x="${X(mi)}" y="0" width="${W_-X(mi)}" height="${Y(ms)}" class="qz z2"/>
+    <rect x="0" y="${Y(ms)}" width="${X(mi)}" height="${H_-Y(ms)}" class="qz z3"/><rect x="${X(mi)}" y="${Y(ms)}" width="${W_-X(mi)}" height="${H_-Y(ms)}" class="qz z4"/>
+    <line x1="${X(mi)}" x2="${X(mi)}" y1="0" y2="${H_}" class="rl"/><line x1="0" x2="${W_}" y1="${Y(ms)}" y2="${Y(ms)}" class="rl"/>
+    <text x="${W_-6}" y="${H_-8}" text-anchor="end" class="ql">FIX FIRST</text><text x="${W_-6}" y="16" text-anchor="end" class="ql">KEEP IT UP</text><text x="6" y="16" class="ql">STRENGTHS</text><text x="6" y="${H_-8}" class="ql">WATCH</text>
+    ${labs.map(l=>`<g class="pt"><circle cx="${l.x}" cy="${l.y}" r="6"/><text x="${l.lx}" y="${l.ly}" text-anchor="${l.anchor}">${esc(l.p.lab)}</text></g>`).join('')}
+    <text x="${W_/2}" y="${H_+30}" text-anchor="middle" class="tt">more ${C.aud||'residents'} call it a top priority →</text><text x="-30" y="${H_/2}" transform="rotate(-90 -30 ${H_/2})" text-anchor="middle" class="tt">${SC.axis} →</text>
+    <text x="0" y="${H_+14}" class="tt">${pct(i0)}</text><text x="${W_}" y="${H_+14}" text-anchor="end" class="tt">${pct(i1)}</text><text x="-6" y="${H_}" text-anchor="end" class="tt">${pct(s0)}</text><text x="-6" y="8" text-anchor="end" class="tt">${pct(s1)}</text>
+   </svg></div>${matrix}`;
+}
+/* ---------- ten-year plan (Milton): survey + field gaps + condition + access + value -> scored, phased capital plan ---------- */
+const PHASES=[{k:1,l:'Near term',y:'2027-2029',n:3,e:2029},{k:2,l:'Mid term',y:'2030-2033',n:4,e:2033},{k:3,l:'Long term',y:'2034-2037',n:4,e:2037}];
+const PROJ=[
+ {id:'P01',desc:'First phase of the 75-acre Deerfield Parkway active park: four lit multipurpose fields, restrooms and parking',name:'Deerfield Active Park, phase 1: 4 lit multipurpose fields, restrooms, parking',need:'fields',type:'New park',cost:9.8e6,om:310e3,fte:1.5,cond:0,access:.8,lit:4,fund:'Impact fees, General Fund CIP',dep:'Concept plan adopted; site engineering',min:1,kpi:'Field-hours added per week; requests met'},
+ {id:'P02',desc:'Add lights and synthetic turf to two existing unlit fields so they can be used evenings and after rain',name:'Legacy Park: lights and synthetic turf on 2 existing fields',need:'fields',type:'Improve',cost:3.4e6,om:55e3,fte:0,cond:.3,access:0,conv:2,fund:'Impact fees, field user fees',dep:'Lighting study for neighbours',min:1,kpi:'Field-hours added per week; rain-out days'},
+ {id:'P03',desc:'Shared-use path linking two of the busiest parks, part of the Community Trail Prioritization Plan network',name:'Trail connector, Milton City Park and Preserve to Providence Park (2.4 mi)',need:'trail',type:'New',cost:3.1e6,om:40e3,fte:.25,cond:0,access:.9,fund:'Federal RTP / GDOT grant, impact fees',dep:'Community Trail Prioritization Plan; easements',min:1,kpi:'Residents within a 10-minute walk of a trail'},
+ {id:'P04',desc:'Trailheads, small parking areas and signs so residents can use Greenspace Bond land as the Greenprint allows',name:'Greenspace Bond properties: trailheads, parking and passive-use access',need:'green',type:'Improve',cost:2.2e6,om:70e3,fte:.5,cond:0,access:.7,fund:'Greenspace Bond, conservation grants',dep:'Greenprint uses agreed per property',min:1,kpi:'Greenspace acres open to the public'},
+ {id:'P05',desc:'Decide the site, size and program of an indoor multi-generational center and design it to a firm cost',name:'Indoor multi-generational center: feasibility study and design',need:'indoor',type:'Study',cost:1.2e6,om:0,fte:0,cond:0,access:.5,fund:'General Fund',dep:'Site decision (Deerfield or Freedom Park)',min:1,kpi:'Design complete; cost confirmed'},
+ {id:'P06',desc:'Build the indoor center designed in P05: gym, fitness, classrooms and senior and teen space',name:'Indoor multi-generational center: construction (about 45,000 sq ft)',need:'indoor',type:'New',cost:22.5e6,om:850e3,fte:6,cond:0,access:.6,bond:true,fund:'Parks bond referendum, partnerships, naming rights',dep:'P05 design complete; voter-approved bond',min:2,after:'P05',kpi:'Program hours offered indoors; cost recovery'},
+ {id:'P07',desc:'Planned replacement of worn assets before they fail: playgrounds, court surfaces, roofs and HVAC',name:'Lifecycle: playgrounds, court resurfacing, roofs and HVAC across the system',need:'maint',type:'Lifecycle',cost:2.6e6,om:-20e3,fte:0,cond:1,access:0,fund:'General Fund (lifecycle reserve)',dep:'Annual facility condition assessment',min:1,kpi:'Share of assets in good or better condition'},
+ {id:'P08',desc:'Restrooms, ADA parking, trail and bridge work already in design at Birmingham Park',name:'Birmingham Park: restrooms, ADA parking, trail and bridge',need:'maint',type:'Improve',cost:1.4e6,om:25e3,fte:0,cond:.7,access:.3,fund:'General Fund CIP, ADA grants',dep:'Design under way',min:1,kpi:'ADA barriers removed'},
+ {id:'P09',desc:'Eight dedicated pickleball courts next to the expanded tennis complex',name:'Pickleball complex (8 courts) at Milton City Park',need:'court',type:'New',cost:1.6e6,om:30e3,fte:.25,cond:0,access:.2,fund:'Impact fees, sponsorship',dep:'Tennis complex expansion finished',min:1,kpi:'Court reservations filled'},
+ {id:'P10',desc:'Renovate the City Pool shell, deck and systems to extend its life',name:'Milton City Pool renovation',need:'pool',type:'Lifecycle',cost:1.9e6,om:-10e3,fte:0,cond:.9,access:0,fund:'General Fund (lifecycle reserve)',dep:'Pool condition report',min:1,kpi:'Days the pool is open; swim lessons'},
+ {id:'P11',desc:'Equestrian loop trail with trailer parking on a suitable greenspace property',name:'Equestrian trail loop and trailer parking',need:'equi',type:'New',cost:.8e6,om:15e3,fte:0,cond:0,access:.4,fund:'Conservation easement partners, grants',dep:'Greenspace property selected',min:1,kpi:'Miles of equestrian trail'},
+ {id:'P12',desc:'Inclusive playground and sensory trail for children and adults with disabilities',name:'Inclusive playground and sensory trail',need:'adapt',type:'New',cost:.75e6,om:12e3,fte:0,cond:0,access:.5,fund:'Grants, donations',dep:'Site in an existing park',min:1,kpi:'Adaptive program participants'},
+ {id:'P13',desc:'Community-designed master plan for Freedom Park and a first phase of improvements',name:'Freedom Park reimagining: master plan and phase 1',need:'actad',type:'Improve',cost:2.5e6,om:35e3,fte:.25,cond:.5,access:.3,fund:'General Fund CIP, impact fees',dep:'Community design workshops',min:1,kpi:'Visits; active-adult program hours'}
+];
+const F0={lit:6,unlit:5,litH:34,unlitH:20,turfH:46,rest:.15,demand:[['Lacrosse',150],['Soccer',140],['Football',60],['Baseball / softball',55]]};
+const FACT=[['need','Resident need (survey)'],['field','Field-hour gap closed'],['cond','Asset condition'],['access','Access gap filled'],['value','Value for money']];
+const money=v=>'$'+(Math.abs(v)>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v/1e3)+'K');
+const LITEQ=Math.round(F0.litH*(1-F0.rest));
+function pirRows(){
+  const rows=C.topics.map(t=>{const unmet=1-satShare(clean,t.id,true),imp=share(clean,r=>r.imp.includes(t.id),true);return{t,unmet,imp}});
+  const mu=Math.max(...rows.map(r=>r.unmet))||1, mi=Math.max(...rows.map(r=>r.imp))||1;
+  rows.forEach(r=>{r.pir=Math.round(r.unmet/mu*100+r.imp/mi*100);r.tier=r.pir>=100?'High':r.pir>=50?'Medium':'Low'});
+  return rows.sort((a,b)=>b.pir-a.pir);
+}
+function fieldAdd(p){return p.lit?p.lit*F0.litH*(1-F0.rest):p.conv?p.conv*(F0.turfH-F0.unlitH)*(1-F0.rest):0}
+function plan(){
+  const pir=pirRows(), cap=S.cap||(S.cap=3.0e6), ov=S.ov||(S.ov={}), w=S.fw||(S.fw={need:40,field:15,cond:20,access:15,value:10}), bond=!!S.bond;
+  const tw=Object.values(w).reduce((a,b)=>a+b,0)||1, maxF=Math.max(...PROJ.map(fieldAdd))||1;
+  const lc=Math.log(Math.min(...PROJ.map(p=>p.cost))), hc=Math.log(Math.max(...PROJ.map(p=>p.cost)));
+  const P=PROJ.map(p=>{const n=pir.find(r=>r.t.id===p.need);const f={need:Math.min(100,(n?n.pir:0)/2),field:fieldAdd(p)/maxF*100,cond:p.cond*100,access:p.access*100,value:100*(1-(Math.log(p.cost)-lc)/(hc-lc))};
+    const score=FACT.reduce((a,[k])=>a+f[k]*w[k],0)/tw;return{...p,pir:n?n.pir:0,f,score}}).sort((a,b)=>b.score-a.score);
+  P.forEach((p,i)=>p.rank=i+1);
+  const bud=k=>cap*PHASES.filter(x=>x.k<=k).reduce((a,x)=>a+x.n,0); // cumulative money available, unspent money carries forward
+  const spent={1:0,2:0,3:0}; const cum=k=>[1,2,3].filter(j=>j<=k).reduce((a,j)=>a+spent[j],0);
+  const fits=(k,c)=>[1,2,3].filter(j=>j>=k).every(j=>cum(j)+c<=bud(j)+1);
+  const byId={};P.forEach(p=>byId[p.id]=p);
+  const order=[...P.filter(p=>!p.after),...P.filter(p=>p.after)];
+  // pinned first (in rank order), then automatic
+  const put=(p,k,why)=>{p.ph=k;p.why=why||(k===0?'left out of plan':'');if(k&&!(p.bond&&bond))spent[k]+=p.cost};
+  order.filter(p=>ov[p.id]!=null).forEach(p=>{let k=ov[p.id];p.pinned=true;
+    if(k&&p.after){const d=byId[p.after];const dk=ov[d.id]!=null?ov[d.id]:null;if(dk===0){put(p,0,'its design ('+d.id+') is left out');return}if(dk&&dk>=k){k=dk+1;p.moved=true}if(k>3){put(p,0,'needs '+d.id+' first');return}}
+    if(k&&p.bond&&!bond){put(p,0,'needs a voter-approved bond');return}
+    put(p,k)});
+  order.filter(p=>ov[p.id]==null).forEach(p=>{
+    let start=p.min;if(p.after){const d=byId[p.after];if(d.ph==null||d.ph===0){put(p,0,'waits on '+d.id);return}start=Math.max(start,d.ph+1)}
+    if(p.bond){if(!bond){put(p,0,'needs a voter-approved bond');return}const k=Math.max(start,2);if(k>3){put(p,0,'waits on '+p.after);return}put(p,k);return}
+    let ph=0;for(let k=start;k<=3;k++){if(fits(k,p.cost)){ph=k;break}}
+    put(p,ph,ph?'':'over budget');
+  });
+  // a pinned dependent can't run ahead of its design, even if the design was placed automatically later
+  P.filter(p=>p.after&&p.ph).forEach(p=>{const d=byId[p.after];if(!d.ph){if(!(p.bond&&bond))spent[p.ph]-=p.cost;p.ph=0;p.why='waits on '+d.id}else if(d.ph>=p.ph){if(!(p.bond&&bond)){spent[p.ph]-=p.cost}p.ph=d.ph+1;if(p.ph>3){p.ph=0;p.why='needs '+d.id+' first';p.moved=false}else{p.moved=true;if(!(p.bond&&bond))spent[p.ph]+=p.cost}}});
+  return{P,pir,cap,w,tw,bud,spent,bond};
+}
+function fieldCap(P){
+  const inPh=(id,k)=>{const p=P.find(x=>x.id===id);return p&&p.ph&&p.ph<=k};
+  const sup=k=>{let lit=F0.lit,unlit=F0.unlit,turf=0;if(inPh('P02',k)){unlit-=2;turf+=2}if(inPh('P01',k))lit+=4;
+    return Math.round((lit*F0.litH+unlit*F0.unlitH+turf*F0.turfH)*(1-F0.rest))};
+  const growth=S.dg==null?(S.dg=2):S.dg;
+  const dem=k=>Math.round(F0.demand.reduce((a,d)=>a+d[1],0)*Math.pow(1+growth/100,[0,3,7,11][k]));
+  return [0,1,2,3].map(k=>({k,sup:sup(k),dem:dem(k)}));
+}
+let LASTPLAN=null;
+function vPlan(){
+  const R0=plan(), {P,pir,cap,w,tw,bud,spent,bond}=R0, fc=fieldCap(P); LASTPLAN=R0;
+  const phTot=k=>P.filter(p=>p.ph===k&&!(p.bond&&bond)).reduce((a,p)=>a+p.cost,0);
+  const omBy=k=>P.filter(p=>p.ph&&p.ph<=k).reduce((a,p)=>a+p.om,0), fteBy=k=>P.filter(p=>p.ph&&p.ph<=k).reduce((a,p)=>a+p.fte,0);
+  const out=P.filter(p=>!p.ph), top=pir[0], topP=P.filter(p=>p.need===top.t.id);
+  const f37=fc[3], short=f37.dem-f37.sup;
+  const fte=x=>x.toFixed(2).replace(/\.?0+$/,'');
+  $('#v-plan').innerHTML=`<div class="card sum"><div class="row sb"><h3>Council summary · draft ten-year plan</h3><span class="pill">Sample data · costs illustrative</span></div>
+   <div class="grid3">${PHASES.map(ph=>`<div class="phc"><div class="eyebrow">${ph.l} ${ph.y}</div><b>${money(P.filter(p=>p.ph===ph.k&&!(p.bond&&bond)).reduce((a,p)=>a+p.cost,0))}</b>${P.some(p=>p.ph===ph.k&&p.bond&&bond)?' <span class="small mut">+ '+money(P.filter(p=>p.ph===ph.k&&p.bond&&bond).reduce((a,p)=>a+p.cost,0))+' parks bond</span>':''}<ul>${P.filter(p=>p.ph===ph.k).map(p=>`<li>${p.id} ${esc(p.name.split(':')[0])}${p.bond&&bond?' (bond)':''}</li>`).join('')||'<li class="mut">nothing scheduled</li>'}</ul></div>`).join('')}</div>
+   <p class="small">${out.length?`<b>Waits beyond 2037:</b> ${out.map(p=>`${p.id} (${p.why})`).join(', ')}. `:'<b>Everything fits by 2037.</b> '}<b>Added running cost by 2037:</b> ${money(omBy(3))} a year and ${fte(fteBy(3))} new staff. <b>Fields in 2037:</b> ${short>0?`short about ${(short/LITEQ).toFixed(1)} lit fields`:'demand met'}. <b>Top-rated need (${esc(SHORT[top.t.id])}):</b> ${topP.map(p=>`${p.id} ${p.ph?PHASES[p.ph-1].l.toLowerCase():'not funded'}`).join(', ')}.</p>
+   <div class="row"><button class="btn" data-dl="cip">Download CIP workbook (CSV)</button><button class="btn ghost" data-dl="track">Download implementation tracker (CSV)</button></div></div>
+  <div class="card"><h3>Step 1 · Priority investment rating, from the survey</h3>
+   <p class="small mut">For each item: unmet need (share <b>not</b> satisfied) plus resident priority (share naming it a top-three focus), each scaled to the highest item (0-200). 100 or more = high priority. Weighted, n = ${clean.length}; change the fieldwork day and every number below moves.</p>
+   <div class="tbl"><table class="m pir"><thead><tr><th>#</th><th>Item</th><th>Unmet need</th><th>Top-three priority</th><th>Rating</th><th>Tier</th></tr></thead><tbody>
+   ${pir.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(SHORT[r.t.id])}</td><td>${pct(r.unmet)}</td><td>${pct(r.imp)}</td><td><b>${r.pir}</b></td><td><span class="pill ${r.tier==='High'?'warn':''}">${r.tier}</span></td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>Step 2 · How projects are scored (the Advisory Board sets the weights)</h3>
+   <p class="small mut">Each project gets five scores from 0 to 100: resident need (its survey rating ÷ 2), field-hours it adds, how urgent the condition of the asset is, how big an access gap it fills, and value for money (cheaper scores higher). The weights below decide the ranking.</p>
+   <div class="grid3 sliders">${FACT.map(([k,l])=>`<label class="fld">${l}: <b>${Math.round(w[k]/tw*100)}%</b><input type="range" min="0" max="60" step="5" value="${w[k]}" data-fw="${k}" aria-label="${l} weight"></label>`).join('')}</div>${Object.values(w).every(v=>!v)?'<p class="small neg">All weights are zero, so every project scores 0 and keeps its list order. Set at least one weight.</p>':''}</div>
+  <div class="card"><div class="row sb"><h3>Step 3 · Ten-year capital plan (draft)</h3><span class="pill">Costs illustrative</span></div>
+   <p class="small mut">Projects are placed in rank order, each in the earliest phase the money allows. Money not spent in one phase carries forward. A construction project always waits for its design. Pin any project to a phase and everything else re-plans around it.</p>
+   <div class="grid2"><label class="fld">Capital money per year (General Fund CIP + impact fees + grants): <b>${money(cap)}</b><input type="range" id="capr" min="1000000" max="8000000" step="250000" value="${cap}" aria-label="Capital money per year"></label>
+   <label class="chk1"><input type="checkbox" id="bondchk" ${bond?'checked':''}> Include a voter-approved parks bond for the indoor center (outside the yearly budget, mid term at the earliest)</label></div>
+   <div class="grid3">${PHASES.map(ph=>{const t=phTot(ph.k),b=cap*ph.n,carry=bud(ph.k)-b-(ph.k>1?[1,2,3].filter(j=>j<ph.k).reduce((a,j)=>a+spent[j],0):0);const bm=P.filter(p=>p.ph===ph.k&&p.bond&&bond).reduce((x,p)=>x+p.cost,0);return `<div class="kpi"><b>${money(t)}</b><span>${ph.l} ${ph.y}: ${money(b)} new money${carry>1?' + '+money(carry)+' carried forward':''}${carry<-1?' <em class="neg">minus '+money(-carry)+' overspent earlier</em>':''}${bm?' · plus '+money(bm)+' from the parks bond (not counted here)':''}${t>b+carry+1?' <em class="neg">over by '+money(t-b-carry)+'</em>':''}</span><div class="bt"><b style="width:${Math.min(100,t/Math.max(1,b+carry)*100)}%;${t>b+carry+1?'background:#d64545':''}"></b></div></div>`}).join('')}</div>
+   <div class="tbl"><table class="m cip"><thead><tr><th>#</th><th>Project</th><th>Score</th><th>Cost</th><th>Yearly running cost</th><th>Staff</th><th class="o">Funding sources</th><th>Phase</th></tr></thead><tbody>
+   ${P.map(p=>`<tr class="${p.ph?'':'muted'}"><td>${p.rank}</td><td><b>${p.id}</b> ${esc(p.name)}<div class="small mut">${esc(p.type)} · serves ${esc(SHORT[p.need])} (rating ${p.pir}) · ${esc(p.dep)}</div>${p.moved&&p.ph?`<div class="small neg">Moved to ${PHASES[p.ph-1].l.toLowerCase()}: ${p.after} design must finish first</div>`:''}</td>
+     <td title="${FACT.map(([k,l])=>l+' '+Math.round(p.f[k])).join(', ')}"><b>${Math.round(p.score)}</b></td><td>${money(p.cost)}</td><td>${p.om<0?'saves '+money(-p.om):p.om?money(p.om):'none'}</td><td>${p.fte?fte(p.fte)+' FTE':'none'}</td><td class="o small">${esc(p.fund)}</td>
+     <td><select data-ph="${p.id}" aria-label="Phase for ${p.id}"><option value="a" ${S.ov[p.id]==null?'selected':''}>${p.ph?'Auto: '+PHASES[p.ph-1].y:'Not funded'}</option>${PHASES.map(ph=>`<option value="${ph.k}" ${S.ov[p.id]===ph.k?'selected':''}>Pin: ${ph.y}</option>`).join('')}<option value="0" ${S.ov[p.id]===0?'selected':''}>Leave out of plan</option></select>${!p.ph&&p.why?`<div class="small mut">${esc(p.why)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>
+   <div class="grid3">${PHASES.map(ph=>`<div class="kpi"><b>${money(omBy(ph.k))}/yr</b><span>added running cost by end of ${ph.e}, ${fte(fteBy(ph.k))} new staff (FTE)</span></div>`).join('')}</div>
+   <p class="small mut">Running costs and staff start when a phase is finished. Hover a score to see its five parts. In the real plan every cost comes from the facility assessment and current Atlanta-area bid prices.</p></div>
+  <div class="card"><h3>Step 4 · Athletic field capacity, spring season</h3>
+   <p class="small mut">Usable hours a week: lit grass ${F0.litH}, unlit ${F0.unlitH}, lit synthetic turf ${F0.turfH}, minus ${F0.rest*100}% rest and renovation time. Demand = practice and game hours requested by the athletic associations (illustrative). The plan changes supply: Deerfield adds 4 lit fields (P01), Legacy Park converts 2 unlit fields to lit turf (P02).</p>
+   <label class="fld">Yearly growth in field demand: <b>${S.dg}%</b><input type="range" id="dgr" min="0" max="5" step="0.5" value="${S.dg}" aria-label="Yearly growth in field demand"></label>
+   <div class="fcap">${fc.map(f=>{const gap=f.sup-f.dem,m=Math.max(...fc.map(x=>Math.max(x.sup,x.dem)));return `<div class="fr"><span>${f.k?'End of '+PHASES[f.k-1].e:'Today'}</span><div class="bt"><b style="width:${f.sup/m*100}%"></b><i class="tgt" style="left:${f.dem/m*100}%"></i></div><span>${f.sup} of ${f.dem} h · <em class="${gap<0?'neg':''}">${gap<0?'short '+(-gap/LITEQ).toFixed(1)+' fields':'enough'}</em></span></div>`}).join('')}</div>
+   <p class="small mut">Bar = hours available, tick = hours requested. A shortfall is shown as lit-field equivalents (${LITEQ} usable hours each). In the real study, demand comes from each association's rosters and allocation records, and school and partner fields are counted too.</p></div>`;
+  const lab=(el,t)=>{const b=el.closest('label').querySelector('b');if(b)b.textContent=t};
+  $('#capr').oninput=e=>lab(e.target,money(+e.target.value));$('#capr').onchange=e=>{S.cap=+e.target.value;vPlan();$('#capr').focus()};
+  $('#dgr').oninput=e=>lab(e.target,e.target.value+'%');$('#dgr').onchange=e=>{S.dg=+e.target.value;vPlan();$('#dgr').focus()};
+  $('#bondchk').onchange=e=>{S.bond=e.target.checked;vPlan()};
+  $$('[data-fw]').forEach(el=>{el.oninput=e=>lab(el,'…');el.onchange=e=>{const k=el.dataset.fw;S.fw[k]=+e.target.value;vPlan();const n=document.querySelector('[data-fw="'+k+'"]');n&&n.focus()}});
+  $$('[data-ph]').forEach(el=>el.onchange=e=>{const v=e.target.value;if(v==='a')delete S.ov[el.dataset.ph];else S.ov[el.dataset.ph]=+v;vPlan()});
+}
+function planDL(k){
+  const {P,w,tw}=LASTPLAN||plan(), yr=p=>p.ph?PHASES[p.ph-1].y:'Beyond 2037';
+  if(k==='cip') download('milton_sample_CIP_workbook.csv',csv([['rank','project_id','project','type','description_and_justification','need_served','survey_rating','score',...FACT.map(f=>'score_'+f[0]),'cost_2027_dollars','timeframe','yearly_operating_cost','new_staff_fte','funding_sources','dependencies','performance_measure'],
+    ...P.map(p=>[p.rank,p.id,p.name,p.type,`${p.desc}. Justification: serves ${SHORT[p.need]} (survey rating ${p.pir})${fieldAdd(p)?', adds '+Math.round(fieldAdd(p))+' field-hours a week':''}${p.cond?', asset condition urgency '+Math.round(p.cond*100)+'/100':''}${p.access?', fills access gap '+Math.round(p.access*100)+'/100':''}.`,SHORT[p.need],p.pir,Math.round(p.score),...FACT.map(f=>Math.round(p.f[f[0]])),Math.round(p.cost),yr(p)+(p.why?' ('+p.why+')':''),Math.round(p.om),p.fte,p.fund,p.dep,p.kpi]),
+    [],['Weights',...FACT.map(f=>f[1]+' '+Math.round(w[f[0]]/tw*100)+'%')],['Sample data and illustrative costs for demonstration.']]));
+  if(k==='track') download('milton_sample_implementation_tracker.csv',csv([['priority_rank','project_id','project','planned_phase','cost_2027_dollars','funding_sources','dependencies','desired_outcome_measure','lead','status','next_review'],...P.filter(p=>p.ph).map(p=>[p.rank,p.id,p.name,yr(p),Math.round(p.cost),p.fund,p.dep,p.kpi,/fields/.test(p.need)?'Athletics':p.type==='Lifecycle'||p.need==='maint'?'Parks operations':p.type==='Study'?'Director and Finance':'Park planning and capital projects','Not started','Annual budget cycle'])]));
+}
+
+/* rotate quadrant so "fix first" is bottom-right: low satisfaction (bottom) + high importance (right) */
+
+function vDeliver(){
+  const lowest=[...C.topics].sort((a,b)=>satShare(clean,a.id,true)-satShare(clean,b.id,true));
+  const focus=C.topics.map(t=>({t,v:share(clean,r=>r.imp.includes(t.id),true)})).sort((a,b)=>b.v-a.v).slice(0,3);
+  $('#v-deliver').innerHTML=`<div class="grid2">
+   <div class="card"><h3>Files the ${C.org||'City'} owns</h3>
+    <button class="btn blk" data-dl="data">Clean weighted dataset (CSV, ${clean.length} rows)</button>
+    <button class="btn blk" data-dl="raw">Raw file with quality flags (CSV, ${respondents.filter(r=>r.day<=S.day).length} rows)</button>
+    <button class="btn blk" data-dl="codebook">Codebook and data dictionary (CSV)</button>
+    <button class="btn blk" data-dl="method">Methodology and weighting note (TXT)</button>
+    <p class="small mut">Sample data in this demo; the real files have the same layout. Also delivered: questionnaire, translated versions, fieldwork report, written report, ${C.board||'Council'} slides and timeline.</p></div>
+   <div class="card"><h3>${C.board||'Council'} slides (preview)</h3>
+    <div class="slide"><div class="sl-h">${esc(C.job)} · key findings</div><ul>
+     <li>${clean.length} ${C.aud||'residents'}, ±${(moe(clean.length,W.deff)*100).toFixed(1)} points margin of error, weighted to the ${C.tgtShort||'Census profile'}.</li>
+     <li>Highest: ${esc(SHORT[lowest[lowest.length-1].id])}, ${pct(satShare(clean,lowest[lowest.length-1].id,true))} ${SC.metric}.</li>
+     <li>Lowest: ${esc(SHORT[lowest[0].id])} (${pct(satShare(clean,lowest[0].id,true))}) and ${esc(SHORT[lowest[1].id])} (${pct(satShare(clean,lowest[1].id,true))}).</li></ul></div>
+    <div class="slide"><div class="sl-h">Where ${C.aud||'residents'} want focus: top-three picks</div>${focus.map(x=>bar(esc(SHORT[x.t.id]),x.v,{moe:moe(clean.length,W.deff,x.v)})).join('')}<div class="small mut">Base: ${clean.length} weighted completes. ± = margin of error in points.</div></div>
+    <p class="small mut">Plain charts, large type, one message per slide, base and margin of error on every chart.</p></div></div>`;
+}
+function csv(rows){return rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+function download(name,text,type='text/csv'){const b=new Blob(['\ufeff'+text],{type:type+';charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function doDL(k){
+  const head=['resp_id','day','mode',...DIMS,...C.topics.map(t=>t.id),'top3'];
+  const row=r=>[r.id,r.day,r.mode,...DIMS.map(d=>r.demo[d]),...C.topics.map(t=>r.ans[t.id]==null?'':r.ans[t.id]+1),r.imp.join(' ')];
+  const slug=KEY+'_sample';
+  if(k==='data') download(slug+'_clean_weighted.csv',csv([[...head,'weight'],...clean.map(r=>[...row(r),r.w.toFixed(4)])]));
+  if(k==='raw') download(slug+'_raw_flagged.csv',csv([[...head,'duration_sec','qc_flags','duplicate_of'],...respondents.filter(r=>r.day<=S.day).map(r=>[...row(r),r.secs,r.flags.join(' '),r.flags.includes('duplicate')?r.dupOf:''])]));
+  if(k==='codebook') download(slug+'_codebook.csv',csv([['variable','label','values'],['resp_id','Response ID','text'],['day','Fieldwork day (0-'+DAYS+')','number'],['mode','Response mode','Online; Phone; Paper'],...DIMS.map(d=>[d,C.dims[d].label,C.dims[d].cats.join('; ')]),...C.topics.map(t=>[t.id,t.q,SC.opts.map((o,i)=>(i+1)+'='+o).join('; ')+'; blank=Don\'t know']),['top3','Top-three focus areas','space-separated variable names'],['weight','Raking weight, mean 1, trimmed 0.3-3.5','number'],['duration_sec','Time to complete in seconds','number'],['qc_flags','Quality-check flags',Object.keys(FLAGTXT).join('; ')],['duplicate_of','Earlier response from the same household or device','response ID']]));
+  if(k==='method') download(slug+'_methodology.txt',[`${C.buyer} - ${C.job}`,`Sample data for demonstration.`,``,`Responses received: ${respondents.filter(r=>r.day<=S.day).length}`,`Held back by quality checks (incl. partials): ${respondents.filter(r=>r.day<=S.day&&r.flags.length).length}`,...Object.entries(FLAGTXT).map(([k,v])=>`  ${k}: ${v}`),`Clean completes: ${clean.length}`,``,`Weighting: raking (iterative proportional fitting) on ${C.weightBy.map(d=>C.dims[d].label).join(', ')} to ${C.tgtSrc||'ACS 5-year targets (illustrative values in this demo)'}; ${W.iters} passes; weights trimmed to 0.3-3.5 and re-normalised to mean 1.`,`Design effect: ${W.deff.toFixed(3)}`,`Margin of error (95%, p=0.5): +/-${(moe(clean.length,W.deff)*100).toFixed(1)} points`].join('\r\n'),'text/plain');
+}
+
+/* ---------- shell ---------- */
+const VIEWS={plan:vPlan,home:vHome,survey:vSurvey,field:vField,weight:vWeight,results:vResults,priority:vPriority,deliver:vDeliver};
+function go(v){$$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));VIEWS[v]();window.scrollTo(0,0);$('.views').scrollTop=0;history.replaceState(null,'','?c='+KEY+'#'+v)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-go]');if(!b)return;
+  if(b.dataset.tab) go(b.dataset.tab);
+  else if(b.dataset.go) go(b.dataset.go);
+  else if(b.dataset.lang!=null){S.lang=+b.dataset.lang;vSurvey()}
+  else if(b.dataset.a!=null){const t=C.topics[S.survey.step-1];S.survey.ans[t.id]=+b.dataset.a;vSurvey()}
+  else if(b.dataset.imp){const a=S.survey.imp,i=a.indexOf(b.dataset.imp);if(i>=0)a.splice(i,1);else if(a.length<3)a.push(b.dataset.imp);else toast('Pick up to three');vSurvey()}
+  else if(b.dataset.sv){const st=S.survey,k=b.dataset.sv;
+    if(k==='next'){if(st.step===0){st.hp=!!($('#hpf')&&$('#hpf').value);st.t0=performance.now()}st.step++}
+    if(k==='back')st.step=Math.max(0,st.step-1);
+    if(k==='submit'){submitOwn();st.step++}
+    if(k==='restart'){S.survey={step:0,ans:{},imp:[],t0:0,demo:st.demo}}
+    if(k==='back'&&st.step===C.topics.length+1){}
+    vSurvey()}
+  else if(b.dataset.w!=null){S.weighted=b.dataset.w==='1';vWeight()}
+  else if(b.dataset.topic){S.topic=b.dataset.topic;vResults()}
+  else if(b.dataset.dl==='cip'||b.dataset.dl==='track') planDL(b.dataset.dl);
+  else if(b.dataset.dl) doDL(b.dataset.dl);
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='xdim'){S.xdim=e.target.value;vResults()}
+  if(e.target.dataset.mw){S.mw[e.target.dataset.mw]=+e.target.value;vPriority()}
+  if(e.target.dataset.demo){S.survey.demo=S.survey.demo||{};S.survey.demo[e.target.dataset.demo]=e.target.value;if(respondents.find(r=>r.own)){submitOwn();vSurvey()}}
+});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+
+/* ---------- intro story ---------- */
+function intro(){
+  const box=$('#intro'), cap=$('#icap'), cv=$('#icv'), ctx=cv.getContext('2d');
+  const N=220, dots=[...Array(N)].map((_,i)=>{const g=Math.floor(R()*3);return{x:R(),y:R(),g,bad:R()<.12,ans:R()<.32+g*.08,tx:0,ty:0}});
+  let step=-1,t0=0,raf=0;
+  function size(){const r=box.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
+  size();addEventListener('resize',size);
+  const COL=['#2a7de1','#11a37f','#e8833a'];
+  function draw(now){
+    const w=cv.width,h=cv.height,k=Math.min(1,(now-t0)/1600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    ctx.clearRect(0,0,w,h);const s=devicePixelRatio;
+    const port=h>w*1.1, area=port?{x:w*.08,y:h*.16,w:w*.84,h:h*.38}:{x:w*.08,y:h*.12,w:w*.84,h:h*.5};const GL=C.glab?(port?C.glab[0]:C.glab[1]):(port?['younger','middle','older']:['younger residents','middle-aged','older residents']);
+    dots.forEach((d,i)=>{
+      let x=area.x+d.x*area.w,y=area.y+d.y*area.h,r=3.2*s,a=.35,c='#8aa0b8';
+      if(step>=1){if(d.ans){a=.95;c=COL[d.g]}else a=step===1?.35*(1-e)+.12:.12}
+      if(step>=2&&d.ans&&d.bad){c='#d64545';if(step>2){a=0}else{a=.95;r=(3.2+2*Math.sin(now/180))*s}}
+      if(step>=3&&d.ans&&!d.bad){r=(d.g===0?5:d.g===1?3.4:2.6)*s*(step===3?(1-e)+e:1)}
+      if(step>=4&&d.ans&&!d.bad){const col=d.g,idx=dots.filter((q,j)=>j<i&&q.ans&&!q.bad&&q.g===col).length;const cx=area.x+area.w*(.2+col*.3),tx=cx+((idx%6)-2.5)*11*s,ty=area.y+area.h-Math.floor(idx/6)*11*s;x=x+(tx-x)*e;y=y+(ty-y)*e;r=(d.g===0?5:d.g===1?3.4:2.6)*s}
+      ctx.globalAlpha=a;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    });
+    ctx.globalAlpha=1;
+    if(step===2){ctx.fillStyle='#d64545';ctx.font=`${12*s}px system-ui`;ctx.fillText('red = removed by a quality check',area.x,area.y-8*s)}
+    if(step===3){ctx.fillStyle='#41556b';ctx.font=`${12*s}px system-ui`;ctx.fillText(port?'bigger dot = answer counts more':'bigger dot = group that answered less, so each answer counts a little more',area.x,area.y-8*s)}
+    if(step>=1&&step<4){ctx.font=`${12*s}px system-ui`;GL.forEach((l,i)=>{ctx.fillStyle=COL[i];ctx.fillText('● '+l,area.x+i*(port?80:130)*s,area.y+area.h+24*s)})}
+    if(step>=4){ctx.font=`600 ${13*s}px system-ui`;ctx.textAlign='center';GL.forEach((l,i)=>{ctx.fillStyle=COL[i];ctx.fillText(l,area.x+area.w*(.2+i*.3),area.y+area.h+26*s)});
+      ctx.fillStyle='#41556b';ctx.font=`${12*s}px system-ui`;ctx.fillText(port?'clean answers, weighted to the '+(C.org||'city').toLowerCase():'clean answers by group, each weighted to its true share of the '+(C.org||'city').toLowerCase(),area.x+area.w/2,area.y-8*s);ctx.textAlign='start'}
+    if(k<1||step===2||step===3) raf=requestAnimationFrame(draw); else if(nav) nav.done();
+  }
+  let nav;
+  function play(i){step=i;t0=performance.now();cap.textContent=C.story[i];cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);nav.at(i);if(i===2||i===3)setTimeout(()=>nav.done(),1700)}
+  function close(){cancelAnimationFrame(raf);box.classList.add('off');setTimeout(()=>box.remove(),400);nav&&nav.destroy();go(location.hash.slice(1)in VIEWS?location.hash.slice(1):'home')}
+  nav=StepNav({mount:$('#inav'),count:C.story.length,go:play,finish:close,skip:close,text:i=>C.story[i],skipButton:true,tap:cap,theme:'light',accent:'#2a7de1',lastLabel:'Open demo'});
+  $('#ititle').textContent=`${C.buyer} · ${C.job}`;
+  play(0);
+}
+
+/* ---------- boot ---------- */
+recompute();
+$('#bname').textContent=C.buyer;$('#bjob').textContent=C.job;$('#bstudio').textContent=C.aud?'Survey Studio':'Resident Survey Studio';
+const qs=new URLSearchParams(location.search);
+if(qs.has('nointro')||!window.StepNav){$('#intro').remove();go(location.hash.slice(1)in VIEWS?location.hash.slice(1):'home')} else intro();
+window.__demo={C,respondents,get clean(){return clean},W:()=>W,S,recompute,moe};
+})();
+</script>
+</body>
+</html>
