@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tribal benefits app concept by Kalimba</title>
+<style>
+:root{--ink:#1f2a2e;--mut:#5d6b70;--line:#dde3e4;--bg:#f6f3ee;--card:#fff;--a:#8a2f1d;--a2:#b8492e;--t:#0f5a5c;--t2:#e3f0ef;--ok:#1d6b36;--okb:#e5f3e8;--may:#8a5a00;--mayb:#fbf1dc;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--t)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #f0b43c;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.cbar{background:#161c1e;color:#e8eeef;font-size:14px;padding:8px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.cbar b{color:#fff}
+.seg{display:inline-flex;border:1px solid #556;border-radius:999px;overflow:hidden}
+.seg button{background:none;border:0;color:#dfe6e7;padding:6px 14px;cursor:pointer;min-height:32px}
+.seg button[aria-pressed=true]{background:#f0b43c;color:#161c1e;font-weight:700}
+header.top{background:var(--card);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hrow{display:flex;align-items:center;gap:14px;min-height:64px}
+.mk{width:40px;height:40px;border-radius:10px;background:var(--a);color:#fff;display:grid;place-items:center;font-weight:800}
+.nm{font-weight:800;font-size:19px;color:var(--a)}.nm small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+main{padding:22px 0 40px}
+/* citizen view */
+.cit{display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start}
+.phone{background:#111;border-radius:42px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.18);position:sticky;top:12px}
+.scr{background:var(--bg);border-radius:32px;height:760px;overflow:auto;position:relative}
+.appbar{position:sticky;top:0;background:var(--a);color:#fff;padding:16px 18px 14px;z-index:2}
+.appbar h1{margin:0;font-size:19px;line-height:1.25}.appbar p{margin:2px 0 0;font-size:13px;opacity:.9}
+.steps{display:flex;gap:5px;margin-top:10px}.steps i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}.steps i.on{background:#ffd57a}
+.pad{padding:16px 16px 90px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.q h2{font-size:16px;margin:0 0 8px}
+.q .hint{font-size:13px;color:var(--mut);margin:-4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid #b7c2c4;background:#fff;border-radius:999px;padding:7px 13px;cursor:pointer;min-height:38px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff;font-weight:600}
+.num{display:flex;align-items:center;gap:10px}.num button{width:40px;height:40px;border-radius:50%;border:1.5px solid #b7c2c4;background:#fff;font-size:20px;cursor:pointer}.num output{font-size:20px;font-weight:700;min-width:28px;text-align:center}
+select.full{width:100%;padding:10px;border:1.5px solid #b7c2c4;border-radius:10px;background:#fff}
+.cta{position:sticky;bottom:0;padding:12px 16px;background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:10px}
+.btn{background:var(--a);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;min-height:46px;flex:1}
+.btn.alt{background:#fff;color:var(--a);border:1.5px solid var(--a)}
+.btn.sm{flex:none;white-space:nowrap;min-height:36px;padding:7px 12px;font-size:14px;border-radius:9px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;border-left:6px solid var(--ok)}
+.prog.may{border-left-color:#d99a1e}
+.prog h3{margin:0 0 2px;font-size:16px}.prog .dept{font-size:12.5px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin:6px 0}
+.tag.ok{background:var(--okb);color:var(--ok)}.tag.may{background:var(--mayb);color:var(--may)}
+.why{font-size:13.5px;margin:4px 0 8px;padding-left:16px}.why li{margin:2px 0}
+.why .need{color:var(--may)}
+.pact{display:flex;gap:8px;flex-wrap:wrap}
+.sum{background:var(--t);color:#fff;border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.sum b{font-size:28px;display:block;line-height:1.1}
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tabs button{flex:1;border:1.5px solid #b7c2c4;background:#fff;border-radius:10px;padding:8px;cursor:pointer;font-size:14px;min-height:40px}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.share{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.share:last-child{border:0}
+.sw{position:relative;width:52px;height:30px;flex:none}.sw input{opacity:0;width:52px;height:30px;margin:0;position:absolute;cursor:pointer;z-index:1}.sw span{position:absolute;inset:0;background:#b7c2c4;border-radius:999px;transition:.2s}.sw span:after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--t)}.sw input:checked+span:after{left:25px}.sw input:focus-visible+span{outline:3px solid #f0b43c;outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#161c1e;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90vw}.toast.show{opacity:1}
+.side h2{font-size:26px;margin:4px 0 6px;color:var(--a)}.side p.lead{font-size:17px;color:#33434a;margin:0 0 16px;max-width:640px}
+.pts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pt{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.pt b{display:block;color:var(--t);margin-bottom:2px}.pt span{font-size:14.5px;color:#3c4a50}
+.tryit{margin-top:16px;background:var(--t2);border-radius:var(--r);padding:14px 16px;font-size:15px}
+.tryit ol{margin:6px 0 0;padding-left:20px}
+/* staff view */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}.kpi b{font-size:28px;display:block;color:var(--a);line-height:1.15}.kpi span{font-size:13.5px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.panel{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.panel h2{font-size:18px;margin:0 0 4px}.panel .sub{font-size:13.5px;color:var(--mut);margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}td.r,th.r{text-align:right}
+.bar{height:12px;border-radius:6px;background:#eadfd6;position:relative;min-width:80px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--a2)}.bar i.e{background:var(--t)}
+.legend{font-size:12.5px;color:var(--mut);display:flex;gap:14px;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rule{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;font-size:14.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.rule input[type=range]{width:100%}
+.rule output{font-weight:700;min-width:70px;text-align:right}
+.impact{margin-top:10px;background:var(--t2);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.impact b{color:var(--t)}
+.log{font-size:13px;color:#3c4a50;max-height:120px;overflow:auto;margin:8px 0 0;padding-left:18px}
+.cfg{font:12.5px/1.45 ui-monospace,Consolas,monospace;background:#161c1e;color:#d6e2e3;border-radius:10px;padding:12px;overflow:auto;max-height:230px;white-space:pre}
+.note{font-size:12.5px;color:var(--mut)}
+[hidden]{display:none!important}
+.grid2>div{min-width:0}
+#ah:focus{outline:none}
+@media (max-width:1060px){.cit{grid-template-columns:1fr}.phone{position:static;max-width:420px;margin:0 auto}.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.phone{background:none;padding:0;box-shadow:none;border-radius:0}.scr{height:auto;border-radius:16px}.pts{grid-template-columns:1fr}.nm small{display:none}.kpi b{font-size:22px}.wrap{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="cbar" role="region" aria-label="About this concept"><span><b>Design concept</b> prepared by Kalimba for Cherokee Nation RFP 165113. Sample programs, rules and data; nothing here is real citizen data or official eligibility.</span>
+<span class="seg" role="group" aria-label="Choose a view"><button type="button" id="vC" aria-pressed="true">Citizen app</button><button type="button" id="vS" aria-pressed="false">Staff dashboard</button></span></div>
+<header class="top"><div class="wrap hrow"><span class="mk" aria-hidden="true">★</span><span class="nm">My Benefits<small>Concept for Cherokee Nation · configurable for any Tribal Nation</small></span></div></header>
+
+<main id="main" class="wrap">
+<!-- CITIZEN -->
+<section id="citizen" aria-label="Citizen app">
+<div class="cit">
+ <div class="phone"><div class="scr" id="scr" tabindex="-1" aria-label="App screen">
+  <div class="appbar"><h1 id="ah">Find what you qualify for</h1><p id="ap">About 2 minutes. You choose what to share.</p><div class="steps" aria-hidden="true" id="dots"></div></div>
+  <div class="pad" id="pad"></div>
+  <div class="cta" id="cta"></div>
+ </div></div>
+ <div class="side">
+  <h2>One profile. Every program you qualify for.</h2>
+  <p class="lead">Citizens answer a few plain questions once. The app shows the programs that fit, explains why in one line each, and sends them to each program's existing application. Nothing about current program systems has to change.</p>
+  <div class="pts">
+   <div class="pt"><b>Plain "why" on every match</b><span>"Because a household member is 62 or older." Near-misses show the one thing that is missing.</span></div>
+   <div class="pt"><b>The citizen controls sharing</b><span>Per-department sharing switches, a full copy of their data on demand, and delete.</span></div>
+   <div class="pt"><b>The Nation owns the data</b><span>Stored in the Nation's own cloud tenant. Never sold, never shared, never used to train AI.</span></div>
+   <div class="pt"><b>Rules, not code</b><span>Programs and eligibility live in a readable rule file. Staff change a threshold and see the effect before saving. Another Nation loads its own file.</span></div>
+  </div>
+  <div class="tryit"><b>Try it:</b><ol><li>Answer the questions (or tap <b>Fill a sample household</b>).</li><li>Look at a "Possible match" to see what is still needed.</li><li>Open <b>My data</b> and switch off sharing with one department.</li><li>Switch to <b>Staff dashboard</b> at the top to see unmet need by county and edit a rule.</li></ol></div>
+ </div>
+</div>
+</section>
+
+<!-- STAFF -->
+<section id="staff" aria-label="Staff dashboard" hidden>
+ <p class="note" style="margin:0 0 12px">Sample population of 4,000 synthetic profiles. Live counts come only from citizens who chose to share, and are shown in aggregate.</p>
+ <div class="kpis">
+  <div class="kpi"><b id="k1">0</b><span>profiles shared with the Nation</span></div>
+  <div class="kpi"><b id="k2">0</b><span>program matches where the household is likely eligible but not enrolled</span></div>
+  <div class="kpi"><b id="k3">0</b><span>average programs matched per household</span></div>
+  <div class="kpi"><b id="k4">0</b><span>households reporting a need no program covers yet</span></div>
+ </div>
+ <div class="grid2">
+  <div>
+   <div class="panel"><h2>Where the gaps are</h2><p class="sub">Likely eligible but not enrolled, by program. Sorted by the size of the gap.</p>
+    <label class="sr" for="cf">County</label><select id="cf" class="full" style="max-width:280px;margin-bottom:10px"></select>
+    <table><thead><tr><th>Program</th><th class="r">Eligible</th><th class="r">Not enrolled</th><th style="width:34%">Reach</th></tr></thead><tbody id="gap"></tbody></table>
+    <div class="legend"><span><i style="background:var(--t)"></i>Enrolled</span><span><i style="background:#eadfd6"></i>Eligible, not enrolled</span></div>
+   </div>
+   <div class="panel"><h2>Needs citizens reported</h2><p class="sub">What households said they want help with, and whether a program covers it.</p>
+    <table><thead><tr><th>Need</th><th class="r">Households</th><th>Covered by</th></tr></thead><tbody id="needs"></tbody></table>
+   </div>
+  </div>
+  <div>
+   <div class="panel"><h2>Edit a rule, see the effect first</h2><p class="sub">Pick a program and move a threshold. Nothing changes for citizens until an approver saves it.</p>
+    <label class="sr" for="rp">Program</label><select id="rp" class="full"></select>
+    <div id="rules"></div>
+    <div class="impact" id="imp" aria-live="polite"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="rsave" type="button">Send for approval</button><button class="btn sm alt" id="rreset" type="button">Reset</button><button class="btn sm alt" id="rcsv" type="button">Export outreach list (CSV)</button></div>
+    <ol class="log" id="log" aria-label="Change log"></ol>
+   </div>
+   <div class="panel"><h2>The rule file</h2><p class="sub">This is what another Tribal Nation edits to deploy its own programs. Readable, versioned, exportable.</p>
+    <pre class="cfg" id="cfg" tabindex="0" aria-label="Program rule file"></pre></div>
+  </div>
+ </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COUNTIES=["Adair","Cherokee","Craig","Delaware","Mayes","McIntosh","Muskogee","Nowata","Ottawa","Rogers","Sequoyah","Tulsa","Wagoner","Washington"];
+const NEEDS=[["housing","Housing or home repair"],["school","School costs for kids"],["college","College or training"],["job","Finding a job"],["health","Health care"],["food","Food"],["utility","Utility bills"],["elder","Help for an elder"],["language","Learning the language"],["vet","Veteran services"]];
+/* Sample program catalog. Each rule: field, op, value. "need" = soft match (shows as interest). All sample, illustrative only. */
+const BASE=[
+ {id:"elder-energy",name:"Elder energy assistance",dept:"Human Services",apply:"Applies in the Human Services portal",rules:[{f:"eldest",op:">=",v:62,label:"A household member is {v} or older",ask:"age of oldest member"},{f:"income",op:"<=",v:2,label:"Household income is in the lower bands",ask:"household income"},{f:"inRes",op:"=",v:true,label:"Lives within the reservation",ask:"county"}],need:"utility"},
+ {id:"school-clothing",name:"School clothing assistance",dept:"Human Services",apply:"Applies in the Human Services portal",rules:[{f:"kids517",op:">=",v:1,label:"A child age 5 to 17 lives in the home",ask:"children's ages"},{f:"income",op:"<=",v:3,label:"Household income is within the limit",ask:"household income"}],need:"school"},
+ {id:"higher-ed",name:"Higher education scholarship",dept:"Education Services",apply:"Applies in the scholarship portal",rules:[{f:"student",op:"=",v:true,label:"Someone is in or starting college",ask:"student status"}],need:"college"},
+ {id:"career",name:"Career services and job training",dept:"Career Services",apply:"Book an appointment with Career Services",rules:[{f:"adults",op:">=",v:1,label:"An adult in the home",ask:""},{f:"lookingWork",op:"=",v:true,label:"Someone is looking for work",ask:"work status"}],need:"job"},
+ {id:"home-repair",name:"Home rehabilitation",dept:"Housing Authority",apply:"Applies with the Housing Authority",rules:[{f:"owns",op:"=",v:true,label:"Owns the home",ask:"home ownership"},{f:"inRes",op:"=",v:true,label:"Lives within the reservation",ask:"county"},{f:"income",op:"<=",v:2,label:"Household income is in the lower bands",ask:"household income"}],need:"housing"},
+ {id:"rental",name:"Rental assistance",dept:"Housing Authority",apply:"Applies with the Housing Authority",rules:[{f:"owns",op:"=",v:false,label:"Rents the home",ask:"home ownership"},{f:"income",op:"<=",v:2,label:"Household income is in the lower bands",ask:"household income"}],need:"housing"},
+ {id:"language",name:"Language classes",dept:"Language Department",apply:"Sign up for the next class",rules:[{f:"adults",op:">=",v:1,label:"Open to every citizen",ask:""}],need:"language",soft:true},
+ {id:"vet",name:"Veterans services",dept:"Veterans Center",apply:"Contact the Veterans Center",rules:[{f:"veteran",op:"=",v:true,label:"A veteran lives in the home",ask:"veteran status"}],need:"vet"},
+ {id:"food",name:"Food distribution",dept:"Human Services",apply:"Find a distribution site",rules:[{f:"income",op:"<=",v:2,label:"Household income is in the lower bands",ask:"household income"}],need:"food"},
+ {id:"youth",name:"Youth summer programs",dept:"Youth Services",apply:"Register for summer",rules:[{f:"kids517",op:">=",v:1,label:"A child age 5 to 17 lives in the home",ask:"children's ages"}],need:"school"}
+];
+let PROGS=JSON.parse(JSON.stringify(BASE));
+const INC=["Under $20,000","$20,000 to $35,000","$35,000 to $55,000","$55,000 to $80,000","Over $80,000"];
+/* citizen profile */
+const P={adults:1,kids:[],eldest:null,county:"",income:null,owns:null,student:null,lookingWork:null,veteran:null,needs:[]};
+const SHARE={"Human Services":true,"Education Services":true,"Career Services":true,"Housing Authority":true,"Language Department":true,"Veterans Center":true,"Youth Services":true};
+function derive(p){return{adults:p.adults,kids517:p.kids.filter(a=>a>=5&&a<=17).length,eldest:p.eldest,inRes:p.county?COUNTIES.includes(p.county):null,income:p.income,owns:p.owns,student:p.student,lookingWork:p.lookingWork,veteran:p.veteran}}
+function test(r,d){const x=d[r.f];if(x===null||x===undefined)return null;if(r.op===">=")return x>=r.v;if(r.op==="<=")return x<=r.v;return x===r.v}
+function evalProg(pr,d){const res=pr.rules.map(r=>({r,ok:test(r,d)}));const fail=res.filter(x=>x.ok===false),unk=res.filter(x=>x.ok===null);return{res,status:fail.length?"no":unk.length?"may":"ok",unk,fail}}
+const lab=r=>r.label.replace("{v}",r.v);
+/* ---- screens ---- */
+let step=0;const STEPS=["home","who","where","life","needs","results"];
+function dots(){$("#dots").innerHTML=STEPS.slice(1,5).map((s,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}
+function chips(name,opts,cur,multi){return `<div class="chips" role="group" aria-label="${esc(name)}">${opts.map(([v,l])=>`<button type="button" class="chip" data-v="${esc(String(v))}" aria-pressed="${multi?cur.includes(v):cur===v}">${esc(l)}</button>`).join('')}</div>`}
+function bindChips(sel,fn){document.querySelectorAll(sel+" .chip").forEach(b=>b.onclick=()=>{fn(b.dataset.v);render(false)})}
+const yn=[["true","Yes"],["false","No"]];const pv=v=>v==="true"?true:v==="false"?false:v;
+function render(focus=true){
+ const s=STEPS[step],pad=$("#pad"),cta=$("#cta");dots();
+ const H={home:["Find what you qualify for","About 2 minutes. You choose what to share."],who:["Who lives with you?","Step 1 of 4"],where:["Where do you live?","Step 2 of 4"],life:["A bit about your household","Step 3 of 4. Skip anything you like."],needs:["What could you use help with?","Step 4 of 4"],results:["Your matches",""],data:["My data","You decide who sees what"]};
+ const h=H[s]||H.data;$("#ah").textContent=h[0];$("#ap").textContent=h[1];
+ if(s==="home"){pad.innerHTML=`<div class="q"><h2>Osiyo. One profile, every program.</h2><p style="margin:0 0 8px">Answer a few questions once. We show the Cherokee Nation programs your household may qualify for and explain why. You can change or delete your answers any time.</p><p class="hint" style="margin:0">Your answers stay with the Nation. They are never sold, shared outside the Nation, or used to train AI.</p></div><div class="q"><h2>Already have a profile?</h2><p class="hint" style="margin:0">Citizens sign in with their existing Nation account and multi-factor sign-in. In this concept, nothing is saved outside your browser tab.</p></div>`;
+  cta.innerHTML=`<button class="btn" id="go">Start</button><button class="btn alt" id="sample">Fill a sample household</button>`;$("#go").onclick=()=>{step=1;render()};$("#sample").onclick=sample}
+ if(s==="who"){pad.innerHTML=`<div class="q"><h2>Adults (18+)</h2><div class="num"><button type="button" aria-label="Fewer adults" id="am">−</button><output id="ao" aria-live="polite">${P.adults}</output><button type="button" aria-label="More adults" id="ap2">+</button></div></div>
+  <div class="q"><h2>Children's ages</h2><p class="hint">Tap to add each child.</p>${chips("Add a child",[[2,"Under 5"],[8,"5 to 12"],[15,"13 to 17"]],null,false)}<p style="margin:8px 0 0;font-size:14px" id="kl">${P.kids.length?P.kids.map((a,i)=>`<button type="button" class="chip" data-k="${i}" aria-label="Remove child ${a<5?'under 5':a<13?'5 to 12':'13 to 17'}">${a<5?'Under 5':a<13?'5 to 12':'13 to 17'} ✕</button>`).join(' '):'No children added.'}</p></div>
+  <div class="q"><h2>Age of the oldest person in the home</h2>${chips("Oldest age",[[40,"Under 55"],[58,"55 to 61"],[65,"62 to 74"],[78,"75+"]],P.eldest,false)}</div>`;
+  $("#am").onclick=()=>{P.adults=Math.max(1,P.adults-1);render(false)};$("#ap2").onclick=()=>{P.adults=Math.min(8,P.adults+1);render(false)};
+  document.querySelectorAll('.q:nth-child(2) .chips .chip').forEach(b=>b.onclick=()=>{P.kids.push(+b.dataset.v);render(false)});document.querySelectorAll('#kl .chip').forEach(b=>b.onclick=()=>{P.kids.splice(+b.dataset.k,1);render(false)});
+  document.querySelectorAll('.q:nth-child(3) .chip').forEach(b=>b.onclick=()=>{P.eldest=+b.dataset.v;render(false)});nav()}
+ if(s==="where"){pad.innerHTML=`<div class="q"><h2>County</h2><p class="hint">Some programs serve the 14-county reservation; others serve citizens anywhere.</p><label class="sr" for="cty">County</label><select id="cty" class="full"><option value="">Choose your county</option>${COUNTIES.map(c=>`<option ${P.county===c?'selected':''}>${c}</option>`).join('')}<option value="Outside" ${P.county==='Outside'?'selected':''}>Outside the reservation</option></select></div>
+  <div class="q"><h2>Do you own or rent your home?</h2>${chips("Home",[["true","Own"],["false","Rent"]],String(P.owns),false)}</div>`;
+  $("#cty").onchange=e=>{P.county=e.target.value};bindChips('.q:nth-child(2)',v=>P.owns=pv(v));nav()}
+ if(s==="life"){pad.innerHTML=`<div class="q"><h2>Household income, per year</h2>${chips("Income",INC.map((l,i)=>[i+1,l]),P.income,false)}</div>
+  <div class="q"><h2>Is anyone in or starting college or training?</h2>${chips("Student",yn,String(P.student),false)}</div>
+  <div class="q"><h2>Is anyone looking for work?</h2>${chips("Work",yn,String(P.lookingWork),false)}</div>
+  <div class="q"><h2>Is anyone a veteran?</h2>${chips("Veteran",yn,String(P.veteran),false)}</div>`;
+  bindChips('.q:nth-child(1)',v=>P.income=+v);bindChips('.q:nth-child(2)',v=>P.student=pv(v));bindChips('.q:nth-child(3)',v=>P.lookingWork=pv(v));bindChips('.q:nth-child(4)',v=>P.veteran=pv(v));nav()}
+ if(s==="needs"){pad.innerHTML=`<div class="q"><h2>Pick any that apply</h2><p class="hint">This helps the Nation see what citizens need, even where no program exists yet.</p>${chips("Needs",NEEDS,P.needs,true)}</div>`;
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const v=b.dataset.v;P.needs=P.needs.includes(v)?P.needs.filter(x=>x!==v):P.needs.concat(v);render(false)});nav("See my matches")}
+ if(s==="results"){const d=derive(P);const R=PROGS.map(p=>({p,e:evalProg(p,d)})).filter(x=>x.e.status!=="no").sort((a,b)=>(a.e.status==="ok"?0:1)-(b.e.status==="ok"?0:1)||(P.needs.includes(b.p.need)?1:0)-(P.needs.includes(a.p.need)?1:0));
+  const ok=R.filter(x=>x.e.status==="ok").length,may=R.length-ok;
+  pad.innerHTML=`<div class="tabs" role="group" aria-label="Section"><button type="button" aria-pressed="true">Matches</button><button type="button" aria-pressed="false" id="tdata">My data</button></div>
+  <div class="sum"><b>${ok} likely</b>${may?`and ${may} possible match${may>1?'es':''}`:'matches for your household'}</div>
+  ${R.map(({p,e})=>`<article class="prog ${e.status==='may'?'may':''}"><h3>${esc(p.name)}</h3><div class="dept">${esc(p.dept)}${P.needs.includes(p.need)?' · matches a need you picked':''}</div><span class="tag ${e.status==='ok'?'ok':'may'}">${e.status==='ok'?'Likely eligible':'Possible match'}</span>
+   <ul class="why">${e.res.filter(x=>x.ok).map(x=>`<li>Because: ${esc(lab(x.r))}</li>`).join('')}${e.unk.map(x=>`<li class="need">Still needed: ${esc(x.r.ask)}</li>`).join('')}</ul>
+   <div class="pact"><button type="button" class="btn sm" data-ap="${p.id}">Apply</button><button type="button" class="btn sm alt" data-sv="${p.id}" aria-pressed="false">Save</button></div></article>`).join('')||'<p>No matches yet. Add more answers to see programs.</p>'}
+  <p class="note">Results are guidance, not a decision. Each program confirms eligibility when you apply.</p>`;
+  cta.innerHTML=`<button class="btn alt" id="edit">Edit answers</button>`;$("#edit").onclick=()=>{step=1;render()};$("#tdata").onclick=()=>{step=6;render()};
+  document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const p=PROGS.find(x=>x.id===b.dataset.ap);toast(`${p.apply}. Your shared answers are pre-filled so you don't type them twice.`)});
+  document.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.textContent=on?'Saved ✓':'Save';toast(on?'Saved. We will remind you before the application window closes.':'Removed from saved.')})}
+ if(step===6){const rows=[["Adults",P.adults],["Children",P.kids.length],["Oldest age band",P.eldest?({40:"Under 55",58:"55 to 61",65:"62 to 74",78:"75+"})[P.eldest]:"Not shared"],["County",P.county||"Not shared"],["Income band",P.income?INC[P.income-1]:"Not shared"],["Needs",P.needs.length?P.needs.map(n=>NEEDS.find(x=>x[0]===n)[1]).join(", "):"None picked"]];
+  pad.innerHTML=`<div class="tabs" role="group" aria-label="Section"><button type="button" aria-pressed="false" id="tm">Matches</button><button type="button" aria-pressed="true">My data</button></div>
+  <div class="q"><h2>What you have shared</h2><table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="r"><b>${esc(String(r[1]))}</b></td></tr>`).join('')}</table></div>
+  <div class="q"><h2>Who can see it</h2><p class="hint">Switch off a department and it stops seeing your profile. Your matches still show here.</p>${Object.keys(SHARE).map((k,i)=>`<div class="share"><label for="sh${i}">${esc(k)}</label><span class="sw"><input type="checkbox" role="switch" id="sh${i}" data-k="${esc(k)}" ${SHARE[k]?'checked':''}><span></span></span></div>`).join('')}</div>
+  <div class="q"><h2>Your data, your copy</h2><p class="hint">Stored in the Nation's own cloud. Never sold, never shared outside the Nation, never used to train AI.</p><div class="pact"><button type="button" class="btn sm alt" id="dl">Download my data</button><button type="button" class="btn sm alt" id="del">Delete my profile</button></div></div>`;
+  cta.innerHTML='';$("#tm").onclick=()=>{step=5;render()};
+  document.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{SHARE[c.dataset.k]=c.checked;toast(`${c.dataset.k} ${c.checked?'can see':'can no longer see'} your profile. Logged in your history.`)});
+  $("#dl").onclick=()=>{const b=new Blob([JSON.stringify({profile:P,sharing:SHARE,exported:new Date().toISOString()},null,2)],{type:"application/json"});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download="my-benefits-profile.json";a.click();toast('Downloaded a full copy of your profile.')};
+  $("#del").onclick=()=>{Object.assign(P,{adults:1,kids:[],eldest:null,county:"",income:null,owns:null,student:null,lookingWork:null,veteran:null,needs:[]});step=0;render();toast('Profile deleted. In the live app this also removes it from every department.')}}
+ if(focus){$("#scr").scrollTop=0;$("#ah").setAttribute('tabindex','-1');$("#ah").focus({preventScroll:true})}
+}
+function nav(next="Next"){$("#cta").innerHTML=`<button class="btn alt" id="bk">Back</button><button class="btn" id="nx">${next}</button>`;$("#bk").onclick=()=>{step--;render()};$("#nx").onclick=()=>{step++;render()}}
+function sample(){Object.assign(P,{adults:2,kids:[8,15],eldest:65,county:"Cherokee",income:2,owns:true,student:null,lookingWork:true,veteran:false,needs:["housing","school","language"]});step=5;render();toast('Sample household filled: grandparent, two parents, two kids in Cherokee County.')}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3600)}
+
+/* ---- staff: synthetic population (seeded) ---- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];
+const W=[3,6,2,4,4,2,6,1.5,2,4,3,9,4,2];const wp=()=>{let t=W.reduce((a,b)=>a+b),x=rnd()*t;for(let i=0;i<W.length;i++){x-=W[i];if(x<0)return COUNTIES[i]}return COUNTIES[0]};
+const POP=[];for(let i=0;i<4000;i++){const kids=[];const nk=rnd()<.45?Math.floor(rnd()*3)+1:0;for(let k=0;k<nk;k++)kids.push(Math.floor(rnd()*18));const age=rnd()<.3?62+Math.floor(rnd()*25):25+Math.floor(rnd()*37);
+ const p={adults:1+(rnd()<.6?1:0),kids,eldest:age,county:rnd()<.15?"Outside":wp(),income:1+Math.min(4,Math.floor(rnd()*rnd()*6)),owns:rnd()<.55,student:rnd()<.12,lookingWork:rnd()<.18,veteran:rnd()<.09,needs:NEEDS.filter(()=>rnd()<.16).map(n=>n[0]),enr:{}};
+ BASE.forEach(pr=>p.enr[pr.id]=rnd()<.42);POP.push(p)}
+function stats(progs,county){const pop=county?POP.filter(p=>p.county===county):POP;let sum=0;const by=progs.map(pr=>{let el=0,en=0;pop.forEach(p=>{if(evalProg(pr,derive(p)).status==="ok"){el++;if(p.enr[pr.id])en++}});return{pr,el,en,gap:el-en}});pop.forEach(p=>{const d=derive(p);sum+=progs.filter(pr=>evalProg(pr,d).status==="ok").length});return{pop,by,avg:pop.length?sum/pop.length:0}}
+function fmt(n){return n.toLocaleString('en-US')}
+function drawStaff(){const c=$("#cf").value;const s=stats(PROGS,c);$("#k1").textContent=fmt(s.pop.length);$("#k2").textContent=fmt(s.by.reduce((a,b)=>a+b.gap,0));$("#k3").textContent=s.avg.toFixed(1);
+ const covered=new Set(PROGS.map(p=>p.need));const nc=NEEDS.filter(n=>!covered.has(n[0]));$("#k4").textContent=fmt(s.pop.filter(p=>p.needs.some(n=>nc.some(x=>x[0]===n))).length);
+ const mx=Math.max(1,...s.by.map(b=>b.el));
+ $("#gap").innerHTML=s.by.sort((a,b)=>b.gap-a.gap).map(b=>`<tr><td>${esc(b.pr.name)}</td><td class="r">${fmt(b.el)}</td><td class="r"><b>${fmt(b.gap)}</b></td><td><div class="bar" role="img" aria-label="${b.el?Math.round(b.en/b.el*100):0}% of eligible households enrolled"><i style="width:${b.el/mx*100}%;background:#eadfd6"></i><i class="e" style="width:${b.en/mx*100}%"></i></div></td></tr>`).join('');
+ $("#needs").innerHTML=NEEDS.map(n=>({n,c:s.pop.filter(p=>p.needs.includes(n[0])).length,by:PROGS.filter(p=>p.need===n[0]).map(p=>p.name)})).sort((a,b)=>b.c-a.c).map(x=>`<tr><td>${esc(x.n[1])}</td><td class="r">${fmt(x.c)}</td><td>${x.by.length?esc(x.by.join(', ')):'<b style="color:var(--a)">No program yet</b>'}</td></tr>`).join('')}
+/* rule editor */
+const RANGES={eldest:[50,75,1,v=>`age ${v}+`],income:[1,5,1,v=>v<5?`up to ${['$20,000','$35,000','$55,000','$80,000'][v-1]}`:'any income'],kids517:[1,3,1,v=>`${v}+ child${v>1?'ren':''}`]};
+function drawRules(){const pr=PROGS.find(p=>p.id===$("#rp").value);const base=BASE.find(p=>p.id===pr.id);
+ $("#rules").innerHTML=pr.rules.map((r,i)=>{const R=RANGES[r.f];if(!R)return `<div class="rule"><span>${esc(lab(r))}</span><output>fixed</output></div>`;return `<div class="rule"><label for="rr${i}">${esc(lab(r))}</label><output id="ro${i}">${esc(R[3](r.v))}</output><input type="range" id="rr${i}" data-i="${i}" min="${R[0]}" max="${R[1]}" step="${R[2]}" value="${r.v}" style="grid-column:1/-1"></div>`}).join('');
+ const imp=()=>{const now=stats([pr]).by[0],was=stats([base]).by[0];const dEl=now.el-was.el;$("#imp").innerHTML=`<b>${fmt(now.el)}</b> households likely eligible (${dEl>=0?'+':''}${fmt(dEl)} vs. current rule), <b>${fmt(now.gap)}</b> not yet enrolled.`;$("#cfg").textContent=JSON.stringify(PROGS.map(p=>({id:p.id,name:p.name,department:p.dept,rules:p.rules.map(r=>({field:r.f,op:r.op,value:r.v}))})),null,2)};
+ document.querySelectorAll('#rules input').forEach(x=>x.oninput=()=>{const r=pr.rules[+x.dataset.i];r.v=+x.value;$("#ro"+x.dataset.i).textContent=RANGES[r.f][3](r.v);x.parentNode.querySelector('label').textContent=lab(r);imp();drawStaff()});imp()}
+function initStaff(){if($("#cf").options.length)return;$("#cf").innerHTML=`<option value="">All counties</option>${COUNTIES.map(c=>`<option>${c}</option>`).join('')}<option>Outside</option>`;$("#cf").onchange=drawStaff;
+ $("#rp").innerHTML=PROGS.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$("#rp").value="elder-energy";$("#rp").onchange=drawRules;
+ $("#rsave").onclick=()=>{const pr=PROGS.find(p=>p.id===$("#rp").value);const li=document.createElement('li');li.textContent=`${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}: ${pr.name} rule change sent for approval (sample user: program manager).`;$("#log").prepend(li);toast('Sent for approval. Citizens see the change only after an approver saves it.')};
+ $("#rreset").onclick=()=>{const i=PROGS.findIndex(p=>p.id===$("#rp").value);PROGS[i]=JSON.parse(JSON.stringify(BASE[i]));drawRules();drawStaff()};
+ $("#rcsv").onclick=()=>{const pr=PROGS.find(p=>p.id===$("#rp").value);const rows=[["program","county","households_eligible_not_enrolled"]];const by={};POP.forEach(p=>{if(!p.enr[pr.id]&&evalProg(pr,derive(p)).status==="ok")by[p.county]=(by[p.county]||0)+1});Object.entries(by).sort((a,b)=>b[1]-a[1]).forEach(([c,n])=>rows.push([pr.name,c,n]));const b=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=pr.id+'-outreach.csv';a.click();toast('Exported counts by county for outreach planning. No names leave the system.')};
+ drawStaff();drawRules()}
+function view(v){const s=v==="s";$("#vC").setAttribute('aria-pressed',!s);$("#vS").setAttribute('aria-pressed',s);$("#citizen").hidden=s;$("#staff").hidden=!s;if(s)initStaff();history.replaceState(null,'',s?'#staff':'#')}
+$("#vC").onclick=()=>view("c");$("#vS").onclick=()=>view("s");
+render(false);if(location.hash==="#staff")view("s");if(/[?&]sample/.test(location.search))sample();
+</script>
+</body>
+</html>
