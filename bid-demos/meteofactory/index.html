@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Usine à sites météo · démonstration Kalimba · marché Météo-France 2637F0267</title>
+<style>
+:root{--ink:#10223b;--ink2:#41526b;--mut:#6b7a90;--line:#dbe3ee;--bg:#f3f6fa;--card:#fff;--acc:#1f6fd1;--acc2:#0d4fa3;--ok:#16834a;--warn:#b86a00;--bad:#c42b2b;--sun:#f2a516;--r:14px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* loader */
+#ld{position:fixed;inset:0;z-index:50;background:#0b1a2e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .35s}
+#ld.out{opacity:0;pointer-events:none}
+#ld .t{font-weight:700;letter-spacing:.02em}
+#ld .bar{width:min(260px,70vw);height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
+#ld .bar i{display:block;height:100%;width:0;background:#5fb0ff;transition:width .25s}
+#ld .s{font-size:13px;opacity:.75;min-height:20px}
+/* story */
+#story{position:fixed;inset:0;z-index:40;background:radial-gradient(1200px 700px at 70% 10%,#1d3f6b 0,#0b1a2e 60%);color:#fff;display:flex;flex-direction:column}
+#story.hide{display:none}
+#story .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:13px;opacity:.9}
+#story .top b{font-weight:700}
+#story .skip{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;min-height:40px;padding:0 14px}
+#scene{flex:1;position:relative;overflow:hidden;min-height:0}
+.cap{margin:0 auto 14px;width:min(760px,calc(100% - 24px));background:rgba(8,18,33,.82);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:14px 16px 12px;backdrop-filter:blur(6px)}
+.cap p{margin:0;font-size:17px;line-height:1.45;text-align:center;min-height:50px}
+.cap .who{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#8fc4ff;text-align:center;margin-bottom:4px}
+/* scene pieces */
+.sc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px}
+.sites{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+.sitecard{width:150px;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .6s;font-size:12px}
+.sitecard .h{height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;color:#fff;font-weight:700}
+.sitecard .b{padding:10px}
+.sitecard .tmp{font-size:28px;font-weight:800;line-height:1}
+.sitecard .ln{height:7px;border-radius:4px;background:#e6ecf3;margin:6px 0}
+.socle{margin-top:12px;text-align:center;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a9cdf5}
+.socle i{display:block;height:10px;width:min(520px,80vw);margin:8px auto 0;border-radius:6px;background:linear-gradient(90deg,#2a6fbf,#5fb0ff)}
+.dim{opacity:.28;transform:scale(.94)}
+.hero{transform:scale(1.08)}
+.req{background:#fff;color:var(--ink);border-radius:16px;padding:16px 18px;max-width:340px;box-shadow:0 20px 50px rgba(0,0,0,.4);transition:all .6s}
+.req h4{margin:0 0 6px;font-size:16px}
+.req ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;background:#e8f1ff;color:var(--acc2)}
+.phonef{width:230px;height:430px;border-radius:30px;background:#0c1522;padding:10px;box-shadow:0 26px 60px rgba(0,0,0,.5);position:relative}
+.phonef iframe{width:375px;height:700px;border:0;border-radius:20px;background:#fff;transform:scale(.56);transform-origin:0 0}
+.phonef .clip{width:210px;height:410px;overflow:hidden;border-radius:20px}
+.checks{background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;width:min(380px,90vw);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.ck{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ck:last-child{border:0}
+.ck .d{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800;background:#c9d3e0;transition:background .3s}
+.ck.ok .d{background:var(--ok)}.ck.ko .d{background:var(--bad)}
+.ck small{display:block;color:var(--mut);font-size:12px}
+.pipe{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.env{background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;width:150px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35);transition:all .5s;opacity:.45}
+.env.on{opacity:1;transform:translateY(-4px)}
+.env b{display:block;font-size:15px}
+.env span{font-size:12px;color:var(--mut)}
+.arr{font-size:22px;opacity:.6}
+.stamp{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:var(--ok);border:2px solid var(--ok);border-radius:6px;padding:1px 6px;transform:rotate(-4deg);opacity:0;transition:opacity .4s}
+.env.on .stamp{opacity:1}
+.storm{width:min(560px,92vw);background:#fff;color:var(--ink);border-radius:16px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.storm svg{width:100%;height:auto;display:block}
+.vig{display:inline-flex;align-items:center;gap:6px;background:#ff9f1a;color:#2a1600;font-weight:800;border-radius:8px;padding:3px 9px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(640px,94vw)}
+.kpi{background:#fff;color:var(--ink);border-radius:16px;padding:16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.kpi b{display:block;font-size:30px;line-height:1.1;color:var(--acc2)}
+.kpi span{font-size:13px;color:var(--ink2)}
+@media (max-width:560px){.sitecard{width:96px;font-size:10px}.sitecard .tmp{font-size:20px}.kpis{grid-template-columns:1fr}.kpi{padding:10px}.kpi b{font-size:24px}.cap p{font-size:15.5px}.phonef{transform:scale(.86)}}
+/* app */
+#app{display:flex;flex-direction:column;min-height:100%}
+header.bar{background:#0b1a2e;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
+header.bar .brand{font-weight:800;letter-spacing:.01em;font-size:15px;line-height:1.2}
+header.bar .brand small{display:block;font-weight:500;opacity:.7;font-size:11.5px}
+header.bar .sp{flex:1}
+header.bar button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;min-height:38px;padding:0 12px;font-size:13px}
+nav.tabs{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:0 10px;position:sticky;top:58px;z-index:19;overflow-x:auto}
+nav.tabs button{border:0;background:transparent;padding:12px 12px;font-weight:600;color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap;min-height:46px}
+nav.tabs button[aria-selected=true]{color:var(--acc2);border-bottom-color:var(--acc)}
+nav.tabs .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e8eef6;font-size:11.5px;margin-right:6px}
+nav.tabs button[aria-selected=true] .n{background:var(--acc);color:#fff}
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:16px}
+.pane{display:none}.pane.on{display:block}
+.intro{color:var(--ink2);margin:0 0 14px;max-width:880px}
+h2{font-size:21px;margin:4px 0 6px}
+h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.card.tight{padding:12px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:10px 0 4px}
+input[type=text],select,textarea{width:100%;border:1px solid #c6d2e1;border-radius:10px;padding:9px 11px;background:#fff;min-height:42px}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+input[type=color]{width:100%;height:42px;border:1px solid #c6d2e1;border-radius:10px;padding:3px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;border:1px solid #c6d2e1;border-radius:10px;padding:8px 10px;background:#fff;font-size:13.5px;min-height:42px}
+.chip input{width:18px;height:18px;accent-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid #c6d2e1;border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:8px 12px;font-size:13px;font-weight:600;min-height:40px;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.btn{border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;padding:0 16px;min-height:44px}
+.btn:hover{background:var(--acc2)}
+.btn.sec{background:#e8eef6;color:var(--ink)}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:12.5px;color:var(--mut)}
+.src{font-size:12px;color:var(--mut);margin-top:8px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 9px;background:#e8eef6;color:var(--ink2)}
+.badge.live{background:#dff3e7;color:var(--ok)}.badge.demo{background:#fff1d6;color:#7a4b00}
+.prev{background:#e9eef5;border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.prevbar{display:flex;gap:10px;align-items:center;width:100%;flex-wrap:wrap;justify-content:space-between}
+.frame{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(16,34,59,.15);overflow:hidden;position:relative}
+.frame iframe{border:0;display:block;transform-origin:0 0}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot{font-size:22px;font-weight:800;color:var(--acc2)}
+.stages{display:flex;flex-direction:column;gap:0}
+.st{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.st:last-child{border:0}
+.st .d{width:26px;height:26px;border-radius:50%;background:#d5dde8;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.st.run .d{background:var(--acc);animation:pulse 1s infinite}
+.st.ok .d{background:var(--ok)}.st.ko .d{background:var(--bad)}.st.wait .d{background:var(--warn)}
+@keyframes pulse{50%{opacity:.5}}
+.st b{display:block}
+.st .m{font-size:12.5px;color:var(--ink2)}
+.st .tl{font-size:11.5px;color:var(--mut)}
+.st .r{font-size:12.5px;font-weight:700;white-space:nowrap}
+.st.ok .r{color:var(--ok)}.st.ko .r{color:var(--bad)}.st.wait .r{color:var(--warn)}
+.fix{background:#fff5f5;border:1px solid #f3c1c1;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}
+.k3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.k3 .kp{background:#f6f9fc;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.k3 .kp b{display:block;font-size:20px}
+.k3 .kp span{font-size:12px;color:var(--ink2)}
+.siterow{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr 1fr 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center;font-size:13.5px}
+.siterow:last-child{border:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px}
+.dot.w{background:var(--warn)}.dot.b{background:var(--bad)}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.inc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.sev{font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 7px;color:#fff}
+.sev.b{background:var(--bad)}.sev.M{background:var(--warn)}.sev.m{background:#5b7088}
+.inc .cd{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;font-size:13px}
+.req-t td:first-child{font-weight:600}
+.go{font-size:12.5px;border:1px solid #c6d2e1;background:#fff;border-radius:8px;padding:4px 9px;min-height:32px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bw{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:13px}
+.bw .bb{height:16px;border-radius:5px;background:#e6ecf3;overflow:hidden}
+.bw .bb i{display:block;height:100%;background:var(--acc)}
+.bw .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.foot{font-size:12px;color:var(--mut);text-align:center;padding:16px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}#p1 .grid>div:last-child{order:-1}.k3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+ main{padding:12px 12px 90px}
+ header.bar{padding:9px 12px}
+ header.bar .brand small{display:none}
+ nav.tabs{position:fixed;bottom:0;top:auto;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding:0 2px env(safe-area-inset-bottom);justify-content:space-between;box-shadow:0 -6px 20px rgba(16,34,59,.08)}
+ nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;font-size:11px;border-bottom:0;border-top:3px solid transparent;min-height:58px}
+ nav.tabs button[aria-selected=true]{border-top-color:var(--acc)}
+ nav.tabs .n{margin:0}
+ nav.tabs .lg{display:none}
+ .siterow{grid-template-columns:minmax(0,1fr) auto;font-size:13px}
+ .siterow .hm{display:none}
+ .bw{grid-template-columns:110px minmax(0,1fr) 64px}
+ h2{font-size:19px}
+ .inc{grid-template-columns:auto minmax(0,1fr)}
+ .inc .cd{grid-column:1/-1;text-align:left}
+}
+@media (min-width:641px){nav.tabs .sh{display:none}}
+@media (min-width:1100px) and (min-height:760px){#scene .sc>*{zoom:1.35}}
+@media (max-width:640px){#p3 .row{flex-wrap:wrap}#p3 .row>*{flex:1 1 100%}.go{min-height:44px}}
+.swatch{width:min(360px,88vw);border-radius:14px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4);background:#fff;color:#10223b;margin-bottom:12px}.swatch .hd{display:flex;align-items:center;gap:10px;padding:14px;color:#fff;transition:background .5s}.swatch .lg{width:36px;height:36px;border-radius:8px;background:#f08a24;color:#10223b;display:grid;place-items:center;font-weight:800}.swatch .ln{padding:10px 14px;font-size:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="ld" role="status" aria-live="polite"><div class="t">Usine à sites météo</div><div class="bar"><i id="ldb"></i></div><div class="s" id="lds">Préparation de la démonstration… 0 %</div></div>
+
+<section id="story" aria-label="Présentation en 8 étapes" class="hide">
+ <div class="top"><span><b>Démonstration Kalimba</b> · marché Météo-France n° 2637F0267</span><button class="skip" id="skip">Passer la présentation</button></div>
+ <div id="scene" aria-hidden="true"></div>
+ <div class="cap"><span class="who" id="capw"></span><p id="capt" aria-live="polite"></p><div id="navm"></div></div>
+</section>
+
+<div id="app" hidden>
+<header class="bar"><div class="brand">Usine à sites météo<small>Démonstration Kalimba pour le marché Météo-France n° 2637F0267 · maquette indépendante, non affiliée</small></div><div class="sp"></div><button id="replay">Revoir la présentation</button></header>
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" aria-selected="true" data-p="p1"><span class="n">1</span><span class="lg">Créer un site client</span><span class="sh">Créer</span></button>
+ <button role="tab" aria-selected="false" data-p="p2"><span class="n">2</span><span class="lg">Recette et mise en ligne</span><span class="sh">Recette</span></button>
+ <button role="tab" aria-selected="false" data-p="p3"><span class="n">3</span><span class="lg">Hébergement et supervision</span><span class="sh">Exploiter</span></button>
+ <button role="tab" aria-selected="false" data-p="p4"><span class="n">4</span><span class="lg">Sobriété numérique</span><span class="sh">Sobriété</span></button>
+ <button role="tab" aria-selected="false" data-p="p5"><span class="n">5</span><span class="lg">Exigences du marché</span><span class="sh">Exigences</span></button>
+</nav>
+<main>
+<!-- 1 -->
+<section class="pane on" id="p1" role="tabpanel">
+ <h2>1. Créer le site d’un nouveau client à partir du socle</h2>
+ <p class="intro">Choisissez le site initial, la charte et les outils météo : l’aperçu se met à jour avec de vraies prévisions issues des modèles de Météo-France, et le devis (annexe 1 du CCAP) se calcule avec nos prix unitaires.</p>
+ <div class="grid">
+  <div>
+   <div class="card">
+    <h3>Réglages Météo-France</h3>
+    <label class="f" for="base">Site initial à copier</label>
+    <select id="base"><option value="A">Site initial A · grand média régional</option><option value="B">Site initial B · radio locale</option><option value="C">Site initial C · presse quotidienne</option></select>
+    <label class="f" for="cname">Nom du client</label>
+    <input type="text" id="cname" value="L’Écho du Littoral">
+    <label class="f" for="city">Ville mise en avant</label>
+    <select id="city"></select>
+    <label class="f">Outils météo (composants métier du socle)</label>
+    <div class="chips" id="mods"></div>
+   </div>
+   <div class="card">
+    <h3>Charte graphique du client</h3>
+    <div class="row"><div><label class="f" for="c1">Couleur principale</label><input type="color" id="c1" value="#0e5a8a"></div><div><label class="f" for="c2">Couleur d’accent</label><input type="color" id="c2" value="#f08a24"></div></div>
+    <label class="f" for="font">Police</label>
+    <select id="font"><option value="sans">Sans empattement (système)</option><option value="serif">Avec empattement (presse)</option><option value="round">Arrondie (radio)</option></select>
+    <label class="f" for="design">Origine de la charte</label>
+    <select id="design"><option value="adapt">Adaptation CSS du site initial (annexe 1)</option><option value="psd">Maquettes PSD ou Figma fournies</option><option value="html">Gabarits HTML5 fournis</option><option value="sur">Création de design sur mesure</option></select>
+   </div>
+   <div class="card">
+    <h3>Back-office du client (version allégée)</h3>
+    <p class="note" style="margin-top:-4px">Ce que le client modifie lui-même, sans toucher aux outils météo.</p>
+    <label class="f" for="edito">Bloc éditorial d’accueil</label>
+    <textarea id="edito">Grandes marées ce week-end : suivez la houle heure par heure.</textarea>
+    <label class="f" for="rss">Flux d’actualités du client (RSS)</label>
+    <input type="text" id="rss" value="https://exemple-client.fr/rss/meteo.xml">
+    <div class="chips" style="margin-top:10px"><label class="chip"><input type="checkbox" id="ads" checked> Emplacement publicitaire</label><label class="chip"><input type="checkbox" id="soc" checked> Réseaux sociaux du client</label></div>
+   </div>
+  </div>
+  <div>
+   <div class="prev">
+    <div class="prevbar"><div class="seg" role="group" aria-label="Format d’aperçu"><button aria-pressed="true" data-dev="m">Smartphone</button><button aria-pressed="false" data-dev="t">Tablette</button><button aria-pressed="false" data-dev="d">Ordinateur</button></div><span id="dsrc" class="badge">Données…</span></div>
+    <div class="frame" id="fr"><iframe id="pv" title="Aperçu du site du client" sandbox="allow-same-origin"></iframe></div>
+    <div class="src" id="srcl">Prévisions : modèles AROME et ARPEGE de Météo-France, servis par Open-Meteo pour cette démonstration. En production, les sites appellent les webservices REST de Météo-France (JSON, OAuth2).</div>
+   </div>
+   <div class="card" style="margin-top:16px">
+    <h3>Devis automatique (CCAP, annexe 1 : réponse sous 5 jours)</h3>
+    <table class="t" id="quote"></table>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap"><div><span class="note">Total HT</span><div class="tot" id="qtot"></div></div><div><span class="note">Délai de réalisation</span><div class="tot" id="qdel"></div></div><div style="flex:0 0 auto"><button class="btn" id="toRecette">Lancer la recette ›</button></div></div>
+    <p class="note">Prix unitaires et jours issus de notre annexe financière. Hors hébergement, maintenance préventive et supervision, facturés au mois et par site (onglet 3).</p>
+   </div>
+  </div>
+ </div>
+</section>
+<!-- 2 -->
+<section class="pane" id="p2" role="tabpanel">
+ <h2>2. Recette et mise en ligne, sans interruption</h2>
+ <p class="intro">Chaque version suit la même chaîne : tests automatiques, préproduction, validation par Météo-France, puis production avec retour arrière prêt. Les contrôles d’accessibilité et de poids ci-dessous sont réellement calculés sur le site du client que vous venez de configurer.</p>
+ <div class="grid">
+  <div>
+   <div class="card">
+    <h3 id="rtitle">Site : —</h3>
+    <div class="stages" id="stages"></div>
+    <div id="fixbox"></div>
+    <div class="row" style="margin-top:12px;flex-wrap:wrap;justify-content:flex-start"><button class="btn" style="flex:0 0 auto" id="run">Lancer la chaîne</button><button class="btn ok" style="flex:0 0 auto" id="valid" disabled>Valider la recette (Météo-France)</button><button class="btn sec" style="flex:0 0 auto" id="rollback" disabled>Retour arrière</button></div>
+    <p class="note" id="runnote">Les étapes « tests unitaires », « tests d’interface » et « tests de charge » sont simulées dans cette démonstration ; en production, elles exécutent PHPUnit, Playwright et k6 sur l’environnement de préproduction.</p>
+   </div>
+  </div>
+  <div>
+   <div class="card">
+    <h3>Test de charge sur la préproduction (scénario du CCTP)</h3>
+    <div class="seg" role="group" aria-label="Palier testé" id="lseg"><button aria-pressed="true" data-x="1">×1</button><button aria-pressed="false" data-x="2">×2</button><button aria-pressed="false" data-x="5">×5</button><button aria-pressed="false" data-x="10">×10</button></div>
+    <svg id="load" viewBox="0 0 600 220" role="img" aria-label="Courbe du test de charge"></svg>
+    <div class="k3" id="lk"></div>
+    <label class="chip" style="margin:8px 0;display:inline-flex"><input type="checkbox" id="cold"> Cache froid (juste après un déploiement, sans préchauffage)</label><p class="note">Modèle commun à toute la démonstration et au mémoire : un palier ×N est dimensionné pour N × 30 000 pages vues par heure (pic du CCTP 5.3.1) à 70 % de charge, cache chaud (90 % des pages servies par Nginx et Redis) ; cache froid : +60 % de charge. Courbe simulée à partir de ce modèle ; le vrai test k6 est rejoué en préproduction avant chaque mise en ligne.</p>
+   </div>
+   <div class="card">
+    <h3>Ce que contrôle la chaîne</h3>
+    <table class="t"><tr><th>Contrôle</th><th>Outil en production</th><th>Seuil bloquant</th></tr>
+    <tr><td>Tests unitaires et couverture</td><td>PHPUnit, rapport de couverture par module</td><td>Aucun échec ; couverture des modules métier ≥ 70 %</td></tr>
+    <tr><td>Interface (smartphone, tablette, ordinateur)</td><td>Playwright, parcours écrits avec la recette</td><td>Aucun parcours en échec</td></tr>
+    <tr><td>Accessibilité RGAA 4.1</td><td>axe-core + vérification manuelle des critères non automatisables</td><td>Aucun contraste &lt; 4,5:1, aucune image sans alternative</td></tr>
+    <tr><td>Poids et performance</td><td>Lighthouse, budget de poids par page</td><td>Accueil ≤ 500 Ko transférés</td></tr>
+    <tr><td>Tenue en charge</td><td>k6, scénario CCTP (×1 à ×10)</td><td>p95 &lt; 800 ms, erreurs &lt; 0,1 %</td></tr></table>
+   </div>
+  </div>
+ </div>
+</section>
+<!-- 3 -->
+<section class="pane" id="p3" role="tabpanel">
+ <h2>3. Hébergement en France, supervision et incidents</h2>
+ <p class="intro">Hébergement en France (Union européenne), capacité commandée site par site. Supervision au choix en horaires de bureau ou 24 h/24, et délais de correction calculés en heures ouvrées de Paris, comme au CCTP.</p>
+ <div class="card">
+  <h3>Sites hébergés <span class="badge demo">valeurs simulées</span></h3>
+  <div class="siterow" style="font-size:12px;color:var(--mut);text-transform:uppercase"><span>Site</span><span class="hm">Disponibilité (mois)</span><span class="hm">Pages vues / jour</span><span>Palier</span></div>
+  <div id="sitelist"></div>
+  <p class="note">Les trois sites repris appartiennent à des clients commerciaux dont les noms ne sont pas publiés : ils sont désignés A, B et C.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <h3>Pic d’audience : tempête sur un site</h3>
+   <label class="f" for="surge">Audience par rapport à la normale : <b id="sv">×1</b></label>
+   <input type="range" id="surge" min="1" max="12" step="1" value="1">
+   <div class="k3" id="sk" style="margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+   <div id="sadv" style="margin-top:10px"></div>
+   <p class="note">Même modèle qu’à l’onglet 2 : un palier ×N prévoit N × 30 000 pages vues par heure à 70 % de charge ; au-delà, la supervision alerte avant la saturation.</p>
+  </div>
+  <div class="card">
+   <h3>Signaler un incident (formulaire partagé, 24 h/24)</h3>
+   <div class="row"><div><label class="f" for="isev">Criticité</label><select id="isev"><option value="b">Bloquante : 6 h ouvrées</option><option value="M">Majeure : 24 h ouvrées</option><option value="m">Mineure : 7 jours ouvrés</option></select></div><div><label class="f" for="isite">Site</label><select id="isite"></select></div></div>
+   <label class="f" for="iwhen">Signalé le (heure de Paris)</label>
+   <input type="text" id="iwhen" placeholder="AAAA-MM-JJ HH:MM">
+   <label class="f" for="idesc">Description</label>
+   <input type="text" id="idesc" value="La carte de vigilance ne s’affiche plus sur smartphone">
+   <div class="row" style="margin-top:10px"><button class="btn" id="iadd">Enregistrer l’incident</button></div>
+   <div id="ilist"></div>
+   <p class="note">Heures ouvrées : 9 h-19 h, du lundi au vendredi, heure de Paris (réponse de Météo-France aux questions), hors jours fériés en France. Dans cette démonstration, « 7 jours » est lu comme 7 jours ouvrés. Prise en compte de chaque signalement : 30 minutes, 24 h/24, avec la supervision 24 h/24.</p>
+  </div>
+ </div>
+</section>
+<!-- 4 -->
+<section class="pane" id="p4" role="tabpanel">
+ <h2>4. Sobriété numérique, mesurée sur le site du client</h2>
+ <p class="intro">Le poids ci-dessous est mesuré sur la page d’accueil réellement générée par l’usine pour le client configuré à l’onglet 1 (HTML et CSS, icônes vectorielles intégrées, aucune image matricielle, aucun script tiers dans la démonstration).</p>
+ <div class="grid">
+  <div class="card">
+   <h3>Poids de la page d’accueil</h3>
+   <div class="bars" id="wbars"></div>
+   <p class="note" id="wnote"></p>
+  </div>
+  <div class="card">
+   <h3>Ce que nous appliquons sur chaque site</h3>
+   <table class="t">
+    <tr><td><b>Données météo</b></td><td>Réponses des webservices mises en cache côté serveur selon leur fréquence de mise à jour : un appel sert des milliers de visiteurs au lieu d’un appel par visite.</td></tr>
+    <tr><td><b>Images</b></td><td>Formats AVIF et WebP, tailles adaptées à l’écran, chargement différé ; pictogrammes météo en SVG.</td></tr>
+    <tr><td><b>Scripts</b></td><td>Pas de carrousel ni de vidéo en lecture automatique ; scripts publicitaires et de mesure d’audience du client chargés après le contenu.</td></tr>
+    <tr><td><b>Budget de poids</b></td><td>Seuil bloquant dans la chaîne de mise en ligne (onglet 2).</td></tr>
+    <tr><td><b>Moins de courriels</b></td><td>Devis, recettes, incidents et livraisons dans un espace partagé avec Météo-France (tickets, tableau de suivi, dépôt de code) ; le courriel reste une notification.</td></tr>
+    <tr><td><b>Interventions à distance</b></td><td>Exploitation, recettes et réunions en visioconférence par défaut ; bilan annuel des interventions à distance et sur site (CCAP 11.3).</td></tr>
+   </table>
+  </div>
+ </div>
+</section>
+<!-- 5 -->
+<section class="pane" id="p5" role="tabpanel">
+ <h2>5. Exigences du marché et où les voir</h2>
+ <p class="intro">Chaque ligne renvoie à l’endroit de la démonstration ou du mémoire technique qui y répond.</p>
+ <div class="card"><table class="t req-t" id="reqs"></table></div>
+</section>
+</main>
+<div class="foot">Démonstration réalisée par Kalimba LLC pour sa réponse au marché n° 2637F0267. Client « L’Écho du Littoral » fictif. Les sites A, B et C, les audiences et les incidents sont simulés ; les prévisions sont réelles lorsque la connexion le permet.</div>
+</div>
+
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Étape précédente">\u2039 Retour</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Étape suivante">Suivant \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Enchaîner les étapes seules, à vitesse de lecture">Lecture auto</button>'+(o.skipButton?'<button type="button" class="sn-sk">Passer</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Commencer')+' \u203a':'Suivant \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Lecture auto activée':'Lecture auto'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const ld=$('#ld'),ldb=$('#ldb'),lds=$('#lds');
+function prog(p,t){ldb.style.width=p+'%';lds.textContent=t+' '+Math.round(p)+' %'}
+/* ---------- prix (annexe financière, € HT) ---------- */
+const RATE={cp:450,dev:390,int:360,web:380,erg:420,rt:490};
+const PRICE={reprise:7900,site:3800,psd:4900,html:4200,sur:3500,host:180,hx2:120,hx5:390,hx10:850,prev:260,supH24:95,supHB:45,supS24:85,supSB:40,rev:2900};
+const eur=v=>v.toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:0})+'\u00a0€';
+/* ---------- villes ---------- */
+const CITIES=[
+ {id:'lr',n:'La Rochelle',lat:46.16,lon:-1.15,sea:true,mnt:false},
+ {id:'cay',n:'Cayenne',lat:4.93,lon:-52.33,sea:true,mnt:false},
+ {id:'cha',n:'Chamonix-Mont-Blanc',lat:45.92,lon:6.87,sea:false,mnt:true},
+ {id:'tls',n:'Toulouse',lat:43.6,lon:1.44,sea:false,mnt:false},
+ {id:'brs',n:'Brest',lat:48.39,lon:-4.49,sea:true,mnt:false}];
+const MODS=[
+ {id:'prev',n:'Prévisions 4 jours',fix:true},
+ {id:'hour',n:'Heure par heure',fix:false,on:true},
+ {id:'vig',n:'Vigilance',fix:false,on:true},
+ {id:'rain',n:'Pluie des 6 prochaines heures',fix:false,on:true},
+ {id:'mar',n:'Marine (houle)',fix:false,on:true},
+ {id:'mnt',n:'Montagne et neige',fix:false,on:false},
+ {id:'news',n:'Actualités du client (RSS)',fix:false,on:true}];
+/* ---------- état ---------- */
+const S={base:'A',name:'L’Écho du Littoral',city:'lr',mods:{},c1:'#0e5a8a',c2:'#f08a24',font:'sans',design:'adapt',edito:'',rss:'',ads:true,soc:true,dev:'m',data:{},live:{},deployed:null,prod:null,palier:{A:1,B:1,C:1},incidents:[]};
+MODS.forEach(m=>S.mods[m.id]=m.fix||m.on);
+/* ---------- météo ---------- */
+const WMO=c=>c===0?'sun':c<=2?'part':c===3?'cloud':c<=48?'fog':c<=67||(c>=80&&c<=82)?'rain':c<=77||c===85||c===86?'snow':'storm';
+const WTXT={sun:'Ensoleillé',part:'Éclaircies',cloud:'Couvert',fog:'Brouillard',rain:'Pluie',snow:'Neige',storm:'Orages'};
+function ico(k,s=40){const S2=s;const sun='<circle cx="20" cy="20" r="7" fill="#f2a516"/>'+[0,45,90,135,180,225,270,315].map(a=>`<line x1="20" y1="6" x2="20" y2="9.5" stroke="#f2a516" stroke-width="2.4" stroke-linecap="round" transform="rotate(${a} 20 20)"/>`).join('');
+ const cl=(x,y,c='#9fb3c8')=>`<path d="M${x} ${y}h16a6 6 0 0 0 0-12 8 8 0 0 0-15-2 5.5 5.5 0 0 0-1 14z" fill="${c}"/>`;
+ let g='';
+ if(k==='sun')g=sun;
+ else if(k==='part')g='<g transform="translate(-4 -4) scale(.85)">'+sun+'</g>'+cl(12,32,'#c3d1df');
+ else if(k==='cloud')g=cl(8,28,'#9fb3c8');
+ else if(k==='fog')g=cl(8,22,'#b7c4d2')+'<path d="M8 28h24M11 33h18" stroke="#9fb3c8" stroke-width="2.4" stroke-linecap="round"/>';
+ else if(k==='rain')g=cl(8,24,'#8aa0b8')+'<path d="M13 28l-2 6M20 28l-2 6M27 28l-2 6" stroke="#2f80d8" stroke-width="2.4" stroke-linecap="round"/>';
+ else if(k==='snow')g=cl(8,24,'#a9b9ca')+'<g fill="#7fb2e6"><circle cx="13" cy="31" r="1.8"/><circle cx="20" cy="34" r="1.8"/><circle cx="27" cy="31" r="1.8"/></g>';
+ else g=cl(8,24,'#6f849b')+'<path d="M21 26l-4 7h4l-3 6" stroke="#f2a516" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+ return `<svg width="${S2}" height="${S2}" viewBox="0 0 40 40" aria-hidden="true">${g}</svg>`}
+function sample(c){/* données d'exemple, déterministes par ville */
+ let seed=[...c.id].reduce((a,ch)=>a+ch.charCodeAt(0),0);const r=()=>((seed=(seed*9301+49297)%233280)/233280);
+ const base=c.id==='cay'?27:c.id==='cha'?-1:c.id==='tls'?9:8;const now=new Date();
+ const hourly=[];for(let h=0;h<24;h++){const t=new Date(now.getTime()+h*3600e3);hourly.push({t,temp:Math.round(base+3*Math.sin((t.getHours()-8)/24*2*Math.PI)+r()*1.5),code:[0,2,3,61,80,3,2][Math.floor(r()*7)],pr:+(r()<.35?r()*2.4:0).toFixed(1),wind:Math.round(18+r()*25)})}
+ const daily=[];for(let d=0;d<4;d++){const t=new Date(now.getTime()+d*864e5);daily.push({t,max:Math.round(base+3+r()*3),min:Math.round(base-3-r()*3),code:[2,3,61,80,0][Math.floor(r()*5)],pr:+(r()*8).toFixed(1),gust:Math.round(40+r()*45),snow:c.mnt?+(r()*12).toFixed(0):0})}
+ return {cur:{temp:hourly[0].temp,code:hourly[0].code,wind:hourly[0].wind,gust:Math.round(hourly[0].wind*1.6)},hourly,daily,wave:c.sea?{h:+(1.2+r()*2.4).toFixed(1),p:Math.round(9+r()*6)}:null,live:false}}
+async function fetchCity(c){
+ const u=`https://api.open-meteo.com/v1/meteofrance?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&hourly=temperature_2m,weather_code,precipitation,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max,snowfall_sum&timezone=Europe%2FParis&forecast_days=4`;
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),3500);
+ try{const j=await (await fetch(u,{signal:ctl.signal})).json();clearTimeout(to);if(!j.hourly||!j.daily)throw 0;
+  const nowH=j.current&&j.current.time?j.current.time.slice(0,13):null;let i0=Math.max(0,j.hourly.time.findIndex(t=>t.slice(0,13)===nowH));
+  const hourly=[];for(let i=i0;i<Math.min(i0+24,j.hourly.time.length);i++)hourly.push({t:new Date(j.hourly.time[i]),temp:Math.round(j.hourly.temperature_2m[i]),code:j.hourly.weather_code[i]??3,pr:j.hourly.precipitation[i]??0,wind:Math.round(j.hourly.wind_speed_10m[i]??0)});
+  const daily=j.daily.time.map((t,i)=>({t:new Date(t+'T12:00'),max:Math.round(j.daily.temperature_2m_max[i]),min:Math.round(j.daily.temperature_2m_min[i]),code:j.daily.weather_code[i]??3,pr:j.daily.precipitation_sum[i]??0,gust:Math.round(j.daily.wind_gusts_10m_max[i]??0),snow:j.daily.snowfall_sum?Math.round(j.daily.snowfall_sum[i]??0):0}));
+  const d={cur:{temp:Math.round(j.current.temperature_2m),code:j.current.weather_code,wind:Math.round(j.current.wind_speed_10m),gust:Math.round(j.current.wind_gusts_10m)},hourly,daily,wave:null,live:true};
+  if(c.sea){try{const m=await (await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${c.lat}&longitude=${c.lon}&current=wave_height,wave_period&timezone=Europe%2FParis`)).json();if(m.current&&m.current.wave_height!=null)d.wave={h:m.current.wave_height,p:Math.round(m.current.wave_period||0)}}catch(e){}
+   if(!d.wave)d.wave=sample(c).wave,d.waveDemo=true}
+  if(!hourly.length)throw 0;return d}catch(e){clearTimeout(to);return sample(c)}}
+async function getData(id){if(!S.data[id]){const c=CITIES.find(x=>x.id===id);S.data[id]=await fetchCity(c)}return S.data[id]}
+/* ---------- contraste (RGAA 3.2 / WCAG 1.4.3) ---------- */
+function lum(h){const n=parseInt(h.slice(1),16);return [n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function shade(h,f){const n=parseInt(h.slice(1),16);const c=[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*f))));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function fixColor(h,bg,min){/* assombrit jusqu'au seuil, en gardant la teinte */let f=1,c=h;for(let i=0;i<60&&ratio(c,bg)<min;i++){f-=.02;c=shade(h,f)}return c}
+function textOn(h){return ratio(h,'#ffffff')>=ratio(h,'#10223b')?'#ffffff':'#10223b'}
+/* ---------- génération du site client ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FONTS={sans:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',serif:'Georgia,"Times New Roman",serif',round:'"Trebuchet MS","Segoe UI",system-ui,sans-serif'};
+const BASES={A:{n:'Site initial A',lay:'cards'},B:{n:'Site initial B',lay:'strip'},C:{n:'Site initial C',lay:'paper'}};
+const day=t=>t.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
+function siteHTML(cfg,d,c){
+ const ink=textOn(cfg.c1);const ini=cfg.name.replace(/<[^>]*>/g,' ').replace(/[^\p{L}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'C';
+ const m=cfg.mods;const lay=BASES[cfg.base].lay;const k=WMO(d.cur.code);
+ const css=`*{box-sizing:border-box}body{margin:0;font:15px/1.45 ${FONTS[cfg.font]};color:#15202e;background:${lay==='paper'?'#faf8f4':'#f4f6f9'}}a{color:${cfg.c1}}
+header{background:${cfg.c1};color:${ink};padding:12px 16px;display:flex;align-items:center;gap:10px}.lg{width:38px;height:38px;border-radius:${cfg.font==='round'?'50%':'8px'};background:${cfg.c2};color:${textOn(cfg.c2)};display:grid;place-items:center;font-weight:800}
+header b{font-size:17px;display:block;line-height:1.1}header span{font-size:12px;opacity:.85}nav{display:flex;gap:14px;padding:8px 16px;background:#fff;border-bottom:1px solid #e3e8ef;font-size:13.5px;overflow:auto;white-space:nowrap}nav a{text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:12px}.g{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:760px){.g{grid-template-columns:2fr 1fr}}.g>div{min-width:0}
+.c{background:#fff;border-radius:${lay==='paper'?'2px':'12px'};padding:14px;border:1px solid #e3e8ef}${lay==='paper'?'.c{border-width:0 0 1px 0}h2{font-family:Georgia,serif}':''}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:16px;margin:0 0 8px;border-left:4px solid ${cfg.c2};padding-left:8px}
+.now{display:flex;align-items:center;gap:12px}.now .t{font-size:46px;font-weight:800;line-height:1}.sub{color:#4b5a6c;font-size:13px}
+.vig{background:#ffe2b8;border-left:6px solid #f08a00;padding:9px 12px;border-radius:8px;font-size:14px;margin:0 0 12px}
+.hr{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.hr div{min-width:56px;text-align:center;font-size:12.5px;background:#f5f8fb;border-radius:10px;padding:6px 4px}.hr b{display:block;font-size:15px}
+.dd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12.5px}.dd b{font-size:15px}
+.rn{display:flex;align-items:flex-end;gap:6px;height:70px}.rn div{flex:1;background:${cfg.c1};border-radius:4px 4px 0 0;min-height:2px}.rl{display:flex;gap:6px;font-size:11px;color:#4b5a6c}.rl span{flex:1;text-align:center}
+.ad{border:1px dashed #9aa8b8;border-radius:10px;text-align:center;color:#4b5a6c;font-size:12px;padding:22px 8px}
+ul{margin:0;padding-left:18px}li{margin:4px 0}.ed{background:${cfg.c2}1f;border-radius:10px;padding:10px 12px;font-weight:600}
+footer{padding:16px;text-align:center;font-size:12px;color:#4b5a6c}${lay==='strip'?`body{background:#fff}header{padding:20px 16px;background:linear-gradient(135deg,${cfg.c1} 0,${shade(cfg.c1,.55)} 100%)}nav{gap:8px}nav a{background:#eef2f7;border-radius:20px;padding:5px 12px}.g{grid-template-columns:1fr!important}.c{border:0;border-radius:0;border-bottom:1px solid #e3e8ef;padding:16px 4px}.now .t{font-size:60px}.dd{grid-template-columns:1fr;text-align:left}.dd>div{display:flex;align-items:center;gap:10px;border-bottom:1px solid #eef2f7;padding:4px 0}.dd br{display:none}.dd .r{margin-left:auto}`:''}${lay==='paper'?`header{border-bottom:4px double ${cfg.c2}}h1{font-family:Georgia,serif;font-size:24px}nav{text-transform:uppercase;letter-spacing:.06em;font-size:12px}`:''}.so{display:flex;gap:8px;justify-content:center;margin-bottom:6px}.so a{display:inline-block;padding:6px 10px;border-radius:8px;background:${cfg.c1};color:${ink};text-decoration:none;font-size:12px}`;
+ const hrs=d.hourly.slice(0,12);
+ const rain=d.hourly.slice(0,6);const rmax=Math.max(1,...rain.map(h=>h.pr));
+ let main='';
+ if(cfg.edito)main+=`<p class="ed">${esc(cfg.edito)}</p>`;
+ if(m.vig)main+=`<p class="vig"><b>Vigilance jaune vent</b> sur le département (exemple de bandeau alimenté par le webservice vigilance).</p>`;
+ main+=`<section class="c"><h1>Météo ${esc(c.n)}</h1><div class="now">${ico(k,64)}<div><div class="t">${d.cur.temp}°</div><div class="sub">${WTXT[k]} · vent ${d.cur.wind} km/h, rafales ${d.cur.gust} km/h</div></div></div></section>`;
+ let side='';
+ if(m.hour)main+=`<section class="c"><h2>Heure par heure</h2><div class="hr">${hrs.map(h=>`<div>${h.t.getHours()} h${ico(WMO(h.code),28)}<b>${h.temp}°</b>${h.pr>0?h.pr+' mm':''}</div>`).join('')}</div></section>`;
+ main+=`<section class="c"><h2>Prévisions à 4 jours</h2><div class="dd">${d.daily.map(x=>`<div>${day(x.t)}<br>${ico(WMO(x.code),32)}<br><b>${x.max}°</b> / ${x.min}°<br><span class="r">${x.pr>0?x.pr.toFixed(1)+' mm':'sec'}</span></div>`).join('')}</div></section>`;
+ if(m.rain)main+=`<section class="c"><h2>Pluie des 6 prochaines heures</h2><div class="rn" role="img" aria-label="Cumul de pluie par heure">${rain.map(h=>`<div style="height:${Math.round(h.pr/rmax*100)}%"></div>`).join('')}</div><div class="rl">${rain.map(h=>`<span>${h.t.getHours()} h<br>${h.pr.toFixed(1)}</span>`).join('')}</div></section>`;
+ if(m.mar){side+=`<section class="c"><h2>Marine</h2>${d.wave?`<p><b style="font-size:24px">${d.wave.h} m</b><br><span class="sub">houle, période ${d.wave.p} s${d.waveDemo||!d.live?' (exemple)':''}</span></p>`:`<p class="sub">Pas de bulletin côtier pour ${esc(c.n)}.</p>`}<p class="sub">Rafales max. demain : ${d.daily[1]?d.daily[1].gust:'—'} km/h</p></section>`}
+ if(m.mnt)side+=`<section class="c"><h2>Montagne et neige</h2><p><b style="font-size:24px">${d.daily.reduce((a,x)=>a+(x.snow||0),0)} cm</b><br><span class="sub">neige prévue sur 4 jours</span></p></section>`;
+ if(cfg.ads)side+=`<div class="ad" role="complementary" aria-label="Emplacement publicitaire">Emplacement publicitaire<br>(balisage du client)</div>`;
+ if(m.news)side+=`<section class="c"><h2>Actualités</h2><ul><li>Plages : le programme des grandes marées</li><li>Sortie en mer : les bons réflexes par vent fort</li><li>Agenda du week-end sur le littoral</li></ul><p class="sub">Flux RSS du client (titres d’exemple)</p></section>`;
+ const foot=`<footer>${cfg.soc?`<div class="so"><a href="#">Facebook</a><a href="#">Instagram</a><a href="#">YouTube</a></div>`:''}Prévisions : modèles Météo-France${d.live?'':' (données d’exemple)'} · ${esc(cfg.name)} · <a href="#">Accessibilité : conforme RGAA (démonstration)</a></footer>`;
+ return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Météo ${esc(c.n)} · ${esc(cfg.name)}</title><style>${css}</style></head><body><header><div class="lg" aria-hidden="true">${ini}</div><div><b>${esc(cfg.name)}</b><span>Météo</span></div></header><nav aria-label="Rubriques"><a href="#">Accueil</a><a href="#">Prévisions</a>${m.mar?'<a href="#">Marine</a>':''}${m.mnt?'<a href="#">Montagne</a>':''}${m.vig?'<a href="#">Vigilance</a>':''}<a href="#">Actualités</a></nav><main><div class="g"><div>${main}</div><div>${side}</div></div></main>${foot}</body></html>`}
+/* ---------- devis ---------- */
+function quote(cfg){
+ const L=[];let days={cp:2,dev:4,int:2,rt:1,web:0,erg:0};let price=PRICE.site,label='Développement d’un site météo (copie du site initial, adaptation CSS, back-office allégé)',wk=3;
+ if(cfg.design==='psd'){price=PRICE.psd;label='Création et mise à la charte d’un nouveau site, maquettes PSD ou Figma fournies';days={cp:2,dev:4,int:5,rt:1,web:0,erg:0};wk=4}
+ if(cfg.design==='html'){price=PRICE.html;label='Création et mise à la charte d’un nouveau site, gabarits HTML5 fournis';days={cp:2,dev:4,int:3,rt:1,web:0,erg:0};wk=3.5}
+ L.push([label,price,days]);
+ if(cfg.design==='sur'){L.push(['Création de design sur mesure (en complément du site)',PRICE.sur,{cp:1,web:6,erg:2}]);wk=5}
+ const tot=L.reduce((a,l)=>a+l[1],0);return {L,tot,wk}}
+function dtxt(d){const N={cp:'chef de projet',dev:'développeur',int:'intégrateur',rt:'responsable technique',web:'webdesigner',erg:'ergonome'};return Object.entries(d).filter(([k,v])=>v).map(([k,v])=>`${v} j ${N[k]}`).join(', ')}
+/* ---------- UI : onglet 1 ---------- */
+const citySel=$('#city');CITIES.forEach(c=>citySel.insertAdjacentHTML('beforeend',`<option value="${c.id}">${c.n}</option>`));
+const modsBox=$('#mods');MODS.forEach(m=>modsBox.insertAdjacentHTML('beforeend',`<label class="chip"><input type="checkbox" data-m="${m.id}" ${S.mods[m.id]?'checked':''} ${m.fix?'disabled':''}> ${m.n}</label>`));
+S.edito=$('#edito').value;S.rss=$('#rss').value;
+function cfg(){return {base:S.base,name:S.name.trim()||'Client',city:S.city,mods:{...S.mods},c1:S.c1,c2:S.c2,font:S.font,design:S.design,edito:S.edito.trim(),ads:S.ads,soc:S.soc}}
+let lastHTML='';
+async function render(){
+ const c=CITIES.find(x=>x.id===S.city);const d=await getData(S.city);
+ const html=siteHTML(cfg(),d,c);lastHTML=html;$('#pv').srcdoc=html;
+ const b=$('#dsrc');b.className='badge '+(d.live?'live':'demo');b.textContent=d.live?'Prévisions réelles, mises à jour à l’instant':'Données d’exemple (hors connexion)';
+ size();const q=quote(cfg());
+ $('#quote').innerHTML='<tr><th>Ligne de l’annexe financière</th><th>Jours estimés (compris dans le prix forfaitaire)</th><th style="text-align:right">Prix HT</th></tr>'+q.L.map(l=>`<tr><td>${l[0]}</td><td>${dtxt(l[2])}</td><td class="n">${eur(l[1])}</td></tr>`).join('');
+ $('#qtot').textContent=eur(q.tot);$('#qdel').textContent=(q.wk%1?String(q.wk).replace('.',','):q.wk)+' semaines';
+ sobr();}
+function size(){const fr=$('#fr'),pv=$('#pv');const W={m:375,t:768,d:1280}[S.dev],H={m:740,t:960,d:820}[S.dev];const avail=Math.min(fr.parentElement.clientWidth-24,S.dev==='m'?375:2000);const sc=Math.min(1,avail/W);pv.style.width=W+'px';pv.style.height=H+'px';pv.style.transform=`scale(${sc})`;fr.style.width=Math.round(W*sc)+'px';fr.style.height=Math.round(H*sc)+'px'}
+window.addEventListener('resize',()=>{size()});
+const on=(id,ev,f)=>$(id).addEventListener(ev,f);
+on('#base','change',e=>{S.base=e.target.value;render()});
+on('#cname','input',e=>{S.name=e.target.value;render()});
+on('#city','change',e=>{S.city=e.target.value;render()});
+on('#c1','input',e=>{S.c1=e.target.value;render()});
+on('#c2','input',e=>{S.c2=e.target.value;render()});
+on('#font','change',e=>{S.font=e.target.value;render()});
+on('#design','change',e=>{S.design=e.target.value;render()});
+on('#edito','input',e=>{S.edito=e.target.value;render()});
+on('#rss','input',e=>{S.rss=e.target.value});
+on('#ads','change',e=>{S.ads=e.target.checked;render()});
+on('#soc','change',e=>{S.soc=e.target.checked;render()});
+modsBox.addEventListener('change',e=>{const m=e.target.dataset.m;if(m){S.mods[m]=e.target.checked;render()}});
+$$('.prevbar .seg button').forEach(b=>b.onclick=()=>{S.dev=b.dataset.dev;$$('.prevbar .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));size()});
+on('#toRecette','click',()=>{tab('p2');resetPipe()});
+/* ---------- onglets ---------- */
+function tab(id){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===id));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===id));if(id==='p2')resetPipe(true);if(id==='p3')sites();if(id==='p1')size();window.scrollTo(0,0)}
+$$('nav.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.p));
+/* ---------- onglet 2 : chaîne ---------- */
+function checks(){/* contrôles réels sur le site généré */
+ const c=cfg();const r1=ratio(c.c1,textOn(c.c1)),r2=ratio(c.c1,'#ffffff'),r3=ratio(c.c2,textOn(c.c2));
+ const kb=new Blob([lastHTML]).size/1024;
+ const doc=new DOMParser().parseFromString(lastHTML,'text/html');const imgs=[...doc.querySelectorAll('img')].filter(i=>!i.hasAttribute('alt')).length;const lang=doc.documentElement.lang==='fr';
+ const hs=[...doc.querySelectorAll('h1,h2,h3')].map(h=>+h.tagName[1]);let order=true;for(let i=1;i<hs.length;i++)if(hs[i]-hs[i-1]>1)order=false;
+ return {r1,r2,r3,kb,imgs,lang,order,h1:doc.querySelectorAll('h1').length===1}}
+const STG=[
+ {id:'u',n:'Tests unitaires et couverture',m:'PHPUnit sur les modules métier météo',sim:true},
+ {id:'i',n:'Tests d’interface, 3 formats',m:'Playwright : accueil, prévisions, vigilance, back-office',sim:true},
+ {id:'a',n:'Accessibilité RGAA',m:'Contrastes, alternatives, langue, titres'},
+ {id:'w',n:'Poids de la page d’accueil',m:'Budget : 500 Ko'},
+ {id:'l',n:'Test de charge (palier ×1)',m:'k6, scénario CCTP',sim:true},
+ {id:'p',n:'Préproduction',m:'Déploiement identique à la production'},
+ {id:'v',n:'Recette Météo-France',m:'Validation sur la préproduction'},
+ {id:'g',n:'Production',m:'Bascule sans interruption, ancienne version gardée'}];
+let pipeState={},running=false;
+function resetPipe(keep){if(running)return;const name=cfg().name;$('#rtitle').textContent='Site : '+name+' · '+CITIES.find(c=>c.id===S.city).n;
+ if(!keep||!pipeState.__name||pipeState.__name!==JSON.stringify(cfg())){pipeState={__name:JSON.stringify(cfg())};$('#fixbox').innerHTML='';$('#valid').disabled=true;$('#rollback').disabled=!S.prod}
+ drawPipe()}
+function drawPipe(){$('#stages').innerHTML=STG.map(s=>{const st=pipeState[s.id]||{};return `<div class="st ${st.c||''}"><div class="d">${st.c==='ok'?'✓':st.c==='ko'?'!':st.c==='wait'?'…':''}</div><div><b>${s.n}</b><span class="m">${st.m||s.m}</span>${s.sim?'<div class="tl">simulé dans la démonstration</div>':''}</div><div class="r">${st.r||''}</div></div>`}).join('')}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function runPipe(){if(running)return;running=true;$('#run').disabled=true;$('#fixbox').innerHTML='';pipeState={__name:JSON.stringify(cfg())};drawPipe();
+ const k=checks();
+ for(const s of STG){if(s.id==='v'){pipeState.v={c:'wait',r:'en attente',m:'Météo-France valide la préproduction : bouton ci-dessous'};drawPipe();$('#valid').disabled=false;break}
+  pipeState[s.id]={c:'run',r:'en cours'};drawPipe();await wait(550);
+  if(s.id==='u')pipeState.u={c:'ok',r:'214 tests',m:'0 échec, couverture des modules métier 78 %'};
+  if(s.id==='i')pipeState.i={c:'ok',r:'36 parcours',m:'smartphone, tablette, ordinateur : 0 échec'};
+  if(s.id==='a'){const bad=[];if(k.r1<4.5)bad.push(`texte de l’en-tête sur la couleur principale : ${k.r1.toFixed(2).replace('.',',')}:1`);if(k.r2<4.5)bad.push(`liens et barres en couleur principale sur fond blanc : ${k.r2.toFixed(2).replace('.',',')}:1`);if(k.r3<4.5)bad.push(`texte du logo sur la couleur d’accent : ${k.r3.toFixed(2).replace('.',',')}:1`);if(k.imgs)bad.push(k.imgs+' image(s) sans alternative');if(!k.lang)bad.push('langue de la page absente');if(!k.order||!k.h1)bad.push('hiérarchie des titres incorrecte');
+   if(bad.length){pipeState.a={c:'ko',r:'bloqué',m:bad.join(' · ')};drawPipe();
+    const f1=fixColor(S.c1,'#ffffff',4.5);const f2=ratio(S.c2,textOn(S.c2))<4.5?fixColor(S.c2,'#ffffff',4.5):S.c2;
+    $('#fixbox').innerHTML=`<div class="fix"><b>Mise en ligne bloquée : contraste insuffisant (RGAA critère 3.2, seuil 4,5:1).</b><br>Correction proposée en gardant la teinte du client : couleur principale ${S.c1} → <b>${f1}</b> (${ratio(f1,'#ffffff').toFixed(2).replace('.',',')}:1)${f2!==S.c2?`, accent ${S.c2} → <b>${f2}</b>`:''}.<div class="row" style="margin-top:8px"><button class="btn" id="applyfix">Appliquer et relancer</button></div></div>`;
+    $('#applyfix').onclick=()=>{S.c1=f1;S.c2=f2;$('#c1').value=f1;$('#c2').value=f2;render().then(()=>{running=false;$('#run').disabled=false;runPipe()})};
+    running=false;$('#run').disabled=false;return}
+   pipeState.a={c:'ok',r:'conforme',m:`contrastes ${k.r2.toFixed(1).replace('.',',')}:1 et ${k.r3.toFixed(1).replace('.',',')}:1, langue, titres, alternatives`}}
+  if(s.id==='w'){const ok=k.kb<=500;pipeState.w={c:ok?'ok':'ko',r:k.kb.toFixed(1).replace('.',',')+' Ko',m:'HTML et CSS mesurés sur la page générée ; données météo : 2 appels mis en cache'};if(!ok){drawPipe();running=false;$('#run').disabled=false;return}}
+  if(s.id==='l')pipeState.l={c:'ok',r:'p95 '+p95Nom()+' ms',m:'30 000 pages/h tenues à 70 % de charge, 0 % d’erreur (simulation, onglet de droite)'};
+  if(s.id==='p')pipeState.p={c:'ok',r:'en ligne',m:'URL de préproduction transmise à Météo-France'};
+  drawPipe()}
+ running=false;$('#run').disabled=false}
+on('#run','click',runPipe);
+on('#valid','click',async()=>{$('#valid').disabled=true;pipeState.v={c:'ok',r:'validée',m:'Recette prononcée par Météo-France le '+new Date().toLocaleDateString('fr-FR')};pipeState.g={c:'run',r:'bascule'};drawPipe();await wait(800);
+ const prev=S.prod;S.prod={cfg:cfg(),at:new Date(),prev};S.deployed=cfg().name;pipeState.g={c:'ok',r:'en production',m:'0 seconde d’interruption ; version précédente conservée pour retour arrière'};drawPipe();$('#rollback').disabled=false;$('#runnote').innerHTML='Site publié. Il apparaît maintenant dans l’onglet 3 (hébergement et supervision).'});
+on('#rollback','click',()=>{if(!S.prod)return;const p=S.prod.prev;S.prod=p||null;S.deployed=p?p.cfg.name:null;pipeState.g={c:'wait',r:'retour arrière',m:p?'Version précédente remise en production en moins d’une minute':'Site retiré de la production ; la préproduction reste disponible'};drawPipe();$('#rollback').disabled=!S.prod});
+/* charge */
+let LX=1;
+/* Modèle unique (onglets 2 et 3, présentation, mémoire) : un palier ×N est dimensionné pour N × 30 000 pages vues/h à 70 % de charge (cache chaud, 90 % des pages servies par le cache). */
+const TIERS=[1,2,5,10];const NOM=30000;
+const capPV=n=>n*NOM/0.7;
+const p95At=load=>Math.round(load<=1?170+630*Math.pow(load,3):800+(load-1)*4000);
+function p95Nom(){return p95At(0.7)}
+function loadChart(){const x=LX;const cold=$('#cold')&&$('#cold').checked;const k=cold?1.6:1;
+ const pts=[];for(let i=0;i<=60;i++){const f=i<10?i/10:i<40?1:i<50?1.4:1.4-(i-50)*.14;const pv=f*x*NOM;const load=pv*k/capPV(x);pts.push({v:pv/3600,load,p95:p95At(load)})}
+ const fs=innerWidth<640?21:12,nar=innerWidth<640;const W=600,H=230,mx=x*NOM*1.4/3600*1.25;const X=i=>40+i*(W-60)/60,Y=v=>H-30-(v/mx)*(H-55),Y2=v=>H-30-(Math.min(v,1000)/1000)*(H-55);
+ let s=`<rect x="40" y="25" width="${W-60}" height="${H-55}" fill="#f6f9fc"/><rect x="${X(40)}" y="25" width="${X(50)-X(40)}" height="${H-55}" fill="#fff1d6"/><text x="${(X(40)+X(50))/2}" y="${nar?H-40:40}" font-size="${fs}" text-anchor="middle" fill="#7a4b00">${nar?'+40 %':'surcharge +40 %'}</text>`;
+ s+=`<polyline fill="none" stroke="#1f6fd1" stroke-width="3" points="${pts.map((p,i)=>X(i)+','+Y(p.v)).join(' ')}"/>`;
+ s+=`<polyline fill="none" stroke="#f08a24" stroke-width="2.5" stroke-dasharray="6 4" points="${pts.map((p,i)=>X(i)+','+Y2(p.p95)).join(' ')}"/>`;
+ s+=`<line x1="40" x2="${W-20}" y1="${Y2(800)}" y2="${Y2(800)}" stroke="#c42b2b" stroke-dasharray="2 4"/><text x="44" y="${Y2(800)-5}" font-size="${fs}" fill="#c42b2b">seuil p95 800 ms</text>`;
+ s+=`<text x="40" y="${nar?21:16}" font-size="${fs}" fill="#1f6fd1">— ${nar?'pages/s':'pages vues par seconde'}</text><text x="${nar?330:250}" y="${nar?21:16}" font-size="${fs}" fill="#b86a00">- - ${nar?'p95 (0-1 000 ms)':'temps de réponse p95 (0 à 1 000 ms)'}</text><text x="40" y="${H-10}" font-size="${fs}" fill="#6b7a90">0 min</text><text x="${W-20}" y="${H-10}" font-size="${fs}" text-anchor="end" fill="#6b7a90">60 min</text>`;
+ $('#load').innerHTML=s;const pn=pts[30].p95,ps=pts[45].p95,ok=ps<800;
+ $('#lk').innerHTML=`<div class="kp"><b>${(x*NOM).toLocaleString('fr-FR')}</b><span>pages vues / heure testées (palier ×${x})</span></div><div class="kp"><b style="color:${pts[30].load>1?'var(--bad)':pts[30].load>.7?'var(--warn)':'var(--ok)'}">${Math.round(pts[30].load*100)} %</b><span>charge au nominal${cold?' (cache froid : préchauffer avant la bascule)':''}</span></div><div class="kp"><b style="color:${pn<800?'var(--ok)':'var(--bad)'}">${pn} ms</b><span>p95 au nominal${pn<800?'':' (seuil dépassé)'}</span></div><div class="kp"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ps>=1000?'> 1 000':ps} ms</b><span>p95 en surcharge +40 % ${ok?'(sous le seuil)':'(seuil dépassé : préchauffer le cache avant le pic)'}</span></div>`}
+on('#cold','change',loadChart);
+
+$$('#lseg button').forEach(b=>b.onclick=()=>{LX=+b.dataset.x;$$('#lseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));loadChart()});
+/* ---------- onglet 3 ---------- */
+function sites(){const L=[['A','Site A (client commercial)',99.97,104000],['B','Site B (client commercial)',99.94,87000],['C','Site C (client commercial)',99.99,96000]];
+ if(S.prod)L.push(['N',esc(S.prod.cfg.name)+' (nouveau)',100,0]);
+ $('#sitelist').innerHTML=L.map(([k,n,u,pv])=>{const pal=S.palier[k]||1;return `<div class="siterow"><span><span class="dot"></span>${n}</span><span class="hm">${String(u).replace('.',',')} %</span><span class="hm">${pv?pv.toLocaleString('fr-FR'):'mise en ligne du jour'}</span><span>×${pal} · ${eur(PRICE.host+(pal>1?PRICE['hx'+pal]:0))}/mois</span></div>`}).join('');
+ const is=$('#isite');const cur=is.value;is.innerHTML=L.map(([k,n])=>`<option value="${k}">${n.replace(/<[^>]+>/g,'')}</option>`).join('');if(cur)is.value=cur}
+function surge(){const x=+$('#surge').value;$('#sv').textContent='×'+x;const pvh=NOM*x;const pal=S.palier.A;const load=pvh/capPV(pal);
+ const need=TIERS.find(n=>n>=x)||null;
+ $('#sk').innerHTML=`<div class="kp"><b>${pvh.toLocaleString('fr-FR')}</b><span>pages vues / heure au plus fort</span></div><div class="kp"><b>${(pal*NOM).toLocaleString('fr-FR')}</b><span>pages vues / heure prévues par le palier ×${pal} (charge 70 %)</span></div><div class="kp"><b style="color:${load>1?'var(--bad)':load>.7?'var(--warn)':'var(--ok)'}">${Math.round(load*100)} %</b><span>charge du palier ×${pal}</span></div><div class="kp"><b>${need?'×'+need:'×10 +'}</b><span>palier conseillé</span></div>`;
+ const adv=$('#sadv');
+ if(load>.7){const n=need||10;adv.innerHTML=`<div class="fix"><b>Alerte supervision envoyée</b> : charge prévue ${Math.round(load*100)} % sur le site A${load>1?', saturation sans action':''}. Proposition : ${n>pal?`passer au palier ×${n} (+${eur(PRICE['hx'+n])} HT par mois, prix de l’annexe financière)${need?'':' et ajouter des nœuds sur devis'}`:'ajouter des nœuds au-delà du palier ×10, sur devis'}, activé en moins de 2 heures ouvrées après le bon de commande, en urgence pendant une vigilance.${n>pal?`<div class="row" style="margin-top:8px"><button class="btn" id="order">Commander le palier ×${n}</button></div>`:''}</div>`;const o=$('#order');if(o)o.onclick=()=>{S.palier.A=n;surge();sites()}}
+ else adv.innerHTML=`<p class="note" style="color:var(--ok);font-weight:600">Le palier ×${pal} tient ce pic (charge ${Math.round(load*100)} %, p95 estimé ${p95At(load)} ms).</p>${pal>1&&need&&need<pal?`<button class="btn sec" id="down">Après le pic : revenir au palier ×${need}</button>`:''}`;
+ const dn=$('#down');if(dn)dn.onclick=()=>{S.palier.A=need;surge();sites()}}
+
+on('#surge','input',surge);
+/* SLA en heures ouvrées de Paris */
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const HOLC={};function hols(y){if(HOLC[y])return HOLC[y];const E=easter(y),off=n=>{const d=new Date(E);d.setDate(d.getDate()+n);return ymd(d)};return HOLC[y]=[`${y}-01-01`,off(1),`${y}-05-01`,`${y}-05-08`,off(39),off(50),`${y}-07-14`,`${y}-08-15`,`${y}-11-01`,`${y}-11-11`,`${y}-12-25`]}
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const work=d=>d.getDay()>0&&d.getDay()<6&&!hols(d.getFullYear()).includes(ymd(d));
+/* toutes les dates sont manipulées en « heure murale » de Paris (objets Date utilisés comme horloge locale fictive) */
+function parisNow(){const p=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;return new Date(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'))}
+function addBiz(start,hours){/* ajoute des heures ouvrées (9 h-19 h, lun.-ven., hors fériés) */
+ let d=new Date(start),left=hours*60;
+ const norm=()=>{for(let i=0;i<40;i++){if(!work(d)||d.getHours()>=19){d.setDate(d.getDate()+1);d.setHours(9,0,0,0);continue}if(d.getHours()<9){d.setHours(9,0,0,0)}break}};
+ norm();
+ while(left>0){const end=new Date(d);end.setHours(19,0,0,0);const avail=(end-d)/6e4;if(left<=avail){d=new Date(d.getTime()+left*6e4);left=0}else{left-=avail;d=end;norm()}}
+ return d}
+function addBizDays(start,n){/* 7 jours ouvrés : même heure ouvrée, n jours ouvrés plus tard */return addBiz(start,n*10)}
+function fmt(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' à '+pad(d.getHours())+' h '+pad(d.getMinutes())}
+function parseWhen(v){const m=v.trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$/);if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5]);return isNaN(d)||d.getMonth()!==+m[2]-1||+m[4]>23||+m[5]>59?null:d}
+on('#iadd','click',()=>{const sev=$('#isev').value;let w=parseWhen($('#iwhen').value);const ie=$('#iwhen');if(!w){if($('#iwhen').value.trim()){ie.setCustomValidity('Format attendu : AAAA-MM-JJ HH:MM');ie.reportValidity();return}w=parisNow()}ie.setCustomValidity('');
+ const due=sev==='b'?addBiz(w,6):sev==='M'?addBiz(w,24):addBizDays(w,7);
+ S.incidents.unshift({sev,site:$('#isite').selectedOptions[0].text,desc:$('#idesc').value.trim()||'(sans description)',w,due});drawInc()});
+function drawInc(){$('#ilist').innerHTML=S.incidents.map(i=>`<div class="inc"><span class="sev ${i.sev}">${i.sev==='b'?'BLOQUANTE':i.sev==='M'?'MAJEURE':'MINEURE'}</span><div><b>${esc(i.desc)}</b><div class="note">${esc(i.site)} · signalé ${fmt(i.w)}</div></div><div class="cd">corrigé au plus tard<br>${fmt(i.due)}</div></div>`).join('')}
+/* ---------- onglet 4 ---------- */
+function sobr(){if(!lastHTML)return;const kb=new Blob([lastHTML]).size/1024;const api=6.5;const tot=kb+api;
+ const rows=[['Notre page générée',tot,'var(--ok)'],['Budget bloquant',500,'#8aa0b8'],['Page web médiane sur mobile',2300,'#c9d3e0']];const mx=2300;
+ $('#wbars').innerHTML=rows.map(r=>`<div class="bw"><span>${r[0]}</span><div class="bb"><i style="width:${Math.max(1,r[1]/mx*100)}%;background:${r[2]}"></i></div><span class="v">${r[1]>=1000?(r[1]/1000).toFixed(1).replace('.',',')+' Mo':r[1].toFixed(0)+' Ko'}</span></div>`).join('');
+ $('#wnote').innerHTML=`HTML et CSS de la page : <b>${kb.toFixed(1).replace('.',',')} Ko</b> mesurés, plus environ ${api.toString().replace('.',',')} Ko de données météo (2 réponses JSON). Page médiane : ordre de grandeur publié par HTTP Archive (Web Almanac 2024). En production, les polices, le balisage publicitaire et les images du client s’ajoutent : le budget de 500 Ko les inclut.`}
+/* ---------- onglet 5 ---------- */
+const REQ=[
+ ['Reprise des 3 sites Drupal (front et back-office)','Mémoire § 2 ; même socle pour l’usine','p1'],
+ ['Copie d’un site initial et personnalisation (CCAP annexe 1)','Onglet 1 : site initial, charte, outils, back-office allégé','p1'],
+ ['Devis sous 5 jours avec délai et jours par profil','Onglet 1 : devis calculé avec nos prix unitaires','p1'],
+ ['Intégration d’un thème PSD, Figma ou HTML5 dans Drupal','Onglet 1 : origine de la charte ; mémoire § 3.3','p1'],
+ ['Responsive (ordinateur, tablette, smartphone)','Onglet 1 : trois formats d’aperçu','p1'],
+ ['Alimentation par webservices REST et flux RSS clients','Onglet 1 : prévisions réelles ; flux RSS du client','p1'],
+ ['Procédure de test et de recette, couverture du code','Onglet 2 : chaîne et seuils bloquants','p2'],
+ ['Accessibilité RGAA','Onglet 2 : contrôle réel des contrastes, correction proposée','p2'],
+ ['Tests de charge selon les audiences (×1 à ×10)','Onglet 2 : scénario CCTP','p2'],
+ ['Processus de déploiement, retour arrière','Onglet 2 : préproduction, validation, production, retour arrière','p2'],
+ ['Hébergement en Europe, 99 % (hébergement), 99,8 % (site), reprise en 1 h','Onglet 3 ; mémoire § 3.4','p3'],
+ ['Capacité augmentable site par site (×2, ×5, ×10)','Onglet 3 : pic d’audience et commande de palier','p3'],
+ ['Supervision 7 j/7 en horaires de bureau ou 24 h/24','Onglet 3 ; mémoire § 3.5','p3'],
+ ['Correction : 6 h, 24 h, 7 jours en heures ouvrées','Onglet 3 : échéance calculée en heures ouvrées de Paris','p3'],
+ ['Signalement d’incidents 24 h/24','Onglet 3 : formulaire partagé','p3'],
+ ['Sobriété numérique, moins de courriels','Onglet 4 : poids mesuré, espace partagé','p4'],
+ ['Réversibilité (plan sous 10 jours, restitution sous 10 jours)','Mémoire § 5','']];
+$('#reqs').innerHTML='<tr><th>Exigence</th><th>Où la voir</th><th></th></tr>'+REQ.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]?`<button class="go" data-go="${r[2]}">Voir</button>`:''}</td></tr>`).join('');
+$('#reqs').addEventListener('click',e=>{const g=e.target.dataset.go;if(g)tab(g)});
+/* ---------- histoire ---------- */
+const STEPS=[
+ {w:'Le contexte',t:'Météo-France fournit à des médias leur propre site météo, construit sur un socle commun Drupal. Trois sites clients sont en ligne aujourd’hui.'},
+ {w:'Le besoin',t:'Un nouveau client, L’Écho du Littoral (client fictif), veut son site météo à ses couleurs, avec la mer en avant. Météo-France attend un devis sous 5 jours.'},
+ {w:'Étape 1 : la copie',t:'Nous copions le site initial : code, back-office et outils météo. Rien n’est réécrit : tout part du socle déjà recetté.'},
+ {w:'Étape 2 : la charte',t:'La charte du client est appliquée (couleurs, police, logo) et la page est branchée sur les prévisions des modèles de Météo-France.'},
+ {w:'Étape 3 : les tests',t:'Avant toute mise en ligne, des tests automatiques vérifient l’accessibilité, le poids et la tenue en charge. Ici, le bleu clair du client manque de contraste : la mise en ligne est bloquée, puis corrigée.'},
+ {w:'Étape 4 : la mise en ligne',t:'Météo-France valide en préproduction. Le site passe ensuite en production sans interruption, et l’ancienne version reste prête pour un retour arrière.'},
+ {w:'Le jour de la tempête',t:'Vigilance orange vent sur l’Atlantique : l’audience est multipliée par cinq. La supervision alerte avant la saturation ; le cache absorbe le pic et le palier ×5 est activé.'},
+ {w:'Le résultat',t:''}];
+let nav=null,stepI=0,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function clearT(){timers.forEach(clearTimeout);timers=[]}
+function card(col,name,temp,cls=''){return `<div class="sitecard ${cls}"><div class="h" style="background:${col}">${name}</div><div class="b"><div class="tmp">${temp}°</div><div class="ln" style="width:80%"></div><div class="ln" style="width:60%"></div><div class="ln" style="width:70%"></div></div></div>`}
+async function scene(i){clearT();const sc=$('#scene');const d=await getData('lr');const c=CITIES[0];
+ const done=()=>nav&&nav.done();
+ if(i===0){sc.innerHTML=`<div class="sc"><div><div class="sites" id="ss">${card('#6a3fb5','Site A',d.cur.temp+2)}${card('#1b8a5a','Site B',d.cur.temp-1)}${card('#b5452f','Site C',d.cur.temp+4)}</div><div class="socle">Socle commun · Drupal 11<i></i></div></div></div>`;$$('#ss .sitecard').forEach((e,k)=>{e.style.opacity=0;e.style.transform='translateY(30px)';later(()=>{e.style.opacity=1;e.style.transform=''},150+k*220)});later(done,900)}
+ if(i===1){sc.innerHTML=`<div class="sc"><div class="sites" style="align-items:center;gap:22px"><div class="sites" id="ss">${card('#6a3fb5','Site A',d.cur.temp+2,'dim')}${card('#1b8a5a','Site B',d.cur.temp-1,'dim')}${card('#b5452f','Site C',d.cur.temp+4,'dim')}</div><div class="req" id="rq" style="opacity:0;transform:translateX(40px)"><span class="tag">Nouveau client · fictif</span><h4>L’Écho du Littoral, La Rochelle</h4><ul><li>Son logo et ses couleurs</li><li>Houle, vent et marées en avant</li><li>Ses actualités et sa publicité</li><li>En ligne avant l’été</li></ul></div></div></div>`;later(()=>{const r=$('#rq');r.style.opacity=1;r.style.transform=''},200);later(done,800)}
+ if(i===2){sc.innerHTML=`<div class="sc"><div class="sites" style="align-items:center;gap:26px">${card('#6a3fb5','Site initial A',d.cur.temp,'hero')}<div style="font-size:34px;opacity:.8">→</div><div id="cl" style="opacity:0;transform:translateX(-80px) scale(.8);transition:all .9s cubic-bezier(.2,.8,.2,1)">${card('#7b8ca3','Copie',d.cur.temp)}</div></div></div>`;later(()=>{const e=$('#cl');e.style.opacity=1;e.style.transform=''},250);later(done,1200)}
+ if(i===3||i===4||i===5){/* site du client dans un téléphone */
+  const blue='#5aa9e6';const fixed=fixColor(blue,'#ffffff',4.5);
+  const cf={base:'A',name:'L’Écho du Littoral',city:'lr',mods:{prev:true,hour:true,vig:true,rain:true,mar:true,mnt:false,news:true},c1:i===3?'#7b8ca3':(i===4?blue:fixed),c2:'#f08a24',font:'serif',design:'adapt',edito:'Grandes marées ce week-end : suivez la houle heure par heure.',ads:true,soc:true};
+  const ph=`<div class="phonef"><div class="clip"><iframe id="sp" title="Site du client" sandbox="allow-same-origin"></iframe></div></div>`;
+  if(i===3){sc.innerHTML=`<div class="sc">${ph}</div>`;$('#sp').srcdoc=siteHTML(cf,d,c);later(()=>{cf.c1=blue;$('#sp').srcdoc=siteHTML(cf,d,c)},900);later(done,1300)}
+  if(i===4){const narrow=innerWidth<640;const r=ratio(blue,'#ffffff').toFixed(2).replace('.',',');const sw=`<div class="swatch"><div class="hd" id="swh" style="background:${blue}"><span class="lg">ÉL</span><b>L’Écho du Littoral · Météo</b></div><div class="ln" id="swl">Texte blanc sur ${blue} : ${r}:1</div></div>`;sc.innerHTML=`<div class="sc"><div class="sites" style="align-items:center;gap:22px;${narrow?'flex-direction:column;flex-wrap:nowrap;gap:0':''}">${narrow?sw:ph}<div class="checks" id="ck"><div class="ck" data-k="0"><span class="d"></span><span>Tests unitaires<small>214 tests</small></span></div><div class="ck" data-k="1"><span class="d"></span><span>Interface, 3 formats<small>36 parcours</small></span></div><div class="ck" data-k="2"><span class="d"></span><span id="ctx">Contraste RGAA<small>seuil 4,5:1</small></span></div><div class="ck" data-k="3"><span class="d"></span><span>Poids de la page<small>budget 500 Ko</small></span></div><div class="ck" data-k="4"><span class="d"></span><span>Tenue en charge<small>30 000 pages/heure</small></span></div></div></div></div>`;
+   if(!narrow)$('#sp').srcdoc=siteHTML(cf,d,c);const E=$$('#ck .ck');if(narrow)E.slice(0,2).forEach(e=>e.style.display='none');
+   later(()=>E[0].classList.add('ok'),300);later(()=>E[1].classList.add('ok'),650);
+   later(()=>{E[2].classList.add('ko');E[2].querySelector('.d').textContent='!';$('#ctx').innerHTML=`Contraste RGAA : ${r}:1<small>bloqué, bleu trop clair sur blanc</small>`},1050);
+   later(()=>{cf.c1=fixed;if(narrow){$('#swh').style.background=fixed;$('#swl').textContent=`Texte blanc sur ${fixed} : ${ratio(fixed,'#ffffff').toFixed(2).replace('.',',')}:1`}else $('#sp').srcdoc=siteHTML(cf,d,c);E[2].classList.remove('ko');E[2].classList.add('ok');E[2].querySelector('.d').textContent='';$('#ctx').innerHTML=`Contraste RGAA : ${ratio(fixed,'#ffffff').toFixed(2).replace('.',',')}:1<small>corrigé : ${blue} → ${fixed}, même teinte</small>`},2300);
+   later(()=>E[3].classList.add('ok'),2700);later(()=>E[4].classList.add('ok'),3050);later(done,3200)}
+  if(i===5){const nar=innerWidth<640;sc.innerHTML=`<div class="sc"><div class="pipe" id="pp" style="${nar?'flex-direction:column;gap:4px':''}"><div class="env"><b>Développement</b><span>tests verts</span></div><div class="arr">${nar?'↓':'→'}</div><div class="env"><b>Préproduction</b><span>recette</span><br><span class="stamp">VALIDÉ MÉTÉO-FRANCE</span></div><div class="arr">${nar?'↓':'→'}</div><div class="env"><b>Production</b><span>0 s d’interruption</span></div></div></div>`;const E=$$('#pp .env');E.forEach((e,k)=>later(()=>e.classList.add('on'),250+k*650));later(done,2000)}}
+ if(i===6){const fs=innerWidth<640?17:12;sc.innerHTML=`<div class="sc"><div class="storm"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>L’Écho du Littoral · audience (× la normale)</b><span class="vig" id="vg" style="opacity:0">Vigilance orange vent</span></div><svg viewBox="0 0 520 210" id="sg"></svg><div id="sm" class="note" style="min-height:44px"></div></div></div>`;
+  const pts=[];for(let h=0;h<=24;h++){const x=h<10?1:[1.25,1.4,2.6,4,5][h-10]??(h<19?5:h<22?5-(h-19)*1.3:1);pts.push(x)}
+  const X=h=>30+h*(480/24),Y=x=>185-x*21;const sg=$('#sg');
+  sg.innerHTML=`<rect x="30" y="20" width="480" height="165" fill="#f6f9fc"/><line x1="30" x2="510" y1="${Y(1.43)}" y2="${Y(1.43)}" stroke="#c42b2b" stroke-dasharray="4 4"/><text x="36" y="${Y(1.43)-6}" font-size="${fs}" fill="#c42b2b">limite de la capacité actuelle (palier ×1)</text><line x1="30" x2="510" y1="${Y(7.14)}" y2="${Y(7.14)}" stroke="#1b8a5a" stroke-dasharray="4 4" id="l5" opacity="0"/><text x="36" y="${Y(7.14)-6}" font-size="${fs}" fill="#1b8a5a" id="t5" opacity="0">limite après renfort (palier ×5)</text><polyline id="pl" fill="none" stroke="#1f6fd1" stroke-width="4" points=""/><text x="30" y="204" font-size="${fs}" fill="#6b7a90">0 h</text><text x="510" y="204" font-size="${fs}" text-anchor="end" fill="#6b7a90">24 h</text>`;
+  const pl=$('#pl');let h=0;const tick=()=>{h++;pl.setAttribute('points',pts.slice(0,h+1).map((x,k)=>X(k)+','+Y(x)).join(' '));if(h===10)$('#vg').style.opacity=1;if(h===10){$('#sm').innerHTML='<b style="color:var(--warn)">Alerte de supervision</b> : le palier ×1 dépasse 70 % de charge, saturation prévue dans 40 minutes.'}if(h===11){$('#l5').setAttribute('opacity',1);$('#t5').setAttribute('opacity',1);$('#sm').innerHTML='<b style="color:var(--warn)">Alerte</b> à 70 % de charge, puis <b style="color:var(--ok)">palier ×5 activé avant la saturation</b> : 150 000 pages vues par heure servies à 70 % de charge, aucune erreur.'}if(h<24)later(tick,h===10||h===11?1600:110);else done()};later(tick,200)}
+ if(i===7){const k=new Blob([siteHTML({base:'A',name:'L’Écho du Littoral',city:'lr',mods:{prev:true,hour:true,vig:true,rain:true,mar:true,mnt:false,news:true},c1:'#0e5a8a',c2:'#f08a24',font:'serif',design:'adapt',edito:'Grandes marées ce week-end.',ads:true,soc:true},d,c)]).size/1024+6.5;
+  STEPS[7].t=`Résultat : un nouveau site prêt pour la recette en trois semaines, disponible pendant la tempête, et une page d’accueil de ${Math.round(k)} Ko. À vous : créez le site d’un client en deux minutes.`;$('#capt').textContent=STEPS[7].t;
+  sc.innerHTML=`<div class="sc"><div class="kpis" id="kp"><div class="kpi"><b>3 semaines</b><span>de la commande à la recette</span></div><div class="kpi"><b>99,8 %</b><span>disponibilité du site, engagement mensuel</span></div><div class="kpi"><b>${Math.round(k)} Ko</b><span>page d’accueil, données météo comprises</span></div></div></div>`;$$('#kp .kpi').forEach((e,k2)=>{e.style.opacity=0;e.style.transform='translateY(20px)';e.style.transition='all .5s';later(()=>{e.style.opacity=1;e.style.transform=''},150+k2*200)});later(done,800)}
+}
+function go(i){stepI=i;$('#capw').textContent=STEPS[i].w;$('#capt').textContent=STEPS[i].t;nav.at(i);scene(i)}
+function openStory(){$('#story').classList.remove('hide');$('#app').hidden=true;if(nav)nav.destroy();$('#navm').innerHTML='';
+ nav=StepNav({mount:$('#navm'),count:STEPS.length,go,finish:closeStory,skip:closeStory,text:i=>STEPS[i].t||'Résultat',theme:'dark',accent:'#5fb0ff',lastLabel:'Ouvrir l’usine'});go(0)}
+function closeStory(){clearT();$('#story').classList.add('hide');$('#app').hidden=false;if(nav){nav.destroy();nav=null}$('#scene').innerHTML='';render();loadChart();surge();sites();size()}
+on('#skip','click',closeStory);on('#replay','click',openStory);
+/* ---------- démarrage ---------- */
+(async()=>{prog(30,'Préparation de la démonstration…');
+ const p=getData('lr');let pc=30;const iv=setInterval(()=>{pc=Math.min(90,pc+6);prog(pc,'Chargement des prévisions…')},180);
+ await p;clearInterval(iv);prog(100,'Prêt');
+ setTimeout(()=>{ld.classList.add('out');const q=new URLSearchParams(location.search);if(q.has('nointro')){closeStory();const t=q.get('tab');if(t)tab(t)}else openStory()},250)})();
+</script>
+</body>
+</html>
