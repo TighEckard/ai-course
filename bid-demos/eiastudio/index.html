@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EIA Practice Studio · train-the-trainer toolkit · Kalimba</title><meta name="robots" content="noindex">
+<style>:root{--ink:#16231d;--mut:#5a6862;--line:#dde5e0;--bg:#f4f7f5;--acc:#5b3fa8;--c1:#5b3fa8;--c2:#4f9bd9;--c3:#e3a83b;--neg:#c0533b}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}.top b{font-size:17px}.sub{display:block;color:var(--mut);font-size:12.5px}.topr{display:flex;gap:8px;align-items:center}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f0d58a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ghost{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--ink)}.ghost.sm{padding:5px 9px;font-size:12.5px}
+.tabs{display:flex;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mut);font-weight:600;white-space:nowrap}.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+main{padding:14px;max-width:1320px;margin:0 auto}.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;align-items:start}.main{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:sticky;top:52px;max-height:calc(100vh - 64px);overflow:auto;scroll-margin-top:60px}
+.panel h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}.panel h3:first-child{margin-top:0}
+.panel label{display:block;font-size:13.5px;margin:0 0 9px}.panel select{width:100%;margin-top:3px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff}.panel input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:flex!important;gap:7px;align-items:flex-start}.chk input{margin-top:3px;accent-color:var(--acc)}
+.mx{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}.mx.on{border-color:var(--acc);background:#f4f1fb}.mx .h{display:flex;gap:7px;align-items:flex-start}.mx .h input{margin-top:3px;accent-color:var(--acc)}
+.mx .q{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:22px;color:var(--mut);font-size:12.5px}.mx .q input{width:90px;padding:4px;border:1px solid var(--line);border-radius:6px}
+.tab{display:none}.tab.on{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:15.5px}.card h3 small{font-weight:400;color:var(--mut);font-size:12.5px}
+.muted{color:var(--mut)}.sm{font-size:12.5px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:700;line-height:1.15}.kpi .s{font-size:12px;color:var(--mut)}.kpi.hl{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.plain{background:#f4f1fb;border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0 0}
+.bar{display:grid;grid-template-columns:minmax(120px,34%) 1fr 128px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.trk{position:relative;height:18px;background:#eef3f0;border-radius:4px}.trk i{position:absolute;top:0;bottom:0;border-radius:4px}.trk .rg{position:absolute;top:7px;height:4px;background:rgba(0,0,0,.45);border-radius:2px}
+.bar .n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.trk .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:#8a9a92}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:5px 6px}td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+.st{display:inline-block;width:22px;text-align:center;border-radius:5px;font-weight:700;font-size:12px}.st.A{background:#dff3e6;color:#17663a}.st.B{background:#e5eefb;color:#2c5aa0}.st.C{background:#fdebd8;color:#9a4d12}
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;margin:6px 0 12px}.ch div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;position:relative;background:#fbfdfc}.ch div b{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.ch div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:#8a9a92;font-weight:700}.chh{font-weight:700;margin:10px 0 2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.req{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:4px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:10px;border-radius:2px;display:inline-block}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px 14px 28px}.phone-only{display:none}.setl{background:var(--acc);color:#fff;text-decoration:none;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-weight:600;text-align:center}
+.mini{display:none}
+/* intro */
+.intro{position:fixed;inset:0;z-index:50;background:#17122a;color:#fff;display:flex;flex-direction:column}.in-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}.brand{font-weight:700}
+.ghost.dk{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.cap{max-width:760px;margin:0 auto 22px;padding:14px 18px;background:rgba(23,18,42,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;width:calc(100% - 24px)}.cap p{margin:0;font-size:18px;text-align:center}.kick{text-align:center;font-size:12px;color:#c8b8f0;margin-bottom:4px;letter-spacing:.05em;text-transform:uppercase}
+.node{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;text-align:center;font-size:14px;transition:all .8s;min-width:120px;background:#1a2b23;z-index:2}.node b{display:block;font-size:19px;color:#ffd27a}.node.dim{opacity:.25}
+.node.pay{border-color:#ffb08a}.node.nat{border-color:#7fe0a8;background:#1d3a2b}
+svg.flows{position:absolute;inset:0;width:100%;height:100%}svg.flows path{fill:none;stroke-linecap:round;transition:stroke-width .8s,opacity .8s}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.panel{position:static;max-height:none}.grid .main{order:-1}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.ch{grid-template-columns:1fr 1fr}.ch div:not(:last-child)::after{display:none}
+ .phone-only{display:block}.sub{display:none}.top{flex-wrap:wrap}main{padding:10px}.cap p{font-size:16px}.bar{grid-template-columns:104px 1fr 96px;font-size:12.5px}
+ body.on-sum .mini{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#16231d;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}footer{padding-bottom:70px}.node{min-width:0;max-width:44%;font-size:12px;padding:6px 8px}.node b{font-size:15px}}
+@media (max-width:520px){.kpi .v{font-size:20px}.badge{font-size:11px}}
+
+.cards{display:none}.evc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;display:grid;gap:3px}.capn{color:var(--neg);font-size:12px}
+.mini.hide{opacity:0;pointer-events:none}.mini{transition:opacity .2s}
+.oc{display:grid;grid-template-columns:minmax(150px,30%) 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13.5px}.oc b{font-size:14px}
+@media (max-width:900px){#evtab table{display:none}.cards{display:block}#evtab.tw{overflow:visible}.oc{grid-template-columns:1fr}}
+
+.stage.tiny .node{font-size:11px;padding:3px 8px;min-width:0}.stage.tiny .node b{font-size:13px}
+.scen{display:flex;gap:8px;flex-wrap:wrap}.scb{background:#fff;border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-weight:600;color:var(--ink)}.scb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.card select,.card textarea,.card input.mt,.card input[type=number]{border:1px solid var(--line);border-radius:7px;padding:5px 7px;background:#fff;max-width:100%}
+.card label select,.card label textarea{display:block;width:100%;margin-top:3px}.card label{display:block;margin-bottom:6px}
+.card input.mt{width:100%}#imp td{vertical-align:middle}#imp select{min-width:170px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;vertical-align:1px}.tag.lg{background:#ece6fb;color:#4a2f95}.tag.gp{background:#e6f2ec;color:#1f6a45}
+.qi{display:grid;grid-template-columns:30px 1fr;gap:8px;border-bottom:1px solid var(--line);padding:9px 0}.qi .ic{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.qi.ok .ic{background:#2e8b57}.qi.part .ic{background:#d99a1e}.qi.no .ic{background:#c0533b}.qi ul{margin:4px 0;padding-left:18px}
+table.pl tr{cursor:pointer}table.pl tr.sel td{background:#f4f1fb}table.pl tr.brk td{color:var(--mut);font-style:italic}.evc.sel{border-color:var(--acc);background:#f4f1fb}.evc.brk{opacity:.7}.evc{cursor:default}#plan .evc{cursor:pointer}
+.cogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}.cog h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;color:var(--mut);letter-spacing:.04em}
+.cov{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}.vb{display:flex;align-items:center;gap:6px;flex-shrink:0}.vb button{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:700}.vb button:disabled{opacity:.35}.vb b{min-width:18px;text-align:center}
+.lvl{display:flex;gap:6px;margin-top:4px}.lvl button{width:40px;height:34px;border-radius:7px;border:1px solid var(--line);background:#fff;font-weight:700}.lvl button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ap{border-left:4px solid var(--acc);padding:6px 10px;margin:0 0 8px;background:#faf9fd;border-radius:4px}
+.setl{border:0;display:inline-block}
+.stage .node.dec{background:#2a2148;border-color:#c8b8f0;font-weight:700}.stage .node.chip{min-width:0;font-size:13px;padding:6px 10px}.stage .node.hot{border-color:#ffb08a;background:#3a2230}
+.stage .tl{position:absolute;left:8%;right:8%;height:3px;background:rgba(255,255,255,.3)}.stage .node.late{border-color:#ff8a7a;background:#4a2228}.stage .node.note{background:transparent;border:0;color:#e7defc;min-width:0}
+.stage .dot{position:absolute;width:16px;height:16px;border-radius:50%;background:#c8b8f0;transform:translate(-50%,-50%)}.stage .dot.sm2{width:9px;height:9px;background:#8f7cc8}
+.stage .node.tk b{color:#c8b8f0}
+@media (max-width:900px){.cogrid{grid-template-columns:1fr}.stage .node.chip{font-size:11px;padding:4px 6px}}
+.stage .node{background:#231b3d;border-color:rgba(200,184,240,.35)}.stage .node .sm{display:block;font-size:11.5px;color:#d9cff5;margin-top:2px}
+.stage .node.dec.big{font-size:13px;padding:12px 18px}.stage .node.dec.big b{font-size:21px;color:#fff}
+.stage .tl.good{background:rgba(127,224,168,.45)}.stage .node.ok{border-color:#7fe0a8;background:#1d3a2b}.stage .node.note.warn{color:#ffb4a8;font-weight:700}.stage .node.note.okt{color:#9df0c0;font-weight:700}
+.stage .node.tk{min-width:150px;padding:12px 14px;font-size:16px;font-weight:700}.stage .node.tk b{font-size:24px}
+@media (max-width:700px){.stage .node.tk{min-width:220px;padding:6px 10px;font-size:14px}.stage .node.tk b{display:inline;font-size:15px;margin-right:6px}.stage .node{font-size:11.5px}}
+.subm{display:none;color:var(--mut);font-size:12px}.stickq{display:none}
+.sa{margin-bottom:10px}.apf{display:flex;gap:6px;margin-top:6px}.apf input{border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:0;flex:1}
+.card textarea{width:100%;display:block;margin-top:3px}
+/* intro scenes */
+.stage{display:flex;align-items:center;justify-content:center;padding:10px}
+.sc0,.sc1,.sc4{max-width:860px;width:100%;text-align:center;animation:fin .6s ease}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lgo{font-size:30px;font-weight:800;color:#fff}.sub0{color:#d9cff5;font-size:15px;margin:8px 0}.by{margin-top:14px;font-weight:700;color:#c8b8f0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}.chip{border:1px solid rgba(200,184,240,.45);background:#231b3d;border-radius:20px;padding:6px 12px;font-size:14px}
+.doc{background:#fff;color:#1d1a2b;border-radius:12px;padding:14px 18px;text-align:left;max-width:560px;margin:0 auto;box-shadow:0 10px 40px rgba(0,0,0,.4);border-top:6px solid #9c8fc4;transition:border-color .5s}
+.doc.bad{border-top-color:#c0533b}.doc.good{border-top-color:#2e8b57}.dh{font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.vd{font-size:13px;border-radius:12px;padding:3px 10px;background:#eee;white-space:nowrap}.doc.bad .vd{background:#c0533b;color:#fff}.doc.good .vd{background:#2e8b57;color:#fff}
+.ln{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid #eee;font-size:15px}.ic2{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px}
+.ic2.no{background:#c0533b}.ic2.ok{background:#2e8b57}.ic2.nil{color:#888}
+.tl2{position:relative;display:flex;justify-content:space-between;max-width:620px;margin:22px auto 0;padding:26px 0 0;border-top:3px solid rgba(255,255,255,.3);font-size:13px;color:#d9cff5}.tl2 span{flex:1}
+.tl2 .eia{position:absolute;top:-16px;transform:translateX(-50%);background:#c0533b;color:#fff;font-weight:800;border-radius:14px;padding:4px 12px;flex:none;transition:left .8s,background .5s}.tl2 .eia.late{left:92%}.tl2 .eia.early{left:8%;background:#2e8b57}
+.row4{display:flex;gap:10px;align-items:baseline;justify-content:center;color:#d9cff5}.big4{font-size:34px;font-weight:800;color:#fff}
+.dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px;margin:14px auto}.dots i{width:16px;height:16px;border-radius:50%;background:#c8b8f0;display:block}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}.tools span{background:#231b3d;border:1px solid rgba(200,184,240,.45);border-radius:10px;padding:8px 12px;font-weight:700}.tools b{color:#c8b8f0}
+@media (max-width:900px){.subm{display:block}.stickq{display:block;position:sticky;bottom:8px;z-index:10;margin-top:8px}.stickq .setl{width:100%;box-shadow:0 4px 14px rgba(0,0,0,.25)}.toqa{}
+ #skip{white-space:nowrap}.lgo{font-size:22px}.chip{font-size:12px;padding:4px 9px}.ln{font-size:13px}.doc{padding:10px 12px}}
+@media (max-height:450px){.lgo{font-size:20px}.sub0{font-size:12px;margin:4px 0}.chips{margin:6px 0;gap:5px}.chip{font-size:11px;padding:3px 7px}.by{margin-top:4px}
+ .doc{padding:6px 10px;max-width:520px}.ln{font-size:11.5px;padding:2px 0}.dh{margin-bottom:3px;font-size:13px}.tl2{display:none}.dots{margin:4px auto;gap:5px}.dots i{width:10px;height:10px}.big4{font-size:22px}.tools{margin:4px 0}.tools span{padding:4px 8px;font-size:12px}
+ .cap{margin-bottom:6px;padding:6px 12px}.cap p{font-size:13px}.in-top{padding:4px 12px}}
+@media (min-width:1000px) and (min-height:600px){.lgo{font-size:44px}.sub0{font-size:18px}.chip{font-size:16px;padding:8px 14px}.by{font-size:18px}
+ .doc{max-width:720px;padding:20px 26px}.dh{font-size:20px}.vd{font-size:15px}.ln{font-size:19px;padding:8px 0}.ic2{width:28px;height:28px;font-size:15px}.tl2{max-width:760px;font-size:16px}.tl2 .eia{font-size:16px}
+ .big4{font-size:52px}.row4{font-size:20px}.dots i{width:22px;height:22px}.dots{max-width:700px;gap:10px}.tools span{font-size:18px;padding:12px 16px}}
+.qi.rv .ic{background:#6b7fb0}
+.fl{display:block;margin:0}.fl span{display:none}#imp textarea.mt{width:100%;resize:vertical;font-size:13px;min-height:44px}
+@media (max-width:760px){.fl span{display:block;font-size:11.5px;color:var(--mut);margin-top:4px}}
+.apf{flex-wrap:wrap}.apf input{flex:1 1 140px;width:100%;min-width:0}.ap{overflow:hidden}
+#replay{white-space:nowrap}
+.doc{position:relative;overflow:hidden}.ln{transition:background .4s}.ln.hl{background:#fdf0ed}.ln.fixed{background:#eef8f1}
+.pop{animation:pop .45s ease}@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.doc .scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#8f7cc8,transparent);top:0;opacity:0}
+.doc.scanning .scan{opacity:1;animation:scan 1.8s linear infinite}@keyframes scan{from{top:10%}to{top:100%}}
+.dots i{opacity:0;animation:fin .4s ease forwards}.tools span{opacity:0;animation:fin .4s ease forwards}
+@media (prefers-reduced-motion:reduce){.dots i,.tools span{opacity:1;animation:none}.pop,.doc.scanning .scan{animation:none}}
+#imp textarea.mt,.card textarea{font:inherit;font-size:13px;line-height:1.35;overflow:hidden}
+.rvi{border:1px solid var(--line);border-left:4px solid #6b7fb0;border-radius:8px;padding:8px 10px;margin-bottom:8px}.rvi.ok{border-left-color:#2e8b57}.rvi.no{border-left-color:#c0533b}
+.rvt{font-size:14px;margin:4px 0 6px}.hint{color:#8a5a00;background:#fff4d6;border-radius:8px;padding:1px 7px;font-size:11.5px}
+.rvb{display:flex;gap:6px}.rvb button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;font-weight:600;min-height:36px}.rvb button.on{background:#2e8b57;border-color:#2e8b57;color:#fff}.rvb button.on.bad{background:#c0533b;border-color:#c0533b}
+@media (max-width:900px){.row .toqa{display:none}.vb button{width:38px;height:38px}.ghost.sm{min-height:38px}}
+@media (max-height:450px){.tl2{display:flex;margin-top:8px;padding-top:12px;font-size:11px}.tl2 .eia{top:-12px;font-size:11px;padding:2px 8px}}
+</style></head><body>
+<div id="intro" class="intro" role="dialog" aria-label="Introduction">
+ <div class="in-top"><span class="brand">Equality Impact Assessment: train-the-trainer toolkit</span><button id="skip" class="ghost dk">Skip intro</button></div>
+ <div class="stage" id="stage" aria-hidden="true"></div>
+ <div class="cap"><div class="kick" id="kick"></div><p id="captxt"></p><div id="navmount"></div></div>
+</div>
+<header class="top"><div><b>EIA Practice Studio</b><span class="sub">Prototype toolkit by Kalimba for the Local Government Association's Equality Impact Assessment (EIA) train-the-trainer programme · practise, check, run the day, co-design, plan</span><span class="subm">Equality Impact Assessment toolkit for the Local Government Association, by Kalimba</span></div>
+ <div class="topr"><span class="badge">Training scenarios, not real council data</span><button id="replay" class="ghost sm">Replay intro</button></div></header>
+<nav class="tabs" id="tabs" role="tablist">
+ <button data-t="ex" aria-selected="true">1 · Practise an EIA</button><button data-t="qa">2 · Quality check</button><button data-t="day">3 · Run the day</button><button data-t="co">4 · Co-design</button><button data-t="ap">5 · Action plan</button><button data-t="kit">Spec coverage</button></nav>
+<main>
+<section id="t-ex" class="tab on">
+ <div class="card"><h3>Choose a scenario <small>realistic council decisions used in the training exercises</small></h3><div id="scen" class="scen"></div><p class="plain" id="scdesc"></p></div>
+ <div class="two">
+  <div class="card"><h3>Step 1 · Timing and engagement</h3><div id="timing"></div></div>
+  <div class="card"><h3>Step 2 · Evidence used <small>tick what you would draw on</small></h3><div id="evid"></div><p class="sm muted" id="gaps"></p></div>
+ </div>
+ <div class="card"><h3>Step 3 · Impact on each group <small>the eight characteristics covered by the duty, plus local good-practice extras</small></h3><div id="imp" class="tw"></div></div>
+ <div class="two">
+  <div class="card"><h3>Step 4 · The three aims of the duty</h3><div id="aims"></div></div>
+  <div class="card"><h3>Step 5 · Outcome, decision-maker and review</h3><div id="out"></div></div>
+ </div>
+ <div class="row"><button class="setl toqa">Check this EIA →</button><button id="weak" class="ghost">Load a weak draft (to teach pitfalls)</button><button id="model" class="ghost">Fill in the model answer (trainer)</button><button id="clear" class="ghost">Start again</button></div><div class="stickq"><button class="setl toqa">Check this EIA →</button></div>
+</section>
+<section id="t-qa" class="tab">
+ <div class="kpis" id="qkpis"></div>
+ <div class="card"><h3>How the check works</h3><p class="sm">Two layers, like a real quality-assurance process. <b>The checklist</b> tests the structure of the EIA against section 149 of the Equality Act 2010 and the principles the courts have set out (for example R (Brown) v Secretary of State for Work and Pensions [2008] and Bracking v Secretary of State for Work and Pensions [2013]): timing, what the decision-maker sees, whether recorded impacts match the scenario evidence, the enquiry duty, the three aims, and whether the outcome follows. <b>A person</b> then judges the writing: every reason, mitigation and justification appears in the review panel, with prompts, to be marked sound or needing work. The checklist never pretends to judge quality it cannot read. The law does not prescribe an EIA format; tests marked <span class="tag gp">good practice</span> are recommendations, not legal requirements.</p></div>
+ <div class="card"><h3>Quality check <small>each test is marked as a legal requirement or as recommended good practice</small></h3><div id="qlist"></div></div>
+ <div class="card"><h3>Review panel: written entries <small>peer or trainer review; prompts are hints, not verdicts</small></h3><div id="rvp"></div></div>
+</section>
+<section id="t-day" class="tab">
+ <div class="card"><h3>The one-day train-the-trainer programme <small>LGA offices, Smith Square · 20 to 25 participants</small></h3><div class="row"><label class="sm">Show the plan for: <select id="ver"><option value="day">The LGA day (train-the-trainer)</option><option value="half">Cascade: half-day officer workshop</option><option value="brief">Cascade: 60-minute briefing for managers and members</option></select></label><button id="dlplan" class="ghost sm">Download facilitator plan (HTML)</button></div><div id="plan" class="tw"></div></div>
+ <div class="card"><h3>Facilitator notes <small>click a session above</small></h3><div id="fnote"></div></div>
+</section>
+<section id="t-co" class="tab">
+ <div class="card"><h3>Co-design: what does a high-quality EIA approach include? <small>record the room's dot votes (each participant has 5)</small></h3><div class="row sm"><label>Participants in the room <input id="ppl" type="number" min="1" max="40" value="22" style="width:64px"></label><span id="votesleft" class="muted"></span><button id="covreset" class="ghost sm">Clear votes</button></div><div id="cogrid" class="cogrid"></div><label class="sm" style="margin-top:8px">Room notes and new ideas from participants<textarea id="conotes" rows="2" placeholder="e.g. a shared EIA template across the county's councils"></textarea></label></div>
+ <div class="card"><h3>Co-design summary for the LGA <small>generated from the votes and room notes</small></h3><div id="cosum"></div><div class="row"><button id="dlco" class="ghost sm">Download summary (HTML)</button></div></div>
+</section>
+<section id="t-ap" class="tab">
+ <div class="two"><div class="card"><h3>Where is your organisation now? <small>1 = just starting, 4 = embedded</small></h3><div id="sa"></div></div>
+ <div class="card"><h3>Your capability-building action plan</h3><div id="apout"></div><div class="row"><button id="dlap" class="ghost sm">Download action plan (CSV)</button></div></div></div>
+</section>
+<section id="t-kit" class="tab">
+ <div class="card"><h3>LGA specification: where each requirement is shown</h3><div id="kit"></div></div>
+</section>
+</main>
+<footer>Prototype by Kalimba · training scenarios are fictional · not legal advice</footer>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ---------- reference data ----------
+const CH=[
+ {k:'age',n:'Age'},{k:'dis',n:'Disability'},{k:'gr',n:'Gender reassignment'},{k:'pm',n:'Pregnancy and maternity'},
+ {k:'race',n:'Race'},{k:'rel',n:'Religion or belief'},{k:'sex',n:'Sex'},{k:'so',n:'Sexual orientation'},
+ {k:'mcp',n:'Marriage and civil partnership',note:'Covered by the first aim only, and only in relation to employment'},
+ {k:'se',n:'Socio-economic disadvantage',x:1,note:'Good practice in England (a statutory duty in Scotland and Wales)'},
+ {k:'car',n:'Carers',x:1,note:'Local good practice'}];
+const CORE=CH.filter(c=>!c.x&&c.k!=='mcp').map(c=>c.k);
+const IMP={'':'Not yet assessed',pos:'Positive',neu:'No differential impact',neg:'Negative',mix:'Mixed',unk:'Unknown: evidence gap'};
+const TIM=[['early','From the options stage, updated through consultation'],['consult','After consultation, before the report is drafted'],['report','Written alongside the final report, options already chosen'],['after','After the decision has been made']];
+const OUT=[['A','No major change needed'],['B','Adjust the proposal to remove or reduce impacts'],['C','Continue despite adverse impact, with justification'],['D','Stop and rethink the proposal']];
+const SC=[
+ {k:'lib',n:'Library service redesign',d:'Cabinet is asked to close 4 of the borough\'s 12 library branches, extend opening hours at 3 hub libraries and expand the online and home library service, saving £640,000 a year. Decision: Cabinet, 10 March.',
+  ev:[['Library user survey 2026 (asks age, sex, disability, ethnicity)',['age','sex','dis','race']],['Census 2021 ward profiles',['age','dis','race','rel','se']],['Branch activity data: rhyme time, English conversation groups, PC sessions',['pm','race','age','se']],['Bus routes and travel-time analysis to the nearest remaining library',['dis','age','se','car']],['Consultation responses with equality monitoring',['age','dis','race','sex','pm','rel','so','gr','car']],['National research on library users who are LGBT+',['so','gr']]],
+  t:{age:['neg','Older residents and children are the heaviest users of the closing branches, and older people are least likely to use the online offer.'],dis:['neg','Disabled residents face longer journeys; two closing branches are the only step-free libraries in their wards.'],pm:['neg','Rhyme time sessions at closing branches are used by parents with babies; longer journeys with buggies on two-bus routes.'],race:['neg','The English conversation groups at Northfield branch mostly serve residents from minority ethnic communities.'],sex:['mix','Women are 64% of users, so more affected by closures; extended hub hours may help those who work.'],rel:['neu','Census and survey data show no link between branch use and religion or belief.'],so:['neu','Consultation monitoring and LGBT+ library research show no pattern of use that differs for these branches.'],gr:['neu','No concerns raised by trans residents in consultation; the hubs keep the same inclusive services.'],mcp:['neu','Not relevant to this service decision.'],se:['neg','The closing branches are in the two most deprived wards, where residents rely on free PC and Wi-Fi access.'],car:['neg','Carers who visit with the people they care for face longer trips.']},
+  mit:{age:'Home library service extended to all over-75s in affected wards; children\'s sessions moved to the hubs and two schools.',dis:'Accessible community transport pilot; home library service offered to disabled residents in affected wards.',pm:'Rhyme time moved to children\'s centres within walking distance.',race:'Conversation groups move to the community centre 300m away, with the same volunteers.',sex:'Extended evening hours at hubs; review usage after 6 months.',se:'Free PC and Wi-Fi points at the two community centres; digital help sessions.',car:'Carers included in the home library service offer.'}},
+ {k:'cts',n:'Council tax support: online-only applications',d:'The council proposes to accept council tax support applications online only, closing the paper form and the face-to-face service, saving £180,000 a year. Decision: Director of Finance under delegated powers, 1 April.',
+  ev:[['Council tax support caseload data (age, disability, sex, household type)',['age','dis','sex','car']],['Residents\' digital inclusion survey 2025',['age','dis','se']],['Contact centre data: interpreter requests by language',['race']],['ONS internet use statistics by age and disability',['age','dis']],['Consultation with advice agencies and the disability forum',['dis','race','age','se']]],
+  t:{age:['neg','Over-65s are 3 times more likely than average to have no internet access at home.'],dis:['neg','Some disabled applicants cannot use the online form without help; the form has not been accessibility tested.'],race:['neg','1 in 9 contact centre calls need an interpreter; the online form is in English only.'],sex:['mix','Most single-parent claimants are women, who may benefit from a faster online claim but also face digital barriers.'],pm:['neu','Caseload data shows no pattern by pregnancy or maternity; the change affects all applicants equally.'],rel:['neu','Advice agencies and faith groups raised no concerns; nothing in the form relates to belief.'],so:['neu','No evidence that digital access differs by sexual orientation; consultation monitoring raised no issues.'],gr:['neu','No issues raised in consultation; the online form uses inclusive title and gender options.'],mcp:['neu','Not relevant to this service decision.'],se:['neg','All applicants are on low incomes, and the digital inclusion survey shows lower home internet access among them.'],car:['neg','Carers often apply on behalf of others and need assisted routes.']},
+  mit:{age:'Assisted digital service by phone and at library hubs; paper forms kept on request.',dis:'Accessibility audit of the form before launch; home visits on request.',race:'Form translated into the 5 most requested languages; interpreter line kept.',sex:'Monitor claim times by household type.',se:'Free assisted applications at advice agencies.',car:'Named-representative route kept for carers.'}},
+ {k:'sen',n:'Post-16 SEND transport: personal travel budgets',d:'The council proposes to replace taxi transport for post-16 students with special educational needs and disabilities with personal travel budgets paid to families, saving £410,000 a year. Decision: Cabinet, 12 February.',
+  ev:[['Transport caseload data (age, disability, sex, ethnicity)',['age','dis','sex','race']],['Parent carer forum engagement sessions',['dis','car','se']],['Cost comparison of travel budgets against current routes',['se']],['Complaints and appeals data',['dis','race']]],
+  t:{dis:['neg','All students affected are disabled; some cannot travel independently and families may struggle to arrange safe transport.'],age:['neg','Only 16 to 19 year olds are affected; younger children keep taxi transport.'],car:['neg','Parent carers may have to drive or escort students, affecting work and other caring.'],se:['neg','Budgets are paid termly; lower-income families may struggle to cover costs before payment.'],race:['unk','Caseload data shows ethnicity but no analysis has been done of impact by ethnicity.'],sex:['neu','Caseload is evenly split between male and female students and the change applies to all.'],pm:['neu','No students in the caseload are pregnant or new parents.'],rel:['neu','Travel times are unchanged, so no effect on religious observance was found.'],so:['neu','Parent carer forum and complaints data raised no issues by sexual orientation.'],gr:['neu','No issues raised by students or families; a young person could raise safeguarding needs through the travel assessment.'],mcp:['neu','Not relevant to this service decision.']},
+  mit:{dis:'Taxi kept where an independent assessment shows the student cannot travel safely another way.',age:'Independent travel training offered to all students from age 15.',car:'Budget set to cover escort costs where needed.',se:'Budgets paid monthly in advance; hardship fund.',race:'Analyse caseload and consultation responses by ethnicity before the decision.'}}];
+// ---------- state ----------
+const S0=()=>({tim:'',eng:{},ev:{},imp:{},rsn:{},mit:{},aims:{},out:'',just:'',dm:{},rev:'',qa:false,ok:{}});
+let sc=0;const ST=SC.map(S0);const cur=()=>ST[sc],SCN=()=>SC[sc];
+// ---------- tab 1 ----------
+function renderScen(){$('#scen').innerHTML=SC.map((s,i)=>`<button class="scb${i===sc?' on':''}" data-i="${i}">${esc(s.n)}</button>`).join('');$$('#scen .scb').forEach(b=>b.onclick=()=>{sc=+b.dataset.i;renderEx()});$('#scdesc').textContent=SCN().d}
+function renderEx(){const s=cur(),C=SCN();renderScen();
+ $('#timing').innerHTML=`<label class="sm"><b>When was the EIA started?</b><select id="tim"><option value="">Choose…</option>${TIM.map(t=>`<option value="${t[0]}"${s.tim===t[0]?' selected':''}>${t[1]}</option>`).join('')}</select></label>
+ <div class="sm" style="margin-top:8px"><b>Who was engaged?</b></div>${[['res','Residents and service users affected'],['grp','Representative groups (e.g. disability forum, faith and community groups)'],['ana','Consultation responses analysed by protected characteristic']].map(e=>`<label class="chk sm"><input type="checkbox" data-e="${e[0]}"${s.eng[e[0]]?' checked':''}> ${e[1]}</label>`).join('')}
+ <p class="sm muted" style="margin-top:10px">Tip for trainers: load the <b>weak draft</b> below to teach the common pitfalls, then fix it together.</p>`;
+ $('#tim').onchange=e=>{s.tim=e.target.value};$$('#timing [data-e]').forEach(i=>i.onchange=()=>{s.eng[i.dataset.e]=i.checked});
+ $('#evid').innerHTML=C.ev.map((e,i)=>`<label class="chk sm"><input type="checkbox" data-v="${i}"${s.ev[i]?' checked':''}> <span>${esc(e[0])}<br><span class="muted">informs: ${e[1].map(k=>CH.find(c=>c.k===k).n).join(', ')}</span></span></label>`).join('');
+ $$('#evid [data-v]').forEach(i=>i.onchange=()=>{s.ev[i.dataset.v]=i.checked;gaps()});gaps();
+ const wide=innerWidth>760;
+ const gn=k=>CH.find(c=>c.k===k).n,ri=k=>`<label class="fl"><span>Reason</span><textarea class="mt" rows="2" data-r="${k}" aria-label="${gn(k)}: reason" placeholder="Why? What does the evidence show?">${esc(s.rsn[k]||'')}</textarea></label>`,mi=k=>`<label class="fl"><span>Mitigation or next step</span><textarea class="mt" rows="2" data-m="${k}" aria-label="${gn(k)}: mitigation or next step" placeholder="Action, owner, or plan to fill the gap">${esc(s.mit[k]||'')}</textarea></label>`;
+ $('#imp').innerHTML=wide?`<table><tr><th style="width:20%">Group</th><th style="width:16%">Impact</th><th>Reason</th><th>Mitigation or next step</th></tr>${CH.map(c=>`<tr><td><b>${c.n}</b>${c.note?`<br><span class="muted sm">${c.note}</span>`:''}</td><td>${sel(c.k)}</td><td>${ri(c.k)}</td><td>${mi(c.k)}</td></tr>`).join('')}</table>`
+  :CH.map(c=>`<div class="evc"><b>${c.n}</b>${c.note?`<span class="muted sm">${c.note}</span>`:''}${sel(c.k)}${ri(c.k)}${mi(c.k)}</div>`).join('');
+ $$('#imp select').forEach(x=>x.onchange=()=>{s.imp[x.dataset.c]=x.value});$$('#imp [data-m]').forEach(x=>x.oninput=()=>{s.mit[x.dataset.m]=x.value;delete s.ok['m:'+x.dataset.m];grow(x)});$$('#imp [data-r]').forEach(x=>x.oninput=()=>{s.rsn[x.dataset.r]=x.value;delete s.ok['r:'+x.dataset.r];grow(x)});$$('#imp textarea').forEach(grow);
+ $('#aims').innerHTML=[['a1','Eliminate unlawful discrimination, harassment and victimisation'],['a2','Advance equality of opportunity (remove disadvantage, meet different needs, encourage participation)'],['a3','Foster good relations between people who share a characteristic and those who do not']].map(a=>`<label class="chk sm"><input type="checkbox" data-a="${a[0]}"${s.aims[a[0]]?' checked':''}> ${a[1]}</label>`).join('')+'<p class="sm muted">Section 149(1) of the Equality Act 2010. Trainers: ask how each aim actually shaped the proposal.</p>';
+ $$('#aims [data-a]').forEach(i=>i.onchange=()=>{s.aims[i.dataset.a]=i.checked});
+ $('#out').innerHTML=`<label class="sm"><b>Outcome</b><select id="outc"><option value="">Choose…</option>${OUT.map(o=>`<option value="${o[0]}"${s.out===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>
+ <label class="sm" id="justw"${s.out==='C'?'':' hidden'}>Justification for continuing<textarea id="just" rows="2">${esc(s.just)}</textarea></label>
+ <div class="sm" style="margin-top:8px"><b>What the decision-maker receives</b></div>${[['full','The full EIA is attached to the decision report'],['sum','The report itself summarises the equality impacts and mitigations accurately']].map(e=>`<label class="chk sm"><input type="checkbox" data-d="${e[0]}"${s.dm[e[0]]?' checked':''}> ${e[1]}</label>`).join('')}
+ <label class="chk sm"><input type="checkbox" id="qa"${s.qa?' checked':''}> Quality assured by someone outside the service before the report goes</label>
+ <label class="sm">Review<select id="rev"><option value="">No review planned</option><option value="6"${s.rev==='6'?' selected':''}>Monitor and review after 6 months</option><option value="12"${s.rev==='12'?' selected':''}>Monitor and review after 12 months</option></select></label>`;
+ $('#outc').onchange=e=>{s.out=e.target.value;$('#justw').hidden=s.out!=='C';grow($('#just'))};$('#just').oninput=e=>{s.just=e.target.value;delete s.ok.just;grow(e.target)};grow($('#just'));
+ $$('#out [data-d]').forEach(i=>i.onchange=()=>{s.dm[i.dataset.d]=i.checked});$('#qa').onchange=e=>{s.qa=e.target.checked};$('#rev').onchange=e=>{s.rev=e.target.value};
+ function sel(k){return `<select data-c="${k}" aria-label="${CH.find(c=>c.k===k).n}: impact">${Object.entries(IMP).map(([v,l])=>`<option value="${v}"${(s.imp[k]||'')===v?' selected':''}>${l}</option>`).join('')}</select>`}
+}
+function grow(x){x.style.height='auto';x.style.height=Math.max(44,x.scrollHeight+2)+'px'}
+function covered(){const s=cur(),C=SCN(),cov=new Set();C.ev.forEach((e,i)=>{if(s.ev[i])e[1].forEach(k=>cov.add(k))});return cov}
+function gaps(){const cov=covered(),miss=CORE.filter(k=>!cov.has(k));$('#gaps').innerHTML=miss.length?`<b>No direct evidence ticked for:</b> ${miss.map(k=>CH.find(c=>c.k===k).n).join(', ')}. That can be proportionate if the reason is recorded.`:'Evidence covers all eight characteristics.'}
+function model(){const C=SCN(),s=S0();s.tim='early';s.eng={res:1,grp:1,ana:1};C.ev.forEach((e,i)=>s.ev[i]=true);CH.forEach(c=>{const t=C.t[c.k];if(t){s.imp[c.k]=t[0];s.rsn[c.k]=t[1]}});Object.assign(s.mit,C.mit);s.aims={a1:1,a2:1,a3:1};s.out='B';s.dm={full:1,sum:1};s.qa=true;s.rev='12';ST[sc]=s;reviewItems().forEach(r=>s.ok[r.id]=true);renderEx()}
+function weak(){const C=SCN(),s=S0();s.tim='after';s.ev={0:true};CORE.forEach(k=>{s.imp[k]='neu';s.rsn[k]='No impact expected'});s.aims={a1:1};s.out='A';s.dm={sum:1};ST[sc]=s;renderEx()}
+$('#model').onclick=model;$('#weak').onclick=weak;$('#clear').onclick=()=>{ST[sc]=S0();renderEx()};$$('.toqa').forEach(b=>b.onclick=()=>tab('qa'));
+// ---------- tab 2: quality check ----------
+const nm=k=>CH.find(c=>c.k===k).n,list=a=>a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1),pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const PH=/^(tbc|tba|tbd|n\/?a|none|nothing|todo|to do|to be (confirmed|decided|agreed)|-+|\.+|\?+|x+)\.?$/i;
+const words=t=>(t||'').toLowerCase().match(/[a-z][a-z'-]*/g)||[];
+const norm=t=>(t||'').toLowerCase().replace(/\W+/g,' ').trim();
+const blank=t=>{t=(t||'').trim();return !t||PH.test(t)||!/[a-z]{2,}/i.test(t)};
+// hints for the reviewer only: the checklist never judges the writing itself
+function hints(k,kind,s){const t=kind==='m'?s.mit[k]:s.rsn[k],w=words(t),h=[];
+ if(w.length&&new Set(w).size/w.length<.6)h.push('repeats words');
+ if(w.length&&w.length<3)h.push('very short');
+ if(kind==='m'&&/\b(not|no|won't|will not|nothing|none)\b/i.test(t))h.push('contains a negative: is this really a mitigation?');
+ if(kind==='m'&&/^\s*(we will )?(monitor|review|keep under review)\b/i.test(t)&&w.length<8)h.push('monitoring alone may not reduce the impact');
+ const n=norm(t),src=kind==='m'?s.mit:s.rsn,dup=CH.filter(c=>c.k!==k&&norm(src[c.k])===n).length;if(n&&dup)h.push(`same text used for ${pl(dup,'other group')}`);
+ if(kind==='m'&&n&&n===norm(s.rsn[k]))h.push('repeats the reason');
+ return h}
+function reviewItems(){const s=cur(),C=SCN(),I=[];
+ CH.forEach(c=>{const u=s.imp[c.k];if(!u)return;
+  if(!blank(s.rsn[c.k]))I.push({id:'r:'+c.k,g:c.n,kind:'Reason',t:s.rsn[c.k],h:hints(c.k,'r',s)});
+  if(['neg','mix','unk'].includes(u)&&!blank(s.mit[c.k]))I.push({id:'m:'+c.k,g:c.n,kind:u==='unk'?'Plan to fill the gap':'Mitigation',t:s.mit[c.k],h:hints(c.k,'m',s)})});
+ if(s.out==='C'&&!blank(s.just))I.push({id:'just',g:'Outcome',kind:'Justification',t:s.just,h:words(s.just).length<8?['very short']:[]});
+ return I}
+function check(){const s=cur(),C=SCN(),cov=covered(),R=[];
+ const add=(id,type,title,res,why)=>R.push({id,type,title,res,why});
+ const any=Object.values(s.imp).some(v=>v)||s.tim||s.out||Object.values(s.ev).some(v=>v);
+ if(!any)return null;
+ const T=k=>C.t[k]?C.t[k][0]:'neu',assessed=CORE.filter(k=>s.imp[k]);
+ const truthNeg=CORE.filter(k=>['neg','mix'].includes(T(k)));
+ const unk=CORE.filter(k=>s.imp[k]==='unk'),negs=CORE.filter(k=>['neg','mix'].includes(s.imp[k]));
+ const RV=reviewItems(),bad=RV.filter(r=>s.ok[r.id]===false),todo=RV.filter(r=>s.ok[r.id]===undefined);
+ // L1 timing
+ add('t','L','Due regard before the decision is made',!s.tim?0:s.tim==='after'?0:s.tim==='report'?.5:1,
+  !s.tim?'Timing not recorded. The duty must be met before and at the time the decision is taken.':s.tim==='after'?'An assessment written after the decision cannot show due regard was had when deciding; this is a common ground of challenge (Brown principles).':s.tim==='report'?'Written once options were already chosen. It can still be lawful if the decision-maker genuinely considers it, but it risks looking like a justification after the event.':'Started before the decision, so equality can shape the options.');
+ // L2 decision-maker
+ const dm=s.dm.full?1:s.dm.sum?.5:0;
+ add('dm','L','The decision-maker has the information in front of them',dm,dm===1?'The full EIA goes with the report, so the decision-maker can consider it personally. The duty cannot be delegated to officers.':dm?'Only a summary reaches the decision-maker. An accurate, complete summary can be enough, but if it leaves anything out the decision-maker has not had due regard to it. Attach the full EIA.':'Nothing reaches the decision-maker. Officers\' knowledge cannot stand in for the decision-maker\'s own due regard.');
+ // L3 impacts match evidence
+ const missed=[],under=[],over=[],unkT=[];
+ CORE.forEach(k=>{const u=s.imp[k],t=T(k);
+  if(['neg','mix'].includes(t)){if(u==='unk')under.push(k);else if(!['neg','mix'].includes(u))missed.push(k)}
+  else if(t==='unk'){if(u&&u!=='unk'&&u!=='neg'&&u!=='mix')unkT.push(k)}
+  else if(t==='neu'&&['neg','mix'].includes(u)&&blank(s.rsn[k]))over.push(k)});
+ const r3=!assessed.length?0:missed.length?0:(under.length||unkT.length||over.length)?.5:1;
+ const both=n=>n===2?'Both groups':n===1?'The group':`All ${n} groups`;
+ add('aff','L','Recorded impacts match the evidence',r3,!assessed.length?'No impacts recorded yet.':missed.length?`The scenario evidence shows adverse impacts that this EIA does not record:<ul>${missed.map(k=>`<li><b>${nm(k)}:</b> ${esc(C.t[k][1])}</li>`).join('')}</ul>Missing a real impact means due regard was not had to it.`:r3<1?[under.length?`Impacts on ${list(under.map(nm))} are marked unknown, but the scenario evidence shows them.`:'',unkT.length?unkT.map(k=>`${nm(k)}: ${esc(C.t[k][1])} So "${esc(IMP[s.imp[k]])}" is not yet supported.`).join(' '):'',over.length?`The evidence does not show an adverse impact on ${list(over.map(nm))}. Record the reason for this finding.`:''].join(' '):`${both(truthNeg.length)} with adverse impacts in this scenario ${truthNeg.length===1?'is':'are'} identified, and no finding contradicts the evidence.`);
+ // L4 enquiry
+ const noKeyEv=truthNeg.filter(k=>!cov.has(k)),unkNoPlan=unk.filter(k=>blank(s.mit[k])),evN=Object.values(s.ev).filter(v=>v).length;
+ let r4=1,w4='Evidence covers the groups most affected'+(unk.length?', and each gap has a plan to fill it':'')+'. A reasoned "no differential impact" does not need its own dataset: the enquiry duty is proportionate.';
+ if(evN===0){r4=0;w4='No evidence has been used at all. Decision-makers must take reasonable steps to get the information they need (Bracking).'}
+ else if(unk.length>=4){r4=0;w4=`${pl(unk.length,'characteristic')} marked unknown. With that much unknown, the decision-maker cannot have enough information to decide.`}
+ else if(noKeyEv.length||unkNoPlan.length){r4=.5;w4=[noKeyEv.length?`No evidence ticked for ${list(noKeyEv.map(nm))}, where this decision is most likely to have an impact.`:'',unkNoPlan.length?`Gaps with no plan to fill them: ${list(unkNoPlan.map(nm))}.`:''].join(' ')+' The enquiry duty is proportionate, but it bites hardest where impacts are likely (Bracking).'}
+ add('ev','L','Enough information to decide (the duty of enquiry)',r4,w4);
+ // L5 aims
+ const na=['a1','a2','a3'].filter(a=>!s.aims[a]).length;
+ add('aims','L','All three aims of the duty considered',na===0?1:na===1?.5:0,na?`${na===3?'None':na===2?'Only one':'Two'} of the three aims considered. Advancing equality of opportunity and fostering good relations are part of the duty, not only avoiding discrimination.`:'All three aims recorded as considered. Trainers: ask how each aim actually shaped the proposal.');
+ // L6 weighed: mitigated or consciously justified
+ const miss=negs.filter(k=>blank(s.mit[k])),justOK=s.out==='C'&&!blank(s.just),mrev=RV.filter(r=>r.id.startsWith('m:')||r.id==='just');
+ let r6,w6;
+ if(!assessed.length){r6=0;w6='No impacts recorded yet.'}
+ else if(s.out==='D'){r6=1;w6='The proposal is being stopped and rethought, so the impacts are addressed by not going ahead. Record what happens next.'}
+ else if(!negs.length){r6=missed.length?0:1;w6=missed.length?'No adverse impacts are recorded, but only because real impacts were missed (see above), so nothing has been weighed.':'No adverse impacts recorded.'}
+ else if(miss.length&&!justOK){r6=0;w6=`Nothing recorded for ${list(miss.map(nm))}: no mitigation and no justification for continuing. Each adverse impact must be consciously weighed.`}
+ else if(mrev.some(r=>s.ok[r.id]===false)){r6=.5;w6='A reviewer marked a mitigation or justification as needing work (see the review panel).'}
+ else if(mrev.some(r=>s.ok[r.id]===undefined)){r6='rev';w6=(miss.length?`No mitigation for ${list(miss.map(nm))}, but a justification is recorded. `:'Every adverse impact has a mitigation recorded. ')+'Whether each one actually reduces the impact is for a person to judge: review them in the panel below.'}
+ else{r6=1;w6=miss.length?'A reviewed justification covers the impacts without mitigation.':'Every adverse impact has a mitigation, and a reviewer has marked each one sound.'}
+ add('mit','L','Adverse impacts weighed: mitigated or consciously justified',r6,w6);
+ // L7 outcome
+ let r7=1,w7='The outcome is consistent with the impacts recorded.';
+ if(!s.out){r7=0;w7='No outcome chosen.'}
+ else if(s.out==='A'&&negs.length){r7=0;w7='"No major change" contradicts the adverse impacts recorded above. This kind of inconsistency is what a court or scrutiny panel picks up first.'}
+ else if(s.out==='A'&&missed.length){r7=0;w7='"No major change" rests on impacts that were missed (see above). The evidence points to changes being needed.'}
+ else if(s.out==='A'&&unk.length>=2){r7=0;w7=`"No major change" cannot be concluded while impacts on ${list(unk.map(nm))} are unknown.`}
+ else if(s.out==='C'&&!justOK){r7=.5;w7='Continuing despite adverse impact needs a clear, written justification.'}
+ else if(s.out==='C'&&!negs.length){r7=.5;w7='"Continue despite adverse impact", but no adverse impact is recorded.'}
+ else if(s.out==='B'&&!negs.length&&!unk.length){r7=.5;w7='"Adjust the proposal", but no impacts are recorded to adjust for.'}
+ else if(s.out==='D'&&!negs.length&&!missed.length){r7=.5;w7='"Stop and rethink", but no adverse impact is recorded to explain why.'}
+ add('out','L','The outcome matches the findings',r7,w7);
+ // good practice
+ const unass=CORE.filter(k=>!s.imp[k]),nores=CORE.filter(k=>s.imp[k]&&blank(s.rsn[k]));
+ const rs=CORE.map(k=>norm(s.rsn[k])).filter(x=>x),boiler=rs.length>=3&&new Set(rs).size<=rs.length/2;
+ add('all','G','A reasoned view on every characteristic',unass.length||nores.length>2||boiler?0:nores.length?.5:1,unass.length?`Not yet assessed: ${list(unass.map(nm))}.`:boiler?'The same reason is pasted for most groups. Each finding needs its own reason, drawn from the evidence.':nores.length?`No reason recorded for ${list(nores.map(nm))}. Even "no differential impact" should say why.`:'Each of the eight characteristics has a view and a reason.');
+ add('sum','G','The report itself summarises the impacts',s.dm.sum?1:0,s.dm.sum?'Decision-makers see the impacts in the report, not only in an appendix.':'A short, accurate summary in the report makes it much more likely the decision-maker reads and weighs the impacts.');
+ add('early','G','Started early enough to change the options',s.tim==='early'?1:s.tim==='consult'?.5:0,s.tim==='early'?'Started at the options stage.':'Starting at the options stage lets equality evidence shape what is proposed, not just how it is presented.');
+ const eg=['res','grp','ana'].filter(e=>s.eng[e]).length;
+ add('eng','G','Engagement with the people affected',eg===3?1:eg?.5:0,eg===3?'Affected residents and representative groups engaged, with responses analysed by characteristic.':'Engaging affected groups and analysing responses by characteristic is the best source of evidence, and shows openness.');
+ add('rev','G','Monitoring and review planned',s.rev?1:0,s.rev?`Review after ${s.rev} months, so actual impacts can be checked against the assessment.`:'The duty is continuing: plan how actual impacts will be monitored after the decision.');
+ add('qa','G','Independent quality assurance',s.qa?1:0,s.qa?'Checked by someone outside the service before the report goes.':'A second pair of eyes outside the service catches gaps before the decision-maker sees them.');
+ const X=['se','car'],xa=X.filter(k=>s.imp[k]),xm=X.filter(k=>['neg','mix'].includes(s.imp[k])&&blank(s.mit[k])),xmiss=X.filter(k=>['neg','mix'].includes(T(k))&&s.imp[k]&&!['neg','mix','unk'].includes(s.imp[k]));
+ add('x','G','Local priorities: socio-economic disadvantage and carers',xa.length===2&&!xm.length&&!xmiss.length?1:xa.length?.5:0,!xa.length?'Many councils also assess socio-economic disadvantage and carers. Recommended, not a legal requirement in England.':xa.length===2&&!xm.length&&!xmiss.length?'Both assessed, with mitigations where needed. Recommended, not required by section 149 in England.':[xa.length<2?'Only one of the two assessed.':'',xmiss.length?`The evidence shows an adverse impact on ${list(xmiss.map(nm))}.`:'',xm.length?`No mitigation for ${list(xm.map(nm))}.`:''].join(' ')+' These are good practice, not legal requirements in England.');
+ if(['neg','mix'].includes(s.imp.mcp))add('mcp','G','Marriage and civil partnership applied correctly',.5,'This characteristic is covered only by the first aim, and only in relation to employment. For a service decision it is usually not relevant; it matters for any staffing changes.');
+ add('wr','G','Written content reviewed by a person',!RV.length?0:bad.length?0:todo.length?.5:1,!RV.length?'Nothing written yet to review.':bad.length?`${pl(bad.length,'entry')} marked as needing work.`:todo.length?`${pl(todo.length,'entry')} still to review in the panel below.`:'Every reason, mitigation and justification has been reviewed and marked sound.');
+ return {R,RV,todo,bad}}
+function renderQA(){const X=check();
+ if(!X){$('#qkpis').innerHTML=`<div class="kpi hl"><div class="l">Verdict</div><div class="v" style="font-size:20px">Not started</div><div class="s">${esc(SCN().n)}</div></div>`;$('#qlist').innerHTML='<p class="sm">Nothing has been filled in yet. Go back to tab 1, or load the weak draft or model answer.</p>';$('#rvp').innerHTML='';return}
+ const {R,RV,todo,bad}=X,s=cur(),L=R.filter(r=>r.type==='L'),G=R.filter(r=>r.type==='G'),val=r=>r.res==='rev'?.5:r.res;
+ const sm=r=>r.reduce((a,b)=>a+val(b),0),gp=sm(G),pct=Math.round(100*(2*sm(L)+gp)/(2*L.length+G.length));
+ const lfail=L.filter(r=>r.res===0).length,lpart=L.filter(r=>typeof r.res==='number'&&r.res>0&&r.res<1).length;
+ const verdict=lfail?'High legal risk':lpart?'Legal gaps to close':(todo.length||bad.length)?'Trainer review needed':gp>=G.length-1?'Robust':'Meets the legal tests';
+ $('#qkpis').innerHTML=`<div class="kpi hl"><div class="l">Verdict</div><div class="v" style="font-size:20px">${verdict}</div><div class="s">${esc(SCN().n)}</div></div><div class="kpi"><div class="l">Legal tests met</div><div class="v">${L.filter(r=>r.res===1).length} / ${L.length}</div><div class="s">${lfail} failed, ${lpart} partly met</div></div><div class="kpi"><div class="l">Written entries reviewed</div><div class="v">${RV.length-todo.length} / ${RV.length}</div><div class="s">${bad.length?pl(bad.length,'entry')+' need work':'judged by a person, not the checklist'}</div></div><div class="kpi"><div class="l">Overall quality</div><div class="v">${pct}%</div><div class="s">legal tests count double; the verdict follows the legal tests</div></div>`;
+ $('#qlist').innerHTML=R.map(r=>`<div class="qi ${r.res===1?'ok':r.res==='rev'?'rv':r.res?'part':'no'}"><span class="ic">${r.res===1?'✓':r.res==='rev'?'?':r.res?'!':'✗'}</span><div><b>${r.title}</b> <span class="tag ${r.type==='L'?'lg':'gp'}">${r.type==='L'?'legal requirement':'good practice'}</span><div class="sm">${r.why}</div></div></div>`).join('');
+ $('#rvp').innerHTML=RV.length?RV.map(r=>`<div class="rvi ${s.ok[r.id]===true?'ok':s.ok[r.id]===false?'no':''}"><div class="sm"><b>${esc(r.g)}</b> · ${r.kind}${r.h.length?` <span class="hint">${r.h.map(esc).join(' · ')}</span>`:''}</div><div class="rvt">${esc(r.t)}</div><div class="rvb"><button data-id="${r.id}" data-v="1" class="${s.ok[r.id]===true?'on':''}">Sound</button><button data-id="${r.id}" data-v="0" class="${s.ok[r.id]===false?'on bad':''}">Needs work</button></div></div>`).join(''):'<p class="sm muted">No reasons or mitigations written yet.</p>';
+ $$('#rvp button').forEach(b=>b.onclick=()=>{const id=b.dataset.id,v=b.dataset.v==='1';s.ok[id]=s.ok[id]===v?undefined:v;renderQA()})}
+const fmt=x=>Number.isInteger(x)?String(x):x.toFixed(1);
+// ---------- tab 3: the day ----------
+const PLAN={day:[
+ ['09:30',15,'Welcome and purpose','Plenary','Name badges, programme, ground rules','Open with the aim: by 16:30 everyone can run an EIA session in their own council. Ask each table which decision in their council most needed an EIA last year.'],
+ ['09:45',30,'Why EIAs matter beyond compliance','Pairs, then plenary','Two short case stories (one EIA that changed a decision, one that did not)','Draw out that a good EIA improves the decision itself. Keep legal detail for the next session.'],
+ ['10:15',45,'The legal framework','Input, quiz','Slides; one-page summary of section 149, the three aims, Brown and Bracking principles','Separate clearly what the law requires (due regard, before and at the time, by the decision-maker, with enough information) from good practice (templates, scoring, formats). The law does not prescribe a format.'],
+ ['11:00',15,'Break','','',''],
+ ['11:15',60,'Practice: assess a real decision','Table groups, Studio tab 1','Three scenarios: libraries, council tax support, post-16 SEND transport','Each table takes one scenario. Groups complete the EIA without the model answer, then compare with another table. Facilitators circulate and ask "what evidence tells you that?"'],
+ ['12:15',30,'Quality check and common pitfalls','Plenary, Studio tab 2','Quality check results projected','Run each table\'s EIA through the check. Use the failures to teach the pitfalls: late timing, missing characteristics, conclusions that contradict the evidence, "no major change" with adverse impacts.'],
+ ['12:45',45,'Lunch','','',''],
+ ['13:30',30,'Governance, scrutiny and the decision-maker','Input, role play','Role cards: officer, manager, cabinet member, scrutiny chair','Who does what: officers assess, managers challenge, decision-makers must consider it themselves. Role play a 5-minute pre-decision briefing.'],
+ ['14:00',45,'Co-design: a high-quality EIA approach','Dot voting, discussion','Studio tab 4; 5 dots per participant','Participants vote on the components of a strong approach, then discuss the top five. The summary feeds future LGA guidance.'],
+ ['14:45',15,'Break','','',''],
+ ['15:00',40,'Train-the-trainer techniques','Demonstration, practice','Facilitator guide: adult learning, facilitation and handling challenge','Model a 10-minute segment, then unpick the techniques used. Cover handling "this is just a tick-box" and "we don\'t have the data".'],
+ ['15:40',35,'Teach-back','Trios','Half-day cascade plan (this tab), one segment per participant','Each participant delivers one 8-minute segment of the cascade workshop to their trio and gets structured feedback.'],
+ ['16:15',15,'Action planning and close','Individual, plenary','Studio tab 5; action planning resource','Each participant completes their organisation\'s self-assessment and leaves with a 3-month plan and a date for their first session.']],
+ half:[['09:30',15,'Why EIAs matter','Plenary','Local example decision','Use a decision from your own council.'],['09:45',40,'What the law requires','Input, quiz','Legal summary card','Keep to due regard, the three aims, timing and the decision-maker.'],['10:25',10,'Break','','',''],['10:35',60,'Practice scenario','Small groups, Studio tab 1','One scenario per group','Groups complete and quality check an EIA.'],['11:35',25,'Pitfalls and what good looks like','Plenary, Studio tab 2','Quality check results','Discuss the three most common failures.'],['12:00',30,'Our process and next steps','Plenary','Your council\'s template and sign-off route','Agree who to go to for support and quality assurance.']],
+ brief:[['00:00',10,'Why it matters to decision-makers','Input','One slide','Focus on the decision-maker\'s personal duty.'],['00:10',20,'What to look for in an EIA','Walk-through','Quality check list (legal tests only)','Show one weak and one strong EIA from the scenarios.'],['00:30',20,'Questions to ask before you decide','Discussion','The six questions for decision-makers (below)','Practise on the libraries scenario.'],['00:50',10,'Commitments','Plenary','','Each attendee names one change to how reports reach them.']]};
+let sess=4;
+const clean=t=>String(t||'').replace(/,? ?Studio tab \d/g,'').replace(/ \(this tab\)/g,'').replace(/ \(below\)/g,'').replace(/^Studio tab \d$/,'');
+const SIX=['Which groups are most affected, and how do we know?','When was the EIA started, and did it shape the options?','What did affected people and groups tell us?','What will reduce the adverse impacts, who owns it and by when?','If impacts remain, why is the decision still justified?','How and when will we check the actual impact?'];
+const OBJ={day:['Explain what section 149 requires and what is good practice','Assess a real decision and judge an EIA\'s quality','Deliver the cascade workshop and handle challenge','Leave with an action plan and a first session date'],half:['Explain what the duty requires and when','Complete and quality check an EIA on a realistic scenario','Know the council\'s process and where to get support'],brief:['Understand the decision-maker\'s personal duty','Spot a weak EIA','Ask the six questions before deciding']};
+const SIXH='</p><div class="plain sm"><b>The six questions for decision-makers</b><ol>'+SIX.map(q=>'<li>'+q+'</li>').join('')+'</ol></div><p>';
+function renderDay(){const v=$('#ver').value,P=PLAN[v];if(sess>=P.length)sess=0;
+ $('#plan').innerHTML=innerWidth>760?`<table class="pl"><tr><th>Time</th><th>Min</th><th>Session</th><th>Method</th><th>Materials</th></tr>${P.map((p,i)=>`<tr data-i="${i}" class="${p[3]?'':'brk'}${i===sess?' sel':''}"><td>${p[0]}</td><td>${p[1]}</td><td><b>${p[2]}</b></td><td>${p[3]}</td><td>${p[4]}</td></tr>`).join('')}</table>`:P.map((p,i)=>`<div class="evc ${p[3]?'':'brk'}${i===sess?' sel':''}" data-i="${i}"><b>${p[0]} · ${p[2]}</b><span class="sm muted">${p[1]} min${p[3]?' · '+p[3]:''}</span></div>`).join('');
+ $$('#plan [data-i]').forEach(r=>r.onclick=()=>{sess=+r.dataset.i;renderDay();{const r=$('#fnote').getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)$('#fnote').scrollIntoView({behavior:'smooth',block:'center'})}});
+ const p=P[sess];$('#fnote').innerHTML=p[3]?`<b>${p[0]} · ${p[2]}</b> (${p[1]} minutes)<p class="sm"><b>Method:</b> ${p[3]}<br><b>Materials:</b> ${p[4]}</p><p class="plain">${p[5]}</p>`:`<b>${p[2]}</b>`;
+ const tot=P.reduce((a,b)=>a+b[1],0);$('#plan').insertAdjacentHTML('beforeend',`<p class="sm muted">Total ${tot>=60?Math.floor(tot/60)+' h':''}${tot%60?(tot>=60?' ':'')+tot%60+' min':''}. Click a session for facilitator notes.${v==='brief'?SIXH:''}</p>`)}
+$('#ver').onchange=()=>{sess=0;renderDay()};
+function dlhtml(name,title,body){const h=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:15px/1.5 Arial,sans-serif;color:#1d1a2b;max-width:900px;margin:30px auto;padding:0 20px}h1{color:#5b3fa8;font-size:24px}h2{color:#5b3fa8;font-size:17px;margin-top:22px}table{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed;word-wrap:break-word}th{background:#5b3fa8;color:#fff;text-align:left;padding:6px}td{border-bottom:1px solid #ddd;padding:6px;vertical-align:top}.n{color:#555;font-size:13px}</style></head><body>${body}<p class="n">Prototype toolkit by Kalimba. Training scenarios are fictional. Not legal advice.</p></body></html>`;
+ const b=new Blob([h],{type:'text/html;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#dlplan').onclick=()=>{const v=$('#ver').value,P=PLAN[v],t=$('#ver').selectedOptions[0].text;dlhtml('eia-facilitator-plan-'+v+'.html','Facilitator plan: '+t,`<h1>Facilitator plan</h1><p><b>${esc(t)}</b>${v==='day'?' · LGA offices, Smith Square, London · March 2027 · 20 to 25 participants':' · for delivery by trained participants in their own councils'}</p><h2>Learning objectives</h2><ul>${OBJ[v].map(o=>`<li>${esc(o)}</li>`).join('')}</ul><h2>Session plan</h2><table><tr><th>Time</th><th>Min</th><th>Session</th><th>Method and materials</th><th>Facilitator notes</th></tr>${P.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td><b>${esc(p[2])}</b></td><td>${esc(clean(p[3]))}${p[4]?'<br><span class="n">'+esc(clean(p[4]))+'</span>':''}</td><td>${esc(clean(p[5]))||'—'}</td></tr>`).join('')}</table>${v==='brief'?'<h2>The six questions for decision-makers</h2><ol>'+SIX.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol>':''}`)};
+// ---------- tab 4: co-design ----------
+const GRP=['Template','Process','Culture','Transfer'];
+const CO=[['Template','Clear statement of the decision and who it affects'],['Template','Evidence section that names sources and gaps'],['Template','A reasoned view on every characteristic'],['Template','Mitigation and action plan with owners and dates'],['Template','Short, accurate summary for the decision report'],['Process','Start at the options stage, update after consultation'],['Process','Proportionate: light-touch screening for small decisions'],['Process','Independent quality assurance before the report'],['Process','Scrutiny can see and challenge the EIA'],['Process','Monitoring and review date set at decision'],['Culture','Leaders ask about equality impacts at every decision'],['Culture','Named EIA champions in each directorate'],['Culture','Regular refresher training and a peer network'],['Transfer','Adapt the toolkit to each council\'s own template'],['Transfer','First cascade session booked before leaving the day'],['Transfer','Share good examples across councils']];
+const REC=['Include a one-paragraph decision summary at the top of the LGA model template.','Model template asks for sources and gaps for each characteristic.','Template requires a reason for every view, including "no differential impact".','Add an action table with owner, date and measure.','Provide standard wording for the equality section of committee reports.','Guidance sets out the EIA timeline alongside the decision timeline.','Publish a screening tool for deciding when a full EIA is proportionate.','Recommend an independent check before reports are finalised.','Guidance for scrutiny members on challenging EIAs.','Template requires a review date and monitoring measures.','Short guide for leaders: six questions to ask at every decision.','Champion role description and network.','Refresher module built from this toolkit.','Editable toolkit with notes on adapting it to local templates.','Cascade planning sheet completed at the end of the day.','LGA hosts a library of good EIA examples.'];
+let votes=CO.map(()=>0),ppl=22;
+function renderCo(){const cap=ppl*5,used=votes.reduce((a,b)=>a+b,0),over=used>cap;
+ $('#votesleft').innerHTML=over?`<span style="color:var(--neg)">${used} dots recorded, more than ${cap} for ${pl(ppl,'participant')}. Remove some, or raise the head count.</span>`:`${used} of ${cap} dots used`;
+ $('#cogrid').innerHTML=GRP.map(g=>`<div class="cog"><h4>${g}</h4>${CO.map((c,i)=>c[0]===g?`<div class="cov"><span>${esc(c[1])}</span><span class="vb"><button data-i="${i}" data-d="-1" aria-label="Remove a dot"${votes[i]?'':' disabled'}>−</button><b>${votes[i]}</b><button data-i="${i}" data-d="1" aria-label="Add a dot"${used<cap?'':' disabled'}>+</button></span></div>`:'').join('')}</div>`).join('');
+ $$('#cogrid button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;votes[i]=Math.max(0,votes[i]+ +b.dataset.d);renderCo()});
+ const top=CO.map((c,i)=>({c,i,v:votes[i]})).filter(x=>x.v).sort((a,b)=>b.v-a.v).slice(0,5);
+ const byg=GRP.map(g=>[g,CO.reduce((a,c,i)=>a+(c[0]===g?votes[i]:0),0)]);
+ const notes=$('#conotes').value.trim();
+ $('#cosum').innerHTML=used?`<p class="sm">${pl(used,'dot')} from up to ${pl(ppl,'participant')}. Share by theme: ${byg.map(([g,v])=>`${g} ${Math.round(100*v/used)}%`).join(', ')}.</p><p class="sm"><b>Top ${top.length} components and recommendations for LGA guidance</b></p><ol class="sm">${top.map(x=>`<li><b>${esc(x.c[1])}</b> (${pl(x.v,'dot')}, ${Math.round(100*x.v/used)}%)<br>${REC[x.i]}</li>`).join('')}</ol>${notes?`<p class="sm"><b>Room notes and new ideas:</b> ${esc(notes)}</p>`:''}`:'<p class="sm muted">Add dots above to generate the summary.</p>';
+ $('#dlco').disabled=!used||over}
+$('#ppl').onchange=()=>{let v=Math.round(+$('#ppl').value);if(!(v>=1))v=ppl;v=Math.min(40,v);ppl=v;$('#ppl').value=v;renderCo()};
+$('#conotes').oninput=()=>renderCo();
+$('#covreset').onclick=()=>{votes=CO.map(()=>0);renderCo()};
+$('#dlco').onclick=()=>{const used=votes.reduce((a,b)=>a+b,0),d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+ dlhtml('eia-co-design-summary.html','Co-design summary',`<h1>Co-design summary: a high-quality EIA approach</h1><p class="n">LGA Equality Impact Assessment train-the-trainer programme · ${d} · ${pl(ppl,'participant')}, ${pl(used,'dot')}</p>${$('#cosum').innerHTML}<h2>Full vote table</h2><table><tr><th>Theme</th><th>Component</th><th>Dots</th><th>Share</th></tr>${CO.map((c,i)=>`<tr><td>${c[0]}</td><td>${esc(c[1])}</td><td>${votes[i]}</td><td>${Math.round(100*votes[i]/used)}%</td></tr>`).join('')}</table>`)};
+// ---------- tab 5: action plan ----------
+const AREA=[['Timing','EIAs start at the options stage',['Map your decision timetable and mark where EIAs should start.','Add an EIA checkpoint to project and budget gateways.','Report EIA start dates to the corporate equality group.']],
+ ['Evidence','Good data on every characteristic',['List your equality data sources and where the gaps are.','Agree standard equality monitoring questions for consultations.','Build a shared evidence library for officers.']],
+ ['Quality assurance','EIAs checked before decisions',['Nominate two reviewers outside each directorate.','Introduce a quality checklist based on the legal tests.','Sample 10 EIAs a year and report themes.']],
+ ['Governance','Decision-makers and scrutiny engage with EIAs',['Add a standard equality section to report templates.','Brief cabinet members with the 60-minute session.','Give scrutiny members the six questions.']],
+ ['Capability','Officers confident to do and support EIAs',['Run the half-day workshop for policy and service leads.','Set up a peer support network of trained officers.','Add EIA practice to induction for new managers.']],
+ ['Culture','Equality seen as part of good decisions',['Share one good EIA story each quarter.','Ask leaders to model the six questions.','Celebrate EIAs that changed a decision.']]];
+const lv=AREA.map(()=>2),own=AREA.map(()=>''),due=AREA.map(()=>''),when=['0 to 3 months','3 to 6 months','6 to 12 months'];
+const ord=()=>AREA.map((a,i)=>({a,i,l:lv[i]})).filter(x=>x.l<4).sort((x,y)=>x.l-y.l||x.i-y.i);
+function renderAP(){$('#sa').innerHTML=AREA.map((a,i)=>`<div class="sa"><b>${a[0]}</b> <span class="muted sm">${a[1]}</span><span class="lvl">${[1,2,3,4].map(n=>`<button data-i="${i}" data-n="${n}" class="${lv[i]===n?'on':''}" aria-label="${a[0]} level ${n}">${n}</button>`).join('')}</span></div>`).join('');
+ $$('#sa button').forEach(b=>b.onclick=()=>{lv[+b.dataset.i]=+b.dataset.n;renderAP()});
+ const O=ord();
+ $('#apout').innerHTML=O.length?`<p class="sm">Priorities, lowest maturity first. Add an owner and date for each.</p>${O.map((x,k)=>`<div class="ap"><b>${x.a[0]}</b> <span class="muted sm">now ${x.l} of 4 · start ${when[Math.min(2,Math.floor(k/2))]}</span><div class="sm">${esc(x.a[2][x.l-1])}</div><div class="apf"><input data-o="${x.i}" placeholder="Owner" value="${esc(own[x.i])}" aria-label="Owner"><input data-u="${x.i}" type="date" value="${due[x.i]}" aria-label="Done by"></div></div>`).join('')}`:'<p class="sm">Every area is embedded. Focus on sharing your practice with other councils.</p>';
+ $$('#apout [data-o]').forEach(x=>x.oninput=()=>own[+x.dataset.o]=x.value);$$('#apout [data-u]').forEach(x=>x.onchange=()=>due[+x.dataset.u]=x.value)}
+$('#dlap').onclick=()=>{const q=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v)&&!/^\+?[\d ()-]{6,}$/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},O=ord();
+ const L=[['EIA capability action plan (from the EIA Practice Studio)'],[],['Area','Current level (1-4)','Next action','Start','Owner','Done by']].concat(O.length?O.map((x,k)=>[x.a[0],x.l,x.a[2][x.l-1],when[Math.min(2,Math.floor(k/2))],own[x.i],due[x.i]]):[['All areas embedded','4','Share practice with other councils','','','']]);
+ const b=new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='eia-action-plan.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+// ---------- toolkit ----------
+$('#kit').innerHTML='<p class="sm">Where each part of the LGA specification is shown in this prototype. All materials are editable, owned by the LGA, and built to its accessibility requirements.</p>'+[['Interactive one-day train-the-trainer programme','Tab 3: the full day, timed, with methods, materials and facilitator notes'],['Legal framework: s149, PSED, case law, statutory vs good practice','Tab 2: every test is labelled legal requirement or good practice; Brown and Bracking principles; the law does not prescribe a format'],['Realistic local government scenarios','Tab 1: library redesign, council tax support, post-16 SEND transport'],['Common weaknesses and pitfalls','"Load a weak draft" in tab 1, then the check in tab 2'],['Equality considered before and throughout, not retrospectively','Timing test in tab 2; the intro story'],['Governance, scrutiny, QA; roles of officers, managers, members','Decision-maker tests (tab 2); 13:30 session and the 60-minute briefing with six questions (tab 3)'],['Culture, influence and behaviour change','Co-design "Culture" theme (tab 4); Culture area of the action plan (tab 5)'],['Train-the-trainer techniques; adapting to audiences','15:00 and 15:40 sessions; half-day and 60-minute cascade versions (tab 3)'],['Co-design session and summary for LGA guidance','Tab 4: dot vote, room notes, downloadable summary with full vote table'],['Facilitator guide','Tab 3 download: objectives, session plan and notes for each version'],['Participant workbook and trainer toolkit','Scenarios and exercises (tab 1), quality checklist (tab 2), six questions card (tab 3)'],['Action planning resource','Tab 5: self-assessment, prioritised actions, owners and dates, CSV'],['Sustainability guide (cascading)','Cascade versions (tab 3), Transfer theme (tab 4), Capability area (tab 5)']].map(k=>`<div class="oc"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+// ---------- tabs ----------
+function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));if(t==='qa')renderQA();if(t==='day')renderDay();window.scrollTo({top:0})}
+$$('#tabs button').forEach(b=>{b.setAttribute('role','tab');b.onclick=()=>tab(b.dataset.t)});$$('.tab').forEach(x=>x.setAttribute('role','tabpanel'));
+let lw=innerWidth;addEventListener('resize',()=>{$$('.card textarea').forEach(grow);if((innerWidth>760)!==(lw>760)){renderEx();renderDay()}lw=innerWidth});
+// ---------- intro: one EIA, from weak to robust ----------
+const CAPS=['The Local Government Association wants councils across England to get Equality Impact Assessments right. Kalimba built this toolkit for its train-the-trainer programme.','A council plans to close 4 library branches. Its EIA was written after Cabinet decided, and it says "no differential impact" for older and disabled residents.','The toolkit\'s quality check catches it: too late, conclusions that contradict the evidence, and no mitigation. Verdict: high legal risk.','Fixed together: started at the options stage, impacts evidenced, mitigations agreed, Cabinet briefed in the report. Verdict: robust.','On the day, 20 to 25 practitioners practise exactly this, learn to teach it, and take the toolkit home to train colleagues in their own councils.'];
+let nav=null,ci=0;
+const BAD=[['✗','Written after the decision'],['✗','Older and disabled residents: "no differential impact"'],['✗','Rhyme time and English classes not considered'],['✗','Outcome: no major change']],GOOD=[['✓','Started at the options stage'],['✓','Impacts on older and disabled residents, parents with babies and English learners evidenced'],['✓','Home library, transport pilot, sessions moved nearby'],['✓','Cabinet report summarises impacts; review at 12 months']];
+let tmr=[];const later=(f,ms)=>tmr.push(setTimeout(f,ms));
+function scene(i){const st=$('#stage');tmr.forEach(clearTimeout);tmr=[];let h='';
+ if(i===0){st.innerHTML=`<div class="sc0"><div class="lgo">Local Government Association</div><div class="sub0">Equality Impact Assessment train-the-trainer programme</div><div class="chips">${CORE.map(k=>`<span class="chip">${nm(k)}</span>`).join('')}</div><div class="sub0">Section 149 Equality Act 2010: due regard to equality, before the decision</div><div class="by">Toolkit prototype by Kalimba</div></div>`;return}
+ if(i===4){st.innerHTML=`<div class="sc4"><div class="row4"><span class="big4">1 day</span><span>at the LGA, Smith Square</span></div><div class="dots">${Array.from({length:22},(x,j)=>`<i style="animation-delay:${j*60}ms"></i>`).join('')}</div><div class="sub0">20 to 25 trained trainers</div><div class="tools">${['Practise','Check','Run the day','Co-design','Plan'].map((t,j)=>`<span style="animation-delay:${1400+j*150}ms"><b>${j+1}</b> ${t}</span>`).join('')}</div><div class="sub0">…then colleagues trained in every participating council</div></div>`;return}
+ // steps 1-3 share one EIA card, updated in place so changes animate
+ st.innerHTML=`<div class="sc1"><div class="doc"><div class="dh">EIA · Library service redesign <span class="vd">Draft</span></div>${BAD.map((r,j)=>`<div class="ln" data-j="${j}"><span class="ic2 nil">•</span><span class="tx">${r[1]}</span></div>`).join('')}<div class="scan"></div></div>
+  <div class="tl2"><span>Options</span><span>Consultation</span><span>Cabinet decision</span><span class="eia late">EIA</span></div></div>`;
+ const doc=st.querySelector('.doc'),vd=st.querySelector('.vd'),eia=st.querySelector('.eia'),L=[...st.querySelectorAll('.ln')];
+ const flag=()=>{doc.classList.add('bad');vd.textContent='High legal risk';L.forEach(l=>{const ic=l.querySelector('.ic2');ic.className='ic2 no';ic.textContent='✗'})};
+ if(i===1)return;
+ if(i===2){doc.classList.add('scanning');L.forEach((l,j)=>later(()=>{const ic=l.querySelector('.ic2');ic.className='ic2 no pop';ic.textContent='✗';l.classList.add('hl')},400+j*450));later(()=>{doc.classList.remove('scanning');doc.classList.add('bad');vd.textContent='High legal risk';vd.classList.add('pop')},400+L.length*450);return}
+ if(i===3){flag();later(()=>{eia.classList.remove('late');eia.classList.add('early')},300);L.forEach((l,j)=>later(()=>{const ic=l.querySelector('.ic2');ic.className='ic2 ok pop';ic.textContent='✓';l.querySelector('.tx').textContent=GOOD[j][1];l.classList.add('fixed')},700+j*550));later(()=>{doc.classList.remove('bad');doc.classList.add('good');vd.textContent='Robust';vd.classList.add('pop')},700+L.length*550)}
+}
+function goStep(i){ci=i;$('#kick').textContent='Equality Impact Assessment toolkit';$('#captxt').textContent=CAPS[i];scene(i);nav.at(i);setTimeout(()=>nav&&nav.done(),i===2?2400:i===3?3100:i===4?2100:600)}
+function openIntro(){$('#intro').hidden=false;if(nav)nav.destroy();nav=window.StepNav({mount:$('#navmount'),count:CAPS.length,go:goStep,finish:closeIntro,skip:closeIntro,text:i=>CAPS[i],theme:'dark',accent:'#c8b8f0',lastLabel:'Open the toolkit',tap:$('#captxt')});goStep(0)}
+function closeIntro(){$('#intro').hidden=true;if(nav){nav.destroy();nav=null}}
+$('#skip').onclick=closeIntro;$('#replay').onclick=openIntro;
+renderEx();renderCo();renderAP();renderDay();
+if(/[?&]nointro/.test(location.search))closeIntro();else openIntro();
+})();
+</script>
+</body></html>
