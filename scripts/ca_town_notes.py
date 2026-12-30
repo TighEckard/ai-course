@@ -61,4 +61,7 @@ TOWN_NOTES={
 'Bolton':'Bolton is a community in the town of Caledon, Ontario, northwest of Toronto in the Humber River valley.',
 'Boisbriand':'Boisbriand is a Quebec city on the north shore of the Rivière des Mille Îles, north of Laval. Most local services run in French, while our classes are taught in English.',
 'Vaudreuil-Dorion':'Vaudreuil-Dorion is a Quebec city west of Montreal at the junction of the Ottawa and St. Lawrence rivers. Most local services run in French, while our classes are taught in English.',
+'Val-d\'Or':'Val-d\'Or is a Quebec city in the Abitibi-Témiscamingue region, built around gold and copper mining. Most local services run in French, while our classes are taught in English.',
+'Thetford-Mines':'Thetford Mines is a Quebec city in the Appalachian foothills of Chaudière-Appalaches, long known for its asbestos mining history. Most local services run in French, while our classes are taught in English.',
+'Brant':'Brant is a county municipality in southern Ontario along the Grand River, next to the city of Brantford, and includes the communities of Paris and St. George.',
 }
