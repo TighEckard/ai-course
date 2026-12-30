@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Gouldsboro HR Desk | Fractional HR prototype by Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(180deg,#fff,#f8fafc);overflow:hidden}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+
+:root{--acc:#1d5a7a;--acc2:#2f8f6e}
+.tabbar button.on{background:#e6f0f5}
+.grp{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:8px;cursor:pointer;min-height:48px}
+.grp.on{border-color:var(--acc);background:#eef5f9}.grp b{display:block}.grp small{color:var(--mut)}
+.ppl{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.ppl i{width:11px;height:11px;border-radius:50%;background:var(--acc)}.ppl i.pt{background:#9fc1d3}.ppl i.vol{background:#e8a33a}.ppl i.new{background:#fff;border:2px dashed var(--acc2)}
+.rule{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.rule:first-child{border-top:0}
+.rule b{font-size:14.5px}.rule .pill{align-self:start;white-space:normal;max-width:min(300px,42vw);text-align:right;border-radius:8px;line-height:1.3}.rule p{grid-column:1/-1;margin:0;font-size:13.5px;color:#334}.rule .src{grid-column:1/-1;font-size:12px;color:var(--mut)}
+.inp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.inp label{font-size:12.5px;color:var(--mut)}.inp input,.nin{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;min-height:40px;font-variant-numeric:tabular-nums}
+.res{border-radius:12px;padding:12px 14px;background:#f3f8fb;border:1px solid #d3e3ec;margin-top:10px}.res b.big{font-size:26px;display:block;letter-spacing:-.02em}
+.wk{display:grid;grid-template-columns:70px repeat(4,minmax(0,1fr));gap:6px;font-size:13px;align-items:center;margin-top:8px}.wk span.h{font-weight:700;color:var(--mut);font-size:12px}
+.wk .c{padding:6px;border-radius:8px;background:#fafbfd;border:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}.wk .c.ot{background:#fff1e4;border-color:#f3c9a0}.wk .c.ex{background:#eef7f3;border-color:#bfe3d3}
+.sec{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;padding:9px 6px;cursor:pointer;font-size:14px;border-radius:0}
+.sec:first-child{border-top:0}.sec.on{background:#eef5f9;border-radius:8px}.sec .n{width:26px;height:26px;border-radius:50%;background:#eef1f5;display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--mut)}
+.sec.on .n{background:var(--acc);color:#fff}.sec small{display:block;color:var(--mut);font-size:12px}
+.doc{border:1px solid var(--line);border-radius:10px;padding:18px 22px;background:#fff;font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.55;box-shadow:inset 0 3px 0 var(--acc)}
+.doc h4{font-family:inherit;font-size:16px;margin:0 0 6px}.doc p{margin:0 0 8px}.doc ol{margin:0 0 8px;padding-left:22px}.doc .note{font-family:system-ui,sans-serif;font-size:12.5px;background:#fff8e6;border-left:3px solid #e8a33a;padding:6px 9px;margin:8px 0;color:#5a4410}
+.tk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}.tk.new{animation:fl 1.2s}@keyframes fl{from{background:#fff7d6}to{background:#fff}}
+.tk .row{flex-wrap:wrap;gap:6px}.tk p{margin:6px 0 0;font-size:13.5px}.tk ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.lane{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.lane div{border-radius:10px;padding:8px 10px;font-size:12.5px;background:#f6f8fa}.lane b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);margin-bottom:3px}
+.lane .tm{background:#eef5f9}.lane .cn{background:#fff4e2}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:6px 0}.chk input{margin-top:3px;width:18px;height:18px;flex:none}
+.reqrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.reqrow:first-child{border-top:0}
+.reqrow .q{font-weight:800;color:var(--acc)}.reqrow button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:36px}
+.ms{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.ms:first-child{border-top:0}.ms b{color:var(--acc)}
+.gbar{position:relative;height:12px;background:#eef1f5;border-radius:6px;margin-top:5px}.gbar i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:6px}
+.pr td:last-child,.pr th:last-child{text-align:right}.pr tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.tag{display:inline-block;padding:3px 9px;margin:3px 4px 3px 0;border:1px solid var(--line);border-radius:99px;font-size:12.5px;background:#f7f9fb}.seg.per{display:flex}.seg.per button{flex:1}.sw{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}
+@media (max-width:860px){.inp{grid-template-columns:1fr 1fr}.lane{grid-template-columns:1fr}.wk{grid-template-columns:56px repeat(4,minmax(0,1fr));font-size:12px}}
+@media (max-width:520px){.rule{grid-template-columns:1fr}.rule .pill{max-width:none;text-align:left;justify-self:start}.reqrow{grid-template-columns:38px minmax(0,1fr)}.reqrow button{grid-column:2;justify-self:start}.ms{grid-template-columns:1fr;gap:2px}.doc{padding:14px}}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Introduction"><canvas id="icv" aria-hidden="true"></canvas><div id="ititle"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/></svg></div>
+  <div class="brand"><b>Gouldsboro HR Desk</b><small>Town of Gouldsboro, Maine · Fractional HR Services RFI · prototype by Kalimba</small></div><div class="sp"></div>
+  <span class="sample" title="Hours, pay rates, requests and policy text in this demo are illustrative">Sample data</span></header>
+ <nav class="tabbar" aria-label="Sections">
+  <button data-tab="home" class="on">Overview</button>
+  <button data-tab="people"><span>1</span>Who works here</button>
+  <button data-tab="ot"><span>2</span>Overtime and stipends</button>
+  <button data-tab="policy"><span>3</span>Policy rewrite</button>
+  <button data-tab="desk"><span>4</span>HR desk</button>
+  <button data-tab="price"><span>5</span>Plan and price</button>
+ </nav>
+ <main class="views">
+  <section class="view on" id="v-home"></section><section class="view" id="v-people"></section><section class="view" id="v-ot"></section>
+  <section class="view" id="v-policy"></section><section class="view" id="v-desk"></section><section class="view" id="v-price"></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const f1=x=>(Math.round(x*10)/10).toLocaleString('en-US',{maximumFractionDigits:1});
+
+/* ---------- Workforce, exactly as listed in the Town's RFI (Dec 9 2026) ---------- */
+const GROUPS=[
+ {id:'town',name:'Town office and public works',short:'Town',ft:6,pt:5,kind:'regular',col:'#1d5a7a'},
+ {id:'pd',name:'Police Department',short:'Police',ft:3,pt:2,kind:'police',col:'#3b4f8a'},
+ {id:'fd',name:'Fire Department',short:'Fire',ft:0.5,pt:9,kind:'fire',col:'#c0512b',vol:true},
+ {id:'ems',name:'EMS (ambulance service)',short:'EMS',ft:2.5,pt:9,kind:'ems',col:'#2f8f6e'}];
+const S={grp:'pd',emsAdd:0,countVol:true,sec:'epl',otRole:'pd',reqs:[],tab:'home'};
+
+function heads(){const ft=GROUPS.reduce((a,g)=>a+g.ft,0)+S.emsAdd,pt=GROUPS.reduce((a,g)=>a+g.pt,0);const vol=9;
+ const people=ft+pt;const counted=S.countVol?people:people-vol;return{ft,pt,people,counted}}
+
+/* Town-wide thresholds. Each rule: what it is, the test, and what it means for Gouldsboro */
+function townRules(){const h=heads(),n=h.counted;const r=[];
+ r.push({t:'Maine Earned Paid Leave',on:n>10,test:'More than 10 employees',
+  yes:`Applies (${f1(n)} counted). Every employee earns 1 hour per 40 hours worked, up to 40 hours a year, and may use it after 120 days. The policy must state how it fits with the Town's existing vacation and sick time.`,
+  no:'Not reached at this count.',src:'26 M.R.S. §637; Maine DOL Earned Paid Leave FAQ'});
+ r.push({t:'Maine Paid Family and Medical Leave',on:true,test:n>=15?'15 or more employees: 1% of wages':'Under 15 employees: 0.5% of wages',
+  yes:n>=15?`At ${f1(n)} employees the Town pays 1% of wages and may deduct up to half from pay. Up to 12 weeks of paid leave a year; job protection after 120 days with the Town.`:`Under 15, the Town remits 0.5% and may deduct all of it. Up to 12 weeks; job protection after 120 days.`,
+  src:'26 M.R.S. ch. 663; Maine PFML employer FAQ (2026). Staff under a union contract in effect on Oct 25 2023 join when it expires.'});
+ r.push({t:'Federal FMLA, employee eligibility',on:false,test:'50 employees within 75 miles',
+  no:`Not met (${f1(n)}). The Town is a covered public employer, but its staff are very likely not FMLA-eligible. Job-protected leave therefore runs mainly through Maine PFML, and the rewritten policy says that plainly instead of copying federal FMLA language.`,src:'29 C.F.R. §825.104, §825.110'});
+ r.push({t:'ADA employment rules (Title I)',on:n>=15,test:'15 or more employees',yes:'Applies. Accommodation requests, medical records kept apart from personnel files, and an interactive-process form go into the policy.',no:'Title II still applies to the Town as a public entity.',src:'42 U.S.C. §12111; Title II applies to all public entities'});
+ const fte=h.ft+h.pt*0.4;
+ r.push({t:'ACA employer mandate',on:fte>=50,test:'50 or more full-time equivalents',yes:'Applies.',no:`Not reached: about ${f1(fte)} full-time equivalents (assumes part-time staff average about 16 hours a week; we confirm with payroll). Reporting is reviewed if EMS grows further.`,src:'26 U.S.C. §4980H'});
+ r.push({t:'Personnel records',on:true,test:'All municipal employees',yes:'Personnel records are confidential under Maine law, with listed public exceptions (for example, final disciplinary action). File rules, access and retention follow this, and the Maine records retention schedule.',src:'30-A M.R.S. §2702; Maine FOAA'});
+ return r}
+
+/* Per-group rules */
+function grpRules(g){const r=[];
+ if(g.kind==='police'){const lePeople=g.ft+g.pt;
+  r.push({t:'Overtime: small-department exemption, checked week by week',test:'Fewer than 5 law enforcement employees on staff in the workweek',
+   p:`Gouldsboro lists ${lePeople} police employees (3 full-time, 2 part-time). Everyone employed counts, including part-time staff and anyone on leave or at training, so with all 5 on staff the exemption does not apply. It applies only in a week when a vacancy leaves fewer than 5. Payroll records the count each week, and the policy says which rule is used.`,src:'FLSA §13(b)(20); 29 C.F.R. §553.200(b)'});
+  r.push({t:'Overtime when it applies: 7(k) work period',test:'171 hours in 28 days (86 in 14, 43 in 7)',p:'The Town can adopt a 7(k) work period for police by policy. Without one, overtime is after 40 hours a week. Tab 2 calculates both, side by side.',src:'29 C.F.R. §553.230'});
+  r.push({t:'Comp time',test:'Up to 480 hours for public safety',p:'Comp time at 1.5 hours per overtime hour, only under a written agreement made before the work, with a cap the Town sets at or below 480.',src:'29 C.F.R. §553.21-553.25'})}
+ if(g.kind==='fire'){
+  r.push({t:'Stipend volunteers stay volunteers only if the stipend is nominal',test:'About 20% of what the Town would pay for the same work',p:'The 9 part-time firefighters are paid a small stipend twice a year. If the stipend grows past a nominal fee, or is tied to calls answered like a wage, they become employees for overtime and minimum wage. Tab 2 runs the test.',src:'29 C.F.R. §553.101-553.106'});
+  r.push({t:'Paid fire staff: small-department exemption',test:'Fewer than 5 fire protection employees',p:'With half a full-time position paid, the Fire Department is well under 5 employees, so overtime law does not apply to fire work as long as the volunteers stay volunteers.',src:'FLSA §13(b)(20)'});
+  r.push({t:'Same person, two jobs',test:'Town employee who also volunteers',p:'A Town employee cannot volunteer to do the same kind of work they are paid for. Firefighting for the Town while employed in another department needs a check before it is treated as volunteer time.',src:'29 C.F.R. §553.102'})}
+ if(g.kind==='ems'){const ft=g.ft+S.emsAdd;
+  r.push({t:'Overtime: 40-hour week, not the fire rule',test:'EMS is a separate service, not part of the Fire Department',p:'EMTs and paramedics only fall under the firefighter overtime rule if they are trained and authorized to fight fire, employed by a fire department and respond to fires. As a separate service, Gouldsboro EMS pays overtime after 40 hours in a workweek. 24-hour shifts need a written sleep-time agreement to exclude sleep hours.',src:'29 C.F.R. §553.215; §785.22'});
+  r.push({t:'Comp time',test:'Up to 480 hours (ambulance work counts as emergency response)',p:'Even outside the fire overtime rule, EMTs and paramedics who regularly do ambulance and rescue work can bank up to 480 hours of comp time, under a written agreement made before the work.',src:'29 C.F.R. §553.24(d)'});
+  r.push({t:'Growth and the EMS Director hire',test:`${f1(ft)} full-time EMS${S.emsAdd?` after adding ${S.emsAdd}`:''}`,p:'A salaried EMS Director is exempt from overtime only if both the duties test and Maine\'s salary threshold (3,000 times the state minimum wage, divided by 52 weeks) are met. Maine\'s threshold is higher than the federal one, so the offer letter is checked against it.',src:'26 M.R.S. §663(3)(K); 29 C.F.R. part 541'})}
+ if(g.kind==='regular'){
+  r.push({t:'Overtime after 40 hours a week',test:'Non-exempt Town staff',p:'Hours worked over 40 in the Town\'s fixed workweek are paid at 1.5 times the regular rate. Paid leave does not count toward the 40 unless the policy chooses to count it.',src:'29 U.S.C. §207'});
+  r.push({t:'Comp time',test:'Up to 240 hours',p:'Allowed for public employers under a written agreement; payout rules at separation are written into the policy.',src:'29 C.F.R. §553.21-553.27'});
+  r.push({t:'Exempt positions',test:'Duties test plus Maine salary threshold',p:'Salaried roles such as Town Clerk or Treasurer are listed one by one and checked against the duties test and Maine\'s salary threshold.',src:'26 M.R.S. §663(3)(K)'})}
+ return r}
+
+/* ---------- Overtime calculator ---------- */
+const PERIOD={police:{7:43,14:86,28:171},fire:{7:53,14:106,28:212}};
+const OT={role:'pd',period:28,hours:[44,40,48,42],le:[5,5,5,5],rate:24,bal:120,mode:'pay',vol:{stip:250,pay:2,hrs:140,wage:22}};
+function calcOT(){const k=OT.role==='pd'?'police':OT.role==='fd'?'fire':OT.role;let weeks=OT.hours.map((h,i)=>({h:+h||0,ex:false,ot:0,i}));
+  let ot=0,method='',note='';const P=OT.period;
+ const period=(thr)=>{if(P===0){method='No 7(k) period: overtime after 40 hours each week';weeks.forEach(w=>{if(w.ex)return;w.ot=Math.max(0,w.h-40);ot+=w.ot});return}
+   const t=PERIOD[k][P];method=`7(k) work period: ${P} days, overtime after ${t} hours`;
+   if(P===28){const tot=weeks.reduce((a,w)=>a+w.h,0);ot=Math.max(0,tot-t);weeks.forEach(w=>w.ot=null)}
+   else if(P===14){for(let q=0;q<2;q++){ot+=Math.max(0,weeks[q*2].h+weeks[q*2+1].h-t);weeks[q*2].ot=null;weeks[q*2+1].ot=null}}
+   else weeks.forEach(w=>{w.ot=Math.max(0,w.h-t);ot+=w.ot})};
+ if(k==='police'){weeks.forEach((w,i)=>w.ex=(+OT.le[i]||0)<5);const exw=weeks.filter(w=>w.ex).map(w=>w.i+1);
+  if(exw.length===4){method='Small-department exemption every week';note='A vacancy left fewer than 5 police employees on staff in every week of this period, so overtime law does not apply to it.'}
+  else{weeks.forEach(w=>w.ex=false);period(PERIOD);
+   note=exw.length?`${exw.length>1?'Weeks':'Week'} ${exw.join(' and ')} had a vacancy (fewer than 5 on staff). ${P===0||P===7?'We still calculate those weeks conservatively, as if no week were exempt (the Town pays slightly more, never less), and note it for the Town attorney.':'Mixing the weekly exemption with a longer work period is a gray area, so we calculate as if no week were exempt (the Town pays slightly more, never less) and note it for the Town attorney.'}`:'All 5 police employees (including part-time and anyone on leave or at training) were on staff every week, so the small-department exemption does not apply.'}}
+ else if(k==='fire'){const v=volTest();
+  if(v.ok||v.na){method='Small-department exemption (fewer than 5 paid fire employees)';note='The Fire Department has half a paid full-time position, so overtime law does not reach fire work, as long as the stipend firefighters pass the volunteer test below.';weeks.forEach(w=>w.ex=true)}
+  else{period(PERIOD);note='The stipend fails the volunteer test below, so the 9 firefighters count as employees (9.5 in the department). The small-department exemption is gone and the fire rule applies: '+(P===0?'without a 7(k) period, overtime after 40 hours a week.':`overtime after ${PERIOD.fire[P]} hours in a ${P}-day period.`)}}
+ else{method='Overtime after 40 hours in each workweek';weeks.forEach(w=>{w.ot=Math.max(0,w.h-40);ot+=w.ot});note=k==='ems'?'EMS is a separate service, so the fire rule does not apply. Each week stands alone: a short week does not offset a long one.':'Each week stands alone: a short week does not offset a long one.'}
+ const cap=(k==='police'||k==='fire'||k==='ems')?480:240;const bank=ot*1.5;const room=Math.max(0,cap-OT.bal);const banked=Math.min(bank,room);const paidOver=(bank-banked)/1.5;
+ const over=Math.max(0,OT.bal-cap);return{k,weeks,ot,method,note,pay:ot*1.5*OT.rate,cap,bank,banked,paidOver,over}}
+function volTest(){const v=OT.vol;const total=v.stip*v.pay;const would=v.hrs*v.wage;const lim=would*0.2;return{total,would,lim,na:!(would>0),ok:would>0&&total<=lim,pct:would?total/would*100:0}}
+
+/* ---------- Policy rewrite ---------- */
+const MS=[
+ {id:'m1',d:'Jan 20 - Feb 12',t:'Discovery and compliance findings',p:'Read the current policy, handbook, union contracts (if any), job descriptions, TRIO payroll setup and 12 months of overtime. Meet the Town Manager and each department head. Deliver written findings: what is out of date, what is missing, what is risky, in priority order.',a:0,b:3},
+ {id:'m2',d:'by Mar 5',t:'Draft 1 of the full Personnel Policy',p:'Complete plain-language rewrite in Word, every section tied to the law it follows. One working session with the Town Manager.',a:3,b:6},
+ {id:'m3',d:'by Mar 26',t:'Police, Fire and EMS supplements',p:'Short supplements that sit behind the main policy and cover only what is different: work periods, shift and on-call rules, sleep time, stipends, call-back, fitness and certification upkeep.',a:5,b:9},
+ {id:'m4',d:'by Apr 30',t:'Revision round 2 and attorney review',p:'Second round of edits from department heads; a clean redline goes to the Town attorney. We answer the attorney\'s questions and make the changes.',a:9,b:14},
+ {id:'m5',d:'by May 28',t:'Forms, checklists and supervisor training',p:'Standard forms and checklists (below) and two recorded 60-minute virtual sessions for department heads on using the new policy.',a:13,b:18},
+ {id:'m6',d:'by Jun 18',t:'Final set ready to adopt',p:'Final policy, supplements, forms and an employee acknowledgment form, ready for the Select Board before June 30, 2027.',a:18,b:21}];
+const SECS=[
+ {id:'intro',n:1,t:'Purpose, authority and who it covers',law:['Town Manager authority','At-will and contract staff'],ms:'m2'},
+ {id:'eeo',n:2,t:'Equal opportunity, harassment and complaints',law:['Maine Human Rights Act','Title VII','26 M.R.S. §807 training'],ms:'m2'},
+ {id:'hire',n:3,t:'Hiring, onboarding and I-9',law:['I-9','Background checks','Veterans preference'],ms:'m2'},
+ {id:'hours',n:4,t:'Work hours, overtime and comp time',law:['FLSA','7(k)','§13(b)(20)','Maine salary threshold'],ms:'m2',draft:true},
+ {id:'pay',n:5,t:'Pay, stipends and payroll practices',law:['FLSA volunteers','Maine wage payment'],ms:'m2'},
+ {id:'epl',n:6,t:'Paid time off and Maine Earned Paid Leave',law:['26 M.R.S. §637'],ms:'m2',draft:true},
+ {id:'pfml',n:7,t:'Family and medical leave (Maine PFML)',law:['Maine PFML','FMLA eligibility','ADA'],ms:'m2',draft:true},
+ {id:'ben',n:8,t:'Benefits, MainePERS and retirement plans',law:['MainePERS','457 plans (MainePERS, MissionSquare)','MMA insurance'],ms:'m2'},
+ {id:'wc',n:9,t:'Workplace safety and workers\' compensation',law:['Maine WCB','MMA Risk Pool'],ms:'m2'},
+ {id:'conduct',n:10,t:'Conduct, discipline and separation',law:['Due process','Final pay rules'],ms:'m2'},
+ {id:'files',n:11,t:'Personnel records and confidentiality',law:['30-A M.R.S. §2702','Retention schedule'],ms:'m2'},
+ {id:'tech',n:12,t:'Technology, social media and drug-free workplace',law:['DOT/CDL testing','Maine substance testing law'],ms:'m2'},
+ {id:'sup-pd',n:13,t:'Police supplement',law:['Small-department exemption','7(k) option','MCJA standards'],ms:'m3'},
+ {id:'sup-fd',n:14,t:'Fire supplement',law:['Volunteer stipend test','Dual roles'],ms:'m3'},
+ {id:'sup-ems',n:15,t:'EMS supplement',law:['Sleep-time agreement','Maine EMS licensure upkeep'],ms:'m3'}];
+const FORMS=['New hire checklist','Offer letter template','I-9 and onboarding packet','Job description template','Overtime and comp time agreement','EMS 24-hour shift and sleep-time agreement','Volunteer stipend acknowledgment','Earned Paid Leave request','PFML notice and leave checklist','ADA accommodation request and interactive-process notes','Harassment complaint intake','Investigation checklist','Discipline documentation','Performance review form','Separation checklist and final pay','Personnel file access log','Policy acknowledgment form'];
+function draftText(id){
+ if(id==='epl')return{h:'Section 6. Paid Time Off and Maine Earned Paid Leave',b:[
+  '6.1 Purpose. The Town provides paid time off so employees can rest, handle personal matters and care for themselves and their families. This section also meets Maine\'s Earned Paid Leave law.',
+  '6.2 Who earns it. Every employee of the Town earns paid leave, including part-time and per-diem employees. Volunteers paid only a nominal stipend are not employees and do not earn leave.',
+  '6.3 How much. Employees earn 1 hour of paid leave for every 40 hours worked, up to 40 hours a year. Full-time employees receive their leave under 6.6 instead, which meets or exceeds this amount.',
+  '6.4 When it can be used. Leave can be used once an employee has worked for the Town for 120 days. Employees may use it for any reason.',
+  '6.5 Notice. Employees give reasonable notice, at least 4 hours when they can. In an emergency, illness or other sudden need, notice is given as soon as practical.',
+  '6.6 Full-time staff. Full-time employees earn vacation and sick time under the schedule in Appendix B. Those hours count toward the Earned Paid Leave requirement.',
+  '6.7 Carryover and payout. Up to 40 hours of unused Earned Paid Leave carries into the next year. Payout at separation follows Appendix B.'],
+  note:'Draft wording for the demo. Hour amounts in Appendix B come from the Town\'s current policy at discovery, and the Town attorney reviews the final text.'};
+ if(id==='hours')return{h:'Section 4. Work Hours, Overtime and Compensatory Time',b:[
+  '4.1 Workweek. The Town\'s workweek starts Sunday at 12:00 a.m. and ends Saturday at 11:59 p.m. Department supplements may set a different work period for police.',
+  '4.2 Non-exempt employees. Employees covered by overtime law are paid 1.5 times their regular rate for hours worked over 40 in the workweek, unless a supplement sets a different period that the law allows.',
+  '4.3 Approval. Overtime is approved in advance by the supervisor except in emergencies. Unapproved overtime that is worked is still paid. It is handled as a conduct matter, not by withholding pay.',
+  '4.4 Comp time. Instead of cash, an employee may agree in writing, before the work is done, to receive 1.5 hours of comp time per overtime hour. Balances may not exceed 240 hours (480 for police, fire and EMS staff who do emergency response work), and the Town may set a lower cap. Comp time is paid out at separation.',
+  '4.5 Exempt employees. Positions exempt from overtime are listed in Appendix A. Each one meets both the federal duties test and Maine\'s salary threshold.',
+  '4.6 Recording time. All non-exempt employees record actual time worked in the Town\'s payroll system (TRIO) each workweek.'],
+  note:'Police (Section 13), Fire (14) and EMS (15) supplements cover work periods, the small-department exemption, sleep time and stipends.'};
+ if(id==='pfml')return{h:'Section 7. Family and Medical Leave',b:[
+  '7.1 Maine Paid Family and Medical Leave. Employees may take up to 12 weeks a year of paid family or medical leave under Maine\'s PFML program. Benefits are paid by the State. The Town contributes the required premium and deducts the employee share allowed by law.',
+  '7.2 Job protection. Employees who have worked for the Town for at least 120 days keep their job, or an equal one, while on approved PFML leave. Group health coverage continues on the same terms.',
+  '7.3 Federal FMLA. The Town is covered by the federal FMLA, but employees qualify only when the Town has 50 or more employees within 75 miles. The Town Manager confirms each year whether this applies. Until then, job-protected leave is provided through Section 7.1.',
+  '7.4 How to ask. Employees tell their supervisor or the Town Manager as early as possible and use the PFML notice form. The Town gives the required written notice within 5 business days.',
+  '7.5 Coordination. Accrued paid time off may be used to top up State benefits only as the law allows. Workers\' compensation and ADA accommodation are handled together with leave, so no request falls through the gaps.'],
+  note:'Draft wording for the demo. Notice timelines and top-up rules are checked against the current Maine PFML rules and the Town attorney\'s review before adoption.'};
+ const s=SECS.find(x=>x.id===id);return{h:`Section ${s.n}. ${s.t}`,b:[`Outline: ${s.law.join('; ')}. Written in plain language, in the same format as Sections 4, 6 and 7, during the ${MS.find(m=>m.id===s.ms).t.toLowerCase()} milestone.`],note:'Full text is drafted from the Town\'s current policy during the project. Sections 4, 6 and 7 show the finished style.'}}
+function docFile(ids,title){const parts=ids.map(id=>{const d=draftText(id);return`<h2>${esc(d.h)}</h2>`+d.b.map(p=>`<p>${esc(p)}</p>`).join('')+`<p class=n><i>${esc(d.note)}</i></p>`}).join('');
+ const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:8.5in 11in;margin:1in}body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.35}h1{font-family:Calibri,Arial,sans-serif;font-size:16pt;color:#1d5a7a}h2{font-family:Calibri,Arial,sans-serif;font-size:13pt;color:#1d5a7a;margin-top:14pt}p{margin:0 0 6pt}.n{color:#7a5a10;font-size:9.5pt}</style></head><body><h1>${esc(title)}</h1><p>Town of Gouldsboro, Maine. Working draft prepared by Kalimba LLC. Editable; the Town owns this document and may revise, reuse and share it.</p>${parts}</body></html>`;
+ const blob=new Blob(['\ufeff',html],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=title.replace(/[^A-Za-z0-9]+/g,'_')+'.doc';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* ---------- HR desk ---------- */
+const TYPES={
+ q:{t:'Policy or pay question',we:'Answer in writing with the policy section and the rule behind it',tm:'Nothing unless the answer changes a practice'},
+ hire:{t:'Recruiting, hiring or onboarding',we:'Job description, posting, screening questions, offer letter, I-9 and onboarding checklist',tm:'Approves the posting, interviews, picks the candidate'},
+ leave:{t:'Leave, benefits or workers\' comp',we:'Works out which laws apply, prepares notices, tracks dates, coordinates with MainePERS, MMA and the PFML portal',tm:'Signs notices and approves the leave'},
+ comp:{t:'Complaint or workplace conflict',we:'Intake, first steps to stop any harm, investigation plan or a referral to an independent investigator',tm:'Decides interim steps and the outcome'},
+ disc:{t:'Discipline or separation',we:'Reviews the record against the policy, drafts the letter, final-pay and benefits checklist',tm:'Makes the decision and signs'},
+ rep:{t:'Compliance or reporting',we:'Prepares the filing or posting and checks the deadline',tm:'Signs where required'}};
+const FLAGS=[
+ {id:'prot',t:'Mentions discrimination, harassment or retaliation'},
+ {id:'leave',t:'Employee is on leave, injured, or recently asked for an accommodation'},
+ {id:'term',t:'Could end in termination or unpaid suspension'},
+ {id:'pol',t:'Involves a police officer\'s conduct or certification'},
+ {id:'union',t:'Employee is covered by a union contract'}];
+function route(r){const ty=TYPES[r.type];const counsel=[];
+ if(r.flags.includes('prot'))counsel.push('possible discrimination or retaliation claim');
+ if(r.flags.includes('term'))counsel.push(r.flags.includes('leave')||r.flags.includes('prot')?'termination or unpaid suspension close to protected leave or a complaint':'attorney review before any termination or unpaid suspension is final (pre-termination notice and hearing for employees who can only be dismissed for cause)');
+ if(r.type==='disc'&&r.flags.includes('leave')&&!r.flags.includes('term'))counsel.push('discipline of an employee on leave or with a recent accommodation request (retaliation risk)');
+ if(r.flags.includes('pol')&&(r.type==='disc'||r.type==='comp'))counsel.push('police officer discipline (state certification rules may require reporting)');
+ if(r.flags.includes('union')&&(r.type==='disc'||r.type==='comp'))counsel.push('union contract steps and timelines');
+ const urgent=r.urg==='urgent'||(r.type==='comp'&&r.flags.includes('prot'));
+ const sla=urgent?'Call back within 2 business hours, same-day written next steps':'Written answer by the end of the next business day';
+ return{ty,counsel,urgent,sla}}
+const SEED=[
+ {id:1,who:'EMS Chief',type:'leave',urg:'routine',flags:['leave'],txt:'Part-time EMT asks about paid leave for a new baby in March.',age:'2 days ago',st:'Answered'},
+ {id:2,who:'Police Chief',type:'q',urg:'routine',flags:[],txt:'An officer resigns next week. Does overtime law still apply while the position is vacant?',age:'Yesterday',st:'Answered'},
+ {id:3,who:'Town Manager',type:'hire',urg:'routine',flags:[],txt:'Start recruiting the EMS Director. Need a job description and salary check.',age:'Yesterday',st:'In progress'},
+ {id:4,who:'Treasurer',type:'rep',urg:'routine',flags:[],txt:'Quarterly PFML contribution report and new 2027 wage base.',age:'Today',st:'In progress'}];
+S.reqs=SEED.slice();
+
+/* ---------- Requirements finder: every RFI question, where we answer it ---------- */
+const REQ=[
+ ['1-4','Who does the work, public-safety know-how, how we track law changes','price'],
+ ['5','Discovery and compliance assessment','policy'],['6','Full rewrite of the Personnel Policy','policy'],['7','Police, Fire and EMS supplements','policy'],
+ ['8','Legal topics covered (FLSA, earned leave, PFML, FMLA, ADA, harassment, workers\' comp, records)','people'],['9','Milestones and delivery by June 30, 2027','policy'],
+ ['10','Editable copies the Town owns','policy'],['11-12','Service model; hands-on vs. advice','desk'],['13','Complaints, investigations, discipline, when to call counsel','desk'],
+ ['14','Leave, benefits, workers\' comp, reporting','desk'],['15-16','Response times, backup, coordination without taking over decisions','desk'],
+ ['17-18','Systems (TRIO), data security, records','price'],['19-20','Insurance and contract terms','price'],['21-26','Pricing, FY2028 option, staff counts, extras, total','price'],
+ ['FLSA','Overtime, comp time and stipend checks','ot']];
+
+/* ---------- Pricing (same numbers as our written response) ---------- */
+const FIXED=[['Discovery and written compliance findings',1200],['Full Personnel Policy rewrite (2 revision rounds + attorney round)',2600],['Police, Fire and EMS supplements ($450 each)',1350],['17 standard forms, checklists and processes',800],['Department head training (2 recorded virtual sessions)',600],['Rollout support and employee acknowledgments',350]];
+const FIX=FIXED.reduce((a,r)=>a+r[1],0);
+const RET=595,JAN=240,HR_RATE=85,HRS=6;
+
+/* ---------- Views ---------- */
+function vHome(){const h=heads();
+ $('#v-home').innerHTML=`<div class="card hero"><div><div class="eyebrow">Fractional HR for the Town of Gouldsboro</div>
+ <h2>A modern Personnel Policy by June 30, and an HR desk that answers by the next business day.</h2>
+ <p class="mut">Gouldsboro's 37 people work under four different sets of rules: Town staff, Police, Fire volunteers paid a stipend, and a growing EMS service. This prototype shows how we sort out which rules apply to whom, rewrite the policy around them, and then run day-to-day HR while the Town Manager keeps every employment decision.</p>
+ <button class="btn pri" data-go="people">Start: who works here</button> <button class="btn" data-go="ot">Try the overtime check</button></div>
+ <div class="kpis"><div class="kpi"><b>${h.people}</b><span>people today (12 full-time, 25 part-time)</span></div><div class="kpi"><b>4</b><span>departments, each with its own rules</span></div>
+ <div class="kpi"><b>Jun 18</b><span>final policy set ready to adopt</span></div><div class="kpi"><b>${money(FIX+JAN+RET*5)}</b><span>illustrative total through June 30, 2027</span></div></div></div>
+ <div class="card"><h3>Find each RFI question</h3><p class="small mut">Every question in Section 3 of the RFI, and where this prototype answers it. Our written response answers each one by number.</p>
+ ${REQ.map(r=>`<div class="reqrow"><span class="q">Q${r[0]}</span><span>${r[1]}</span><button data-go="${r[2]}">Open</button></div>`).join('')}</div>`}
+
+function vPeople(){const h=heads();const g=GROUPS.find(x=>x.id===S.grp);
+ const dots=x=>{let s='';const ft=Math.ceil(x.ft+(x.id==='ems'?S.emsAdd:0));for(let i=0;i<ft;i++)s+=`<i title="full-time"></i>`;for(let i=0;i<x.pt;i++)s+=`<i class="${x.vol?'vol':'pt'}" title="${x.vol?'stipend volunteer':'part-time'}"></i>`;return s};
+ $('#v-people').innerHTML=`<div class="grid2"><div class="card"><div class="eyebrow">Step 1</div><h3>Who works here, and which rules follow them</h3>
+ ${GROUPS.map(x=>`<button class="grp ${x.id===S.grp?'on':''}" data-grp="${x.id}" aria-pressed="${x.id===S.grp}"><b>${x.name}</b><small>${f1(x.ft+(x.id==='ems'?S.emsAdd:0))} full-time · ${x.pt} ${x.vol?'stipend volunteers':'part-time'}</small><div class="ppl" aria-hidden="true">${dots(x)}</div></button>`).join('')}
+ <div class="legend"><span><i style="background:#1d5a7a"></i>full-time</span><span><i style="background:#9fc1d3"></i>part-time or per diem</span><span><i style="background:#e8a33a"></i>stipend volunteer</span></div>
+ <label class="fld">EMS growth the Town expects (RFI: up to 7 more full-time): <b id="emsv">+${S.emsAdd}</b><input type="range" min="0" max="7" step="1" value="${S.emsAdd}" id="emsAdd" aria-label="Additional full-time EMS staff"></label>
+ <label class="sw"><input type="checkbox" id="countVol" ${S.countVol?'checked':''}> Count the 9 stipend firefighters as employees for headcount tests (safer until the volunteer test is confirmed)</label></div>
+ <div class="card"><div class="eyebrow">${esc(g.name)}</div><h3>Rules for this group</h3>${grpRules(g).map(r=>`<div class="rule"><b>${r.t}</b><span class="pill">${r.test}</span><p>${r.p}</p><span class="src">${r.src}</span></div>`).join('')}
+ ${g.kind!=='regular'?`<button class="btn" data-go="ot" data-otrole="${g.id}">Run the numbers for ${g.short}</button>`:''}</div></div>
+ <div class="card"><h3>Town-wide tests at ${f1(h.counted)} employees</h3><p class="small mut">Change the EMS slider or the volunteer switch and every test below updates.</p>
+ ${townRules().map(r=>`<div class="rule"><b>${r.t}</b><span class="pill ${r.on?'warn':'ok'}">${r.on?'Applies':'Not reached'} · ${r.test}</span><p>${r.on?r.yes:r.no}</p><span class="src">${r.src}</span></div>`).join('')}</div>`}
+
+function cmpHtml(c){if(c.k!=='police'||c.method.startsWith('Small'))return'';const keep=OT.period;const res=[0,28].map(p=>{OT.period=p;const r=calcOT();return r.ot});OT.period=keep;
+ return `<p class="small" style="margin:6px 0 0"><b>Policy choice for the Town:</b> this schedule costs ${f1(res[0])} overtime hours (${money(res[0]*1.5*OT.rate)}) under a 40-hour week, vs. ${f1(res[1])} hours (${money(res[1]*1.5*OT.rate)}) under a 28-day 7(k) period. Over a year (13 periods like this one) that is ${money(res[0]*1.5*OT.rate*13)} vs. ${money(res[1]*1.5*OT.rate*13)}${res[0]>res[1]?`: adopting a 28-day period would save about ${money((res[0]-res[1])*1.5*OT.rate*13)} a year for this one officer's schedule. We put this comparison in front of the Town Manager with real TRIO hours.`:'.'}</p>`}
+function vOT(){const c=calcOT(),v=volTest();const roles=[['pd','Police'],['fd','Fire (paid)'],['ems','EMS'],['town','Town staff']];
+ const pol=OT.role==='pd';
+ $('#v-ot').innerHTML=`<div class="card"><div class="eyebrow">Step 2</div><h3>Overtime check for one pay period</h3>
+ <div class="seg" role="group" aria-label="Department">${roles.map(r=>`<button class="${OT.role===r[0]?'on':''}" data-otr="${r[0]}" aria-pressed="${OT.role===r[0]}">${r[1]}</button>`).join('')}</div>
+ ${(pol||OT.role==='fd')?`<div class="seg per" role="group" aria-label="Work period">${[0,7,14,28].map(d=>`<button class="${OT.period===d?'on':''}" data-per="${d}" aria-pressed="${OT.period===d}">${d?d+'-day 7(k)':'40-hour week'}</button>`).join('')}</div>${OT.role==='fd'?'<p class="small mut" style="margin:0 0 8px">The period applies only if the stipend fails the volunteer test.</p>':''}`:''}
+ <div class="inp">${OT.hours.map((h,i)=>`<label>Week ${i+1} hours worked<input type="number" min="0" max="120" inputmode="decimal" data-h="${i}" value="${h}"></label>`).join('')}</div>
+ ${pol?`<div class="inp" style="margin-top:8px">${OT.le.map((n,i)=>`<label>Police employees on staff, week ${i+1} (incl. part-time, leave)<input type="number" min="0" max="5" data-le="${i}" value="${n}"></label>`).join('')}</div>`:''}
+ <div class="inp" style="margin-top:8px"><label>Regular hourly rate ($)<input type="number" min="0" step="0.5" id="rate" value="${OT.rate}"></label><label>Comp time balance now (h)<input type="number" min="0" id="bal" value="${OT.bal}"></label></div>
+ <div id="otout"></div></div>
+ <div class="card"><h3>Is the Fire stipend still a volunteer stipend?</h3><p class="small mut">If the twice-a-year stipend is more than a nominal fee, the 9 firefighters become employees for overtime and minimum wage, and the Fire exemption above can fall away. The federal rule treats a fee as nominal when it is no more than about 20% of what the Town would pay to hire someone for the same work.</p>
+ <div class="inp"><label>Stipend per payment ($)<input type="number" min="0" id="vs" value="${OT.vol.stip}"></label><label>Payments a year<input type="number" min="0" max="12" id="vp" value="${OT.vol.pay}"></label><label>Hours of calls and training a year<input type="number" min="0" id="vh" value="${OT.vol.hrs}"></label><label>Hourly pay for a hired firefighter ($)<input type="number" min="0" id="vw" value="${OT.vol.wage}"></label></div>
+ <div id="volout"></div></div>`;
+ paintOT()}
+function paintOT(){const c=calcOT(),v=volTest();
+ const wk=`<div class="wk"><span class="h"></span>${c.weeks.map(w=>`<span class="h">Week ${w.i+1}</span>`).join('')}<span class="h">Hours</span>${c.weeks.map(w=>`<span class="c ${w.ex?'ex':(w.ot>0?'ot':'')}">${f1(w.h)}</span>`).join('')}
+ <span class="h">Overtime</span>${c.weeks.map(w=>`<span class="c ${w.ex?'ex':''}">${w.ex?'exempt':w.ot===null?'counted in total':f1(w.ot)}</span>`).join('')}</div>`;
+ $('#otout').innerHTML=`${wk}<div class="res"><span class="pill">${esc(c.method)}</span><b class="big">${f1(c.ot)} overtime hours</b>
+ <div>${c.ot>0?`Paid as cash: <b>${money(c.pay)}</b> (1.5 × ${money(OT.rate)}). Or banked as comp time: <b>${f1(c.bank)} h</b>${c.paidOver>0?`, but only ${f1(c.banked)} h fit under the ${c.cap}-hour cap, so ${f1(c.paidOver)} overtime hours must be paid in cash`:` (balance becomes ${f1(OT.bal+c.bank)} of ${c.cap} h)`}.`:'Nothing owed for this period.'}</div>
+ <p class="small" style="margin:8px 0 0">${esc(c.note)}</p>${c.over>0?`<p class="small" style="margin:6px 0 0;color:#b22c2c"><b>Balance already exceeds the ${c.cap}-hour legal cap by ${f1(c.over)} h:</b> the excess must be paid out in cash now.</p>`:''}${cmpHtml(c)}</div>`;
+ $('#volout').innerHTML=v.na?`<div class="res"><span class="pill">n/a</span><b class="big">Enter hours and hired pay</b><div>The test compares the stipend with what the Town would pay for the same hours.</div></div>`:`<div class="res"><span class="pill ${v.ok?'ok':'bad'}">${v.ok?'Nominal: still a volunteer':'Too high: looks like wages'}</span>
+ <b class="big">${f1(v.pct)}% of hired pay</b><div>Stipend total ${money(v.total)} a year vs. ${money(v.would)} the Town would pay for ${f1(OT.vol.hrs)} hours. Limit about ${money(v.lim)}.</div>
+ <p class="small" style="margin:8px 0 0">${v.ok?'Keep the stipend flat (not per call) and written down, and check again whenever it changes.':`Options for the Town: lower or restructure the stipend, or treat these firefighters as part-time employees with overtime and leave rules (the Fire overtime result above now uses the fire rule). Holding the stipend at the 20% limit means about ${money(v.lim/Math.max(1,OT.vol.pay))} per payment.`}</p></div>`}
+
+function vPolicy(){const d=draftText(S.sec);const s=SECS.find(x=>x.id===S.sec);
+ $('#v-policy').innerHTML=`<div class="card"><div class="eyebrow">Step 3</div><h3>From today's policy to an adopted, editable set by June 30</h3>
+ ${MS.map(m=>`<div class="ms"><b>${m.d}</b><div><b style="color:var(--ink)">${m.t}</b><div class="small mut">${m.p}</div><div class="gbar" aria-hidden="true"><i style="left:${m.a/23*100}%;width:${(m.b-m.a)/23*100}%"></i></div></div></div>`).join('')}
+ <p class="small mut">Bars run from January 20 to June 30, 2027 (23 weeks). Town staff time: about 10 hours for the Town Manager and 3 to 4 hours per department head over the whole project.</p></div>
+ <div class="grid2"><div class="card"><h3>New policy, section by section</h3>
+ ${SECS.map(x=>`<button class="sec ${x.id===S.sec?'on':''}" data-sec="${x.id}" aria-pressed="${x.id===S.sec}"><span class="n">${x.n}</span><span>${x.t}${x.draft?' <span class="pill ok">sample text</span>':''}<small>${x.law.join(' · ')}</small></span><span class="pill">${MS.find(m=>m.id===x.ms).d}</span></button>`).join('')}</div>
+ <div class="card"><div class="row sb"><h3 style="margin:0">${esc(d.h)}</h3><button class="btn" id="dl1">${s.draft?'Download this section (Word)':'Download outline (Word)'}</button></div>
+ <div class="doc" id="docv"><h4>${esc(d.h)}</h4>${d.b.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="note">${esc(d.note)}</div></div>
+ <button class="btn" id="dlall">Download the sample policy (Word, sections 4, 6, 7)</button>
+ <h4>Standard forms and checklists (Q9, Q12)</h4><div>${FORMS.map(f=>`<span class="tag">${f}</span>`).join('')}</div>
+ <p class="small mut">The Town owns every document, gets editable Word files, and can revise, reuse and share them with its attorney or any future provider at no charge (Q10).</p></div></div>`}
+
+function vDesk(){
+ $('#v-desk').innerHTML=`<div class="grid2"><div class="card"><div class="eyebrow">Step 4</div><h3>Send the HR desk a request</h3>
+ <label class="fld">From<select id="rwho"><option>Town Manager</option><option>Police Chief</option><option>Fire Chief</option><option>EMS Chief</option><option>Treasurer</option><option>Public Works</option></select></label>
+ <label class="fld">What is it about<select id="rtype">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.t}</option>`).join('')}</select></label>
+ <div class="seg" role="group" aria-label="Urgency"><button class="on" data-urg="routine">Routine</button><button data-urg="urgent">Urgent</button></div>
+ <div>${FLAGS.map(f=>`<label class="chk"><input type="checkbox" value="${f.id}" class="rf"> ${f.t}</label>`).join('')}</div>
+ <label class="fld">Short description<input type="text" id="rtxt" class="nin" maxlength="160" placeholder="e.g. Officer complaint about a supervisor's comments"></label>
+ <div id="rprev"></div><button class="btn pri" id="rsend">Send to the HR desk</button></div>
+ <div class="card"><h3>This month's requests</h3><div id="queue"></div>
+ <p class="small mut">Routine requests: written answer by the end of the next business day. Urgent: call back within 2 business hours. One named HR consultant plus a named backup, so there is no gap during vacations (Q15).</p></div></div>
+ <div class="card"><h3>Who does what (Q12, Q16)</h3><div class="lane"><div><b>We do hands-on</b>Job descriptions, postings, offer letters, I-9 checks, onboarding and separation checklists, leave notices, PFML reports, employee file audits, training.</div>
+ <div class="tm"><b>Town Manager decides</b>Who is hired, disciplined or let go, pay changes, policy adoption with the Select Board. We never contact employees about discipline without the Town Manager's say-so.</div>
+ <div class="cn"><b>Town attorney</b>Brought in early whenever a matter could become a legal claim. The desk flags it automatically (try the boxes on the left).</div></div></div>`;
+ paintDesk()}
+let URG='routine';
+function curReq(){return{who:$('#rwho').value,type:$('#rtype').value,urg:URG,flags:$$('.rf:checked').map(x=>x.value),txt:$('#rtxt').value.trim()}}
+function routeHtml(r){const o=route(r);return`<div class="lane"><div><b>Kalimba</b>${esc(o.ty.we)}</div><div class="tm"><b>Town Manager</b>${esc(o.ty.tm)}</div><div class="cn"><b>Town attorney</b>${o.counsel.length?'Recommended now: '+esc(o.counsel.join('; ')):'Not needed at this stage'}</div></div>
+ <div class="small" style="margin-top:6px"><span class="pill ${o.urgent?'bad':''}">${o.urgent?'Urgent':'Routine'}</span> ${esc(o.sla)}</div>`}
+function paintDesk(){if(!$('#rprev'))return;$('#rprev').innerHTML=routeHtml(curReq());
+ $('#queue').innerHTML=S.reqs.map(r=>`<div class="tk ${r.fresh?'new':''}"><div class="row"><b>${esc(r.who)}</b><span class="pill">${esc(TYPES[r.type].t)}</span><span class="pill ${r.st==='Answered'?'ok':'warn'}">${r.st}</span><span class="small mut">${r.age}</span></div><p>${esc(r.txt)}</p>${r.fresh?routeHtml(r):''}</div>`).join('');S.reqs.forEach(r=>r.fresh=false)}
+
+function vPrice(){const extra=+(S.extraH||0);const tot=FIX+JAN+RET*5+extra*HR_RATE;
+ $('#v-price').innerHTML=`<div class="grid2"><div class="card"><div class="eyebrow">Step 5</div><h3>Price (Q21-Q26)</h3>
+ <div class="tbl" style="max-height:none"><table class="pr" style="min-width:0"><thead><tr><th>Fixed-fee policy project</th><th>Price</th></tr></thead><tbody>${FIXED.map(r=>`<tr><td>${r[0]}</td><td>${money(r[1])}</td></tr>`).join('')}<tr class="tot"><td>Fixed fee, by milestone</td><td>${money(FIX)}</td></tr></tbody></table></div>
+ <div class="tbl" style="max-height:none;margin-top:10px"><table class="pr" style="min-width:0"><thead><tr><th>Ongoing HR desk to June 30, 2027</th><th>Price</th></tr></thead><tbody>
+ <tr><td>January 20-31 (partial month)</td><td>${money(JAN)}</td></tr><tr><td>February to June: ${money(RET)} a month, ${HRS} hours included</td><td>${money(RET*5)}</td></tr>
+ <tr><td>Extra hours above the included ones, at ${money(HR_RATE)}/h: <input type="number" id="xh" min="0" max="200" value="${extra}" style="width:70px" aria-label="Extra hours"> h</td><td>${money(extra*HR_RATE)}</td></tr>
+ <tr class="tot"><td>Illustrative total through June 30, 2027</td><td>${money(tot)}</td></tr></tbody></table></div>
+ <p class="small mut">FY2028 option: ${money(RET)} a month (${money(RET*12)} a year), same ${HRS} included hours, rate held for FY2028. The price does not change with full-time, part-time, per-diem or stipend status, or with the planned EMS hires, up to 60 people on payroll (Q24).</p></div>
+ <div class="card"><h3>Systems, security and terms (Q17-Q20)</h3>
+ <div class="rule"><b>No new software to buy</b><p>We work from TRIO reports and exports the Town already produces. Documents live in a Town-owned shared folder, or in our encrypted workspace if the Town prefers. No implementation cost.</p></div>
+ <div class="rule"><b>Personnel data</b><p>Multi-factor sign-in, access limited to the two named consultants, encryption at rest and in transit, no personnel data in email attachments, notice to the Town within 24 hours of any suspected breach, records returned and deleted at the end of the contract with written confirmation.</p></div>
+ <div class="rule"><b>Public records</b><p>Personnel records are handled as confidential under 30-A M.R.S. §2702. Records requests go to the Town; we never release records ourselves.</p></div>
+ <div class="rule"><b>Insurance</b><p>Professional liability and cyber liability of $1,000,000 each, plus general liability, with certificates delivered before the start date.</p></div>
+ <div class="rule"><b>Contract</b><p>Maine law, Town owns all work product, 30-day termination for convenience by either side, 30 days of transition help at no charge, no auto-renewal, rates fixed through June 30, 2028.</p></div></div></div><div class="card"><h3>Who does the work (Q1, Q3, Q4)</h3>
+ <div class="rule"><b>Engagement lead: Tigh Eckard, CEO, Kalimba LLC</b><p>Single accountable contact for the Town Manager: schedule, quality, documents, systems and data security. Founded Ulio and led it as CEO through its sale.</p></div>
+ <div class="rule"><b>Senior HR consultant (key personnel)</b><p>SHRM-SCP or SPHR, 10+ years of HR practice including Maine municipal or public-safety employers (police, fire, EMS). Writes the policy and supplements and staffs the desk. Named before signing; the Town approves.</p></div>
+ <div class="rule"><b>Backup HR consultant</b><p>SHRM-CP/PHR or equal, covers vacations and urgent calls so there is never a gap.</p></div>
+ <div class="rule"><b>Tracking law changes (Q4)</b><p>Maine DOL, Maine PFML, Maine Municipal Association and federal DOL updates reviewed monthly; a short written note to the Town Manager when something changes what the Town must do, with the policy edit attached.</p></div></div>`}
+
+const VIEWS={home:vHome,people:vPeople,ot:vOT,policy:vPolicy,desk:vDesk,price:vPrice};
+function go(t){if(!VIEWS[t])t='home';{const el=$('#toast');el&&el.classList.remove('on')}S.tab=t;$$('.tabbar button').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+ $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));VIEWS[t]();if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);scrollTo({top:0})}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){go(t.dataset.tab);return}
+ if(t.dataset.go){if(t.dataset.otrole){OT.role=t.dataset.otrole}go(t.dataset.go);return}
+ if(t.dataset.grp){S.grp=t.dataset.grp;vPeople();if(innerWidth<860)$('#v-people .grid2 .card:nth-child(2)').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.dataset.otr){OT.role=t.dataset.otr;vOT();return}
+ if(t.dataset.per){OT.period=+t.dataset.per;vOT();return}
+ if(t.dataset.sec){S.sec=t.dataset.sec;vPolicy();if(innerWidth<860)$('#docv').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(t.id==='dl1'){docFile([S.sec],'Gouldsboro Personnel Policy - '+draftText(S.sec).h);toast('Word file downloaded');return}
+ if(t.id==='dlall'){docFile(['hours','epl','pfml'],'Gouldsboro Personnel Policy - sample sections');toast('Word file downloaded');return}
+ if(t.dataset.urg){URG=t.dataset.urg;$$('[data-urg]').forEach(b=>{b.classList.toggle('on',b===t);b.setAttribute('aria-pressed',b===t)});paintDesk();return}
+ if(t.id==='rsend'){const r=curReq();if(!r.txt){r.txt=TYPES[r.type].t+' (no description given)'}
+  S.reqs.unshift(Object.assign(r,{id:Date.now(),age:'Just now',st:'New',fresh:true}));$('#rtxt').value='';$$('.rf').forEach(x=>x.checked=false);paintDesk();toast('Request logged and routed');
+  if(innerWidth<860)$('#queue').scrollIntoView({behavior:'smooth',block:'start'});return}
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='emsAdd'){S.emsAdd=+t.value;vPeople();const s=$('#emsAdd');s&&s.focus();return}
+ if(t.dataset.h!==undefined){const v=Math.max(0,Math.min(120,+t.value||0));OT.hours[+t.dataset.h]=v;if(+t.value>120||+t.value<0)t.value=v;paintOT();return}
+ if(t.dataset.le!==undefined){const v=Math.max(0,Math.min(5,+t.value||0));OT.le[+t.dataset.le]=v;if(+t.value>5||+t.value<0)t.value=v;paintOT();return}
+ if(t.id==='rate'){OT.rate=Math.max(0,+t.value||0);paintOT();return}
+ if(t.id==='bal'){OT.bal=Math.max(0,+t.value||0);paintOT();return}
+ const vm={vs:'stip',vp:'pay',vh:'hrs',vw:'wage'};if(vm[t.id]){OT.vol[vm[t.id]]=Math.max(0,+t.value||0);if(OT.role==='fd'){const f=document.activeElement&&document.activeElement.id;paintOT()}else paintOT();return}
+ if(t.id==='xh'){S.extraH=Math.max(0,Math.min(200,+t.value||0));const p=t.selectionStart;vPrice();const n=$('#xh');n.focus();return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='countVol'){S.countVol=t.checked;vPeople();return}
+ if(t.id==='rtype'||t.id==='rwho'||t.classList.contains('rf')){paintDesk()}});
+document.addEventListener('keyup',e=>{if(e.target.id==='rtxt')return});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+
+/* ---------- intro story ---------- */
+const STORY=[
+ 'Gouldsboro runs on 37 people: Town office and public works, Police, Fire and EMS. Twelve are full-time; twenty-five are part-time, per diem or volunteers paid a small stipend.',
+ 'Each group falls under different rules. Police overtime depends on how many police employees are on staff that week (leave and part-time count), the Fire stipend has to stay small, and EMS follows the 40-hour rule. Maine\'s new paid family leave touches everyone.',
+ 'Today the Town Manager carries all of this on top of running the Town, and the Personnel Policy needs a full modernization to keep up.',
+ 'We rewrite the policy from the ground up, with short Police, Fire and EMS supplements, each rule tied to the law behind it, ready to adopt by June 30.',
+ 'Then we stay on as the Town\'s HR desk: a named consultant, answers by the next business day, and the Town Manager keeps every employment decision.'];
+function intro(){
+ const box=$('#intro'),cap=$('#icap'),cv=$('#icv'),ctx=cv.getContext('2d');
+ const ppl=[];GROUPS.forEach((g,gi)=>{const ft=Math.ceil(g.ft);for(let i=0;i<ft+g.pt;i++)ppl.push({gi,i,ft:i<ft,vol:g.vol&&i>=ft})});
+ const TAGS=[['40-hour week','comp time 240 h'],['fewer than 5 on staff?','171 h in 28 days'],['stipend under 20%?','volunteer test'],['40-hour week','comp time 480 h']];
+ let step=-1,t0=0,raf=0,nav;
+ function size(){const r=box.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
+ size();addEventListener('resize',size);
+ function cl(gi,w,h,port){const cols=port?2:4;const ax=w*.06,ay=h*(port?.08:.2),aw=w*.92,ah=h*(port?.44:.46);const c=gi%cols,r=Math.floor(gi/cols),rows=Math.ceil(4/cols);return{x:ax+aw*(c+.5)/cols,y:ay+ah*(r+.5)/rows,cw:aw/cols,ch:ah/rows}}
+ function person(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y-r*.95,r*.72,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(x,y+r*.8,r,r*.85,0,Math.PI,0);ctx.fill()}
+ function draw(now){const w=cv.width,h=cv.height,s=devicePixelRatio,k=Math.min(1,(now-t0)/1400),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,port=h>w*1.1;
+  ctx.clearRect(0,0,w,h);ctx.textAlign='center';
+  const r=(port?5:13)*s;const ext=gi=>{const g=GROUPS[gi],per=port?5:6;return Math.ceil((Math.ceil(g.ft)+g.pt)/per)*r*2.7*1.2/2};
+  if(step<=2){ppl.forEach((p,n)=>{const c=cl(p.gi,w,h,port),g=GROUPS[p.gi];const per=port?5:6,gap=r*2.7;const cnt=Math.ceil(g.ft)+g.pt;const rows=Math.ceil(cnt/per);
+    const x=c.x+((p.i%per)-(per-1)/2)*gap,y=c.y+(Math.floor(p.i/per)-(rows-1)/2)*gap*1.2;
+    let a=step===0?Math.min(1,e*1.6-(n/ppl.length)*.6):1;a=Math.max(0,a);ctx.globalAlpha=step===2?.18:a;
+    person(x,y+(step===0?(1-a)*10*s:0),r,p.vol?'#e8a33a':p.ft?g.col:'#9fc1d3')});
+   ctx.globalAlpha=step===2?.18:1;GROUPS.forEach((g,gi)=>{const c=cl(gi,w,h,port);ctx.fillStyle=g.col;ctx.font=`700 ${(port?12:14)*s}px system-ui`;ctx.fillText(g.short,c.x,c.y-ext(gi)-r*1.6);
+    if(step===1){const a=e;ctx.globalAlpha=step===2?.5:a;TAGS[gi].forEach((t,j)=>{ctx.font=`600 ${(port?10:12)*s}px system-ui`;const tw=ctx.measureText(t).width+14*s,ty=c.y+ext(gi)+r*1.2+(port?10:14)*s+j*(port?18:22)*s;
+     ctx.fillStyle='#fff';ctx.strokeStyle=g.col;ctx.lineWidth=1.5*s;ctx.beginPath();ctx.roundRect(c.x-tw/2,ty-13*s,tw,19*s,9*s);ctx.fill();ctx.stroke();ctx.fillStyle=g.col;ctx.fillText(t,c.x,ty+1*s)});ctx.globalAlpha=1}});
+   if(step===2){const a=e,cx=w/2,cy=h*(port?.36:.34),dw=Math.min(w*.5,260*s),dh=dw*1.25;ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.strokeStyle='#b9c4cf';ctx.lineWidth=2*s;ctx.beginPath();ctx.roundRect(cx-dw/2,cy-dh/2,dw,dh,8*s);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#8a99a8';ctx.font=`700 ${13*s}px system-ui`;ctx.fillText('Personnel Policy',cx,cy-dh/2+26*s);for(let i=0;i<9;i++){ctx.fillStyle='#dfe5eb';ctx.fillRect(cx-dw*.38,cy-dh/2+44*s+i*dh*.075,dw*(.76-((i*37)%5)*.06),5*s)}
+    ctx.save();ctx.translate(cx,cy+dh*.18);ctx.rotate(-.18);ctx.strokeStyle='#d64545';ctx.lineWidth=3*s;ctx.globalAlpha=a*.85;ctx.strokeRect(-dw*.36,-18*s,dw*.72,36*s);ctx.fillStyle='#d64545';ctx.font=`800 ${15*s}px system-ui`;ctx.fillText('NEEDS UPDATE',0,6*s);ctx.restore();ctx.globalAlpha=1}}
+  if(step===3){const cx=w/2,cy=h*(port?.36:.36),dw=Math.min(w*.26,170*s),dh=dw*1.3;const docs=[['Personnel Policy','#1d5a7a'],['Police','#3b4f8a'],['Fire','#c0512b'],['EMS','#2f8f6e']];
+   docs.forEach((d,i)=>{const tx=port?cx+(i%2-.5)*dw*1.2:cx+(i-1.5)*dw*1.22,ty=port?cy+(Math.floor(i/2)-.5)*dh*1.12:cy;const p=Math.max(0,Math.min(1,e*1.6-i*.2));const x=cx+(tx-cx)*p,y=cy+(ty-cy)*p;
+    ctx.globalAlpha=Math.max(.15,p);ctx.fillStyle='#fff';ctx.strokeStyle=d[1];ctx.lineWidth=2*s;ctx.beginPath();ctx.roundRect(x-dw/2,y-dh/2,dw,dh,8*s);ctx.fill();ctx.stroke();ctx.fillStyle=d[1];ctx.fillRect(x-dw/2,y-dh/2,dw,6*s);
+    ctx.font=`700 ${(port?11:12.5)*s}px system-ui`;ctx.fillText(d[0],x,y-dh/2+26*s);for(let j=0;j<6;j++){ctx.fillStyle='#e3e9ef';ctx.fillRect(x-dw*.36,y-dh/2+40*s+j*dh*.09,dw*.72*(j%3?1:.7),4.5*s)}
+    ctx.fillStyle='#2f8f6e';ctx.font=`800 ${14*s}px system-ui`;if(p>=1)ctx.fillText('✓',x+dw*.34,y+dh*.42)});ctx.globalAlpha=1;
+   ctx.fillStyle='#41556b';ctx.font=`${(port?11:13)*s}px system-ui`;ctx.fillText('editable Word files the Town owns · ready June 18, adopted by June 30',w/2,h*(port?.66:.62),w*.92)}
+  if(step===4){const cx=w/2,cy=h*(port?.34:.34);const rad=Math.min(w,h)*.08;const nodes=[['Town Manager','decides',0],['HR desk','answers next business day',1],['Town attorney','early, when a claim is possible',2]];
+   const pos=nodes.map((n,i)=>port?{x:w*.3,y:cy-h*.14+i*h*.15}:{x:cx+(i-1)*w*.26,y:cy});
+   ctx.strokeStyle='#b9c4cf';ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(pos[0].x,pos[0].y);ctx.lineTo(pos[1].x,pos[1].y);ctx.lineTo(pos[2].x,pos[2].y);ctx.stroke();
+   const T=(now-t0)/1000;for(let q=0;q<4;q++){const to=q===3?2:0;const u=((T*.45+q/4)%1);const x=pos[1].x+(pos[to].x-pos[1].x)*u,y=pos[1].y+(pos[to].y-pos[1].y)*u;ctx.fillStyle=to?'#c08a2b':'#e8a33a';ctx.beginPath();ctx.roundRect(x-9*s,y-6*s,18*s,12*s,2*s);ctx.fill()}
+   nodes.forEach((n,i)=>{const p=pos[i];ctx.globalAlpha=Math.min(1,e*1.5);ctx.fillStyle=['#1d5a7a','#2f8f6e','#c08a2b'][i];ctx.beginPath();ctx.arc(p.x,p.y,rad*.62,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`800 ${(port?11:13)*s}px system-ui`;ctx.fillText(['TM','HR','LAW'][i],p.x,p.y+4*s);
+    ctx.fillStyle='#16202c';ctx.font=`700 ${(port?12:14)*s}px system-ui`;ctx.textAlign=port?'left':'center';const lx=port?p.x+rad*.8:p.x,ly=port?p.y-2*s:p.y+rad*.62+20*s;ctx.fillText(n[0],lx,ly);ctx.fillStyle='#5c6b7b';ctx.font=`${(port?10.5:12)*s}px system-ui`;ctx.fillText(n[1],lx,ly+16*s);ctx.textAlign='center'});ctx.globalAlpha=1}
+  if(k<1||step===4)raf=requestAnimationFrame(draw);else if(nav)nav.done()}
+ function play(i){step=i;t0=performance.now();cap.textContent=STORY[i];cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);nav.at(i);if(i===4)setTimeout(()=>nav.done(),1500)}
+ function close(){cancelAnimationFrame(raf);box.classList.add('off');setTimeout(()=>box.remove(),400);nav&&nav.destroy();go(location.hash.slice(1))}
+ nav=StepNav({mount:$('#inav'),count:STORY.length,go:play,finish:close,skip:close,text:i=>STORY[i],skipButton:true,tap:cap,theme:'light',accent:'#1d5a7a',lastLabel:'Open demo'});
+ $('#ititle').textContent=innerWidth<600?'Town of Gouldsboro · Fractional HR':'Town of Gouldsboro, Maine · Fractional HR Services';
+ play(0)}
+
+const qs=new URLSearchParams(location.search);
+if(qs.has('nointro')||!window.StepNav){$('#intro').remove();go(location.hash.slice(1))}else intro();
+window.__demo={S,OT,calcOT,volTest,route,townRules,go};
+})();
+</script>
+</body>
+</html>
