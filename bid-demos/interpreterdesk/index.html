@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Interpreter Desk | Tucson City Court interpreter scheduling | Kalimba</title>
+<style>
+:root{--ink:#16212e;--mut:#5b6876;--line:#d9dfe6;--bg:#f4f1ea;--card:#fff;--pri:#1f4e79;--acc:#b5542b;--ok:#2e7d4f;--warn:#a5361f}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;padding-bottom:84px}
+#ld{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:99;transition:opacity .4s}#ld.off{opacity:0;pointer-events:none}
+header{background:var(--pri);color:#fff;padding:14px 18px 12px}header .t{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1100px;margin:0 auto}
+header h1{font-size:18px;margin:0}header p{margin:2px 0 0;font-size:12.5px;opacity:.85}.samp{font-size:11px;background:rgba(255,255,255,.16);padding:3px 8px;border-radius:6px;white-space:nowrap}
+#replay{font:inherit;font-size:13px;background:#fff;color:var(--pri);border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpis b{font-size:22px;display:block}.kpis span{font-size:12.5px;color:var(--mut)}
+.pane{display:none}.pane.on{display:block}
+#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sess{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:var(--ink);min-height:96px}
+.sess.open{border-left-color:var(--acc);background:#fff8f3}.sess.cancelled{opacity:.55;border-left-color:#999}.sess .sl{font-size:12px;color:var(--mut)}.sess em{font-style:normal;background:#eef2f7;border-radius:5px;padding:0 5px;font-size:11px}
+.sess .sm{font-size:12.5px;color:var(--mut)}.sess .who{font-weight:700;font-size:13.5px;margin-top:3px}.sess.open .who{color:var(--acc)}
+.hl{outline:3px solid var(--acc);outline-offset:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.card h4{margin:0 0 8px;font-size:15px}.card h4 em{font-style:normal;font-weight:400;color:var(--mut);font-size:12.5px}
+.ohead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.clock{text-align:right;font-size:12px;color:var(--mut)}.clock b{color:var(--ink);font-size:13.5px}
+.pill{background:var(--pri);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}
+.rulebox{background:#eef3f8;border:1px solid #cfdbe8;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:13.5px}
+.big{font-size:15.5px;margin:10px 0}.mut{color:var(--mut)}.sm{font-size:12.5px}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.warn{background:var(--warn);color:#fff;border-color:var(--warn)}.btn.ghost{background:transparent}.btn.warnt{color:var(--warn);border-color:#e7c1b8}.btn.sm{font-size:13px;padding:8px 10px;min-height:40px}
+details summary{cursor:pointer;color:var(--pri);font-weight:600;margin-top:6px}
+ol.q{margin:0;padding-left:0;list-style:none;columns:2;column-gap:16px}ol.q li{padding:5px 0;border-bottom:1px solid #eef0f3;break-inside:avoid;font-size:14px}ol.q li.done{color:#98a1ab;text-decoration:line-through}ol.q li.cur{font-weight:700;color:var(--acc)}ol.q em{font-style:normal;font-size:11.5px;color:var(--mut)}
+#log{list-style:none;margin:0;padding:0}.lg{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;font-size:13.5px}.lg .t{color:var(--mut);font-size:12.5px}.lg.fill{background:#f0f8f3}.lg.block{background:#fdf1ee}.lg.skip{background:#fff8e6}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.kp div{background:#f6f8fa;border-radius:10px;padding:8px}.kp b{font-size:20px;display:block}.kp span{font-size:12px;color:var(--mut)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{background:#f6f8fa}td:not(:first-child),th:not(:first-child){text-align:right}tr.own td{background:#fff8e6}
+ul.chk,ul.plain{margin:0;padding-left:0;list-style:none}ul.chk li{padding:7px 0;border-bottom:1px solid #eef0f3}ul.chk input{width:18px;height:18px;vertical-align:-3px;margin-right:6px}ul.plain li{padding:6px 0 6px 14px;position:relative;border-bottom:1px solid #eef0f3}ul.plain li:before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:var(--pri)}
+.empty{padding:16px;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{font:inherit;font-size:12px;font-weight:600;border:0;background:none;padding:10px 2px 12px;color:var(--mut);cursor:pointer;min-height:54px}.tabs button.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
+#sheet{position:fixed;inset:0;background:rgba(10,20,30,.45);display:none;align-items:flex-end;justify-content:center;z-index:40}#sheet.on{display:flex}#sheet .in{background:#fff;border-radius:16px 16px 0 0;padding:16px 18px 24px;width:min(640px,100%);max-height:85vh;overflow:auto}#sheet h3{margin:0 0 2px}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ok);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;transition:.25s;z-index:50;max-width:92vw;pointer-events:none}.toast.on{opacity:1;transform:translateX(-50%)}.toast.bad{background:var(--warn)}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(640px,94vw);background:#fff;border:2px solid var(--pri);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:none;z-index:30}#cap.on{display:block}#capt{font-size:16px;font-weight:600;margin:0;text-align:center}
+body.story main{padding-bottom:200px}
+@media(max-width:640px){#cap .snav{flex-wrap:wrap;gap:6px}#cap .snav button{padding:0 10px}#cap{bottom:62px;padding:10px}#capt{font-size:15px}table{font-size:12px}th,td{padding:5px 4px}.tw table{min-width:340px}body.story main{padding-bottom:260px}header h1{font-size:16px}.samp{display:none}.kpis b{font-size:19px}ol.q{columns:1}.lg{grid-template-columns:1fr;gap:2px}#board{grid-template-columns:1fr}.tabs button{font-size:11px}}
+</style>
+</head>
+<body>
+<div id="ld"><div>Loading Interpreter Desk&hellip;</div></div>
+<header><div class="t"><div><h1>Interpreter Desk &middot; Tucson City Court</h1><p>Interpreter scheduling concept by Kalimba &middot; rules from Scope of Work 3.1-3.6</p></div><span class="samp">Sample names and sessions</span><button id="replay">Replay story</button></div></header>
+<main>
+<div class="kpis"><div><b id="kpiMtd">0%</b><span>month-to-date coverage (standard 98%)</span></div><div><b id="kpiCov">0</b><span>upcoming sessions staffed</span></div><div><b id="kpiOpen">0</b><span>still need an interpreter</span></div></div>
+<section class="pane on" id="p-board"><div id="board"></div></section>
+<section class="pane" id="p-offers"><div id="offer"></div></section>
+<section class="pane" id="p-rot"><div id="rot"></div></section>
+<section class="pane" id="p-log"><div class="card"><h4>Offer and call log</h4><ul id="log"></ul></div></section>
+<section class="pane" id="p-rep"><div id="rep"></div></section>
+<section class="pane" id="p-onb"><div id="onb"></div></section>
+</main>
+<nav class="tabs"><button data-t="board" class="on">Board</button><button data-t="offers">Offers</button><button data-t="rot">Rotation</button><button data-t="log">Log</button><button data-t="rep">Report</button><button data-t="onb">Onboarding</button></nav>
+<div id="cap"><p id="capt"></p><div id="capnav"></div></div>
+<div id="sheet"><div class="in"></div></div>
+<div class="toast" id="toast"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>/* Interpreter Desk: rotation engine for Tucson City Court interpreter scheduling (sample data). v2 after gate round 1. */
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const ROSTER={
+  Spanish:['Jorge Salas','Luis Herrera','Ana Robles','Marisol Vega','Daniel Ortiz','Carmen Ruiz','Elena Castro','Ramon Duarte'],
+  ASL:['Kim Becker','Tom Alvarez','Rhea Patel'],
+  CART:['Lena Fox','Sam Hughes'],
+  Arabic:['Rania Saleh','Omar Haddad','Samir Aziz'],
+  Vietnamese:['Thu Nguyen','Minh Tran'],
+  Somali:['Abdi Warsame']
+};
+const LUL=['Arabic','Vietnamese','Somali'];
+const COORD_TEAM=['Daniel Ortiz'];
+const NO_JAIL=['Ramon Duarte'];
+const ONB_STEPS=['English skill check','Language skill check','Orientation: court process, facility, dress code, etiquette, hearing protocols','Interpreter Code of Conduct signed (copy kept)','Training log entry'];
+let onb={}, rot={}, log=[], skips=[], stats={}, OFFER=null;
+const BUS_START=8, BUS_END=17;
+function stat(n){return stats[n]||(stats[n]={offers:0,acc:0,dec:0,nr:0,hours:0});}
+function onboarded(n){return !onb[n]||onb[n].every(Boolean);}
+
+const BASE=new Date(2027,0,11,7,0);
+let NOW=new Date(BASE);
+function fmt(d){return d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});}
+function fmtS(d){return d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+function fmtT(d){return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}
+function setNow(t){if(t>NOW)NOW=new Date(t);}
+function addMin(d,m){return new Date(d.getTime()+m*60000);}
+function addBusinessHours(d,h){
+  let t=new Date(d), left=h*60;
+  while(left>0){
+    const day=t.getDay(), hr=t.getHours()+t.getMinutes()/60;
+    if(day===0||day===6||hr>=BUS_END){t.setDate(t.getDate()+1);t.setHours(BUS_START,0,0,0);continue;}
+    if(hr<BUS_START){t.setHours(BUS_START,0,0,0);continue;}
+    const room=(BUS_END-hr)*60, use=Math.min(room,left); t=addMin(t,use); left-=use;
+  }
+  return t;
+}
+function rule(lead){
+  if(lead>72) return {band:'72h+',method:'Email offer',window:'4 business hours',code:'3.3.B.1',calc:t=>addBusinessHours(t,4),onlyAcceptorMoves:false,ch:'email'};
+  if(lead>=24) return {band:'24-72h',method:'Email + scripted call',window:'2 hours',code:'3.3.B.2',calc:t=>addMin(t,120),onlyAcceptorMoves:false,ch:'email + call'};
+  return {band:'<24h',method:'Calls in rotation order; first to accept',window:'1 hour, then one email to all qualified',code:'3.3.B.3',calc:t=>addMin(t,60),onlyAcceptorMoves:true,ch:'call'};
+}
+function sendTime(t,band,start){ // when an offer may actually go out
+  const x=new Date(t), h=x.getHours()+x.getMinutes()/60, wd=x.getDay();
+  if(band==='<24h'){ if(h<6){x.setHours(6,0,0,0);} else if(h>=22){x.setDate(x.getDate()+1);x.setHours(6,0,0,0);} return x<start?x:new Date(t); }
+  if(wd===0||wd===6||h>=BUS_END||h<BUS_START){ if(h<BUS_START&&wd>0&&wd<6){x.setHours(BUS_START,0,0,0);return x;} do{x.setDate(x.getDate()+1);}while(x.getDay()===0||x.getDay()===6); x.setHours(BUS_START,0,0,0); return x; }
+  return x;
+}
+function bcastDue(o){const a=addMin(o.firstSent,60), b=addMin(o.sess.start,-20);return a<b?a:(b>o.firstSent?b:o.firstSent);}
+function addLog(o){o.at=o.at||new Date(NOW);log.unshift(o);}
+function moveBottom(lang,name,why){const l=rot[lang];const i=l.indexOf(name);if(i<0)return;l.splice(i,1);l.push(name);addLog({kind:'move',lang,who:name,text:`${name} moved to bottom of ${lang} list (${why}).`});}
+
+let SESS=[];
+const PRE=[['S00','Marisol Vega'],['S01','Jorge Salas'],['S10','Carmen Ruiz'],['S11','Elena Castro'],['S20','Luis Herrera'],['S21','Ramon Duarte'],['S30','Ana Robles'],['S31','Carmen Ruiz'],['S40','Elena Castro'],['C1','Lena Fox']];
+function seed(){
+  SESS=[];
+  const days=['Mon','Tue','Wed','Thu','Fri'];
+  const slots=[['a.m. session',8.5,3.5],['p.m. session',13.5,3.5]];
+  for(let d=0;d<5;d++) slots.forEach(([nm,h,dur],j)=>{
+    const st=new Date(BASE);st.setDate(st.getDate()+d);st.setHours(Math.floor(h),(h%1)*60,0,0);
+    SESS.push({id:`S${d}${j}`,lang:'Spanish',label:`${days[d]} ${nm}`,start:st,dur,room:j?'Courtroom 6':'Courtroom 4',who:null,status:'open'});
+  });
+  const D=(d,h,m=0)=>{const x=new Date(BASE);x.setDate(x.getDate()+d);x.setHours(h,m,0,0);return x;};
+  SESS.push({id:'J5',lang:'Spanish',label:'Sat jail coverage (a.m.)',start:D(5,8),dur:3,room:'Pima County Jail',who:null,status:'open',jail:true});
+  SESS.push({id:'T3',lang:'Arabic',label:'Thu jury trial, day 1 of 3',start:D(3,9),dur:7,room:'Courtroom 2',who:null,status:'open',lul:true,caseNo:'CR26-04417',day:1});
+  SESS.push({id:'T4',lang:'Arabic',label:'Fri jury trial, day 2 of 3',start:D(4,9),dur:7,room:'Courtroom 2',who:null,status:'open',lul:true,caseNo:'CR26-04417',day:2});
+  SESS.push({id:'T7',lang:'Arabic',label:'Tue jury trial, day 3 of 3',start:D(8,9),dur:7,room:'Courtroom 2',who:null,status:'open',lul:true,caseNo:'CR26-04417',day:3});
+  SESS.push({id:'A1',lang:'ASL',label:'Tue video arraignment',start:D(1,10),dur:1.5,room:'Video court',who:null,status:'open'});
+  SESS.push({id:'C1',lang:'CART',label:'Wed hearing, CART captions',start:D(2,13,30),dur:2,room:'Courtroom 6',who:null,status:'open'});
+  PRE.forEach(([id,n])=>{const s=SESS.find(x=>x.id===id);s.who=n;s.status='covered';const t=stat(n);t.hours+=s.dur;t.acc++;t.offers++;});
+}
+const ONSITE={0:['Carmen Ruiz','Elena Castro'],1:['Luis Herrera'],2:[],3:['Ana Robles'],4:['Jorge Salas']};
+
+function eligible(sess){
+  return rot[sess.lang].filter(n=>n!==sess.prev&&!(sess.jail&&NO_JAIL.includes(n))&&onboarded(n));
+}
+function excludedNotes(sess){
+  const out=[];
+  rot[sess.lang].forEach(n=>{
+    if(n===sess.prev) out.push(`${n} (cancelled, can't take or no-showed this date)`);
+    else if(sess.jail&&NO_JAIL.includes(n)) out.push(`${n} (no jail background check on file)`);
+    else if(!onboarded(n)) out.push(`${n} (onboarding not complete)`);
+  });
+  return out;
+}
+
+function startOffer(sess,noshow){
+  if(sess.status!=='open'){toast('This session is not open.',true);return;}
+  if(sess.lul&&sess.day>1){const d1=SESS.find(x=>x.caseNo===sess.caseNo&&x.day===1);if(d1.status==='open'){toast('Later trial days follow day 1: one interpreter covers the whole case.',true);return;}}
+  if(offerActive()){toast(OFFER.sess===sess?'This offer is already running.':'Finish or cancel the open offer first: '+OFFER.sess.label+'.',true);tab('offers');return;}
+  if(sess.start<=NOW&&!noshow){toast('This session has already started. Use the no-show steps or escalate.',true);return;}
+  let r0=rule((sess.start-NOW)/3600000); setNow(sendTime(NOW,r0.band,sess.start));
+  const lead=(sess.start-NOW)/3600000, r=rule(lead);
+  OFFER={sess,rule:r,queue:eligible(sess),idx:0,state:'offering',curSent:new Date(NOW),deadline:r.calc(NOW),firstSent:new Date(NOW)};
+  addLog({kind:'open',lang:sess.lang,text:`Offer opened: ${sess.label}, ${sess.room}. Lead time ${Math.round(lead)} h, rule ${r.code}: ${r.method}; window ${r.window}.`});
+  const ex=excludedNotes(sess); if(ex.length) addLog({kind:'note',lang:sess.lang,text:`Not offered: ${ex.join('; ')}.`});
+  if(!OFFER.queue.length) broadcastOrEscalate('no eligible interpreter on the list');
+  renderAll();
+}
+function offerActive(){return OFFER&&['offering','confirm','approval','broadcast'].includes(OFFER.state);}
+function expired(){const o=OFFER;if(o&&offerActive()&&NOW>=addMin(o.sess.start,o.lateOK?15:0)){o.state='escalated';addLog({kind:'block',lang:o.sess.lang,text:`${o.sess.label} starts at ${fmtT(o.sess.start)} and is still open: escalated by phone to the Judicial Services supervisor and the judge's assistant.`});renderAll();return true;}return false;}
+function current(){return OFFER&&OFFER.queue[OFFER.idx];}
+function leadNow(){return (OFFER.sess.start-NOW)/3600000;}
+function advance(){
+  const o=OFFER; o.idx++;
+  if(o.idx>=o.queue.length){ exhausted(); return; }
+  const r=rule(leadNow());
+  if(r.band!==o.rule.band){ addLog({kind:'note',lang:o.sess.lang,text:`Session now ${Math.round(leadNow())} h away: the shorter-time rule ${r.code} applies (${r.method}).`}); o.rule=r; if(r.band==='<24h') o.firstSent=new Date(NOW); }
+  if(o.rule.band==='<24h'&&NOW>=bcastDue(o)){ broadcastOrEscalate('no acceptance within the hour'); return; }
+  setNow(sendTime(NOW,o.rule.band,o.sess.start));
+  o.curSent=new Date(NOW); o.deadline=o.rule.calc(NOW);
+  if(!eligible(o.sess).includes(current())){ addLog({kind:'note',lang:o.sess.lang,text:`${current()} passed over: no longer eligible (onboarding or clearance changed).`}); advance(); }
+}
+function exhausted(){
+  const o=OFFER;
+  if(o.rule.band==='<24h'){ broadcastOrEscalate('every qualified interpreter called'); return; }
+  const r=rule(leadNow());
+  addLog({kind:'note',lang:o.sess.lang,text:`No acceptance after the full list. The offer stays open and restarts at once in current rotation order under rule ${r.code} (${r.method}).`});
+  o.rule=r; o.queue=eligible(o.sess); o.idx=0; setNow(sendTime(NOW,r.band,o.sess.start)); o.curSent=new Date(NOW); o.deadline=r.calc(NOW); if(r.band==='<24h') o.firstSent=new Date(NOW);
+}
+function broadcastOrEscalate(why){
+  const o=OFFER;
+  if(NOW>=addMin(o.sess.start,o.lateOK?15:-10)){o.state='escalated';addLog({kind:'block',lang:o.sess.lang,text:`No acceptance and court starts at ${fmtT(o.sess.start)}: escalated by phone to the Judicial Services supervisor and the judge's assistant (${why}).`});return;} o.state='broadcast'; o.bcastAt=new Date(NOW); o.bcastWhy=why;
+  addLog({kind:'email',lang:o.sess.lang,text:`Group email to all qualified ${o.sess.lang} interpreters at ${fmtT(NOW)} (${why}). First written acceptance wins. Coordinator staff must wait 30 minutes (3.4.A.3).`});
+}
+function respond(kind){
+  const o=OFFER; if(!o||o.state!=='offering')return; if(expired())return;
+  if(o.pendingSkip){toast('Waiting on the City decision about the skip first.',true);return;}
+  if(!eligible(o.sess).includes(current())){addLog({kind:'note',lang:o.sess.lang,text:`${current()} passed over: no longer eligible (onboarding or clearance changed).`});advance();renderAll();return;}
+  const n=current(); const s=stat(n); s.offers++;
+  const r=o.rule;
+  if(kind==='noanswer'||kind==='voicemail') setNow(r.band==='<24h'?addMin(NOW,6):o.deadline);
+  else setNow(addMin(NOW, r.band==='<24h'?5:Math.max(5,Math.min(40,(o.deadline-NOW)/60000/2))));
+  if(kind==='accept'||kind==='acceptPhone'){
+    if(COORD_TEAM.includes(n)&&!(kind==='acceptPhone'&&r.band==='<24h')){ coordAccept(n); return; }
+    if(kind==='acceptPhone'){ o.state='confirm'; o.phonePending=n; o.confirmBy=(()=>{const a=addMin(NOW,60),b=addMin(o.sess.start,-20);return a<b?a:(b>NOW?b:addMin(NOW,5));})();
+      addLog({kind:'call',lang:o.sess.lang,who:n,text:`${n}: accepted by phone (${r.ch}). Not final until written confirmation (3.3.B.4).`}); }
+    else { addLog({kind:'email',lang:o.sess.lang,who:n,text:`${n}: accepted in writing (${r.ch}).`}); finalize(n,'written acceptance'); }
+  } else {
+    if(kind==='decline')s.dec++; else s.nr++;
+    const what=kind==='decline'?'declined':(kind==='voicemail'?(r.band==='<24h'?'voicemail left (counts as contact), no answer':'voicemail left (counts as contact), no reply by '+fmtT(NOW)):'no reply by '+fmtS(NOW));
+    addLog({kind:r.ch==='email'?'email':'call',lang:o.sess.lang,who:n,text:`${n}: ${what} (${r.ch}).`});
+    if(!r.onlyAcceptorMoves) moveBottom(o.sess.lang,n,kind==='decline'?'declined':'no response');
+    else addLog({kind:'note',lang:o.sess.lang,text:`Under-24-hour offer: ${n} keeps their place (only the interpreter who accepts moves).`});
+    advance();
+  }
+  renderAll();
+}
+function capOK(sess){
+  const filled=SESS.filter(s=>s.lang===sess.lang&&s.who).length+1;
+  const own=SESS.filter(s=>s.lang===sess.lang&&COORD_TEAM.includes(s.who)).length+1;
+  return own/filled<=0.20;
+}
+function coordAccept(n){
+  const o=OFFER, sess=o.sess;
+  const lastOnList=o.idx>=o.queue.length-1;
+  if(!capOK(sess)&&!lastOnList){
+    addLog({kind:'block',lang:sess.lang,who:n,text:`${n} (coordinator staff) passed over: taking this would exceed 20% of this month's ${sess.lang} assignments while others can still accept (3.4.A.4). Logged, no move.`});
+    skips.push({who:n,lang:sess.lang,reason:'20% coordinator cap (3.4.A.4)',approved:'rule',at:new Date(NOW)});
+    toast('20% cap: coordinator staff passed over while others can still accept.',true); advance(); renderAll(); return;
+  }
+  if(o.rule.band==='<24h'){
+    addLog({kind:'call',lang:sess.lang,who:n,text:`${n} (coordinator staff) accepts. Under 24 hours: may accept first; rotation log goes to the City within 1 business day (3.4.A.2).`});
+    finalize(n,'coordinator staff, log to City within 1 business day');
+    addLog({kind:'email',lang:sess.lang,text:`Rotation log for ${sess.label} sent to the Judicial Services Manager.`});
+  } else {
+    o.state='approval'; o.approvalFor=n;
+    addLog({kind:'email',lang:sess.lang,who:n,text:`${n} (coordinator staff) is willing. Rotation log sent to the Judicial Services Manager for written approval before assigning (3.4.A.2).`});
+  }
+  renderAll();
+}
+function approval(yes){
+  const o=OFFER; if(!o||o.state!=='approval')return; if(expired())return; const n=o.approvalFor; setNow(addMin(NOW,45));
+  if(yes){addLog({kind:'email',lang:o.sess.lang,who:n,text:`City approved in writing: ${n} may take ${o.sess.label}.`});finalize(n,'written City approval');}
+  else{addLog({kind:'note',lang:o.sess.lang,who:n,text:`City did not approve ${n} for this session. Offer continues in rotation order.`});o.state='offering';advance();}
+  renderAll();
+}
+function confirmWritten(ok){
+  const o=OFFER;if(!o||o.state!=='confirm')return; if(expired())return; const n=o.phonePending;
+  if(ok){setNow(addMin(NOW,4));addLog({kind:'email',lang:o.sess.lang,who:n,text:`${n}: written confirmation received by text-to-email reply (method approved by the City).`});if(COORD_TEAM.includes(n)){o.state='offering';coordAccept(n);return;}finalize(n,'phone acceptance confirmed in writing');}
+  else{setNow(o.confirmBy);stat(n).nr++;addLog({kind:'note',lang:o.sess.lang,who:n,text:`${n}: no written confirmation by ${fmtT(NOW)}. The phone yes lapses; the offer continues.`});
+    if(!o.rule.onlyAcceptorMoves) moveBottom(o.sess.lang,n,'no response');
+    o.state='offering';advance();}
+  renderAll();
+}
+function bcastAccept(n,minsAfter){
+  const o=OFFER; if(!o||o.state!=='broadcast')return; if(expired())return;
+  if(!eligible(o.sess).includes(n)){toast(`${n} is not qualified for this session.`,true);return;}
+  if(addMin(o.bcastAt,minsAfter)>=o.sess.start){toast('That reply would arrive after the session starts. Use "Nobody replies".',true);return;}
+  if(COORD_TEAM.includes(n)&&minsAfter<30){ toast(`Blocked: ${n} works for the coordinator and must wait 30 minutes after a group offer (3.4.A.3).`,true); addLog({kind:'block',lang:o.sess.lang,who:n,text:`Blocked ${n}: coordinator staff replied ${minsAfter} min after the group email; the rule requires 30 min.`}); renderLog(); return; }
+  setNow(addMin(o.bcastAt,minsAfter)); stat(n).offers++;
+  addLog({kind:'email',lang:o.sess.lang,who:n,text:`${n}: first written acceptance to the group email, ${minsAfter} min after sending.`});
+  if(COORD_TEAM.includes(n)) addLog({kind:'email',lang:o.sess.lang,text:`Coordinator staff took a group offer after the 30-minute wait: rotation log sent to the City within 1 business day (3.4.A.2).`});
+  finalize(n,'first written acceptance (group email)');
+  renderAll();
+}
+function bcastNone(){
+  const o=OFFER; if(!o||o.state!=='broadcast')return; const e90=addMin(o.bcastAt,90),cap=addMin(o.sess.start,-10); setNow(e90<cap?e90:cap);
+  addLog({kind:'block',lang:o.sess.lang,text:`No reply to the group email by ${fmtT(NOW)}. Escalated by phone to the Judicial Services supervisor and the judge's assistant; logged for the monthly report.`});
+  o.state='escalated'; renderAll();
+}
+function finalize(n,how){
+  const o=OFFER; o.state='filled'; o.sess.who=n; o.sess.status='covered'; const s=stat(n); s.acc++; s.hours+=o.sess.dur;
+  addLog({kind:'fill',lang:o.sess.lang,who:n,text:`ASSIGNED: ${o.sess.label} to ${n} (${how}). Judicial assistant for ${o.sess.room} notified.`});
+  moveBottom(o.sess.lang,n,o.sess.lul&&o.sess.day===1?'accepted; moves once for the whole case':'accepted');
+  if(o.sess.lul&&o.sess.day===1){
+    SESS.filter(x=>x.caseNo===o.sess.caseNo&&x.day>1&&(x.status==='open'||x.who===o.sess.prev)).forEach(x=>{if(x.who)stat(x.who).hours-=x.dur;x.who=n;x.status='covered';s.hours+=x.dur;});
+    addLog({kind:'fill',lang:o.sess.lang,who:n,text:`LUL case ${o.sess.caseNo}: ${n} offered and confirmed for days 2 and 3 directly, without moving again (3.3.C.3). Any date they can't take goes back through the rotation.`});
+  }
+  toast(`${o.sess.label} covered by ${n}`);
+}
+function skipNext(reason){
+  const o=OFFER; if(!o||o.state!=='offering')return; const n=current();
+  const allowed=['Continuity on an ongoing non-LUL case','Qualification the assignment requires','Conflict with someone in the case',"Judge's documented request"];
+  const ok=allowed.includes(reason)&&!(o.sess.lul&&reason.startsWith('Continuity'));
+  if(o.sess.lul&&reason.startsWith('Continuity')){toast('Continuity skips apply to non-LUL cases only; LUL cases already keep one interpreter (3.3.C.3).',true);return;}
+  if(o.pendingSkip)return;
+  skips.push({who:n,lang:o.sess.lang,reason,approved:ok?'allowed rule':'City approval requested',at:new Date(NOW)});
+  addLog({kind:'skip',lang:o.sess.lang,who:n,text:`SKIP ${n}: ${reason}. ${ok?'Allowed under 3.3.C.1, logged; no move.':'Not a listed reason: held for City approval first.'}`});
+  if(!ok){toast('Not a listed exception: the skip waits for City approval.',true);o.pendingSkip={who:n,reason};skips.pop();renderAll();return;}
+  advance(); renderAll();
+}
+function skipDecision(yes){const o=OFFER;if(!o||!o.pendingSkip)return;const ps=o.pendingSkip;o.pendingSkip=null;if(current()!==ps.who){addLog({kind:'note',lang:o.sess.lang,text:`Skip request for ${ps.who} closed: the offer has moved on.`});renderAll();return;}setNow(addMin(NOW,30));
+  if(yes){skips.push({who:ps.who,lang:o.sess.lang,reason:ps.reason,approved:'City approved',at:new Date(NOW)});addLog({kind:'skip',lang:o.sess.lang,who:ps.who,text:`City approved skipping ${ps.who} (${ps.reason}). No move.`});advance();}
+  else addLog({kind:'note',lang:o.sess.lang,who:ps.who,text:`City did not approve skipping ${ps.who}. The offer goes to ${ps.who} as normal.`});
+  renderAll();}
+function cityCancel(){const o=OFFER;if(!o)return;const all=o.sess.lul&&o.sess.day===1?SESS.filter(x=>x.caseNo===o.sess.caseNo):[o.sess];all.forEach(x=>{if(x.who)stat(x.who).hours-=x.dur;});all.forEach(x=>{x.status='cancelled';x.who=null;});addLog({kind:'note',lang:o.sess.lang,text:`City cancelled ${o.sess.lul?'case '+o.sess.caseNo+' (all trial days)':o.sess.label}. Nobody moves on the list (3.3.B.5).`});o.state='cancelled';renderAll();}
+
+function noShow(sess,mode){
+  const was=sess.who; if(!was)return;
+  if(addMin(sess.start,sess.dur*60)<=NOW){toast('That session is already over.',true);return;}
+  if(offerActive()){toast('Finish or cancel the open offer first: '+OFFER.sess.label+'.',true);tab('offers');return;}
+  const d0=new Date(sess.start);d0.setHours(0,0,0,0);const b0=new Date(BASE);b0.setHours(0,0,0,0);const di=Math.round((d0-b0)/864e5);
+  const t5=addMin(sess.start,-5); if(t5>NOW){addLog({kind:'note',lang:sess.lang,text:`Clock moves ahead to ${fmtS(t5)} for this no-show.`});} setNow(t5);
+  addLog({kind:'block',lang:sess.lang,who:was,text:`NO-SHOW: ${was} not checked in for ${sess.label} at ${fmtT(NOW)}. Judge and judicial assistant informed.`});
+  sess.prev=was; sess.who=null; sess.status='open';
+  const free=(ONSITE[di]||[]).filter(n=>n!==was&&onboarded(n)&&rot[sess.lang].includes(n)&&!(sess.jail&&NO_JAIL.includes(n)));
+  const ordered=rot[sess.lang].filter(n=>free.includes(n));
+  if(mode!=='nobody'&&ordered.length){
+    const n=ordered[0]; sess.who=n; sess.status='covered'; const s=stat(n); s.hours+=sess.dur; s.acc++;
+    addLog({kind:'fill',lang:sess.lang,who:n,text:`Same-day cover: ${n}, signed in at the courthouse and free, first in rotation order among those present (${ordered.join(', ')}) (3.3.C.2). No list move.`});
+    toast(`Covered on site by ${n}`);
+  } else if(!(sess.lang==='Spanish'&&!COORD_TEAM.includes(was))){
+    addLog({kind:'note',lang:sess.lang,text:`No qualified ${sess.lang} interpreter free on site and no qualified coordinator staff: under-24-hour calls start now.`});
+    OFFER=null; startOffer(sess,true); if(OFFER)OFFER.lateOK=true; tab('offers'); renderAll(); return;
+  } else {
+    const c=COORD_TEAM[0]; sess.who=c; sess.status='covered'; const s=stat(c); s.hours+=sess.dur; s.acc++;
+    addLog({kind:'fill',lang:sess.lang,who:c,text:`${mode==='nobody'?'No interpreter free on site':'Nobody free on site today'}: coordinator covers with ${c} (City-approved coordinator staff) (3.3.C.2).`});
+    addLog({kind:'email',lang:sess.lang,text:`No-show log for ${sess.label} sent to the Judicial Services Manager (within 1 business day).`});
+    toast('Covered by the coordinator; log sent to the City');
+  }
+  renderAll();
+}
+
+function toast(t,bad){if(storyRun&&!bad)return;const el=$('#toast');el.textContent=t;el.className='toast on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='toast',3600);}
+function renderAll(){renderBoard();renderOffer();renderRot();renderLog();renderReport();renderOnb();}
+const MTD_DUE=52, MTD_COV=51; // sample: sessions earlier this month
+function mtd(){const due=SESS.filter(s=>s.status!=='cancelled'&&s.start<=NOW);return 100*(MTD_COV+due.filter(s=>s.status==='covered').length)/(MTD_DUE+due.length);}
+function renderBoard(){
+  const el=$('#board'); if(!el)return;
+  const up=SESS.filter(s=>s.status!=='cancelled'&&s.start>NOW), upc=up.filter(s=>s.status==='covered').length;
+  $('#kpiCov').textContent=upc+' of '+up.length; $('#kpiOpen').textContent=up.length-upc; $('#kpiMtd').textContent=mtd().toFixed(1)+'%';
+  el.innerHTML=SESS.map(s=>`<button class="sess ${s.status}" data-id="${s.id}"><span class="sl">${esc(s.lang)}${s.lul?' <em>LUL</em>':''}${s.jail?' <em>jail</em>':''}</span><b>${esc(s.label)}</b><span class="sm">${esc(fmtS(s.start))} &middot; ${esc(s.room)}</span><span class="who">${s.who?'&#10003; '+esc(s.who):(s.status==='cancelled'?'Cancelled by City':'Needs interpreter')}</span></button>`).join('');
+  $$('.sess',el).forEach(b=>b.onclick=()=>{if(!storyRun)openSess(SESS.find(s=>s.id===b.dataset.id));});
+}
+function openSess(s){
+  const lead=(s.start-NOW)/3600000, r=rule(lead);
+  let actions='';
+  if(s.status==='cancelled') actions='<p class="mut">Cancelled by the City. Nobody moved on the list.</p>';
+  else if(s.who) actions=`<p>Covered by <b>${esc(s.who)}</b>.</p>${s.lul&&s.day>1&&s.start>NOW?`<div class="row"><button class="btn" id="cant">${esc(s.who)} can't take this date: offer through rotation</button></div>`:''}<div class="row"><button class="btn warn" id="ns">No-show: use interpreter on site</button><button class="btn" id="ns2">No-show: nobody free on site</button></div>`;
+  else if(s.lul&&s.day>1&&SESS.find(x=>x.caseNo===s.caseNo&&x.day===1).status==='open') actions='<p class="mut">Filled together with day 1: one interpreter covers the whole case (3.3.C.3).</p>';
+  else actions=`<div class="rulebox"><b>Rule that applies now (${r.code})</b><br>Lead time ${Math.round(lead)} hours: ${r.method}; response window ${r.window}.</div><div class="row"><button class="btn pri" id="go">Start offer in rotation order</button></div>`;
+  sheet(`<h3>${esc(s.label)}</h3><p class="mut">${esc(s.lang)} &middot; ${esc(s.room)} &middot; ${esc(fmt(s.start))}</p>${actions}`);
+  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f;};
+  on('go',()=>{closeSheet();tab('offers');startOffer(s);});
+  on('cant',()=>{closeSheet();if(offerActive()){toast('Finish or cancel the open offer first.',true);return;}const w=s.who;stat(w).hours-=s.dur;s.prev=w;s.who=null;s.status='open';addLog({kind:'note',lang:s.lang,who:w,text:`${w} can't take ${s.label}; this date goes through the rotation (3.3.C.3).`});OFFER=null;tab('offers');startOffer(s);});
+  on('ns',()=>{closeSheet();noShow(s,'onsite');tab('log');});
+  on('ns2',()=>{closeSheet();noShow(s,'nobody');tab('log');});
+}
+function tryBtn(id){const s=SESS.find(x=>x.id===id);if(s.status!=='open'){toast('Already handled: use Replay story or pick an open session.',true);return;}startOffer(s);}
+function renderOffer(){
+  const el=$('#offer'); if(!el)return; const o=OFFER;
+  if(!o){el.innerHTML=`<div class="empty">Pick an open session on the <b>Board</b> to start an offer. The engine applies the City's timing rules, rotation order and moves automatically.</div><div class="row"><button class="btn pri" id="quick">Try: Saturday jail coverage</button><button class="btn" id="quick2">Try: Arabic jury trial (LUL)</button><button class="btn" id="quick3">Try: Friday p.m. (4 days out)</button></div>`;
+    $('#quick').onclick=()=>tryBtn('J5');$('#quick2').onclick=()=>tryBtn('T3');$('#quick3').onclick=()=>tryBtn('S41');return;}
+  const r=o.rule, n=current();
+  const q=o.queue.map((x,i)=>`<li class="${i<o.idx?'done':(i===o.idx&&o.state==='offering'?'cur':'')}">${i+1}. ${esc(x)}${COORD_TEAM.includes(x)?' <em>coordinator staff</em>':''}</li>`).join('');
+  const ex=excludedNotes(o.sess);
+  let act='';
+  if(o.state==='offering'){
+    const isEmail=r.band==='72h+';
+    act=`<p class="big">Now offering to <b>${esc(n)}</b> by ${isEmail?'email':(r.band==='24-72h'?'email and scripted call':'phone call')}. Sent ${esc(fmtT(o.curSent))}; ${r.band==='<24h'?`group email at ${esc(fmtT(bcastDue(o)))} if nobody accepts`:`reply due by <b>${esc(fmtS(o.deadline))}</b>`}.</p>
+    <div class="row"><button class="btn pri" data-k="${isEmail?'accept':'acceptPhone'}">${isEmail?'Accepts by email':'Accepts by phone'}</button><button class="btn" data-k="decline">Declines</button><button class="btn" data-k="${isEmail?'noanswer':'voicemail'}">${isEmail?'No reply in window':'Voicemail, no reply'}</button></div>
+    ${o.pendingSkip?`<div class="rulebox">Skip of <b>${esc(o.pendingSkip.who)}</b> (${esc(o.pendingSkip.reason)}) is waiting for City approval.<div class="row"><button class="btn pri sm" id="sk1">City approves skip</button><button class="btn sm" id="sk0">City says no</button></div></div>`:''}
+    <details ${o.pendingSkip?'open':''}><summary>Skip ${esc(n)} with a logged reason</summary><div class="row wrap">${['Continuity on an ongoing non-LUL case','Qualification the assignment requires','Conflict with someone in the case',"Judge's documented request",'Coordinator prefers someone else'].map(x=>`<button class="btn sm" data-s="${esc(x)}">${esc(x)}</button>`).join('')}</div></details>
+    <div class="row" style="margin-top:18px;border-top:1px solid #e5e9ee;padding-top:12px"><button class="btn ghost warnt" id="cc">${o.sess.lul&&o.sess.day===1?"City cancels this case (all trial days)":"City cancels this session"}</button></div>`;
+  } else if(o.state==='confirm'){
+    act=`<p class="big">${esc(o.phonePending)} said yes by phone. The assignment is <b>not final</b> until written confirmation arrives (by ${esc(fmtT(o.confirmBy))}).</p><div class="row"><button class="btn pri" id="cw">Written confirmation received</button><button class="btn" id="cn">No confirmation in time</button><button class="btn ghost" id="cc">City cancels this session</button></div>`;
+  } else if(o.state==='approval'){
+    act=`<p class="big"><b>${esc(o.approvalFor)}</b> works for the coordinator. The rotation log is with the Judicial Services Manager for written approval before assigning.</p><div class="row"><button class="btn pri" id="ap1">City approves in writing</button><button class="btn" id="ap0">City does not approve</button></div>`;
+  } else if(o.state==='broadcast'){
+    const el2=eligible(o.sess);
+    act=`<p class="big">Group email sent to all ${el2.length} qualified ${esc(o.sess.lang)} interpreters at ${esc(fmtT(o.bcastAt))} (${esc(o.bcastWhy)}). First written acceptance wins.</p><div class="row wrap">${el2.map(x=>`<button class="btn sm" data-b="${esc(x)}">${esc(x)} replies</button>`).join('')}</div><label class="mut">Reply arrives <input id="mins" type="number" value="12" min="1" max="240" style="width:64px"> minutes after the group email</label><div class="row"><button class="btn" id="bn">Nobody replies</button><button class="btn ghost" id="cc">City cancels this session</button></div>`;
+  } else if(o.state==='escalated'){
+    act=`<p class="big">Escalated to the Judicial Services supervisor and logged for the monthly report.</p><div class="row"><button class="btn pri" id="nx">Next open session</button></div>`;
+  } else {
+    act=`<p class="big">${o.state==='filled'?`Filled: <b>${esc(o.sess.who)}</b>. Rotation list updated and logged.`:'Session cancelled. Nobody moved.'}</p><div class="row"><button class="btn pri" id="nx">Next open session</button></div>`;
+  }
+  el.innerHTML=`<div class="card"><div class="ohead"><div><span class="pill">${esc(o.sess.lang)}</span> <b>${esc(o.sess.label)}</b><div class="mut">${esc(o.sess.room)} &middot; starts ${esc(fmt(o.sess.start))}</div></div><div class="clock">Clock<br><b>${esc(fmt(NOW))}</b></div></div>
+  <div class="rulebox"><b>Rule ${r.code}</b>: ${Math.max(0,Math.round(leadNow()))} h before the session &rarr; ${r.method}; window ${r.window}.${r.onlyAcceptorMoves?' Only the interpreter who accepts moves to the bottom.':' Accept, decline or no response all move the interpreter to the bottom.'}</div>
+  ${act}</div><div class="card"><h4>${esc(o.sess.lang)} rotation for this offer</h4><ol class="q">${q}</ol>${ex.length?`<p class="mut sm">Not offered: ${esc(ex.join('; '))}.</p>`:''}</div>`;
+  $$('[data-k]',el).forEach(b=>b.onclick=()=>respond(b.dataset.k));
+  $$('[data-s]',el).forEach(b=>b.onclick=()=>skipNext(b.dataset.s));
+  $$('[data-b]',el).forEach(b=>b.onclick=()=>bcastAccept(b.dataset.b,Math.max(1,+$('#mins').value||1)));
+  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f;};
+  on('cw',()=>confirmWritten(true));on('cn',()=>confirmWritten(false));on('cc',cityCancel);on('ap1',()=>approval(true));on('ap0',()=>approval(false));on('bn',bcastNone);on('sk1',()=>skipDecision(true));on('sk0',()=>skipDecision(false));
+  on('nx',()=>{OFFER=null;const s=SESS.find(x=>x.status==='open'&&x.start>NOW&&!(x.lul&&x.day>1&&SESS.find(y=>y.caseNo===x.caseNo&&y.day===1).status==='open'));if(s)startOffer(s);else renderOffer();});
+}
+function renderRot(){
+  const el=$('#rot'); if(!el)return;
+  el.innerHTML=Object.keys(rot).map(l=>`<div class="card"><h4>${esc(l)}${LUL.includes(l)?' <em>lesser-used language</em>':''}</h4><ol class="q">${rot[l].map(n=>`<li>${esc(n)}${COORD_TEAM.includes(n)?' <em>coordinator staff, no priority</em>':''}${NO_JAIL.includes(n)?' <em>no jail clearance</em>':''}${!onboarded(n)?' <em>onboarding open</em>':''}</li>`).join('')}</ol><p class="mut sm">Starting order set by the City's recorded random draw (AO 2016-02). Shared with all interpreters.</p></div>`).join('');
+}
+function renderLog(){
+  const el=$('#log'); if(!el)return;
+  el.innerHTML=log.length?log.map(e=>`<li class="lg ${e.kind}"><span class="t">${esc(fmt(e.at))}</span><span>${esc(e.text)}</span></li>`).join(''):'<div class="empty">Every offer, call, voicemail, acceptance, skip and move is logged here with time and result.</div>';
+}
+function renderReport(){
+  const el=$('#rep'); if(!el)return;
+  const names=Object.keys(stats).sort();
+  const row=n=>{const s=stats[n];return `<tr><td>${esc(n)}</td><td>${s.offers}</td><td>${s.acc}</td><td>${s.dec}</td><td>${s.nr}</td><td>${s.hours.toFixed(1)}</td></tr>`};
+  const head='<thead><tr><th>Interpreter</th><th>Offers</th><th>Assigned</th><th>Declined</th><th>No reply</th><th>Hours</th></tr></thead>';
+  const reg=names.filter(n=>!COORD_TEAM.includes(n)), own=names.filter(n=>COORD_TEAM.includes(n));
+  const ns=log.filter(e=>/NO-SHOW/.test(e.text)).length;
+  el.innerHTML=`<div class="card"><h4>Monthly report to the Judicial Services Manager (due by the 10th)</h4>
+  <div class="kp"><div><b>${mtd().toFixed(1)}%</b><span>month-to-date sessions covered (standard 98%)</span></div><div><b>${skips.length}</b><span>rotation skips</span></div><div><b>${ns}</b><span>no-shows</span></div></div>
+  <div class="tw"><table>${head}<tbody>${reg.map(row).join('')||'<tr><td colspan=6>No offers yet</td></tr>'}</tbody></table></div>
+  <h4 style="margin-top:12px">Coordinator-staff assignments (listed separately, Scope 3.5 Reporting)</h4><div class="tw"><table>${head}<tbody>${own.map(row).join('')||'<tr><td colspan=6>None this month</td></tr>'}</tbody></table></div>
+  <p class="mut sm">Skips: ${skips.map(s=>esc(s.who+' ('+s.reason+', '+s.approved+')')).join('; ')||'none'}. "Assigned" counts confirmed assignments only.</p>
+  <div class="row"><button class="btn" id="csv">Download log (CSV)</button></div></div>
+  <div class="card"><h4>Weekly payroll packet</h4><p class="mut">Hours verified against court records, W-9s on file, invoices compiled and sent to City Court payroll every week.</p></div>`;
+  $('#csv').onclick=()=>{const c='time,language,interpreter,event\n'+log.slice().reverse().map(e=>[fmt(e.at),e.lang||'',e.who||'',e.text].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='interpreter-offer-log.csv';a.click();};
+}
+function renderOnb(){
+  const el=$('#onb'); if(!el)return;
+  const n='Rania Saleh';
+  el.innerHTML=`<div class="card"><h4>New interpreter: ${n} (Arabic)</h4><ul class="chk">${ONB_STEPS.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}" ${onb[n][i]?'checked':''}> ${esc(s)}</label></li>`).join('')}</ul><p class="mut sm">${onboarded(n)?`${n} is cleared and now appears on the Arabic rotation for new offers.`:`${n} is not offered any work until every item is checked and recorded in the City's training log. Jail coverage also needs the jail's background check.`}</p></div>
+  <div class="card"><h4>Coordinator safeguards (enforced in the offer engine)</h4><ul class="plain"><li>Coordinator staff interpret only after the same onboarding plus written City approval, with no priority.</li><li>Before taking an assignment, the rotation log goes to the City for written approval (under 24 h: log within 1 business day).</li><li>30-minute wait before accepting any group email offer.</li><li>Coordinator staff take no more than 20% of a month's assignments per language unless no one else accepts.</li><li>Conflicts disclosed in writing within 2 business days. Records belong to the City and are returned within 10 business days at contract end.</li></ul></div>`;
+  $$('input[data-i]',el).forEach(c=>c.onchange=()=>{onb[n][+c.dataset.i]=c.checked;addLog({kind:'note',lang:'Arabic',who:n,text:`Onboarding: "${ONB_STEPS[+c.dataset.i]}" ${c.checked?'recorded':'removed'} for ${n}.`});renderAll();});
+}
+function tab(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));window.scrollTo(0,0);}
+function sheet(h){$('#sheet .in').innerHTML=h+'<div class="row"><button class="btn ghost" id="sx">Close</button></div>';$('#sheet').classList.add('on');$('#sx').onclick=closeSheet;}
+function closeSheet(){$('#sheet').classList.remove('on');}
+
+const STORY=[
+ {t:'Monday, 7:40 a.m. Marisol, the Spanish interpreter for Courtroom 4, has just cancelled. Court starts at 8:30. Maria, the Tucson coordinator (sample name), must cover it fairly, by the City\u2019s rules, on the record.',f:()=>{tab('board');hl('.sess[data-id="S00"]');}},
+ {t:'Under 24 hours out, the rule is phone calls in rotation order. The first interpreter to accept gets it.',f:()=>{tab('offers');}},
+ {t:'Every call is logged with its time and result. Jorge and Luis miss the call; under 24 hours they keep their place.',f:()=>{tab('log');}},
+ {t:'Ana says yes by phone. It is not final until she confirms in writing.',f:()=>{tab('offers');}},
+ {t:'Her written reply arrives at 8:02. Courtroom 4 is covered and the judge\u2019s assistant is told.',f:()=>{tab('board');hl('.sess[data-id="S00"]');}},
+ {t:'Ana moves to the bottom of the Spanish list, so the next offer goes to someone else. Fair turns, every time.',f:()=>{tab('rot');}},
+ {t:'The monthly report is built from the same log: coverage against the 98% standard, every skip, no-show and hour, due by the 10th.',f:()=>{tab('rep');}}
+];
+let storyRun=false, NAV=null;
+function hl(sel){$$('.hl').forEach(e=>e.classList.remove('hl'));const e=$(sel);if(e){e.classList.add('hl');e.scrollIntoView({block:'center',behavior:'smooth'});}}
+function scriptStory(i){
+  if(i===0){NOW=new Date(2027,0,11,7,40);const s=SESS.find(x=>x.id==='S00');s.prev=s.who;s.who=null;s.status='open';addLog({kind:'block',lang:'Spanish',who:s.prev,text:`${s.prev} cancelled ${s.label} at 7:40 a.m.`});}
+  if(i===1){OFFER=null;startOffer(SESS.find(x=>x.id==='S00'));}
+  if(i===2){if(OFFER&&OFFER.state==='offering'&&OFFER.idx===0){respond('voicemail');respond('voicemail');}}
+  if(i===3){if(OFFER&&OFFER.state==='offering')respond('acceptPhone');}
+  if(i===4){if(OFFER&&OFFER.state==='confirm'){NOW=new Date(2027,0,11,7,58);confirmWritten(true);}}
+  renderAll();
+}
+function story(){
+  if(NAV){NAV.destroy();NAV=null;} $('#capnav').innerHTML='';
+  const cap=$('#cap');cap.classList.add('on');document.body.classList.add('story');storyRun=true;
+  let done=-1;
+  const show=i=>{$('#capt').textContent=STORY[i].t;STORY[i].f();NAV.at(i);setTimeout(()=>NAV&&NAV.done(),650);};
+  NAV=StepNav({mount:$('#capnav'),count:STORY.length,theme:'light',accent:'#1f4e79',lastLabel:'Try it yourself',skipButton:true,
+    text:i=>STORY[i].t,
+    go(i){if(i<=done){resetAll();done=-1;} while(done<i){done++;scriptStory(done);} show(i);},
+    finish(){end();},skip(){end();}});
+  function end(){if(NAV){NAV.destroy();NAV=null;}$('#capnav').innerHTML='';cap.classList.remove('on');document.body.classList.remove('story');storyRun=false;$$('.hl').forEach(e=>e.classList.remove('hl'));resetAll();tab('board');toast('Your turn: tap any session to run an offer.');}
+  window.__endStory=end; resetAll(); scriptStory(0); done=0; show(0);
+}
+function resetAll(){rot={};Object.keys(ROSTER).forEach(k=>rot[k]=ROSTER[k].slice());log=[];skips=[];stats={};OFFER=null;NOW=new Date(BASE);
+  onb={'Rania Saleh':[true,true,false,false,false]};seed();renderAll();}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  $$('.tabs button').forEach(b=>b.onclick=()=>{if(storyRun&&window.__endStory)window.__endStory();tab(b.dataset.t);});
+  $('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet();};
+  $('#replay').onclick=()=>story();
+  resetAll();
+  const ld=$('#ld'); if(ld){ld.classList.add('off');setTimeout(()=>ld.remove(),500);}
+  if(/nointro/.test(location.search)){tab('board');} else story();
+});
+window.__desk={rule,addBusinessHours,respond,startOffer,get SESS(){return SESS},get rot(){return rot},get log(){return log},get OFFER(){return OFFER},bcastAccept,bcastNone,skipNext,noShow,resetAll,confirmWritten,approval,eligible,get NOW(){return NOW},set NOW(v){NOW=v},get stats(){return stats},onb:()=>onb};
+})();
+</script>
+</body>
+</html>
