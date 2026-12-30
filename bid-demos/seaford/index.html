@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>City of Seaford website concept by Kalimba</title>
+<style>
+:root{--navy:#12355b;--blue:#0f6e8c;--ink:#14202b;--mut:#55636f;--line:#d9e2ea;--sky:#e7f3f6;--bad:#b42318;--ok:#1d7a46;--soft:#f4f8fb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:var(--blue)}button{font:inherit}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}a.sr:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;clip:auto;z-index:200;background:#fff;color:#0b3d5c;padding:10px 14px;border:3px solid #ffbf47;border-radius:8px;font-weight:700}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.concept{background:#11181d;color:#e8eef3;font-size:13px;padding:7px 0}
+.concept .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.concept button{background:#ffbf47;color:#11181d;border:0;border-radius:16px;padding:4px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.urlbar{background:#eef2f5;border-bottom:1px solid var(--line);font-size:13px;color:#33414d}
+.urlbar .wrap{display:flex;gap:8px;align-items:center;padding:6px 20px}
+.urlbar code{background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 10px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70vw}
+.redir{display:none;background:#fff8e1;border-bottom:1px solid #f0d58a}
+.redir.on{display:block}
+.redir .wrap{padding:9px 20px;font-size:14px}
+.alertbar{background:#b42318;color:#fff;display:none}
+.alertbar.on{display:block}
+.alertbar .wrap{padding:10px 20px;display:flex;gap:10px;align-items:flex-start}
+.alertbar b{white-space:nowrap}.alertbar small{display:block;opacity:.9}
+header.site{background:var(--navy);color:#fff}
+header.site .top{display:flex;align-items:center;gap:16px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:20px}
+.logo .m{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:16px}
+.logo small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.hlinks{margin-left:auto;display:flex;gap:6px;align-items:center}
+.hlinks a{color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:6px 8px}
+nav.main{background:rgba(0,0,0,.18)}
+nav.main ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{display:block;color:#fff;text-decoration:none;padding:10px 12px;font-weight:600;font-size:15px}
+nav.main a:hover{background:rgba(255,255,255,.12)}
+.hero{background:linear-gradient(180deg,var(--sky),#fff);padding:42px 0 28px}
+.hero h1{font-size:40px;line-height:1.1;margin:0 0 10px;color:var(--navy);max-width:780px}
+.hero p.lead{font-size:18px;color:#33414d;margin:0 0 20px;max-width:700px}
+form.search{display:flex;gap:8px;max-width:760px;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:6px}
+form.search input{flex:1;border:0;font-size:18px;padding:10px 12px;min-width:0;background:transparent;color:var(--ink)}
+form.search input:focus{outline:none}
+form.search:focus-within{box-shadow:0 0 0 3px #ffb703}
+form.search button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:0 20px;font-weight:700;cursor:pointer;min-height:46px}
+.tries{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
+.tries button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;cursor:pointer;font-size:14px;color:var(--ink)}
+.res{display:none;padding:22px 20px 10px}.res.on{display:block}
+.res .meta{color:var(--mut);font-size:14px;margin:0 0 14px}.res .meta b{color:var(--ink)}
+.groups{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grp{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.grp h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:var(--navy)}
+.grp h2 .src{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut)}
+.hit{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #eef2f5;padding:9px 0;cursor:pointer;color:var(--ink)}
+.hit:first-of-type{border-top:0}
+.hit b{display:block;color:var(--blue);font-size:16px}.hit span{font-size:14px;color:var(--mut)}
+.none{border:1px dashed #c9d3dc;border-radius:14px;padding:16px;color:#33414d}
+.blk{padding:28px 0}.blk h2.t{font-size:24px;color:var(--navy);margin:0 0 14px}
+.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.task{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.task b{display:block;font-size:16px;color:var(--navy)}.task span{font-size:14px;color:var(--mut)}
+.task:hover{border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid #eef2f5}.ev:first-of-type{border-top:0}
+.ev .d{min-width:54px;text-align:center;background:var(--sky);border-radius:10px;padding:6px 4px;color:var(--navy);font-weight:800;line-height:1.1}
+.ev .d small{display:block;font-size:11px;font-weight:700}
+footer{background:var(--navy);color:#dfe7f7;padding:26px 0;font-size:14px;margin-top:20px}
+footer a{color:#fff;display:inline-block;padding:9px 0}
+footer .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+footer h3{font-size:14px;margin:0 0 6px;color:#fff}
+.sheet{position:fixed;inset:0;background:rgba(10,20,35,.45);display:none;z-index:40;overflow:auto}.sheet.on{display:block}
+.sheet .pane{background:#fff;max-width:900px;margin:40px auto;border-radius:16px;padding:22px 24px 26px;position:relative}
+.sheet .x{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700}
+.sheet h2{margin:0 0 4px;color:var(--navy);font-size:26px;padding-right:80px}
+.sub{color:var(--mut);margin:0 0 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{font-size:13px;font-weight:700;border-radius:14px;padding:3px 10px;background:var(--sky);color:var(--navy)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.staff{display:none;background:var(--soft);padding:20px 0 30px;border-top:4px solid #ffbf47}.staff.on{display:block}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.stabs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.stabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.spane{display:none}.spane.on{display:block}
+.ed{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.ed>*{min-width:0}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dates>*{min-width:0}
+label.f{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:#33414d}
+.in{width:100%;max-width:100%;border:1px solid #b9c6d2;border-radius:8px;padding:8px 10px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+textarea.in{min-height:70px}
+.prev{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.prev .img{height:110px;border-radius:10px;background:linear-gradient(135deg,#7fb8c9,var(--blue));display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;text-align:center;padding:8px}
+.prev h3{margin:10px 0 4px;font-size:19px;color:var(--navy)}
+.checks{list-style:none;margin:10px 0 0;padding:0}
+.checks li{display:flex;gap:8px;padding:7px 0;border-top:1px solid #e6ecf1;font-size:14px}
+.checks li .s{font-weight:800;min-width:20px}
+.checks li.p .s{color:var(--ok)}.checks li.f .s{color:var(--bad)}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.flow span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:14px;background:#e9eef3;color:#4a5662}
+.flow span.on{background:var(--navy);color:#fff}.flow span.done{background:#d8f0e2;color:#145c34}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn.g{background:#fff;color:var(--navy);border:1px solid #b9c6d2}.btn.ok{background:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hist{font-size:14px;margin-top:10px}
+.hist div{padding:6px 0;border-top:1px solid #e6ecf1;display:flex;gap:8px;align-items:center}
+.hist div button{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:26px;color:var(--navy)}.kpi span{font-size:13px;color:var(--mut)}
+table.t{width:100%;border-collapse:collapse;background:#fff;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-top:1px solid #e6ecf1;vertical-align:top;overflow-wrap:break-word}
+table.t th{background:#eef3f8;font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--blue)}
+.syn{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.syn span{background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px 10px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#11181d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1}
+.spot{box-shadow:0 0 0 4px #ffb703;border-radius:14px}
+#story{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;padding:12px}#story.on{display:block}
+#story .cap{max-width:760px;margin:0 auto;background:#0f1c2e;color:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#story .who{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffcf6b;margin-bottom:4px}
+#story p{margin:0;font-size:17px;line-height:1.45}
+body.storying{padding-bottom:210px}
+.docv{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;font-size:14px}
+.docv h3{margin:0 0 6px;color:var(--navy)}
+.docv ol{margin:4px 0 0 18px;padding:0}
+@media (max-width:860px){.groups,.two,.ed{grid-template-columns:1fr}.tasks{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}footer .cols{grid-template-columns:1fr 1fr}.hero h1{font-size:30px}}
+@media (max-width:560px){.hlinks a{display:none}.logo{font-size:17px}nav.main ul{flex-wrap:nowrap;overflow-x:auto}nav.main a{white-space:nowrap;padding:10px}nav.main{position:relative}nav.main:after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;background:linear-gradient(90deg,rgba(0,0,0,0),var(--navy));pointer-events:none}
+.hero{padding:24px 0 18px}.hero h1{font-size:26px}.hero p.lead{font-size:16px}form.search input{font-size:16px}
+.sheet .pane{margin:0;border-radius:0;min-height:100%;padding:18px 16px}.sheet h2{font-size:22px}
+#story{padding:8px}#story p{font-size:15.5px}body.storying{padding-bottom:230px}
+table.t{font-size:13px}.hide-s{display:none}.concept{font-size:12px}.concept button{padding:8px 11px;font-size:12.5px;min-height:36px}.dates{grid-template-columns:1fr}}
+table.rd td{overflow-wrap:anywhere}.rdadd{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}
+@media (max-width:560px){table.rq thead{position:absolute;left:-9999px}table.rq,table.rq tbody,table.rq tr,table.rq td{display:block;width:auto}table.rq tr{border-top:1px solid #e6ecf1;padding:10px 0}table.rq td{border:0;padding:2px 0}table.rq .btn{white-space:normal;text-align:left;max-width:100%}table.rd thead{position:absolute;left:-9999px}table.rd,table.rd tbody,table.rd tr,table.rd td{display:block;width:auto}table.rd tr{border-top:1px solid #e6ecf1;padding:8px 0}table.rd td{border:0;padding:2px 0}table.rd td[data-l]::before{content:attr(data-l) ": ";font-weight:700;color:var(--mut)}.rdadd{grid-template-columns:1fr}}
+.shal,.shrd{margin-right:84px!important}.shal{background:#b42318;color:#fff;border-radius:10px;padding:9px 12px;margin:0 0 12px;font-size:14.5px}.shal small{display:block;opacity:.9}.shrd{background:#eef6fb;border:1px solid #cfe3ef;border-radius:10px;padding:9px 12px;margin:0 0 12px;font-size:14px;overflow-wrap:anywhere}
+@media (max-width:360px){.snav .sn-au{display:none}.snav button{padding:0 9px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">Skip to main content</a>
+<aside class="concept" aria-label="About this concept"><div class="wrap"><span id="cnote"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="replay" type="button">Replay the story</button><button id="staffbtn" type="button" aria-pressed="false">Open the staff side</button><button id="reqbtn" type="button">RFP requirements map</button></span></div></aside>
+<div class="urlbar" role="region" aria-label="Address"><div class="wrap"><span aria-hidden="true">🔒</span><code id="url"></code></div></div>
+<div class="redir" id="redir" role="status"><div class="wrap" id="redirT"></div></div>
+<div class="alertbar" id="alertbar" role="alert"><div class="wrap"><b>Alert</b><div><span id="alertT"></span><small id="alertS"></small></div></div></div>
+<header class="site">
+ <div class="wrap top"><a class="logo" href="#" id="home"><span class="m" aria-hidden="true" id="mark"></span><span id="lname"></span></a><div class="hlinks" id="hlinks"></div></div>
+ <nav class="main" aria-label="Main"><div class="wrap"><ul id="nav"></ul></div></nav>
+</header>
+<main id="main">
+ <section class="hero" id="hero"><div class="wrap">
+  <h1 id="h1"></h1><p class="lead" id="lead"></p>
+  <form class="search" id="sform" role="search"><label class="sr" for="q">Search</label><input id="q" type="search" autocomplete="off"><button type="submit">Search</button></form>
+  <div class="tries"><span>Try:</span><span id="tries" style="display:contents"></span></div>
+ </div></section>
+ <section class="res wrap" id="res" aria-live="polite"></section>
+ <section class="blk"><div class="wrap"><h2 class="t" id="tasksT"></h2><div class="tasks" id="tasks"></div></div></section>
+ <section class="blk" style="padding-top:0"><div class="wrap two">
+  <div class="card"><h2 class="t" style="font-size:20px">Meetings and events</h2><div id="events"></div><p class="note" id="evnote"></p></div>
+  <div class="card"><h2 class="t" style="font-size:20px">News</h2><div id="news"></div></div>
+ </div></section>
+</main>
+<section class="staff" id="staff" aria-label="Staff side (concept)"><div class="wrap">
+ <h2 class="t" style="color:var(--navy);margin:0 0 4px">Staff side (concept)</h2>
+ <p class="sub" id="staffsub"></p>
+ <div class="stabs" role="group" aria-label="Staff tools"><button type="button" data-t="edit" aria-pressed="true">Publish a page</button><button type="button" data-t="alert" aria-pressed="false">Emergency alert</button><button type="button" data-t="redirects" aria-pressed="false">Old links and .gov</button><button type="button" data-t="reports" aria-pressed="false">Reports</button><button type="button" data-t="search" aria-pressed="false">Search tuning</button></div>
+ <div class="spane on" id="p-edit"></div><div class="spane" id="p-alert"></div><div class="spane" id="p-redirects"></div><div class="spane" id="p-reports"></div><div class="spane" id="p-search"></div>
+</div></section>
+<footer><div class="wrap cols" id="foot"></div></footer>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="pane"><button class="x" type="button" id="shX">Close</button><div id="shB"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="story" aria-live="polite"><div class="cap" id="cap"><div class="who" id="who"></div><p id="capT"></p></div></div>
+<script>
+/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+
+</script>
+<script>
+const CFG={"title": "City of Seaford website concept by Kalimba", "note": "<b>Design concept</b> by Kalimba for the City of Seaford website RFP. Sample content, sample .gov address; this is not the City's website.", "colors": {"navy": "#12355b", "blue": "#0f6e8c", "sky": "#e7f3f6"}, "name": "City of Seaford", "mark": "S", "tagline": "Delaware · On the Nanticoke River", "oldDomain": "seafordde.com", "newDomain": "seafordde.gov", "newHome": "seafordde.gov", "hlinks": [["Pay a bill", "pay utility bill"], ["Agendas", "council agenda"], ["Report a problem", "report a problem"]], "nav": [["Residents", "residents"], ["Utilities", "utilities"], ["Government", "council"], ["Departments", "departments"], ["Business", "business"], ["Parks", "parks"], ["Visit", "visit seaford"]], "h1": "We are Seaford. Everything the City does, one search away.", "lead": "Pay a bill, start service, read an agenda, watch a meeting or report a problem, on any phone. Every new page is checked for common accessibility errors before it can go live, then reviewed by a person.", "ph": "Try \"start electric service\" or \"council agenda\"", "tries": ["start electric service", "council agenda", "trash pickup", "power outage", "foia", "building permit", "parks"], "tasksTitle": "How do I...", "tasks": [["Pay my utility bill", "Electric, water and sewer, online", "pay utility bill"], ["Start or stop service", "Moving in or out", "start electric service"], ["Report a power outage", "City electric, 24/7", "power outage"], ["Read agendas and minutes", "Council, boards, commissions", "council agenda"], ["Watch a meeting live", "Live stream and recordings", "live stream"], ["Request public records", "FOIA request form", "foia"], ["Get a permit", "Building, zoning, events", "building permit"], ["Trash and recycling", "Pickup days and rules", "trash pickup"]], "groups": {"page": ["Services and pages", "website"], "doc": ["Documents", "accessible versions"], "meet": ["Meetings", "agendas, minutes, video"], "people": ["Contacts", "staff directory"]}, "index": [{"type": "page", "t": "Start, stop or transfer utility service", "d": "Electric, water and sewer service for a new address. Apply online.", "k": "start stop transfer service electric water sewer utility move moving new account", "id": "svc"}, {"type": "page", "t": "Pay my utility bill", "d": "Pay online, set up autopay, or see other ways to pay.", "k": "pay bill utility electric water sewer payment autopay online"}, {"type": "page", "t": "Report a power outage", "d": "City electric crews respond 24/7. Report online or by phone.", "k": "power outage electric lights out report"}, {"type": "page", "t": "Outage map and restoration updates", "d": "Where the power is out and when it should be back.", "k": "outage map electric power restoration"}, {"type": "page", "t": "Trash and recycling pickup", "d": "Pickup days, bulk items and yard waste.", "k": "trash recycling pickup garbage bulk yard waste"}, {"type": "page", "t": "Building permits and inspections", "d": "What needs a permit, apply, schedule an inspection.", "k": "building permit inspection construction zoning"}, {"type": "page", "t": "Special event permits", "d": "Parades, festivals and street closures.", "k": "event permit parade festival street closure"}, {"type": "page", "t": "Freedom of Information Act (FOIA) request", "d": "Request public records online. Track your request.", "k": "foia public records request freedom information"}, {"type": "page", "t": "Watch City Council live", "d": "Live stream and past meeting videos.", "k": "live stream video watch council meeting recording"}, {"type": "page", "t": "Parks and recreation", "d": "Parks, the Riverwalk, programs and rentals.", "k": "parks recreation riverwalk programs rental playground"}, {"type": "page", "t": "Nanticoke Riverwalk", "d": "Walk, fish and launch a kayak along the river.", "k": "riverwalk nanticoke river kayak walk visit boat ramp launch fishing"}, {"type": "page", "t": "Visit Seaford", "d": "Downtown shops, dining, events and the river.", "k": "visit seaford downtown dining shops tourism"}, {"type": "page", "t": "Doing business in Seaford", "d": "Business licenses, sites and economic development.", "k": "business license economic development sites"}, {"type": "page", "t": "Bids and RFPs", "d": "Open bids, requests for proposals, addenda and awards.", "k": "bids rfp rfps proposals bid notices procurement addenda awards"}, {"type": "page", "t": "Agendas and minutes", "d": "Every Council, board and commission agenda, minutes and meeting video, newest first.", "k": "agendas minutes meetings council boards commissions video archive"}, {"type": "page", "t": "Police Department", "d": "Non-emergency line, reports, records and community programs. In an emergency, call 911.", "k": "police non emergency report records officer safety 911 emergency"}, {"type": "page", "t": "Fire and emergency services", "d": "Fire protection, ambulance and emergency preparedness. In an emergency, call 911.", "k": "fire ambulance ems emergency preparedness 911 smoke"}, {"type": "page", "t": "Jobs with the City", "d": "Open positions, how to apply, and benefits.", "k": "jobs job openings careers employment hiring positions work apply"}, {"type": "page", "t": "Property taxes", "d": "Tax bills, due dates, assessments and how to pay.", "k": "property tax taxes assessment bill due pay"}, {"type": "page", "t": "Contact City Hall", "d": "Address, hours, phone numbers and the staff directory.", "k": "contact city hall hours phone number address directory manager staff"}, {"type": "page", "t": "City Manager", "d": "The City Manager's office, priorities and contact.", "k": "city manager administration office"}, {"type": "page", "t": "Holiday schedule", "d": "City Hall closures and trash and recycling changes on holidays.", "k": "holiday schedule closed closure trash recycling"}, {"type": "page", "t": "Events calendar", "d": "Council meetings, Riverwalk events, festivals and programs.", "k": "events calendar festival program meetings things to do"}, {"type": "page", "t": "Departments", "d": "Every City department, with contacts and services.", "k": "departments directory contact"}, {"type": "page", "t": "Mayor and City Council", "d": "Members, wards and how to reach them.", "k": "mayor council members ward"}, {"type": "page", "t": "Report a problem", "d": "Streetlights, potholes, code issues. Add a photo and location.", "k": "report problem streetlight street light out pothole code complaint issue water main break leak"}, {"type": "page", "t": "Residents", "d": "New resident guide: utilities, trash, parks and more.", "k": "residents new resident guide move"}, {"type": "page", "t": "Utilities", "d": "Electric, water and sewer: service, billing, outages.", "k": "utilities electric water sewer"}, {"type": "doc", "t": "Utility service application (fillable, accessible)", "d": "Form · Tagged PDF with labeled fields, or apply online.", "k": "form application start service utility electric water"}, {"type": "doc", "t": "Utility rates and fees", "d": "Web page, with a downloadable accessible PDF.", "k": "rates fees utility electric water sewer"}, {"type": "doc", "t": "City Code and ordinances", "d": "Searchable online code.", "k": "code ordinances ordinance law"}, {"type": "doc", "t": "Annual budget", "d": "Web summary with charts, full accessible PDF.", "k": "budget finance annual"}, {"type": "meet", "t": "City Council meeting, January 12 (sample)", "d": "Agenda as a web page, accessible PDF, live stream.", "k": "council meeting agenda minutes january live", "id": "agenda"}, {"type": "meet", "t": "Planning and Zoning Commission, January 21 (sample)", "d": "Agenda and minutes.", "k": "planning zoning commission agenda minutes"}, {"type": "meet", "t": "City Council meeting, December 8 (sample)", "d": "Minutes and video.", "k": "council meeting minutes video december"}, {"type": "people", "t": "Customer Service: utilities (sample listing)", "d": "Billing and service questions", "k": "utility billing customer service contact electric water"}, {"type": "people", "t": "Electric Department (sample listing)", "d": "Outages, streetlights, new service", "k": "electric department contact outage"}, {"type": "people", "t": "City Clerk (sample listing)", "d": "Agendas, minutes and FOIA", "k": "city clerk foia agenda minutes contact"}, {"type": "people", "t": "Code and permits office (sample listing)", "d": "Permits and inspections", "k": "permits code building contact"}, {"type": "page", "t": "Accessibility statement", "d": "Our WCAG 2.1 AA commitment and how to report a barrier.", "k": "accessibility statement barrier ada wcag"}], "synonyms": {"lights out": ["power outage"], "no power": ["power outage"], "blackout": ["power outage"], "power": ["electric"], "electricity": ["electric"], "move": ["start stop transfer service"], "moving": ["start stop transfer service"], "connect": ["start stop transfer service"], "records": ["foia"], "garbage": ["trash"], "pothole": ["report a problem"], "streetlight": ["report a problem"], "meeting": ["council meeting"], "agendas": ["agenda"], "video": ["live stream"], "stream": ["live stream"], "pay": ["pay bill"]}, "noResult": "Call City Hall, browse departments, or report a problem. This search was logged so staff can add what is missing.", "noResultBtns": [["Departments", "departments", 0], ["Report a problem", "report a problem", 1]], "details": {"done": {"t": "Request received: start electric service", "sub": "Utilities · Sample confirmation", "chips": ["Service starts Thursday", "Confirmation sent by email", "Outage alert: east side, power back by 6 PM"], "html": "<ol><li>Request received today. Reference number SF-0000 (sample).</li><li>Utility Billing checks the address and account.</li><li>Service turns on Thursday. No one needs to be home.</li></ol><p class=\"note\">Questions? Reply to the confirmation email or call Utility Billing (sample). The request is tracked on the staff side, so nobody has to retype it.</p>"}, "svc": {"t": "Start, stop or transfer utility service", "sub": "Utilities · Sample page", "chips": ["Electric", "Water and sewer", "Apply online"], "html": "<ol><li>Pick start, stop or transfer, and the date.</li><li>Enter the service address and your contact details.</li><li>Upload ID or lease (optional, from your phone).</li><li>Get a confirmation email with your account number.</li></ol><div class=\"row\"><button class=\"btn\" type=\"button\" data-toast=\"Sample: in the live site this opens the City's online service form.\">Apply online</button><button class=\"btn g\" type=\"button\" data-q=\"utility service application\">Accessible PDF form</button></div><p class=\"note\">Built as a web form first. The PDF is kept for people who prefer paper, and it is tagged and labeled for screen readers.</p>"}, "agenda": {"t": "City Council meeting, January 12 (sample)", "sub": "Government · Sample agenda", "chips": ["Agenda as a web page", "Accessible PDF", "Live stream at 7 PM"], "html": "<div class=\"docv\"><h3>Agenda (sample items)</h3><ol><li>Call to order and Pledge of Allegiance</li><li>Approval of minutes, December 8</li><li>Public comment</li><li>Riverwalk lighting project update</li><li>Ordinance first reading: utility rate schedule</li><li>Adjourn</li></ol></div><div class=\"row\"><button class=\"btn\" type=\"button\" data-toast=\"Sample: in the live site this opens the live stream player with captions.\">Watch live</button><button class=\"btn g\" type=\"button\" data-toast=\"Sample: tagged PDF, title set, reading order checked.\">Download accessible PDF</button></div><p class=\"note\">The agenda is a real web page, so screen readers, phones and site search all read every item. Minutes and the video link are added to this same page after the meeting.</p>"}}, "events": [["JAN", "12", "City Council meeting (sample)", "2027 · 7:00 PM · City Hall · live stream"], ["JAN", "21", "Planning and Zoning Commission (sample)", "2027 · 6:00 PM · City Hall"], ["FEB", "6", "Riverwalk winter walk (sample)", "2027 · 10:00 AM · Nanticoke Riverwalk"]], "evnote": "Meetings and events come from the City calendar. Dates are samples.", "news": [["Utility bills: new autopay option (sample story)", "Sample"], ["Riverwalk lighting project begins (sample story)", "Sample"], ["Holiday trash schedule (sample story)", "Sample"]], "footer": [["City of Seaford", ["City Hall, High Street, Seaford, Delaware", "Sample phone line"]], ["Services", [["Pay a bill", "pay utility bill"], ["Report a problem", "report a problem"], ["Request records", "foia"]]], ["Government", [["Agendas and minutes", "council agenda"], ["Mayor and Council", "mayor council"], ["Departments", "departments"]]], ["This site", [["Accessibility statement", "accessibility"], ["Report an accessibility barrier", "accessibility"], "On a .gov address"]]], "staffsub": "Signed in through Microsoft (Azure AD) as the Deputy City Clerk (sample, editor role). Roles decide who can edit, approve and publish each department's pages. So you can try every step, this demo also lets you act as the approver and the emergency role.", "editor": {"attName": "agenda file", "attOpts": [["scan", "Scanned PDF (image only)"], ["tagged", "Tagged, accessible PDF"], ["html", "Agenda as a web page (recommended)"]], "attFail": "The agenda is a scanned image: a screen reader hears nothing. Publish it as a web page, or attach a tagged PDF.", "start": {"title": "City Council meeting, January 12", "att": "scan", "attTitle": "", "alt": "", "h": "h4", "meta": "", "body": "Agenda for the January 12 City Council meeting. Click here for the agenda.", "pub": "2027-01-08", "exp": "2027-07-12"}, "v1": {"title": "City Council meeting, January 12", "att": "html", "attTitle": "", "alt": "Front entrance of Seaford City Hall on High Street", "h": "h2", "meta": "Date, time and live stream for the January 12 City Council meeting.", "body": "The January 12 City Council meeting starts at 7 PM at City Hall. The agenda will be posted here one week before.", "pub": "2026-12-20", "exp": "2027-01-13"}, "v1date": "Dec 20", "fixes": [{"att": "html"}, {"alt": "Seaford City Council members seated at the dais in City Hall"}, {"h": "h2"}, {"meta": "Agenda, live stream and documents for the January 12 City Council meeting."}, {"body": "Agenda for the January 12 City Council meeting. Read the January 12 agenda online or watch the meeting live."}], "approver": "City Clerk (sample)", "stepName": "Clerk approval", "editor": "Deputy City Clerk (sample)", "ownerNote": "Owner: City Clerk's office · Editor: Deputy City Clerk (can't approve own pages) · Approver: City Clerk · Review reminder: every 12 months", "htmlIntro": "7:00 PM, City Hall, and live online. Sample items.", "htmlItems": ["Call to order and Pledge of Allegiance", "Approval of minutes, December 8", "Public comment", "Riverwalk lighting project update", "Ordinance first reading: utility rate schedule", "Adjourn"]}, "alert": {"msg": "Power outage on the east side of town. Crews are on site; restoration expected by 6 PM. Report outages any time online or by phone.", "scopes": [["all", "Every page"], ["util", "Utility pages only"]], "pages": [["home", "Home page"], ["util", "Utility pages"]], "note": "Only staff with the Emergency role can post (this demo gives you that role). Every post and take-down is logged with time and role. In the live site the same message can go out by text and email through the City's notification service."}, "redirects": [{"old": "/departments/electric/outages", "to": "/utilities/report-a-power-outage", "q": "power outage", "hits": 412}, {"old": "/business/bid_notices", "to": "/business/bids-and-rfps", "q": "bids and rfps", "hits": 188}, {"old": "/government/agendas_minutes", "to": "/government/agendas", "q": "council agenda", "hits": 641}, {"old": "/departments/utilities/new_service", "to": "/utilities/start-stop-service", "q": "start electric service", "id": "svc", "hits": 233}], "redirNote": "Each old page is mapped to its new page with a permanent (301) redirect, kept for at least 24 months. Use counts show which old links people still follow. Sample numbers.", "govSteps": [["Register the .gov name", "Through the CISA .gov registrar, in the City's name", 1], ["DNS with DNSSEC, HTTPS everywhere", "TLS certificates managed and renewed automatically", 1], ["Point both domains at the new site", "Old domain kept and redirected, never released", 0], ["Redirect map tested", "Every page from the content inventory, checked by script before launch", 0], ["Search engines told", "Sitemaps submitted, change of address filed", 0], ["RedShield and Azure AD connected", "The City's existing security vendor and sign-in", 0]], "seed": [["pay bill", 520, 1], ["council agenda", 377, 1], ["trash pickup", 305, 1], ["power outage", 244, 1], ["foia", 96, 1], ["snow routes", 41, 0], ["fireworks rules", 33, 0]], "kpis": [["1", "scanned agenda stopped before publishing this month"], ["4", "old links people still follow · all redirected"], ["23", "PDFs waiting for an accessible version"], ["6", "broken links · each has an owner"]], "deptTitle": "Accessibility by department", "deptCols": ["Department", "PDFs to fix", "Missing alt", "Broken links"], "dept": [["City Clerk", "9", "0", "1"], ["Utilities", "6", "2", "2"], ["Parks and Recreation", "4", "5", "2"], ["Building and Planning", "3", "1", "0"], ["Police", "1", "0", "1"]], "typoDemo": "electrc bill", "reqTitle": "City of Seaford website RFP, and where to see each requirement", "req": [["4.1 Design and development", "Mobile-first design, search, department pages, news, events, meetings, alerts, contacts", "Home page and search", "q:council agenda"], ["4.2, E Accessibility testing plan", "Automated scans plus manual keyboard and screen-reader testing (NVDA, JAWS, VoiceOver), a conformance report before acceptance, monthly monitoring after launch, no overlays or widgets", "Proposal section E and Appendix B", "paper:Section E covers manual keyboard and screen-reader testing (NVDA, JAWS, VoiceOver), the conformance report before acceptance, monthly monitoring, and no overlays. The publish checks in this demo are the first line, not the only one."], ["5 Old documents", "Every existing PDF reviewed; agendas and forms fixed first; remediation price stated in section H", "Staff side → Reports (PDF backlog)", "staff:reports"], ["4.2 WCAG 2.1 AA / ADA Title II", "Checks that block publishing: document accessibility, alt text, headings, link text", "Staff side → Publish a page", "staff:edit"], ["5 Accessible documents", "Scanned PDFs blocked; agendas as web pages or tagged PDFs; PDF backlog by department", "Staff side → Publish a page", "staff:edit"], ["6 .gov migration and redirects", "Old links redirected to the .gov site, 301s for 24+ months, move checklist", "Staff side → Old links and .gov", "staff:redirects"], ["6 Domain security", "DNSSEC, HTTPS, RedShield, City keeps all accounts", "Staff side → Old links and .gov", "staff:redirects"], ["7 Content migration", "Inventory, redirects for every moved page", "Try an old link", "old:2"], ["8 CMS", "Roles, department editing, approval workflow, scheduling, version history", "Staff side → Publish a page", "staff:edit"], ["9 Municipal functionality", "Utilities, payments, FOIA, permits, live stream, agendas, alerts", "Agenda page", "d:agenda"], ["9 Emergency alerts", "Site-wide or utility-only, auto take-down", "Staff side → Emergency alert", "staff:alert"], ["4.1 Azure AD integration", "Staff sign in with their City Microsoft accounts (single sign-on); edit and approve rights come from Azure AD groups", "Staff side → Publish a page (editor and approver roles)", "staff:edit"], ["10 Hosting and security", "US cloud hosting, RedShield in front, MFA for staff, daily backups, 99.9% uptime target, critical security patches within 48 hours", "Proposal section D (hosting and security)", "paper:Hosting and security are in proposal section D: US hosting behind RedShield, MFA, daily backups, critical patches within 48 hours."], ["11 Training", "Live sessions for editors and approvers, recorded videos, a short written guide", "Proposal section F (schedule and training)", "paper:Training is in proposal section F: live sessions by role, recordings and a written guide."], ["13 Schedule", "Kickoff in February, launch before September 1, 2027", "Proposal section F (schedule)", "paper:The schedule is in proposal section F: kickoff February 2027, launch before September 1, 2027."], ["14 Deliverables", "All 17 deliverables, each tied to a phase and a City sign-off", "Proposal sections D and F", "paper:Deliverables are listed in the proposal with the phase and sign-off for each."], ["15 Qualifications", "Our team, our own platform work, and references", "Proposal sections B, C and G", "paper:Qualifications and references are in proposal sections B, C and G."], ["17 Data ownership", "The City owns all content, data and domains; full export at any time at no fee", "Proposal sections D and H", "paper:The City owns all content and data. Full export at any time, no export fee, no proprietary lock-in."], ["18 Contract term", "Fixed build price, then annual hosting and support with renewal options", "Proposal section H", "paper:Pricing and the annual renewal terms are in proposal section H and Appendix A."], ["12 Maintenance and support", "Support hours, response times by severity, 30+ days of launch support, annual agreement; Reports show what needs fixing", "Staff side → Reports, and proposal sections D and H", "staff:reports"]], "story": [{"w": "Meet Dana", "a": "hero", "t": "This is a concept for the City of Seaford's new website. Follow Dana, who just moved to town and needs the lights on by Friday."}, {"w": "Old links still work", "a": "old", "n": 3, "t": "Dana's realtor sent an old link to the current seafordde.com site. After the move to the City's new .gov address, it opens the start-service page directly, with a note that the page moved."}, {"w": "One search", "a": "search", "q": "water bill autopay", "t": "Next, Dana types \"water bill autopay\". Search puts bill pay and autopay first, even with loose wording."}, {"w": "Behind the scenes", "a": "edit", "t": "Meanwhile the Deputy City Clerk posts the agenda for the January 12 Council meeting. The site won't publish it: the agenda is a scanned image a screen reader can't read, and five other checks fail."}, {"w": "Fixed and approved", "a": "fix", "t": "The agenda goes up as a real web page, the other items are fixed one by one, and the City Clerk approves (an editor can't approve their own page). Every version is saved and can be restored."}, {"w": "One alert, everywhere", "a": "alert", "t": "When a storm knocks out power on the east side, staff post one alert. It appears on every page and comes down by itself at the time they set."}, {"w": "Old links, counted", "a": "redirects", "n": 3, "t": "Staff see every old address and how often people still use it. Each one points to its new page for at least 24 months, so nothing breaks."}, {"w": "What residents can't find", "a": "reports", "t": "Reports show what people search for and can't find, PDFs that still need an accessible version, and broken links, each with an owner."}, {"w": "Back to Dana", "a": "payoff", "id": "done", "page": "util", "t": "Dana sends the request from that page in two minutes. Service starts Thursday, and the outage alert, now narrowed to the utility pages, follows Dana onto every one of them, so there is no need to call about the east-side outage."}], "paths": {"svc": "/utilities/start-stop-service", "done": "/utilities/start-stop-service/received", "agenda": "/government/agendas/2027-01-12-council"}, "pathByTitle": {"Pay my utility bill": "/utilities/pay-my-bill", "Report a power outage": "/utilities/report-a-power-outage", "Outage map and restoration updates": "/utilities/outage-map", "Utilities": "/utilities", "Bids and RFPs": "/business/bids-and-rfps", "Agendas and minutes": "/government/agendas", "Start, stop or transfer utility service": "/utilities/start-stop-service"}, "stopExtra": "city seaford", "pageCtx": [["/utilities", "util"]]};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+if(CFG.colors)Object.entries(CFG.colors).forEach(([k,v])=>document.documentElement.style.setProperty('--'+k,v));
+const JUNK=new Set('asdf qwer zxcv uiop bnma lkje lorem ipsum dolor amet consectetur adipiscing elit test testing blah xxxx sample text hello asdfasdf qwerty'.split(' '));
+function realWords(t){return [...new Set((t.toLowerCase().match(/[a-z']+/g)||[]).filter(w=>{if(w.length<3||JUNK.has(w)||/(.)\1\1/.test(w))return false;const v=(w.match(/[aeiouy]/g)||[]).length/w.length;return v>=0.2&&v<=0.75&&!/[bcdfghjklmnpqrstvwxz]{5}/.test(w)}))]}
+const IDX=CFG.index,SYN=JSON.parse(JSON.stringify(CFG.synonyms));
+const STOP=new Set(('a an the for to of in on at my me i how do does can is are and or with from what where when who need want get '+(CFG.stopExtra||'')).trim().split(' '));
+let VOCAB=[];function buildVocab(){const v=new Set();IDX.forEach(x=>norm(x.k+' '+x.t).split(' ').forEach(w=>w.length>2&&!STOP.has(w)&&v.add(w)));Object.keys(SYN).forEach(w=>{if(!w.includes(' '))v.add(w)});VOCAB=[...v]}buildVocab();
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function expand(q){let nq=' '+norm(q)+' ';const notes=[],out=new Set();
+ Object.keys(SYN).filter(k=>k.includes(' ')).forEach(k=>{if(nq.includes(' '+k+' ')){SYN[k].forEach(s=>norm(s).split(' ').forEach(x=>out.add(x)));notes.push(`${k} = ${SYN[k].join(', ')}`);nq=nq.replace(' '+k+' ',' ')}});
+ nq.trim().split(' ').filter(w=>w.length>1&&!STOP.has(w)).forEach(w=>{let base=w;if(!VOCAB.includes(w)&&w.length>=4){let best=null,bd=9;VOCAB.forEach(v=>{if(v[0]!==w[0])return;const d=lev(w,v);if(d<bd){bd=d;best=v}});if(best&&bd<=(w.length>=7?2:1)){notes.push(`${w} → ${best}`);base=best}}
+  out.add(base);(SYN[base]||[]).forEach(s=>{norm(s).split(' ').forEach(x=>out.add(x));notes.push(`${base} = ${s}`)})});
+ return {terms:[...out],notes:[...new Set(notes)]}}
+function search(q){const {terms,notes}=expand(q);const nq=norm(q);if(!terms.length)return {hits:[],notes};const hits=[];
+ IDX.forEach(x=>{const hay=' '+norm(x.k+' '+x.t)+' ';let s=0;terms.forEach(t=>{if(t.length<2||STOP.has(t))return;if(hay.includes(' '+t+' '))s+=3;else if(t.length>3&&hay.includes(t))s+=1});if(nq.length>2&&norm(x.t).includes(nq))s+=4;if(s>0)hits.push([s,x])});
+ hits.sort((a,b)=>b[0]-a[0]);return {hits:hits.map(h=>h[1]),notes}}
+const LOG=[];
+function runSearch(q,{log=true}={}){q=String(q||'').trim();if(!q){$('#res').classList.remove('on');return}$('#q').value=q;const {hits,notes}=search(q);if(log)LOG.push({q});
+ const box=$('#res');box.classList.add('on');
+ if(!hits.length){box.innerHTML=`<p class="meta"><b>0</b> results for <b>${esc(q)}</b></p><div class="none"><b>No exact match. Here is what can help:</b><p style="margin:6px 0 10px">${esc(CFG.noResult)}</p><div class="row">${CFG.noResultBtns.map(b=>`<button class="btn ${b[2]?'g':''}" type="button" data-q="${esc(b[1])}">${esc(b[0])}</button>`).join('')}</div></div>`;wire(box);renderReports();return}
+ const groups=[...new Set(hits.map(h=>h.type))];
+ box.innerHTML=`<p class="meta"><b>${hits.length}</b> result${hits.length===1?'':'s'} for <b>${esc(q)}</b>${notes.length?` · Also searched for: <i>${esc(notes.join(', '))}</i>`:''}</p><div class="groups">${groups.map(g=>{const hs=hits.filter(h=>h.type===g);return `<div class="grp" data-g="${g}"><h2>${esc(CFG.groups[g][0])}<span class="src">${esc(CFG.groups[g][1])}</span></h2>${hs.map(h=>`<button type="button" class="hit" data-id="${esc(h.id||'')}" data-i="${IDX.indexOf(h)}"><b>${esc(h.t)}</b><span>${esc(h.d)}</span></button>`).join('')}</div>`}).join('')}</div>`;
+ box.querySelectorAll('.hit').forEach(b=>b.onclick=()=>{const id=b.dataset.id;if(id&&CFG.details[id])openDetail(id);else{const x=IDX[+b.dataset.i];if(x&&x.type==='page')openPage(x);else toast(x&&x.type==='people'?'In the live site this opens the contact card with phone and email.':'In the live site this opens the document.')}});renderReports()}
+let preSheet=null,redirNote='';function pagePath(x){return (CFG.pathByTitle||{})[x.t]||'/'+norm(x.t).replace(/ /g,'-')}
+function openPage(x){openDetail(null,{t:x.t,sub:'Sample page',html:`<p>${esc(x.d)}</p><p class="note">Concept page. In the live site this page holds the full content, forms and contacts.</p>`},pagePath(x))}
+function openDetail(id,dd,pp){const d=dd||CFG.details[id];const pth=pp||(CFG.paths||{})[id];if(pth){if(!preSheet)preSheet=[$('#url').textContent,PAGE];setUrl(CFG.newDomain+pth);PAGE=(CFG.pageCtx||[]).find(c=>pth.startsWith(c[0]))?.[1]||'other';renderAlert()}const al=shownOn(PAGE)?`<div class="shal" role="status"><b>Alert</b> ${esc(AL.msg)}${AL.end?` <small>Comes down by itself at ${fmtT(AL.end)}</small>`:''}</div>`:'';const rn=redirNote?`<div class="shrd">${redirNote}</div>`:'';redirNote='';$('#shB').innerHTML=`${al}${rn}<h2 id="shT">${esc(d.t)}</h2><p class="sub">${esc(d.sub)}</p>${d.chips?`<div class="chips">${d.chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>`:''}${d.html}`;openSheet();$$('#shB [data-toast]').forEach(b=>b.onclick=()=>toast(b.dataset.toast));wire($('#shB'))}
+let lastFocus=null;
+function openSheet(){lastFocus=document.activeElement;$('#sheet').classList.add('on');setTimeout(()=>$('#shX').focus(),30)}
+function closeSheet(){if(!$('#sheet').classList.contains('on'))return;$('#sheet').classList.remove('on');if(preSheet){setUrl(preSheet[0]);PAGE=preSheet[1];preSheet=null;$('#redir').classList.remove('on');renderAlert()}if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$('#shX').onclick=closeSheet;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on')&&!$('#story').classList.contains('on'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||!$('#sheet').classList.contains('on'))return;const f=[...$('#sheet').querySelectorAll('button,a[href],input,select,textarea')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!$('#sheet').contains(document.activeElement)){e.preventDefault();a.focus()}});
+function toast(m){if(document.body.classList.contains('storying'))return;const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),Math.max(2800,m.length*55))}
+function wire(root=document){root.querySelectorAll('[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();closeSheet();const pg=a.dataset.p&&IDX.find(x=>x.type==='page'&&x.t===a.dataset.p);if(pg){openPage(pg);return}runSearch(a.dataset.q);$('#hero').scrollIntoView()})}
+function setUrl(u){$('#url').textContent=u}
+/* static render */
+$('#cnote').innerHTML=CFG.note;$('#mark').textContent=CFG.mark;$('#lname').innerHTML=`${esc(CFG.name)}<small>${esc(CFG.tagline)}</small>`;
+$('#hlinks').innerHTML=CFG.hlinks.map(h=>`<a href="#" data-q="${esc(h[1])}">${esc(h[0])}</a>`).join('');
+$('#nav').innerHTML=CFG.nav.map(n=>`<li><a href="#" data-q="${esc(n[1])}" data-p="${esc(n[0])}">${esc(n[0])}</a></li>`).join('');
+$('#h1').textContent=CFG.h1;$('#lead').textContent=CFG.lead;$('#q').placeholder=CFG.ph;
+$('#tries').innerHTML=CFG.tries.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('');
+$('#tasksT').textContent=CFG.tasksTitle;$('#tasks').innerHTML=CFG.tasks.map(x=>`<button class="task" type="button" data-q="${esc(x[2])}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join('');
+$('#events').innerHTML=CFG.events.map(x=>`<div class="ev"><div class="d"><small>${esc(x[0])}</small>${esc(x[1])}</div><div><b>${esc(x[2])}</b><br><span style="font-size:14px;color:var(--mut)">${esc(x[3])}</span></div></div>`).join('');$('#evnote').textContent=CFG.evnote;
+$('#news').innerHTML=CFG.news.map(n=>`<div class="ev" style="display:block"><b>${esc(n[0])}</b><br><span style="font-size:14px;color:var(--mut)">${esc(n[1])}</span></div>`).join('');
+$('#foot').innerHTML=CFG.footer.map(c=>`<div><h3>${esc(c[0])}</h3>${c[1].map(l=>Array.isArray(l)?`<a href="#" data-q="${esc(l[1])}">${esc(l[0])}</a><br>`:`${esc(l)}<br>`).join('')}</div>`).join('');
+$('#staffsub').textContent=CFG.staffsub;
+$('#sform').onsubmit=e=>{e.preventDefault();runSearch($('#q').value)};
+$('#home').onclick=e=>{e.preventDefault();$('#res').classList.remove('on');$('#q').value='';$('#redir').classList.remove('on');setUrl(CFG.newHome);PAGE='home';renderAlert();window.scrollTo({top:0})};
+setUrl(CFG.newHome);wire();
+/* ===== editor ===== */
+const E0=CFG.editor;const ED={};
+const FIELDS=['title','att','attTitle','alt','h','meta','body','pub','exp'];
+const FL={title:'title',att:'attachment format',attTitle:'document title',alt:'photo description',h:'heading level',meta:'search description',body:'body text',pub:'publish date',exp:'take-down date'};
+const snap=()=>Object.fromEntries(FIELDS.map(k=>[k,ED[k]]));
+function resetEd(){Object.assign(ED,JSON.parse(JSON.stringify(E0.start)),{state:'draft',restored:null});ED.ver=[['v1',E0.approver,'Submitted by '+(E0.editor||'editor')+' · approved and published',E0.v1date,{...E0.v1}]]}
+resetEd();
+function diffNote(a,b){const ch=FIELDS.filter(k=>a[k]!==b[k]).map(k=>FL[k]);return ch.length?'Changed: '+ch.join(', '):'No content changes'}
+const today=()=>new Date().toISOString().slice(0,10);
+function checks(){return [
+ ['Attached document is readable by screen readers',ED.att!=='scan',E0.attFail],
+ ['Document has a title',ED.att==='html'||realWords(ED.attTitle).length>=2,'Set the PDF\'s title (shown by screen readers instead of the file name).'],
+ ['Page has body text',realWords(ED.body).length>=6,'Write the page text (a sentence or two at least).'],
+ ['Page title filled in',realWords(ED.title).length>=2,'Every page needs a title.'],
+ ['Publish and take-down dates set',!!ED.pub&&!!ED.exp,'Set both dates so the page goes up and comes down on time.'],
+ ['Image has a description (alt text)',realWords(ED.alt).length>=3,'Describe the photo in a short sentence (a few real words).'],
+ ['Headings in order',ED.h==='h2','The section heading jumps from the page title to level 4. Use level 2.'],
+ ['Search description filled in',ED.meta.trim().length>=20&&realWords(ED.meta).length>=4,'Write one real sentence (20 characters or more) that search results can show.'],
+ ['Link text says where it goes',!/\b(click\s+here|read\s+more|learn\s+more|more\s+info|link\s+here|more\s+here)\b/i.test(ED.body),'"Click here" means nothing to a screen reader. Name the link.'],
+ ['Take-down date is after the publish date',!ED.pub||!ED.exp||ED.exp>ED.pub,'The page would come down before it goes up.'],
+ ['Take-down date has not passed',!ED.exp||ED.exp>=today(),'Pick a later take-down date.']]}
+function renderEdit(){const c=checks(),okAll=c.every(x=>x[1]),st=ED.state;
+ $('#p-edit').innerHTML=`<div class="ed"><div class="card">
+ <label class="f" for="e1">Page title</label><input id="e1" class="in" value="${esc(ED.title)}">
+ <label class="f" for="e2">Attached ${esc(E0.attName)}</label><select id="e2" class="in">${E0.attOpts.map(o=>`<option value="${o[0]}" ${ED.att===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>
+ <label class="f" for="e2b">Document title (inside the PDF)</label><input id="e2b" class="in" value="${esc(ED.attTitle)}" placeholder="e.g. City Council Agenda, January 12">
+ <label class="f" for="e3">Photo description (alt text)</label><input id="e3" class="in" value="${esc(ED.alt)}" placeholder="Required: describe the photo">
+ <label class="f" for="e4">Section heading level</label><select id="e4" class="in"><option value="h2" ${ED.h==='h2'?'selected':''}>Level 2 (section)</option><option value="h4" ${ED.h==='h4'?'selected':''}>Level 4</option></select>
+ <label class="f" for="e5">Search description (required)</label><input id="e5" class="in" value="${esc(ED.meta)}" placeholder="Shown in search results">
+ <label class="f" for="e6">Body</label><textarea id="e6" class="in">${esc(ED.body)}</textarea>
+ <div class="dates"><div><label class="f" for="e7">Publish on</label><input id="e7" class="in" type="date" value="${ED.pub}"></div><div><label class="f" for="e8">Take down on</label><input id="e8" class="in" type="date" value="${ED.exp}"></div></div>
+ <p class="note">${esc(E0.ownerNote)}</p></div><div>
+ <div class="card"><b>Accessibility and publishing check</b><ul class="checks">${c.map(x=>`<li class="${x[1]?'p':'f'}"><span class="s" aria-hidden="true">${x[1]?'✓':'✕'}</span><span><b>${x[0]}</b>${x[1]?'':`<br>${x[2]}`}<span class="sr">${x[1]?' passed':' failed'}</span></span></li>`).join('')}</ul>
+ <div class="flow" aria-label="Workflow"><span class="${st==='draft'?'on':'done'}">Draft</span><span class="${st==='review'?'on':(st==='published'?'done':'')}">${esc(E0.stepName)}</span><span class="${st==='published'?'on':''}">Published</span></div>
+ <div class="row">${st==='draft'?`<button class="btn" type="button" id="eSub">Submit for approval</button>`:''}${st==='review'?`<p class="note" style="width:100%;margin:0">Now viewing as the approver, ${esc(E0.approver)}. In the live site the editor never sees these buttons.</p><button class="btn ok" type="button" id="eApp">Approve</button><input id="eNote" class="in" style="flex:1;min-width:160px" placeholder="Note for the editor"><button class="btn g" type="button" id="eRet">Send back</button>`:''}${st==='published'?`<button class="btn g" type="button" id="eNew">Start a new draft</button>`:''}</div>
+ <div class="hist"><b>Version history</b>${ED.ver.slice().reverse().map((v,i)=>`<div><span><b>${v[0]}</b> · ${esc(v[2])} · ${esc(v[1])} · ${esc(v[3])}</span>${i>0||st!=='published'?`<button class="btn g" type="button" data-rb="${v[0]}" style="min-height:32px;padding:4px 10px">Restore</button>`:''}</div>`).join('')}</div></div>
+ <div class="docv" style="margin-top:12px" id="docv">${docPreview()}</div>
+ </div></div>`;
+ const bind=(id,k)=>{const n=$(id);n.oninput=n.onchange=()=>{ED[k]=n.value;if(ED.state!=='draft')ED.state='draft';softRender()}};
+ bind('#e1','title');bind('#e2','att');bind('#e2b','attTitle');bind('#e3','alt');bind('#e4','h');bind('#e5','meta');bind('#e6','body');bind('#e7','pub');bind('#e8','exp');
+ const s=$('#eSub');if(s)s.onclick=()=>{if(!checks().every(x=>x[1])){toast('Fix the items marked ✕ first. Nothing that fails a check can be published.');return}ED.state='review';ED.subSnap=JSON.stringify(snap());renderEdit();toast('Sent to '+E0.approver+' for approval.')};
+ const a=$('#eApp');if(a)a.onclick=approve;const r=$('#eRet');if(r)r.onclick=()=>{const n=$('#eNote').value.trim();if(realWords(n).length<2){toast('Write a short note so the editor knows what to change.');return}ED.ver.push(['note',E0.approver,'Sent back: '+n,new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}),snap()]);ED.state='draft';renderEdit();toast('Sent back to the editor with your note.')};
+ const n=$('#eNew');if(n)n.onclick=()=>{ED.state='draft';renderEdit()};
+ $$('[data-rb]').forEach(b=>{if(b.dataset.rb==='note')b.remove()});$$('[data-rb]').forEach(b=>b.onclick=()=>{const v=ED.ver.find(x=>x[0]===b.dataset.rb);Object.assign(ED,v[4]);ED.state='draft';ED.restored=v[0];renderEdit();toast(`${v[0]} restored as a new draft. It goes through the checks and approval again.`)})}
+function docPreview(){if(ED.att==='scan')return `<b>What a screen reader gets from the attachment</b><p class="note" style="margin-top:4px">A scanned image with no text: <i>"image. image. image."</i> A blind resident can't read the agenda at all.</p>`;
+ if(ED.att==='tagged')return `<b>What a screen reader gets from the attachment</b><p class="note" style="margin-top:4px">"${esc(ED.attTitle||'(no title)')}", heading level 1, then each agenda item in order, as real text.</p>`;
+ return `<h3>${esc(ED.title)}</h3><p style="margin:0 0 4px">${esc(E0.htmlIntro)}</p><ol>${E0.htmlItems.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="note">Published as a web page, so it reads well on phones and screen readers, and search finds every item.</p>`}
+function approve(){if(ED.state!=='review')return;if(JSON.stringify(snap())!==ED.subSnap){ED.state='draft';renderEdit();toast('The page changed after it was submitted, so it went back to the editor to submit again.');return}if(!checks().every(x=>x[1])){ED.state='draft';renderEdit();toast('A check now fails, so it went back to the editor. Nothing that fails a check can be published.');return}const prev=[...ED.ver].reverse().find(v=>v[0]!=='note')[4];if(!ED.restored&&JSON.stringify(prev)===JSON.stringify(snap())){ED.state='published';renderEdit();toast('Nothing changed since the last approved version, so no new version was made.');return}const note=(ED.restored?'Restored from '+ED.restored+' · ':'')+diffNote(prev,snap());ED.restored=null;ED.state='published';ED.ver.push(['v'+(ED.ver.filter(v=>v[0]!=='note').length+1),E0.approver,'Submitted by '+(E0.editor||'editor')+' · approved · '+note,new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}),snap()]);renderEdit();toast('Approved. Goes live on the publish date and comes down on the take-down date.')}
+let softT;function softRender(){clearTimeout(softT);softT=setTimeout(()=>{const f=document.activeElement&&document.activeElement.id;const pos=document.activeElement&&document.activeElement.selectionStart;renderEdit();if(f&&$('#'+f)){$('#'+f).focus();try{$('#'+f).setSelectionRange(pos,pos)}catch(e){}}},250)}
+/* ===== alerts ===== */
+const ALOG=[];const A0=CFG.alert;const AL={on:false,msg:A0.msg,scope:'all',until:'18:00',end:null};
+function endTime(u){const d=new Date();if(u==='1m')return new Date(Date.now()+60000);if(u==='24:00'){d.setHours(23,59,0,0);return d}const [h,m]=u.split(':').map(Number);d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d}
+function fmtT(d){const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return d.toDateString()!==new Date().toDateString()?t+' tomorrow':t}
+let PAGE='home';const shownOn=p=>AL.on&&(AL.scope==='all'||AL.scope===p);
+function renderAlert(){$('#alertbar').classList.toggle('on',shownOn(PAGE));if(!AL.on)return;$('#alertT').textContent=AL.msg;$('#alertS').textContent=AL.end?'Comes down by itself at '+fmtT(AL.end):''}
+setInterval(()=>{if(AL.on&&AL.end&&Date.now()>=AL.end.getTime()){ALOG.unshift([new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),'Came down by itself','scheduled take-down']);AL.on=false;renderAlert();if($('#p-alert').classList.contains('on'))renderAlertPane();toast('The alert came down by itself at the time staff set. Logged.')}const n=$('#aLeft');if(n&&AL.on&&AL.end){const l=Math.max(0,Math.round((AL.end-Date.now())/1000));n.textContent=`Live now. Comes down by itself at ${fmtT(AL.end)}${l<3600?` (in ${l} s)`:''}.`}},1000);
+function mini(p,label){const on=shownOn(p);return `<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px"><div style="background:var(--navy);color:#fff;padding:5px 8px;font-weight:700">${esc(label)}</div>${on?`<div style="background:#b42318;color:#fff;padding:6px 8px"><b>Alert</b> ${esc(AL.msg)}${AL.end?`<br><small>Comes down by itself at ${fmtT(AL.end)}</small>`:''}</div>`:`<div style="padding:6px 8px;color:var(--mut)">${AL.on?'No alert on this page':'No alert posted'}</div>`}</div>`}
+function renderAlertPane(){
+ $('#p-alert').innerHTML=`<div class="ed"><div class="card"><label class="f" for="a1">Message</label><textarea id="a1" class="in">${esc(AL.msg)}</textarea>
+ <label class="f" for="a3">Show on</label><select id="a3" class="in">${A0.scopes.map(s=>`<option value="${s[0]}" ${AL.scope===s[0]?'selected':''}>${esc(s[1])}</option>`).join('')}</select>
+ <label class="f" for="a4">Comes down by itself</label><select id="a4" class="in"><option value="1m" ${AL.until==='1m'?'selected':''}>In 1 minute (to see it happen in this demo)</option><option value="18:00" ${AL.until==='18:00'?'selected':''}>At 6:00 PM</option><option value="24:00" ${AL.until==='24:00'?'selected':''}>Just before midnight (11:59 PM)</option></select>
+ <div class="row"><button class="btn" type="button" id="aGo" style="background:#b42318">${AL.on?'Update alert':'Post alert'}</button>${AL.on?'<button class="btn g" type="button" id="aOff">Take it down now</button>':''}</div>
+ ${AL.on&&AL.end?`<p class="note" id="aLeft">Live now. Comes down by itself at ${fmtT(AL.end)}.</p>`:''}
+ <p class="note">${esc(A0.note)}</p><div class="hist"><b>Alert log</b>${ALOG.length?ALOG.map(l=>`<div><span>${esc(l[0])} · ${esc(l[1])} · ${esc(l[2])}${l[1].startsWith('Came')?' · automatic':' · Emergency role (sample)'}</span></div>`).join(''):'<div><span>No alerts posted in this session.</span></div>'}</div></div>
+ <div class="card"><b>Where it shows${AL.on?' (live now)':''}</b><p class="note" style="margin-top:2px">Changes on the left go live only when you press ${AL.on?'Update alert':'Post alert'}. Read out by screen readers (role="alert").</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${A0.pages.map(p=>mini(p[0],p[1])).join('')}</div></div></div>`;
+ $('#aGo').onclick=()=>{const m=$('#a1').value.trim();const ws=m.split(/\s+/);const real=realWords(m);if(ws.length<4||real.length<4){toast('Write a real message first (a full sentence people can act on).');return}if(m.length>280){toast('Keep it under 280 characters so it fits on a phone.');return}ALOG.unshift([new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),AL.on?'Updated':'Posted',A0.scopes.find(x=>x[0]===$('#a3').value)[1]]);Object.assign(AL,{msg:m,scope:$('#a3').value,until:$('#a4').value,on:true});AL.end=endTime(AL.until);renderAlert();renderAlertPane();toast(AL.scope==='all'?'Alert is live on every page.':'Alert is live on '+A0.scopes.find(s=>s[0]===AL.scope)[1].toLowerCase()+'.')};
+ const o=$('#aOff');if(o)o.onclick=()=>{ALOG.unshift([new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),'Taken down','by staff']);AL.on=false;renderAlert();renderAlertPane();toast('Alert taken down. Logged.')}}
+/* ===== redirects ===== */
+const RD=JSON.parse(JSON.stringify(CFG.redirects));
+function visitOld(i){const r=RD[i];r.hits++;redirNote=`You followed an old link (<b>${esc(r.old)}</b>). This page moved to the City's new .gov address: <b>${esc(CFG.newDomain+r.to)}</b>`;PAGE=(CFG.pageCtx||[]).find(c=>r.to.startsWith(c[0]))?.[1]||'other';renderAlert();closeSheet();preSheet=null;$('#redir').classList.add('on');$('#redirT').innerHTML=`You followed an old link (<b>${esc(r.old)}</b>). This page moved to the City's new .gov address, so we brought you here. <span class="sr">Redirect.</span>`;setUrl(CFG.newDomain+r.to);const pg=IDX.find(x=>x.type==='page'&&((r.id&&x.id===r.id)||pagePath(x)===r.to||norm(x.t)===norm(r.q)));$('#res').classList.remove('on');if(r.id&&CFG.details[r.id]){preSheet=[CFG.newHome,'home'];openDetail(r.id)}else if(pg){preSheet=[CFG.newHome,'home'];openDetail(null,{t:pg.t,sub:'Sample page',html:`<p>${esc(pg.d)}</p><p class="note">Concept page. In the live site this page holds the full content, forms and contacts.</p>`},r.to)}else{redirNote='';runSearch(r.q,{log:false})}if($('#p-redirects').classList.contains('on'))renderRedirects()}
+function renderRedirects(){$('#p-redirects').innerHTML=`<div class="ed"><div class="card"><b>Every old address keeps working</b><p class="note" style="margin-top:2px">${esc(CFG.redirNote)}</p><table class="t rd"><thead><tr><th>Old link (${esc(CFG.oldDomain)})</th><th>New page (${esc(CFG.newDomain)})</th><th>Uses</th><th><span class="sr">Test</span></th></tr></thead><tbody>${RD.map((r,i)=>`<tr><td data-l="Old">${esc(r.old)}</td><td data-l="New">${esc(r.to)}</td><td data-l="Uses">${r.hits}</td><td><button class="btn g" type="button" data-v="${i}" style="min-height:32px;padding:4px 10px">Try it</button></td></tr>`).join('')}</tbody></table>
+ <div class="rdadd"><div><label class="f" for="r1">Old path</label><input id="r1" class="in" placeholder="/departments/oldpage"></div><div><label class="f" for="r2">Send to page</label><select id="r2" class="in">${IDX.filter(x=>x.type==='page').map((x,i)=>`<option value="${i}">${esc(x.t)}</option>`).join('')}</select></div><button class="btn" type="button" id="rAdd">Add</button></div></div>
+ <div class="card"><b>.gov move checklist</b><ul class="checks">${CFG.govSteps.map(s=>`<li class="${s[2]?'p':'f'}"><span class="s" aria-hidden="true">${s[2]?'✓':'○'}</span><span><b>${esc(s[0])}</b><br>${esc(s[1])}</span></li>`).join('')}</ul><p class="note">Sample status for the demo. The City keeps ownership of both domains and every account.</p></div></div>`;
+ $$('#p-redirects [data-v]').forEach(b=>b.onclick=()=>{visitOld(+b.dataset.v);window.scrollTo({top:0})});
+ $('#rAdd').onclick=()=>{const o=$('#r1').value.trim().toLowerCase().replace(/\/+$/,'');const pg=IDX.filter(x=>x.type==='page')[+$('#r2').value];if(!/^\/[a-z0-9_\-./]{2,}$/.test(o)||/\.\.|\/\//.test(o)||o.length>120||o.split('/').length>9){toast('Old path starts with / and uses letters, numbers, - _ . / only.');return}const dup=RD.find(r=>r.old===o);if(dup){toast(`${o} already redirects to ${dup.to}. One old link can only point to one page.`);return}if(IDX.some(x=>x.type==='page'&&pagePath(x)===o)||Object.values(CFG.paths||{}).includes(o)){toast('That path is a live page on the new site, not an old link.');return}if(RD.some(r=>r.to===o)){toast('That path is already a redirect target: this would create a loop.');return}RD.push({old:o,to:(CFG.paths||{})[pg.id]||pagePath(pg),q:pg.t,id:pg.id,hits:0});renderRedirects();toast('Redirect added. It is permanent (301), so search engines move too.')}}
+/* ===== reports ===== */
+function renderReports(){const live={};LOG.forEach(l=>{const k=norm(l.q);if(!k)return;live[k]=(live[k]||0)+1});const rows=CFG.seed.map(r=>({q:r[0],n:r[1],ok:search(r[0]).hits.length>0}));Object.entries(live).forEach(([q,n])=>{const f=rows.find(r=>r.q===q);if(f){f.n+=n;f.me=1}else rows.push({q,n,ok:search(q).hits.length>0,me:1})});rows.sort((a,b)=>b.n-a.n);const max=rows[0].n;
+ const p=$('#p-reports');if(!p)return;p.innerHTML=`<div class="kpis">${CFG.kpis.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span></div>`).join('')}</div>
+ <div class="two"><div><b>What people search for</b><p class="note" style="margin-top:2px">Sample numbers, plus every search you run in this demo (marked "you").</p><table class="t"><thead><tr><th>Search</th><th>Count</th><th class="hide-s"><span class="sr">Chart</span></th><th>Found?</th></tr></thead><tbody>${rows.slice(0,12).map(r=>`<tr><td>${esc(r.q)}${r.me?' <span class="chip" style="font-size:11px;padding:1px 6px">you</span>':''}</td><td>${r.n}</td><td class="hide-s" style="width:30%"><div class="bar" style="width:${Math.max(4,r.n/max*100)}%"></div></td><td>${r.ok?'Yes':'<b style="color:var(--bad)">No result</b>'}</td></tr>`).join('')}</tbody></table></div>
+ <div><b>${esc(CFG.deptTitle)}</b><p class="note" style="margin-top:2px">Sample numbers. Each department gets its own list monthly.</p><table class="t"><thead><tr>${CFG.deptCols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${CFG.dept.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+function renderSearchPane(){$('#p-search').innerHTML=`<div class="ed"><div class="card"><b>Synonyms staff maintain</b><p class="note" style="margin-top:2px">Add a word or phrase people use and what it should find. Takes effect at once.</p><div class="syn">${Object.entries(SYN).map(([k,v])=>`<span>${esc(k)} = ${esc(v.join(', '))}</span>`).join('')}</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end"><div><label class="f" for="s1">People type</label><input id="s1" class="in" placeholder="e.g. power out"></div><div><label class="f" for="s2">Should find</label><input id="s2" class="in" placeholder="e.g. outage"></div><button class="btn" type="button" id="sAdd">Add</button></div></div>
+ <div class="card"><b>Typos are handled</b><p class="note">A misspelled word is matched to the closest real word on the site, and the results say so. Pages, documents, meetings and people come back in one list, grouped.</p><button class="btn g" type="button" data-q="${esc(CFG.typoDemo)}">Try "${esc(CFG.typoDemo)}"</button></div></div>`;
+ $('#sAdd').onclick=()=>{const a=norm($('#s1').value),b=$('#s2').value.trim();if(!a||!b){toast('Fill in both boxes.');return}if(!search(b).hits.length){toast(`"${b}" finds nothing on the site yet. Pick a word from a page title.`);return}SYN[a]=(SYN[a]||[]).concat(b);buildVocab();renderSearchPane();toast(`Added: "${a}" now also finds ${b}.`)};wire($('#p-search'))}
+function staffTab(t){$$('.stabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));$$('.spane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));({edit:renderEdit,alert:renderAlertPane,redirects:renderRedirects,reports:renderReports,search:renderSearchPane})[t]()}
+$$('.stabs button').forEach(b=>b.onclick=()=>staffTab(b.dataset.t));
+function showStaff(on){$('#staff').classList.toggle('on',on);$('#staffbtn').setAttribute('aria-pressed',String(on));$('#staffbtn').textContent=on?'Close the staff side':'Open the staff side'}
+$('#staffbtn').onclick=()=>{const on=!$('#staff').classList.contains('on');showStaff(on);if(on){staffTab('edit');$('#staff').scrollIntoView()}};
+/* requirements map */
+$('#reqbtn').onclick=()=>{$('#shB').innerHTML=`<h2 id="shT">${esc(CFG.reqTitle)}</h2><p class="sub">Each row opens the part of this concept that shows it.</p><table class="t rq"><thead><tr><th>RFP section</th><th>What the concept shows</th><th>Open</th></tr></thead><tbody>${CFG.req.map((r,i)=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td><button class="btn g" type="button" data-go="${i}" style="min-height:34px;padding:4px 10px">${esc(r[2])}</button></td></tr>`).join('')}</tbody></table>`;openSheet();
+ $$('[data-go]').forEach(b=>b.onclick=()=>{const g=CFG.req[b.dataset.go][3];closeSheet();if(g.startsWith('staff:')){showStaff(true);staffTab(g.split(':')[1]);$('#staff').scrollIntoView()}else if(g.startsWith('q:')){runSearch(g.slice(2));$('#hero').scrollIntoView()}else if(g.startsWith('d:'))openDetail(g.slice(2));else if(g.startsWith('old:')){visitOld(+g.slice(4));window.scrollTo({top:0})}else if(g.startsWith('paper:'))toast(g.slice(6))})};
+/* ===== story ===== */
+const ST=CFG.story;let nav=null,typer=0;
+function resetAll(){clearInterval(typer);redirNote='';CFG.redirects.forEach((c,i)=>{if(RD[i])RD[i].hits=c.hits});PAGE='home';$('#toast').classList.remove('on');closeSheet();$('#res').classList.remove('on');$('#q').value='';$('#redir').classList.remove('on');setUrl(CFG.newHome);showStaff(false);AL.on=false;AL.end=null;AL.scope='all';AL.msg=A0.msg;renderAlert();resetEd();$$('.spot').forEach(n=>n.classList.remove('spot'))}
+function spot(sel,off=70){$$('.spot').forEach(n=>n.classList.remove('spot'));const n=$(sel);if(n){n.classList.add('spot');window.scrollTo({top:Math.max(0,n.getBoundingClientRect().top+scrollY-off),behavior:'auto'})}}
+function typeInto(text,done){clearInterval(typer);let i=0;$('#q').value='';typer=setInterval(()=>{i++;$('#q').value=text.slice(0,i);if(i>=text.length){clearInterval(typer);done()}},85)}
+function go(i){nav&&nav.at(i);resetAll();const s=ST[i];$('#who').textContent=s.w;$('#capT').textContent=s.t;const alive=()=>nav&&nav.i===i;const done=()=>{if(alive())nav.done()};const a=s.a;
+ if(a==='hero'){spot('#hero');setTimeout(done,500)}
+ else if(a==='old'){window.scrollTo({top:0});setUrl(CFG.oldDomain+RD[s.n].old);spot('.urlbar',0);setTimeout(()=>{if(!alive())return;visitOld(s.n);window.scrollTo({top:0});spot('.urlbar',0);setTimeout(done,600)},1300)}
+ else if(a==='search'){spot('#sform');typeInto(s.q,()=>{if(!alive())return;runSearch(s.q,{log:false});spot('#res');if(innerWidth<700){const tg=s.scrollTo&&$(`#res .grp[data-g="${s.scrollTo}"]`);if(tg){setTimeout(()=>{if(alive())window.scrollTo({top:tg.getBoundingClientRect().top+scrollY-80,behavior:'smooth'});setTimeout(done,700)},900);return}}done()})}
+ else if(a==='detail'){runSearch(s.q,{log:false});openDetail(s.id);setTimeout(done,500)}
+ else if(a==='edit'){showStaff(true);staffTab('edit');spot('#p-edit .checks');setTimeout(done,600)}
+ else if(a==='fix'){showStaff(true);staffTab('edit');spot('#p-edit .checks');let k=0;const fx=E0.fixes;const stepFx=()=>{if(!alive())return;if(k<fx.length){Object.assign(ED,fx[k++]);renderEdit();spot('#p-edit .checks');setTimeout(stepFx,650)}else{ED.state='review';ED.subSnap=JSON.stringify(snap());renderEdit();setTimeout(()=>{if(!alive())return;approve();spot('#docv');done()},900)}};setTimeout(stepFx,500)}
+ else if(a==='alert'){AL.on=true;AL.msg=s.msg||A0.msg;AL.scope='all';AL.until='18:00';AL.end=endTime('18:00');renderAlert();window.scrollTo({top:0});spot('#alertbar',0);setTimeout(done,700)}
+ else if(a==='redirects'){showStaff(true);staffTab('redirects');const hn=s.n??0;RD[hn].hits=CFG.redirects[hn].hits+1;renderRedirects();spot('#p-redirects table');const rw=$$('#p-redirects tbody tr')[hn];if(rw)setTimeout(()=>rw.scrollIntoView({block:'center'}),350);setTimeout(done,700)}
+ else if(a==='payoff'){showStaff(false);PAGE=s.page||'home';AL.on=true;AL.msg=s.msg||A0.msg;AL.scope=s.page||'all';AL.until='18:00';AL.end=endTime('18:00');renderAlert();window.scrollTo({top:0});openDetail(s.id);setTimeout(done,600)}
+ else if(a==='reports'){showStaff(true);staffTab('reports');spot('#p-reports');if(innerWidth<700){const nr=[...$$('#p-reports td b')].find(x=>/No result/.test(x.textContent));if(nr)window.scrollTo({top:nr.closest('tr').getBoundingClientRect().top+scrollY-260})}setTimeout(done,500)}
+}
+function endStory(){if(nav){nav.destroy();nav=null}clearInterval(typer);$('#story').classList.remove('on');document.body.classList.remove('storying');resetAll();window.scrollTo({top:0});toast('Explore freely: try a search, an old link, or the staff side.');setTimeout(()=>$('#q').focus({preventScroll:true}),100)}
+function startStory(){if(nav)nav.destroy();$('#story').classList.add('on');document.body.classList.add('storying');nav=StepNav({mount:$('#cap'),count:ST.length,go,finish:endStory,skip:endStory,text:i=>ST[i].t,skipButton:true,theme:'dark',accent:'#ffcf6b',lastLabel:'Explore it'});go(0)}
+$('#replay').onclick=startStory;
+renderEdit();renderReports();
+if(!new URLSearchParams(location.search).has('nointro'))startStory();
+</script>
+</body>
+</html>
