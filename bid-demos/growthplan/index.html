@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Growth Plan Workbench · Kalimba</title>
+<style>
+:root{--ink:#1d2a33;--mut:#5d6b75;--line:#d9dfe3;--bg:#f6f4ef;--card:#fff;--acc:#2f6f5e;--acc2:#c4733b}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.logo{width:30px;height:30px;border-radius:6px;background:conic-gradient(#2f6f5e 0 25%,#c4733b 0 50%,#d9b44a 0 75%,#6b8fb3 0)}
+header h1{font-size:16px;margin:0;font-weight:600}header .sub{color:var(--mut);font-size:12px}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}nav button{border:0;background:none;padding:7px 11px;border-radius:6px;color:var(--mut);cursor:pointer;font:inherit}
+nav button.on{background:#e8efe9;color:var(--acc);font-weight:600}
+main{display:grid;grid-template-columns:1fr 330px;gap:14px;padding:14px 18px;height:calc(100vh - 92px)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto}
+#mapwrap{position:relative;overflow:hidden}canvas{display:block;width:100%;height:100%;cursor:grab}
+.legend{position:absolute;left:12px;bottom:12px;background:#fffffff0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px}
+.legend div{display:flex;align-items:center;gap:6px;margin:2px 0}.sw{width:12px;height:12px;border-radius:3px}
+.tools{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.tools button,.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+.tools button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.side{padding:14px}.side h2{font-size:14px;margin:0 0 8px}.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eef1f3;font-size:13px}
+.kv b{font-weight:600}.note{font-size:12px;color:var(--mut);margin-top:10px}
+.bar{height:8px;background:#eef1f3;border-radius:4px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eef1f3;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:#eef1f3}
+.pill.g{background:#e3f0e8;color:#24624f}.pill.o{background:#f8eadf;color:#9a5320}.pill.b{background:#e6eef6;color:#3c6488}
+.view{display:none}.view.on{display:grid}
+.full{grid-column:1/3;padding:16px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+.card h3{margin:0 0 6px;font-size:14px}.big{font-size:22px;font-weight:600}
+#intro{position:fixed;inset:0;background:#1d2a33cc;display:flex;align-items:center;justify-content:center;z-index:9}
+#intro.hide,.hide{display:none!important}
+#intro .box{background:#fff;border-radius:12px;max-width:560px;width:92%;padding:22px 24px}
+#intro .step{font-size:12px;color:var(--mut);margin-bottom:6px}#intro .sc{font-size:15px;min-height:120px}
+#intro .ctl{display:flex;justify-content:space-between;margin-top:14px}#intro button{padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit}
+#intro button.n{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tag{font-size:11px;color:var(--mut)}
+.opt{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#mapwrap{height:60vh}.full{grid-column:1}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><div><h1>Growth Plan Workbench</h1><div class="sub">Comprehensive plan prototype for a fast-growing Triangle town · illustrative data</div></div>
+<nav id="nav"><button data-v="map" class="on">Future land use</button><button data-v="scen">Scenarios</button><button data-v="eng">Engagement</button><button data-v="impl">Implementation</button><button data-v="cons">Rezoning check</button><button id="tour">Tour</button></nav></header>
+
+<main id="v-map" class="view on">
+ <div class="panel" id="mapwrap"><canvas id="cv"></canvas>
+  <div class="tools"><button data-l="flu" class="on">Future land use</button><button data-l="zon">Current zoning</button><button data-l="fis">Fiscal yield per acre</button><button data-l="mis">Plan vs zoning conflicts</button><button id="reset">Reset view</button></div>
+  <div class="legend" id="lg"></div></div>
+ <div class="panel side" id="info"></div>
+</main>
+
+<main id="v-scen" class="view"><div class="panel full">
+ <h2 style="margin-top:0">Compare growth scenarios to 2050</h2>
+ <div class="opt" id="sopt"></div>
+ <div class="cards" id="scards"></div>
+ <p class="note">Each scenario reallocates the same projected growth (about 21,000 new residents by 2050) across the planning area. Figures are illustrative and show how the plan would present trade-offs to the Steering Committee; the real model uses Town parcel, utility and budget data.</p>
+ <div id="sbar"></div>
+</div></main>
+
+<main id="v-eng" class="view"><div class="panel full">
+ <h2 style="margin-top:0">Engagement tracker</h2>
+ <div class="cards" id="ecards"></div>
+ <h3 style="font-size:14px;margin:16px 0 6px">Who we have heard from, compared with the Town's population</h3>
+ <div id="rep"></div>
+ <h3 style="font-size:14px;margin:16px 0 6px">Engagement schedule (RFP Task 3 minimums)</h3>
+ <table id="etab"></table>
+</div></main>
+
+<main id="v-impl" class="view"><div class="panel full">
+ <h2 style="margin-top:0">Implementation matrix and annual report</h2>
+ <div class="opt" id="ifilter"></div>
+ <table id="itab"></table>
+ <p class="note">Every action carries a lead, cost range, timeframe and a measure, so staff can produce the annual report straight from this table.</p>
+</div></main>
+
+<main id="v-cons" class="view"><div class="panel full">
+ <h2 style="margin-top:0">Rezoning consistency check</h2>
+ <p>Pick a sample rezoning request. The tool reads the parcel's future land use designation and the requested district, then drafts the consistency statement staff need under NCGS 160D-605.</p>
+ <div class="opt" id="ropt"></div>
+ <div id="rout" class="card"></div>
+</div></main>
+
+<div id="intro"><div class="box"><div class="step" id="st"></div><div class="sc" id="sc"></div><div class="ctl"><button id="skip">Skip intro</button><div><button id="back">Back</button> <button class="n" id="next">Next</button></div></div></div></div>
+
+<script>
+// ---------- seeded random ----------
+let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+// ---------- land use designations ----------
+const FLU={
+ RN:{n:'Rural & Open Lands',c:'#b9cf9a',z:['AR'],y:180},
+ SN:{n:'Suburban Neighborhood',c:'#f2d98b',z:['R-E','R-10','R-8'],y:1450},
+ TN:{n:'Traditional Neighborhood',c:'#e9b86a',z:['R-6','R-MF'],y:2900},
+ MC:{n:'Mixed-Use Center',c:'#d9774a',z:['MU','B-2','DT'],y:6800},
+ CC:{n:'Commercial Corridor',c:'#c25b5b',z:['B-3','B-2'],y:4100},
+ EM:{n:'Employment & Industry',c:'#8a7bb5',z:['I-1','I-2','O-I'],y:3600},
+ PO:{n:'Parks & Conservation',c:'#7fb08a',z:['OS','AR'],y:0},
+ DT:{n:'Downtown Core',c:'#a3442f',z:['DT'],y:9400}
+};
+const ZCOL={'AR':'#cfd8c4','R-E':'#f3ecd0','R-10':'#efe1ae','R-8':'#ead28d','R-6':'#e3be72','R-MF':'#d9a458','MU':'#d98c66','B-2':'#d07a7a','B-3':'#bd6161','DT':'#9c4d3a','I-1':'#a79ccc','I-2':'#8a7bb5','O-I':'#b9aed8','OS':'#9cc4a5'};
+// ---------- build synthetic town ----------
+const W=1400,H=900,parcels=[];const cx=640,cy=470;
+const corridors=[{a:[0,520],b:[1400,380],name:'US 70 Business'},{a:[640,0],b:[700,900],name:'NC 42'},{a:[120,880],b:[1300,120],name:'US 70 Bypass'}];
+function distSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+const river=t=>[t*1400,760-120*Math.sin(t*3.1)+40*Math.sin(t*9)];
+function nearRiver(x,y){let m=1e9;for(let t=0;t<=1;t+=.01){const r=river(t);m=Math.min(m,Math.hypot(x-r[0],y-r[1]))}return m}
+let id=1;
+for(let gy=0;gy<H;gy+=18){for(let gx=0;gx<W;gx+=22){
+ const x=gx+R()*6,y=gy+R()*5,w=16+R()*8,h=12+R()*6;const p=[x+w/2,y+h/2];
+ const dC=Math.hypot(p[0]-cx,p[1]-cy);const dCor=Math.min(...corridors.map(c=>distSeg(p,c.a,c.b)));const dR=nearRiver(p[0],p[1]);
+ let f;
+ if(dR<38)f='PO';else if(dC<70)f='DT';else if(dC<170&&dCor<40)f='MC';else if(dCor<26)f='CC';
+ else if(p[0]>1040&&p[1]<330)f='EM';else if(p[0]<220&&p[1]>600)f='EM';
+ else if(dC<300)f='TN';else if(dC<560)f=(R()<.12?'PO':'SN');else f=(R()<.8?'RN':'SN');
+ // current zoning (older, with some conflicts)
+ let z=FLU[f].z[Math.floor(R()*FLU[f].z.length)];
+ if(f==='MC'&&R()<.35)z='R-10';if(f==='TN'&&R()<.18)z='R-E';if(f==='CC'&&R()<.15)z='R-8';if(f==='SN'&&dC>480&&R()<.2)z='AR';
+ const ac=+(0.15+(dC/1400)*2.2*R()+ (f==='RN'?3*R():0)).toFixed(2);
+ const yld=Math.round(FLU[f].y*(0.7+R()*.6));
+ parcels.push({id:'P-'+String(100000+id++),x,y,w,h,f,z,ac,yld,owner:['Private','Private','Private','Town','County','Private'][Math.floor(R()*6)],sewer:dC<520||R()<.2});
+}}
+const conflict=p=>!FLU[p.f].z.includes(p.z);
+// ---------- map rendering ----------
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let cam={x:0,y:0,s:1},layer='flu',sel=null,drag=null;
+function fit(){const r=cv.parentElement.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;cv.style.width=r.width+'px';cv.style.height=r.height+'px';const s=Math.min(r.width/W,r.height/H)*0.96;cam={s,x:(r.width-W*s)/2,y:(r.height-H*s)/2};draw()}
+function colOf(p){if(layer==='flu')return FLU[p.f].c;if(layer==='zon')return ZCOL[p.z]||'#ddd';if(layer==='fis'){const v=Math.min(1,p.yld/9000);const g=Math.round(235-v*150);return `rgb(${Math.round(250-v*200)},${g},${Math.round(200-v*120)})`}if(layer==='mis')return conflict(p)?'#d1495b':'#e4e8ea'}
+function draw(){const d=devicePixelRatio;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='#eef0ea';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.save();ctx.translate(cam.x,cam.y);ctx.scale(cam.s,cam.s);
+ for(const p of parcels){ctx.fillStyle=colOf(p);ctx.fillRect(p.x,p.y,p.w,p.h)}
+ if(cam.s>1.4){ctx.strokeStyle='#ffffffaa';ctx.lineWidth=.6/cam.s*1.5;for(const p of parcels)ctx.strokeRect(p.x,p.y,p.w,p.h)}
+ ctx.strokeStyle='#6fa3c9';ctx.lineWidth=7;ctx.beginPath();for(let t=0;t<=1;t+=.01){const r=river(t);t?ctx.lineTo(...r):ctx.moveTo(...r)}ctx.stroke();
+ for(const c of corridors){ctx.strokeStyle='#ffffff';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(...c.a);ctx.lineTo(...c.b);ctx.stroke();ctx.strokeStyle='#8c949a';ctx.lineWidth=3;ctx.stroke()}
+ ctx.fillStyle='#1d2a33';ctx.font=`${13/Math.max(cam.s,.7)}px Segoe UI, sans-serif`;
+ ctx.fillText('US 70 Business',60,505);ctx.fillText('NC 42',650,40);ctx.fillText('US 70 Bypass',1120,215);ctx.fillText('Neuse River (illustrative)',90,700);ctx.fillText('Downtown',cx-28,cy-80);
+ if(sel){ctx.strokeStyle='#111';ctx.lineWidth=3/cam.s;ctx.strokeRect(sel.x-1,sel.y-1,sel.w+2,sel.h+2)}
+ ctx.restore();legend()}
+function legend(){const lg=document.getElementById('lg');let h='';if(layer==='flu')h=Object.values(FLU).map(v=>`<div><span class="sw" style="background:${v.c}"></span>${v.n}</div>`).join('');
+ else if(layer==='zon')h=Object.entries(ZCOL).map(([k,v])=>`<div><span class="sw" style="background:${v}"></span>${k}</div>`).join('').replace(/<\/div><div>/g,'</div><div>');
+ else if(layer==='fis')h='<div><span class="sw" style="background:rgb(250,235,200)"></span>Low tax yield per acre</div><div><span class="sw" style="background:rgb(50,85,80)"></span>High tax yield per acre</div>';
+ else h=`<div><span class="sw" style="background:#d1495b"></span>Zoning conflicts with plan (${parcels.filter(conflict).length} parcels)</div><div><span class="sw" style="background:#e4e8ea"></span>Consistent</div>`;
+ lg.innerHTML=h;lg.style.maxHeight='45%';lg.style.overflow='auto'}
+function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-cam.x)/cam.s,(e.clientY-r.top-cam.y)/cam.s]}
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const mx=e.clientX-r.left,my=e.clientY-r.top;const k=Math.exp(-e.deltaY*0.0015);const ns=Math.min(8,Math.max(.4,cam.s*k));cam.x=mx-(mx-cam.x)*ns/cam.s;cam.y=my-(my-cam.y)*ns/cam.s;cam.s=ns;draw()},{passive:false});
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,m:0};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.abs(dx)+Math.abs(dy));cam.x=drag.cx+dx;cam.y=drag.cy+dy;draw()});
+cv.addEventListener('pointerup',e=>{cv.style.cursor='grab';if(drag&&drag.m<4){const[wx,wy]=toWorld(e);sel=parcels.find(p=>wx>=p.x&&wx<=p.x+p.w&&wy>=p.y&&wy<=p.y+p.h)||null;info();draw()}drag=null});
+document.querySelectorAll('.tools [data-l]').forEach(b=>b.onclick=()=>{layer=b.dataset.l;document.querySelectorAll('.tools [data-l]').forEach(x=>x.classList.toggle('on',x===b));draw();info()});
+document.getElementById('reset').onclick=fit;
+function info(){const el=document.getElementById('info');const tot={};let ac=0;for(const p of parcels){tot[p.f]=(tot[p.f]||0)+p.ac;ac+=p.ac}
+ let h='';if(sel){const c=conflict(sel);h+=`<h2>Parcel ${sel.id}</h2>
+ <div class="kv"><span>Future land use</span><b>${FLU[sel.f].n}</b></div><div class="kv"><span>Current zoning</span><b>${sel.z}</b></div>
+ <div class="kv"><span>Acres</span><b>${sel.ac}</b></div><div class="kv"><span>Owner type</span><b>${sel.owner}</b></div>
+ <div class="kv"><span>Sewer service area</span><b>${sel.sewer?'Inside':'Outside'}</b></div>
+ <div class="kv"><span>Tax yield per acre (est.)</span><b>$${sel.yld.toLocaleString()}</b></div>
+ <div class="kv"><span>Plan vs zoning</span><b>${c?'<span class="pill o">Conflict</span>':'<span class="pill g">Consistent</span>'}</b></div>
+ <p class="note">${c?`Districts that fit this designation: ${FLU[sel.f].z.join(', ')}. The plan flags this parcel for a Town-initiated map amendment review, checked against NCGS downzoning limits before any change.`:'Current zoning already carries out the plan for this parcel.'}</p><hr style="border:0;border-top:1px solid #eef1f3">`}
+ h+=`<h2>Planning area summary</h2><div class="kv"><span>Parcels</span><b>${parcels.length.toLocaleString()}</b></div><div class="kv"><span>Acres (sample)</span><b>${Math.round(ac).toLocaleString()}</b></div>`;
+ for(const [k,v] of Object.entries(FLU)){const pc=(tot[k]||0)/ac*100;h+=`<div style="font-size:12px;margin-top:6px">${v.n} <span class="tag">${pc.toFixed(1)}%</span></div><div class="bar"><i style="width:${pc}%;background:${v.c}"></i></div>`}
+ h+=`<p class="note">Click any parcel. Drag to move, scroll to zoom. Every parcel carries one designation, as RFP Task 5 requires, and the conflicts layer shows where zoning needs a look.</p>`;el.innerHTML=h}
+// ---------- scenarios ----------
+const SC=[
+ {k:'Trend',d:'Growth continues outward at today\'s densities.',ac:6100,inf:18,road:142,util:96,yld:2150,open:-2400,trip:31},
+ {k:'Centers & Corridors',d:'New homes and jobs focus on downtown, NC 42 and US 70 nodes; edges stay rural longer.',ac:3300,inf:46,road:88,util:61,yld:3480,open:-1150,trip:24},
+ {k:'Employment First',d:'Reserves large sites near the Bypass for employers; housing follows in walkable neighborhoods.',ac:4200,inf:34,road:104,util:72,yld:3120,open:-1600,trip:26}];
+let cur=1;function scen(){document.getElementById('sopt').innerHTML=SC.map((s,i)=>`<button class="btn" style="${i===cur?'border-color:#2f6f5e;color:#2f6f5e;font-weight:600':''}" onclick="cur=${i};scen()">${s.k}</button>`).join('');
+ const s=SC[cur];document.getElementById('scards').innerHTML=`<div class="card"><h3>${s.k}</h3><p>${s.d}</p></div>
+ <div class="card"><h3>Land consumed by 2050</h3><div class="big">${s.ac.toLocaleString()} ac</div><span class="tag">${s.open.toLocaleString()} acres of farmland and open space</span></div>
+ <div class="card"><h3>Share of growth as infill</h3><div class="big">${s.inf}%</div><span class="tag">inside today's sewer area</span></div>
+ <div class="card"><h3>New road and utility lines</h3><div class="big">${s.road} / ${s.util} mi</div><span class="tag">road / water and sewer</span></div>
+ <div class="card"><h3>Net tax yield per acre</h3><div class="big">$${s.yld.toLocaleString()}</div><span class="tag">Town general fund, per developed acre per year</span></div>
+ <div class="card"><h3>Average daily drive per household</h3><div class="big">${s.trip} mi</div><span class="tag">from the regional travel model inputs</span></div>`;
+ const m=Math.max(...SC.map(x=>x.yld));document.getElementById('sbar').innerHTML='<h3 style="font-size:14px;margin:12px 0 6px">Tax yield per acre, side by side</h3>'+SC.map(x=>`<div style="font-size:12px">${x.k} · $${x.yld.toLocaleString()}</div><div class="bar"><i style="width:${x.yld/m*100}%"></i></div>`).join('')}
+// ---------- engagement ----------
+const ENG=[['Kickoff open house',1,1,'Done','Mar 2027'],['Open houses',2,1,'Scheduled','Jun 2027, Jan 2028'],['Community workshop / charrette',1,0,'Planned','Sep 2027'],['Ask-a-Planner office hours',6,3,'Ongoing','Monthly, library + Town Hall'],['Panel of experts',1,0,'Planned','Aug 2027'],['Technical Committee',4,2,'On track','Quarterly'],['Steering Committee',3,1,'On track','Kickoff, scenarios, draft'],['Public surveys',3,1,'Open','Kickoff, first draft, final'],['Townwide mailers',2,1,'Sent','Kickoff, first draft'],['Planning Board',3,0,'Planned','Drafts 1-3'],['Town Council',3,0,'Planned','Work sessions + hearing']];
+const REP=[['Age 18-34',27,19],['Age 35-54',36,41],['Age 55+',37,40],['Renters',31,17],['Hispanic or Latino',13,6],['Black or African American',18,11]];
+function eng(){document.getElementById('ecards').innerHTML=`<div class="card"><h3>Survey 1 responses</h3><div class="big">1,486</div><span class="tag">target 1,200 (about 4.5% of residents)</span></div><div class="card"><h3>Map comments</h3><div class="big">612</div><span class="tag">pinned on the online map, sorted by theme</span></div><div class="card"><h3>Events held</h3><div class="big">9</div><span class="tag">of 28 minimum events in Task 3</span></div>`;
+ document.getElementById('rep').innerHTML='<table><tr><th>Group</th><th>Share of residents</th><th>Share of responses</th><th>Action</th></tr>'+REP.map(r=>{const gap=r[2]<r[1]*0.75;return`<tr><td>${r[0]}</td><td>${r[1]}%</td><td>${r[2]}%</td><td>${gap?'<span class="pill o">Under-heard: targeted outreach scheduled</span>':'<span class="pill g">Representative</span>'}</td></tr>`}).join('')+'</table>';
+ document.getElementById('etab').innerHTML='<tr><th>Activity</th><th>Minimum</th><th>Held</th><th>Status</th><th>When</th></tr>'+ENG.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td><span class="pill ${e[3]==='Planned'?'b':'g'}">${e[3]}</span></td><td>${e[4]}</td></tr>`).join('')}
+// ---------- implementation ----------
+const IM=[['Land Use','Amend UDO to add the new Mixed-Use Center district','Planning','$','Short (0-1 yr)','District adopted; acres rezoned','On track'],
+['Land Use','Town-initiated map amendments where zoning conflicts with the plan','Planning','$$','Mid (1-3 yrs)','Conflict parcels resolved per year','Not started'],
+['Housing','Allow duplexes and townhomes by right in Traditional Neighborhoods','Planning','$','Short (0-1 yr)','Missing-middle units permitted','On track'],
+['Economic Development','Hold Bypass employment sites for employers; extend sewer first','Econ. Dev. + Public Utilities','$$$','Mid (1-3 yrs)','Acres of shovel-ready sites','On track'],
+['Transportation','Small area plan for the NC 42 gateway','Planning + Engineering','$$','Mid (1-3 yrs)','Plan adopted','Not started'],
+['Resiliency','Keep floodplain and river corridor as Parks & Conservation','Planning + Parks','$','Short (0-1 yr)','Acres protected','Done'],
+['Public Safety','Site the next fire station from growth-area response times','Fire + Planning','$$$','Long (3+ yrs)','Share of homes within 4-minute travel','Not started'],
+['Downtown','Infill incentives for vacant downtown parcels','Downtown Dev.','$$','Mid (1-3 yrs)','Vacant parcels developed','On track']];
+let ich='All';function impl(){const chs=['All',...new Set(IM.map(r=>r[0]))];document.getElementById('ifilter').innerHTML=chs.map(c=>`<button class="btn" style="${c===ich?'border-color:#2f6f5e;color:#2f6f5e;font-weight:600':''}" onclick="ich='${c}';impl()">${c}</button>`).join('');
+ document.getElementById('itab').innerHTML='<tr><th>Chapter</th><th>Action</th><th>Lead</th><th>Cost</th><th>Timeframe</th><th>Measure</th><th>Status</th></tr>'+IM.filter(r=>ich==='All'||r[0]===ich).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td><span class="pill ${r[6]==='Done'?'g':r[6]==='On track'?'b':'o'}">${r[6]}</span></td></tr>`).join('')}
+// ---------- rezoning check ----------
+const RZ=[{p:parcels.find(p=>p.f==='MC'&&p.z==='R-10'),req:'MU'},{p:parcels.find(p=>p.f==='SN'&&p.z==='R-10'),req:'I-1'},{p:parcels.find(p=>p.f==='TN'),req:'R-6'}];
+let rc=0;function rez(){document.getElementById('ropt').innerHTML=RZ.map((r,i)=>`<button class="btn" style="${i===rc?'border-color:#2f6f5e;color:#2f6f5e;font-weight:600':''}" onclick="rc=${i};rez()">Request ${i+1}: ${r.p.id} to ${r.req}</button>`).join('');
+ const r=RZ[rc],ok=FLU[r.p.f].z.includes(r.req);document.getElementById('rout').innerHTML=`<h3>${r.p.id}: ${r.p.z} to ${r.req}</h3>
+ <div class="kv"><span>Future land use</span><b>${FLU[r.p.f].n}</b></div><div class="kv"><span>Districts that fit</span><b>${FLU[r.p.f].z.join(', ')}</b></div>
+ <div class="kv"><span>Finding</span><b>${ok?'<span class="pill g">Consistent with the plan</span>':'<span class="pill o">Inconsistent with the plan</span>'}</b></div>
+ <p style="margin-top:10px"><b>Draft statement for staff review:</b> ${ok?`The requested ${r.req} district is consistent with the ${FLU[r.p.f].n} designation in the Comprehensive Growth Plan, which lists ${r.req} as an implementing district. The request supports the plan's goals for this area.`:`The requested ${r.req} district is not listed as an implementing district for the ${FLU[r.p.f].n} designation. If the Council approves the request, NCGS 160D-605 requires a statement explaining the change in conditions, and the approval also amends the Future Land Use Map.`}</p>
+ <p class="note">Staff always review and edit the statement; the tool only drafts it from the adopted plan and map.</p>`}
+// ---------- views ----------
+document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav [data-v]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));if(b.dataset.v==='map')fit()});
+// ---------- intro ----------
+const S=[
+ ['Meet Dana','Dana is the Town\'s Principal Planner. A developer wants to rezone 14 acres on NC 42, and Council will ask one question: does it fit the plan?'],
+ ['Every parcel has an answer','The new plan gives each parcel one future land use designation. Dana clicks the site and sees it, next to the current zoning.'],
+ ['Conflicts are visible','A second layer shows where today\'s zoning and the plan disagree, so the Town can fix them on purpose instead of case by case.'],
+ ['Choices are shown as trade-offs','Before the map is drawn, residents and the Steering Committee compare scenarios: land used, roads and pipes to build, and tax yield per acre.'],
+ ['Everyone is heard','The engagement tracker compares who has responded with who lives in Clayton, and schedules outreach where voices are missing.'],
+ ['The plan keeps working','After adoption, the implementation matrix and the rezoning check turn the plan into daily decisions and an annual report.']];
+let i=0;const intro=document.getElementById('intro');
+function sh(){document.getElementById('st').textContent=`Step ${i+1} of ${S.length}`;document.getElementById('sc').innerHTML=`<b>${S[i][0]}</b><p>${S[i][1]}</p>`;document.getElementById('next').textContent=i===S.length-1?'Start':'Next';document.getElementById('back').disabled=!i}
+document.getElementById('next').onclick=()=>{if(i<S.length-1){i++;sh()}else intro.classList.add('hide')};
+document.getElementById('back').onclick=()=>{if(i){i--;sh()}};document.getElementById('skip').onclick=()=>intro.classList.add('hide');
+document.getElementById('tour').onclick=()=>{i=0;intro.classList.remove('hide');sh()};
+if(location.search.includes('nointro'))intro.classList.add('hide');
+sh();scen();eng();impl();rez();info();addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>
