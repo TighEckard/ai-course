@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>GridScan CVA Workbench (prototype)</title>
+<style>
+:root{--bg:#0e1621;--pan:#152131;--line:#24364d;--ink:#e6edf6;--mut:#8ea3bd;--a:#3fa7ff;--g:#2ec27e;--o:#f5a524;--r:#ff5d5d;--p:#b48cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 "Segoe UI",system-ui,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}header b{font-size:17px}.tag{font-size:12px;color:var(--mut);border:1px solid var(--line);padding:3px 8px;border-radius:10px}.sp{flex:1}
+button{font:inherit;cursor:pointer}header button{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+nav{display:flex;gap:2px;padding:0 20px;border-bottom:1px solid var(--line);overflow-x:auto}nav button{background:none;border:0;color:var(--mut);padding:12px 14px;border-bottom:3px solid transparent;white-space:nowrap}nav button.on{color:var(--ink);border-color:var(--a);font-weight:600}
+main{max-width:1200px;margin:0 auto;padding:18px}.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:3fr 2fr}@media(max-width:860px){.g4,.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px}.card h3{margin:0 0 10px;font-size:14.5px}.k{font-size:26px;font-weight:700}.l{color:var(--mut);font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+.pill{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;border:1px solid}.c{color:var(--r);border-color:var(--r)}.h{color:var(--o);border-color:var(--o)}.m{color:var(--a);border-color:var(--a)}.ok{color:var(--g);border-color:var(--g)}.lo{color:var(--mut);border-color:var(--mut)}
+.note{font-size:12px;color:var(--mut)}tr.sel{background:#1d2d42}tr.click{cursor:pointer}
+#intro{position:fixed;inset:0;background:#070c13f0;display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}#intro.hide{display:none}
+#intro .box{max-width:780px;width:100%}#intro .sc{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:22px;min-height:240px}#intro .cap{font-size:17.5px;line-height:1.55;margin-top:12px}
+#intro .ctl{display:flex;justify-content:space-between;margin-top:12px}#intro button{background:none;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 16px}#intro button.n{background:var(--a);border-color:var(--a);color:#001a33;font-weight:700}
+.step{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+svg text{fill:var(--ink);font-size:11px}.chk{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}.chk input{margin-top:3px}
+</style></head><body>
+<div id="intro"><div class="box"><div class="step" id="st"></div><div class="sc" id="sc"></div><div class="ctl"><button id="skip">Skip intro</button><div><button id="back">Back</button> <button class="n" id="next">Next</button></div></div></div></div>
+<header><b>GridScan</b><span class="tag">CVA workbench prototype for Lakeland RFP 2026-RFP-141 · synthetic data, no real utility systems</span><span class="sp"></span><button onclick="openI()">Replay story</button></header>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+const T=["Overview","Asset discovery","ESP boundary","Findings","Transient assets","Pen test (2 IPs)","Report"];
+let tab="Overview",selF=0;
+const assets=[
+["10.10.1.11","EMS-APP01","Windows Server 2019","Primary CC","Inside ESP","Documented"],
+["10.10.1.12","EMS-APP02","Windows Server 2019","Backup CC","Inside ESP","Documented"],
+["10.10.2.21","HIST01","RHEL 8","Primary CC","Inside ESP","Documented"],
+["10.10.3.40","OPS-WS07","Windows 10 LTSC","Primary CC","Inside ESP","Documented"],
+["10.10.3.77","unknown","Linux (embedded)","Primary CC","Inside ESP","NOT documented"],
+["10.10.9.5","DIGI-05","Digi serial-to-IP","Substation link","Edge device","Documented"],
+["10.10.9.9","DIGI-09","Digi serial-to-IP","Substation link","Edge device","Location differs"],
+["10.20.0.1","FW-EAP-A","Firewall","Primary CC","EAP","Documented"],
+["10.20.0.2","FW-EAP-B","Firewall","Backup CC","EAP","Documented"],
+["10.10.4.33","PRN-CC2","Network printer","Backup CC","Inside ESP","Documented"]];
+const F=[
+["C","Undocumented device inside ESP (10.10.3.77)","CIP-010-4 R1 baseline / CIP-005 R1","Device answers on 22/tcp and 80/tcp, not on the baseline or network drawing.","Identify the owner; remove or add to baseline with change record; update drawing."],
+["H","Firewall rule allows any-to-any ICMP and 3389/tcp from corporate VLAN to EMS-APP02","CIP-005-7 R1.3","Inbound RDP path bypasses the intermediate system.","Restrict to the jump host via the EAP; log and review rule justifications."],
+["H","Default SNMP community string on DIGI-09","CIP-007-6 R5.4","Default credential still active on a serial-to-IP converter.","Change or disable SNMP; record in the password program."],
+["M","3 hosts missing vendor security patches older than 35 days","CIP-007-6 R2","Patch evaluation dates not recorded for 3 assets.","Evaluate and apply or document a mitigation plan."],
+["M","Network drawing shows DIGI-09 at Substation 4; discovery places it on VLAN 14","CIP-010-4 R3 / CIP-005","Drawing and reality differ.","Correct the drawing and the ESP asset list."],
+["L","Printer inside ESP accepts unauthenticated web admin","CIP-007-6 R1","Unneeded service enabled.","Disable web admin or move the printer outside the ESP."],
+["I","No unauthorized wireless signals detected within PSP","CIP-010-4 R3 (wireless sweep)","2.4/5 GHz sweep of both control rooms.","No action. Repeat at next CVA."]];
+const sevC={C:"c",H:"h",M:"m",L:"lo",I:"ok"},sevN={C:"Critical",H:"High",M:"Medium",L:"Low",I:"Info"};
+function nav(){document.getElementById('nav').innerHTML=T.map(t=>`<button class="${t==tab?'on':''}" onclick="go('${t}')">${t}</button>`).join('')}
+function go(t){tab=t;nav();R()}
+function R(){const a=document.getElementById('app');
+if(tab=="Overview"){const c=k=>F.filter(f=>f[0]==k).length;a.innerHTML=`<div class="grid g4">
+<div class="card"><div class="l">Assets in scope</div><div class="k">275</div><div class="note">2 control centers, 22 VLANs, 9 of 15 Digi converters sampled</div></div>
+<div class="card"><div class="l">Discovered vs documented</div><div class="k">274 / 1 new</div><div class="note">1 device not on baseline</div></div>
+<div class="card"><div class="l">Findings</div><div class="k">${F.length}</div><div class="note"><span class="pill c">${c('C')} critical</span> <span class="pill h">${c('H')} high</span> <span class="pill m">${c('M')} medium</span></div></div>
+<div class="card"><div class="l">EMS impact during scans</div><div class="k" style="color:var(--g)">None</div><div class="note">Rate-limited, operator-approved windows</div></div></div><br>
+<div class="grid g3"><div class="card"><h3>Assessment plan</h3><table><tr><th>Phase</th><th>Where</th><th>Status</th></tr>
+<tr><td>CIP-004 R2/R3/R4 evidence for assessors (training, 7-yr PRA, access)</td><td>Remote</td><td><span class="pill ok">Complete</span></td></tr>
+<tr><td>Kickoff, abort/exit plan, document review</td><td>Remote</td><td><span class="pill ok">Complete</span></td></tr>
+<tr><td>Transient cyber asset scan + sign-in</td><td>On site</td><td><span class="pill ok">Complete</span></td></tr>
+<tr><td>Passive then active discovery, firewall rule review (NP-View)</td><td>On site</td><td><span class="pill ok">Complete</span></td></tr>
+<tr><td>Credentialed vulnerability scans, ports/services, wireless sweep</td><td>On site</td><td><span class="pill m">In progress</span></td></tr>
+<tr><td>Interviews, password program review</td><td>On site</td><td><span class="pill lo">Scheduled</span></td></tr>
+<tr><td>Report, gap analysis, raw data hand-over</td><td>Remote</td><td><span class="pill lo">Scheduled</span></td></tr></table></div>
+<div class="card"><h3>Ground rules</h3><ul style="margin:0;padding-left:18px"><li>No penetration testing inside the EMS</li><li>Every scan window approved by Lakeland Electric operations, with a named person able to stop it</li><li>Only scanned, patched, encrypted laptops and media enter the PSP</li><li>BES Cyber System Information stays encrypted (CIP-011) and is returned or destroyed at the end</li></ul></div></div>`}
+else if(tab=="Asset discovery"){a.innerHTML=`<div class="card"><h3>Discovered assets compared with the baseline (sample of 10 of 275)</h3><table><tr><th>IP</th><th>Name</th><th>OS / type</th><th>Site</th><th>Zone</th><th>Baseline</th></tr>
+${assets.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]=="Documented"?'<span class="pill ok">Documented</span>':'<span class="pill '+(r[5].startsWith('NOT')?'c':'h')+'">'+r[5]+'</span>'}</td></tr>`).join('')}</table>
+<p class="note">Method: passive listening first, then rate-limited discovery during approved windows. Results are matched against the CIP-010 baseline and the network drawing, and every mismatch becomes a finding.</p></div>`}
+else if(tab=="ESP boundary"){a.innerHTML=`<div class="card"><h3>Electronic Security Perimeter: what discovery found (synthetic)</h3>
+<svg viewBox="0 0 900 360" width="100%"><rect x="20" y="20" width="400" height="300" rx="10" fill="none" stroke="#3fa7ff" stroke-dasharray="6 4"/><text x="34" y="42">Primary control center: ESP</text>
+<rect x="480" y="20" width="400" height="300" rx="10" fill="none" stroke="#3fa7ff" stroke-dasharray="6 4"/><text x="494" y="42">Backup control center: ESP (6 miles away)</text>
+<rect x="190" y="290" width="80" height="44" rx="6" fill="#152131" stroke="#2ec27e"/><text x="203" y="316">EAP FW-A</text>
+<rect x="640" y="290" width="80" height="44" rx="6" fill="#152131" stroke="#2ec27e"/><text x="653" y="316">EAP FW-B</text>
+${[[60,80,'EMS-APP01'],[180,80,'HIST01'],[300,80,'OPS-WS07'],[60,170,'VLAN 11-17'],[300,170,'10.10.3.77']].map(([x,y,t])=>`<rect x="${x}" y="${y}" width="100" height="44" rx="6" fill="#1d2d42" stroke="${t.startsWith('10.10.3')?'#ff5d5d':'#24364d'}"/><text x="${x+8}" y="${y+27}">${t}</text>`).join('')}
+${[[520,80,'EMS-APP02'],[640,80,'PRN-CC2'],[760,80,'VLAN 18-22'],[640,170,'DIGI-09']].map(([x,y,t])=>`<rect x="${x}" y="${y}" width="100" height="44" rx="6" fill="#1d2d42" stroke="${t=='DIGI-09'?'#f5a524':'#24364d'}"/><text x="${x+8}" y="${y+27}">${t}</text>`).join('')}
+<line x1="270" y1="312" x2="640" y2="312" stroke="#8ea3bd"/><text x="390" y="305">routable link via EAPs</text>
+<path d="M570 102 Q 450 0 380 30" stroke="#ff5d5d" fill="none" stroke-width="2"/><text x="400" y="18" style="fill:#ff5d5d">RDP path from corporate VLAN bypassing jump host (finding H-1)</text></svg>
+<p class="note">Red: device not on the baseline. Orange: location differs from the drawing. Every routable connection was traced to a designated EAP, except the one shown.</p></div>`}
+else if(tab=="Findings"){const f=F[selF];a.innerHTML=`<div class="grid g3"><div class="card"><h3>Prioritized findings</h3><table><tr><th>Sev</th><th>Finding</th><th>Standard</th></tr>
+${F.map((x,i)=>`<tr class="click ${i==selF?'sel':''}" onclick="selF=${i};R()"><td><span class="pill ${sevC[x[0]]}">${sevN[x[0]]}</span></td><td>${x[1]}</td><td class="note">${x[2]}</td></tr>`).join('')}</table></div>
+<div class="card"><h3>${f[1]}</h3><p><span class="pill ${sevC[f[0]]}">${sevN[f[0]]}</span> <span class="note">${f[2]}</span></p><p><b>Evidence:</b> ${f[3]}</p><p><b>Recommended action:</b> ${f[4]}</p><p class="note">Each finding carries scan output, screenshots and the IP-to-name mapping in the raw data package.</p></div></div>`}
+else if(tab=="Transient assets"){const items=["Assessor laptops: full-disk encryption on, patched within 35 days, endpoint protection current","Fresh malware scan of every laptop and USB drive, logged with hash and time","Only tools on the approved list (Nmap, NP-View, Nessus credentialed scan, wireless analyzer)","Devices signed in and out with Lakeland Electric staff at the PSP","No internet bridging from any device connected inside the ESP","Scan data encrypted at rest; copied only to Lakeland-approved media"];a.innerHTML=`<div class="card"><h3>Transient Cyber Asset and removable media checklist (CIP-010-4 R4, Attachment 1)</h3>${items.map((t,i)=>`<label class="chk"><input type="checkbox" ${i<4?'checked':''}> <span>${t}</span></label>`).join('')}<p class="note">The completed checklist and scan logs are given to Lakeland Electric before any device connects.</p></div>`}
+else if(tab=="Pen test (2 IPs)"){a.innerHTML=`<div class="grid g2"><div class="card"><h3>External test: 2 public IP addresses</h3><table><tr><th>Step</th><th>Method</th></tr><tr><td>Discovery</td><td>Full TCP/UDP port sweep, service and version detection</td></tr><tr><td>Validation</td><td>Confirm each vulnerability by hand; no denial-of-service</td></tr><tr><td>Auth and admin panels</td><td>Exposed logins, default credentials, TLS settings</td></tr><tr><td>Reporting</td><td>NIST SP 800-115 / OWASP rating, evidence, fix steps</td></tr><tr><td>Retest</td><td>One follow-up test after fixes, included in the price</td></tr></table></div>
+<div class="card"><h3>Sample result (synthetic)</h3><table><tr><th>IP</th><th>Finding</th><th>Risk</th></tr><tr><td>203.0.113.10</td><td>VPN portal allows TLS 1.0</td><td><span class="pill m">Medium</span></td></tr><tr><td>203.0.113.10</td><td>Login page reveals product version</td><td><span class="pill lo">Low</span></td></tr><tr><td>203.0.113.22</td><td>No exposed services besides 443</td><td><span class="pill ok">Info</span></td></tr></table></div></div>`}
+else {a.innerHTML=`<div class="card"><h3>Final deliverables</h3><table><tr><th>Deliverable</th><th>Contents</th></tr><tr><td>Comprehensive Assessment Report</td><td>Approach, methods, dashboard of vulnerabilities, risk levels and strengths, compliance gaps</td></tr><tr><td>Prioritized findings</td><td>Each with standard, evidence, risk and fix; IP-to-name mapping</td></tr><tr><td>Gap analysis</td><td>Current practice compared with CVA results and CIP-010 R3 expectations</td></tr><tr><td>Raw data package</td><td>Scan files, logs, discovery exports, encrypted, for Lakeland's own review</td></tr><tr><td>Pen-test report + retest letter</td><td>For the 2 external IP addresses</td></tr><tr><td>Read-out meeting</td><td>Walk-through with Lakeland Electric staff</td></tr></table></div>`}}
+const S=[
+`<b>Lakeland Electric runs the system that keeps the lights on.</b> Its Energy Management System sits in two control centers, 6 miles apart, behind a guarded electronic perimeter.`,
+`<b>Every 15 months NERC asks one question:</b> is the perimeter really what the paperwork says? Every device, every connection and every open port has to be checked, without disturbing the grid.`,
+`<b>Step 1: get ready before touching anything.</b> Our assessors arrive with their training, 7-year background checks and access approvals done. Every laptop and USB drive is scanned and logged before it enters.`,
+`<b>Step 2: look, then listen, then scan gently.</b> We start passively, then run rate-limited scans in windows Lakeland's operators approve. An operator can stop any scan instantly.`,
+`<b>Step 3: compare reality with the drawings.</b> Here, one device answers that is not on the baseline, and one serial converter is not where the drawing says. Each mismatch becomes a finding.`,
+`<b>Step 4: hand over clear answers.</b> Lakeland gets a prioritized list with the standard each finding relates to, how to fix it, and all the raw data. The workbench below shows a synthetic example.`];
+let i=0;function sh(){sc.innerHTML=`<div class="cap">${S[i]}</div>`;st.textContent=`Step ${i+1} of ${S.length}`;back.style.visibility=i?'visible':'hidden';next.textContent=i==S.length-1?'Open the workbench':'Next'}
+function openI(){i=0;intro.classList.remove('hide');sh()}next.onclick=()=>{if(i<S.length-1){i++;sh()}else intro.classList.add('hide')};back.onclick=()=>{if(i){i--;sh()}};skip.onclick=()=>intro.classList.add('hide');
+const q=new URLSearchParams(location.search);if(q.has('nointro'))intro.classList.add('hide');else sh();if(q.get('tab'))tab=q.get('tab');nav();R();
+</script></body></html>
