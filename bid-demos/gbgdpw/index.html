@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Greenburgh DPW Workforce Lab | prototype by Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(180deg,#fff,#f8fafc);overflow:hidden}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+
+:root{--acc:#1d5a3f;--acc2:#2f6fb3;--gold:#c98a12;--red:#c0392b}
+.tabbar button.on{background:#e6f1eb;color:var(--acc)}.tabbar button.on span{background:var(--acc)}
+.tabbar i{font-style:normal}.tabbar .sh{display:none}
+@media (max-width:620px){.tabbar{gap:2px;padding:6px 6px}.tabbar button{padding:8px 6px}.tabbar button span{display:none}.tabbar .lg{display:none}.tabbar .sh{display:inline}}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:8px;z-index:200;background:#fff;padding:8px 12px;border-radius:8px}
+.scn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.scn button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px;cursor:pointer;min-height:118px}
+.scn button:hover{border-color:var(--acc)}.scn b{display:block;font-size:15.5px;margin:2px 0 4px}.scn .l{font-size:12px;font-weight:800;color:var(--acc2);letter-spacing:.05em}.scn p{margin:0;font-size:13.5px;color:var(--mut)}
+.org{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.dv{border:1.5px solid var(--line);border-radius:12px;padding:10px;background:#fff;cursor:pointer;text-align:left;min-height:118px}
+.dv.on{border-color:var(--acc);box-shadow:0 0 0 2px #d4e8dc}.dv b{display:block;font-size:13.5px;line-height:1.2}.dv small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.seats{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.seats i{width:10px;height:10px;border-radius:3px;background:var(--acc)}.seats i.v{background:#fff;border:1.5px dashed var(--red)}.seats i.s{background:#8aa89a}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.rec:first-of-type{border-top:0}.rec b{text-align:right}
+.vac{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) 250px;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}.vac:first-child{border-top:0}
+.vac small{display:block;color:var(--mut);font-size:12px}.vac select{padding:7px;border:1px solid var(--line);border-radius:9px;min-height:40px;background:#fff;font-size:13px;max-width:100%}
+.rec2{font-size:12px;color:var(--mut)}.rec2 b{color:#16202c}
+.mdl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mc{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#fff}.mc.best{border-color:var(--acc);background:#f3faf6}.mc h4{margin:0 0 2px;font-size:14.5px}.mc .sub{font-size:12px;color:var(--mut);min-height:32px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13px;padding:5px 0;border-top:1px solid #f0f2f5}.mrow b{font-variant-numeric:tabular-nums}
+.flag{font-size:12px;background:#fff6e5;border:1px solid #f1d9a6;color:#7a5410;border-radius:8px;padding:6px 8px;margin-top:8px}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.sw:first-child{border-top:0}.sw input{width:20px;height:20px;margin-top:1px;flex:none}
+.wk{width:100%;height:auto;display:block}
+.svc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.svc.h{font-weight:700;color:var(--mut);font-size:12px;border-top:0}
+.svc input[type=range]{width:100%}.svc .v{font-variant-numeric:tabular-nums;font-weight:700}
+.heat{display:grid;grid-template-columns:150px repeat(12,minmax(0,1fr));gap:2px;font-size:11.5px;align-items:center}.heat span{height:22px;border-radius:4px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:10.5px}.heat .lb{background:none;color:#16202c;justify-content:start;display:block;height:auto;font-weight:600;font-size:12px}
+.sec{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #f0f2f5;font-size:13px}.sec .n{width:24px;height:24px;border-radius:50%;background:#e6f1eb;color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:11.5px}
+.find{border-left:4px solid var(--acc);background:#f6faf8;border-radius:0 10px 10px 0;padding:10px 12px;margin:8px 0;font-size:14px}
+.gantt{font-size:12.5px}.gr{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0}.gt{position:relative;height:16px;background:#f2f4f7;border-radius:5px}.gt i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--acc)}.gt i.p{background:var(--acc2)}.gt i.g{background:var(--gold)}
+.gm{display:grid;grid-template-columns:190px repeat(13,minmax(0,1fr));font-size:10.5px;color:var(--mut);margin-bottom:2px}
+.trip{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:13px;padding:6px 0;border-top:1px solid #f0f2f5}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+@media (max-width:1100px){.org{grid-template-columns:repeat(4,minmax(0,1fr))}.scn{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.mdl{grid-template-columns:1fr}.gr{grid-template-columns:110px minmax(0,1fr)}.gm{grid-template-columns:110px repeat(13,minmax(0,1fr))}.gm span:nth-child(odd):not(:first-child){visibility:hidden}.heat{grid-template-columns:96px repeat(12,minmax(0,1fr))}}
+@media (max-width:620px){.hero .kpis{grid-template-columns:1fr 1fr!important}.hero .kpi b{font-size:17px}.sec{grid-template-columns:28px minmax(0,1fr)}.sec>span:last-child{grid-column:2}.org{grid-template-columns:1fr 1fr}.scn{grid-template-columns:1fr}.vac{grid-template-columns:1fr}.svc{grid-template-columns:1fr 1fr}.svc.h{display:none}.svc>div:first-child{grid-column:1/-1}.heat span{font-size:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="intro" role="dialog" aria-label="Introduction"><canvas id="icv" aria-hidden="true"></canvas><div id="ititle"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18V9l7-4 7 4v9M9 18v-5h6v5"/></svg></div>
+  <div class="brand"><b>Greenburgh DPW Workforce Lab</b><small>Town of Greenburgh · RFP TB-2026-01 DPW Efficiency Study · working prototype by Kalimba</small></div><div class="sp"></div>
+  <span class="sample" title="Every position, crew, hour and dollar here is synthetic, shaped like a seven-division DPW. Greenburgh's real records replace it in the first weeks of the study.">Synthetic data</span></header>
+ <nav class="tabbar" aria-label="Sections">
+  <button data-tab="home" class="on"><i class="lg">Overview</i><i class="sh">Home</i></button>
+  <button data-tab="org"><span>1</span><i class="lg">Structure and vacancies</i><i class="sh">Staff</i></button>
+  <button data-tab="sim"><span>2</span><i class="lg">Three models</i><i class="sh">Models</i></button>
+  <button data-tab="buy"><span>3</span><i class="lg">In-house or contract</i><i class="sh">Contract</i></button>
+  <button data-tab="fleet"><span>4</span><i class="lg">Fleet and money</i><i class="sh">Fleet</i></button>
+  <button data-tab="plan"><i class="lg">Report, plan and fee</i><i class="sh">Plan</i></button>
+ </nav>
+ <main class="views" id="main">
+  <section class="view on" id="v-home"></section><section class="view" id="v-org"></section><section class="view" id="v-sim"></section>
+  <section class="view" id="v-buy"></section><section class="view" id="v-fleet"></section><section class="view" id="v-plan"></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US');
+const kmoney=n=>Math.abs(n)<500?'$0':(n<0?'-':'')+'$'+(Math.abs(n)>=1e6?(Math.abs(n)/1e6).toFixed(2)+'M':Math.round(Math.abs(n)/1000)+'K');
+const num=n=>Math.round(n).toLocaleString('en-US');
+const pct=x=>Math.round(x*100)+'%';
+const LS='gbg-dpw-lab-v1';
+
+/* ---------------- Synthetic DPW (shaped like a seven-division town DPW; replaced by Greenburgh's records in the study) ---------------- */
+const SPEC=['mech','elec','wat','radio','sign'];
+const SKN={cdl:'CDL driving',gen:'general labor',mech:'vehicle repair',elec:'electrical',wat:'water/sewer licensed',radio:'radio and phones',sign:'sign shop'};
+const FAM={lab:{t:'Laborer',sal:58000},meo:{t:'Motor Equipment Operator',sal:66000},hmeo:{t:'Heavy Motor Equipment Operator',sal:72000},san:{t:'Sanitation Worker',sal:64000},
+ mech:{t:'Automotive Mechanic',sal:78000},tdm:{t:'Traffic Device Maintainer',sal:66000},ctech:{t:'Communications Technician',sal:82000},elec:{t:'Electrician',sal:90000},
+ wmw:{t:'Water Maintenance Worker',sal:70000},pwm:{t:'Public Works Maintainer (flexible title)',sal:68000},fore:{t:'Foreman',sal:98000}};
+const FRINGE=.6;
+const DIVS=[
+ {id:'hw',n:'Highways',short:'Highways',load:.86,split:{cdl:.55,gen:.45},sup:2,crew:[['meo',['cdl','gen'],9],['hmeo',['cdl','gen'],3],['lab',['gen'],6]],what:'Roads, potholes, leaves, plowing, drainage'},
+ {id:'sa',n:'Sanitation',short:'Sanitation',load:.93,split:{cdl:.6,gen:.4},sup:2,crew:[['san',['cdl','gen'],18],['lab',['gen'],4]],what:'Refuse and recycling routes, bulk pickup'},
+ {id:'em',n:'Equipment Maintenance',short:'Garage',load:.88,split:{mech:.9,gen:.1},sup:1,crew:[['mech',['mech','cdl'],6],['lab',['gen'],1]],what:'Fleet repair, plow prep, parts'},
+ {id:'td',n:'Traffic Devices',short:'Traffic',load:.68,split:{sign:.6,gen:.4},sup:1,crew:[['tdm',['sign','gen'],4],['lab',['gen'],1]],what:'Signs, markings, signals support'},
+ {id:'co',n:'Communications',short:'Comms',load:.55,split:{radio:1},sup:1,crew:[['ctech',['radio'],3]],what:'Radios, phones, vehicle electronics'},
+ {id:'sl',n:'Street Lighting',short:'Lighting',load:.64,split:{elec:.75,gen:.25},sup:1,crew:[['elec',['elec','cdl'],3],['lab',['gen'],1]],what:'Streetlight outages, poles, circuits'},
+ {id:'ws',n:'Water and Sewer',short:'Water/Sewer',load:.8,split:{wat:.5,cdl:.25,gen:.25},sup:2,crew:[['wmw',['wat','gen'],7],['meo',['cdl','gen'],3],['lab',['gen'],2]],what:'Main breaks, hydrants, sewer jetting'}];
+const DV=Object.fromEntries(DIVS.map(d=>[d.id,d]));
+const VAC=[
+ {id:'V01',div:'hw',fam:'meo',sk:['cdl','gen'],funded:true,mo:7,ot:620},{id:'V02',div:'hw',fam:'meo',sk:['cdl','gen'],funded:true,mo:3,ot:410},
+ {id:'V03',div:'hw',fam:'lab',sk:['gen'],funded:false,mo:14,ot:0},{id:'V04',div:'sa',fam:'san',sk:['cdl','gen'],funded:true,mo:5,ot:540},
+ {id:'V05',div:'sa',fam:'san',sk:['cdl','gen'],funded:true,mo:11,ot:700},{id:'V06',div:'em',fam:'mech',sk:['mech','cdl'],funded:true,mo:9,ot:480},
+ {id:'V07',div:'td',fam:'tdm',sk:['sign','gen'],funded:true,mo:4,ot:90},{id:'V08',div:'co',fam:'ctech',sk:['radio'],funded:false,mo:18,ot:0},
+ {id:'V09',div:'sl',fam:'elec',sk:['elec','cdl'],funded:true,mo:6,ot:350},{id:'V10',div:'ws',fam:'wmw',sk:['wat','gen'],funded:true,mo:8,ot:390},
+ {id:'V11',div:'ws',fam:'lab',sk:['gen'],funded:false,mo:20,ot:0},{id:'V12',div:'hw',fam:'fore',sk:[],funded:true,mo:2,ot:0,sup:true},
+ {id:'V13',div:'sa',fam:'lab',sk:['gen'],funded:true,mo:1,ot:60},{id:'V14',div:'em',fam:'lab',sk:['gen'],funded:false,mo:16,ot:0}];
+const DEC={vacant:'Leave vacant (today)',fill:'Fill in the same title',flex:'Fill as flexible Public Works Maintainer',hold:'Hold until the model is chosen',elim:'Eliminate the position'};
+const SCEN={fall:{n:'Fall: leaves, a wind storm, an early snow',wk:['Oct 4','Oct 11','Oct 18','Oct 25','Nov 1','Nov 8','Nov 15','Nov 22','Nov 29','Dec 6','Dec 13','Dec 20']},
+ winter:{n:'Winter: five snow events, two main breaks',wk:['Jan 3','Jan 10','Jan 17','Jan 24','Jan 31','Feb 7','Feb 14','Feb 21','Feb 28','Mar 7','Mar 14','Mar 21']},
+ retire:{n:'Fall plus five retirements in week 4',wk:['Oct 4','Oct 11','Oct 18','Oct 25','Nov 1','Nov 8','Nov 15','Nov 22','Nov 29','Dec 6','Dec 13','Dec 20']}};
+function mult(sc,div,w){let m=1;const fallish=sc!=='winter';
+ if(fallish){if(w<=7&&(div==='hw'))m*=1.3;if(w<=7&&div==='sa')m*=1.12;if(w===5){m*={hw:1.4,sl:2.1,td:1.5,co:1.3}[div]||1}if((w===3||w===9)&&div==='ws')m*=1.55;if(w===10){m*={hw:1.7,sa:1.15,em:1.35}[div]||1}}
+ else{if([1,2,5,6,9].includes(w)){m*={hw:1.85,sa:1.2,em:1.4,sl:1.2}[div]||1}if((w===3||w===7)&&div==='ws')m*=1.6;if(w===10&&div==='hw')m*=1.15}
+ return m*(1+.05*Math.sin(w*1.7+DIVS.findIndex(d=>d.id===div)*2.1))}
+const EMERG={fall:[5,10],retire:[5,10],winter:[1,2,5,6,9]};
+const PROD={0:1,1:1.06,2:1.09,3:1.12},SUPS={0:10,1:10,2:8,3:8};
+const MNAME={1:'Model 1: divisions, better run',2:'Model 2: consolidated divisions',3:'Model 3: one workforce'};
+const MSUB={1:'Same seven divisions; shared scheduling board, supervisor span and equipment rules improved.',2:'Highways, Traffic Devices and Street Lighting become one Roads and Signals division; CDL drivers shared with Sanitation in peak weeks.',3:'Crews and trucks deployed by need from one board; licensed and specialist work stays under its own supervisors.'};
+/* contract services */
+const SVC=[
+ {id:'sweep',hpu:0.3,n:'Street sweeping',div:'hw',share:.1,unit:'curb-miles',units:2600,lo:55,hi:95,def:72,eq:55,resp:'Same',ctl:'Lower',note:'Sweeper is 9 years old; contract shifts replacement risk.'},
+ {id:'basin',hpu:0.7,n:'Catch basin cleaning',div:'ws',share:.12,unit:'basins',units:1800,lo:85,hi:160,def:115,eq:70,resp:'Slower',ctl:'Lower',note:'Storm response must stay in-house.'},
+ {id:'fleet',hpu:28,n:'Light vehicle maintenance',div:'em',share:.3,unit:'light vehicles',units:60,lo:1800,hi:3200,def:2400,eq:12,resp:'Slower',ctl:'Lower',note:'Plows and packers stay in the Town garage.'},
+ {id:'light',hpu:1.6,n:'Streetlight repair',div:'sl',share:.5,unit:'repairs',units:1100,lo:120,hi:260,def:180,eq:45,resp:'Faster',ctl:'Lower',note:'Utility-owned poles excluded.'},
+ {id:'signs',hpu:0.6,n:'Sign fabrication',div:'td',share:.3,unit:'signs',units:900,lo:45,hi:110,def:70,eq:10,resp:'Slower',ctl:'Same',note:'Install stays in-house; only the shop work moves.'},
+ {id:'trees',hpu:2.4,n:'Tree trimming',div:'hw',share:.08,unit:'trees',units:700,lo:250,hi:600,def:380,eq:40,resp:'Same',ctl:'Lower',note:'Emergency tree calls stay in-house.'}];
+const FLEET=[{c:'Dump and plow trucks',div:['hw','ws'],n:17,sk:'cdl',hrs:.62,val:48000,keep:9500},{c:'Refuse packers',div:['sa'],n:12,sk:'cdl',hrs:.88,val:60000,keep:14000},
+ {c:'Bucket trucks',div:['sl','td'],n:3,sk:'elec',hrs:.6,val:38000,keep:8000},{c:'Pickups',div:['hw','sa','em','td','co','sl','ws'],n:24,sk:'all',hrs:.3,val:9000,keep:3500}];
+
+/* ---------------- State ---------------- */
+function fresh(){return{scen:'fall',strict:true,contract:'current',otcap:8,model:3,div:'hw',dec:Object.fromEntries(VAC.map(v=>[v.id,'vacant'])),buy:Object.fromEntries(SVC.map(s=>[s.id,{p:s.def,on:false}]))}}
+let S=fresh();try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x&&x.dec&&x.buy)S=Object.assign(fresh(),x)}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+
+/* ---------------- Workforce built from crews + vacancy decisions ---------------- */
+function groups(st){const g=[];DIVS.forEach(d=>d.crew.forEach(c=>g.push({div:d.id,fam:c[0],sk:c[1],n:c[2]})));
+ VAC.forEach(v=>{if(v.sup)return;const dc=st.dec[v.id];if(dc==='fill')g.push({div:v.div,fam:v.fam,sk:v.sk,n:1,hire:true});if(dc==='flex')g.push({div:v.div,fam:'pwm',sk:['cdl','gen'],n:1,hire:true})});return g}
+function authHead(d){return d.crew.reduce((a,c)=>a+c[2],0)+VAC.filter(v=>v.div===d.id&&!v.sup).length}
+function supCount(st,model){return SUPS[model]+(['fill','flex'].includes(st.dec.V12)?1:0)}
+function famIn(div,fam){return fam==='lab'||fam==='pwm'||DV[div].crew.some(c=>c[0]===fam)}
+
+/* ---------------- The simulation ---------------- */
+function simulate(st,model){const sc=st.scen,prod=PROD[model],cap=st.otcap;const G=groups(st).map(x=>Object.assign({},x));
+ const contracted=SVC.filter(s=>st.buy[s.id].on);let released=0;
+ const G0=G.map(x=>x.n);let credit=0;contracted.forEach(s=>{const c=svcCalc(s,st);credit+=c.inh;let rel=c.hrs/1872;released+=rel;const gs=G.filter(x=>x.div===s.div&&!x.hire).sort((a,b)=>b.n-a.n);for(const x of gs){const t=Math.min(rel,x.n);x.n-=t;rel-=t;if(rel<=0)break}});
+ const back={};DIVS.forEach(d=>Object.keys(d.split).forEach(k=>back[d.id+':'+k]=0));
+ const W=[];let tot={dem:0,done:0,ot:0,idle:0,cross:0,otCost:0};const peak={};
+ for(let w=0;w<12;w++){
+  if(sc==='retire'&&w===4){let left=5;for(const fam of ['san','meo','lab','hmeo','wmw']){for(const x of G){if(left&&x.fam===fam&&x.n>0&&!x.hire){x.n--;left--}}}}
+  const em=EMERG[sc].includes(w);const cross=model>1&&(st.contract==='negotiated'||em);
+  const needs=[];DIVS.forEach(d=>{let base=authHead(d)*36*d.load*mult(sc,d.id,w);contracted.forEach(s=>{if(s.div===d.id)base*=1-svcShare(s)});
+   Object.entries(d.split).forEach(([k,f])=>{const h=base*f;needs.push({div:d.id,sk:k,h:h+back[d.id+':'+k],new:h});tot.dem+=h})});
+  const pool=x=>model<=1?x:model===2?({hw:'rs',td:'rs',sl:'rs'}[x]||x):'all';
+  G.forEach(x=>{x.r=x.n*36*prod;x.o=x.n*cap});
+  const order=n=>(SPEC.includes(n.sk)?0:n.sk==='cdl'?1:2);needs.sort((a,b)=>order(a)-order(b));
+  const can=(x,n)=>{if(!x.sk.includes(n.sk))return false;if(x.div===n.div)return true;if(SPEC.includes(n.sk))return false;
+   const samePool=model===3||(model===2&&(pool(x.div)===pool(n.div)||(n.sk==='cdl'&&(em||w<=7&&sc!=='winter')&&['sa','rs'].includes(pool(x.div))&&['sa','rs'].includes(pool(n.div)))));
+   if(!samePool||!cross)return false;if(st.strict&&!famIn(n.div,x.fam))return false;return true};
+  let wk={done:0,ot:0,cross:0,dem:0};
+  for(const pass of ['r','o'])for(const n of needs){if(n.h<=0)continue;const el=G.filter(x=>can(x,n)).sort((a,b)=>(a.div===n.div?0:1)-(b.div===n.div?0:1)||a.sk.length-b.sk.length);
+   for(const x of el){if(n.h<=0)break;const t=Math.min(n.h,x[pass]);if(t<=0)continue;x[pass]-=t;n.h-=t;wk.done+=t;if(pass==='o'){wk.ot+=t;tot.otCost+=t*FAM[x.fam].sal/2080*1.5*1.0765}if(x.div!==n.div)wk.cross+=t}}
+  needs.forEach(n=>{back[n.div+':'+n.sk]=n.h;wk.dem+=n.new});
+  const idle=G.reduce((a,x)=>a+Math.max(0,x.r),0);const bl=Object.values(back).reduce((a,b)=>a+b,0);
+  W.push({w,dem:wk.dem,done:wk.done,ot:wk.ot,idle,bl,cross:wk.cross,blDiv:Object.fromEntries(DIVS.map(d=>[d.id,Object.keys(d.split).reduce((a,k)=>a+back[d.id+':'+k],0)]))});
+  tot.done+=wk.done;tot.ot+=wk.ot;tot.idle+=idle;tot.cross+=wk.cross}
+ const head=Math.round(G.reduce((a,x)=>a+x.n,0));
+ const payroll=G.reduce((a,x,i)=>a+G0[i]*FAM[x.fam].sal,0)*(1+FRINGE)-credit;const sups=supCount(st,model);const supPay=sups*FAM.fore.sal*(1+FRINGE)+(model===3?90000*(1+FRINGE)-FAM.fore.sal*(1+FRINGE):0);
+ const contractCost=contracted.reduce((a,s)=>a+st.buy[s.id].p*s.units,0);
+ const annual=payroll+supPay+tot.otCost*52/12+contractCost;
+ const last=W[11];const daily=d=>{const dd=DV[d];return authHead(dd)*36*dd.load/5};
+ const resp=['hw','sl','td'].reduce((a,d)=>a+last.blDiv[d]/daily(d),0)/3;
+ return{W,tot,head,sups,annual,released,payroll,supPay,otAnnual:tot.otCost*52/12,contractCost,backlog:last.bl,resp,blDiv:last.blDiv,met:tot.done/(tot.dem+1e-9)}}
+function runAll(st){return{1:simulate(st,1),2:simulate(st,2),3:simulate(st,3)}}
+function baseline(){const b=fresh();b.scen=S.scen;b.strict=S.strict;b.contract=S.contract;b.otcap=S.otcap;return simulate(b,0)}
+
+/* ---------------- Vacancy recommendations ---------------- */
+function divUtil(st0,div){const st=Object.assign({},st0,{dec:Object.fromEntries(VAC.map(v=>[v.id,'vacant']))});const r=simulate(st,st.model);const d=DV[div];const capH=groups(st).filter(x=>x.div===div).reduce((a,x)=>a+x.n*36*PROD[st.model],0)*12;
+ const dem=12*authHead(d)*36*d.load;return{util:dem/(capH+1e-9),bl:r.blDiv[div]}}
+function recommend(v,st){const spec=v.sk.some(k=>SPEC.includes(k));if(v.sup)return st.model===1?['fill','Each division keeps its own foreman in Model 1.']:['elim',`Model ${st.model} runs with 8 supervisors${st.model===3?' plus a central scheduler':''}, so this foreman spot is not needed.`];
+ if(!v.funded&&v.mo>=12)return['elim',`Unfunded and empty for ${v.mo} months; remove it from the table of organization (any work it covered is in the workload model).`];
+ const u=divUtil(st,v.div);
+ if(spec){if(v.ot>=300)return['fill',`${num(v.ot)} overtime hours a year (${money(v.ot*FAM[v.fam].sal/2080*1.5)}) cover this specialist seat, and no other crew can legally do the work; fill it.`];if(u.util>1)return['fill',`${DV[v.div].n} specialist work runs ${pct(u.util)} of current specialist hours, and no other crew can legally do it.`];return['hold',`Specialist demand is ${pct(u.util)} of current hours; covered for now. Revisit after the model is chosen.`]}
+ if(st.model===3&&v.fam==='lab')return['fill','Laborers can already be sent anywhere in Model 3; fill in the same title at the lower salary.'];
+ if(st.model===3)return['flex',`Model 3 needs people who can be sent anywhere; a flexible title avoids out-of-title problems under Civil Service rules.`];
+ if(v.ot>=400)return['fill',`Covering this seat costs about ${num(v.ot)} overtime hours a year (${money(v.ot*FAM[v.fam].sal/2080*1.5)}); filling it is cheaper.`];
+ return['hold','Little overtime is covering it; hold until the organization model is chosen.']}
+
+/* ---------------- Views ---------------- */
+function card(h){return `<div class="card">${h}</div>`}
+function vHome(){const R=runAll(S),b=baseline();
+ $('#v-home').innerHTML=`<div class="card hero"><div class="eyebrow">Town of Greenburgh · Department of Public Works Efficiency Study</div>
+ <h2 style="margin:4px 0 6px">Three ways to run DPW, tested on real workloads before the Town Board decides</h2>
+ <p class="mut" style="margin:0 0 10px">The Town asked whether DPW can work as one coordinated department instead of seven separate divisions. This working model answers that the way our study will: every vacancy reviewed one by one, the three organization models run week by week against leaf season, storms and main breaks, Civil Service titles and union rules applied, and every option priced.</p>
+ <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+ <div class="kpi"><small>Backlog after 12 weeks, today's setup</small><b>${num(b.backlog)} crew hours</b></div>
+ <div class="kpi"><small>Model 3 with current settings</small><b>${num(R[3].backlog)} crew hours</b></div>
+ <div class="kpi"><small>Overtime, today vs Model 3 (12 weeks)</small><b>${num(b.tot.ot)} → ${num(R[3].tot.ot)} h</b></div>
+ <div class="kpi"><small>Yearly cost, today vs Model 3</small><b>${kmoney(b.annual)} → ${kmoney(R[3].annual)}</b></div></div>
+ <p class="small mut" style="margin:8px 0 0">Synthetic data shaped like a seven-division town DPW. In the study, Greenburgh's payroll, work orders, overtime and fleet records replace it in the first weeks.</p></div>
+ <div class="scn">
+ <button data-go="org"><span class="l">STEP 1</span><b>Structure and every vacancy</b><p>See the seven divisions, then decide each vacant position: fill, flexible title, hold or eliminate, with the cost.</p></button>
+ <button data-go="sim"><span class="l">STEP 2</span><b>Run the three models</b><p>Twelve weeks of real-shaped work. Switch Civil Service and contract rules and watch backlog, overtime and cost move.</p></button>
+ <button data-go="buy"><span class="l">STEP 3</span><b>In-house or contract</b><p>Six services priced both ways, with response time, control and bargaining flags.</p></button>
+ <button data-go="fleet"><span class="l">STEP 4</span><b>Fleet and money</b><p>Trucks each division needs alone vs a shared pool, and the full savings table.</p></button></div>
+ ${card(`<h3>What the Town receives</h3><p class="small" style="margin:0">A work plan within 15 days, preliminary findings before the final report, the three models fully developed (Model 3 included, not as a theory), the RFP's 15-section final report with spreadsheets, and a presentation to the Town Board. <button class="btn" data-go="plan" style="margin:0 0 0 6px">See the plan and fee</button></p>`)}`}
+
+function vOrg(){const d=DV[S.div];const R=simulate(S,S.model);
+ const seats=dd=>{let h='';dd.crew.forEach(c=>{for(let i=0;i<c[2];i++)h+=`<i title="${esc(FAM[c[0]].t)}"></i>`});VAC.filter(v=>v.div===dd.id).forEach(v=>{const dc=S.dec[v.id];h+=`<i class="${dc==='fill'||dc==='flex'?'':dc==='elim'?'s':'v'}" title="${esc(FAM[v.fam].t)}: ${esc(DEC[dc])}"></i>`});for(let i=0;i<dd.sup;i++)h+=`<i class="s" title="Supervisor"></i>`;return h};
+ const filled=DIVS.reduce((a,x)=>a+x.crew.reduce((b,c)=>b+c[2],0)+x.sup,0);
+ const cost=VAC.reduce((a,v)=>{const dc=S.dec[v.id];const sal=(dc==='flex'?FAM.pwm.sal:FAM[v.fam].sal)*(1+FRINGE);return a+(dc==='fill'||dc==='flex'?sal:0)},0);
+ const otSaved=VAC.reduce((a,v)=>{const dc=S.dec[v.id];return a+((dc==='fill'||dc==='flex')?v.ot*FAM[v.fam].sal/2080*1.5:0)},0);
+ const elimFunded=VAC.filter(v=>S.dec[v.id]==='elim'&&v.funded).reduce((a,v)=>a+FAM[v.fam].sal*(1+FRINGE),0);
+ $('#v-org').innerHTML=`${card(`<div class="row sb" style="flex-wrap:wrap;gap:8px"><div><div class="eyebrow">Task 1 and 2 · Structure and vacancies</div><h3 style="margin:2px 0">Seven divisions, ${filled} people on staff, ${VAC.length} vacant positions</h3></div>
+ <div class="leg"><span><i style="background:var(--acc)"></i>filled</span><span><i style="background:#8aa89a"></i>supervisor or eliminated</span><span><i style="border:1.5px dashed var(--red);background:#fff"></i>vacant</span></div></div>
+ <div class="org" role="list">${DIVS.map(x=>`<button role="listitem" class="dv${x.id===S.div?' on':''}" data-div="${x.id}" aria-pressed="${x.id===S.div}"><b>${esc(x.n)}</b><small>${esc(x.what)}</small><div class="seats">${seats(x)}</div></button>`).join('')}</div>`)}
+ <div class="grid2"><div class="card"><h3>${esc(d.n)}: who does what</h3>
+ ${d.crew.map(c=>`<div class="rec"><span>${esc(FAM[c[0]].t)} <span class="mut">· ${c[1].map(k=>SKN[k]).join(', ')}</span></span><b>${c[2]}</b></div>`).join('')}
+ <div class="rec"><span>Supervisors (Foreman)</span><b>${d.sup}</b></div>
+ <div class="rec"><span>Backlog at week 12 in ${esc(MNAME[S.model].split(':')[0])} (Models tab)</span><b>${num(R.blDiv[d.id])} h</b></div>
+ <p class="small mut">In the study this comes from the payroll register, the Civil Service roster (title, jurisdictional class, status) and 24 months of work orders.</p></div>
+ <div class="card"><h3>Effect of your vacancy decisions</h3>
+ <div class="rec"><span>Positions filled</span><b>${VAC.filter(v=>['fill','flex'].includes(S.dec[v.id])).length}</b></div>
+ <div class="rec"><span>Added salary and benefits a year</span><b>${money(cost)}</b></div>
+ <div class="rec"><span>Overtime no longer needed to cover them</span><b>${money(otSaved)}</b></div>
+ <div class="rec"><span>Funded positions eliminated (budget released)</span><b>${money(elimFunded)}</b></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri" id="recAll">Apply our recommendations</button><button class="btn" id="recReset">Reset to today</button></div>
+ <p class="small mut">Recommendations are recalculated for the model chosen on the Models tab (now ${esc(MNAME[S.model])}).</p></div></div>
+ ${card(`<h3>Every vacant position, one by one</h3><div>${VAC.map(v=>{const r=recommend(v,S);return `<div class="vac"><div><b>${esc(FAM[v.fam].t)}</b> · ${esc(DV[v.div].n)} <span class="mut mono">${v.id}</span><small>${v.funded?'Funded':'Unfunded'} · vacant ${v.mo} month${v.mo===1?'':'s'} · ${v.ot?num(v.ot)+' overtime hours a year covering it':'no overtime covering it'} · ${v.sup?'competitive class supervisor':v.fam==='lab'?'labor class':'competitive class'}</small></div>
+ <div class="rec2">Our recommendation: <b>${esc(DEC[r[0]])}</b><br>${esc(r[1])}</div>
+ <label><span class="small mut" style="display:block">Decision</span><select data-vac="${v.id}" aria-label="Decision for ${esc(v.id)}">${Object.entries(DEC).filter(([k])=>!(k==='flex'&&(v.sup||v.sk.some(s=>SPEC.includes(s))))).map(([k,t])=>`<option value="${k}" ${S.dec[v.id]===k?'selected':''}>${esc(t)}</option>`).join('')}</select></label></div>`}).join('')}</div>`)}`}
+
+function chart(R){const ph=innerWidth<620,W=ph?420:900,H=ph?280:240,p={l:46,r:10,t:12,b:28};const mx=Math.max(1,...[1,2,3].flatMap(m=>R[m].W.map(x=>x.bl)),...baseline().W.map(x=>x.bl));const b=baseline();
+ const X=i=>p.l+(W-p.l-p.r)*i/11,Y=v=>p.t+(H-p.t-p.b)*(1-v/mx);
+ const line=(arr,c,dash,lab)=>`<polyline fill="none" stroke="${c}" stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="5 4"':''} points="${arr.map((x,i)=>X(i)+','+Y(x.bl)).join(' ')}"><title>${lab}</title></polyline>`;
+ const em=EMERG[S.scen];const wk=SCEN[S.scen].wk;
+ return `<svg class="wk" viewBox="0 0 ${W} ${H}" role="img" aria-label="Backlog in crew hours by week for each model">
+ ${em.map(i=>`<rect x="${X(i)-12}" y="${p.t}" width="24" height="${H-p.t-p.b}" fill="#fdf0e6"/>`).join('')}
+ ${[0,.5,1].map(f=>`<line x1="${p.l}" x2="${W-p.r}" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="#e7ebf0"/><text x="${p.l-6}" y="${Y(mx*f)+4}" font-size="10" text-anchor="end" fill="#5b6b7d">${num(mx*f)}</text>`).join('')}
+ ${wk.map((t,i)=>i%2?'':`<text x="${X(i)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#5b6b7d">${t}</text>`).join('')}
+ ${line(b.W,'#9aa9ba',true,'Today')}${line(R[1].W,'#c98a12',0,'Model 1')}${line(R[2].W,'#2f6fb3',0,'Model 2')}${line(R[3].W,'#1d5a3f',0,'Model 3')}</svg>
+ <div class="leg"><span><i style="background:#9aa9ba"></i>Today (no changes)</span><span><i style="background:#c98a12"></i>Model 1</span><span><i style="background:#2f6fb3"></i>Model 2</span><span><i style="background:#1d5a3f"></i>Model 3</span><span><i style="background:#fdf0e6"></i>storm or snow week</span></div>`}
+function vSim(){const R=runAll(S),b=baseline();const best=[1,2,3].sort((x,y)=>R[x].annual+R[x].backlog*60-(R[y].annual+R[y].backlog*60))[0];
+ const flags=m=>{const f=[];if(m>1&&S.contract==='current')f.push('Current contract: crews cross division lines only in storm and snow weeks. Full benefit needs a negotiated assignment clause.');
+  if(m===3&&S.strict&&!VAC.some(v=>S.dec[v.id]==='flex'))f.push('Civil Service: Sanitation Workers and Water Maintenance Workers cannot be sent to Highways work out of title. Fill vacancies as a flexible Public Works Maintainer title (Tab 1) or seek a title change.');
+  if(m===2)f.push('Merging divisions needs a new table of organization adopted by the Town Board.');return f};
+ $('#v-sim').innerHTML=`${card(`<div class="eyebrow">Tasks 3 and 4 · Operations and the three models</div><h3 style="margin:2px 0 8px">Same work, three ways to organize it</h3>
+ <div class="seg" role="group" aria-label="Scenario">${Object.entries(SCEN).map(([k,v])=>`<button data-scen="${k}" class="${S.scen===k?'on':''}" aria-pressed="${S.scen===k}">${esc(v.n)}</button>`).join('')}</div>
+ ${chart(R)}`)}
+ <div class="mdl" style="margin-bottom:14px">${[1,2,3].map(m=>{const r=R[m];return `<div class="mc${m===best?' best':''}"><h4>${esc(MNAME[m])}${m===best?' <span class="pill ok">lowest cost for the work done</span>':''}</h4><div class="sub">${esc(MSUB[m])}</div>
+ <div class="mrow"><span>Work finished within the 12 weeks</span><b>${pct(Math.min(1,r.met))}</b></div><div class="mrow"><span>Backlog at week 12</span><b>${num(r.backlog)} h <span class="mut">(today ${num(b.backlog)})</span></b></div>
+ <div class="mrow"><span>Overtime, 12 weeks</span><b>${num(r.tot.ot)} h <span class="mut">(today ${num(b.tot.ot)})</span></b></div><div class="mrow"><span>Unused crew hours</span><b>${num(r.tot.idle)} h</b></div>
+ <div class="mrow"><span>Hours worked across old division lines</span><b>${num(r.tot.cross)} h</b></div><div class="mrow"><span>Wait for potholes, lights, signs</span><b>${r.resp<.1?'same day':r.resp.toFixed(1)+' workdays'}</b></div>
+ <div class="mrow"><span>Supervisors</span><b>${r.sups}</b></div><div class="mrow"><span>Yearly cost (payroll, overtime, contracts)</span><b>${kmoney(r.annual)} <span class="mut">(${r.annual<=b.annual?'saves ':'adds '}${kmoney(Math.abs(b.annual-r.annual))})</span></b></div>
+ ${flags(m).map(f=>`<div class="flag">${esc(f)}</div>`).join('')}<button class="btn${S.model===m?' pri':''}" data-model="${m}" aria-pressed="${S.model===m}">${S.model===m?'Selected for the report':'Use for vacancies and report'}</button></div>`}).join('')}</div>
+ <div class="grid2">${card(`<h3>Rules that decide what is possible</h3>
+ <div class="sw"><input type="checkbox" id="strict" ${S.strict?'checked':''}><label for="strict"><b>Civil Service out-of-title limits.</b> Staff may only do work of their own title in another division (Civil Service Law §61). Turn off to see the effect of new or broadened titles.</label></div>
+ <div class="sw"><input type="checkbox" id="neg" ${S.contract==='negotiated'?'checked':''}><label for="neg"><b>Negotiated cross-division assignment.</b> Off = current contracts: cross-division work in emergencies only. On = a negotiated clause lets the Town assign by need every week.</label></div>
+ <div class="sw"><span style="width:20px"></span><label for="otcap" style="flex:1"><b>Overtime cap per person:</b> <span id="otv">${S.otcap}</span> hours a week<input type="range" id="otcap" min="0" max="16" step="2" value="${S.otcap}" style="width:100%"></label></div>`)}
+ ${card(`<h3>How the model works</h3><p class="small" style="margin:0 0 6px">Each week, demand by division and skill (CDL driving, general labor, vehicle repair, electrical, licensed water work, sign shop, radio) is met first by the division's own crew, then by crews the model and the rules allow, then by overtime up to the cap. Unmet work carries over as backlog. Specialist work never moves.</p>
+ <p class="small mut" style="margin:0">Assumptions shown for the Board: 36 productive hours per person per week; scheduling gains of 6%, 9% and 12% for Models 1 to 3; benefits at 60% of salary; overtime at time and a half; yearly cost = payroll + contracts + the 12-week overtime scaled to 52 weeks; supervisor changes (10 to 8 in Models 2 and 3) happen by attrition and reassignment, not layoffs; a contracted service releases its share of positions by attrition; "lowest cost for the work done" counts each unfinished crew hour at $60. In the study each is replaced by Greenburgh's own figures and tested with department heads.</p>`)}</div>`}
+
+function svcShare(s){const d=DV[s.div];return Math.min(.6,s.hpu*s.units/(authHead(d)*36*d.load*52))}
+function svcCalc(s){const d=DV[s.div];const hrs=s.hpu*s.units;const rate=FAM[d.crew[0][0]].sal*(1+FRINGE)/(36*52);const inh=hrs*rate*1.1+hrs*s.eq;const con=S.buy[s.id].p*s.units;return{hrs,inh,con,save:inh-con}}
+function vBuy(){const rows=SVC.map(s=>{const c=svcCalc(s);const b=S.buy[s.id];return `<div class="svc"><div><b>${esc(s.n)}</b><small class="mut" style="display:block">${esc(DV[s.div].n)} · ${num(s.units)} ${s.unit} a year · ${num(c.hrs)} crew hours</small><small class="mut" style="display:block">${esc(s.note)}</small></div>
+ <div><span class="small mut">In-house</span><div class="v">${money(c.inh)}</div><small class="mut">labor, equipment, supervision</small></div>
+ <div><label class="small mut" for="p_${s.id}">Contract at ${money(b.p)} per ${s.unit.replace(/s$/,'')}</label><input type="range" id="p_${s.id}" data-price="${s.id}" min="${s.lo}" max="${s.hi}" step="${s.hi>1000?50:5}" value="${b.p}"><div class="v">${money(c.con)}</div></div>
+ <div><span class="pill ${c.save>0?'ok':'bad'}">${c.save>0?'Contract saves '+money(c.save):'In-house cheaper by '+money(-c.save)}</span><small class="mut" style="display:block;margin-top:4px">Response: ${s.resp} · Town control: ${s.ctl}</small>
+ <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" data-buy="${s.id}" ${b.on?'checked':''}> Test in the models</label></div></div>`}).join('');
+ const on=SVC.filter(s=>S.buy[s.id].on);
+ $('#v-buy').innerHTML=`${card(`<div class="eyebrow">Task 5 · In-house vs contracting and shared services</div><h3 style="margin:2px 0 4px">Six services priced both ways</h3><p class="small mut" style="margin:0 0 6px">Contract prices move inside the market range we will confirm with recent bids from Westchester towns. Tick "Test in the models" to take that work out of the DPW workload in Tab 2 and add the contract cost.</p>
+ <div class="svc h"><div>Service</div><div>In-house a year</div><div>Contract a year</div><div>Result</div></div>${rows}`)}
+ ${on.length?`<div class="flag" style="margin-bottom:14px"><b>Before any contracting:</b> moving work that union members do today to a contractor generally has to be negotiated first under New York's Taylor Law. Testing in the model is free; acting on it is a bargaining step. Also weighed: intermunicipal agreements with neighboring villages and shared equipment with other Town departments.</div>`:''}
+ ${card(`<h3>Shared services and intermunicipal options the study also scores</h3><div class="small">${['Shared equipment with neighboring villages (sweepers, vactor truck, bucket truck)','Intermunicipal agreement for fleet repair of heavy units','Joint purchasing of salt, signs and streetlight parts through county contracts','Consolidated administrative work (payroll, work orders, purchasing) across DPW divisions'].map(x=>`<div style="padding:7px 0;border-top:1px solid var(--line)">${esc(x)}<div class="small mut">scored on reliability, response, control and cost</div></div>`).join('')}</div>`)}`}
+
+function vFleet(){const R=runAll(S),b=baseline();const sel=R[S.model];
+ const util=f=>{const r=sel;return r.W.map((w,i)=>{const m=f.div.reduce((a,d)=>a+mult(S.scen,d,i),0)/f.div.length;return Math.min(1.3,f.hrs*m)})};
+ const need=(f,shared)=>{const u=util(f);if(shared)return Math.ceil(f.n*Math.max(...u)/1.0);return f.div.reduce((a,d)=>{const share=1/f.div.length;const pk=Math.max(...SCEN[S.scen].wk.map((_,i)=>f.hrs*mult(S.scen,d,i)));return a+Math.ceil(f.n*share*pk*1.12)},0)};
+ const rows=FLEET.map(f=>{const sep=Math.max(f.n,need(f,false));let sh=S.model===3?Math.min(f.n,need(f,true)):S.model===2?Math.min(f.n,Math.round((need(f,true)+f.n)/2)):f.n;sh=Math.max(sh,Math.ceil(f.n*.75));const sur=Math.max(0,f.n-sh);return{f,sep,sh,sur,val:sur*f.val,keep:sur*f.keep}});
+ const colr=v=>v>1?'#c0392b':v>.85?'#d9822b':v>.6?'#2f6fb3':'#9fb4c8';
+ const tot={val:rows.reduce((a,r)=>a+r.val,0),keep:rows.reduce((a,r)=>a+r.keep,0)};
+ $('#v-fleet').innerHTML=`${card(`<div class="eyebrow">Task 6 · Financial and equipment resources</div><h3 style="margin:2px 0 6px">How hard each part of the fleet works, week by week (${esc(SCEN[S.scen].n.split(':')[0].toLowerCase())})</h3>
+ <div class="heat" role="table" aria-label="Fleet use by week"><span class="lb"></span>${SCEN[S.scen].wk.map((t,i)=>`<span class="lb" style="font-size:10px;color:var(--mut);text-align:center">${i%2?'':t}</span>`).join('')}
+ ${FLEET.map(f=>`<span class="lb">${esc(f.c)}</span>${util(f).map(v=>`<span style="background:${colr(v)}" title="${pct(v)} of fleet hours">${pct(v)}</span>`).join('')}`).join('')}</div>
+ <div class="leg" style="margin-top:8px"><span><i style="background:#9fb4c8"></i>under 60%</span><span><i style="background:#2f6fb3"></i>60-85%</span><span><i style="background:#d9822b"></i>85-100%</span><span><i style="background:#c0392b"></i>short of trucks</span></div>`)}
+ <div class="grid2">${card(`<h3>Units needed in ${esc(MNAME[S.model])}</h3>${rows.map(r=>`<div class="rec"><span>${esc(r.f.c)} <span class="mut">· own ${r.f.n}</span></span><b>${r.sh} needed${r.sur?` · <span style="color:var(--acc)">${r.sur} surplus</span>`:''}</b></div>`).join('')}
+ <div class="rec"><span>One-time resale value of surplus units</span><b>${money(tot.val)}</b></div><div class="rec"><span>Upkeep and insurance saved a year</span><b>${money(tot.keep)}</b></div>
+ <p class="small mut">Shared pools need fewer trucks because peaks in different divisions rarely land in the same week. The study checks this against fuel-card and GPS hours.</p>`)}
+ ${card(`<h3>Money: yearly cost by model</h3><div class="tbl" style="max-height:none"><table class="m" style="min-width:0"><thead><tr><th>Item</th><th style="text-align:right">Today</th><th style="text-align:right">Selected model</th></tr></thead><tbody>
+ <tr><td>Crew payroll and benefits</td><td style="text-align:right">${kmoney(b.payroll)}</td><td style="text-align:right">${kmoney(sel.payroll)}</td></tr>
+ <tr><td>Supervision</td><td style="text-align:right">${kmoney(b.supPay)}</td><td style="text-align:right">${kmoney(sel.supPay)}</td></tr>
+ <tr><td>Overtime (yearly rate)</td><td style="text-align:right">${kmoney(b.otAnnual)}</td><td style="text-align:right">${kmoney(sel.otAnnual)}</td></tr>
+ <tr><td>Contracts tested</td><td style="text-align:right">${kmoney(b.contractCost)}</td><td style="text-align:right">${kmoney(sel.contractCost)}</td></tr>
+ <tr><td>Fleet upkeep saved</td><td style="text-align:right">$0</td><td style="text-align:right">-${kmoney(tot.keep)}</td></tr>
+ <tr class="tot"><td><b>Net yearly</b></td><td style="text-align:right"><b>${kmoney(b.annual)}</b></td><td style="text-align:right"><b>${kmoney(sel.annual-tot.keep)}</b></td></tr></tbody></table></div>
+ <p class="small mut">Backlog left at week 12: today ${num(b.backlog)} crew hours, selected model ${num(sel.backlog)}. A cheaper model that leaves more work undone is flagged in the report, not hidden.</p>`)}</div>`}
+
+const SECTIONS=[['Executive summary','Report tab findings'],['Current DPW organizational structure','Tab 1 org chart'],['Each division and its responsibilities','Tab 1 division cards'],['Workforce and staffing analysis','Tab 1 crews, Tab 2 hours'],['Vacancies and staffing needs','Tab 1 vacancy-by-vacancy review'],['Overlapping functions and inefficiencies','Tab 2 unused hours, cross-division hours'],['Opportunities for consolidation','Tab 2 Model 2'],['Comparison of the three models','Tab 2 model cards and chart'],['Recommended organizational structure','Selected model'],['Recommended staffing and supervision','Tab 1 decisions, supervisors by model'],['Workforce deployment and coordination model','Tab 2 rules and central board'],['Alternative service delivery','Tab 3'],['Financial analysis and estimated savings','Tab 4 money table'],['Implementation considerations and obstacles','Civil Service and contract flags'],['Implementation schedule and priorities','Plan below']];
+const PRICE=[['Discovery: data request, records review, work plan in 15 days',3900],['Interviews and ride-alongs with all seven divisions (on site)',4800],['Vacancy-by-vacancy review and staffing analysis',3600],['Workload model and the three organizational models',4800],['In-house vs contract and shared-services analysis',2600],['Fleet and financial analysis',1800],['Preliminary findings, final report (15 sections) and spreadsheets',2900],['Town Board presentation (on site)',1000],['Travel: three trips to Greenburgh, all costs',4100]];
+const FEE=PRICE.reduce((a,x)=>a+x[1],0);
+function vPlan(){const R=runAll(S),b=baseline();const m=S.model,r=R[m];const fl=VAC.filter(v=>['fill','flex'].includes(S.dec[v.id])).length,el=VAC.filter(v=>S.dec[v.id]==='elim').length;
+ const G=[['Kickoff, data request, work plan (day 15)',0,2,''],['Records and work-order analysis',0,6,''],['On-site interviews and ride-alongs (trip 1)',2,4,'g'],['Vacancy-by-vacancy review',3,7,''],['Workload model and three models',4,9,''],['In-house vs contract, fleet, finances',5,9,''],['Preliminary findings to the Town (trip 2)',8,9,'g'],['Final report and spreadsheets',9,12,'p'],['Town Board presentation (trip 3)',12,13,'g']];
+ $('#v-plan').innerHTML=`${card(`<div class="eyebrow">Draft findings from the settings you chose</div><h3 style="margin:2px 0 6px">What the report would say today</h3>
+ <div class="find">${esc(MNAME[m])} finishes the 12-week ${esc(SCEN[S.scen].n.split(':')[0].toLowerCase())} period with ${num(r.backlog)} crew hours of backlog (today's setup: ${num(b.backlog)}) and ${num(r.tot.ot)} overtime hours (today: ${num(b.tot.ot)}). Yearly cost ${r.annual<=b.annual?'falls':'rises'} by ${kmoney(Math.abs(b.annual-r.annual))}.</div>
+ <div class="find">${fl} of ${VAC.length} vacancies filled and ${el} eliminated. ${S.strict?'With Civil Service out-of-title limits applied, ':'Without out-of-title limits, '}${num(r.tot.cross)} hours of work cross old division lines.</div>
+ <div class="find">${S.contract==='current'?'Under current contracts, cross-division assignment works only in emergencies; the full benefit of Models 2 and 3 depends on bargaining.':'With a negotiated assignment clause, crews can be deployed by need every week.'}</div>
+ <p class="small mut">In the study, these sentences come from Greenburgh's real data and are reviewed with the Town before the final report.</p>`)}
+ <div class="grid2">${card(`<h3>The 15 sections the RFP requires, and where each comes from</h3>${SECTIONS.map((s,i)=>`<div class="sec"><span class="n">${i+1}</span><span>${esc(s[0])}</span><span class="small mut">${esc(s[1])}</span></div>`).join('')}`)}
+ ${card(`<h3>90 days from notice to proceed</h3><p class="small mut" style="margin:-4px 0 6px">Weeks from notice to proceed</p><div class="gantt"><div class="gm"><span></span>${Array.from({length:13},(_,i)=>`<span style="text-align:center">${i+1}</span>`).join('')}</div>${G.map(g=>`<div class="gr"><span>${esc(g[0])}</span><div class="gt"><i class="${g[3]}" style="left:${g[1]/13*100}%;width:${(g[2]-g[1])/13*100}%"></i></div></div>`).join('')}</div>
+ <p class="small mut">Preliminary findings come to the Town before the final report, as the RFP asks. Department heads review the workload numbers for their division before any model is scored.</p>
+ <h4>Team</h4><div class="small"><div class="rec"><span><b>Engagement lead</b> · Tigh Eckard, CEO, Kalimba. Founded Ulio and led it through its sale; builds the workload and cost models.</span></div>
+ <div class="rec"><span><b>Senior public works advisor</b> · experience running or advising a municipal DPW under Civil Service and union contracts; named with a bio before signing, approved by the Town.</span></div>
+ <div class="rec"><span><b>Workforce and budget analyst</b> · payroll, overtime and fleet cost analysis; named before signing.</span></div></div>`)}</div>
+ <div class="grid2">${card(`<h3>Fixed fee, all expenses included</h3><div class="tbl" style="max-height:none"><table class="m" style="min-width:0"><tbody>${PRICE.map(x=>`<tr><td>${esc(x[0])}</td><td style="text-align:right">${money(x[1])}</td></tr>`).join('')}<tr class="tot"><td><b>Total, not to exceed</b></td><td style="text-align:right"><b>${money(FEE)}</b></td></tr></tbody></table></div>
+ <p class="small mut">Below the Town's $50,000 ceiling. Billed by milestone: work plan, preliminary findings, final report, Board presentation.</p>`)}
+ ${card(`<h3>Three trips to Greenburgh</h3>
+ <div class="trip"><span><b>Trip 1, weeks 3-4:</b> kickoff with the Commissioner, interviews with each division and bargaining unit, ride-alongs and garage visit (4 days, 2 people)</span></div>
+ <div class="trip"><span><b>Trip 2, week 9:</b> preliminary findings working session with the Town (2 days)</span></div>
+ <div class="trip"><span><b>Trip 3, week 13:</b> Town Board presentation (2 days)</span></div>
+ <p class="small mut">Everything else runs remotely with weekly 30-minute check-ins and a shared data room.</p>`)}</div>`}
+
+/* ---------------- Routing and events ---------------- */
+const VIEWS={home:vHome,org:vOrg,sim:vSim,buy:vBuy,fleet:vFleet,plan:vPlan};let cur='home';
+function go(t){if(!VIEWS[t])t='home';cur=t;$$('.tabbar button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-current',b.dataset.tab===t?'page':'false')});$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));VIEWS[t]();if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);scrollTo({top:0})}
+function rerender(keepId){const y=scrollY;VIEWS[cur]();scrollTo({top:y});if(keepId){const el=document.getElementById(keepId)||$(keepId);if(el)el.focus()}}
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t!==cur&&VIEWS[t])go(t)});
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){go(t.dataset.tab);return}if(t.dataset.go){go(t.dataset.go);return}
+ if(t.dataset.div){S.div=t.dataset.div;save();rerender();const el=$(`[data-div="${S.div}"]`);if(el)el.focus();return}
+ if(t.dataset.scen){S.scen=t.dataset.scen;save();rerender();return}
+ if(t.dataset.model){S.model=+t.dataset.model;save();rerender();toast(MNAME[S.model]+' selected: vacancy advice and the report now follow it');return}
+ if(t.id==='recAll'){VAC.forEach(v=>S.dec[v.id]=recommend(v,S)[0]);save();rerender();toast('Recommendations applied for '+MNAME[S.model]);return}
+ if(t.id==='recReset'){VAC.forEach(v=>S.dec[v.id]='vacant');save();rerender();toast('Back to today: every vacancy left open');return}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.vac){S.dec[t.dataset.vac]=t.value;save();rerender();const el=$(`[data-vac="${t.dataset.vac}"]`);if(el)el.focus();return}
+ if(t.id==='strict'){S.strict=t.checked;save();rerender('strict');return}
+ if(t.id==='neg'){S.contract=t.checked?'negotiated':'current';save();rerender('neg');return}
+ if(t.dataset.buy){S.buy[t.dataset.buy].on=t.checked;save();rerender();const el=$(`[data-buy="${t.dataset.buy}"]`);if(el)el.focus();toast(t.checked?'Now tested in the models (Models tab)':'Back in-house in the models');return}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='otcap'){S.otcap=+t.value;$('#otv').textContent=t.value;save();clearTimeout(t._d);t._d=setTimeout(()=>rerender('otcap'),180);return}
+ if(t.dataset.price){S.buy[t.dataset.price].p=+t.value;save();clearTimeout(t._d);const id=t.id;t._d=setTimeout(()=>rerender(id),150);return}});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2400)}
+
+/* ---------------- Intro story ---------------- */
+function introNums(){const st=fresh();const b=simulate(st,0);const st3=fresh();VAC.forEach(v=>st3.dec[v.id]=recommend(v,Object.assign({},st3,{model:3}))[0]);const r3=simulate(st3,3);return{b,r3}}
+const STORY=[
+ 'Greenburgh\'s DPW runs as seven divisions: Highways, Sanitation, Equipment Maintenance, Traffic Devices, Communications, Street Lighting, and Water and Sewer. Each has its own crews, trucks and schedule.',
+ 'In a storm week, Highways and Street Lighting are buried while other crews have room. Division lines keep people in their lane, so the Town pays overtime in one place while hours sit unused in another.',
+ 'A unified workforce sends crews and trucks where the work is, from one board. Licensed water work, electrical, sign shop and vehicle repair stay with their own specialists and supervisors.',
+ 'What is possible depends on Civil Service titles and union contracts. We test every model against those rules and review every vacant position one by one: fill, flexible title, hold or eliminate.',
+ 'The Town Board gets three fully developed, costed models and a recommendation, with preliminary findings first. Open the working model to try it.'];
+function intro(){const box=$('#intro'),cap=$('#icap'),cv=$('#icv'),ctx=cv.getContext('2d');let step=0,t0=0,raf=0,nav;const N=introNums();
+ function size(){const r=box.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}size();addEventListener('resize',size);
+ const load=[1.62,.74,1,.78,.9,1.75,.92],send=[1,3],sp=['','','mech','sign','radio','elec','wat'];
+ function draw(now){const w=cv.width,h=cv.height,s=devicePixelRatio,T=(now-t0)/1000,port=h>w*1.1;const k=Math.min(1,T/1.2);ctx.clearRect(0,0,w,h);ctx.textAlign='center';
+  const top=h*(port?.1:.1),bot=h*(port?.5:.62),L=w*.05,Rr=w*.95,cw=(Rr-L)/7,fs=(port?10:12.5)*s;
+  if(step<=3){DIVS.forEach((d,i)=>{const x=L+cw*i+cw*.08,bw=cw*.84,y=top+(port?24:30)*s,bh=bot-y;ctx.fillStyle='#fff';ctx.strokeStyle=step===2?'#cfe3d7':'#d5dde6';ctx.lineWidth=1.5*s;ctx.beginPath();ctx.roundRect(x,y,bw,bh,10*s);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#16202c';ctx.font=`700 ${fs}px system-ui`;ctx.fillText(port?d.short:d.n.replace(' and ',' & '),x+bw/2,y-8*s,bw+cw*.1);
+    if(step===0){const n=authHead(d);for(let j=0;j<n;j++){const cx=x+bw*(.2+.6*((j%3)/2)),cy=y+bh*.12+j*(bh*.8/Math.max(8,n/3))/3*1;const jj=j;const col=jj<d.crew.reduce((a,c)=>a+c[2],0)?'#1d5a3f':'#fff';ctx.globalAlpha=Math.min(1,k*3-jj*.03);ctx.fillStyle=col;ctx.strokeStyle='#c0392b';ctx.lineWidth=1.2*s;ctx.beginPath();ctx.arc(x+bw*(.2+.3*(jj%3)),y+bh*.08+Math.floor(jj/3)*Math.min(14*s,bh*.85/Math.ceil(n/3)),4*s,0,7);ctx.fill();if(col==='#fff')ctx.stroke()}ctx.globalAlpha=k;const on=d.crew.reduce((a,c)=>a+c[2],0),op=VAC.filter(v=>v.div===d.id&&!v.sup).length;ctx.fillStyle='#16202c';ctx.font=`800 ${fs*1.5}px system-ui`;ctx.fillText(on,x+bw/2,y+bh*.72);ctx.fillStyle='#5b6b7d';ctx.font=`600 ${fs*.85}px system-ui`;ctx.fillText('on staff',x+bw/2,y+bh*.72+14*s,bw*.9);ctx.fillStyle='#c0392b';ctx.fillText(op+' open',x+bw/2,y+bh*.72+28*s,bw*.9);ctx.fillStyle='#41556b';ctx.fillText(port?'':'own trucks · own schedule',x+bw/2,y+bh*.94,bw*.92);ctx.globalAlpha=1}
+    if(step===1||step===2){let lv=load[i];if(step===2){lv=load[i]>1?1+(load[i]-1)*Math.max(0,1-k*1.1)*.15:send.includes(i)?Math.min(1,load[i]+(.95-load[i])*k):load[i]}const fillH=bh*.8*Math.min(1,lv),over=lv>1?Math.min(bh*.17,bh*.8*(lv-1)):0;const by=y+bh-8*s;
+     ctx.fillStyle=lv>1.05?'#c0392b':lv<.8?'#9fb4c8':'#1d5a3f';ctx.globalAlpha=.9;ctx.fillRect(x+bw*.25,by-fillH*k,bw*.5,fillH*k);if(over){ctx.fillStyle='#c0392b';ctx.globalAlpha=.35;ctx.fillRect(x+bw*.25,by-fillH-over*k,bw*.5,over*k)}ctx.globalAlpha=1;
+     ctx.strokeStyle='#16202c';ctx.setLineDash([4*s,3*s]);ctx.beginPath();ctx.moveTo(x+bw*.15,by-bh*.8);ctx.lineTo(x+bw*.85,by-bh*.8);ctx.stroke();ctx.setLineDash([]);
+     ctx.fillStyle=lv>1.05?'#c0392b':'#41556b';ctx.font=`700 ${fs*.95}px system-ui`;ctx.fillText(step===1?(lv>1.05?'overtime':lv<.8?'room':''):sp[i]&&step===2?'specialists stay':'',x+bw/2,by-bh*.8-6*s,bw)}
+   });
+   if(step===2){for(let j=0;j<14;j++){const from=send[j%2],to=[0,5][(j>>1)%2];const u=((T*.35+j/14)%1);const fx=L+cw*from+cw/2,tx=L+cw*to+cw/2,yy=bot-(bot-top)*.35-Math.sin(u*Math.PI)*(bot-top)*.35;ctx.globalAlpha=k;ctx.fillStyle='#2f6fb3';ctx.beginPath();ctx.arc(fx+(tx-fx)*u,yy,4.5*s,0,7);ctx.fill()}ctx.globalAlpha=1;
+    ctx.fillStyle='#1d5a3f';ctx.font=`700 ${fs*1.1}px system-ui`;ctx.fillText('one board · deploy by need · CDL drivers and laborers move, specialists stay',w/2,bot+(port?16:26)*s,w*.94)}
+   if(step===1){ctx.fillStyle='#c0392b';ctx.font=`700 ${fs*1.1}px system-ui`;ctx.fillText('storm week: overtime in two divisions, unused hours in others',w/2,bot+(port?16:26)*s,w*.94)}
+   if(step===3){const gx=w/2,gy=top+(bot-top)*.45;ctx.globalAlpha=.94;ctx.fillStyle='#fff';ctx.strokeStyle='#c98a12';ctx.lineWidth=2*s;const gw=Math.min(w*.86,520*s),gh=(port?120:110)*s;ctx.beginPath();ctx.roundRect(gx-gw/2,gy-gh/2,gw,gh,12*s);ctx.fill();ctx.stroke();ctx.globalAlpha=1;
+    ctx.fillStyle='#7a5410';ctx.font=`800 ${fs*1.15}px system-ui`;ctx.fillText('Civil Service titles · union contracts',gx,gy-gh*.22);
+    const ch=['fill','flexible title','hold','eliminate'];ch.forEach((c,i)=>{const cx=gx-gw*.36+gw*.24*i,cy=gy+gh*.18;ctx.globalAlpha=Math.min(1,k*2-i*.25);ctx.fillStyle=['#1d5a3f','#2f6fb3','#c98a12','#8aa89a'][i];ctx.beginPath();ctx.roundRect(cx-gw*.11,cy-12*s,gw*.22,24*s,12*s);ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 ${fs*.95}px system-ui`;ctx.fillText(c,cx,cy+4*s,gw*.2)});ctx.globalAlpha=1;
+    ctx.fillStyle='#41556b';ctx.font=`600 ${fs}px system-ui`;ctx.fillText(VAC.length+' vacant positions reviewed one by one',w/2,bot+(port?16:26)*s,w*.94)}}
+  if(step===4){const cards=[['Today',N.b],['Model 3 + recommended staffing',N.r3]];const cwid=Math.min(w*.42,300*s),gap=w*.04;cards.forEach((c,i)=>{const x=w/2-(cwid*2+gap)/2+i*(cwid+gap),y=top+10*s,ch=(bot-top)*.86;ctx.globalAlpha=Math.min(1,k*2-i*.4);ctx.fillStyle=i?'#f3faf6':'#fff';ctx.strokeStyle=i?'#1d5a3f':'#d5dde6';ctx.lineWidth=2*s;ctx.beginPath();ctx.roundRect(x,y,cwid,ch,14*s);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#16202c';ctx.font=`800 ${fs*1.1}px system-ui`;ctx.fillText(c[0],x+cwid/2,y+26*s,cwid*.9);
+    [['backlog after 12 weeks',num(c[1].backlog)+' h'],['overtime, 12 weeks',num(c[1].tot.ot)+' h'],['yearly cost',kmoney(c[1].annual)]].forEach((m,j)=>{const yy=y+ch*(.32+j*.24);ctx.fillStyle=i?'#1d5a3f':'#41556b';ctx.font=`800 ${fs*1.7}px system-ui`;ctx.fillText(m[1],x+cwid/2,yy);ctx.fillStyle='#5b6b7d';ctx.font=`600 ${fs*.9}px system-ui`;ctx.fillText(m[0],x+cwid/2,yy+16*s,cwid*.9)})});ctx.globalAlpha=1;
+   ctx.fillStyle='#5b6b7d';ctx.font=`600 ${fs*.95}px system-ui`;ctx.fillText('synthetic data, fall scenario, current union contracts · Greenburgh\'s records replace it in the study',w/2,bot+(port?16:26)*s,w*.94)}
+  raf=requestAnimationFrame(draw);if(k>=1&&nav&&!nav.ready)nav.done()}
+ function play(i){step=i;t0=performance.now();cap.textContent=STORY[i];cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);nav.at(i)}
+ function close(){cancelAnimationFrame(raf);box.classList.add('off');setTimeout(()=>box.remove(),400);nav&&nav.destroy();go(location.hash.slice(1))}
+ nav=StepNav({mount:$('#inav'),count:STORY.length,go:play,finish:close,skip:close,text:i=>STORY[i],skipButton:true,tap:cap,theme:'light',accent:'#1d5a3f',lastLabel:'Open the working model'});
+ $('#ititle').textContent=innerWidth<600?'Greenburgh DPW · Efficiency Study':'Town of Greenburgh · DPW Efficiency Study · RFP TB-2026-01';play(0)}
+
+const qs=new URLSearchParams(location.search);
+if(qs.has('nointro')||!window.StepNav||location.hash.length>1){const i=$('#intro');if(i)i.remove();go(location.hash.slice(1))}else intro();
+window.__demo={S:()=>S,set:x=>{S=Object.assign(fresh(),x);save()},simulate,runAll,baseline,recommend,VAC,DIVS,SVC,svcCalc,FEE,go};
+})();
+</script>
+</body>
+</html>
