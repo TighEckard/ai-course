@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cabrillo College website concept by Kalimba</title>
+<style>
+:root{--blue:#2f55d4;--navy:#0d2d7c;--ink:#14202b;--mut:#55636f;--line:#d9e2ea;--sky:#e6f2fa;--orange:#c2410c;--ok:#1d7a46;--bad:#b42318;--bg:#ffffff;--soft:#f4f8fb}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--blue)}
+button{font:inherit}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.concept{background:#11181d;color:#e8eef3;font-size:13px;padding:7px 0}
+.concept .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.concept button{background:#ffbf47;color:#11181d;border:0;border-radius:16px;padding:4px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.alertbar{background:#b42318;color:#fff;display:none}
+.alertbar.on{display:block}
+.alertbar .wrap{padding:10px 20px;display:flex;gap:10px;align-items:flex-start}
+.alertbar b{white-space:nowrap}
+.alertbar small{display:block;opacity:.9}
+header.site{background:var(--navy);color:#fff}
+header.site .top{display:flex;align-items:center;gap:16px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:.2px}
+.logo .m{width:38px;height:38px;border-radius:9px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:17px}
+.logo small{display:block;font-weight:500;font-size:12px;opacity:.85}
+.hlinks{margin-left:auto;display:flex;gap:8px;align-items:center}
+.hlinks a{color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:6px 8px}
+.lang{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:20px;overflow:hidden}
+.lang button{background:transparent;color:#fff;border:0;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+nav.main{background:#0a2466}
+nav.main ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{display:block;color:#fff;text-decoration:none;padding:10px 12px;font-weight:600;font-size:15px}
+nav.main a:hover{background:rgba(255,255,255,.12)}
+.hero{background:linear-gradient(180deg,var(--sky),#fff);padding:46px 0 30px}
+.hero h1{font-size:40px;line-height:1.1;margin:0 0 10px;color:var(--navy);max-width:760px}
+.hero p.lead{font-size:18px;color:#33414d;margin:0 0 20px;max-width:700px}
+form.search{display:flex;gap:8px;max-width:760px;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:6px}
+form.search input{flex:1;border:0;font-size:18px;padding:10px 12px;min-width:0;background:transparent;color:var(--ink)}
+form.search input:focus{outline:none}
+form.search:focus-within{box-shadow:0 0 0 3px #ffb703}
+form.search button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:0 20px;font-weight:700;cursor:pointer;min-height:46px}
+.tries{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
+.tries button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 12px;cursor:pointer;font-size:14px;color:var(--ink)}
+.res{display:none;padding:22px 0 10px}
+.res.on{display:block}
+.res .meta{color:var(--mut);font-size:14px;margin:0 0 14px}
+.res .meta b{color:var(--ink)}
+.groups{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.grp{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.grp h2{font-size:15px;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:var(--navy)}
+.grp h2 .src{margin-left:auto;font-size:12px;font-weight:600;color:var(--mut)}
+.hit{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #eef2f5;padding:9px 0;cursor:pointer;color:var(--ink)}
+.hit:first-of-type{border-top:0}
+.hit b{display:block;color:var(--blue);font-size:16px}
+.hit span{font-size:14px;color:var(--mut)}
+.hit .tag{display:inline-block;font-size:12px;font-weight:700;background:var(--sky);color:var(--navy);border-radius:6px;padding:1px 7px;margin-right:6px}
+.none{border:1px dashed #c9d3dc;border-radius:14px;padding:16px;color:#33414d}
+.blk{padding:30px 0}
+.blk h2.t{font-size:24px;color:var(--navy);margin:0 0 14px}
+.tasks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.task{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;text-align:left;cursor:pointer;color:var(--ink)}
+.task b{display:block;font-size:16px;color:var(--navy)}
+.task span{font-size:14px;color:var(--mut)}
+.task:hover{border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid #eef2f5}
+.ev:first-of-type{border-top:0}
+.ev .d{min-width:54px;text-align:center;background:var(--sky);border-radius:10px;padding:6px 4px;color:var(--navy);font-weight:800;line-height:1.1}
+.ev .d small{display:block;font-size:11px;font-weight:700}
+footer{background:#0a2466;color:#dfe7f7;padding:26px 0;font-size:14px;margin-top:20px}
+footer a{color:#fff}
+footer .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+footer h3{font-size:14px;margin:0 0 6px;color:#fff}
+/* sheets */
+.sheet{position:fixed;inset:0;background:rgba(10,20,35,.45);display:none;z-index:40;overflow:auto}
+.sheet.on{display:block}
+.sheet .pane{background:#fff;max-width:900px;margin:40px auto;border-radius:16px;padding:22px 24px 26px;position:relative}
+.sheet .x{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700}
+.sheet h2{margin:0 0 4px;color:var(--navy);font-size:26px;padding-right:80px}
+.sub{color:var(--mut);margin:0 0 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{font-size:13px;font-weight:700;border-radius:14px;padding:3px 10px;background:var(--sky);color:var(--navy)}
+.chip.w{background:#fff3e8;color:#8a2c06}
+.terms{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.term{border:1px solid var(--line);border-radius:12px;padding:10px}
+.term h3{font-size:14px;margin:0 0 6px;color:var(--navy)}
+.course{font-size:14px;padding:6px 8px;border-radius:8px;background:var(--soft);margin-bottom:6px}
+.course.wv{background:#fff3e8;border-left:4px solid var(--orange)}
+.course small{display:block;color:var(--mut);font-size:12px}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+/* staff */
+.staff{display:none;background:var(--soft);padding:20px 0 30px;border-top:4px solid #ffbf47}
+.staff.on{display:block}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.stabs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.stabs button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.spane{display:none}.spane.on{display:block}
+.ed{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.ed>*{min-width:0}.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dates>*{min-width:0}.ed input,.ed select,.ed textarea{max-width:100%}
+label.f{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:#33414d}
+.f+input,.f+textarea,.f+select,input.in,textarea.in,select.in{width:100%;border:1px solid #b9c6d2;border-radius:8px;padding:8px 10px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+textarea.in{min-height:70px}
+.prev{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.prev .img{height:120px;border-radius:10px;background:linear-gradient(135deg,#7fb2d9,#2f55d4);display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;text-align:center;padding:8px}
+.prev h3{margin:10px 0 4px;font-size:19px;color:var(--navy)}
+.prev h4,.prev h5{margin:8px 0 2px;font-size:15px}
+.checks{list-style:none;margin:10px 0 0;padding:0}
+.checks li{display:flex;gap:8px;padding:7px 0;border-top:1px solid #e6ecf1;font-size:14px}
+.checks li .s{font-weight:800;min-width:20px}
+.checks li.p .s{color:var(--ok)}.checks li.f .s{color:var(--bad)}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.flow span{font-size:13px;font-weight:700;padding:5px 10px;border-radius:14px;background:#e9eef3;color:#4a5662}
+.flow span.on{background:var(--navy);color:#fff}
+.flow span.done{background:#d8f0e2;color:#145c34}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn.g{background:#fff;color:var(--navy);border:1px solid #b9c6d2}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hist{font-size:14px;margin-top:10px}
+.hist div{padding:6px 0;border-top:1px solid #e6ecf1;display:flex;gap:8px;align-items:center}
+.hist div button{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:26px;color:var(--navy)}
+.kpi span{font-size:13px;color:var(--mut)}
+table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 10px;border-top:1px solid #e6ecf1;vertical-align:top}
+table.t th{background:#eef3f8;font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--blue)}
+.syn{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.syn span{background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px 10px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#11181d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:90;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1}
+.spot{box-shadow:0 0 0 4px #ffb703,0 0 0 9999px rgba(10,20,35,.0);border-radius:14px;transition:box-shadow .25s}
+/* story */
+#story{position:fixed;left:0;right:0;bottom:0;z-index:80;display:none;padding:12px}
+#story.on{display:block}
+#story .cap{max-width:760px;margin:0 auto;background:#0f1c2e;color:#fff;border-radius:16px;padding:14px 16px 12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#story .who{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffcf6b;margin-bottom:4px}
+#story p{margin:0;font-size:17px;line-height:1.45}
+body.storying{padding-bottom:210px}
+@media (max-width:860px){
+ .groups,.two,.ed{grid-template-columns:1fr}
+ .tasks{grid-template-columns:repeat(2,1fr)}
+ .terms{grid-template-columns:repeat(2,1fr)}
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ footer .cols{grid-template-columns:1fr 1fr}
+ .hero h1{font-size:30px}
+}
+@media (max-width:560px){
+ .hlinks a{display:none}
+ .logo{font-size:17px}
+ nav.main ul{flex-wrap:nowrap;overflow-x:auto}
+ nav.main a{white-space:nowrap;padding:10px}
+ nav.main{position:relative}
+ nav.main:after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;background:linear-gradient(90deg,rgba(10,36,102,0),#0a2466);pointer-events:none}
+ .hero{padding:26px 0 20px}
+ .hero h1{font-size:26px}
+ .hero p.lead{font-size:16px}
+ form.search input{font-size:16px}
+ .terms{grid-template-columns:1fr}
+ .sheet .pane{margin:0;border-radius:0;min-height:100%;padding:18px 16px}
+ .sheet h2{font-size:22px}
+ #story{padding:8px}
+ #story p{font-size:15.5px}
+ body.storying{padding-bottom:230px}
+ table.t{font-size:13px}
+ .hide-s{display:none}
+ .dates{grid-template-columns:1fr!important}
+ .concept{font-size:12px}
+ .concept button{padding:8px 11px;font-size:12.5px;min-height:36px}
+ footer a{display:inline-block;padding:6px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">Skip to main content</a>
+<aside class="concept" aria-label="About this concept"><div class="wrap"><span><b>Design concept</b> by Kalimba for Cabrillo College RFP 27-01. Sample content; this is not Cabrillo's website.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="replay" type="button">Replay the story</button><button id="staffbtn" type="button" aria-pressed="false">Open the staff side</button><button id="reqbtn" type="button">RFP requirements map</button></span></div></aside>
+<div class="alertbar" id="alertbar" role="alert"><div class="wrap"><b id="alertK">Campus alert</b><div><span id="alertT"></span><small id="alertS"></small></div></div></div>
+<header class="site">
+ <div class="wrap top">
+  <a class="logo" href="#" id="home"><span class="m" aria-hidden="true">C</span><span>Cabrillo College<small data-i="tag">Aptos · Watsonville · Online</small></span></a>
+  <div class="hlinks"><a href="#" data-q="canvas">Canvas</a><a href="#" data-q="class schedule" data-i="classes">Classes</a><a href="#" data-q="watsonville center">Watsonville Center</a>
+   <div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="es" aria-pressed="false" lang="es">Español</button></div></div>
+ </div>
+ <nav class="main" aria-label="Main"><div class="wrap"><ul id="nav"></ul></div></nav>
+</header>
+<main id="main">
+ <section class="hero" id="hero"><div class="wrap">
+  <h1 id="h1"></h1>
+  <p class="lead" id="lead"></p>
+  <form class="search" id="sform" role="search"><label class="sr" for="q" data-i="slabel">Search Cabrillo</label><input id="q" type="search" autocomplete="off"><button type="submit" data-i="sbtn">Search</button></form>
+  <div class="tries"><span data-i="try">Try:</span><span id="tries" style="display:contents"></span></div>
+ </div></section>
+ <section class="res wrap" id="res" aria-live="polite"></section>
+ <section class="blk" id="tasksB"><div class="wrap"><h2 class="t" data-i="iwant">I want to...</h2><div class="tasks" id="tasks"></div></div></section>
+ <section class="blk" style="padding-top:0"><div class="wrap two">
+  <div class="card"><h2 class="t" style="font-size:20px" data-i="events">Upcoming events</h2><div id="events"></div><p class="note" data-i="evnote">Events come from Google Calendar. Dates are samples.</p></div>
+  <div class="card"><h2 class="t" style="font-size:20px" data-i="news">News</h2><div id="news"></div></div>
+ </div></section>
+</main>
+<section class="staff" id="staff" aria-label="Staff side (concept)"><div class="wrap">
+ <h2 class="t" style="color:var(--navy);margin:0 0 4px">Staff side (concept)</h2>
+ <p class="sub">Signed in through Okta as a Health Occupations editor (sample). Roles decide who can edit, approve and publish each department's pages.</p>
+ <div class="stabs" role="group" aria-label="Staff tools"><button type="button" data-t="edit" aria-pressed="true">Edit a page</button><button type="button" data-t="alert" aria-pressed="false">Emergency alert</button><button type="button" data-t="reports" aria-pressed="false">Reports</button><button type="button" data-t="search" aria-pressed="false">Search tuning</button></div>
+ <div class="spane on" id="p-edit"></div>
+ <div class="spane" id="p-alert"></div>
+ <div class="spane" id="p-reports"></div>
+ <div class="spane" id="p-search"></div>
+</div></section>
+<footer><div class="wrap cols">
+ <div><h3>Cabrillo College</h3>Aptos campus · Watsonville Center<br><span style="opacity:.8">Concept footer, sample details</span></div>
+ <div><h3 data-i="fstu">Students</h3><a href="#" data-q="apply">Apply</a><br><a href="#" data-q="financial aid">Financial aid</a><br><a href="#" data-q="counseling">Counseling</a></div>
+ <div><h3 data-i="fabout">About</h3><a href="#" data-q="directory">Directory</a><br><a href="#" data-q="accessibility">Accessibility</a><br><a href="#" data-q="watsonville center">Watsonville Center</a></div>
+ <div><h3 data-i="fsite">This site</h3><a href="#" data-q="accessibility">Report an accessibility barrier</a><br><a href="#" data-q="privacy">Privacy</a></div>
+</div></footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="pane"><button class="x" type="button" id="shX">Close</button><div id="shB"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="story" aria-live="polite"><div class="cap" id="cap"><div class="who" id="who"></div><p id="capT"></p></div></div>
+
+<script>
+/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+
+</script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let LANG='en';
+const T={
+ en:{tag:'Aptos · Watsonville · Online',classes:'Classes',slabel:'Search Cabrillo',sbtn:'Search',try:'Try:',iwant:'I want to...',events:'Upcoming events',evnote:'Events come from Google Calendar. Dates are samples.',news:'News',fstu:'Students',fabout:'About',fsite:'This site',
+  h1:'Start here. Find your program, your classes and your people.',lead:'One search covers programs, class pathways, every page, events and the staff directory, in English and Spanish.',ph:'Search programs, services, people',
+  results:(n,q)=>`<b>${n}</b> result${n===1?'':'s'} for <b>${esc(q)}</b>`,also:'Also searched for',none:'No exact match. Here is what can help:',nonehelp:'Ask the Welcome Center, browse all programs, or talk to a counselor. This search was logged so staff can add what is missing.',
+  g:{program:'Programs and pathways',page:'Pages and services',people:'People and offices',event:'Events'},src:{program:'from Coursedog',page:'website',people:'from Colleague directory',event:'from Google Calendar'},
+  nav:['Future students','Current students','Programs','Paying for college','Student support','Watsonville Center','About'],
+  tasks:[['Apply to Cabrillo','Free, about 20 minutes','apply'],['Find a program','Degrees, certificates, transfer','programs'],['Pay for college','Financial aid, the California College Promise','financial aid'],['Register for classes','Spring schedule','register'],['See a counselor','Plan your path','counseling'],['Get support','Accessibility Support Center, basic needs','support'],['Find a person','Staff and faculty directory','directory'],['Visit Watsonville','Classes and services downtown','watsonville center']],
+  tries:['nursing','financial aid','nursng','counselor','parking','welding','Watsonville'],
+  pathway:'Pathway, term by term',wvlegend:'Offered at the Watsonville Center',close:'Close'},
+ es:{tag:'Aptos · Watsonville · En línea',classes:'Clases',slabel:'Buscar en Cabrillo',sbtn:'Buscar',try:'Pruebe:',iwant:'Quiero...',events:'Próximos eventos',evnote:'Los eventos vienen de Google Calendar. Fechas de ejemplo.',news:'Noticias',fstu:'Estudiantes',fabout:'Acerca de',fsite:'Este sitio',
+  h1:'Empiece aquí. Encuentre su programa, sus clases y a su gente.',lead:'Una sola búsqueda cubre programas, rutas de clases, cada página, eventos y el directorio, en inglés y en español.',ph:'Buscar programas, servicios, personas',
+  results:(n,q)=>`<b>${n}</b> resultado${n===1?'':'s'} para <b>${esc(q)}</b>`,also:'También buscamos',none:'No hay un resultado exacto. Esto le puede ayudar:',nonehelp:'Pregunte en el Welcome Center, vea todos los programas o hable con un consejero. Esta búsqueda quedó registrada para que el personal agregue lo que falta.',
+  g:{program:'Programas y rutas',page:'Páginas y servicios',people:'Personas y oficinas',event:'Eventos'},src:{program:'de Coursedog',page:'sitio web',people:'del directorio Colleague',event:'de Google Calendar'},
+  nav:['Futuros estudiantes','Estudiantes actuales','Programas','Cómo pagar','Apoyo estudiantil','Watsonville Center','Acerca de'],
+  tasks:[['Solicitar admisión','Gratis, unos 20 minutos','apply'],['Buscar un programa','Títulos, certificados, transferencia','programs'],['Pagar la universidad','Ayuda financiera, California College Promise','financial aid'],['Inscribirme en clases','Horario de primavera','register'],['Ver a un consejero','Planee su ruta','counseling'],['Recibir apoyo','Accessibility Support Center, necesidades básicas','support'],['Buscar a una persona','Directorio de personal','directory'],['Visitar Watsonville','Clases y servicios en el centro','watsonville center']],
+  tries:['enfermeria','ayuda financiera','consejero','estacionamiento','soldadura','Watsonville'],
+  pathway:'Ruta, semestre por semestre',wvlegend:'Se ofrece en el Watsonville Center',close:'Cerrar'}
+};
+// Index: sample content. k = keywords (English), ke = Spanish keywords
+const IDX=[
+ {type:'program',id:'adn',t:'Nursing (Registered Nurse), A.S.',te:'Enfermería (enfermera registrada), A.S.',d:'Associate degree that prepares you for the NCLEX-RN licensing exam. Prerequisites first, then four semesters.',de:'Título asociado que prepara para el examen NCLEX-RN. Primero los prerrequisitos y luego cuatro semestres.',k:'nursing nurse rn registered health adn nclex',ke:'enfermeria enfermera salud'},
+ {type:'program',id:'cna',t:'Certified Nursing Assistant, certificate',te:'Asistente de enfermería certificado, certificado',d:'One-semester certificate. A common first step toward nursing.',de:'Certificado de un semestre. Un primer paso común hacia enfermería.',k:'nursing assistant cna health certificate',ke:'asistente enfermeria certificado'},
+ {type:'program',id:'dh',t:'Dental Hygiene, A.S.',te:'Higiene dental, A.S.',d:'Clinical program with an on-campus dental clinic.',de:'Programa clínico con clínica dental en el campus.',k:'dental hygiene health teeth',ke:'dental higiene'},
+ {type:'program',id:'weld',t:'Welding Technology, certificate',te:'Tecnología de soldadura, certificado',d:'Hands-on certificate for structural and pipe welding careers.',de:'Certificado práctico para carreras de soldadura.',k:'welding welder trades',ke:'soldadura soldador'},
+ {type:'program',id:'cs',t:'Computer Science, A.S. for transfer',te:'Ciencias de la computación, A.S. para transferencia',d:'Transfer pathway to UC and CSU computer science majors.',de:'Ruta de transferencia a UC y CSU.',k:'computer science programming coding transfer software',ke:'computacion programacion'},
+ {type:'program',id:'ece',t:'Early Childhood Education, A.S.',te:'Educación infantil temprana, A.S.',d:'Classes offered in Aptos and Watsonville, in English and Spanish.',de:'Clases en Aptos y Watsonville, en inglés y español.',k:'early childhood education teacher preschool child',ke:'educacion infantil maestra preescolar'},
+ {type:'page',t:'Apply to Cabrillo',te:'Solicitar admisión a Cabrillo',d:'Free application through CCCApply. About 20 minutes.',de:'Solicitud gratuita por CCCApply. Unos 20 minutos.',k:'apply application admission enroll start',ke:'solicitar solicitud admision inscribir'},
+ {type:'page',t:'Financial aid and the California College Promise',te:'Ayuda financiera y California College Promise',d:'FAFSA, California Dream Act, fee waivers and scholarships.',de:'FAFSA, California Dream Act, exención de cuotas y becas.',k:'financial aid fafsa money pay grants scholarships promise fee waiver dream act',ke:'ayuda financiera dinero becas pagar'},
+ {type:'page',t:'Register for classes',te:'Inscribirse en clases',d:'Spring schedule, registration dates and waitlists.',de:'Horario de primavera, fechas y listas de espera.',k:'register registration classes schedule enroll waitlist class schedule',ke:'inscribirse clases horario'},
+ {type:'page',t:'Academic counseling',te:'Consejería académica',d:'Book a counselor in Aptos, Watsonville or by video.',de:'Haga una cita en Aptos, Watsonville o por video.',k:'counseling counselor advisor plan education plan',ke:'consejeria consejero cita'},
+ {type:'page',t:'Health Occupations: getting into a nursing program',te:'Ocupaciones de salud: cómo entrar a enfermería',d:'Prerequisites, application windows and info sessions.',de:'Prerrequisitos, fechas de solicitud y sesiones informativas.',k:'nursing health occupations prerequisites apply rn',ke:'enfermeria salud prerrequisitos'},
+ {type:'page',t:'Watsonville Center',te:'Watsonville Center',d:'Classes, counseling and student services in downtown Watsonville.',de:'Clases, consejería y servicios en el centro de Watsonville.',k:'watsonville center downtown',ke:'watsonville centro'},
+ {type:'page',t:'Accessibility Support Center',te:'Accessibility Support Center',d:'Accommodations, testing and assistive technology.',de:'Adaptaciones, exámenes y tecnología de asistencia.',k:'accessibility disability accommodations support asc',ke:'discapacidad apoyo adaptaciones'},
+ {type:'page',t:'Basic needs and food pantry',te:'Necesidades básicas y despensa',d:'Food, housing and emergency help for students.',de:'Comida, vivienda y ayuda de emergencia.',k:'basic needs food pantry housing support emergency',ke:'comida vivienda apoyo'},
+ {type:'page',t:'Parking and permits',te:'Estacionamiento y permisos',d:'Daily and semester permits, lots and maps.',de:'Permisos diarios y semestrales, mapas.',k:'parking permit car lot',ke:'estacionamiento permiso carro'},
+ {type:'page',t:'Canvas',te:'Canvas',d:'Sign in to your online classes.',de:'Entre a sus clases en línea.',k:'canvas online classes login',ke:'canvas clases en linea'},
+ {type:'page',t:'All programs',te:'Todos los programas',d:'Browse every degree and certificate by interest area.',de:'Vea todos los títulos y certificados.',k:'programs majors degrees certificates',ke:'programas carreras titulos'},
+ {type:'page',t:'Transcripts and records',te:'Expedientes académicos (transcripts)',d:'Order official transcripts through Admissions and Records.',de:'Pida expedientes oficiales en Admisiones y Registros.',k:'transcripts transcript records admissions',ke:'expediente registros'},
+ {type:'page',t:'About Cabrillo College',te:'Acerca de Cabrillo College',d:'Mission, leadership, accreditation and campus locations.',de:'Misión, liderazgo, acreditación y sedes.',k:'about mission leadership accreditation board',ke:'acerca mision'},
+ {type:'page',t:'Library',te:'Biblioteca',d:'Books, databases, study rooms and research help.',de:'Libros, bases de datos y ayuda de investigación.',k:'library books research study databases',ke:'biblioteca libros'},
+ {type:'page',t:'Tutoring and learning center',te:'Tutoría',d:'Free tutoring in person and online.',de:'Tutoría gratis en persona y en línea.',k:'tutoring tutor help homework learning center',ke:'tutoria tutor ayuda'},
+ {type:'page',t:'English as a Second Language (ESL)',te:'Inglés como segundo idioma (ESL)',d:'Free noncredit English classes in Aptos and Watsonville.',de:'Clases de inglés gratis en Aptos y Watsonville.',k:'esl english second language noncredit',ke:'ingles clases idioma'},
+ {type:'page',t:'Veterans services',te:'Servicios para veteranos',d:'GI Bill benefits and the veterans resource center.',de:'Beneficios del GI Bill.',k:'veterans veteran gi bill military',ke:'veteranos militares'},
+ {type:'page',t:'Jobs at Cabrillo and career services',te:'Empleos y servicios de carrera',d:'Student jobs, internships and college employment.',de:'Empleos para estudiantes y prácticas.',k:'jobs job employment careers internships work',ke:'empleo trabajo'},
+ {type:'page',t:'Privacy',te:'Privacidad',d:'How this site uses data.',de:'Cómo usa datos este sitio.',k:'privacy',ke:'privacidad'},
+ {type:'people',t:'Health Occupations office',te:'Oficina de Ocupaciones de Salud',d:'Sample listing · Aptos campus · health occupations questions',de:'Ejemplo · Campus de Aptos',k:'nursing health occupations office directory',ke:'enfermeria salud oficina'},
+ {type:'people',t:'Nursing program counselor',te:'Consejero del programa de enfermería',d:'Sample listing · Aptos and Watsonville · prerequisite planning',de:'Ejemplo · Aptos y Watsonville',k:'nursing counselor counseling directory',ke:'enfermeria consejero'},
+ {type:'people',t:'Financial Aid office',te:'Oficina de Ayuda Financiera',d:'Sample listing · Aptos and Watsonville',de:'Ejemplo · Aptos y Watsonville',k:'financial aid office directory',ke:'ayuda financiera oficina'},
+ {type:'people',t:'Watsonville Center front desk',te:'Recepción del Watsonville Center',d:'Sample listing · Watsonville',de:'Ejemplo · Watsonville',k:'watsonville front desk directory',ke:'watsonville recepcion'},
+ {type:'people',t:'Welding lab coordinator',te:'Coordinador del taller de soldadura',d:'Sample listing · Aptos campus',de:'Ejemplo · Campus de Aptos',k:'welding lab directory',ke:'soldadura taller'},
+ {type:'event',id:'ev1',t:'Nursing info session (Watsonville Center)',te:'Sesión informativa de enfermería (Watsonville Center)',d:'Sample date: Thu Jan 21 · 5:30 PM · in English and Spanish',de:'Fecha de ejemplo: jueves 21 de enero · 5:30 PM · en inglés y español',k:'nursing info session health watsonville event',ke:'enfermeria sesion informativa'},
+ {type:'event',t:'FAFSA and Dream Act workshop',te:'Taller de FAFSA y Dream Act',d:'Sample date: Tue Jan 26 · 4:00 PM · Aptos',de:'Fecha de ejemplo: martes 26 de enero · 4:00 PM · Aptos',k:'financial aid fafsa workshop event dream act',ke:'ayuda financiera taller'},
+ {type:'event',t:'Spring semester begins',te:'Comienza el semestre de primavera',d:'Sample date: Mon Feb 1',de:'Fecha de ejemplo: lunes 1 de febrero',k:'spring semester begins classes start',ke:'semestre primavera'}
+];
+// Synonyms (staff maintain these in Search tuning)
+let SYN={nurse:['nursing'],rn:['nursing'],enfermeria:['nursing'],enfermera:['nursing'],ayuda:['financial aid'],dinero:['financial aid'],money:['financial aid'],fafsa:['financial aid'],consejero:['counseling'],counselor:['counseling'],advisor:['counseling'],estacionamiento:['parking'],soldadura:['welding'],welder:['welding'],car:['parking'],people:['directory'],staff:['directory'],support:['accessibility','basic needs'],classes:['register'],registrar:['register'],inscribirme:['register'],inscribir:['register'],pago:['financial aid'],pagar:['financial aid'],paying:['financial aid'],pay:['financial aid'],becas:['financial aid'],directorio:['directory'],future:['apply'],current:['register'],nurses:['nursing']};
+const STOP=new Set('a an the for to of in on at my me i how do does can is are and or with from what where when la el los las de del para por como que en un una mi y o con mis es se lo al'.split(' '));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim();
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+let VOCAB=[];function buildVocab(){const v=new Set();IDX.forEach(x=>norm(x.k+' '+x.ke+' '+x.t).split(' ').forEach(w=>w.length>2&&!STOP.has(w)&&v.add(w)));Object.keys(SYN).forEach(w=>{if(!w.includes(' '))v.add(w)});VOCAB=[...v]}
+buildVocab();
+const LOG=[];// searches this session
+function expand(q){let nq=' '+norm(q)+' ';const notes=[];const out=new Set();
+ Object.keys(SYN).filter(k=>k.includes(' ')).forEach(k=>{if(nq.includes(' '+k+' ')){SYN[k].forEach(s=>norm(s).split(' ').forEach(x=>out.add(x)));notes.push(`${k} = ${SYN[k].join(', ')}`);nq=nq.replace(' '+k+' ',' ')}});
+ const words=nq.trim().split(' ').filter(w=>w.length>1&&!STOP.has(w));
+ words.forEach(w=>{let base=w;if(!VOCAB.includes(w)&&w.length>=4){let best=null,bd=9;VOCAB.forEach(v=>{if(v[0]!==w[0])return;const d=lev(w,v);if(d<bd){bd=d;best=v}});if(best&&bd<=(w.length>=7?2:1)){notes.push(`${w} → ${best}`);base=best}}
+  out.add(base);(SYN[base]||[]).forEach(s=>{norm(s).split(' ').forEach(x=>out.add(x));notes.push(`${base} = ${s}`)})});
+ return {terms:[...out],notes:[...new Set(notes)]}}
+function search(q){const {terms,notes}=expand(q);const hits=[];const nq=norm(q);if(!terms.length)return {hits:[],notes};IDX.forEach(x=>{const hay=' '+norm(x.k+' '+x.ke+' '+x.t+' '+x.te)+' ';let s=0;terms.forEach(t=>{if(t.length<2)return;if(hay.includes(' '+t+' '))s+=3;else if(t.length>3&&hay.includes(t))s+=1});if(nq.length>2&&norm(x.t).includes(nq))s+=4;if(s>0)hits.push([s,x])});hits.sort((a,b)=>b[0]-a[0]);return {hits:hits.map(h=>h[1]),notes}}
+function L(x,k){return LANG==='es'&&x[k+'e']?x[k+'e']:x[k]}
+function runSearch(q,{log=true}={}){q=String(q||'').trim();if(!q){$('#res').classList.remove('on');return}$('#q').value=q;const {hits,notes}=search(q);const tr=T[LANG];if(log)LOG.push({q,n:hits.length,lang:LANG});
+ const box=$('#res');box.classList.add('on');
+ if(!hits.length){box.innerHTML=`<p class="meta">${tr.results(0,q)}</p><div class="none"><b>${tr.none}</b><p style="margin:6px 0 10px">${tr.nonehelp}</p><div class="row"><button class="btn" type="button" data-q="programs">${LANG==='es'?'Todos los programas':'All programs'}</button><button class="btn g" type="button" data-q="counseling">${LANG==='es'?'Consejería':'Counseling'}</button></div></div>`;wire(box);renderReports();return}
+ const groups=[...new Set(hits.map(h=>h.type))];
+ box.innerHTML=`<p class="meta">${tr.results(hits.length,q)}${notes.length?` · ${tr.also}: <i>${esc(notes.join(', '))}</i>`:''}</p><div class="groups">${groups.map(g=>{const hs=hits.filter(h=>h.type===g);if(!hs.length)return '';return `<div class="grp" data-g="${g}"><h2>${tr.g[g]}<span class="src">${tr.src[g]}</span></h2>${hs.map(h=>`<button type="button" class="hit" data-open="${esc(h.id||'')}" data-t="${esc(h.t)}"><b>${esc(L(h,'t'))}</b><span>${esc(L(h,'d'))}</span></button>`).join('')}</div>`}).join('')}</div>`;
+ box.querySelectorAll('.hit').forEach(b=>b.onclick=()=>{const id=b.dataset.open;if(id==='adn')openProgram();else toast(LANG==='es'?'En el sitio real esto abre la página.':'In the live site this opens the page.')});renderReports()}
+// program sheet
+const PATH=[
+ {t:'Before you apply',te:'Antes de solicitar',c:[['Human Anatomy','Anatomía humana','4 units · Aptos, Watsonville',1],['Human Physiology','Fisiología humana','5 units · Aptos',0],['Microbiology','Microbiología','5 units · Aptos',0],['College Composition','Composición universitaria','3 units · Aptos, Watsonville, online',1]]},
+ {t:'Semester 1',te:'Semestre 1',c:[['Fundamentals of Nursing','Fundamentos de enfermería','Aptos + clinical site',0],['Pharmacology I','Farmacología I','Aptos',0]]},
+ {t:'Semester 2-3',te:'Semestres 2-3',c:[['Medical-Surgical Nursing','Enfermería médico-quirúrgica','Aptos + clinical site',0],['Maternal and Child Health','Salud materno-infantil','Clinical site',0],['Mental Health Nursing','Enfermería de salud mental','Clinical site',0]]},
+ {t:'Semester 4',te:'Semestre 4',c:[['Advanced Medical-Surgical','Médico-quirúrgica avanzada','Clinical site',0],['Leadership and NCLEX prep','Liderazgo y preparación NCLEX','Aptos, Watsonville',1]]}
+];
+function openProgram(){const es=LANG==='es';$('#shB').innerHTML=`<h2 id="shT">${es?'Enfermería (enfermera registrada), A.S.':'Nursing (Registered Nurse), A.S.'}</h2><p class="sub">${es?'Ocupaciones de salud · Contenido de ejemplo; los datos reales vienen de Coursedog':'Health Occupations · Sample content; live data comes from Coursedog'}</p>
+ <div class="chips"><span class="chip">${es?'Título asociado':'Associate degree'}</span><span class="chip">${es?'Prepara para NCLEX-RN':'Prepares for NCLEX-RN'}</span><span class="chip w">${T[LANG].wvlegend}</span></div>
+ <h3 style="margin:6px 0 8px;font-size:17px">${T[LANG].pathway}</h3>
+ <div class="terms">${PATH.map(p=>`<div class="term"><h3>${es?p.te:p.t}</h3>${p.c.map(c=>`<div class="course ${c[3]?'wv':''}">${es?c[1]:c[0]}<small>${es?c[2].replace('units','unidades').replace('clinical site','sitio clínico').replace('Clinical site','Sitio clínico').replace('online','en línea'):c[2]}</small></div>`).join('')}</div>`).join('')}</div>
+ <div class="row"><button class="btn" type="button" id="pInfo">${es?'Reservar lugar: sesión informativa':'Save a seat: info session'}</button><button class="btn g" type="button" id="pCoun">${es?'Hablar con un consejero':'Talk to a counselor'}</button></div>
+ <p class="note">${es?'Orange = clase en el Watsonville Center. Las rutas se actualizan cuando Currículo aprueba cambios en Coursedog, sin volver a escribir la página.':'Orange = offered at the Watsonville Center. Pathways update when Curriculum approves a change in Coursedog, with no page retyping.'}</p>`;
+ openSheet();$('#pInfo').onclick=()=>toast(es?'Ejemplo: en el sitio real esto abre el registro del evento.':'Sample: in the live site this opens the event registration.');$('#pCoun').onclick=()=>toast(es?'Ejemplo: en el sitio real esto abre las citas de consejería.':'Sample: in the live site this opens counseling appointments.')}
+let lastFocus=null;
+function openSheet(){lastFocus=document.activeElement;$('#sheet').classList.add('on');$('#shX').textContent=T[LANG].close;setTimeout(()=>$('#shX').focus(),30)}
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||!$('#sheet').classList.contains('on'))return;const f=[...$('#sheet').querySelectorAll('button,a[href],input,select,textarea')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}else if(!$('#sheet').contains(document.activeElement)){e.preventDefault();a.focus()}});
+function closeSheet(){$('#sheet').classList.remove('on');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+$('#shX').onclick=closeSheet;$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('on')&&!$('#story').classList.contains('on'))closeSheet()});
+function toast(m){if(document.body.classList.contains('storying'))return;const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function wire(root=document){root.querySelectorAll('[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();closeSheet();runSearch(a.dataset.q);$('#hero').scrollIntoView()})}
+// language
+function setLang(l){LANG=l;document.documentElement.lang=l;const tr=T[l];$$('[data-i]').forEach(n=>{const v=tr[n.dataset.i];if(typeof v==='string')n.textContent=v});$('#h1').textContent=tr.h1;$('#lead').textContent=tr.lead;$('#q').placeholder=tr.ph;
+ const NQ=['apply','register','programs','financial aid','support','watsonville center','about'];$('#nav').innerHTML=tr.nav.map((n,i)=>`<li><a href="#" data-q="${NQ[i]}">${esc(n)}</a></li>`).join('');
+ $('#tasks').innerHTML=tr.tasks.map(x=>`<button class="task" type="button" data-q="${esc(x[2])}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join('');
+ $('#tries').innerHTML=tr.tries.map(x=>`<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join('');
+ const evs=IDX.filter(x=>x.type==='event');$('#events').innerHTML=evs.map(x=>{const m=(x.d.match(/(Jan|Feb) (\d+)/)||['','Feb','1']);return `<div class="ev"><div class="d"><small>${m[1]}</small>${m[2]}</div><div><b>${esc(L(x,'t'))}</b><br><span style="font-size:14px;color:var(--mut)">${esc(L(x,'d'))}</span></div></div>`}).join('');
+ $('#news').innerHTML=(l==='es'?[['Nuevas clases de enfermería en Watsonville','Ejemplo de noticia'],['Abre la solicitud para primavera','Ejemplo de noticia'],['Estudiantes de soldadura ganan competencia regional','Ejemplo de noticia']]:[['New nursing prerequisites at the Watsonville Center','Sample story'],['Spring applications are open','Sample story'],['Welding students win a regional contest','Sample story']]).map(n=>`<div class="ev" style="display:block"><b>${n[0]}</b><br><span style="font-size:14px;color:var(--mut)">${n[1]}</span></div>`).join('');
+ $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));
+ renderAlert();wire();if($('#res').classList.contains('on')&&$('#q').value)runSearch($('#q').value,{log:false});if($('#sheet').classList.contains('on')&&$('#shT')&&/Nurs|Enfer/.test($('#shT').textContent))openProgram()}
+$$('.lang button').forEach(b=>b.onclick=()=>{setLang(b.dataset.l);toast(b.dataset.l==='es'?'Sitio en español. Cada página traducida la revisa el personal antes de publicarse.':'Site in English.')});
+$('#sform').onsubmit=e=>{e.preventDefault();runSearch($('#q').value)};
+$('#home').onclick=e=>{e.preventDefault();$('#res').classList.remove('on');$('#q').value='';window.scrollTo({top:0})};
+// ===== staff side =====
+const ED={title:'Nursing info session: January',alt:'',h:'h4',meta:'',body:'Join us at the Watsonville Center to learn about prerequisites, the application window and financial aid for nursing. Click here for the flyer.',owner:'Health Occupations',review:'2027-12-01',pub:'2027-01-05',exp:'2027-01-22',state:'draft',ver:[]};
+const FIELDS=['title','alt','h','meta','body','pub','exp'];const FL={title:'title',alt:'photo description',h:'heading level',meta:'search description',body:'body text',pub:'publish date',exp:'take-down date'};
+const snap=()=>Object.fromEntries(FIELDS.map(k=>[k,ED[k]]));
+const V1={title:'Nursing info session',alt:'Nursing students in a skills lab',h:'h2',meta:'Nursing info session at the Watsonville Center, in English and Spanish.',body:'Join us at the Watsonville Center to learn about nursing prerequisites. Download the nursing info session flyer.',pub:'2026-12-02',exp:'2026-12-20'};
+function seedVer(){ED.ver=[['v1','Health Occupations dean (sample)','Approved and published','Dec 2',{...V1}]]}
+seedVer();
+function diffNote(a,b){const ch=FIELDS.filter(k=>a[k]!==b[k]).map(k=>FL[k]);return ch.length?'Changed: '+ch.join(', '):'No content changes'}
+function checks(){return [
+ ['Take-down date is after the publish date',!ED.pub||!ED.exp||ED.exp>ED.pub,'The page would come down before it goes up. Fix the dates.'],
+ ['Take-down date has not passed',!ED.exp||ED.exp>=new Date().toISOString().slice(0,10),'This page would come down the moment it goes live. Pick a later take-down date.'],
+ ['Image has a description (alt text)',ED.alt.trim().length>=8,'Blind visitors hear this. Describe the photo in a short sentence.'],
+ ['Headings in order',ED.h==='h2','The section heading jumps from the page title to a level 4 heading. Use level 2.'],
+ ['Search description filled in',ED.meta.trim().length>=20,'Required before publishing. Shown in search results (20 characters or more).'],
+ ['Link text says where it goes',!/\b(click\s+here|read\s+more|learn\s+more|more\s+info|link\s+here|more\s+here)\b/i.test(ED.body),'"Click here" means nothing to a screen reader. Name the link, e.g. "nursing info session flyer".']]}
+function renderEdit(){const c=checks(),okAll=c.every(x=>x[1]);const st=ED.state;
+ $('#p-edit').innerHTML=`<div class="ed"><div class="card">
+ <label class="f" for="e1">Page title</label><input id="e1" value="${esc(ED.title)}">
+ <label class="f" for="e2">Photo description (alt text)</label><input id="e2" value="${esc(ED.alt)}" placeholder="Required: describe the photo">
+ <label class="f" for="e3">Section heading level</label><select id="e3"><option value="h2" ${ED.h==='h2'?'selected':''}>Level 2 (section)</option><option value="h4" ${ED.h==='h4'?'selected':''}>Level 4</option></select>
+ <label class="f" for="e4">Search description (required)</label><input id="e4" value="${esc(ED.meta)}" placeholder="Shown in search results">
+ <label class="f" for="e5">Body</label><textarea id="e5" class="in">${esc(ED.body)}</textarea>
+ <div class="dates"><div><label class="f" for="e6">Publish on</label><input id="e6" class="in" type="date" value="${ED.pub}"></div><div><label class="f" for="e7">Take down on</label><input id="e7" class="in" type="date" value="${ED.exp}"></div></div>
+ <p class="note">Owner: <b>${ED.owner}</b> · Review reminder: <b>${ED.review}</b> · Okta role: editor (can't approve own pages)</p>
+ </div><div>
+ <div class="prev" aria-label="Preview"><div class="img" role="img" aria-label="${esc(ED.alt||'Photo placeholder with no description yet')}">${ED.alt?esc(ED.alt):'Photo: no description yet'}</div><h3>${esc(ED.title)}</h3><div style="font-weight:700;font-size:${ED.h==='h2'?'17px':'14px'}">Section heading (${ED.h==='h2'?'level 2':'level 4'})</div><p style="font-size:14px;margin:4px 0 0">${esc(ED.body)}</p></div>
+ <div class="card" style="margin-top:12px"><b>Accessibility and publishing check</b><ul class="checks">${c.map(x=>`<li class="${x[1]?'p':'f'}"><span class="s" aria-hidden="true">${x[1]?'✓':'✕'}</span><span><b>${x[0]}</b>${x[1]?'':`<br>${x[2]}`}<span class="sr">${x[1]?' passed':' failed'}</span></span></li>`).join('')}</ul>
+ <div class="flow" aria-label="Workflow"><span class="${st==='draft'?'on':'done'}">Draft</span><span class="${st==='review'?'on':(st==='published'?'done':'')}">Dean approval</span><span class="${st==='published'?'on':''}">Published</span></div>
+ <div class="row">${st==='draft'?`<button class="btn" type="button" id="eSub" ${okAll?'':'aria-disabled="true"'}>Submit for approval</button>`:''}${st==='review'?`<button class="btn ok" type="button" id="eApp">Approve as Health Occupations dean (sample)</button><button class="btn g" type="button" id="eRet">Send back</button>`:''}${st==='published'?`<button class="btn g" type="button" id="eNew">Start a new draft</button>`:''}</div>
+ <div class="hist"><b>Version history</b>${ED.ver.slice().reverse().map((v,i)=>`<div><span><b>${v[0]}</b> · ${v[2]} · ${v[1]} · ${v[3]}</span>${i>0||ED.state!=='published'?`<button class="btn g" type="button" data-rb="${v[0]}" style="min-height:32px;padding:4px 10px">Restore</button>`:''}</div>`).join('')}</div>
+ </div></div></div>`;
+ const bind=(id,k)=>{const n=$(id);n.oninput=()=>{ED[k]=n.value;if(ED.state!=='draft'){ED.state='draft'}softRender()}};
+ bind('#e1','title');bind('#e2','alt');bind('#e4','meta');bind('#e5','body');bind('#e6','pub');bind('#e7','exp');$('#e3').onchange=e=>{ED.h=e.target.value;softRender()};
+ const s=$('#eSub');if(s)s.onclick=()=>{if(!checks().every(x=>x[1])){toast('Fix the items marked ✕ first. Nothing unchecked can be published.');return}ED.state='review';renderEdit();toast('Sent to the Health Occupations dean for approval.')};
+ const a=$('#eApp');if(a)a.onclick=()=>approve();const r=$('#eRet');if(r)r.onclick=()=>{ED.state='draft';renderEdit();toast('Sent back to the editor with a note.')};
+ const n=$('#eNew');if(n)n.onclick=()=>{ED.state='draft';renderEdit()};
+ $$('[data-rb]').forEach(b=>b.onclick=()=>{const v=ED.ver.find(x=>x[0]===b.dataset.rb);Object.assign(ED,v[4]);ED.state='draft';ED.restored=v[0];renderEdit();toast(`${v[0]} restored as a new draft. It goes through the checks and approval again before it is live.`)})}
+function approve(){const prev=ED.ver[ED.ver.length-1][4];const note=(ED.restored?'Restored from '+ED.restored+' · ':'')+diffNote(prev,snap());ED.restored=null;ED.state='published';ED.ver.push(['v'+(ED.ver.length+1),'Health Occupations dean (sample)','Approved · '+note,'today',snap()]);renderEdit();toast('Approved. Goes live on the publish date, comes down on the take-down date.')}
+let softT;function softRender(){clearTimeout(softT);softT=setTimeout(()=>{const f=document.activeElement&&document.activeElement.id;const pos=document.activeElement&&document.activeElement.selectionStart;renderEdit();if(f&&$('#'+f)){$('#'+f).focus();try{$('#'+f).setSelectionRange(pos,pos)}catch(e){}}},250)}
+// alerts
+const ALD={};const AL={on:false,en:'Aptos campus closed today because of a power outage. Watsonville Center and online classes continue.',es:'El campus de Aptos está cerrado hoy por un corte de luz. El Watsonville Center y las clases en línea continúan.',scope:'all',until:'18:00',end:null};
+function endTime(u){const d=new Date();if(u==='1m')return new Date(Date.now()+60000);if(u==='24:00'){d.setHours(23,59,0,0);return d}const [h,m]=u.split(':').map(Number);d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);return d}
+function fmtT(d,l){const t=d.toLocaleTimeString(l==='es'?'es-US':'en-US',{hour:'numeric',minute:'2-digit'});return d.toDateString()!==new Date().toDateString()?t+(l==='es'?' de mañana':' tomorrow'):t}
+function alertShownOn(page){return AL.on&&(AL.scope==='all'||page==='wv')}
+function renderAlert(){const b=$('#alertbar');b.classList.toggle('on',alertShownOn('home'));if(!AL.on)return;const es=LANG==='es';$('#alertK').textContent=es?'Alerta del campus':'Campus alert';$('#alertT').textContent=es?AL.es:AL.en;$('#alertS').textContent=AL.end?(es?'Se quita sola a las ':'Comes down by itself at ')+fmtT(AL.end,LANG):''}
+setInterval(()=>{if(AL.on&&AL.end&&Date.now()>=AL.end.getTime()){AL.on=false;renderAlert();if($('#p-alert').classList.contains('on'))renderAlertPane();toast('The alert came down by itself at the time staff set. Logged.')}},1000);
+function mini(page,l){const on=alertShownOn(page);return `<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px"><div style="background:var(--navy);color:#fff;padding:5px 8px;font-weight:700">${page==='wv'?'Watsonville Center page':'Home page'} · ${l==='es'?'Español':'English'}</div>${on?`<div style="background:#b42318;color:#fff;padding:6px 8px" lang="${l}"><b>${l==='es'?'Alerta del campus':'Campus alert'}</b> ${esc(l==='es'?AL.es:AL.en)}${AL.end?`<br><small>${l==='es'?'Se quita sola a las ':'Comes down by itself at '}${fmtT(AL.end,l)}</small>`:''}</div>`:`<div style="padding:6px 8px;color:var(--mut)">${AL.on?'No alert on this page':'No alert posted'}</div>`}</div>`}
+function renderAlertPane(){const left=AL.on&&AL.end?Math.max(0,Math.round((AL.end-Date.now())/1000)):null;
+ $('#p-alert').innerHTML=`<div class="ed"><div class="card"><label class="f" for="a1">Message in English</label><textarea id="a1" class="in">${esc(AL.en)}</textarea><label class="f" for="a2">Message in Spanish (reviewed by a person)</label><textarea id="a2" class="in" lang="es">${esc(AL.es)}</textarea>
+ <label class="f" for="a3">Show on</label><select id="a3" class="in"><option value="all" ${AL.scope==='all'?'selected':''}>Every page</option><option value="wv" ${AL.scope==='wv'?'selected':''}>Watsonville Center pages only</option></select>
+ <label class="f" for="a4">Comes down by itself</label><select id="a4" class="in"><option value="1m" ${AL.until==='1m'?'selected':''}>In 1 minute (to see it happen in this demo)</option><option value="18:00" ${AL.until==='18:00'?'selected':''}>At 6:00 PM</option><option value="24:00" ${AL.until==='24:00'?'selected':''}>At midnight</option></select>
+ <div class="row"><button class="btn" type="button" id="aGo" style="background:#b42318">${AL.on?'Update alert':'Post alert'}</button>${AL.on?'<button class="btn g" type="button" id="aOff">Take it down now</button>':''}</div>
+ ${left!==null?`<p class="note" id="aLeft">Live now. Comes down by itself at ${fmtT(AL.end,'en')}${left<3600?` (in ${left} s)`:''}.</p>`:''}
+ <p class="note">In the live site the same message also goes to the emergency notification system, so text, email and the website match. Only the Emergency role can post. Every post is logged.</p></div>
+ <div class="card"><b>Where it shows${AL.on?' (live now)':''}</b><p class="note" style="margin-top:2px">Changes on the left go live only when you press ${AL.on?'Update alert':'Post alert'}. Read out by screen readers (role="alert"). Visitors see the language they chose.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${mini('home','en')}${mini('home','es')}${mini('wv','en')}${mini('wv','es')}</div></div></div>`;
+ Object.assign(ALD,{en:AL.en,es:AL.es,scope:AL.scope,until:AL.until});
+ $('#aGo').onclick=()=>{const ok=t=>(t.match(/[a-zA-Z\u00C0-\u00FF]/g)||[]).length>=10;ALD.en=$('#a1').value;ALD.es=$('#a2').value;ALD.scope=$('#a3').value;ALD.until=$('#a4').value;if(!ok(ALD.en)||!ok(ALD.es)){toast('Write the message in both English and Spanish first.');return}Object.assign(AL,ALD);AL.on=true;AL.end=endTime(AL.until);renderAlert();renderAlertPane();toast(AL.scope==='all'?'Alert is live on every page, in both languages.':'Alert is live on Watsonville Center pages, in both languages.')};
+ const o=$('#aOff');if(o)o.onclick=()=>{AL.on=false;renderAlert();renderAlertPane();toast('Alert taken down. Logged.')}}
+setInterval(()=>{const n=$('#aLeft');if(n&&AL.on&&AL.end){const left=Math.max(0,Math.round((AL.end-Date.now())/1000));n.textContent=`Live now. Comes down by itself at ${fmtT(AL.end,'en')}${left<3600?` (in ${left} s)`:''}.`}},1000);
+// reports
+const SEED=[['canvas',412,1],['financial aid',388,1],['nursing',301,1],['parking',244,1],['transcripts',190,1],['enfermeria',96,1],['ev charging',41,0],['summer camp for kids',33,0],['bus pass',29,0]];
+function renderReports(){const live={};LOG.forEach(l=>{const k=norm(l.q);live[k]=live[k]||{n:0,hits:l.n};live[k].n++});const rows=SEED.map(r=>({q:r[0],n:r[1],ok:search(r[0]).hits.length>0?1:0}));Object.entries(live).forEach(([q,v])=>{if(!q)return;const f=rows.find(r=>r.q===q);if(f){f.n+=v.n;f.me=1}else rows.push({q,n:v.n,ok:search(q).hits.length>0?1:0,me:1})});rows.sort((a,b)=>b.n-a.n);const max=rows[0].n;
+ const p=$('#p-reports');if(!p)return;p.innerHTML=`<div class="kpis"><div class="kpi"><b>14</b><span>broken links · each has an owner</span></div><div class="kpi"><b>37</b><span>pages missing a search description</span></div><div class="kpi"><b>212</b><span>pages not reviewed in 12 months</span></div><div class="kpi"><b>9</b><span>accessibility issues, 3 departments</span></div></div>
+ <div class="two"><div><b>What people search for</b><p class="note" style="margin-top:2px">Sample numbers, plus every search you run in this demo (marked "you"). Searches with no result are flagged so staff add what is missing.</p><table class="t"><thead><tr><th>Search</th><th>Count</th><th class="hide-s"></th><th>Found?</th></tr></thead><tbody>${rows.slice(0,12).map(r=>`<tr><td>${esc(r.q)}${r.me?' <span class="chip" style="font-size:11px;padding:1px 6px">you</span>':''}</td><td>${r.n}</td><td class="hide-s" style="width:30%"><div class="bar" style="width:${Math.max(4,r.n/max*100)}%"></div></td><td>${r.ok?'Yes':'<b style="color:var(--bad)">No result</b>'}</td></tr>`).join('')}</tbody></table></div>
+ <div><b>Content health by department</b><p class="note" style="margin-top:2px">Sample numbers. Owners get a monthly email with their own list.</p><table class="t"><thead><tr><th>Department</th><th>Stale</th><th>Broken links</th><th>A11y</th></tr></thead><tbody><tr><td>Health Occupations</td><td>18</td><td>2</td><td>1</td></tr><tr><td>Admissions and Records</td><td>9</td><td>0</td><td>0</td></tr><tr><td>Financial Aid</td><td>14</td><td>3</td><td>2</td></tr><tr><td>Athletics</td><td>41</td><td>6</td><td>6</td></tr><tr><td>Watsonville Center</td><td>7</td><td>1</td><td>0</td></tr></tbody></table></div></div>`}
+function renderSearchPane(){$('#p-search').innerHTML=`<div class="ed"><div class="card"><b>Synonyms staff maintain</b><p class="note" style="margin-top:2px">Add a word people use and what it should find. Spanish words work the same way. Takes effect at once.</p><div class="syn" id="synl">${Object.entries(SYN).map(([k,v])=>`<span>${esc(k)} = ${esc(v.join(', '))}</span>`).join('')}</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end"><div><label class="f" for="s1">People type</label><input id="s1" class="in" placeholder="e.g. ev"></div><div><label class="f" for="s2">Should find</label><input id="s2" class="in" placeholder="e.g. parking"></div><button class="btn" type="button" id="sAdd">Add</button></div></div>
+ <div class="card"><b>Typos are handled for you</b><p class="note">A misspelled word is matched to the closest real word on the site ("nursng" finds Nursing, "finacial" finds Financial aid), and the results say so. Directory entries, programs, events and pages come back in one list, grouped.</p><button class="btn g" type="button" data-q="nursng">Try "nursng"</button></div></div>`;
+ $('#sAdd').onclick=()=>{const a=norm($('#s1').value),b=$('#s2').value.trim();if(!a||!b){toast('Fill in both boxes.');return}if(!search(b).hits.length){toast(`"${b}" finds nothing on the site yet. Pick a word from a page title.`);return}SYN[a]=(SYN[a]||[]).concat(b);buildVocab();renderSearchPane();toast(`Added: "${a}" now also finds ${b}.`)};wire($('#p-search'))}
+function staffTab(t){$$('.stabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));$$('.spane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));if(t==='reports')renderReports();if(t==='search')renderSearchPane();if(t==='alert')renderAlertPane()}
+$$('.stabs button').forEach(b=>b.onclick=()=>staffTab(b.dataset.t));
+function showStaff(on){$('#staff').classList.toggle('on',on);$('#staffbtn').setAttribute('aria-pressed',String(on));$('#staffbtn').textContent=on?'Close the staff side':'Open the staff side'}
+$('#staffbtn').onclick=()=>{const on=!$('#staff').classList.contains('on');showStaff(on);if(on){renderEdit();$('#staff').scrollIntoView()}};
+// requirements map
+const REQ=[['12.1 Security','Okta sign-in, roles (editor can\'t approve own page), every change logged in version history','Staff side → Edit a page','staff:edit'],['12.2 Governance and workflow','Draft → dean approval → published, scheduled publish and take-down, owners, review reminders, version history and restore','Staff side → Edit a page','staff:edit'],['12.3 Accessibility','Checks block publishing: alt text, heading order, link text; reports by department','Staff side → Edit a page','staff:edit'],['12.4 Site search','One search over programs, pages, directory and events; typos; synonyms (including phrases); results grouped by type; search reports','Search box, then Staff → Search tuning','q:nursng'],['12.5 SEO / GEO','Required search description, structured content, sitemap and redirects (in build)','Staff side → Edit a page','staff:edit'],['12.6 Content management','Reusable blocks, structured program and event types','Program page (from Coursedog)','prog'],['12.7 Emergency communication','Site-wide or Watsonville-only alert, both languages, auto take-down','Staff side → Emergency alert','staff:alert'],['12.8 Translation','Full site in Spanish; machine draft, human review before publishing','Language switch at the top','lang'],['12.9 Digital assets','PhotoShelter images served through the CDN (in build; photo slot shown in the editor)','Staff side → Edit a page','staff:edit'],['12.10 Employee directory','Directory entries from Colleague show up in site search (profiles and department filter are part of the build)','Search "counselor"','q:counselor'],['12.11 Auditing and reporting','Broken links, missing descriptions, stale pages, searches with no result','Staff side → Reports','staff:reports'],['6. Integrations','Okta, Coursedog, Google Calendar, PhotoShelter, analytics, emergency notification','Program page and events','prog']];
+$('#reqbtn').onclick=()=>{$('#shB').innerHTML=`<h2 id="shT">RFP 27-01 requirements, and where to see them</h2><p class="sub">Section numbers follow the RFP's section 12. Each row opens the part of this concept that shows it.</p><table class="t"><thead><tr><th>Section</th><th>What the concept shows</th><th>Open</th></tr></thead><tbody>${REQ.map((r,i)=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td><button class="btn g" type="button" data-go="${i}" style="min-height:34px;padding:4px 10px">${esc(r[2])}</button></td></tr>`).join('')}</tbody></table>`;openSheet();
+ $$('[data-go]').forEach(b=>b.onclick=()=>{const g=REQ[b.dataset.go][3];closeSheet();if(g.startsWith('staff:')){showStaff(true);renderEdit();staffTab(g.split(':')[1]);$('#staff').scrollIntoView()}else if(g.startsWith('q:')){runSearch(g.slice(2));$('#hero').scrollIntoView()}else if(g==='prog')openProgram();else if(g==='lang'){setLang(LANG==='es'?'en':'es');window.scrollTo({top:0})}})};
+// ===== story =====
+const STEPS=[
+ {w:'Meet Ana',t:'This is a concept for Cabrillo College\'s new website. Follow Ana, a parent in Watsonville who wants to become a nurse and doesn\'t know where to start.'},
+ {w:'Spanish, one tap',t:'Ana reads Spanish first. One tap switches the whole site. Every translated page is checked by a person before it goes live.'},
+ {w:'One search',t:'She types "enfermeria", with no accent. Search finds the Nursing program, the info session at the Watsonville Center and the office to call, in one list.'},
+ {w:'Her path',t:'The program page shows her classes term by term, straight from Coursedog. Orange means the class is offered in Watsonville, close to home.'},
+ {w:'Behind the scenes',t:'A Health Occupations editor adds the info session page. The site won\'t publish it yet: four checks fail, starting with a photo that has no description for blind visitors.'},
+ {w:'Fixed and approved',t:'The editor fixes each one and the checks turn green. The dean approves, the change is saved as a version that can be restored, and a review reminder is set for next year.'},
+ {w:'One alert, everywhere',t:'If the Aptos campus closes, staff post one alert, written in both languages. Ana sees it in Spanish on every page, and it comes down by itself at the time staff set.'},
+ {w:'What students can\'t find',t:'Staff see what people search for and can\'t find, plus broken links and old pages, each with an owner. That\'s how the site keeps getting better after launch.'}
+];
+let nav=null,typer=0;
+function resetAll(){AL.end=null;AL.scope='all';clearInterval(typer);$('#toast').classList.remove('on');clearTimeout(toast.h);closeSheet();setLang('en');$('#res').classList.remove('on');$('#q').value='';showStaff(false);AL.on=false;renderAlert();Object.assign(ED,{title:'Nursing info session: January',alt:'',h:'h4',meta:'',body:'Join us at the Watsonville Center to learn about prerequisites, the application window and financial aid for nursing. Click here for the flyer.',pub:'2027-01-05',exp:'2027-01-22',state:'draft',restored:null});seedVer();$$('.spot').forEach(n=>n.classList.remove('spot'))}
+function spot(sel){$$('.spot').forEach(n=>n.classList.remove('spot'));const n=$(sel);if(n){n.classList.add('spot');const r=n.getBoundingClientRect();window.scrollTo({top:Math.max(0,r.top+window.scrollY-70),behavior:'auto'})}}
+function typeInto(text,done){clearInterval(typer);let i=0;$('#q').value='';typer=setInterval(()=>{i++;$('#q').value=text.slice(0,i);if(i>=text.length){clearInterval(typer);done()}},90)}
+function go(i){nav&&nav.at(i);resetAll();$('#who').textContent=STEPS[i].w;$('#capT').textContent=STEPS[i].t;const done=()=>{if(nav&&nav.i===i)nav.done()};
+ if(i>=1)setLang('es');
+ if(i===0){spot('#hero');setTimeout(done,500)}
+ if(i===1){spot('.lang');setTimeout(()=>{spot('#hero');done()},700)}
+ if(i===2){spot('#sform');typeInto('enfermeria',()=>{runSearch('enfermeria',{log:false});spot('#res');if(innerWidth<700){const st=scrollY,tgt=$('#res .grp[data-g="people"]');const end=tgt?tgt.getBoundingClientRect().top+scrollY-80:st;setTimeout(()=>{window.scrollTo({top:(st+end)/2,behavior:'smooth'});setTimeout(()=>{window.scrollTo({top:end,behavior:'smooth'});setTimeout(done,700)},1200)},900)}else done()})}
+ if(i===3){runSearch('enfermeria',{log:false});openProgram();setTimeout(done,500)}
+ if(i>=4){setLang('en')}
+ if(i===4){showStaff(true);staffTab('edit');renderEdit();spot('#p-edit .checks');setTimeout(done,600)}
+ if(i===5){showStaff(true);staffTab('edit');renderEdit();spot('#p-edit .checks');const fx=[{alt:'Students in scrubs practicing on a training mannequin'},{h:'h2'},{meta:'Free nursing info session at the Watsonville Center in January, in English and Spanish.'},{body:'Join us at the Watsonville Center to learn about prerequisites, the application window and financial aid for nursing. Download the nursing info session flyer.'}];let k=0;const stepFx=()=>{if(nav&&nav.i!==5)return;if(k<fx.length){Object.assign(ED,fx[k++]);renderEdit();spot('#p-edit .checks');setTimeout(stepFx,650)}else{ED.state='review';renderEdit();setTimeout(()=>{if(nav&&nav.i!==5)return;approve();spot('#p-edit .hist');done()},900)}};setTimeout(stepFx,500)}
+ if(i===6){setLang('es');AL.on=true;AL.scope='all';AL.until='18:00';AL.end=endTime('18:00');renderAlert();window.scrollTo({top:0});spot('#alertbar');setTimeout(done,700)}
+ if(i===7){showStaff(true);staffTab('reports');spot('#p-reports');if(innerWidth<700){const nr=[...$$('#p-reports td b')].find(x=>/No result/.test(x.textContent));if(nr){const tr=nr.closest('tr');window.scrollTo({top:tr.getBoundingClientRect().top+scrollY-260})}}setTimeout(done,500)}
+}
+function endStory(){if(nav){nav.destroy();nav=null}clearInterval(typer);$('#story').classList.remove('on');document.body.classList.remove('storying');resetAll();window.scrollTo({top:0});toast('Explore freely: try a search, switch language, or open the staff side.');setTimeout(()=>$('#q').focus({preventScroll:true}),100)}
+function startStory(){if(nav)nav.destroy();$('#story').classList.add('on');document.body.classList.add('storying');nav=StepNav({mount:$('#cap'),count:STEPS.length,go,finish:endStory,skip:endStory,text:i=>STEPS[i].t,skipButton:true,theme:'dark',accent:'#ffcf6b',lastLabel:'Explore it'});go(0)}
+$('#replay').onclick=startStory;
+setLang('en');renderEdit();renderReports();
+const qs=new URLSearchParams(location.search);if(!qs.has('nointro'))startStory();
+</script>
+</body>
+</html>
