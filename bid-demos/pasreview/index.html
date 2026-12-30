@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pension System Selection Workbench (sample)</title>
+<style>
+:root{--ink:#16233a;--mut:#5a6578;--line:#dde3ec;--a:#24508f;--g:#2c7a4b;--r:#b33a3a;--y:#b7791f;--bg:#f4f6f9}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header h1{font-size:18px;margin:0}header span{font-size:13px;opacity:.85}
+.note{background:#fff7e6;border-bottom:1px solid #f0dcb0;padding:8px 24px;font-size:13px;color:#6b5320}
+.tabs{display:flex;gap:6px;padding:12px 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--a);color:#fff;border-color:var(--a)}
+main{padding:18px 24px}.pane{display:none}.pane.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px}.sub{color:var(--mut);font-size:13px;margin:-4px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.pill{font-size:11px;padding:2px 7px;border-radius:9px;white-space:nowrap}.must{background:#fde8e8;color:var(--r)}.should{background:#fff3dc;color:var(--y)}.nice{background:#e6f0fb;color:var(--a)}
+input[type=range]{width:110px}select{font-size:13px;padding:3px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.k{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}.k small{color:var(--mut);font-size:12px}.k b{display:block;font-size:22px;margin-top:3px}
+.bar{height:10px;background:#e8edf4;border-radius:5px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--a)}
+.flag{color:var(--r);font-weight:600}.ok{color:var(--g);font-weight:600}
+.wrap{overflow-x:auto}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}main,.tabs,header,.note{padding-left:12px;padding-right:12px}}
+</style></head><body>
+<header><h1>Pension System Selection Workbench</h1><span>Sample · prepared by Kalimba LLC</span></header>
+<div class="note">Illustrative sample with invented requirements, vendors and scores. It shows how we run a vendor-neutral selection: requirements traced to scoring, every evaluator's score recorded, and weights the client controls. Vendor names are placeholders, not real companies.</div>
+<div class="tabs"><button class="on" data-p="req">1 Requirements</button><button data-p="wt">2 Weights</button><button data-p="sc">3 Evaluator scores</button><button data-p="rk">4 Ranking and cost</button><button data-p="dc">5 Data conversion readiness</button></div>
+<main>
+<div class="pane on" id="req"><div class="kpis"><div class="k"><small>Requirements captured</small><b>412</b></div><div class="k"><small>Must-have</small><b>138</b></div><div class="k"><small>Validated with staff</small><b>96%</b></div><div class="k"><small>Traced to RFP sections</small><b>100%</b></div></div>
+<div class="card"><h2>Requirements register (excerpt)</h2><p class="sub">Each requirement has an owner, a priority set by the client, the source workshop, and the RFP section and scoring item it feeds.</p><div class="wrap"><table id="rq"><tr><th>ID</th><th>Requirement</th><th>Area</th><th>Priority</th><th>Source</th><th>RFP section</th></tr></table></div></div></div>
+<div class="pane" id="wt"><div class="card"><h2>Evaluation weights</h2><p class="sub">Move the sliders; the ranking updates. Weights are set and approved by the client before proposals are opened.</p><table id="wtt"></table><p id="wsum" style="font-size:13px"></p></div></div>
+<div class="pane" id="sc"><div class="card"><h2>Evaluator scores by criterion (0 to 5)</h2><p class="sub">Each evaluator scores independently. Large disagreements are flagged for a consensus discussion, not averaged away.</p><div class="wrap"><table id="sct"></table></div></div></div>
+<div class="pane" id="rk"><div class="card"><h2>Weighted ranking</h2><div class="wrap"><table id="rkt"></table></div></div><div class="card"><h2>10-year total cost of ownership</h2><p class="sub">License or subscription, implementation, conversion, hosting, support and internal staff time, in present value.</p><div class="wrap"><table id="tco"></table></div></div></div>
+<div class="pane" id="dc"><div class="card"><h2>Data conversion readiness (high-level)</h2><p class="sub">Assessment of data quality and conversion effort before vendors are chosen. Detailed mapping and cleansing are out of scope.</p><table><tr><th>Data area</th><th>Records</th><th>Sample error rate</th><th>Readiness</th><th>Action before conversion</th></tr>
+<tr><td>Member demographics</td><td>54,200</td><td>0.8%</td><td class="ok">Ready</td><td>Address standardization</td></tr>
+<tr><td>Service credit history</td><td>1.9M rows</td><td>3.4%</td><td class="flag">Needs work</td><td>Reconcile purchased service and breaks in service</td></tr>
+<tr><td>Contributions by pay period</td><td>12.6M rows</td><td>1.1%</td><td>Moderate</td><td>Fix employer code changes from 2009 to 2014</td></tr>
+<tr><td>Benefit payments and adjustments</td><td>2.2M rows</td><td>0.4%</td><td class="ok">Ready</td><td>None</td></tr>
+<tr><td>Scanned documents and images</td><td>3.1M files</td><td>n/a</td><td>Moderate</td><td>Index check on 1% sample</td></tr></table></div></div>
+</main>
+<script>
+const R=[["R-014","Calculate service retirement estimates for all tiers, including reciprocity","Benefits","must","Benefits workshop 2","4.2.1"],["R-031","Member self-service portal with secure document upload","Member services","must","Member services workshop","4.5.3"],["R-052","Employer reporting by pay period with automated edits and error return","Employer","must","Employer workshop","4.6.1"],["R-077","Disability case tracking from application to board decision","Disability","should","Disability workshop","4.3.4"],["R-103","Role-based access, MFA, full audit log of every data change","Security","must","IT session","5.1.2"],["R-140","Configurable rules for new legislation without vendor code changes","Technical","should","IT session","5.3.1"],["R-188","Board-ready reports on workload and service levels","Reporting","nice","Leadership interview","4.9.2"]];
+const C=["Functional fit","Technology and security","Implementation approach","Vendor stability and support","References","Cost"];let W=[30,15,20,10,10,15];
+const V=["Vendor A","Vendor B","Vendor C"];
+const S={"Vendor A":[[4,4,5],[4,3,4],[3,4,3],[5,5,4],[4,4,4],[3,3,3]],"Vendor B":[[5,4,4],[3,3,3],[4,4,5],[3,4,3],[4,3,4],[4,4,4]],"Vendor C":[[3,3,4],[5,5,4],[4,2,4],[3,3,3],[3,3,3],[5,5,5]]};
+const T={"Vendor A":[9.8,4.1,1.2,3.0],"Vendor B":[8.6,4.6,1.4,2.7],"Vendor C":[7.2,5.3,1.9,2.9]};
+const q=s=>document.querySelector(s);
+R.forEach(r=>{q('#rq').insertAdjacentHTML('beforeend',`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pill ${r[3]}">${r[3]=='must'?'Must':r[3]=='should'?'Should':'Nice to have'}</span></td><td>${r[4]}</td><td>${r[5]}</td></tr>`)});
+function avg(a){return a.reduce((x,y)=>x+y,0)/a.length}
+function draw(){let h='<tr><th>Criterion</th><th>Weight</th><th></th></tr>';C.forEach((c,i)=>h+=`<tr><td>${c}</td><td><input type=range min=0 max=40 value=${W[i]} data-i=${i}></td><td>${W[i]}%</td></tr>`);q('#wtt').innerHTML=h;
+const sum=W.reduce((a,b)=>a+b,0);q('#wsum').innerHTML=sum==100?'<span class="ok">Weights total 100%.</span>':`<span class="flag">Weights total ${sum}%. Adjust to 100% before approval.</span>`;
+document.querySelectorAll('#wtt input').forEach(e=>e.oninput=()=>{W[+e.dataset.i]=+e.value;draw()});
+let s='<tr><th>Criterion</th>'+V.map(v=>`<th>${v}<br><small>E1 · E2 · E3</small></th>`).join('')+'</tr>';C.forEach((c,i)=>{s+=`<tr><td>${c}</td>`+V.map(v=>{const a=S[v][i];const sp=Math.max(...a)-Math.min(...a);return `<td>${a.join(' · ')} ${sp>=2?'<span class="flag">consensus needed</span>':''}</td>`}).join('')+'</tr>'});q('#sct').innerHTML=s;
+const tot=V.map(v=>[v,C.reduce((acc,c,i)=>acc+avg(S[v][i])/5*W[i],0)*100/Math.max(sum,1)]).sort((a,b)=>b[1]-a[1]);
+q('#rkt').innerHTML='<tr><th>Rank</th><th>Vendor</th><th>Weighted score</th><th></th></tr>'+tot.map((t,i)=>`<tr><td>${i+1}</td><td>${t[0]}</td><td>${t[1].toFixed(1)}</td><td><div class="bar"><i style="width:${t[1]}%"></i></div></td></tr>`).join('');
+q('#tco').innerHTML='<tr><th>Vendor</th><th>Software</th><th>Implementation</th><th>Conversion</th><th>Internal staff</th><th>10-yr total ($M)</th></tr>'+V.map(v=>{const t=T[v];return `<tr><td>${v}</td>${t.map(x=>`<td>${x.toFixed(1)}</td>`).join('')}<td><b>${t.reduce((a,b)=>a+b,0).toFixed(1)}</b></td></tr>`}).join('');}
+draw();
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==b.dataset.p))});
+</script></body></html>
