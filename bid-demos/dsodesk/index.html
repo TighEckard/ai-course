@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>DSO Desk | Seattle Public Utilities development services project tracking | Kalimba</title>
+<style>
+:root{--ink:#14222c;--mut:#5a6873;--line:#d6dee4;--bg:#eef3f5;--card:#fff;--pri:#0b5c7a;--acc:#c0621d;--ok:#2e7d4f;--warn:#a5361f}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;padding-bottom:84px}
+#ld{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:99;transition:opacity .4s}#ld.off{opacity:0;pointer-events:none}
+header{background:linear-gradient(120deg,#08445b,#0b5c7a 60%,#127a8f);color:#fff;padding:14px 18px 12px}header .t{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1180px;margin:0 auto}
+header h1{font-size:18px;margin:0}header p{margin:2px 0 0;font-size:12.5px;opacity:.85}.samp{font-size:11px;background:rgba(255,255,255,.16);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.hr{display:flex;gap:8px;align-items:center}#clock{font-size:12px;opacity:.9;white-space:nowrap}
+#replay,#night{font:inherit;font-size:13px;background:#fff;color:var(--pri);border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}#night{background:rgba(255,255,255,.16);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:14px}
+.pane{display:none}.pane.on{display:block}
+.split{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:12px;align-items:start}
+#q{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+#plist{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 220px);overflow:auto}
+.prow{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:12px;padding:9px 11px;cursor:pointer;display:flex;flex-direction:column;gap:1px;color:var(--ink)}
+.prow.on{outline:2px solid var(--pri);background:#f3f9fb}.pid{font-size:11.5px;color:var(--mut);font-weight:700;letter-spacing:.02em}.prow .mut{font-size:12.5px}.stg{font-size:12.5px;color:var(--pri);font-weight:600}
+.flag{align-self:flex-start;font-size:11px;background:#fdecdf;color:#8a3d0b;border-radius:5px;padding:1px 6px;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.card h4{margin:0 0 8px;font-size:15px}.card h3{margin:2px 0;font-size:18px}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+ol.steps{list-style:none;margin:12px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px}ol.steps li{display:flex;align-items:center;gap:6px;font-size:12.5px;background:#f1f4f6;border-radius:20px;padding:4px 10px 4px 4px;color:var(--mut)}
+ol.steps li span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d6dee4;color:#fff;font-size:11px;font-weight:700}
+ol.steps li.done{color:var(--ok)}ol.steps li.done span{background:var(--ok)}ol.steps li.cur{background:#e2f0f5;color:var(--pri);font-weight:700}ol.steps li.cur span{background:var(--pri)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.warnbox{background:#fff6ec;border:1px solid #f0d2b4;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:13.5px}
+.mut{color:var(--mut)}.sm{font-size:12.5px}.bad{color:var(--warn);font-weight:600}.r{text-align:right}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.sm{font-size:13px;padding:7px 10px;min-height:36px}
+ul.plain,ul.hist,#evts{margin:0;padding:0;list-style:none}ul.plain li{padding:6px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+ul.hist li,#evts li{display:flex;flex-direction:column;padding:7px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.pill{border-radius:6px;padding:1px 7px;font-size:12px;background:#e6ebee;color:var(--ink);font-weight:600}.pill.Sent{background:#e2f0f5;color:var(--pri)}.pill.Paid{background:#e3f3e9;color:var(--ok)}.pill.Expired{background:#fbe6e1;color:var(--warn)}.pill.Pendingapproval{background:#fff0dd;color:#8a4b0b}.pill.Required{background:#0b5c7a;color:#fff}.pill.Optional{background:#e6ebee}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpis b{font-size:24px;display:block}.kpis span{font-size:12.5px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:230px 1fr 30px;gap:8px;align-items:center;font-size:13.5px;padding:4px 0}.bar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#0b5c7a,#2aa1b8)}.bar b{text-align:right}
+#intl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.card.int{margin:0}
+form label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}form input[type=text],form select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px}
+#pdocs label{font-weight:400;display:flex;gap:8px;align-items:center;margin:6px 0}#pdocs input{width:18px;height:18px}
+.okbox{background:#eef7f1;border:1px solid #c8e3d2;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:13.5px}.okbox table{margin-top:6px}
+.lnk{font:inherit;font-size:12.5px;background:none;border:0;color:var(--warn);cursor:pointer;padding:4px 6px}ul.plain li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+ul.plain li.blk{display:block}#attn a,#invl a{color:var(--pri);font-weight:700;text-decoration:none}
+.hl{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}.prow.cl{opacity:.65}.card h4 em{font-style:normal;font-weight:400;color:var(--mut);font-size:12.5px}ol.steps li em{font-style:normal;font-size:10.5px;background:#fff;border-radius:4px;padding:0 4px}
+#reql{list-style:none;margin:0;padding:0}#reql li{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}#sched{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+.empty{padding:16px;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:none;padding:10px 2px 12px;color:var(--mut);cursor:pointer;min-height:54px}.tabs button.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ok);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;transition:.25s;z-index:50;max-width:92vw;pointer-events:none}.toast.on{opacity:1;transform:translateX(-50%)}.toast.bad{background:var(--warn)}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(660px,94vw);background:#fff;border:2px solid var(--pri);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:none;z-index:30}#cap.on{display:block}#capt{font-size:16px;font-weight:600;margin:0 0 6px;text-align:center}
+body.story main{padding-bottom:220px}
+@media(max-width:760px){.kpis.k3{grid-template-columns:1fr}#reql li{grid-template-columns:52px 1fr}#reql li button{grid-column:2}#night{display:none}.split,.two{grid-template-columns:1fr}#plist{max-height:none}.kpis{grid-template-columns:1fr 1fr}.bar{grid-template-columns:130px 1fr 24px}header h1{font-size:16px}#cap{bottom:62px;padding:10px}#capt{font-size:15px}body.story main{padding-bottom:280px}.tabs button{font-size:10px;padding:10px 1px 12px;letter-spacing:-.01em}#clock{display:inline;font-size:11px}.samp{display:none}}
+</style>
+</head>
+<body>
+<div id="ld"><div>Loading DSO Desk&hellip;</div></div>
+<header><div class="t"><div><h1>DSO Desk &middot; Seattle Public Utilities</h1><p>Development Services Office project tracking concept by Kalimba &middot; built from RFI requirements 1-6</p></div><div class="hr"><span class="samp">Sample projects and fees</span><span id="clock"></span><button id="night" title="Moves the clock one night and runs the expiry and reminder rules">Run tonight's rules</button><button id="replay">Replay story</button></div></div></header>
+<main>
+<section class="pane" id="p-portal"><div class="split"><div class="card"><h4>Customer portal: apply online</h4><form id="pform"><label for="ptype">Application type</label><select id="ptype"></select><label for="paddr">Site address</label><input type="text" id="paddr" placeholder="4512 Rainier Ave S"><label for="pcust">Applicant</label><input type="text" id="pcust" placeholder="Rainier Flats LLC"><label for="pparcel">Parcel number (optional: found from the address if blank)</label><input type="text" id="pparcel" placeholder="e.g. 7129300480"><label for="pemail">Email</label><input type="text" id="pemail" placeholder="pm@rainierflats.example"><label>Documents attached (required for this type)</label><div id="pdocs"></div><div class="row"><button class="btn pri" type="submit">Submit application</button></div></form><p class="mut sm">The portal checks required documents for the chosen type, matches the parcel and routes the project to DSO staff. Customers come back here to see status, upload what is missing and pay invoices.</p></div><div id="pstatus"></div></div></section>
+<section class="pane on" id="p-proj"><div class="split"><div><input id="q" placeholder="Search project, address, customer, type" aria-label="Search projects"><div id="plist"></div></div><div id="pdetail"></div></div></section>
+<section class="pane" id="p-inv"><div class="card"><div class="row" style="margin:0"><label for="sched" class="sm"><b>Fee schedule for new estimates</b></label><select id="sched"></select><span class="mut sm">Amounts are illustrative.</span></div></div><div id="invl"></div></section>
+<section class="pane" id="p-int"><div class="card"><h4>Integration messages</h4><ul id="evts"></ul></div><div class="card"><h4>Integrations (required and optional systems from the RFI)</h4><div id="intl"></div></div></section>
+<section class="pane" id="p-dash"><div class="kpis"><div><b id="kAct">0</b><span>active projects</span></div><div><b id="kPend">0</b><span>invoices pending or unpaid</span></div><div><b id="kExp">0</b><span>expired invoices</span></div><div><b id="kDoc">0</b><span>expired documents</span></div></div><div class="card"><h4>Needs attention</h4><ul class="plain" id="attn"></ul></div><div class="two"><div class="card"><h4>Open projects by stage</h4><div id="bystage"></div></div><div class="card"><h4>Payments</h4><div class="kpis k3" id="money"></div><div class="row"><button class="btn" id="csv">Export projects (CSV)</button><button class="btn" id="night30">Run 30 nights of rules</button></div></div></div></section>
+<section class="pane" id="p-req"><div class="card"><h4>RFI functional requirements and where to see them</h4><ul id="reql"></ul><p class="mut sm">Our filled requirements matrix rates each line Yes / Partial / No.</p></div></section>
+</main>
+<nav class="tabs"><button data-t="portal">Portal</button><button data-t="proj" class="on">Projects</button><button data-t="inv">Invoices</button><button data-t="int">Integrations</button><button data-t="dash">Dashboard</button><button data-t="req">Requirements</button></nav>
+<div id="cap"><p id="capt"></p><div id="capnav"></div></div>
+<div class="toast" id="toast"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>/* DSO Desk: concept for Seattle Public Utilities Development Services Office project tracking (sample data). */
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const BASE=new Date(2027,1,1,9,0); let NOW=new Date(BASE);
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const addDays=(d,n)=>new Date(d.getTime()+n*864e5);
+
+/* ---------- fee schedules (illustrative amounts) ---------- */
+const SCHED={'2026':{label:'2026 DSO fee schedule',f:1},'2027':{label:'2027 DSO fee schedule (+4%)',f:1.04}};
+let CUR_SCHED='2027';
+const S=(n,o={})=>Object.assign({n},o);
+const TYPES={
+ tap:{name:'Water Tap Sale',docs:['Site plan','Water availability certificate'],steps:[S('Application received'),S('Completeness review'),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Tap work order',{out:'Maximo',sys:'Maximo'}),S('Service account set up',{out:'CC&B',sys:'CC&B'}),S('Closed')],fees:[['Tap fee, 1-inch domestic',4870],['Meter set',1180],['Inspection',395]]},
+ easement:{name:'Watermain Easement',docs:['Site plan','Title report','Legal description'],steps:[S('Application received'),S('Title and rights review',{sys:'LARS'}),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Easement signatures',{out:'Adobe Sign',sys:'Adobe Sign'}),S('Recorded with King County'),S('Closed')],fees:[['Easement processing',1650],['Recording',210]]},
+ wme:{name:'Water Main Extension',docs:['Site plan','Civil plans','Title report'],cancel:true,steps:[S('Application received'),S('Completeness review'),S('Plan review',{sys:'Bluebeam',review:1}),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Construction work order',{out:'Maximo',sys:'Maximo'}),S('Inspection and acceptance'),S('Closed')],fees:[['Plan review',3200],['Engineering deposit',12000],['Inspection',2400]]},
+ buildover:{name:'Water Build-over / Reroute',docs:['Site plan','Civil plans'],steps:[S('Application received'),S('Plan review',{sys:'Bluebeam',review:1}),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Field work order',{out:'Maximo',sys:'Maximo'}),S('Closed')],fees:[['Build-over review',2150],['Field verification',640]]},
+ valve:{name:'Valve Installation',docs:['Site plan','Traffic control plan'],steps:[S('Application received'),S('Plan review',{sys:'Bluebeam',review:1}),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Install work order',{out:'Maximo',sys:'Maximo'}),S('Inspection'),S('Closed')],fees:[['Valve install, 8-inch',5400],['Inspection',395]]},
+ hpermit:{name:'Hydrant Use Permit',docs:['Site plan','Certificate of insurance'],steps:[S('Application received'),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Permit issued',{out:'Accela'}),S('Meter returned, usage read'),S('Deposit refunded'),S('Closed')],fees:[['Hydrant permit',220],['Meter deposit (refundable)',1500]]},
+ hydrant:{name:'Hydrant Install / Relocate / Remove',docs:['Site plan','Civil plans'],steps:[S('Application received'),S('Plan review',{sys:'Bluebeam',review:1}),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Field work order',{out:'Maximo',sys:'Maximo'}),S('Closed')],fees:[['Hydrant relocation',7800]]},
+ flow:{name:'Hydrant Flow Test',docs:['Site plan'],steps:[S('Request received'),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Test scheduled'),S('Test performed, results posted',{flow:1}),S('Closed')],fees:[['Flow test',610]]},
+ latecomer:{name:'Latecomer Agreement',docs:['Site plan','Construction cost statement'],steps:[S('Application received'),S('Benefit area mapped',{sys:'Utiliview'}),S('Cost allocation',{alloc:1}),S('Cost estimate',{est:1}),S('Invoice paid',{pay:1}),S('Agreement signed',{out:'Adobe Sign',sys:'Adobe Sign'}),S('Recorded with King County'),S('Closed')],fees:[['Latecomer processing',2900]]}
+};
+const REQTXT={tap:'Please confirm the meter size and expected peak demand.',easement:'Please send the signed owner authorization for the easement area.',wme:'Please confirm the fire flow assumed in the civil plans.',buildover:'Please show the clearance between the footing and the main on sheet C2.',valve:'Please confirm the work window in the traffic control plan.',hpermit:'Please confirm the hydrant location and the dates of use.',hydrant:'Please confirm the new hydrant location relative to the curb.',flow:'Please confirm which hydrants you want flowed.',latecomer:'Please send invoices supporting the construction cost statement.'};
+const ANSTXT={tap:'1-inch meter, about 35 gpm peak.',easement:'Owner authorization attached.',wme:'1,500 gpm for 2 hours, per the fire marshal.',buildover:'4.2 ft clearance, noted on C2 rev A.',valve:'Nights, 8 PM to 5 AM, Tuesday to Thursday.',hpermit:'Hydrant at the yard gate, March 1 to April 15.',hydrant:'3 ft behind the curb, 6 ft from the driveway.',flow:'Hydrants H-2231 (flow) and H-2232 (residual).',latecomer:'Contractor invoices attached.'};
+const SYSNAME={'Maximo':'IBM Maximo','CC&B':'Oracle CC&B','Accela':'Accela','Adobe Sign':'Adobe Sign','LARS':'LARS (FlairSoft)','Bluebeam':'Bluebeam Revu','Utiliview':'Utiliview / ESRI'};
+const INBOUND={'Maximo':'Maximo returns work complete','CC&B':'CC&B confirms service account','Adobe Sign':'Signed document returns (Adobe Sign)','LARS':'LARS rights check returns clear','Bluebeam':'Bluebeam markups attached, review done','Utiliview':'Benefit area returned from GIS'};
+const STAFF={eng:'J. Nakamura (DSO engineer)',spec:'R. Ochoa (permit specialist)',sup:'L. Brandt (DSO supervisor)'};
+let P=[], INV=[], EVT=[], seq=1040, invSeq=5300, woSeq=88410, permSeq=2700;
+
+function evt(sys,dir,text,pid){EVT.unshift({at:new Date(NOW),sys,dir,text,pid});}
+function hist(p,text,who){p.history.unshift({at:new Date(NOW),text,who});}
+function proj(id){return P.find(p=>p.id===id);}
+function stepOf(p){return TYPES[p.type].steps[p.stage];}
+function stageName(p){return p.status==='Cancelled'?'Cancelled':stepOf(p).n;}
+function closed(p){return p.status==='Cancelled'||p.stage>=TYPES[p.type].steps.length-1;}
+function feeLines(type){const f=SCHED[CUR_SCHED].f;return TYPES[type].fees.map(([d,a])=>({d,a:Math.round(a*f)}));}
+function lookupParcel(addr){let h=7;for(const c of addr)h=(h*31+c.charCodeAt(0))%1e9;return String(1000000000+h).slice(0,10);}
+
+/* ---------- projects ---------- */
+function makeProject(o){
+  const p={id:'DSO-27-'+(seq++),type:o.type,addr:o.addr,parcel:o.parcel||lookupParcel(o.addr),stage:0,status:'Open',cust:o.cust,created:new Date(NOW),staff:o.staff||STAFF.eng,docs:[],comments:[],history:[],contacts:[],links:[],missing:[],results:null,alloc:null,wo:null,added:{}};
+  p.contacts.push({name:o.contact||'Project manager',type:'Applicant',org:o.cust,email:o.email||('pm@'+o.cust.toLowerCase().replace(/[^a-z]/g,'').slice(0,12)+'.example'),phone:'(206) 555-0'+(100+seq%900),mail:o.addr+', Seattle WA'});
+  return p;
+}
+function addDoc(p,name,exp,who){const d={n:name,file:`${p.id}_${name.replace(/[^A-Za-z]+/g,'-')}_${NOW.toISOString().slice(0,10)}.pdf`,exp:exp||null,by:who};p.docs.push(d);return d;}
+function checkMissing(p){p.missing=TYPES[p.type].docs.filter(r=>!p.docs.some(d=>d.n===r));return p.missing;}
+function submitApp(form){
+  const p=makeProject(form); P.unshift(p);
+  form.docs.forEach(n=>addDoc(p,n,null,'Customer'));
+  hist(p,`Application submitted online (${p.docs.length} document${p.docs.length===1?'':'s'})`,'Customer portal');
+  evt('Portal','in',`New ${TYPES[p.type].name} application ${p.id} for ${p.addr}`,p.id);
+  if(p.docs.length)evt('AWS','out',`${p.docs.length} file(s) stored in S3 with standard names, e.g. ${p.docs[0].file}`,p.id);
+  evt('Email','out',`Staff notified: ${p.staff} assigned ${p.id}`,p.id);
+  hist(p,`Assigned to ${p.staff}; staff notified by email`,'Business rule');
+  if(checkMissing(p).length){hist(p,'Missing required documents flagged: '+p.missing.join(', ')+'; customer notified','Business rule');evt('Email','out',`Customer asked for: ${p.missing.join(', ')}`,p.id);}
+  return p;
+}
+function uploadMissing(p,who){if(!p.missing.length)return;const m=p.missing.slice();m.forEach(n=>addDoc(p,n,/certificate/i.test(n)?addDays(NOW,180):null,who||'Customer'));checkMissing(p);hist(p,'Uploaded: '+m.join(', '),who||'Customer portal');evt('AWS','out',`Stored ${m.length} file(s) for ${p.id}`,p.id);evt('Email','out',`${p.staff} notified: documents received for ${p.id}`,p.id);}
+
+/* ---------- workflow ---------- */
+function canComplete(p){
+  if(closed(p))return 'This project is closed.';
+  const st=stepOf(p), inv=INV.filter(i=>i.pid===p.id);
+  if(p.missing.length&&p.stage<=1)return 'Required documents are missing: the review cannot finish.';
+  if(st.est&&!inv.some(i=>['Sent','Paid'].includes(i.status)))return 'Prepare the estimate and have it approved and sent first.';
+  if(st.pay&&!inv.some(i=>/^Paid/.test(i.status)))return 'Waiting on payment: this step completes when the invoice is paid.';
+  if(st.flow&&!p.results)return 'Enter the flow test results first.';
+  if(st.alloc&&!p.alloc)return 'Run the cost allocation first.';
+  return '';
+}
+function startStep(p){
+  const st=stepOf(p);
+  if(st.out==='Maximo'&&!p.wo){p.wo='WO-'+(woSeq++);evt('IBM Maximo','out',`Work order ${p.wo} created for ${p.addr}`,p.id);hist(p,`Maximo work order ${p.wo} created`,'Integration');}
+  if(st.out==='CC&B'){evt('Oracle CC&B','out',`Service agreement request for premise at ${p.addr}`,p.id);hist(p,'Service account request sent to CC&B','Integration');}
+  if(st.out==='Accela'){const pr='HYD-'+(permSeq++);p.links.push('Accela '+pr);evt('Accela','out',`Permit record ${pr} created and linked to ${p.id}`,p.id);hist(p,`Accela permit ${pr} issued and linked`,'Integration');}
+  if(st.out==='Adobe Sign'){evt('Adobe Sign','out',`Document sent for signature to ${p.cust}`,p.id);hist(p,'Sent for signature (Adobe Sign)','Integration');}
+  if(st.n==='Deposit refunded')refundDeposit(p);
+}
+function complete(p,who){
+  const why=canComplete(p); if(why)return why;
+  const st=stepOf(p);
+  if(st.sys)evt(SYSNAME[st.sys],'in',INBOUND[st.sys]+` for ${p.id}`,p.id);
+  if(st.n==='Meter returned, usage read'){evt('Oracle CC&B','out',`Hydrant meter usage 18,400 gal billed to ${p.cust}`,p.id);hist(p,'Meter usage 18,400 gal sent to CC&B for billing','Integration');}
+  hist(p,`Completed "${st.n}"`,st.sys?SYSNAME[st.sys]:(who||p.staff));
+  p.stage++; hist(p,`Now at "${stepOf(p).n}"`,'Workflow');
+  if(closed(p)){p.status='Closed';evt('Email','out',`${p.cust} told that ${p.id} is closed`,p.id);}
+  else startStep(p);
+  return '';
+}
+function restartReview(p){
+  const steps=TYPES[p.type].steps; const ri=steps.findIndex(s=>s.review); const pi=steps.findIndex(s=>s.pay);
+  if(ri<0||closed(p)||p.stage<=ri||p.stage>pi)return 'Plan review can be restarted only between review and payment.';
+  if(INV.some(i=>i.pid===p.id&&/^Paid/.test(i.status)))return 'Already paid: use a change order instead.';
+  INV.filter(i=>i.pid===p.id&&['Pending approval','Sent'].includes(i.status)).forEach(i=>{i.status='Void';hist(p,`Invoice ${i.no} voided: plans changed, new estimate needed`,STAFF.sup);});
+  p.stage=ri; const rev=p.docs.filter(d=>/rev/.test(d.n)).length; addDoc(p,'Civil plans rev '+String.fromCharCode(66+rev),null,'Customer');
+  hist(p,`Plan review restarted after revised plans were submitted`,p.staff);
+  evt('Bluebeam Revu','out',`Revised plans for ${p.id} opened in a new review session`,p.id); return '';
+}
+function cancelProject(p){
+  if(closed(p))return 'Already closed.';
+  const t=TYPES[p.type]; INV.filter(i=>i.pid===p.id&&['Pending approval','Sent'].includes(i.status)).forEach(i=>{i.status='Void';hist(p,`Invoice ${i.no} voided`,STAFF.sup);});
+  const paid=INV.filter(i=>i.pid===p.id&&/^Paid/.test(i.status));
+  if(t.cancel){
+    paid.forEach(i=>{const dep=i.lines.find(l=>/deposit/i.test(l.d));if(dep){const used=Math.round(dep.a*0.35);refund(i,dep.a-used,`unused engineering deposit (${money(used)} of staff time charged)`);}});
+    if(p.wo)evt('IBM Maximo','out',`Work order ${p.wo} cancelled`,p.id);
+    hist(p,'Water main extension cancellation process completed'+(paid.length?': unused deposit refunded':''),p.staff);
+  } else {
+    paid.forEach(i=>{const dep=i.lines.find(l=>/refundable/i.test(l.d));if(dep&&!i.refunds.length)refund(i,dep.a,'refundable meter deposit returned on withdrawal (meter collected)');});
+    if(p.wo)evt('IBM Maximo','out',`Work order ${p.wo} cancelled`,p.id);
+    hist(p,'Project withdrawn at customer request'+(paid.length?'; non-refundable fees kept per fee schedule':''),p.staff);
+  }
+  p.status='Cancelled'; evt('Email','out',`${p.cust} told that ${p.id} is cancelled`,p.id); return '';
+}
+
+/* ---------- invoices ---------- */
+function issueInvoice(p,who){
+  const lines=feeLines(p.type);
+  const inv={no:'INV-'+(invSeq++),pid:p.id,lines,sched:CUR_SCHED,total:lines.reduce((s,l)=>s+l.a,0),created:new Date(NOW),issued:null,due:null,status:'Pending approval',payments:[],refunds:[]};
+  INV.push(inv); hist(p,`Estimate ${inv.no} for ${money(inv.total)} built from the ${SCHED[CUR_SCHED].label}; sent to ${STAFF.sup} for approval`,who||p.staff); return inv;
+}
+function approveInvoice(inv){
+  if(inv.status!=='Pending approval')return 'Only an invoice waiting for approval can be approved.';
+  inv.status='Sent';inv.issued=new Date(NOW);inv.due=addDays(NOW,30);
+  const p=proj(inv.pid);hist(p,`Invoice ${inv.no} approved and emailed to ${p.cust}; expires ${fmt(inv.due)}`,STAFF.sup);
+  evt('PeopleSoft Financials','out',`Receivable ${inv.no} (${money(inv.total)}) created`,p.id);
+  evt('Email','out',`Invoice ${inv.no} (${money(inv.total)}) sent to ${p.cust}`,p.id);
+  if(p.status==='Open'&&stepOf(p).est)complete(p,STAFF.sup);
+  return '';
+}
+function postPayment(inv,how){
+  if(!inv)return 'No invoice to pay.';
+  if(inv.status!=='Sent')return inv.status==='Expired'?'This invoice expired: a new estimate is required.':'Only a sent, unexpired invoice can be paid.';
+  inv.status='Paid'; inv.payments.push({at:new Date(NOW),how,amt:inv.total}); const p=proj(inv.pid);
+  const sys=how==='Kubra'?'Kubra payments':'PeopleSoft Financials';
+  evt(sys,'in',`Payment ${money(inv.total)} posted for ${inv.no}`,p.id);
+  if(how==='Kubra')evt('PeopleSoft Financials','in',`Kubra payment for ${inv.no} recorded in the ledger`,p.id);
+  hist(p,`Payment ${money(inv.total)} received (${how==='Kubra'?'online through Kubra':'mail-in or counter, posted in PeopleSoft'})`,sys);
+  if(p.status==='Open'&&stepOf(p).pay)complete(p,'Workflow');
+  return '';
+}
+function refund(inv,amt,why){inv.refunds.push({at:new Date(NOW),amt,why});inv.status='Paid, part refunded';const p=proj(inv.pid);evt('PeopleSoft Financials','out',`Refund ${money(amt)} on ${inv.no}: ${why}`,p.id);hist(p,`Refund ${money(amt)} on ${inv.no}: ${why}`,STAFF.sup);}
+function refundDeposit(p){const inv=INV.find(i=>i.pid===p.id&&i.status==='Paid');if(!inv)return;const dep=inv.lines.find(l=>/deposit/i.test(l.d));if(dep)refund(inv,dep.a,'meter deposit returned; water used is billed through CC&B');}
+function runNight(days){
+  const out={exp:0,soon:0,docs:0};
+  for(let d=0;d<days;d++){NOW=addDays(NOW,1);
+    INV.forEach(i=>{if(i.status!=='Sent')return;const p=proj(i.pid);const left=Math.round((i.due-NOW)/864e5);
+      if(left===7){out.soon++;evt('Email','out',`Reminder: invoice ${i.no} expires in 7 days`,p.id);hist(p,`Reminder sent: invoice ${i.no} expires in 7 days`,'Nightly rule');}
+      if(i.due<NOW){i.status='Expired';out.exp++;hist(p,`Invoice ${i.no} expired unpaid; customer notified, new estimate needed`,'Nightly rule');evt('Email','out',`Invoice ${i.no} expired: notice to ${p.cust}`,p.id);if(p.status==='Open'&&stepOf(p).pay){p.stage--;hist(p,`Back to "${stepOf(p).n}"`,'Workflow');}}});
+    INV.forEach(i=>{if(i.status==='Pending approval'&&Math.round((NOW-i.created)/864e5)===5){const p=proj(i.pid);out.soon++;evt('Email','out',`${STAFF.sup} reminded: ${i.no} waiting 5 days for approval`,p.id);hist(p,`Reminder: estimate ${i.no} waiting 5 days for supervisor approval`,'Nightly rule');}});
+    P.forEach(p=>{if(closed(p))return;p.docs.forEach(dc=>{if(dc.exp&&!dc.warned&&dc.exp>NOW&&dc.exp-NOW<=30*864e5){dc.warned=1;out.docs++;hist(p,`${dc.n} expires ${fmt(dc.exp)}: customer asked for a renewed copy`,'Nightly rule');evt('Email','out',`${dc.n} for ${p.id} expires ${fmt(dc.exp)}`,p.id);}});});
+  }
+  return out;
+}
+function allocate(p){const base=+p.parcel.slice(0,10);let h=0;for(const c of p.addr)h=(h*17+c.charCodeAt(0))%997;const cost=Math.round((280000+h*420)/1000)*1000;
+  const ft=[[p.cust+' (builder)',140+h%60],['Parcel B',90+h%45],['Parcel C',70+(h>>2)%40],['Parcel D',60+(h>>3)%35]];const tot=ft.reduce((a,x)=>a+x[1],0);
+  p.alloc=ft.map(([who,f],k)=>({parcel:String(base+k*15).padStart(10,'0'),who:who+(k?`, ${f} ft frontage`:` , ${f} ft frontage`).replace(' ,',','),sh:f/tot,amt:Math.round(cost*f/tot)}));p.allocCost=cost;
+  hist(p,`Cost allocation run: ${money(cost)} shared across 4 benefiting parcels by frontage`,p.staff);}
+
+/* ---------- seed: records converted from DSS ---------- */
+function seed(){
+  P=[];INV=[];EVT=[];seq=1040;invSeq=5300;woSeq=88410;permSeq=2700;CUR_SCHED='2026';
+  const mk=(type,addr,cust,age,target,o={})=>{NOW=addDays(BASE,-age);const p=makeProject({type,addr,cust,staff:o.staff});P.push(p);
+    hist(p,`Converted from DSS (Access) record DSS-${23000+seq*7}`,'Data conversion');
+    TYPES[type].docs.forEach(n=>{if(!(o.miss||[]).includes(n))addDoc(p,n,o.exp&&o.exp[n]!=null?addDays(BASE,o.exp[n]):null,'Converted');});checkMissing(p);
+    if(o.contact)p.contacts.push(o.contact);
+    let guard=0;
+    while(p.stage<target&&guard++<20){NOW=addDays(NOW,2);const st=stepOf(p);
+      if(st.est){const i=issueInvoice(p);approveInvoice(i);continue;}
+      if(st.pay){if(o.expire)break;postPayment(INV.find(x=>x.pid===p.id&&x.status==='Sent'),o.kubra?'Kubra':'PeopleSoft');continue;}
+      if(st.flow)p.results={stat:78,resid:62,flow:1480};
+      if(st.alloc)allocate(p);
+      if(complete(p))break;}
+    if(o.pendingEst){NOW=addDays(NOW,1);issueInvoice(p);}
+    return p;};
+  mk('wme','2201 E Union St','Union Street Partners LLC',21,2,{contact:{name:'D. Whitfield, PE',type:'Engineer of record',org:'Cascade Civil',email:'dwhitfield@cascadecivil.example',phone:'(206) 555-0188',mail:'1201 3rd Ave, Seattle WA'}});
+  mk('hpermit','Pier 86 staging yard','Coastal Concrete Inc',60,4);
+  mk('flow','8820 Rainier Ave S','Kemp Fire Protection Design',9,1,{staff:STAFF.spec,pendingEst:1});
+  mk('easement','1450 NW 52nd St','Ballard Commons Owner LLC',34,4,{exp:{'Title report':-3}});
+  mk('latecomer','S Henderson St extension','Henderson Row LLC',44,1);
+  mk('valve','400 Westlake Ave N','Westlake Tower GC',12,0,{miss:['Traffic control plan']});
+  mk('buildover','3517 Fremont Ave N','Fremont Lofts LLC',62,3,{expire:true});
+  mk('hydrant','6012 California Ave SW','West Seattle Homes',3,0,{staff:STAFF.spec});
+  mk('tap','1720 S Jackson St','Jackson Yards LLC',40,6);
+  mk('tap','915 N 85th St','Greenwood Townhomes',15,4,{kubra:true});
+  mk('tap','2310 Beacon Ave S','Beacon Hill Duplex Co',6,0,{miss:['Water availability certificate']});
+  mk('wme','10 Harbor Ave SW','Alki Point Builders',75,5);
+  mk('flow','4100 Roosevelt Way NE','Roosevelt Station Apts',30,5);
+  mk('easement','7700 Aurora Ave N','Aurora Commons LLC',26,3,{exp:{'Title report':18}});
+  NOW=new Date(BASE);
+  INV.forEach(i=>{if(i.status==='Sent'&&i.due<BASE){i.status='Expired';const p=proj(i.pid);hist(p,`Invoice ${i.no} expired unpaid; new estimate needed`,'Nightly rule');if(p.status==='Open'&&stepOf(p).pay){p.stage--;hist(p,`Back to "${stepOf(p).n}"`,'Workflow');}}});
+  EVT=[]; CUR_SCHED='2027';
+}
+
+/* ---------- UI ---------- */
+function toast(t,bad){if(storyRun&&!bad)return;const el=$('#toast');el.textContent=t;el.className='toast on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='toast',3200);}
+let SEL=null, PORTAL=null;
+function renderAll(){renderList();renderDetail();renderInv();renderDash();renderInt();renderPortal();$('#clock').textContent=fmt(NOW);}
+function flags(p){const f=[];if(closed(p))return f;if(p.missing.length)f.push('Missing documents');if(p.docs.some(d=>d.exp&&d.exp<NOW))f.push('Expired document');if(INV.some(i=>i.pid===p.id&&i.status==='Expired')&&stepOf(p).est&&!INV.some(i=>i.pid===p.id&&['Pending approval','Sent'].includes(i.status)))f.push('Invoice expired');if(INV.some(i=>i.pid===p.id&&i.status==='Pending approval'&&NOW-i.created>5*864e5))f.push('Approval overdue');return f;}
+function renderList(){
+  const q=($('#q').value||'').toLowerCase();
+  const el=$('#plist'); const rows=P.filter(p=>!q||(p.id+' '+p.addr+' '+p.cust+' '+TYPES[p.type].name+' '+stageName(p)+' '+p.status+' '+flags(p).join(' ')).toLowerCase().includes(q));
+  el.innerHTML=rows.map(p=>`<button class="prow ${SEL===p.id?'on':''} ${closed(p)?'cl':''}" data-id="${p.id}"><span class="pid">${p.id}</span><b>${esc(TYPES[p.type].name)}</b><span class="mut">${esc(p.addr)} &middot; ${esc(p.cust)}</span><span class="stg">${esc(stageName(p))}</span>${flags(p).map(f=>`<span class="flag">${f}</span>`).join('')}</button>`).join('')||'<div class="empty">No projects match.</div>';
+  $$('.prow',el).forEach(b=>b.onclick=()=>{SEL=b.dataset.id;renderList();renderDetail();if(innerWidth<760)$('#pdetail').scrollIntoView({behavior:'smooth'});});
+}
+function btn(id,label,cls){return `<button class="btn ${cls||''}" id="${id}">${esc(label)}</button>`;}
+function renderDetail(){
+  const el=$('#pdetail'); const p=SEL&&proj(SEL);
+  if(!p){el.innerHTML='<div class="empty">Select a project to see its workflow, documents, contacts, invoices and history.</div>';return;}
+  const t=TYPES[p.type], steps=t.steps, st=stepOf(p), inv=INV.filter(i=>i.pid===p.id);
+  const live=inv.some(i=>['Pending approval','Sent','Paid','Paid, part refunded'].includes(i.status));
+  let acts='';
+  if(!closed(p)){
+    if(st.est&&!live)acts+=btn('est','Prepare estimate from fee schedule','pri');
+    else if(st.est)acts+=`<span class="mut sm">Estimate is with the supervisor or the customer (see Invoices).</span>`;
+    else if(st.pay)acts+=`<span class="mut sm">Waiting on payment. The project moves on by itself when PeopleSoft or Kubra posts it.</span>`;
+    else if(st.flow&&!p.results)acts+=btn('res','Enter flow test results','pri');
+    else if(st.alloc&&!p.alloc)acts+=btn('alloc','Run cost allocation','pri');
+    else acts+=btn('adv',st.sys?INBOUND[st.sys]:`Complete "${st.n}"`,'pri');
+    const ri=steps.findIndex(s=>s.review),pi=steps.findIndex(s=>s.pay);
+    if(ri>=0&&p.stage>ri&&p.stage<=pi&&!inv.some(i=>/^Paid/.test(i.status)))acts+=btn('rb','Revised plans received: restart review');
+    acts+=btn('req','Request info from customer');
+    acts+=btn('can',t.cancel?'Start cancellation process':'Withdraw project','ghost');
+  }
+  el.innerHTML=`<div class="card" id="dcard"><div class="dh"><div><span class="pid">${p.id}${p.wo?' &middot; Maximo '+p.wo:''}${p.links.map(l=>' &middot; '+esc(l)).join('')}</span><h3>${esc(t.name)}</h3><div class="mut">${esc(p.addr)} &middot; parcel ${esc(p.parcel)} &middot; ${esc(p.cust)}</div></div><div class="mut sm r">Assigned: ${esc(p.staff)}<br>Opened ${fmt(p.created)}<br><b class="${p.status==='Cancelled'?'bad':''}">${p.status}</b></div></div>
+  <ol class="steps">${steps.map((s,i)=>`<li class="${p.status==='Cancelled'?'':i<p.stage||closed(p)?'done':(i===p.stage?'cur':'')}"><span>${i+1}</span>${esc(s.n)}${s.sys||s.out?` <em>${esc(s.sys||s.out)}</em>`:''}</li>`).join('')}</ol>
+  <div class="row">${acts}</div>
+  ${p.missing.length&&!closed(p)?`<div class="warnbox" id="miss">Missing required documents for a ${esc(t.name)}: <b>${esc(p.missing.join(', '))}</b>. The customer was emailed and sees the request in the portal. ${btn('rcv','Upload on their behalf','sm')}</div>`:''}
+  ${p.results?`<div class="okbox"><b>Flow test report</b>: static ${p.results.stat} psi, residual ${p.results.resid} psi, flow ${p.results.flow.toLocaleString()} gpm (sample). Sent to the applicant and stored with the project.</div>`:''}
+  ${p.alloc?`<div class="okbox"><b>Latecomer cost allocation</b> (sample, ${money(p.allocCost)} construction cost, shares by frontage)<table><tbody>${p.alloc.map(a=>`<tr><td>${a.parcel}</td><td>${esc(a.who)}</td><td class="r">${Math.round(a.sh*100)}%</td><td class="r">${money(a.amt)}</td></tr>`).join('')}</tbody></table><span class="mut sm">When a benefiting parcel connects later, it pays its share, which goes back to the builder for the term of the agreement.</span></div>`:''}
+  </div>
+  <div class="two"><div class="card"><h4>Documents <em>standard names, stored in S3</em></h4><ul class="plain">${p.docs.map((d,k)=>`<li><span>${esc(d.n)}${d.exp?` <span class="${d.exp<NOW?'bad':'mut'} sm">${d.exp<NOW?'expired':'expires'} ${fmt(d.exp)}</span>`:''}<br><span class="mut sm">${esc(d.file)}</span></span>${closed(p)?'':`<button class="lnk" data-del="${k}">Delete</button>`}</li>`).join('')||'<li class="mut">None yet</li>'}</ul><div class="row">${!p.added.ins&&!closed(p)?btn('addDoc','Add insurance certificate (expires in 1 year)','sm'):''}</div></div>
+  <div class="card"><h4>Contacts</h4><ul class="plain">${p.contacts.map((c,k)=>`<li><span><b>${esc(c.name)}</b> &middot; ${esc(c.type)}<br><span class="mut sm">${esc(c.org)} &middot; ${esc(c.email)} &middot; ${esc(c.phone)}<br>${esc(c.mail)}</span></span>${k>0&&!closed(p)?`<button class="lnk" data-dc="${k}">Remove</button>`:''}</li>`).join('')}</ul><div class="row">${!p.added.con&&!closed(p)?btn('addCon','Add inspector contact','sm'):''}</div></div></div>
+  <div class="two"><div class="card"><h4>Invoices</h4><ul class="plain">${inv.map(i=>`<li><span><b>${i.no}</b> ${money(i.total)} <span class="pill ${i.status.replace(/[ ,]/g,'')}">${i.status}</span>${i.due?` <span class="mut sm">due ${fmt(i.due)}</span>`:''}${i.refunds.map(r=>`<br><span class="mut sm">Refund ${money(r.amt)}: ${esc(r.why)}</span>`).join('')}</span></li>`).join('')||'<li class="mut">None</li>'}</ul></div>
+  <div class="card"><h4>Comments and requests</h4><ul class="plain">${p.comments.map(c=>`<li><span>${esc(c.text)}<br><span class="mut sm">${fmt(c.at)} &middot; ${esc(c.who)}${c.cust?' &middot; visible to customer':''}</span></span></li>`).join('')||'<li class="mut">None</li>'}</ul></div></div>
+  <div class="card" id="hcard"><h4>History <em>every change: who, when, which system</em></h4><ul class="hist">${p.history.map(h=>`<li><span class="mut sm">${fmt(h.at)} &middot; ${esc(h.who)}</span>${esc(h.text)}</li>`).join('')}</ul></div>`;
+  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=()=>{const r=f();if(r)toast(r,true);renderAll();};};
+  on('adv',()=>complete(p));
+  on('est',()=>{issueInvoice(p);tab('inv');});
+  on('res',()=>{p.results={stat:74,resid:59,flow:1350};hist(p,'Flow test results entered: static 74 psi, residual 59 psi, 1,350 gpm; report sent',p.staff);evt('Email','out',`Flow test report for ${p.id} sent to ${p.cust}`,p.id);});
+  on('alloc',()=>allocate(p));
+  on('rb',()=>restartReview(p));
+  on('req',()=>{if(p.comments.some(c=>c.cust&&!c.answered))return 'A request is already open: waiting for the customer to answer in the portal.';const c={text:REQTXT[p.type],who:p.staff,at:new Date(NOW),cust:true};p.comments.unshift(c);hist(p,'Information requested from customer',p.staff);evt('Email','out',`${p.cust} asked: ${c.text}`,p.id);});
+  on('can',()=>cancelProject(p));
+  on('rcv',()=>uploadMissing(p,p.staff));
+  on('addDoc',()=>{p.added.ins=1;addDoc(p,'Certificate of insurance (renewal)',addDays(NOW,365),p.staff);hist(p,'Document added: Certificate of insurance (renewal), expires in 1 year',p.staff);});
+  on('addCon',()=>{p.added.con=1;p.contacts.push({name:'K. Alvarez',type:'SPU inspector',org:'Seattle Public Utilities',email:'k.alvarez@spu.example',phone:'(206) 555-0142',mail:'700 5th Ave, Seattle WA'});hist(p,'Contact added: K. Alvarez (SPU inspector)',p.staff);});
+  $$('[data-del]',el).forEach(b=>b.onclick=()=>{const d=p.docs.splice(+b.dataset.del,1)[0];hist(p,'Document deleted: '+d.n,p.staff);checkMissing(p);if(p.missing.length)hist(p,'Now missing: '+p.missing.join(', '),'Business rule');renderAll();});
+  $$('[data-dc]',el).forEach(b=>b.onclick=()=>{const c=p.contacts.splice(+b.dataset.dc,1)[0];if(c.type==='SPU inspector')p.added.con=0;hist(p,'Contact removed: '+c.name,p.staff);renderAll();});
+}
+function renderInv(){
+  $('#sched').innerHTML=Object.entries(SCHED).map(([k,v])=>`<option value="${k}" ${k===CUR_SCHED?'selected':''}>${esc(v.label)}</option>`).join('');
+  const el=$('#invl');
+  el.innerHTML=INV.slice().reverse().map(i=>{const p=proj(i.pid);return `<div class="card inv"><div class="dh"><div><b>${i.no}</b> &middot; <a href="#" data-open="${p.id}">${esc(p.id)}</a> ${esc(TYPES[p.type].name)}<div class="mut sm">${esc(p.cust)} &middot; ${SCHED[i.sched].label} &middot; ${i.issued?`sent ${fmt(i.issued)} &middot; expires ${fmt(i.due)}`:'30-day expiry starts when sent'}</div></div><span class="pill ${i.status.replace(/[ ,]/g,'')}">${i.status}</span></div>
+  <table><tbody>${i.lines.map(l=>`<tr><td>${esc(l.d)}</td><td class="r">${money(l.a)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="r"><b>${money(i.total)}</b></td></tr>${i.payments.map(x=>`<tr><td class="mut">Paid ${fmt(x.at)} (${x.how})</td><td class="r mut">${money(-x.amt)}</td></tr>`).join('')}${i.refunds.map(x=>`<tr><td class="mut">Refunded ${fmt(x.at)}: ${esc(x.why)}</td><td class="r mut">${money(x.amt)}</td></tr>`).join('')}</tbody></table>
+  <div class="row">${i.status==='Pending approval'?`<button class="btn pri" data-ap="${i.no}">Supervisor approves and sends</button><button class="btn" data-vd="${i.no}">Void</button>`:''}${i.status==='Sent'?`<button class="btn pri" data-pay="${i.no}">Payment posts (PeopleSoft)</button><button class="btn" data-kub="${i.no}">Customer pays online (Kubra)</button>`:''}${i.status==='Expired'&&!closed(p)&&!INV.some(x=>x.pid===p.id&&['Pending approval','Sent'].includes(x.status))?`<button class="btn" data-re="${i.no}">New estimate</button>`:''}</div></div>`;}).join('')||'<div class="empty">No invoices yet.</div>';
+  const f=(a,fn)=>$$(`[data-${a}]`,el).forEach(b=>b.onclick=e=>{e.preventDefault();const r=fn(b.dataset[a]);if(r)toast(r,true);renderAll();});
+  f('ap',n=>approveInvoice(INV.find(i=>i.no===n)));
+  f('vd',n=>{const i=INV.find(x=>x.no===n);i.status='Void';hist(proj(i.pid),`Invoice ${i.no} voided`,STAFF.sup);});
+  f('pay',n=>postPayment(INV.find(i=>i.no===n),'PeopleSoft'));
+  f('kub',n=>postPayment(INV.find(i=>i.no===n),'Kubra'));
+  f('re',n=>{const i=INV.find(x=>x.no===n);issueInvoice(proj(i.pid));});
+  f('open',id=>{SEL=id;tab('proj');});
+}
+function stageGroup(p){const s=stepOf(p);if(s.est||s.pay)return 'Estimate and payment';if(s.out==='Maximo'||/Inspection|Test|Meter|Permit|Deposit/.test(s.n))return 'Field work';if(/sign|Record/i.test(s.n))return 'Signatures and recording';if(/review|Benefit|allocation/i.test(s.n))return 'Review';return 'Intake and documents';}
+function renderDash(){
+  const open=P.filter(p=>!closed(p));
+  const pend=INV.filter(i=>['Sent','Pending approval'].includes(i.status)), exp=INV.filter(i=>i.status==='Expired'), docs=open.filter(p=>p.docs.some(d=>d.exp&&d.exp<NOW));
+  $('#kAct').textContent=open.length;$('#kPend').textContent=pend.length;$('#kExp').textContent=exp.length;$('#kDoc').textContent=docs.length;
+  const by={};open.forEach(p=>{const n=stageGroup(p);by[n]=(by[n]||0)+1;});const max=Math.max(1,...Object.values(by));
+  $('#bystage').innerHTML=['Intake and documents','Review','Estimate and payment','Field work','Signatures and recording'].map(k=>`<div class="bar"><span>${k}</span><i style="width:${100*(by[k]||0)/max}%"></i><b>${by[k]||0}</b></div>`).join('');
+  const out=INV.filter(i=>i.status==='Sent').reduce((s,i)=>s+i.total,0), paid=INV.reduce((s,i)=>s+i.payments.reduce((a,x)=>a+x.amt,0),0), ref=INV.reduce((s,i)=>s+i.refunds.reduce((a,x)=>a+x.amt,0),0);
+  $('#money').innerHTML=`<div><b>${money(paid-ref)}</b><span>collected, net of refunds</span></div><div><b>${money(out)}</b><span>invoiced, not yet paid</span></div><div><b>${money(exp.reduce((s,i)=>s+i.total,0))}</b><span>expired unpaid</span></div>`;
+  $('#attn').innerHTML=open.filter(p=>flags(p).length).map(p=>`<li class="blk"><a href="#" data-open="${p.id}">${p.id}</a> ${esc(TYPES[p.type].name)}, ${esc(p.addr)}: <span class="mut">${flags(p).join('; ').toLowerCase()}</span></li>`).join('')||'<li class="mut">Nothing needs attention.</li>';
+  $$('#attn [data-open]').forEach(a=>a.onclick=e=>{e.preventDefault();SEL=a.dataset.open;tab('proj');renderAll();});
+}
+function csvExport(){const rows=[['Project','Type','Address','Parcel','Customer','Stage','Status','Assigned','Opened','Unpaid invoiced']].concat(P.map(p=>[p.id,TYPES[p.type].name,p.addr,p.parcel,p.cust,stageName(p),p.status,p.staff,fmt(p.created),INV.filter(i=>i.pid===p.id&&i.status==='Sent').reduce((s,i)=>s+i.total,0)]));const c=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='dso-projects.csv';document.body.appendChild(a);a.click();a.remove();}
+const SYSTEMS=[['PeopleSoft Financials','6.1','Required','Receivable created when an invoice is sent; payments and refunds post back and move the project on'],['Oracle CC&B','6.2','Required','Service account requests after a tap is installed; hydrant meter usage billing'],['IBM Maximo','6.3','Required','Work orders created at field steps; work-complete comes back and moves the project on'],['Accela','6.4','Required','Hydrant use permits created and linked to the DSO project'],['AWS','6.5','Required','Runs in the City\u2019s AWS account; every file stored in S3 with standard names'],['Utiliview / ESRI','6.6','Optional','Latecomer benefit areas and parcel maps'],['Bluebeam Revu','6.7','Optional','Plan review sessions and markups; a new session for revised plans'],['SharePoint','6.8','Optional','Optional library view of each project folder for staff who work in SharePoint'],['Kubra payments','6.9','Optional','Online card and bank payments from the portal'],['Adobe Sign','6.10','Optional','Easements and latecomer agreements signed online'],['LARS (FlairSoft)','6.11','Optional','Land and rights check during easement title review']];
+function renderInt(){
+  $('#intl').innerHTML=SYSTEMS.map(([n,num,r,d])=>{const c=EVT.filter(e=>e.sys===n).length;return `<div class="card int"><b>${esc(n)}</b> <span class="pill ${r}">${num} ${r}</span><div class="mut sm">${esc(d)}</div><div class="sm">${c} message${c===1?'':'s'} this session</div></div>`;}).join('');
+  $('#evts').innerHTML=EVT.slice(0,40).map(e=>`<li><span class="mut sm">${fmt(e.at)} &middot; ${esc(e.sys)} ${e.dir==='in'?'&rarr; DSO Desk':'&larr; DSO Desk'} &middot; ${esc(e.pid)}</span>${esc(e.text)}</li>`).join('')||'<li class="mut">Integration messages appear here as projects move. Open a project and move it forward, or replay the story.</li>';
+}
+function renderPortal(){
+  const p=PORTAL&&proj(PORTAL); const el=$('#pstatus');
+  if(!p){el.innerHTML='<div class="card"><h4>What the customer sees</h4><p class="mut">After submitting, the customer follows the project here: status, milestones, assigned staff, requests, documents and invoices to pay.</p></div>';return;}
+  const steps=TYPES[p.type].steps, inv=INV.filter(i=>i.pid===p.id&&i.status==='Sent');
+  el.innerHTML=`<div class="card" id="pcard"><h4>Your application ${p.id}</h4><p>${esc(TYPES[p.type].name)} at ${esc(p.addr)}<br>Status: <b>${esc(stageName(p))}</b> &middot; Your contact: ${esc(p.staff)}</p>
+  <ol class="steps">${steps.map((s,i)=>`<li class="${i<p.stage||closed(p)?'done':(i===p.stage?'cur':'')}"><span>${i+1}</span>${esc(s.n)}</li>`).join('')}</ol>
+  ${p.missing.length?`<div class="warnbox">We need: <b>${esc(p.missing.join(', '))}</b>. <button class="btn sm pri" id="pup">Upload ${esc(p.missing.join(', '))}</button></div>`:'<p class="mut sm">All required documents received.</p>'}
+  ${p.comments.filter(c=>c.cust&&!c.answered).map((c,k)=>`<div class="warnbox">Question from ${esc(c.who)}: ${esc(c.text)} <button class="btn sm" data-ans="${p.comments.indexOf(c)}">Send answer</button></div>`).join('')}
+  ${inv.map(i=>`<div class="okbox">Invoice ${i.no}: <b>${money(i.total)}</b>, pay by ${fmt(i.due)}. <button class="btn sm pri" data-ppay="${i.no}">Pay online</button></div>`).join('')}
+  <h4>Your documents</h4><ul class="plain">${p.docs.map(d=>`<li>${esc(d.n)}</li>`).join('')}</ul></div>`;
+  const u=$('#pup');if(u)u.onclick=()=>{uploadMissing(p,'Customer portal');renderAll();toast('Uploaded');};
+  $$('[data-ans]',el).forEach(b=>b.onclick=()=>{const c=p.comments[+b.dataset.ans];c.answered=1;p.comments.unshift({text:'Answer: '+ANSTXT[p.type],who:p.cust+' (customer)',at:new Date(NOW)});hist(p,'Customer answered a request in the portal','Customer portal');evt('Email','out',`${p.staff} notified: customer answered on ${p.id}`,p.id);renderAll();toast('Answer sent');});
+  $$('[data-ppay]',el).forEach(b=>b.onclick=()=>{const r=postPayment(INV.find(i=>i.no===b.dataset.ppay),'Kubra');if(r)toast(r,true);renderAll();});
+}
+const REQS=[
+ ['1.a','Online application by address or parcel, required fields and uploads','portal'],['1.b','Customer and project details captured, documents attached','portal'],['1.c','Repository of submitted documents for staff review','proj'],['1.d','Customer sees documents, status, milestones, assigned staff, requests, invoices','portal'],['1.e','Staff notified when an application arrives','int'],
+ ['2.a','Project records created online or by staff; staff can change any part','proj'],['2.b','Workflow start to finish for all nine application types, payments, linked records','proj'],['2.c','Reminders and notices: invoice expiring and expired, documents expiring','dash'],['2.d','Restart plan review after revised plans','proj'],['2.e','Documents stored with standard names, opened from the record','proj'],['2.f','Staff add, comment on and delete documents','proj'],['2.g','Documents linked to projects','proj'],['2.h','Business rules flag missing required documents and notify','proj'],['2.i','Expiry dates on documents','proj'],
+ ['3.a','Contacts with type, organization, address, email, phone','proj'],['3.b','Contacts linked to projects, messages and comments','proj'],['3.c','Staff add and remove contacts and messages','proj'],
+ ['4.a','Several fee schedules; fees assessed to build estimates','inv'],['4.b','Invoices: create, approve, void, expire, refund','inv'],['4.c','Payments by mail, at the counter (PeopleSoft) and online (Kubra), with history and refunds','inv'],['4.d','Supervisor approval before an invoice goes out','inv'],['4.e','Payment status moves the workflow automatically','int'],
+ ['5.a','Search and export (CSV here; Excel and PDF in the full system)','dash'],['5.b','Ready-made reports: flow test report, latecomer allocation, attention list','dash'],['5.c','Dashboard: active, pending, expired, money collected and owed','dash'],
+ ['6.1-6.11','All five required and six optional integrations, with a live message log','int']];
+function renderReq(){$('#reql').innerHTML=REQS.map(([n,t,where])=>`<li><b>${n}</b><span>${esc(t)}</span><button class="btn sm" data-go="${where}">Show me</button></li>`).join('');$$('#reql [data-go]').forEach(b=>b.onclick=()=>tab(b.dataset.go));}
+function tab(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));window.scrollTo(0,0);}
+
+function portalInit(){
+  $('#ptype').innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+  const docsFor=()=>{const t=TYPES[$('#ptype').value];$('#pdocs').innerHTML=t.docs.map((d,i)=>`<label><input type="checkbox" value="${esc(d)}" ${i===0?'checked':''}> ${esc(d)} <span class="mut sm">required</span></label>`).join('');};
+  $('#ptype').onchange=docsFor; docsFor();
+  $('#pform').onsubmit=e=>{e.preventDefault();if(storyRun&&window.__end)window.__end();const f={type:$('#ptype').value,addr:$('#paddr').value.trim()||'4512 Rainier Ave S',cust:$('#pcust').value.trim()||'Rainier Flats LLC',email:$('#pemail').value.trim()||undefined,parcel:$('#pparcel').value.trim()||undefined,docs:[...$$('#pdocs input:checked')].map(c=>c.value)};
+    const p=submitApp(f);SEL=p.id;PORTAL=p.id;renderAll();toast('Application '+p.id+' submitted');$('#pstatus').scrollIntoView({behavior:'smooth'});};
+  $('#sched').onchange=e=>{CUR_SCHED=e.target.value;renderAll();toast('New estimates now use the '+SCHED[CUR_SCHED].label);};
+}
+
+/* ---------- intro story: one project clicked through on screen ---------- */
+let storyRun=false,NAV=null,SP=null,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(()=>{if(storyRun)f();},ms));
+const hl=sel=>{$$('.hl').forEach(e=>e.classList.remove('hl'));const e=sel&&$(sel);if(e){e.classList.add('hl');e.scrollIntoView({block:'center',behavior:'smooth'});}};
+const STORY=[
+ {t:'Seattle Public Utilities\u2019 Development Services Office runs nine kinds of water projects from a 2014 Access database: no portal, invoices that never expire, no link to billing or work orders. Here a builder applies for a new water tap.',
+  run(){tab('portal');$('#ptype').value='tap';$('#ptype').onchange();$('#paddr').value='4512 Rainier Ave S';$('#pcust').value='Rainier Flats LLC';hl('#pform');}},
+ {t:'Submitting creates the project, matches the parcel, assigns an engineer, emails staff, and flags the missing water availability certificate.',
+  run(){SP=submitApp({type:'tap',addr:'4512 Rainier Ave S',cust:'Rainier Flats LLC',docs:['Site plan']});SEL=SP.id;PORTAL=SP.id;tab('proj');renderAll();hl('#miss');}},
+ {t:'The customer sees what is missing in the portal and uploads it. The engineer is notified and finishes the completeness review.',
+  run(){NOW=addDays(NOW,1);tab('portal');renderAll();hl('#pup');later(()=>{step2();renderAll();hl('#pcard');},1000);},fin(){step2();}},
+ {t:'The estimate is built from the 2027 fee schedule and goes to the supervisor. Approval emails the invoice and starts a 30-day expiry clock.',
+  run(){NOW=addDays(NOW,1);const i=issueInvoice(SP,STAFF.eng);tab('inv');renderAll();hl('[data-ap]');later(()=>{approveInvoice(i);renderAll();hl('#invl .inv');},1200);},fin(){const i=INV.find(x=>x.pid===SP.id&&x.status==='Pending approval');if(i)approveInvoice(i);}},
+ {t:'PeopleSoft posts the payment. The project moves on by itself and a Maximo work order is created. Nobody has to go and check.',
+  run(){NOW=addDays(NOW,5);postPayment(INV.find(x=>x.pid===SP.id&&x.status==='Sent'),'PeopleSoft');tab('int');renderAll();hl('#evts');}},
+ {t:'Thirty nights of rules run: reminders go out, unpaid invoices expire and send their projects back for a new estimate, and expiring documents are flagged.',
+  run(){runNight(30);tab('dash');renderAll();hl('#attn');}},
+ {t:'Every change is in the project history: who did it, when, and which system. That is the audit trail the Office needs. Your turn.',
+  run(){SEL=SP.id;tab('proj');renderAll();hl('#hcard');if(innerWidth<760)setTimeout(()=>$('#dcard').scrollIntoView({block:'start'}),400);}}
+];
+function step2(){if(SP.missing.length){uploadMissing(SP,'Customer portal');complete(SP,STAFF.eng);complete(SP,STAFF.eng);}}
+function story(){
+  if(NAV){NAV.destroy();NAV=null;}$('#capnav').innerHTML='';
+  resetAll(); $('#cap').classList.add('on');document.body.classList.add('story');storyRun=true;let done=-1;
+  const clear=()=>{timers.forEach(clearTimeout);timers=[];};
+  const play=i=>{$('#capt').textContent=STORY[i].t;NAV.at(i);later(()=>NAV&&NAV.done(),1400);};
+  const runTo=i=>{if(i<=done){clear();resetAll();done=-1;}clear();if(done>=0&&STORY[done].fin)STORY[done].fin();while(done<i-1){done++;STORY[done].run();clear();if(STORY[done].fin)STORY[done].fin();}done=i;STORY[i].run();};
+  NAV=StepNav({mount:$('#capnav'),count:STORY.length,theme:'light',accent:'#f0b45a',lastLabel:'Try it yourself',skipButton:true,text:i=>STORY[i].t,
+    go(i){runTo(i);play(i);},finish(){end();},skip(){end();}});
+  function end(){clear();if(NAV){NAV.destroy();NAV=null;}if(done>=0&&STORY[done].fin)STORY[done].fin();$('#capnav').innerHTML='';$('#cap').classList.remove('on');document.body.classList.remove('story');storyRun=false;hl(null);if(SP)SEL=SP.id;tab('proj');renderAll();}
+  window.__end=end; done=0; STORY[0].run(); play(0);
+}
+function resetAll(){NOW=new Date(BASE);seed();SEL=P[0].id;PORTAL=null;SP=null;$('#q').value='';renderAll();}
+window.addEventListener('DOMContentLoaded',()=>{
+  $$('.tabs button').forEach(b=>b.onclick=()=>{if(storyRun&&window.__end)window.__end();tab(b.dataset.t);});
+  $('#replay').onclick=story; $('#q').oninput=renderList; $('#csv').onclick=csvExport;
+  $('#night').onclick=()=>{if(storyRun&&window.__end)window.__end();const r=runNight(1);renderAll();toast(`Nightly rules for ${fmt(NOW)}: ${r.exp} expired, ${r.soon} reminders, ${r.docs} document notices`);};
+  $('#night30').onclick=()=>{const r=runNight(30);renderAll();toast(`30 nights run: ${r.exp} invoices expired, ${r.soon} reminders, ${r.docs} document notices`);};
+  portalInit(); renderReq(); resetAll();
+  const ld=$('#ld');if(ld){ld.classList.add('off');setTimeout(()=>ld.remove(),400);}
+  if(/nointro/.test(location.search))tab('proj');else story();
+});
+window.__dso={get P(){return P},get INV(){return INV},get EVT(){return EVT},TYPES,submitApp,uploadMissing,complete,canComplete,issueInvoice,approveInvoice,postPayment,runNight,restartReview,cancelProject,allocate,resetAll,stepOf,get NOW(){return NOW},set NOW(v){NOW=v}};
+})();
+</script>
+</body>
+</html>
