@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EnrollPath: Online Engineering Enrollment Console (prototype)</title>
+<style>
+:root{--ink:#14213d;--mut:#5b6476;--bg:#f4f6fb;--card:#fff;--line:#e2e6ef;--a:#0b5fff;--b:#00a37a;--c:#f29f05;--d:#d64545;--blue2:#e8f0ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:12px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header b{font-size:17px;letter-spacing:.2px}header .tag{font-size:12px;background:#ffffff22;padding:3px 8px;border-radius:10px}
+header .sp{flex:1}header button{background:#ffffff1a;color:#fff;border:1px solid #ffffff44;border-radius:6px;padding:6px 10px;cursor:pointer}
+nav{display:flex;gap:4px;padding:0 22px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;padding:13px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--ink);border-color:var(--a);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:2fr 1fr}
+@media(max-width:860px){.g4,.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin:0 0 10px;font-size:15px}.kpi .v{font-size:26px;font-weight:700}.kpi .l{color:var(--mut);font-size:13px}
+.note{font-size:12px;color:var(--mut)}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+.bar{height:10px;background:var(--blue2);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--a)}
+.pill{display:inline-block;padding:2px 8px;border-radius:9px;font-size:12px;background:var(--blue2);color:var(--a)}.pill.g{background:#e3f6ef;color:var(--b)}.pill.o{background:#fff3dc;color:#a86b00}.pill.r{background:#fde8e8;color:var(--d)}
+select,input[type=range]{font:inherit}select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.funnel{display:flex;flex-direction:column;gap:8px}.fs{display:grid;grid-template-columns:170px 1fr 90px;align-items:center;gap:10px}.fs .b{height:30px;background:linear-gradient(90deg,var(--a),#5b8cff);border-radius:5px;color:#fff;font-size:13px;display:flex;align-items:center;padding-left:8px;min-width:36px}
+.tl{border-left:3px solid var(--line);margin-left:8px;padding-left:16px}.tl .st{position:relative;margin-bottom:14px}.tl .st:before{content:"";position:absolute;left:-24px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--a);border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.msg{background:#f8fafd;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap}
+.who{font-size:12px;color:var(--mut);margin-bottom:4px}
+.btn{background:var(--a);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}.btn.s{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#intro{position:fixed;inset:0;background:#0d1730f2;color:#fff;display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}
+#intro .box{max-width:760px;width:100%}#intro .scene{background:#ffffff10;border:1px solid #ffffff2a;border-radius:12px;padding:22px;min-height:250px}
+#intro .cap{font-size:18px;line-height:1.5;margin:16px 0}#intro .step{font-size:12px;opacity:.7;letter-spacing:.5px;text-transform:uppercase}
+#intro .ctl{display:flex;gap:10px;justify-content:space-between;align-items:center}#intro button{border-radius:6px;padding:9px 16px;font:inherit;cursor:pointer;border:1px solid #ffffff55;background:none;color:#fff}#intro button.n{background:#fff;color:var(--ink);border:0;font-weight:600}
+.persona{display:flex;gap:14px;align-items:center}.av{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#5b8cff,#00a37a);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.mini{display:flex;gap:6px;margin-top:12px}.mini span{flex:1;padding:8px;border-radius:6px;background:#ffffff14;font-size:12px;text-align:center}.mini span.on{background:#0b5fff}
+.hide,#intro.hide{display:none}
+</style></head><body>
+<div id="intro"><div class="box">
+ <div class="step" id="iStep">Step 1 of 6</div>
+ <div class="scene" id="iScene"></div>
+ <div class="ctl"><button id="iSkip">Skip intro</button><div class="row"><button id="iBack">Back</button><button class="n" id="iNext">Next</button></div></div>
+</div></div>
+
+<header><b>EnrollPath</b><span class="tag">Prototype for TAMUK RFP 3169 · sample data only</span><span class="sp"></span><button onclick="openIntro()">Replay story</button></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+
+<script>
+const PROGS=[
+ {k:"IM",n:"MS Industrial Management",jobs:1840,comp:14,tu:13200,inq:520},
+ {k:"IE",n:"MS Industrial Engineering",jobs:2310,comp:22,tu:16800,inq:610},
+ {k:"EV",n:"MS Environmental Engineering",jobs:1290,comp:17,tu:15900,inq:340},
+ {k:"CS",n:"MS Computer Science",jobs:6120,comp:61,tu:17400,inq:1450},
+ {k:"CM",n:"BS Construction Management (proposed)",jobs:2780,comp:19,tu:24800,inq:410}];
+const STAGES=["Inquiry","Started application","Submitted application","Admitted","Enrolled","Past census (fee earned)","Enrolled term 2"];
+const RATES={cons:[1,.34,.21,.15,.11,.10,.085],mod:[1,.40,.27,.20,.155,.145,.125],high:[1,.46,.33,.25,.20,.19,.17]};
+const FEE=595;
+let tab="Overview",scen="mod",prog="ALL";
+const T=["Overview","Market demand","Enrollment funnel","Student outreach","Attribution & pricing","Data & security"];
+function nav(){document.getElementById('nav').innerHTML=T.map(t=>`<button class="${t==tab?'on':''}" onclick="go('${t}')">${t}</button>`).join('')}
+function go(t){tab=t;nav();render()}
+function fmt(n){return n.toLocaleString('en-US')}
+function totInq(){return prog=="ALL"?PROGS.reduce((a,p)=>a+p.inq,0):PROGS.find(p=>p.k==prog).inq}
+function funnel(){const n=totInq();return RATES[scen].map(r=>Math.round(n*r))}
+function sel(){return `<div class="row"><label>Program <select onchange="prog=this.value;render()"><option value="ALL">All online programs</option>${PROGS.map(p=>`<option value="${p.k}" ${p.k==prog?'selected':''}>${p.n}</option>`).join('')}</select></label>
+<label>Scenario <select onchange="scen=this.value;render()"><option value="cons" ${scen=='cons'?'selected':''}>Conservative</option><option value="mod" ${scen=='mod'?'selected':''}>Moderate</option><option value="high" ${scen=='high'?'selected':''}>High</option></select></label></div>`}
+function render(){const a=document.getElementById('app');const f=funnel();
+if(tab=="Overview"){a.innerHTML=`${sel()}<br><div class="grid g4">
+<div class="card kpi"><div class="l">Qualified inquiries (yr 1)</div><div class="v">${fmt(f[0])}</div></div>
+<div class="card kpi"><div class="l">New students past census</div><div class="v">${fmt(f[5])}</div></div>
+<div class="card kpi"><div class="l">Inquiry → enrolled</div><div class="v">${(f[4]/f[0]*100).toFixed(1)}%</div></div>
+<div class="card kpi"><div class="l">Cost per enrolled student</div><div class="v">$${FEE}</div><div class="note">per term, only after census</div></div></div><br>
+<div class="grid g3"><div class="card"><h3>This week's actions</h3><table><tr><th>Item</th><th>Owner</th><th>Status</th></tr>
+<tr><td>14 applicants missing transcripts (IE, CS)</td><td>EnrollPath coach</td><td><span class="pill o">Reminders sent</span></td></tr>
+<tr><td>Spring census in 9 days: 6 admits not registered</td><td>EnrollPath coach</td><td><span class="pill r">Call today</span></td></tr>
+<tr><td>New landing page: MS Environmental Engineering</td><td>TAMUK Marketing</td><td><span class="pill">Awaiting approval</span></td></tr>
+<tr><td>Employer-sponsored cohort: Gulf Coast refinery group</td><td>EnrollPath + Dept chair</td><td><span class="pill g">Info session booked</span></td></tr>
+<tr><td>3 term-1 students inactive in LMS 10+ days</td><td>Advisor (TAMUK) alerted</td><td><span class="pill o">Advisor notified</span></td></tr></table></div>
+<div class="card"><h3>What TAMUK keeps</h3><div class="note" style="font-size:13.5px">Curriculum, faculty, admissions decisions, advising, tuition, brand approval and all student data stay with TAMUK. EnrollPath runs the marketing, the outreach and the numbers, and every message template is approved by TAMUK before use.</div></div></div>`}
+else if(tab=="Market demand"){a.innerHTML=`<div class="card"><h3>Program demand and competition (illustrative sample figures; Phase 1 replaces these with sourced labor-market and competitor data)</h3>
+<table><tr><th>Program</th><th>Job postings asking for this degree, TX + national remote (sample)</th><th>Competing online programs</th><th>Competitor median tuition</th><th>Fit for working adults</th></tr>
+${PROGS.map(p=>{const mx=6120;const fit=p.comp<20?'<span class="pill g">Open lane</span>':p.comp<40?'<span class="pill o">Contested</span>':'<span class="pill r">Crowded</span>';return `<tr><td>${p.n}</td><td><div class="bar"><i style="width:${p.jobs/mx*100}%"></i></div>${fmt(p.jobs)}</td><td>${p.comp}</td><td>$${fmt(p.tu)}</td><td>${fit}</td></tr>`}).join('')}</table>
+<p class="note">Reading: Industrial Management and Environmental Engineering face fewer online competitors, so they are the first campaign priority. Computer Science has the most demand but is crowded, so we target employer-sponsored and South Texas professionals instead of national search ads.</p></div><br>
+<div class="grid g2"><div class="card"><h3>Persona: the working process engineer</h3><p>Age 27-40, BS in chemical or mechanical engineering, works shifts at a Gulf Coast plant. Wants a master's for a supervisor role. Needs part-time, fully online, and employer tuition help. Decides in 3-6 weeks; drops off if nobody answers within a day.</p><span class="pill">Channels: LinkedIn, employer HR, Google search</span></div>
+<div class="card"><h3>Persona: the career-changer into construction</h3><p>Age 24-45, associate degree or military training, already on job sites. Wants the proposed BS Construction Management to move into project roles. Price-sensitive, mobile-first, often a first-generation student.</p><span class="pill">Channels: Meta, YouTube, community colleges, military transition offices</span></div></div>`}
+else if(tab=="Enrollment funnel"){const mx=f[0];a.innerHTML=`${sel()}<br><div class="card"><h3>Year-1 funnel, ${prog=="ALL"?"all programs":PROGS.find(p=>p.k==prog).n}</h3><div class="funnel">
+${STAGES.map((s,i)=>`<div class="fs"><div>${s}</div><div><div class="b" style="width:${Math.max(4,f[i]/mx*100)}%">${fmt(f[i])}</div></div><div class="note">${i?((f[i]/f[i-1])*100).toFixed(0)+'% of prior':''}</div></div>`).join('')}</div>
+<p class="note">Rates are sample planning figures. In the live system every stage is counted from TAMUK's CRM and SIS records, and the dashboard refreshes daily.</p></div><br>
+<div class="card"><h3>Where students drop off and what we do about it</h3><table><tr><th>Drop-off</th><th>Action</th><th>Timing</th></tr>
+<tr><td>Started but did not submit</td><td>Coach text and email with the exact missing items list</td><td>24 h, 72 h, 7 days</td></tr>
+<tr><td>Admitted but not registered</td><td>Phone call, help with course selection (with the TAMUK advisor) and payment plan explainer</td><td>Within 2 days of admit</td></tr>
+<tr><td>Registered but no LMS login by week 1</td><td>Welcome call plus a flag to the TAMUK advisor</td><td>Day 3 of term</td></tr></table></div>`}
+else if(tab=="Student outreach"){a.innerHTML=`<div class="grid g2"><div class="card"><h3>One student's journey (sample)</h3><div class="tl">
+<div class="st"><b>Day 0</b>: Maria fills in the MS Industrial Engineering form from a LinkedIn ad.</div>
+<div class="st"><b>Within 15 min</b>: confirmation email and text with the program page and a call booking link.</div>
+<div class="st"><b>Day 1</b>: 12-minute call with an enrollment coach; employer tuition letter template sent.</div>
+<div class="st"><b>Day 6</b>: application started; missing transcript reminder.</div>
+<div class="st"><b>Day 19</b>: admitted by TAMUK; coach helps her register for 2 courses.</div>
+<div class="st"><b>Census day</b>: still enrolled. This is the only point a fee is earned.</div>
+<div class="st"><b>Mid-term</b>: satisfaction pulse survey; results go to the program chair.</div></div></div>
+<div class="card"><h3>Message samples (redacted, pending TAMUK approval)</h3>
+<div class="who">Inquiry follow-up · email</div><div class="msg">Hi [First name], thanks for asking about the online MS in Industrial Engineering at Texas A&amp;M University-Kingsville. The program is fully online and built around working professionals. Want a 10-minute call this week? Pick a time: [link]</div><br>
+<div class="who">Missing materials · text</div><div class="msg">[First name], your TAMUK application is almost done. We still need: official transcript from [School]. Here is how to send it: [link]. Reply here with any questions.</div><br>
+<div class="who">Registration reminder · email</div><div class="msg">Congratulations on your admission, [First name]. Spring classes start [date]. Your advisor [Advisor name] recommends [Course 1] and [Course 2]. Register here: [link]. Need help? Reply or call [phone].</div><br>
+<div class="who">Satisfaction survey · email</div><div class="msg">Quick check-in: how is your first term going? 3 questions, under a minute: [link]. Your answers go to the program team, not your grades.</div></div></div>`}
+else if(tab=="Attribution & pricing"){const sc={cons:[28,52,74,90,102],mod:[46,88,124,150,168],high:[70,135,190,232,262]};
+const rows=Object.entries(sc).map(([k,v])=>{const terms=v.map(x=>x*2.4);const fee=terms.map(t=>t*FEE);const tot=fee.reduce((a,b)=>a+b,0);return `<tr><td>${{cons:'Conservative',mod:'Moderate',high:'High'}[k]}</td>${fee.map(x=>`<td>$${fmt(Math.round(x))}</td>`).join('')}<td><b>$${fmt(Math.round(tot))}</b></td></tr>`}).join('');
+a.innerHTML=`<div class="card"><h3>Who counts as "our" student</h3><table><tr><th>Student</th><th>Fee?</th><th>Rule</th></tr>
+<tr><td>New student whose first recorded inquiry came through an EnrollPath campaign or coach</td><td><span class="pill g">Yes</span></td><td>Tracked source code on the inquiry in TAMUK's CRM</td></tr>
+<tr><td>Student already enrolled or who applied before the contract start</td><td><span class="pill r">No</span></td><td>Excluded by start-date check</td></tr>
+<tr><td>Student TAMUK recruited on its own (walk-in, direct, faculty referral)</td><td><span class="pill r">No</span></td><td>No EnrollPath source code</td></tr>
+<tr><td>Returning student after a break of 2+ terms</td><td><span class="pill r">No</span></td><td>Counts as TAMUK's</td></tr>
+<tr><td>Attributed student in later terms</td><td><span class="pill g">Yes</span></td><td>Same flat fee each term they stay past census</td></tr></table>
+<p class="note">TAMUK can audit every billed student against its own SIS export. Disputed students are not billed.</p></div><br>
+<div class="card"><h3>Five-year cost to TAMUK by scenario (sample enrollment, $${FEE} per attributed student per term past census, 2.4 terms per year)</h3>
+<table><tr><th>Scenario</th><th>Y1</th><th>Y2</th><th>Y3</th><th>Y4</th><th>Y5</th><th>5-yr total</th></tr>${rows}</table>
+<p class="note">No setup fee, no ad-spend markup, no minimums, no escalation. Kalimba funds the campaigns.</p></div>`}
+else {a.innerHTML=`<div class="grid g2"><div class="card"><h3>Data flow</h3><table><tr><th>Step</th><th>How</th></tr>
+<tr><td>Inquiry forms</td><td>Hosted on TAMUK-approved pages; data goes straight into TAMUK's CRM</td></tr>
+<tr><td>CRM / SIS</td><td>Read-only status feed (applied, admitted, registered, census) via TAMUK's approved export or API</td></tr>
+<tr><td>Messaging</td><td>Email and text through TAMUK-approved tools; opt-out honored everywhere</td></tr>
+<tr><td>Dashboards</td><td>Daily refresh; only counts and program-level data shown to anyone outside the enrollment team</td></tr></table></div>
+<div class="card"><h3>Privacy and security</h3><ul><li>FERPA: education records used only for the purposes TAMUK allows, under a written data-use agreement</li><li>TAMUK owns all institutional and student data; full export and deletion at contract end</li><li>Single sign-on and multi-factor login for every user</li><li>Hosted in U.S. data centers, encrypted in transit and at rest</li><li>Web pages built to WCAG 2.1 AA accessibility</li><li>TCPA and CAN-SPAM rules followed for texts and email</li></ul></div></div>`}
+}
+const STEPS=[
+ ()=>`<div class="persona"><div class="av">M</div><div><b>Meet Maria.</b> She is a process engineer at a plant near Corpus Christi.<br>She wants a master's degree she can finish while working shifts.</div></div><div class="cap">Every year thousands of people like Maria search for an online engineering degree. Most never hear of TAMUK's programs, and many who do give up halfway through the application.</div>`,
+ ()=>`<div class="cap"><b>Step 1: we find out where demand really is.</b> Before spending a dollar on ads, we size each program: job postings that ask for the degree, how many other universities offer it online, and what they charge.</div><div class="mini"><span class="on">Industrial Mgmt: open lane</span><span>Industrial Eng</span><span>Environmental: open lane</span><span>Computer Sci: crowded</span></div>`,
+ ()=>`<div class="cap"><b>Step 2: Maria sees an ad written for her.</b> Not a generic "Apply now", but a message about finishing a master's online while working, and employer tuition help. It leads to a program page TAMUK has approved.</div>`,
+ ()=>`<div class="cap"><b>Step 3: someone answers fast.</b> Within 15 minutes Maria gets a reply, and the next day a coach calls her. When her application stalls on a missing transcript, she gets a reminder with the exact steps.</div>`,
+ ()=>`<div class="cap"><b>Step 4: TAMUK stays in charge.</b> TAMUK decides admissions, advising, courses and tuition. We never touch those. We just make sure Maria gets to the starting line and stays there.</div>`,
+ ()=>`<div class="cap"><b>Step 5: TAMUK pays only for results.</b> A flat $${FEE} per term, and only for new students we brought in who are still enrolled after census day. No setup fee. The console below shows every number, every student counted and every message used.</div><div class="note" style="color:#cfd8ea">All data in this prototype is sample data.</div>`];
+let si=0;function show(){document.getElementById('iScene').innerHTML=STEPS[si]();document.getElementById('iStep').textContent=`Step ${si+1} of ${STEPS.length}`;document.getElementById('iBack').style.visibility=si?'visible':'hidden';document.getElementById('iNext').textContent=si==STEPS.length-1?'Open the console':'Next'}
+function openIntro(){si=0;document.getElementById('intro').classList.remove('hide');show()}
+function closeIntro(){document.getElementById('intro').classList.add('hide')}
+iNext.onclick=()=>{if(si<STEPS.length-1){si++;show()}else closeIntro()};iBack.onclick=()=>{if(si>0){si--;show()}};iSkip.onclick=closeIntro;
+const q=new URLSearchParams(location.search);if(q.has('nointro'))closeIntro();else show();if(q.get('tab'))tab=q.get('tab');
+nav();render();
+</script></body></html>
