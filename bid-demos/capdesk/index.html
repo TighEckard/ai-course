@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>CAP Desk | Shasta County Community Action planning and ROMA | Kalimba</title><style>
+:root{--ink:#14222c;--mut:#5a6873;--line:#d6dee4;--bg:#f5f2ea;--card:#fff;--pri:#6a3d2e;--acc:#d08a2a;--ok:#2e7d4f;--warn:#a5361f}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;padding-bottom:84px}
+#ld{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:99;transition:opacity .4s}#ld.off{opacity:0;pointer-events:none}
+header{background:linear-gradient(120deg,#4a2a20,#6a3d2e 55%,#9a5a32);color:#fff;padding:14px 18px 12px}header .t{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1180px;margin:0 auto}
+header h1{font-size:18px;margin:0}header p{margin:2px 0 0;font-size:12.5px;opacity:.85}.samp{font-size:11px;background:rgba(255,255,255,.16);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.hr{display:flex;gap:8px;align-items:center}#clock{font-size:12px;opacity:.9;white-space:nowrap}
+#replay,#night,#reset{font:inherit;font-size:13px;background:#fff;color:var(--pri);border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}#reset{background:rgba(255,255,255,.16);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:14px}
+.pane{display:none}.pane.on{display:block}
+.split{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:12px;align-items:start}
+#q{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+#plist{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 220px);overflow:auto}
+.prow{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:12px;padding:9px 11px;cursor:pointer;display:flex;flex-direction:column;gap:1px;color:var(--ink)}
+.prow.on{outline:2px solid var(--pri);background:#f3f9fb}.pid{font-size:11.5px;color:var(--mut);font-weight:700;letter-spacing:.02em}.prow .mut{font-size:12.5px}.stg{font-size:12.5px;color:var(--pri);font-weight:600}
+.flag{align-self:flex-start;font-size:11px;background:#fdecdf;color:#8a3d0b;border-radius:5px;padding:1px 6px;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.card h4{margin:0 0 8px;font-size:15px}.card h3{margin:2px 0;font-size:18px}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+ol.steps{list-style:none;margin:12px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px}ol.steps li{display:flex;align-items:center;gap:6px;font-size:12.5px;background:#f1f4f6;border-radius:20px;padding:4px 10px 4px 4px;color:var(--mut)}
+ol.steps li span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d6dee4;color:#fff;font-size:11px;font-weight:700}
+ol.steps li.done{color:var(--ok)}ol.steps li.done span{background:var(--ok)}ol.steps li.cur{background:#e2f0f5;color:var(--pri);font-weight:700}ol.steps li.cur span{background:var(--pri)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.warnbox{background:#fff6ec;border:1px solid #f0d2b4;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:13.5px}
+.mut{color:var(--mut)}.sm{font-size:12.5px}.bad{color:var(--warn);font-weight:600}.r{text-align:right}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.sm{font-size:13px;padding:7px 10px;min-height:36px}
+ul.plain,ul.hist,#evts{margin:0;padding:0;list-style:none}ul.plain li{padding:6px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+ul.hist li,#evts li{display:flex;flex-direction:column;padding:7px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.pill{border-radius:6px;padding:1px 7px;font-size:12px;background:#e6ebee;color:var(--ink);font-weight:600}.pill.Sent{background:#e2f0f5;color:var(--pri)}.pill.Paid{background:#e3f3e9;color:var(--ok)}.pill.Expired{background:#fbe6e1;color:var(--warn)}.pill.Pendingapproval{background:#fff0dd;color:#8a4b0b}.pill.Required{background:#0b5c7a;color:#fff}.pill.Optional{background:#e6ebee}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpis b{font-size:24px;display:block}.kpis span{font-size:12.5px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:230px 1fr 30px;gap:8px;align-items:center;font-size:13.5px;padding:4px 0}.bar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#0b5c7a,#2aa1b8)}.bar b{text-align:right}
+#intl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.card.int{margin:0}
+form label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}form input[type=text],form select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px}
+#pdocs label{font-weight:400;display:flex;gap:8px;align-items:center;margin:6px 0}#pdocs input{width:18px;height:18px}
+.okbox{background:#eef7f1;border:1px solid #c8e3d2;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:13.5px}.okbox table{margin-top:6px}
+.lnk{font:inherit;font-size:12.5px;background:none;border:0;color:var(--warn);cursor:pointer;padding:4px 6px}ul.plain li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+ul.plain li.blk{display:block}#attn a,#invl a{color:var(--pri);font-weight:700;text-decoration:none}
+.hl{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}.prow.cl{opacity:.65}.card h4 em{font-style:normal;font-weight:400;color:var(--mut);font-size:12.5px}ol.steps li em{font-style:normal;font-size:10.5px;background:#fff;border-radius:4px;padding:0 4px}
+#reql{list-style:none;margin:0;padding:0}#reql li{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}#sched{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+.empty{padding:16px;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:none;padding:10px 2px 12px;color:var(--mut);cursor:pointer;min-height:54px}.tabs button.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ok);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;transition:.25s;z-index:50;max-width:92vw;pointer-events:none}.toast.on{opacity:1;transform:translateX(-50%)}.toast.bad{background:var(--warn)}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(660px,94vw);background:#fff;border:2px solid var(--pri);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:none;z-index:30}#cap.on{display:block}#capt{font-size:16px;font-weight:600;margin:0 0 6px;text-align:center}
+body.story main{padding-bottom:220px}
+@media(max-width:760px){.kpis.k3{grid-template-columns:1fr}#reql li{grid-template-columns:52px 1fr}#reql li button{grid-column:2}#night{display:none}.split,.two{grid-template-columns:1fr}#plist{max-height:none}.kpis{grid-template-columns:1fr 1fr}.bar{grid-template-columns:130px 1fr 24px}header h1{font-size:16px}#cap{bottom:62px;padding:10px}#capt{font-size:15px}body.story main{padding-bottom:280px}.tabs button{font-size:10px;padding:10px 1px 12px;letter-spacing:-.01em}#clock{display:inline;font-size:11px}.samp{display:none}}
+
+th{background:#f3f1ea;text-align:left;font-size:12.5px;padding:6px 8px}tr.flagrow td{background:#fff3e2}
+.chk.fixed,.chk.allowable{border-left:5px solid var(--ok)}.chk.open{border-left:5px solid var(--acc)}.chk.returned,.chk.held{border-left:5px solid #8a6d3b}
+.pill.open{background:#fff0dd;color:#8a4b0b}.pill.fixed,.pill.allowable{background:#e3f3e9;color:var(--ok)}.pill.returned,.pill.held{background:#efe6d4;color:#6b5221}
+ul.iss{margin:8px 0;padding-left:18px;color:#8a3d0b;font-size:13.5px}.okline{color:var(--ok);font-size:13.5px;margin:8px 0}
+.mbar{display:block;height:8px;background:#ece8dc;border-radius:4px;min-width:60px}.mbar i{display:block;height:8px;border-radius:4px;background:var(--pri)}
+td.good{color:var(--ok);font-weight:700}#log{list-style:none;margin:0;padding:0}#log li{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid #eef0f3;font-size:13.5px}
+#audit{list-style:none;padding:0;margin:0}#audit li{padding:6px 0;border-bottom:1px solid #eef0f3;font-size:14px}#audit input{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.hookc{border-left:5px solid var(--acc)}.hk{font-size:22px;margin-top:2px}.hk .strike{text-decoration:line-through;color:#8a3d0b}.pubsw{display:block;font-size:13px;margin:-4px 0 10px}.pubsw input{width:17px;height:17px;vertical-align:-3px}.two{align-items:start}
+.btn:disabled{opacity:.45;cursor:not-allowed}.card.ready{border:2px solid var(--ok)}.tw{overflow-x:auto}
+@media(max-width:760px){table.rt thead{display:none}table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}table.rt tr{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:6px 8px;background:#fff}table.rt td{border:0;padding:2px 0;text-align:left!important}table.rt td::before{content:attr(data-l);display:inline-block;min-width:96px;font-size:11px;color:var(--mut);font-weight:600;margin-right:6px}table.rt td:first-child{font-weight:700;color:var(--pri)}table.rt td:first-child::before{display:none}#intake table.rt td:nth-child(2)::before{content:'Plan item'}#intake table.rt td:nth-child(3)::before{display:none}.hk{font-size:18px}}
+
+ol.roma{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}ol.roma li{display:flex;align-items:center;gap:6px;font-size:13px;background:#efe9e2;border-radius:20px;padding:4px 10px 4px 4px;color:var(--mut)}ol.roma li span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#cdbfb3;color:#fff;font-size:11px;font-weight:700}ol.roma li.done{color:var(--ok)}ol.roma li.done span{background:var(--ok)}ol.roma li.cur{background:#f6e3cf;color:var(--pri);font-weight:700}ol.roma li.cur span{background:var(--pri)}
+tr.pk td{background:#fbf1e4}.tg{width:80px;font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px;text-align:right}
+select.st{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line)}select.st.atrisk{background:#fdecdf}select.st.done{background:#e3f3e9}select.st.ontrack{background:#eef4fb}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.seat{font:inherit;width:calc(33% - 6px);margin:3px;min-height:56px;border-radius:10px;border:1px dashed #b9a99c;background:#fff;cursor:pointer}.seat.on{border:1px solid var(--pri);background:#f6ece5;font-weight:700}
+.sbar{display:grid;grid-template-columns:230px 1fr 50px 130px;gap:8px;align-items:center;padding:5px 0;font-size:13.5px}.sbar>i{display:block;height:10px;border-radius:5px;background:#ece5dc}.sbar>i>i{display:block;height:10px;border-radius:5px;background:var(--pri)}.okt{color:var(--ok);font-size:12.5px}
+#log{list-style:none;margin:0;padding:0}#log li{padding:6px 0;border-bottom:1px solid #eef0f3;font-size:13.5px}
+@media(max-width:760px){.seats{grid-template-columns:1fr}.sbar{grid-template-columns:1fr 60px}.sbar>i{display:none}.sbar button,.sbar .okt{grid-column:1/3}}
+</style></head><body>
+<div id="ld"><div>Loading CAP Desk&hellip;</div></div>
+<header><div class="t"><div><h1>CAP Desk &middot; Shasta County Housing and Community Action Agency</h1><p>Needs assessment to Community Action Plan to results, on the ROMA cycle &middot; concept by Kalimba</p></div><div class="hr"><span class="samp">Sample figures</span><button id="reset">Reset</button><button id="replay">Replay story</button></div></div></header>
+<main><ol class="roma" id="roma"></ol>
+<section class="pane on" id="p-needs"><div class="card tw"><h4>Community Needs Assessment: priorities</h4><div id="needs"></div></div></section>
+<section class="pane" id="p-plan"><div class="card tw"><h4>Community Action Plan: goals, strategies and NPIs</h4><div id="plan"></div></div></section>
+<section class="pane" id="p-track"><div class="card tw"><h4>2026&ndash;2029 Strategic Plan: implementation tracker</h4><div id="track"></div></div></section>
+<section class="pane" id="p-cab"><div class="card"><h4>Community Action Board: tripartite balance <em>tap a seat to change it</em></h4><div id="cab"></div></div><div class="card"><h4>Organizational Standards: documentation status</h4><div id="std"></div></div></section>
+<section class="pane" id="p-log"><div class="card"><h4>Activity log <em>feeds the monthly time and activity report</em></h4><ul id="log"></ul></div></section>
+</main>
+<nav class="tabs" style="grid-template-columns:repeat(5,1fr)"><button data-t="needs" class="on">Needs</button><button data-t="plan">Plan</button><button data-t="track">Strategic plan</button><button data-t="cab">Board</button><button data-t="log">Log</button></nav>
+<div id="cap"><p id="capt"></p><div id="capnav"></div></div><div class="toast" id="toast"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>/* CAP Desk: Community Action planning and ROMA tracking concept for Shasta County HCAA (sample data). */
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ROMA=['Assessment','Planning','Implementation','Achievement of results','Evaluation'];
+let S;
+function fresh(){S={
+ // Community Needs Assessment inputs (illustrative)
+ needs:[
+  {k:'house',n:'Affordable housing and homelessness',data:'Rent burden and point-in-time count trends (sample)',survey:61,focus:9,partners:7},
+  {k:'jobs',n:'Living-wage employment',data:'Unemployment and wage data by area (sample)',survey:44,focus:6,partners:5},
+  {k:'health',n:'Behavioral health and substance use',data:'County health indicators (sample)',survey:38,focus:8,partners:6},
+  {k:'trans',n:'Transportation in rural areas',data:'Commute and transit coverage (sample)',survey:33,focus:7,partners:3},
+  {k:'child',n:'Child care access',data:'Licensed slots vs children under 5 (sample)',survey:29,focus:4,partners:4},
+  {k:'food',n:'Food security',data:'Food insecurity estimates (sample)',survey:27,focus:3,partners:5}],
+ weights:{survey:0.5,focus:0.3,partners:0.2},
+ picked:[],
+ goals:[], // CAP goals built from priorities
+ plan:[ // strategic plan 2026-2029 implementation (sample milestones)
+  {g:'Strengthen data and reporting',m:'Single intake and outcome tracking across programs',own:'Program manager',due:'Jun 2027',st:'on track'},
+  {g:'Strengthen data and reporting',m:'Quarterly results review with staff',own:'Analyst',due:'Mar 2027',st:'not started'},
+  {g:'Build board capacity',m:'CAB orientation and ROMA training',own:'Agency director',due:'Apr 2027',st:'not started'},
+  {g:'Expand housing stability services',m:'Coordinated entry referrals tracked to outcome',own:'Housing supervisor',due:'Sep 2027',st:'at risk'}],
+ cab:[ // tripartite board (sample seats)
+  {sec:'Public officials',n:'Seat 1',filled:1},{sec:'Public officials',n:'Seat 2',filled:1},{sec:'Public officials',n:'Seat 3',filled:1},
+  {sec:'Low-income representatives',n:'Seat 4',filled:1},{sec:'Low-income representatives',n:'Seat 5',filled:0},{sec:'Low-income representatives',n:'Seat 6',filled:1},
+  {sec:'Private sector',n:'Seat 7',filled:1},{sec:'Private sector',n:'Seat 8',filled:1},{sec:'Private sector',n:'Seat 9',filled:0}],
+ stds:[ // Organizational Standards categories (public CAA), sample status
+  ['Consumer input and involvement',3,3],['Community engagement',4,4],['Community assessment',5,3],['Organizational leadership',6,5],['Board governance',9,7],['Strategic planning',5,4],['Human resource management',7,7],['Financial operations and oversight',7,6],['Data and analysis',4,2]],
+ log:[]};}
+const L=t=>S.log.unshift(t);
+function score(n){const w=S.weights,mx={survey:Math.max(...S.needs.map(x=>x.survey)),focus:Math.max(...S.needs.map(x=>x.focus)),partners:Math.max(...S.needs.map(x=>x.partners))};return Math.round(100*(w.survey*n.survey/mx.survey+w.focus*n.focus/mx.focus+w.partners*n.partners/mx.partners));}
+const NPI={house:['FNPI 4: Housing','Households who obtained safe and affordable housing'],jobs:['FNPI 1: Employment','Unemployed adults who obtained and maintained employment for at least 90 days'],health:['FNPI 5: Health and social/behavioral development','Individuals who demonstrated improved mental and behavioral health and well-being'],trans:['Service count (SRV) supporting FNPI 1','Transportation services delivered to people working or in training'],child:['FNPI 2: Education and cognitive development','Children (0-5) who demonstrated improved emergent literacy skills'],food:['Service count (SRV) supporting FNPI 5','Food assistance services delivered to households']};
+const STRAT={house:'Rapid rehousing, rental assistance and landlord engagement with coordinated entry',jobs:'Job readiness, training referrals and supportive services through the job center',health:'Referral pathways with County behavioral health and peer support',trans:'Ride vouchers and vehicle repair assistance for work and training trips',child:'Child care navigation, subsidy enrollment and early learning activities with local providers',food:'Food distribution partnerships and CalFresh enrollment help'};
+function buildGoals(){const old={};(S.goals||[]).forEach(g=>old[g.k]=g.target);S.goals=S.picked.map((k,i)=>{const n=S.needs.find(x=>x.k===k);const base=[120,60,80,90,40,300][S.needs.indexOf(n)];return {k,need:n.n,goal:'Goal '+(i+1)+': '+n.n,strat:STRAT[k],npi:NPI[k][0],ind:NPI[k][1],target:old[k]!=null?old[k]:base,cause:'Cause and condition named in the CNA (sample)'};});L(`CAP goal matrix built from ${S.picked.length} priorities, each tied to a National Performance Indicator`);}
+
+/* ---------- UI ---------- */
+function toast(t,bad){if(storyRun&&!bad)return;const el=$('#toast');el.textContent=t;el.className='toast on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='toast',2800);}
+function render(){rRoma();rNeeds();rPlan();rTrack();rCab();rStd();$('#log').innerHTML=S.log.map(l=>`<li>${esc(l)}</li>`).join('')||'<li class="mut">Actions appear here.</li>';}
+function stage(){if(!S.picked.length)return 0;if(!S.goals.length)return 1;if(S.plan.some(p=>p.st!=='done'))return 2;return 4;}
+function rRoma(){const st=stage();$('#roma').innerHTML=ROMA.map((r,i)=>`<li class="${i<st?'done':i===st?'cur':''}"><span>${i+1}</span>${r}</li>`).join('');}
+function rNeeds(){
+ const rows=S.needs.map(n=>({n,s:score(n)})).sort((a,b)=>b.s-a.s);
+ const P=x=>Math.round(x*100);
+ const tbl=()=>`<table class="rt"><thead><tr><th>Need</th><th class="r">Survey (% naming it)</th><th class="r">Focus groups (of 10)</th><th class="r">Partners (of 8)</th><th class="r">Priority score</th><th></th></tr></thead><tbody>${rows.map(({n,s})=>`<tr class="${S.picked.includes(n.k)?'pk':''}"><td data-l="Need"><b>${esc(n.n)}</b><div class="mut sm">${esc(n.data)}</div></td><td class="r" data-l="Survey">${n.survey}%</td><td class="r" data-l="Focus groups">${n.focus} of 10</td><td class="r" data-l="Partners">${n.partners} of 8</td><td class="r" data-l="Priority score"><b>${s}</b></td><td><button class="btn sm ${S.picked.includes(n.k)?'pri':''}" data-pick="${n.k}">${S.picked.includes(n.k)?'Priority':'Make priority'}</button></td></tr>`).join('')}</tbody></table>
+ <p class="mut sm">Score = survey ${P(S.weights.survey)}% + focus groups ${P(S.weights.focus)}% + partner input ${P(S.weights.partners)}%, each scaled to the highest. Weights are set with staff and the board; the CAB approves the final priorities. Sample figures.</p>`;
+ $('#needs').innerHTML=`<div id="ntb">${tbl()}</div><div class="row"><button class="btn pri" id="mk" ${S.picked.length?'':'disabled'}>${S.goals.length?'Update':'Build'} CAP goals from ${S.picked.length===1?'1 priority':(S.picked.length||'the')+' priorities'}</button><label class="sm">Survey weight <input type="range" id="w" min="30" max="70" value="${P(S.weights.survey)}"></label><span class="sm mut">Up to 4 priorities</span></div>`;
+ const bindPick=()=>$$('[data-pick]').forEach(b=>b.onclick=()=>{const k=b.dataset.pick;if(S.picked.includes(k)){S.picked=S.picked.filter(x=>x!==k);L(`Priority removed: ${S.needs.find(x=>x.k===k).n}`);}else{if(S.picked.length>=4){toast('Up to 4 priorities. Remove one first.',true);return;}S.picked=[...S.picked,k];L(`Priority added: ${S.needs.find(x=>x.k===k).n}`);}if(S.goals.length)buildGoals();render();});
+ bindPick();
+ $('#mk').onclick=()=>{buildGoals();render();tab('plan');};
+ $('#w').oninput=e=>{const v=+e.target.value/100;S.weights={survey:v,focus:(1-v)*0.6,partners:(1-v)*0.4};$('#ntb').innerHTML=tbl();bindPick();};
+ $('#w').onchange=e=>{L(`Scoring weights set: survey ${e.target.value}%`);render();};
+}
+function rPlan(){
+ $('#plan').innerHTML=S.goals.length?`<table class="rt"><thead><tr><th>CAP goal</th><th>Strategy</th><th>NPI</th><th>Indicator</th><th class="r">Annual target</th></tr></thead><tbody>${S.goals.map((g,i)=>`<tr><td data-l="CAP goal"><b>${esc(g.goal)}</b></td><td data-l="Strategy">${esc(g.strat)}</td><td data-l="Measure">${esc(g.npi)}</td><td data-l="Indicator">${esc(g.ind)}</td><td class="r" data-l="Annual target"><input class="tg" type="number" min="0" value="${g.target}" data-t="${i}" aria-label="Target"></td></tr>`).join('')}</tbody></table><p class="mut sm">Each goal traces back to a priority need, names the strategy, and reports on a National Performance Indicator or a service count, so the CAP, the annual report and the board report all use the same measures. Targets are sample values set with program staff.</p><div class="row"><button class="btn" id="csv">Download goal matrix (CSV, opens in Excel)</button></div>`:'<div class="empty">Pick priorities on the Needs tab, then build the goals.</div>';
+ $$('.tg').forEach(i=>i.onchange=()=>{const v=Math.max(0,parseInt(i.value)||0);i.value=v;S.goals[+i.dataset.t].target=v;L(`Target for ${S.goals[+i.dataset.t].goal} set to ${v}`);render();});
+ const c=$('#csv');if(c)c.onclick=()=>{const rows=[['Goal','Need','Strategy','NPI','Indicator','Annual target']].concat(S.goals.map(g=>[g.goal,g.need,g.strat,g.npi,g.ind,g.target]));const t=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='cap-goal-matrix.csv';document.body.appendChild(a);a.click();a.remove();};
+}
+function rTrack(){
+ const ST=['not started','on track','at risk','done'];
+ $('#track').innerHTML=`<table class="rt"><thead><tr><th>Strategic plan goal</th><th>Milestone</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody>${S.plan.map((p,i)=>`<tr><td data-l="Goal">${esc(p.g)}</td><td data-l="Milestone">${esc(p.m)}</td><td data-l="Owner">${esc(p.own)}</td><td data-l="Due">${p.due}</td><td data-l="Status"><select data-s="${i}" aria-label="Status" class="st ${p.st.replace(' ','')}">${ST.map(s=>`<option ${s===p.st?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>
+ <div class="kpis">${['not started','on track','at risk','done'].map(s=>`<div><b>${S.plan.filter(p=>p.st===s).length}</b><span>${s}</span></div>`).join('')}</div>`;
+ $$('[data-s]').forEach(x=>x.onchange=()=>{const p=S.plan[+x.dataset.s];p.st=x.value;L(`Milestone "${p.m}" marked ${x.value}`);render();});
+}
+function rCab(){
+ const sec=['Public officials','Low-income representatives','Private sector'], tot=S.cab.length;
+ const seats=k=>S.cab.filter(c=>c.sec===k).length, fil=k=>S.cab.filter(c=>c.sec===k&&c.filled).length;
+ const lowOK=seats(sec[1])*3>=tot, pubOK=seats(sec[0])*3<=tot, privOK=seats(sec[2])>0;
+ const vac=sec.filter(k=>fil(k)<seats(k)).map(k=>`${k}: ${seats(k)-fil(k)} vacant`);
+ const ok=lowOK&&pubOK&&privOK&&!vac.length;
+ const tips={'Public officials':'ask the appointing body to name an elected official or representative','Low-income representatives':'fill through the democratic selection process in the bylaws','Private sector':'recruit from business, faith, education or other community groups'};
+ $('#cab').innerHTML=`<div class="seats">${sec.map(s=>`<div class="card"><h4>${s}</h4>${S.cab.filter(c=>c.sec===s).map(c=>`<button class="seat ${c.filled?'on':''}" data-c="${S.cab.indexOf(c)}" aria-pressed="${!!c.filled}">${c.n}<br><span class="sm">${c.filled?'filled':'vacant'}</span></button>`).join('')}</div>`).join('')}</div>
+ <div class="${ok?'okbox':'warnbox'}"><b>Bylaws:</b> ${tot} seats, ${seats(sec[0])} public officials, ${seats(sec[1])} low-income representatives, ${seats(sec[2])} private sector: ${lowOK&&pubOK&&privOK?'meets the tripartite rule (at least one-third low-income, no more than one-third public officials).':'does not meet the tripartite rule.'}<br><b>Seats today:</b> ${vac.length?vac.join('; ')+'. '+sec.filter(k=>fil(k)<seats(k)).map(k=>k+': '+tips[k]).join('. ')+'.':'all '+tot+' seats filled.'}</div>`;
+ $$('[data-c]').forEach(b=>b.onclick=()=>{const c=S.cab[+b.dataset.c];c.filled=c.filled?0:1;L(`${c.sec} ${c.n} marked ${c.filled?'filled':'vacant'}`);render();});
+}
+function rStd(){
+ const tot=S.stds.reduce((a,s)=>a+s[1],0), met=S.stds.reduce((a,s)=>a+s[2],0);
+ $('#std').innerHTML=`<p><b>${met} of ${tot}</b> Organizational Standards for public CAAs documented (sample status). Gaps go into a corrective action list with owner and date.</p>${S.stds.map((s,i)=>`<div class="sbar"><span>${s[0]}</span><i><i style="width:${s[2]/s[1]*100}%"></i></i><b>${s[2]}/${s[1]}</b>${s[2]<s[1]?`<button class="btn sm" data-g="${i}">Close one gap</button>`:'<span class="okt">complete</span>'}</div>`).join('')}`;
+ $$('[data-g]').forEach(b=>b.onclick=()=>{const s=S.stds[+b.dataset.g];s[2]=Math.min(s[1],s[2]+1);L(`${s[0]}: documentation added for one standard`);render();});
+}
+function tab(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));window.scrollTo(0,0);}
+
+/* ---------- story ---------- */
+let storyRun=false,NAV=null,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(()=>{if(storyRun)f();},ms));
+const hl=sel=>{$$('.hl').forEach(e=>e.classList.remove('hl'));const e=sel&&$(sel);if(e){e.classList.add('hl');e.scrollIntoView({block:'center',behavior:'smooth'});}};
+const pick3=()=>{if(!S.picked.length){S.picked=['house','health','jobs'];L('Board-reviewed priorities: housing, behavioral health, employment');}};
+const STORY=[
+ {t:'Shasta County\u2019s Community Action Agency must turn what residents, partners and data say into a Community Action Plan for the state, then show results every year. This is how the pieces connect.',run(){tab('needs');hl('#roma');}},
+ {t:'Needs assessment: survey, focus group and partner input are scored the same way for every need, so the priorities are clear and defensible to the board.',run(){tab('needs');hl('#needs');later(()=>{pick3();render();hl('#needs');},1000);},fin(){pick3();}},
+ {t:'Each priority becomes a CAP goal with a strategy and a National Performance Indicator, the same measures used in the annual report.',run(){if(!S.goals.length)buildGoals();tab('plan');render();hl('#plan');}},
+ {t:'The 2026\u20132029 Strategic Plan becomes milestones with owners and dates, reviewed with staff every quarter.',run(){tab('track');render();hl('#track');}},
+ {t:'The board check shows tripartite balance and Organizational Standards gaps, so a vacant seat or a missing document is fixed before the monitoring visit. Your turn.',run(){tab('cab');render();hl('#cab');}}
+];
+function story(){
+ if(NAV){NAV.destroy();NAV=null;}$('#capnav').innerHTML='';fresh();render();$('#cap').classList.add('on');document.body.classList.add('story');storyRun=true;let done=-1;
+ const clear=()=>{timers.forEach(clearTimeout);timers=[];};
+ const play=i=>{$('#capt').textContent=STORY[i].t;NAV.at(i);later(()=>NAV&&NAV.done(),1300);};
+ const runTo=i=>{clear();if(i<=done){fresh();render();done=-1;}if(done>=0&&STORY[done].fin)STORY[done].fin();while(done<i-1){done++;STORY[done].run();clear();if(STORY[done].fin)STORY[done].fin();}done=i;STORY[i].run();render();};
+ NAV=StepNav({mount:$('#capnav'),count:STORY.length,theme:'light',accent:'#e8b04a',lastLabel:'Try it yourself',skipButton:true,text:i=>STORY[i].t,go(i){runTo(i);play(i);},finish(){end();},skip(){end();}});
+ function end(){clear();if(NAV){NAV.destroy();NAV=null;}if(done>=0&&STORY[done].fin)STORY[done].fin();$('#capnav').innerHTML='';$('#cap').classList.remove('on');document.body.classList.remove('story');storyRun=false;hl(null);render();}
+ window.__end=end;done=0;STORY[0].run();play(0);
+}
+window.addEventListener('DOMContentLoaded',()=>{
+ $$('.tabs button').forEach(b=>b.onclick=()=>{if(storyRun&&window.__end)window.__end();tab(b.dataset.t);});
+ $('#replay').onclick=story;$('#reset').onclick=()=>{if(storyRun&&window.__end)window.__end();fresh();render();tab('needs');toast('Reset to the start');};
+ fresh();render();const ld=$('#ld');if(ld){ld.classList.add('off');setTimeout(()=>ld.remove(),400);}
+ if(/nointro/.test(location.search))tab('needs');else story();
+});
+window.__cap={get S(){return S},fresh,score,buildGoals};
+})();
+</script></body></html>
