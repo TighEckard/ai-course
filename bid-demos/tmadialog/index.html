@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dialog – démonstrateur TMA Kalimba</title>
+<style>
+:root{--ink:#14213d;--ink2:#3d4a66;--mut:#6b7590;--line:#dfe3ec;--bg:#f4f6fa;--card:#fff;--pri:#1f4e9c;--pri2:#e8eefb;--ok:#137a4b;--okb:#e3f5ec;--warn:#9a5b00;--warnb:#fff3df;--bad:#b3261e;--badb:#fde8e6;--r:10px}
+*{box-sizing:border-box}html,body{margin:0}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#0f2a5c,#1f4e9c 70%,#2c64c2);color:#fff;padding:18px 24px 0}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1220px;margin:0 auto}
+.logo{width:40px;height:40px;border-radius:10px;background:#fff;color:#1f4e9c;display:grid;place-items:center;font-weight:800;font-size:20px}
+h1{font-size:20px;margin:0}.sub{opacity:.85;font-size:13px}
+.badge{margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 10px;border-radius:99px;font-size:12px}
+nav{max-width:1220px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;color:#dce6fb;border:0;padding:11px 16px;font:600 14px system-ui;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+main{max-width:1220px;margin:0 auto;padding:20px 24px 40px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:16px;display:flex;gap:14px;align-items:flex-start}
+.intro b{color:var(--pri)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1.6fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}main{padding:14px 12px 30px}header{padding:14px 12px 0}.badge{margin-left:0}}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0;overflow-x:auto}
+.card h2{font-size:16px;margin:0 0 10px}.card h3{font-size:14px;margin:14px 0 6px;color:var(--ink2)}
+label{font-size:13px;color:var(--ink2);font-weight:600;display:block;margin:8px 0 4px}
+select,input,textarea{font:inherit;border:1px solid #c6ccda;border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);width:100%}
+input[type=number]{width:70px;text-align:right}
+textarea{font:12.5px/1.4 ui-monospace,Consolas,monospace;min-height:120px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+.btn.sec{background:#fff;color:var(--pri);border:1px solid #b9c7e6}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);background:#fafbfd}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.n{white-space:nowrap}
+tr.err td{background:var(--badb)}
+.ph{display:none;font-size:11px;color:var(--mut)}.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.p-ok{background:var(--okb);color:var(--ok)}.p-warn{background:var(--warnb);color:var(--warn)}.p-bad{background:var(--badb);color:var(--bad)}.p-info{background:var(--pri2);color:var(--pri)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.kpi .v{font-size:24px;font-weight:800}.kpi .l{font-size:12.5px;color:var(--mut)}
+.msg{padding:8px 10px;border-radius:8px;font-size:13px;margin-top:8px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.steps span{font-size:12px;padding:4px 10px;border-radius:99px;background:#eef1f6;color:var(--mut);font-weight:600}
+.steps span.on{background:var(--pri);color:#fff}.steps span.done{background:var(--okb);color:var(--ok)}
+pre{background:#0f1b33;color:#d7e3ff;border-radius:8px;padding:12px;font-size:12px;overflow:auto;max-height:300px;margin:0}
+.bar{height:10px;background:#eef1f6;border-radius:99px;overflow:hidden;position:relative}.bar i{display:block;height:100%;border-radius:99px}
+.bar b{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
+.small{font-size:12.5px;color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px}.cal div{font-size:12.5px;text-align:center;padding:14px 0;border-radius:6px;background:#eef1f6;color:var(--mut)}
+.cal div span{display:block;font-size:11px}.cal div small{display:block;font-size:10px;line-height:1.2;min-height:24px;padding:0 3px}.cal div.vg{background:var(--warnb);color:var(--warn)}.cal div.fz{background:var(--badb);color:var(--bad);font-weight:700}.cal div.rel{background:var(--okb);color:var(--ok);font-weight:700}
+.clock{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+footer{max-width:1220px;margin:0 auto;padding:0 24px 30px;color:var(--mut);font-size:12.5px}
+[hidden]{display:none!important}
+@media(max-width:700px){.hm{display:none}#effTab .small{display:none}input[type=number]{width:40px;padding:6px 2px;font-size:13px}.hm2{display:none}.ph{display:block!important}.lg{display:none}#anoTab .btn{padding:6px 8px;font-size:12px}#effTab th{font-size:9.5px}.card{padding:12px 10px}th{font-size:10.5px;letter-spacing:0}td,th{padding:6px 4px}.clock{flex:1 1 100%!important}.row>.btn{flex:1 1 100%!important}h1{font-size:17px}nav button{padding:10px 10px;font-size:13px}}
+#tour{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:#0f2a5c;color:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px 16px;z-index:50}
+#tour .tt{font-weight:800;font-size:15px;margin-bottom:4px}#tour p{margin:0 0 10px;font-size:14px;line-height:1.45}
+#tour .tb{display:flex;gap:8px;align-items:center}#tour .tb .sp{flex:1;font-size:12px;opacity:.8}
+#tour button{border:0;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}#tour .nx{background:#f5b400;color:#14213d}#tour .bk,#tour .sk{background:rgba(255,255,255,.14);color:#fff}
+.hl{outline:4px solid #f5b400!important;outline-offset:4px;border-radius:8px;transition:outline-color .3s}
+body.touring main{padding-bottom:190px}
+.tot{font-size:26px;font-weight:800;color:var(--pri)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="logo" aria-hidden="true">K</div>
+  <div><h1>Dialog · démonstrateur TMA</h1><div class="sub">Proposition de Kalimba pour l’accord-cadre n° 26.14.012 — maquette sur données fictives</div></div>
+  <span class="badge">Données fictives · rien n’est envoyé</span>
+ </div>
+ <nav role="tablist" aria-label="Sections du démonstrateur">
+  <button role="tab" id="t-eff" aria-controls="v-eff" aria-selected="true">1 · Effectifs des unités non CNRS</button>
+  <button role="tab" id="t-tma" aria-controls="v-tma" aria-selected="false">2 · Suivi TMA et niveaux de service</button>
+  <button role="tab" id="t-uo" aria-controls="v-uo" aria-selected="false">3 · Chiffrage en unités d’œuvre</button>
+ </nav>
+</header>
+<main>
+<div class="card" id="story" style="margin-bottom:16px;border-left:5px solid var(--pri)">
+ <div class="row" style="align-items:center"><h2 style="font-size:18px;margin:0">En 2 minutes : ce que Kalimba apporte à Dialog</h2><button class="btn" id="tourBtn" style="flex:0 0 auto">▶ Visite guidée (1 min)</button></div>
+ <p style="margin:0 0 8px">Dialog sert chaque année à 2 400 unités de recherche pour demander leurs moyens humains et financiers à leurs établissements. Le CNRS cherche un titulaire pour en assurer la maintenance et les évolutions pendant 4 ans, sans jamais gêner les campagnes. Trois écrans pour juger notre réponse :</p>
+ <div class="grid g3">
+  <button class="btn sec" data-go="t-eff" style="text-align:left;padding:12px"><b>1. Une évolution prête à démarrer</b><br><span class="small">Effectifs des unités non CNRS : saisie, import contrôlé, validation, flux sortant.</span></button>
+  <button class="btn sec" data-go="t-tma" style="text-align:left;padding:12px"><b>2. Des délais tenus et visibles</b><br><span class="small">Anomalies suivies en jours ouvrés français, quality gate Sonar, gel en campagne.</span></button>
+  <button class="btn sec" data-go="t-uo" style="text-align:left;padding:12px"><b>3. Un prix lisible</b><br><span class="small">Chaque commande chiffrée avec les prix de notre bordereau.</span></button>
+ </div>
+</div>
+
+<!-- ============ 1. EFFECTIFS ============ -->
+<section id="v-eff" role="tabpanel" aria-labelledby="t-eff">
+ <div class="intro" id="effIntro"><div><b>Évolution annoncée au § 3.3 du CCTP :</b> mise en place des effectifs pour les unités non CNRS. Cette maquette montre le parcours que nous proposons : l’établissement importe ou saisit les effectifs de ses unités, Dialog contrôle la cohérence avec le référentiel des unités, l’établissement valide, puis les données sont exposées dans le flux sortant.</div></div>
+ <div class="grid g2">
+  <div class="card">
+   <div class="row">
+    <div><label for="etab">Établissement</label><select id="etab"></select></div>
+    <div><label for="annee">Campagne</label><select id="annee"><option>2028</option><option>2027</option></select></div>
+   </div>
+   <div class="steps" id="wf" aria-label="Étapes"></div>
+   <table id="effTab" aria-label="Effectifs par unité"><thead><tr><th>Unité</th><th class="n"><span class="lg">Chercheurs</span><span class="ph">Cherch.</span></th><th class="n"><span class="lg">Enseignants-chercheurs</span><span class="ph">Ens.-ch.</span></th><th class="n"><span class="lg">Ingénieurs et techniciens</span><span class="ph">Ing.-tech.</span></th><th class="n"><span class="lg">Doctorants</span><span class="ph">Doct.</span></th><th class="n">Total</th><th class="hm">Contrôle</th></tr></thead><tbody></tbody></table>
+   <div class="row" style="margin-top:12px">
+    <button class="btn" id="bSubmit">Soumettre à la validation</button>
+    <button class="btn ok" id="bValidate">Valider (profil établissement)</button>
+    <button class="btn sec" id="bBack">Renvoyer à l’unité</button>
+    <button class="btn sec" id="bReset" style="flex:0 0 auto">Recharger l’exemple</button>
+   </div>
+   <div id="effMsg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="card">
+   <h2>Import d’un fichier d’effectifs</h2>
+   <p class="small" style="margin:0 0 6px">Format pivot proposé : CSV séparé par « ; », une ligne par unité. Essayez de modifier une valeur : une unité inconnue ou un nombre négatif est rejeté, ligne par ligne.</p>
+   <label for="csv">Contenu du fichier</label>
+   <textarea id="csv" spellcheck="false"></textarea>
+   <div class="row" style="margin-top:8px"><button class="btn" id="bImport">Contrôler et importer</button><button class="btn sec" id="bBad">Exemple avec erreurs</button></div>
+   <div id="impMsg" role="status" aria-live="polite"></div>
+   <h3>Flux sortant : ressource proposée</h3>
+   <pre id="json" aria-label="Aperçu de la réponse JSON"></pre>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 2. TMA ============ -->
+<section id="v-tma" role="tabpanel" aria-labelledby="t-tma" hidden>
+ <div class="intro"><div><b>Niveaux de service en jours ouvrés :</b> anomalie bloquante corrigée et livrée sous 2 jours ouvrés, majeure sous 5 (CCTP) ; mineure sous 10 en recette et 20 au plus en production (proposition Kalimba, § 2.5.3 de l’offre). Les échéances tiennent compte des week-ends et des jours fériés français (Pâques, Ascension, Pentecôte comprises). Avancez l’horloge pour voir les délais évoluer.</div></div>
+ <div class="grid g4" id="kpis"></div>
+ <div class="grid" style="margin-top:16px">
+  <div class="card">
+   <div class="row" style="align-items:center">
+    <h2 style="margin:0">Anomalies (vue Mantis)</h2>
+    <div class="clock" style="flex:0 0 auto"><span class="small">Aujourd’hui (simulé) :</span> <b id="today"></b>
+     <button class="btn sec" id="cm" aria-label="Reculer d’un jour">−1 j</button><button class="btn sec" id="cp" aria-label="Avancer d’un jour">+1 j</button></div>
+   </div>
+   <table id="anoTab" aria-label="Anomalies" style="margin-top:8px"><thead><tr><th>N°</th><th>Titre</th><th>Gravité</th><th class="hm">Env.</th><th class="hm">Déclarée</th><th class="hm2">Échéance</th><th>Reste / livraison</th><th class="hm">Statut</th><th></th></tr></thead><tbody></tbody></table>
+   <h3>Déclarer une anomalie</h3>
+   <div class="row">
+    <div style="flex:2"><label for="aT">Titre</label><input id="aT" placeholder="Ex. : export Excel des attributions vide"></div>
+    <div><label for="aG">Gravité</label><select id="aG"><option>Bloquante</option><option selected>Majeure</option><option>Mineure</option></select></div>
+    <div><label for="aE">Environnement</label><select id="aE"><option>Production</option><option>Recette</option></select></div>
+    <button class="btn" id="aAdd" style="flex:0 0 auto">Déclarer</button>
+   </div>
+   <div id="aMsg" role="status" aria-live="polite"></div>
+  </div>
+ </div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card">
+   <h2>Quality gate Sonar par livraison</h2>
+   <label for="comp">Composant</label><select id="comp"></select>
+   <div id="gate"></div>
+   <p class="small">Valeurs « au départ » : volumétrie publiée au § 3.2.1 du CCTP (code global). Valeurs « livraison » : exemple de la première version corrective visée par Kalimba (code global, le seuil s’appliquant au code nouveau ou modifié).</p>
+  </div>
+  <div class="card">
+   <h2>Calendrier : gel des mises en production</h2>
+   <div class="cal" id="cal"></div>
+   <p class="small">Campagnes citées au § 3.1.1 du CCTP. Gel des versions évolutives pendant la campagne CNRS, INSERM, Lorraine (mai à juillet), correctifs seuls ; vigilance renforcée pendant les autres campagnes ; versions livrées en recette au moins 3 semaines avant les ouvertures (mars, août, décembre). Calendrier réel fixé avec le CNRS.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 3. UO ============ -->
+<section id="v-uo" role="tabpanel" aria-labelledby="t-uo" hidden>
+ <div class="intro"><div><b>Prix du bordereau Kalimba, en € HT.</b> Composez une commande : chaque ligne reprend une unité d’œuvre du BPU et son niveau de complexité. Le prix est la charge en jours x homme multipliée par le taux moyen pondéré des profils (chef de projet 590 €, architecte 570 €, développeur 460 €).</div></div>
+ <div class="grid g2">
+  <div class="card">
+   <h2>Bon de commande simulé</h2>
+   <div class="row">
+    <div style="flex:2"><label for="uo">Unité d’œuvre</label><select id="uo"></select></div>
+    <div><label for="lvl">Complexité</label><select id="lvl"></select></div>
+    <div style="flex:0 0 auto"><label for="qty">Quantité</label><input id="qty" type="number" min="1" max="99" value="1"></div>
+    <button class="btn" id="uAdd" style="flex:0 0 auto">Ajouter</button>
+   </div>
+   <div id="uMsg" role="status" aria-live="polite"></div>
+   <table id="cmd" style="margin-top:12px" aria-label="Lignes de commande"><thead><tr><th>Unité d’œuvre</th><th>Complexité</th><th class="n">Qté</th><th class="n">Prix unitaire HT</th><th class="n">Total HT</th><th></th></tr></thead><tbody></tbody></table>
+   <div class="row" style="margin-top:12px;align-items:center"><div><span class="small">Total de la commande</span><div class="tot" id="tot">0 €</div></div><button class="btn sec" id="uEx" style="flex:0 0 auto">Exemple : évolution « effectifs »</button><button class="btn sec" id="uClr" style="flex:0 0 auto">Vider</button></div>
+  </div>
+  <div class="card">
+   <h2>Une année type</h2>
+   <p class="small" style="margin-top:0">Ordre de grandeur pour une année de maintenance corrective de Dialog (complexité élevée), hors évolutions commandées :</p>
+   <table aria-label="Année type"><tbody id="year"></tbody></table>
+   <p class="small">S’y ajoute, une seule fois pour l’accord-cadre, le volant de petit évolutif (MCO_EVO, 15 j x h) : <b><span id="evo"></span></b>. Les quantités réelles dépendent des bons de commande du CNRS ; les prix sont ceux du BPU remis avec l’offre.</p>
+  </div>
+ </div>
+</section>
+</main>
+<div id="tour" role="dialog" aria-modal="false" aria-labelledby="tourT" hidden><div class="tt" id="tourT"></div><p id="tourP"></p><div class="tb"><span class="sp" id="tourN"></span><button class="sk" id="tourSk">Passer</button><button class="bk" id="tourBk">Précédent</button><button class="nx" id="tourNx">Suivant</button></div></div>
+<footer>Démonstrateur réalisé par Kalimba pour la consultation TMA DIALOG. Toutes les unités, personnes et valeurs affichées sont fictives, sauf les indicateurs « au départ » repris du CCTP publié.</footer>
+
+<script>
+const PRICES = {"ENTREE|Très faible": 10880.0, "ENTREE|Faible": 15232.0, "ENTREE|Moyen": 19584.0, "ENTREE|Elevé": 24480.0, "ENTREE|Très élevé": 29920.0, "REA_PAG|Très faible": 489.5, "REA_PAG|Faible": 979.0, "REA_PAG|Moyen": 1958.0, "REA_PAG|Elevé": 3426.5, "REA_PAG|Très élevé": 5384.5, "REA_FORM|Très faible": 734.25, "REA_FORM|Faible": 1468.5, "REA_FORM|Moyen": 2447.5, "REA_FORM|Elevé": 3916.0, "REA_FORM|Très élevé": 5874.0, "REA_LIS|Très faible": 489.5, "REA_LIS|Faible": 979.0, "REA_LIS|Moyen": 1713.25, "REA_LIS|Elevé": 2937.0, "REA_LIS|Très élevé": 4405.5, "REA_EDT|Très faible": 489.5, "REA_EDT|Faible": 979.0, "REA_EDT|Moyen": 1713.25, "REA_EDT|Elevé": 2937.0, "REA_EDT|Très élevé": 4405.5, "REA_BATCH|Très faible": 979.0, "REA_BATCH|Faible": 1958.0, "REA_BATCH|Moyen": 3426.5, "REA_BATCH|Elevé": 5384.5, "REA_BATCH|Très élevé": 7832.0, "REA_SD|Très faible": 979.0, "REA_SD|Faible": 1958.0, "REA_SD|Moyen": 2937.0, "REA_SD|Elevé": 4895.0, "REA_SD|Très élevé": 7342.5, "REA_DEV_SPE|Très faible": 979.0, "REA_DEV_SPE|Faible": 1958.0, "REA_DEV_SPE|Moyen": 3916.0, "REA_DEV_SPE|Elevé": 6363.5, "REA_DEV_SPE|Très élevé": 9790.0, "REA_MIG_TECH|Très faible": 2585.0, "REA_MIG_TECH|Faible": 5170.0, "REA_MIG_TECH|Moyen": 10340.0, "REA_MIG_TECH|Elevé": 18095.0, "REA_MIG_DON|Très faible": 1034.0, "REA_MIG_DON|Faible": 2068.0, "REA_MIG_DON|Moyen": 4136.0, "REA_MIG_DON|Elevé": 7238.0, "REA_MIG_DON|Très élevé": 11374.0, "ETD_SFD|Très faible": 543.0, "ETD_SFD|Faible": 1086.0, "ETD_SFD|Moyen": 2172.0, "ETD_SFD|Elevé": 3801.0, "ETD_SFD|Très élevé": 5430.0, "ETD_IMPACT|Très faible": 271.5, "ETD_IMPACT|Faible": 543.0, "ETD_IMPACT|Moyen": 1086.0, "ETD_IMPACT|Elevé": 2172.0, "ETD_IMPACT|Très élevé": 3258.0, "ETD_MIG_TECH|Très faible": 1086.0, "ETD_MIG_TECH|Faible": 2172.0, "ETD_MIG_TECH|Moyen": 4344.0, "ETD_MIG_TECH|Elevé": 7602.0, "ETD_MIG_DON|Très faible": 543.0, "ETD_MIG_DON|Faible": 1086.0, "ETD_MIG_DON|Moyen": 2172.0, "ETD_MIG_DON|Elevé": 3801.0, "ETD_MIG_DON|Très élevé": 5430.0, "ETD_AUDIT|Très faible": 1086.0, "ETD_AUDIT|Faible": 2172.0, "ETD_AUDIT|Moyen": 3801.0, "ETD_AUDIT|Elevé": 5973.0, "ETD_AUDIT|Très élevé": 8688.0, "MCO_COR|Très faible": 992.0, "MCO_COR|Faible": 1488.0, "MCO_COR|Moyen": 2232.0, "MCO_COR|Elevé": 2976.0, "MCO_COR|Très élevé": 3968.0, "MCO_EVO|forfait": 7260.0, "SORTIE_REV1|Très faible": 1090.0, "SORTIE_REV1|Faible": 1635.0, "SORTIE_REV1|Moyen": 2725.0, "SORTIE_REV1|Elevé": 3815.0, "SORTIE_REV1|Très élevé": 5450.0, "SORTIE_REV2|Très faible": 5450.0, "SORTIE_REV2|Faible": 8175.0, "SORTIE_REV2|Moyen": 10900.0, "SORTIE_REV2|Elevé": 15260.0, "SORTIE_REV2|Très élevé": 19620.0};
+const LABELS = {ENTREE:"Prise en main d’une application",ETD_SFD:"Spécifications fonctionnelles détaillées",ETD_IMPACT:"Étude d’impact d’une opération de maintenance",ETD_MIG_TECH:"Étude d’impact pour une migration technique",ETD_MIG_DON:"Étude de migration de données",ETD_AUDIT:"Audit d’un domaine",REA_PAG:"Page de navigation",REA_FORM:"Formulaire de saisie / consultation / recherche",REA_LIS:"Liste",REA_EDT:"Édition",REA_BATCH:"Batch",REA_SD:"Service distant",REA_DEV_SPE:"Développement spécifique",REA_MIG_TECH:"Migration d’outils ou de technologies",REA_MIG_DON:"Migration de données",MCO_COR:"Maintenance corrective (par mois)",MCO_EVO:"Maintenance petit évolutif (forfait 15 j x h)",SORTIE_REV1:"État des lieux de l’existant",SORTIE_REV2:"Réversibilité et transfert de compétences"};
+const $=s=>document.querySelector(s), fmt=n=>{const f=Math.round(n*100)%100!==0?2:0;return n.toLocaleString("fr-FR",{minimumFractionDigits:f,maximumFractionDigits:f})+" €"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* tabs */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#'+b.getAttribute('aria-controls')).hidden=!on});location.hash=t.id.slice(2)}
+tabs.forEach(b=>b.tabIndex=b.getAttribute('aria-selected')==='true'?0:-1);
+tabs.forEach((b,i)=>{b.onclick=()=>show(b);b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n)}}});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.go);show(t);$('#story').hidden=true;t.focus();window.scrollTo({top:0,behavior:'smooth'})});
+const h=location.hash.slice(1); if(h){const t=$('#t-'+h); if(t) show(t)}
+
+/* ===== 1. Effectifs ===== */
+const ETABS={"UDEMO":{nom:"Université de démonstration",unites:[["UR 4101","Laboratoire de chimie des matériaux"],["UR 4102","Centre d’études en sciences sociales"],["UMR 9101","Institut de mathématiques appliquées"],["UR 4107","Laboratoire d’écologie littorale"]]},
+ "EDEMO":{nom:"École d’ingénieurs de démonstration",unites:[["UR 7201","Laboratoire de génie des procédés"],["UR 7202","Laboratoire d’informatique embarquée"]]}};
+const CATS=["Chercheurs","Enseignants-chercheurs","Ingénieurs et techniciens","Doctorants"];
+const STEPS=["Saisie","Soumis","Validé","Exposé dans le flux"];
+const STORE={};let eff={}, state=0;
+function K(){return etabSel.value+'|'+$('#annee').value}
+function save(){STORE[K()]={eff,state}}
+function load(){const x=STORE[K()];if(x){eff=x.eff;state=x.state}else{seed()}}
+const etabSel=$('#etab'); for(const k in ETABS) etabSel.add(new Option(ETABS[k].nom,k));
+function seed(){const e=ETABS[etabSel.value],y=+$('#annee').value-2027;eff={};e.unites.forEach(([c],i)=>eff[c]=[2+i*3+y,8+i*2,5+i+y,6+i*4]);state=0;save()}
+function defaultCsv(){const e=ETABS[etabSel.value];return "code_unite;chercheurs;enseignants_chercheurs;ingenieurs_techniciens;doctorants\n"+e.unites.map(([c],i)=>[c,3+i*2,10+i,6+i,9+i*3].join(";")).join("\n")}
+function check(v){return v.every(x=>Number.isInteger(x)&&x>=0&&x<=9999)?"":"valeur invalide"}
+function renderEff(){
+ const e=ETABS[etabSel.value], tb=$('#effTab tbody'); tb.innerHTML="";
+ e.unites.forEach(([c,n])=>{const v=eff[c],err=check(v),tot=v.reduce((a,b)=>a+(+b||0),0),tr=document.createElement('tr');if(err)tr.className="err";
+  tr.innerHTML=`<td><b>${c}</b><div class="small">${esc(n)}</div></td>`+v.map((x,j)=>`<td class="n"><input type="number" min="0" aria-label="${CATS[j]} ${c}" value="${x}" ${state>0?"disabled":""} data-c="${c}" data-j="${j}"></td>`).join("")+`<td class="n"><b>${tot}</b></td><td class="hm">${err?'<span class="pill p-bad">'+err+'</span>':'<span class="pill p-ok">OK</span>'}</td>`;tb.appendChild(tr)});
+ tb.querySelectorAll('input').forEach(i=>i.oninput=()=>{eff[i.dataset.c][+i.dataset.j]=i.value===""?NaN:Number(i.value);renderEff();const f=tb.querySelector(`input[data-c="${i.dataset.c}"][data-j="${i.dataset.j}"]`);f.focus();const L=f.value.length;try{f.setSelectionRange(L,L)}catch(_){}});
+ $('#wf').innerHTML=STEPS.map((s,i)=>`<span class="${i<state?'done':i===state?'on':''}">${i+1}. ${s}</span>`).join("");
+ $('#bSubmit').disabled=state!==0; $('#bValidate').disabled=state!==1; $('#bBack').disabled=state!==1; save();
+ renderJson();
+}
+function renderJson(){const e=ETABS[etabSel.value];
+ const body={etablissement:etabSel.value,campagne:+$('#annee').value,statut:STEPS[state],genere_le:new Date().toISOString().slice(0,10),
+  effectifs:state<2?[]:e.unites.map(([c])=>({code_unite:c,chercheurs:eff[c][0],enseignants_chercheurs:eff[c][1],ingenieurs_techniciens:eff[c][2],doctorants:eff[c][3]}))};
+ $('#json').textContent="GET /flux/v2/effectifs?campagne="+body.campagne+"\nAuthorization: Bearer <jeton établissement>\n\n"+JSON.stringify(body,null,2)+(state<2?"\n\n// Vide tant que l’établissement n’a pas validé.":"");}
+function msg(el,t,cls){el.innerHTML=`<div class="msg ${cls}">${t}</div>`}
+$('#bSubmit').onclick=()=>{const e=ETABS[etabSel.value];const bad=e.unites.filter(([c])=>check(eff[c]));if(bad.length){msg($('#effMsg'),`Soumission refusée : ${bad.length} unité(s) avec une valeur invalide.`,"p-bad");return}state=1;renderEff();msg($('#effMsg'),"Effectifs soumis. Un courriel serait adressé au référent de l’établissement.","p-info")};
+$('#bValidate').onclick=()=>{state=3;renderEff();msg($('#effMsg'),"Effectifs validés et publiés dans le flux sortant (voir à droite).","p-ok")};
+$('#bReset').onclick=()=>{seed();renderEff();$('#effMsg').innerHTML=""};
+$('#bBack').onclick=()=>{state=0;renderEff();msg($('#effMsg'),"Effectifs renvoyés à l’unité pour correction, avec un commentaire de l’établissement. Les valeurs saisies sont conservées.","p-warn")};
+etabSel.onchange=()=>{load();$('#csv').value=defaultCsv();renderEff();$('#impMsg').innerHTML="";$('#effMsg').innerHTML=""};
+$('#annee').onchange=()=>{load();renderEff();$('#impMsg').innerHTML="";$('#effMsg').innerHTML=""};
+$('#bBad').onclick=()=>{const e=ETABS[etabSel.value];$('#csv').value="code_unite;chercheurs;enseignants_chercheurs;ingenieurs_techniciens;doctorants\n"+e.unites[0][0]+";4;12;-1;8\nUR 9999;2;3;4;5\n"+e.unites[1][0]+";3;deux;5;6"};
+$('#bImport').onclick=()=>{
+ if(state>0){msg($('#impMsg'),"Import impossible : les effectifs sont déjà soumis. Réinitialisez pour reprendre la saisie.","p-warn");return}
+ const e=ETABS[etabSel.value],codes=new Set(e.unites.map(u=>u[0])),seen=new Set();const lines=$('#csv').value.trim().split(/\r?\n/);const errs=[],ok=[];
+ const head=lines.shift().split(";").map(s=>s.trim());
+ if(head.join(";")!=="code_unite;chercheurs;enseignants_chercheurs;ingenieurs_techniciens;doctorants"){msg($('#impMsg'),"En-tête non conforme au format pivot.","p-bad");return}
+ lines.forEach((l,i)=>{const f=l.split(";").map(s=>s.trim());const n=i+2;
+  if(f.length!==5){errs.push(`ligne ${n} : 5 colonnes attendues`);return}
+  if(!codes.has(f[0])){errs.push(`ligne ${n} : unité « ${esc(f[0])} » inconnue du référentiel pour cet établissement`);return}
+  if(seen.has(f[0])){errs.push(`ligne ${n} : unité ${esc(f[0])} en double, ligne ignorée`);return}
+  const v=f.slice(1).map(x=>/^\d{1,4}$/.test(x)?Number(x):NaN);if(v.some(isNaN)){errs.push(`ligne ${n} : valeur non entière, négative ou supérieure à 9 999`);return}
+  seen.add(f[0]);
+  ok.push([f[0],v])});
+ ok.forEach(([c,v])=>eff[c]=v);renderEff();const miss=[...codes].filter(c=>!seen.has(c));
+ msg($('#impMsg'),`${ok.length} ligne(s) importée(s), ${errs.length} rejetée(s).`+(errs.length?"<br>"+errs.join("<br>"):"")+(miss.length?`<br>Unités absentes du fichier (valeurs inchangées) : ${miss.join(", ")}`:""),errs.length||miss.length?"p-warn":"p-ok")};
+load();$('#csv').value=defaultCsv();renderEff();
+
+/* ===== 2. TMA ===== */
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(Date.UTC(y,mo-1,da))}
+const key=d=>d.toISOString().slice(0,10), addD=(d,n)=>new Date(d.getTime()+n*864e5);
+const hcache={};function holidays(y){if(hcache[y])return hcache[y];const e=easter(y);const s=new Set([`${y}-01-01`,`${y}-05-01`,`${y}-05-08`,`${y}-07-14`,`${y}-08-15`,`${y}-11-01`,`${y}-11-11`,`${y}-12-25`,key(addD(e,1)),key(addD(e,39)),key(addD(e,50))]);return hcache[y]=s}
+const isWork=d=>{const w=d.getUTCDay();return w!==0&&w!==6&&!holidays(d.getUTCFullYear()).has(key(d))};
+function deadline(d,n){let x=d,c=0;while(c<n){x=addD(x,1);if(isWork(x))c++}return x}
+function workLeft(from,to){if(key(from)===key(to))return 0;let s=from<to?1:-1,x=from,c=0;while(key(x)!==key(to)){x=addD(x,s);if(isWork(x))c+=s}return c}
+const D=s=>new Date(s+"T00:00:00Z"), frD=d=>d.toLocaleDateString("fr-FR",{timeZone:"UTC",weekday:"short",day:"2-digit",month:"2-digit"});
+const SLAS={Production:{Bloquante:2,Majeure:5,Mineure:20},Recette:{Bloquante:2,Majeure:5,Mineure:10}};const sla=a=>SLAS[a.e][a.g];
+let today=D("2027-05-12");
+let anos=[
+ {id:"DLG-1412",t:"Courrier d’attribution : montant arrondi à l’euro inférieur",g:"Majeure",e:"Production",d:"2027-05-04",s:"Livrée",l:"2027-05-11"},
+ {id:"DLG-1415",t:"Formulaire de demande RH : pièce jointe refusée au-delà de 5 Mo",g:"Majeure",e:"Production",d:"2027-05-10",s:"En cours"},
+ {id:"DLG-1416",t:"Flux sortant : pagination ignorée sur /structures",g:"Bloquante",e:"Recette",d:"2027-05-12",s:"Qualifiée"},
+ {id:"DLG-1417",t:"Libellé tronqué dans l’export Excel des demandes",g:"Mineure",e:"Recette",d:"2027-05-07",s:"En cours"}];
+function renderTma(){
+ $('#today').textContent=today.toLocaleDateString("fr-FR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const tb=$('#anoTab tbody');tb.innerHTML="";let late=0,open=0,met=0,closed=0;
+ anos.forEach((a,i)=>{const dl=deadline(D(a.d),sla(a));const left=workLeft(today,dl);const done=a.s==="Livrée";
+  if(done){closed++; if(D(a.l)<=dl) met++} else {open++; if(left<0) late++}
+  const p=done?`<span class="pill ${D(a.l)<=dl?'p-ok':'p-bad'}">livrée le ${frD(D(a.l))}</span>`:left<0?`<span class="pill p-bad">${-left} j de retard</span>`:left===0?`<span class="pill p-warn">aujourd’hui</span>`:`<span class="pill ${left<=1?'p-warn':'p-info'}">${left} j ouvré${left>1?'s':''}</span>`;
+  const tr=document.createElement('tr');tr.innerHTML=`<td>${a.id}</td><td>${esc(a.t)}</td><td><span class="pill ${a.g==='Bloquante'?'p-bad':a.g==='Majeure'?'p-warn':'p-info'}">${a.g}</span><span class="ph">${a.e}</span></td><td class="hm">${a.e}</td><td class="hm">${frD(D(a.d))}</td><td class="hm2">${frD(dl)}</td><td>${p}</td><td class="hm">${a.s}</td><td>${done?"":`<button class="btn sec" data-i="${i}" aria-label="Marquer ${a.id} livrée">Livrer</button>`}</td>`;tb.appendChild(tr)});
+ tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{const a=anos[+b.dataset.i];a.l=key(today);a.s="Livrée";renderTma()});
+ $('#kpis').innerHTML=[[open,"anomalies ouvertes"],[late,"hors délai",late?'var(--bad)':'var(--ok)'],[closed?Math.round(met/closed*100)+" %":"–","livrées dans le délai"],["2 / 5 j","bloquante / majeure (jours ouvrés)"]].map(([v,l,c])=>`<div class="kpi"><div class="v" style="color:${c||'var(--ink)'}">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+$('#cm').onclick=()=>{today=addD(today,-1);renderTma()};$('#cp').onclick=()=>{today=addD(today,1);renderTma()};
+$('#aAdd').onclick=()=>{const t=$('#aT').value.trim();if(!t){msg($('#aMsg'),"Indiquez un titre.","p-bad");$('#aT').focus();return}
+ const n=1418+anos.length-4;const g=$('#aG').value;anos.unshift({id:"DLG-"+n,t,g,e:$('#aE').value,d:key(today),s:"Qualifiée"});$('#aT').value="";
+ const na=anos[0];msg($('#aMsg'),`DLG-${n} enregistrée dans Mantis. Échéance de livraison : ${deadline(today,sla(na)).toLocaleDateString("fr-FR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long"})} (${sla(na)} jours ouvrés, ${na.g.toLowerCase()} en ${na.e.toLowerCase()}).`,"p-info");renderTma()};
+const COMP={"Frontend (Angular)":{cov:[50,62],dup:[3,2.4],high:[83,71]},"Business (Spring Boot)":{cov:[86,87],dup:[.5,.5],high:[40,31]},"Batch":{cov:[71,74],dup:[2.6,2.1],high:[0,0]},"Flux":{cov:[92,92],dup:[0,0],high:[1,0]}};
+for(const k in COMP) $('#comp').add(new Option(k,k));
+function renderGate(){const c=COMP[$('#comp').value];
+ const rows=[["Couverture de tests",c.cov,"> 50 % sur le code nouveau ou modifié",v=>v>50,100,"%"],["Duplication",c.dup,"< 5 %",v=>v<5,10,"%"],["Anomalies « High »",c.high,"en baisse à chaque version",(v,i)=>v<=c.high[0],Math.max(c.high[0],10),""]];
+ $('#gate').innerHTML=`<table><thead><tr><th>Mesure</th><th class="n">Au départ (CCTP)</th><th class="n">Livraison</th><th>Seuil</th><th></th></tr></thead><tbody>`+rows.map(([l,v,s,f,max,u])=>`<tr><td>${l}<div class="bar" aria-hidden="true"><i style="width:${Math.min(100,v[1]/max*100)}%;background:${f(v[1])?'var(--ok)':'var(--bad)'}"></i></div></td><td class="n">${v[0].toLocaleString('fr-FR')}${u}</td><td class="n"><b>${v[1].toLocaleString('fr-FR')}${u}</b></td><td class="small">${s}</td><td>${f(v[1])?'<span class="pill p-ok">OK</span>':'<span class="pill p-bad">KO</span>'}</td></tr>`).join("")+`<tr><td>Blocker / vulnérabilités</td><td class="n">0</td><td class="n"><b>0</b></td><td class="small">0 exigé</td><td><span class="pill p-ok">OK</span></td></tr></tbody></table>`}
+$('#comp').onchange=renderGate;
+const MO=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+const CAMP={0:"INRAE, allocations",3:"Univ. Strasbourg",4:"CNRS, INSERM, Lorraine",5:"CNRS, INSERM, Lorraine",6:"CNRS, INSERM, Lorraine",8:"IRD",9:"IRD",10:"IRD"};
+const FZ=[4,5,6], REL=[2,7,11];
+$('#cal').innerHTML=MO.map((m,i)=>`<div class="${FZ.includes(i)?'fz':REL.includes(i)?'rel':CAMP[i]?'vg':''}"><b>${m}</b><span>${FZ.includes(i)?'gel':REL.includes(i)?'livraison':CAMP[i]?'vigilance':'—'}</span><small>${CAMP[i]||''}</small></div>`).join("");
+renderTma();renderGate();
+
+/* ===== 3. UO ===== */
+const LV=["Très faible","Faible","Moyen","Elevé","Très élevé"];
+const uoKeys=[...new Set(Object.keys(PRICES).map(k=>k.split("|")[0]))];
+uoKeys.forEach(k=>$('#uo').add(new Option(k+" – "+LABELS[k],k)));
+function lvls(){const k=$('#uo').value;$('#lvl').innerHTML="";Object.keys(PRICES).filter(x=>x.startsWith(k+"|")).forEach(x=>{const l=x.split("|")[1];$('#lvl').add(new Option(l==="Elevé"?"Élevé":l==="forfait"?"Forfait":l,l))});if([...$('#lvl').options].some(o=>o.value==="Moyen"))$('#lvl').value="Moyen"}
+$('#uo').onchange=lvls;lvls();
+let cmd=[];
+function renderCmd(){const tb=$('#cmd tbody');tb.innerHTML="";let t=0;
+ cmd.forEach((c,i)=>{const p=PRICES[c.k+"|"+c.l],tot=p*c.q;t+=tot;const tr=document.createElement('tr');tr.innerHTML=`<td><b>${c.k}</b><div class="small">${LABELS[c.k]}</div></td><td>${c.l==="Elevé"?"Élevé":c.l}</td><td class="n">${c.q}</td><td class="n">${fmt(p)}</td><td class="n"><b>${fmt(tot)}</b></td><td><button class="btn sec" data-i="${i}" aria-label="Retirer la ligne ${c.k}">✕</button></td>`;tb.appendChild(tr)});
+ if(!cmd.length) tb.innerHTML=`<tr><td colspan="6" class="small">Aucune ligne. Ajoutez une unité d’œuvre ou chargez l’exemple.</td></tr>`;
+ tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{cmd.splice(+b.dataset.i,1);renderCmd()});$('#tot').textContent=fmt(t)}
+$('#uAdd').onclick=()=>{const q=+$('#qty').value;if(!(Number.isInteger(q)&&q>=1&&q<=99)){$('#uMsg').innerHTML='<div class="msg p-bad">Quantité : un nombre entier de 1 à 99.</div>';$('#qty').focus();return}$('#uMsg').innerHTML='';cmd.push({k:$('#uo').value,l:$('#lvl').value,q});renderCmd()};
+$('#uClr').onclick=()=>{cmd=[];renderCmd()};
+$('#uEx').onclick=()=>{cmd=[{k:"ETD_SFD",l:"Moyen",q:1},{k:"ETD_IMPACT",l:"Moyen",q:1},{k:"REA_FORM",l:"Moyen",q:2},{k:"REA_LIS",l:"Moyen",q:1},{k:"REA_BATCH",l:"Moyen",q:1},{k:"REA_SD",l:"Moyen",q:1}];renderCmd()};
+renderCmd();
+const yr=[["MCO_COR","Elevé",12,"Maintenance corrective, 12 mois"]];let ty=0;
+$('#year').innerHTML=yr.map(([k,l,q,t])=>{const v=PRICES[k+"|"+l]*q;ty+=v;return `<tr><td>${t}</td><td class="n">${q} × ${fmt(PRICES[k+"|"+l])}</td><td class="n"><b>${fmt(v)}</b></td></tr>`}).join("")+`<tr><td><b>Total annuel indicatif</b></td><td></td><td class="n"><b>${fmt(ty)}</b></td></tr>`;$('#evo').textContent=fmt(PRICES['MCO_EVO|forfait']);
+
+/* ===== visite guidée ===== */
+const T=[
+ {t:"Le contexte",p:"Chaque année, 2 400 unités de recherche demandent dans Dialog leurs moyens humains et financiers. Le CNRS confie la maintenance et les évolutions de Dialog pour 4 ans, sans jamais gêner les campagnes. Voici en une minute comment Kalimba s’y prend.",tab:"t-eff",el:"#story"},
+ {t:"1. Une évolution prête à démarrer",p:"Le CCTP annonce les effectifs des unités non CNRS. Ici, un établissement saisit ou importe les effectifs de ses unités ; chaque valeur est contrôlée.",tab:"t-eff",el:"#effTab"},
+ {t:"Un import qui ne laisse rien passer",p:"Un fichier avec une unité inconnue, une valeur négative et un texte : les trois lignes sont rejetées, chacune avec sa raison.",tab:"t-eff",el:"#impMsg",go:()=>{if(state>0)seed();$('#bBad').click();$('#bImport').click()}},
+ {t:"Validé, puis exposé aux partenaires",p:"Après soumission et validation par l’établissement, les effectifs apparaissent dans le flux sortant, en JSON versionné. Avant validation, rien n’est publié.",tab:"t-eff",el:"#json",go:()=>{seed();$('#csv').value=defaultCsv();$('#bImport').click();$('#bSubmit').click();$('#bValidate').click()}},
+ {t:"2. Des délais tenus et visibles",p:"Chaque anomalie déclarée dans Mantis reçoit son échéance en jours ouvrés : 2 jours pour une bloquante, 5 pour une majeure, jours fériés français compris (ici l’Ascension et la Pentecôte).",tab:"t-tma",el:"#anoTab"},
+ {t:"Le retard se voit tout de suite",p:"Avançons de 3 jours : l’anomalie bloquante déclarée mercredi passe en retard, et le tableau de bord du comité le montre.",tab:"t-tma",el:"#kpis",go:()=>{today=addD(D("2027-05-12"),3);renderTma()}},
+ {t:"Qualité mesurée à chaque livraison",p:"Le quality gate Sonar part des chiffres publiés dans le CCTP (83 anomalies « High » sur le frontend) et les fait baisser version après version, avec un calendrier de gel pendant les campagnes.",tab:"t-tma",el:"#gate",go:()=>{today=D("2027-05-12");renderTma()}},
+ {t:"3. Un prix lisible",p:"Une commande type pour l’évolution « effectifs » : spécifications, étude d’impact, formulaires, liste, batch et service distant, chiffrés avec les prix de notre bordereau.",tab:"t-uo",el:"#tot",go:()=>{$('#uEx').click()}},
+ {t:"À vous",p:"Tout est modifiable : déclarez une anomalie, importez votre propre fichier, composez une commande. Les données sont fictives et rien n’est envoyé.",tab:"t-eff",el:null}
+];
+let ti=-1;
+function tourShow(i){document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));ti=i;const st=T[i];
+ $('#story').hidden=false;show($('#'+st.tab));if(st.go)st.go();
+ $('#tour').hidden=false;document.body.classList.add('touring');$('#tourT').textContent=st.t;$('#tourP').textContent=st.p;$('#tourN').textContent=(i+1)+" / "+T.length;
+ $('#tourBk').disabled=i===0;$('#tourNx').textContent=i===T.length-1?"Terminer":"Suivant";
+ if(st.el){const e=$(st.el);e.classList.add('hl');const r=e.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top-90),behavior:'smooth'})}else window.scrollTo({top:0,behavior:'smooth'});
+ $('#tourNx').focus()}
+function tourEnd(){document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));$('#tour').hidden=true;document.body.classList.remove('touring');ti=-1;try{localStorage.setItem('dlg-tour','1')}catch(_){};$('#tourBtn').focus()}
+$('#tourNx').onclick=()=>ti<T.length-1?tourShow(ti+1):tourEnd();$('#tourBk').onclick=()=>ti>0&&tourShow(ti-1);$('#tourSk').onclick=tourEnd;
+$('#tourBtn').onclick=()=>tourShow(0);
+document.addEventListener('keydown',e=>{if(ti>=0&&e.key==='Escape')tourEnd()});
+let seenTour=false;try{seenTour=localStorage.getItem('dlg-tour')==='1'}catch(_){}
+if(!/notour/.test(location.search)&&!seenTour&&!location.hash) setTimeout(()=>tourShow(0),400);
+</script>
+</body>
+</html>
