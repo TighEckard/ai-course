@@ -108,7 +108,7 @@ td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-
 .hscroll{overflow-x:auto;max-width:100%;padding-bottom:4px}
 .rank{display:grid;grid-template-columns:24px minmax(0,1fr) 120px 54px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
 .rank:first-child{border-top:0}.rank .n{font-weight:800;color:var(--acc)}.rank .bt b{background:var(--warn)}
-.ck{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.ck{display:grid;grid-template-columns:minmax(0,1fr) 150px 44px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
 .ck input{width:100%}
 .comp{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
 .comp.on{border-color:var(--acc);background:#f1f6fb}.comp b{display:block}.comp small{color:var(--mut)}
@@ -122,11 +122,11 @@ td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-
 .mon h5{margin:0 0 6px;font-size:13px}.ev{font-size:12.5px;border-radius:7px;padding:5px 7px;margin-bottom:5px;line-height:1.3}
 .ev.core{background:#e7f0f8;border-left:4px solid var(--acc)}.ev.int{background:#fff4e2;border-left:4px solid #e8a33a}.ev.peer{background:#e8f6ef;border-left:4px solid var(--acc2)}.ev.pilot{background:#f3e9fb;border-left:4px solid #8a55c4}
 .ev small{display:block;color:var(--mut)}
-.scn{max-width:780px}.who{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.scn{max-width:900px}.who{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
 .av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800}
 .bub{background:#f4f6f9;border-radius:4px 14px 14px 14px;padding:10px 13px;font-size:14.5px}
 .ch{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;font-size:14.5px;min-height:48px}
-.ch:hover{border-color:var(--acc)}.ch:disabled{cursor:default}.ch.pick{border-color:var(--acc);background:#eef5fe}.ch.dim{opacity:.45}
+.ch:hover{border-color:var(--acc)}.ch:disabled{cursor:default}.ch.pick{border-color:var(--acc);background:#eef5fe}.ch.dim{opacity:.62}
 .fb{border-radius:10px;padding:10px 12px;margin:8px 0 4px;font-size:14px}.fb.g{background:#e3f6ef}.fb.m{background:#fff4e2}.fb.b{background:#fde8e8}
 .trail{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.trail span{font-size:12px;padding:3px 9px;border-radius:99px;background:#eef1f5}
 .aid{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
@@ -148,10 +148,11 @@ td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-
 .req .n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12.5px}
 .req button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:36px}
 .q{border-top:1px solid var(--line);padding:10px 0}.q .ch{margin:6px 0;padding:9px 12px;min-height:42px;font-size:14px}
-@media (max-width:860px){.cal{grid-template-columns:1fr 1fr}.kgrid{grid-template-columns:1fr 1fr}.ck{grid-template-columns:minmax(0,1fr) 110px}.rank{grid-template-columns:22px minmax(0,1fr) 70px 46px}}
+@media (max-width:860px){.cal{grid-template-columns:1fr 1fr}.kgrid{grid-template-columns:1fr 1fr}.ck{grid-template-columns:minmax(0,1fr) 100px 40px}.rank{grid-template-columns:22px minmax(0,1fr) 70px 46px}}
 @media (max-width:520px){.cal{grid-template-columns:1fr}.phase{grid-template-columns:1fr;gap:2px}.req{grid-template-columns:26px minmax(0,1fr)}.req button{grid-column:2;justify-self:start}}
 .kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2m{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr)}
 @media (max-width:860px){.kpis.k4{grid-template-columns:1fr 1fr}.g2m{grid-template-columns:1fr}}
+@media (max-width:600px){.pcap{position:static;transform:none;max-width:none;border-radius:0;margin:0}.player{aspect-ratio:auto}.pslide{position:relative;padding:18px 18px 14px}}
 @media print{body *{visibility:hidden}#printme,#printme *{visibility:visible}#printme{position:absolute;left:0;top:0;width:100%;border:0}.noprint{display:none!important}}
 :focus-visible{outline:3px solid #f0a020;outline-offset:2px}
 </style>
@@ -290,7 +291,7 @@ const rowOf=id=>ROWS.find(r=>r.has.includes(id));
 
 /* ---------- Competencies: RFP essential skills 1-4 + the five higher-level themes ---------- */
 const COMPS=[
- {id:'c1',name:'Managing, coaching and respecting people',short:'Leading people',src:'Essential skill 1',mod:1,aid:'convo',
+ {id:'c1',name:'Managing, coaching and respecting people',short:'Leading people',src:'Essential skill 1',mod:1,aid:'grow',
   lv:[['Treats people fairly and consistently; corrects in private, recognizes in public','Knows each employee\'s role, schedule and strengths','Follows City policy on conduct and respect'],
       ['Holds regular one-on-ones and asks how work is going','Gives specific praise and specific correction within a day or two','Adjusts approach to the person without changing the standard'],
       ['Builds a crew where people raise problems early','Develops a possible successor','Is the supervisor other supervisors call for advice']],
@@ -316,7 +317,7 @@ const COMPS=[
       ['Makes sound calls under pressure and reviews them afterward','Pushes decisions down to the right level','Builds the next layer of leaders']],
   rev:'Makes timely, well-reasoned decisions and explains them clearly.'},
  {id:'c6',name:'Stress management and resiliency',short:'Stress and resiliency',src:'Theme 2',mod:9,aid:'stress',
-  lv:[['Recognizes signs of stress in self and others','Knows the City\'s Employee Assistance Program and how to refer','Takes breaks and leave as intended'],
+  lv:[['Recognizes signs of stress in self and others','Knows the employee assistance resources available and how to refer','Takes breaks and leave as intended'],
       ['Keeps calm and clear during emergencies and complaints','Debriefs the crew after hard events','Plans workload to avoid constant overtime'],
       ['Builds a team that recovers well after hard weeks','Models healthy limits','Spots burnout risk early and acts']],
   rev:'Manages pressure effectively and supports the wellbeing of the team.'},
@@ -372,9 +373,9 @@ function go(t){if(!(t in VIEWS))t='home';$$('.tabbar button').forEach(b=>b.class
 const REQS=[
  ['Organizational assessment and training needs analysis','needs','Supervisor survey results by department and skill, with your own check-in'],
  ['Supervisory competency model','model','Nine competencies, three levels each, tied to the annual review'],
- ['Curriculum, course sequence and annual training schedule','program','Nine modules in order, cohorts and a 12-month calendar you can change'],
+ ['Curriculum, course sequence and annual training schedule','program','Nine modules in order, cohorts and an annual calendar you can change'],
  ['Instructor guides and participant materials','toolkit','Full package for Module 2: session plan, workbook, slides'],
- ['Desktop quick-reference job aids and coaching tools','toolkit','Eight printable one-page job aids'],
+ ['Desktop quick-reference job aids and coaching tools','toolkit','8 of the 12 one-page job aids, printable'],
  ['Scenario-based exercises for municipal operations','practice','Three branching scenarios from streets, wastewater and parks'],
  ['Implementation and sustainability plan','sustain','Phases, hand-off to City staff, annual upkeep'],
  ['Recorded training content','toolkit','Captioned module preview with transcript'],
@@ -397,12 +398,13 @@ function vNeeds(){
  ROWS.forEach(d=>{heat+=`<span class="hr" title="${esc(d.name)}">${d.short} <small class="mut">&nbsp;n=${dA[d.id].n}</small></span>`+COMPS.map(c=>{const g=dA[d.id][c.id].gap;const sel=S.sel&&S.sel[0]===d.id&&S.sel[1]===c.id;
   return`<button class="hc${sel?' sel':''}" style="background:${heatCol(g)}" data-cell="${d.id}|${c.id}" aria-label="${esc(d.short)}, ${esc(c.short)}: gap ${f1(g)}">${f1(g)}</button>`}).join('')});
  heat+='</div>';
- let det='<p class="mut">Select any square to see what it means and what the program does about it.</p>';
+ let det='';
  if(S.sel){const [di,ci]=S.sel,d=ROWS.find(x=>x.id===di),c=CM[ci],x=dA[di][ci];
   const plan=x.gap>=1.6?`Priority for ${d.short}: we write an extra practice scenario from ${d.short} work for Module ${c.mod}, and their 90-day check-in covers this skill.`:
    x.gap>=1.0?`Covered in Module ${c.mod} for everyone; we check ${d.short} again at the 90-day check-in.`:`A relative strength: ${d.short} supervisors are good candidates to host the peer circle on this skill.`;
   det=`<h4>${esc(d.name)} · ${esc(c.name)}</h4><div class="kpis two"><div class="kpi"><b>${f1(x.imp)}</b><span>how important (1 to 5)</span></div><div class="kpi"><b>${f1(x.conf)}</b><span>how confident (1 to 5)</span></div></div>
-  <p>${Math.round(x.low*100)}% of the ${x.n} ${d.short} supervisors who answered rate their confidence 1 or 2.</p><p><b>What we do:</b> ${plan}</p>`}
+  <p>${Math.round(x.low*100)}% of the ${dA[di].n} ${d.short} supervisors who answered rate their confidence 1 or 2.</p><p><b>What we do:</b> ${plan}</p><p class="small mut">Select any square in the heat map to see another.</p>`}
+ if(!S.sel){let best=null;ROWS.forEach(r=>COMPS.forEach(c=>{const g=dA[r.id][c.id].gap;if(!best||g>best[2])best=[r.id,c.id,g]}));S.sel=[best[0],best[1]]}
  const me=S.me;
  $('#v-needs').innerHTML=`<div class="card"><div class="eyebrow">Step 1 · Organizational assessment and training needs analysis</div><h2>Where Joplin's supervisors need the most help</h2>
  <p class="mut">Every supervisor rates each skill twice: how important it is in their job, and how confident they feel doing it. The gap between the two shows where training pays off. We combine this with the City's existing survey, the annual review templates (about 150 pages of material) and video interviews with supervisors and department heads.</p>
@@ -411,7 +413,7 @@ function vNeeds(){
  <div class="grid2"><div class="card" id="needdet">${det}</div><div class="card"><h4>Citywide priorities</h4>${ranked.map((c,i)=>`<div class="rank"><span class="n">${i+1}</span><span>${c.short} <small class="mut">· Module ${c.mod}</small></span><span class="bt"><b style="width:${Math.min(100,all[c.id].gap/2.6*100)}%"></b></span><span class="bv">${f1(all[c.id].gap)}</span></div>`).join('')}</div></div>
  <div class="card"><h3>Try the supervisor check-in yourself</h3><p class="mut small">Rate your confidence in each skill (1 = not yet, 5 = could teach it). Your answers join the sample and you get your own starting plan. Nothing leaves this page.</p>
  <label class="fld">Your department<select id="medept">${DEPTS.map(d=>`<option value="${d.id}"${me&&me.dept===d.id?' selected':''}>${esc(d.name)}</option>`).join('')}</select></label>
- ${COMPS.map(c=>`<div class="ck"><label for="ck-${c.id}">${esc(c.name)}</label><input type="range" min="1" max="5" step="1" id="ck-${c.id}" data-ck="${c.id}" value="${me?me.conf[c.id]:3}" aria-valuetext="${me?me.conf[c.id]:3} of 5"></div>`).join('')}
+ ${COMPS.map(c=>`<div class="ck"><label for="ck-${c.id}">${esc(c.name)}</label><input type="range" min="1" max="5" step="1" id="ck-${c.id}" data-ck="${c.id}" value="${me?me.conf[c.id]:3}" aria-valuetext="${me?me.conf[c.id]:3} of 5"><output id="o-${c.id}" class="small mut">${me?me.conf[c.id]:3} of 5</output></div>`).join('')}
  <button class="btn pri" id="mego">${me?'Update my plan':'Add my answers'}</button><div id="meout">${me?myPlan():''}</div></div>`}
 function myPlan(){const me=S.me;const gaps=COMPS.map(c=>({c,g:IMP[c.id]-me.conf[c.id]})).sort((a,b)=>b.g-a.g);const top=gaps.slice(0,3).filter(x=>x.g>0);
  const d=rowOf(me.dept);const peer=agg(p=>d.has.includes(p.dept)&&!p.own);
@@ -438,7 +440,7 @@ function sched(){const [y,m]=S.launch.split('-').map(Number);const ev=[];const a
  return ev.filter(Boolean)}
 function vProgram(){
  const ev=sched();const hours=9*2+Math.floor(((S.cad===1?8:12)+1-2)/3+1)*1+9*.25;
- const opts=[];for(let mm=5;mm<=9;mm++)opts.push(`2027-${String(mm+1).padStart(2,'0')}`);
+ const opts=[];for(let mm=7;mm<=9;mm++)opts.push(`2027-${String(mm+1).padStart(2,'0')}`);
  $('#v-program').innerHTML=`<div class="card"><div class="eyebrow">Step 3 · Curriculum, sequence and annual schedule</div><h2>Nine modules, in the order supervisors need them</h2>
  <p class="mut">Foundations first (people, expectations, meetings, documentation), then the harder conversations, then decisions, budget and resiliency. The ${TOTAL_SUP} supervisors are split into four mixed cohorts of about 25, so a streets supervisor learns next to a police sergeant and a finance lead. The City's own trainings sit in the same calendar, so supervisors see one program, not two.</p>
  <div class="row" style="flex-wrap:wrap;gap:16px"><label class="fld">Launch month<select id="launch">${opts.map(o=>{const [yy,mm]=o.split('-');return`<option value="${o}"${o===S.launch?' selected':''}>${MON[+mm-1]} ${yy}</option>`}).join('')}</select></label>
@@ -446,7 +448,7 @@ function vProgram(){
  <div class="kpis k4"><div class="kpi"><b>${f1(hours)} h</b><span>per supervisor over the program</span></div><div class="kpi"><b>${ev.length-1}</b><span>months from launch to last module, after a one-month pilot</span></div><div class="kpi"><b>4 × 25</b><span>cohorts × supervisors</span></div><div class="kpi"><b>15 min</b><span>recorded video per module, watched before the session</span></div></div></div>
  <div class="card"><div class="legend" style="margin-bottom:10px"><span><i style="background:#8a55c4"></i>pilot</span><span><i style="background:var(--acc)"></i>core module (Kalimba-built)</span><span><i style="background:#e8a33a"></i>City-led internal training</span><span><i style="background:var(--acc2)"></i>peer circle</span></div>
  <div class="cal">${ev.map(e=>`<div class="mon"><h5>${MON[e.m]} ${e.y}</h5>${e.items.map(i=>`<div class="ev ${i.k}">${esc(i.t)}<small>${esc(i.s)}</small></div>`).join('')}</div>`).join('')}</div>
- <p class="small mut" style="margin-top:10px">New supervisors promoted after launch join the next cohort and watch the recorded modules first, so nobody waits a year to start.</p></div>`}
+ <p class="small mut" style="margin-top:10px">Launch can move to September or October if the City prefers; the pilot always runs the month before launch, after the build is finished. New supervisors promoted after launch join the next cohort and watch the recorded modules first, so nobody waits a year to start.</p></div>`}
 
 /* ---------- Scenarios ---------- */
 const P={you:['You','#1f5f99']};
@@ -484,11 +486,11 @@ const SCN={
     ['Assign Ramon to Saturday, since Kelsey asked first.','B_upset','m','Quick, but you decided on one side of the story.',{c5:-1,c7:-1}],
     ['Tell them to work it out themselves.','B_esc','b','Coverage is a safety and permit issue. When two people disagree about it, it is your job to settle it.',{c7:-2,c1:-1}]]},
    B_sep:{say:['Ramon','I said maybe. My mom has surgery Saturday.'],note:'The swap was only discussed in a text thread.',q:'How do you settle it?',ch:[
-    ['Bring them together, name the shared goal (coverage), let each explain, and agree on a fix together.','C','g','Strong: the shared goal turns two opponents into two people solving one problem.',{c7:2,c3:1}],
+    ['Point Ramon to HR about leave options, keep his family\'s medical details private, then bring both together on the shared goal (coverage) and agree a fix.','C','g','Strong: the medical reason stays between Ramon, you and HR (it may qualify for protected leave), and the shared goal turns two opponents into two people solving one problem.',{c7:2,c3:1,c1:1}],
     ['Cover Saturday yourself so nobody is upset.','C','m','It solves Saturday, but teaches the team that conflicts go up to you, and costs you rest you need.',{c5:-1,c6:-1}],
     ['Tell Ramon family comes first and Kelsey has to stay on.','C','m','A reasonable outcome, decided without Kelsey in the room. She will feel the rule changed after the fact.',{c7:-1}]]},
    B_upset:{say:['Ramon','You didn\'t even ask me. My mom has surgery Saturday.'],q:'What now?',ch:[
-    ['Apologize for deciding too fast, hear him out, then bring both together.','C','g','Owning a fast decision builds more trust than defending it.',{c7:2,c1:1}],
+    ['Apologize for deciding too fast, point him to HR about leave options, keep the medical details private, then bring both together on coverage.','C','g','Owning a fast decision builds more trust than defending it, and leave questions belong with HR.',{c7:2,c1:1}],
     ['Stand by it. The decision is made.','C','b','Consistency matters, but not when the decision was made without the facts.',{c1:-2,c7:-1}],
     ['Reverse it right away without talking to Kelsey.','C','m','Now Kelsey hears about it second-hand. Bring both together instead.',{c5:-1}]]},
    B_esc:{note:'Saturday, 6:05 AM. A lift station alarm. Nobody answers the on-call phone.',q:'What do you do?',ch:[
@@ -522,7 +524,9 @@ const SCN={
     ['An email from you with the new rule.','END','m','Fast, but questions go unanswered and rumors fill the gap.',{c3:-1}],
     ['Do not tell them. Just deny requests.','END','b','The crew learns the rule by being refused, which feels personal.',{c1:-2,c3:-1}]]}}}};
 // sample "pilot cohort" answer shares per step (illustrative)
-const COH={};Object.entries(SCN).forEach(([k,s])=>Object.keys(s.N).forEach(n=>{const a=[R()+.6,R()+.3,R()+.2];const t=a.reduce((x,y)=>x+y);COH[k+n]=a.map(x=>Math.round(x/t*25))}));
+const COH={},ORD={};Object.entries(SCN).forEach(([k,s])=>Object.keys(s.N).forEach(n=>{const N=s.N[n];const w=N.ch.map(c=>(c[2]==='g'?1.6:c[2]==='m'?.8:.45)*(.7+R()*.6));const t=w.reduce((x,y)=>x+y);
+ const a=w.map(x=>Math.floor(x/t*12));let left=12-a.reduce((x,y)=>x+y);w.map((x,i)=>[x/t*12-a[i],i]).sort((p,q)=>q[0]-p[0]).slice(0,left).forEach(p=>a[p[1]]++);COH[k+n]=a;
+ const o=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(R()*(i+1));[o[i],o[j]]=[o[j],o[i]]}ORD[k+n]=o}));
 function vPractice(){
  const s=SCN[S.scn];let node=s.start,html='',pts={};const path=S.path;
  html+=`<div class="who"><div class="av" style="background:#556">!</div><div class="bub">${esc(s.intro)}</div></div>`;
@@ -530,11 +534,11 @@ function vPractice(){
   if(N.note)html+=`<p class="mut small" style="margin:12px 0 4px"><b>${esc(N.note)}</b></p>`;
   if(N.say)html+=`<div class="who"><div class="av" style="background:${s.who[N.say[0]]||'#556'}">${N.say[0][0]}</div><div class="bub"><b>${esc(N.say[0])}:</b> ${esc(N.say[1])}</div></div>`;
   html+=`<h4>${esc(N.q)}</h4>`;const pick=path[i];
-  N.ch.forEach((c,j)=>{html+=`<button class="ch${pick===j?' pick':pick!=null?' dim':''}" data-ch="${i}|${j}"${pick!=null?' disabled':''}>${esc(c[0])}</button>`});
+  ORD[S.scn+node].forEach(j=>{const c=N.ch[j];html+=`<button class="ch${pick===j?' pick':pick!=null?' dim':''}" data-ch="${i}|${j}"${pick!=null?' disabled':''}>${esc(c[0])}</button>`});
   if(pick==null)break;
   const c=N.ch[pick];Object.entries(c[4]).forEach(([k,v])=>pts[k]=(pts[k]||0)+v);
   const coh=COH[S.scn+node];html+=`<div class="fb ${c[2]}">${c[2]==='g'?'<b>Strong choice.</b> ':c[2]==='m'?'<b>Understandable, but costly.</b> ':'<b>This one backfires.</b> '}${esc(c[3])}</div>
-  <div class="small mut">Pilot cohort (sample): ${N.ch.map((x,j)=>`${coh[j]} of 25 chose option ${j+1}`).join(' · ')}</div>`;
+  <div class="small mut">Pilot group (sample, 12 supervisors): ${coh[pick]} of 12 made the same choice as you.</div>`;
   if(c[1]==='END'){html+=debrief(s,pts);break}
   node=c[1]}
  $('#v-practice').innerHTML=`<div class="card"><div class="eyebrow">Step 4 · Scenario-based exercises for municipal operations</div><h2>Practice the hard moments before they happen</h2>
@@ -556,7 +560,7 @@ const AIDS={
  doc:{t:'Documenting a decision or issue',c:'c4',b:`<ol><li><b>Date, time, place, who was there.</b></li><li><b>Facts only:</b> what you saw or heard. No labels ("lazy", "attitude").</li><li><b>The expectation</b> and when it was set before.</li><li><b>What the employee said</b>, in their words.</li><li><b>The agreed next step</b> and the support offered.</li><li><b>A follow-up date.</b> Put it on your calendar.</li></ol><p>Write it the same day. Document good work too: reviews should not only hold problems. Talk to HR before any formal action.</p>`},
  convo:{t:'A difficult conversation in five steps',c:'c7',b:`<ol><li><b>Prepare.</b> Facts, the impact, and what you want to happen. Pick a private place.</li><li><b>Open with the purpose.</b> "I want to talk about the start times, because the crew depends on you."</li><li><b>Facts and impact.</b> Dates, times, what it caused. Then stop talking.</li><li><b>Listen.</b> Ask what is going on. Restate what you heard.</li><li><b>Agree and follow up.</b> One next step each, a check-in date, and a short written note.</li></ol><p>If emotions run high, pause and set a time to finish. Bring in HR for harassment, safety or legal issues.</p>`},
  grow:{t:'Coaching questions (GROW)',c:'c9',b:`<ul><li><b>Goal:</b> What do you want to get out of this? What would good look like?</li><li><b>Reality:</b> What is happening now? What have you tried?</li><li><b>Options:</b> What could you do? What else? What would you tell a coworker?</li><li><b>Way forward:</b> What will you do, by when? What help do you need from me?</li></ul><p>Ask, then wait. Coaching is them doing the thinking. Use it in one-on-ones and before every annual review.</p>`},
- stress:{t:'Stress reset for supervisors',c:'c6',b:`<ol><li><b>90-second reset</b> after a hard call or complaint: slow breaths, feet on the floor, name the next one thing.</li><li><b>End-of-shift check:</b> What went right? What is waiting tomorrow? What can I let go of tonight?</li><li><b>After a hard event:</b> a ten-minute crew debrief. What happened, how people are doing, what we change.</li><li><b>Know the signs</b> in your crew: short temper, mistakes, missed days, withdrawal.</li><li><b>Refer early</b> to the Employee Assistance Program. It is confidential.</li></ol>`},
+ stress:{t:'Stress reset for supervisors',c:'c6',b:`<ol><li><b>90-second reset</b> after a hard call or complaint: slow breaths, feet on the floor, name the next one thing.</li><li><b>End-of-shift check:</b> What went right? What is waiting tomorrow? What can I let go of tonight?</li><li><b>After a hard event:</b> a ten-minute crew debrief. What happened, how people are doing, what we change.</li><li><b>Know the signs</b> in your crew: short temper, mistakes, missed days, withdrawal.</li><li><b>Refer early</b> to the employee assistance resources the City offers. Keep it confidential.</li></ol>`},
  budget:{t:'Budget variance check',c:'c8',b:`<ol><li><b>Which line is off,</b> by how much, and since when?</li><li><b>What are the causes?</b> Break it down by week and reason.</li><li><b>Which causes are one-time,</b> and which will repeat?</li><li><b>What are the options,</b> with a cost and a service effect for each?</li><li><b>What is the year-end forecast</b> if nothing changes, and with your plan?</li></ol><p>Bring numbers and options, not only reasons. Never reduce recorded hours to hit a number.</p>`},
  decide:{t:'Who decides? A five-minute check',c:'c5',b:`<ol><li><b>Is it my decision,</b> my manager's, or Council's?</li><li><b>Who is affected</b> and should be asked first, if time allows?</li><li><b>What matters most here:</b> safety, service, cost, fairness, the law?</li><li><b>Decide,</b> and say the reason in one sentence.</li><li><b>Tell</b> the people who need to know, and check the result in a week.</li></ol>`}};
 const M2={plan:[['0:00','10 min','Welcome and the cost of unclear expectations (Joplin examples from discovery)'],['0:10','15 min','Recorded module: "Three parts of a clear expectation" (watched before, replayed key part)'],['0:25','20 min','Activity: rewrite five vague expectations from real City work'],['0:45','25 min','Scenario practice: The third late start, in groups of four'],['1:10','5 min','Break'],['1:15','25 min','Goal-setting with the City\'s annual review form: two goals for one employee'],['1:40','15 min','Practice in pairs: an expectation conversation, with an observer checklist'],['1:55','5 min','Commitment card: one expectation I will set this week']],
@@ -567,9 +571,9 @@ const SLIDES=[
  {h:'Three parts of a clear expectation',b:['What, exactly','The standard and the date','Why it matters'],cap:'A clear expectation has three parts: what exactly, how good and by when, and why it matters to the people who depend on it.'},
  {h:'Try it',b:['Vague: "Be on time."','Clear: "Crew loaded and rolling by 7:00, because 40 repairs are booked and the crew waits on the loader."'],cap:'Here is the difference. The clear version tells Marcus what, when and why. Now he can meet it, and you can measure it.'},
  {h:'Then check and write it down',b:['Ask them to say it back','Write down goals, changes and repeat issues','Follow up on the date you set'],cap:'Finally, ask them to say it back in their own words, write down the ones that matter, and follow up on the date you set.'}];
-const KC=[{q:'Which is a clear expectation?',o:['"Keep the shop cleaner."','"Tools back on the wall and floor swept by 3:30 each day, so the next shift can start on time."','"Do better on cleanup."'],a:1},
+const KC=[{q:'Which is a clear expectation?',o:['"Tools back on the wall and floor swept by 3:30 each day, so the next shift can start on time."','"Keep the shop cleaner."','"Do better on cleanup."'],a:0},
  {q:'An employee misses a standard for the second time. What comes first?',o:['A written warning','A private conversation with facts, the expectation and a next step','A reminder email to the whole team'],a:1},
- {q:'What should a supervisor do after setting an important expectation?',o:['Assume it was understood','Ask the employee to say it back, and write it down','Wait for the annual review'],a:1}];
+ {q:'What should a supervisor do after setting an important expectation?',o:['Assume it was understood','Wait for the annual review','Ask the employee to say it back, and write it down'],a:2}];
 let ptimer=0;
 function vToolkit(){
  const a=AIDS[S.aid];const sl=SLIDES[S.slide];
@@ -584,7 +588,7 @@ function vToolkit(){
  ${S.tr?`<div class="small" style="margin-top:8px;max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px">${SLIDES.map((x,i)=>`<p${i===S.slide?' style="font-weight:700"':''}>${esc(x.cap)}</p>`).join('')}</div>`:''}
  <p class="small mut">Preview of the slide script and captions. The finished module is narrated video with the same captions and a transcript.</p>
  <h4>Knowledge check</h4>${KC.map((k,i)=>`<div class="q"><b>${i+1}. ${esc(k.q)}</b>${k.o.map((o,j)=>{const p=S.kc[i];return`<button class="ch${p===j?' pick':''}" data-kc="${i}|${j}">${esc(o)}</button>`}).join('')}${S.kc[i]!=null?`<div class="fb ${S.kc[i]===k.a?'g':'b'}">${S.kc[i]===k.a?'Correct.':'Not quite: the best answer is "'+esc(k.o[k.a])+'".'}</div>`:''}</div>`).join('')}</div></div>
- <div class="card"><h3>Desktop job aids</h3><p class="mut small">One page each, written for the clipboard or the desk. Print any of them.</p>
+ <div class="card"><h3>Desktop job aids (8 of the 12)</h3><p class="mut small">One page each, written for the clipboard or the desk. Print any of them.</p>
  <div class="aidlist">${Object.entries(AIDS).map(([k,v])=>`<button class="aidbtn${k===S.aid?' on':''}" data-aid="${k}">${esc(v.t)}</button>`).join('')}</div>
  <div class="aid" id="printme" style="margin-top:12px"><div class="eyebrow">Joplin Supervisor Academy · Job aid · ${esc(CM[a.c].short)}</div><h4>${esc(a.t)}</h4>${a.b}<button class="btn noprint" id="printaid">Print this job aid</button></div></div>
  <div class="card"><h3>Where it all lives: the City's SharePoint</h3><p class="mut small">The City already has SharePoint and a staff portal. We set up the structure and load every file, so a new supervisor finds everything in one place.</p>
@@ -599,9 +603,15 @@ function vSustain(){
   ['Supervisor-employee issues escalated to HR','Measured at start','15% fewer','25% fewer'],['City staff able to teach the modules','0','4','8']];
  $('#v-sustain').innerHTML=`<div class="card"><div class="eyebrow">Step 6 · Implementation, sustainability and final report</div><h2>Built to keep running after we hand it over</h2>
  <p class="mut">The City told bidders staff time is limited and the program is long term. So the plan ends with City staff teaching it, the files in SharePoint, and simple measures checked once a year.</p></div>
- <div class="grid2"><div class="card"><h3>Implementation plan</h3>${[['Feb to Mar 2027','Discovery: review about 150 pages of City material, supervisor survey, 10 video interviews, 4 focus groups. Findings memo.'],['Apr 2027','Design: competency model, curriculum map, annual schedule. City review and approval.'],['May to Jun 2027','Build: nine modules, recorded videos, job aids, scenario bank.'],['Jul 2027','Pilot of Modules 1 and 2 with 12 supervisors, then revise. Files loaded into SharePoint; facilitator kit handed over.'],['Aug 2027','Final report and program presented in person to City Council. Launch with four cohorts; City facilitators lead with our guides, our optional support available.'],['Every year','Annual check of the measures; refresh job aids and scenarios from real cases (optional upkeep).']].map(p=>`<div class="phase"><b>${p[0]}</b><span>${p[1]}</span></div>`).join('')}</div>
+ <div class="grid2"><div class="card"><h3>Implementation plan</h3>${[['Feb to Mar 2027','Discovery: review about 150 pages of City material, supervisor survey, 10 video interviews, 4 focus groups. Findings memo.'],['Apr 2027','Design: competency model, curriculum map, annual schedule. City review and approval.'],['May to Jun 2027','Build: nine modules, recorded videos, job aids, scenario bank.'],['Jul 2027','Pilot of Modules 1 and 2 with 12 supervisors, then revise. Files loaded into SharePoint. Teach-it-yourself training for up to 6 City facilitators.'],['Aug 2027','Final report and program presented in person to City Council. Launch with four cohorts; City facilitators lead with our guides, our optional support available.'],['Every year','Annual check of the measures; refresh job aids and scenarios from real cases (optional upkeep).']].map(p=>`<div class="phase"><b>${p[0]}</b><span>${p[1]}</span></div>`).join('')}</div>
  <div class="card"><h3>Final report outline</h3><ol class="steps"><li>What we found: survey, review templates, interviews</li><li>The competency model and how it ties to the annual review</li><li>The curriculum, sequence and annual schedule</li><li>How the pilot went and what changed</li><li>How the City runs it: roles, time, files, new-supervisor path</li><li>Measures, targets and how to check them each year</li></ol>
  <h3 style="margin-top:14px">Accessibility, built in</h3><ul class="small"><li>Word and PowerPoint built from real headings, styles and layouts, with alt text and a set reading order</li><li>Text contrast at least 4.5 to 1; no meaning carried by color alone</li><li>Every video captioned, with a transcript</li><li>PDFs tagged and checked against WCAG 2.1 AA before delivery</li><li>Checked with the built-in Microsoft accessibility checker, a PDF accessibility checker and a screen reader</li></ul></div></div>
+ <div class="card"><h3>Year 2 and after: what running it takes from City staff</h3><p class="small mut">Estimate for about 100 supervisors in four cohorts, using the facilitator guides and recordings we deliver.</p>
+ <div class="tbl" style="max-height:none"><table><thead><tr><th>Who</th><th>Does</th><th>Hours per month</th></tr></thead><tbody>
+ <tr><td>Two City facilitators (trained by us)</td><td>Each teaches two of the four cohort sessions a month, preps with the facilitator guide</td><td>about 6 each</td></tr>
+ <tr><td>HR coordinator</td><td>Books sessions, tracks attendance and 90-day check-ins in SharePoint, enrolls new supervisors</td><td>about 4</td></tr>
+ <tr><td>Peer-circle hosts (senior supervisors)</td><td>Host the quarterly one-hour peer circle</td><td>about 1 (averaged)</td></tr>
+ <tr><td>Department heads</td><td>Hold 90-day check-ins with their supervisors using the competency model</td><td>under 1 each</td></tr></tbody></table></div></div>
  <div class="card"><h3>Targets: one year and longer term</h3><p class="small mut">Starting values marked "Measured at start" are taken in discovery. Other values here are illustrative.</p>
  <div class="tbl" style="max-height:none"><table><thead><tr><th>Measure</th><th>Start</th><th>After year 1</th><th>Year 3</th></tr></thead><tbody>${T.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></div>`}
 
@@ -626,7 +636,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.id==='pplay'){S.playing=!S.playing;clearInterval(ptimer);if(S.playing){if(S.slide===SLIDES.length-1)S.slide=0;ptimer=setInterval(()=>{if(!$('#v-toolkit').classList.contains('on')){S.playing=false;clearInterval(ptimer);return}if(S.slide<SLIDES.length-1){S.slide++}else{S.playing=false;clearInterval(ptimer)}vToolkit()},5200)}vToolkit();return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='launch'){S.launch=e.target.value;vProgram()}});
-document.addEventListener('input',e=>{if(e.target.dataset.ck)e.target.setAttribute('aria-valuetext',e.target.value+' of 5')});
+document.addEventListener('input',e=>{if(e.target.dataset.ck){e.target.setAttribute('aria-valuetext',e.target.value+' of 5');const o=$('#o-'+e.target.dataset.ck);if(o)o.textContent=e.target.value+' of 5'}});
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
 
 /* ---------- intro story ---------- */
@@ -639,25 +649,25 @@ const STORY=[
 function intro(){
  const box=$('#intro'),cap=$('#icap'),cv=$('#icv'),ctx=cv.getContext('2d');
  const dots=[];DEPTS.forEach((d,di)=>{for(let i=0;i<d.n;i++)dots.push({di,i,jx:R(),jy:R(),gap:Math.max(0,Math.min(1,(agg(p=>p.dept===d.id).c4.gap+agg(p=>p.dept===d.id).c7.gap)/4+(R()-.5)*.4))})});
- dots.forEach((d,k)=>{d.k=k;d.coh=k%4});
+ dots.forEach((d,k)=>{d.k=k;d.coh=k%4});{const g=dots.map(d=>d.gap),lo=Math.min(...g),hi=Math.max(...g);dots.forEach(d=>d.gap=(d.gap-lo)/(hi-lo||1))}
  let step=-1,t0=0,raf=0;
  function size(){const r=box.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
  size();addEventListener('resize',size);
  const DC=['#1f5f99','#2f9e6e','#c0612b','#8a55c4','#d64545','#e8a33a','#3a8fb7','#6b7b2b','#b03a7a','#4a5a6a','#0b7a5d','#a0522d'];
- function cl(di,w,h,port){const cols=port?3:6,rows=Math.ceil(12/cols);const ax=w*.07,ay=h*(port?.1:.1),aw=w*.86,ah=h*(port?.46:.5);const c=di%cols,r=Math.floor(di/cols);return{x:ax+aw*(c+.5)/cols,y:ay+ah*(r+.5)/rows,rw:aw/cols*.36,rh:ah/rows*.3}}
+ function cl(di,w,h,port){const cols=port?3:6,rows=Math.ceil(12/cols);const ax=w*.07,ay=h*(port?.14:.12),aw=w*.86,ah=h*(port?.4:.48);const c=di%cols,r=Math.floor(di/cols);return{x:ax+aw*(c+.5)/cols,y:ay+ah*(r+.5)/rows,rw:aw/cols*.36,rh:ah/rows*.3}}
  function lay(w,h,port){const ax=w*(port?.12:.12),ay=h*(port?.17:.12),aw=w*(port?.84:.8),ah=h*(port?.33:.44);const pw=aw*(port?.3:.36);return{ax,ay,rh:ah/4,pw,mx:ax+pw+aw*.03,mw:aw-pw-aw*.03}}
  function draw(now){const w=cv.width,h=cv.height,s=devicePixelRatio,k=Math.min(1,(now-t0)/1500),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;const port=h>w*1.1;
   ctx.clearRect(0,0,w,h);ctx.textAlign='center';
-  dots.forEach(d=>{const c=cl(d.di,w,h,port);let x=c.x+(d.jx-.5)*2*c.rw,y=c.y+(d.jy-.5)*2*c.rh,col='#8aa0b8',a=.9,r=3.4*s;
+  dots.forEach(d=>{const c=cl(d.di,w,h,port);let x=c.x+(d.jx-.5)*2*c.rw,y=c.y+(d.jy-.5)*2*c.rh,col='#8aa0b8',a=.9,r=(port?3.4:5)*s;
    if(step===0){a=Math.min(1,e*1.4)}
    if(step===1){col=DC[d.di];const wob=Math.sin(now/400+d.k)*2*s;x+=wob;y+=Math.cos(now/500+d.k)*2*s}
-   if(step===2){const t=d.gap;col=`rgb(${Math.round(120+130*t)},${Math.round(170-90*t)},${Math.round(190-130*t)})`;r=(3+2.4*d.gap*(.5+.5*Math.sin(now/300+d.k)))*s}
+   if(step===2){const t=d.gap*d.gap;col=`rgb(${Math.round(120+130*t)},${Math.round(170-90*t)},${Math.round(190-130*t)})`;r=((port?3:4.4)+2.6*d.gap*(.5+.5*Math.sin(now/300+d.k)))*s}
    if(step>=3){const L=lay(w,h,port);const idx=Math.floor(d.k/4);const pc=port?5:9,ps=Math.min(L.pw/pc,L.rh/Math.ceil(25/pc));
     const tx=L.ax+ps*((idx%pc)+.5),ty=L.ay+L.rh*d.coh+ps*(Math.floor(idx/pc)+.5)+(L.rh-ps*Math.ceil(25/pc))/2;const p=step===3?e:1;x=x+(tx-x)*p;y=y+(ty-y)*p;col=DC[d.di];r=Math.min(4.6*s,ps*.3)}
    ctx.globalAlpha=a;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y-r*.9,r*.75,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(x,y+r*.75,r,r*.85,0,Math.PI,0);ctx.fill()});
-  ctx.globalAlpha=1;ctx.font=`600 ${(port?11:12.5)*s}px system-ui`;
+  ctx.globalAlpha=1;ctx.font=`600 ${(port?11:14)*s}px system-ui`;
   if(step<=2)DEPTS.forEach((d,di)=>{const c=cl(di,w,h,port);ctx.fillStyle=step===1?DC[di]:'#41556b';ctx.fillText(d.short,c.x,c.y+c.rh+18*s)});
-  if(step===2){ctx.fillStyle='#41556b';ctx.font=`${12*s}px system-ui`;ctx.fillText(port?'darker, larger = bigger skill gap':'darker and larger = bigger gap between how important a skill is and how confident supervisors feel',w/2,h*(port?.66:.65),w*.9)}
+  if(step===2){ctx.fillStyle='#41556b';ctx.font=`${12*s}px system-ui`;ctx.fillText(port?'darker, larger = bigger skill gap':'darker and larger = bigger gap between how important a skill is and how confident supervisors feel',w/2,h*(port?.11:.66),w*.9)}
   if(step>=3){const L=lay(w,h,port);const T=Math.min(1,(now-t0)/1500);const n=step===3?Math.floor(T*36.99):36;const g=step===4?Math.floor(T*36.99):-1;
    ctx.textAlign='right';ctx.fillStyle='#41556b';ctx.font=`600 ${12*s}px system-ui`;
    for(let i=0;i<4;i++)ctx.fillText(port?`C${i+1}`:`Cohort ${i+1}`,L.ax-8*s,L.ay+L.rh*(i+.5)+4*s);ctx.textAlign='center';
