@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Grant Desk | Palm Desert Prop 64 grant compliance and reporting | Kalimba</title>
+<style>
+:root{--ink:#14222c;--mut:#5a6873;--line:#d6dee4;--bg:#f5f2ea;--card:#fff;--pri:#2f5d3a;--acc:#c98a1b;--ok:#2e7d4f;--warn:#a5361f}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;padding-bottom:84px}
+#ld{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:99;transition:opacity .4s}#ld.off{opacity:0;pointer-events:none}
+header{background:linear-gradient(120deg,#22452b,#2f5d3a 55%,#5b7f3a);color:#fff;padding:14px 18px 12px}header .t{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1180px;margin:0 auto}
+header h1{font-size:18px;margin:0}header p{margin:2px 0 0;font-size:12.5px;opacity:.85}.samp{font-size:11px;background:rgba(255,255,255,.16);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.hr{display:flex;gap:8px;align-items:center}#clock{font-size:12px;opacity:.9;white-space:nowrap}
+#replay,#night,#reset{font:inherit;font-size:13px;background:#fff;color:var(--pri);border:0;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer}#reset{background:rgba(255,255,255,.16);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:14px}
+.pane{display:none}.pane.on{display:block}
+.split{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:12px;align-items:start}
+#q{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+#plist{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 220px);overflow:auto}
+.prow{font:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:12px;padding:9px 11px;cursor:pointer;display:flex;flex-direction:column;gap:1px;color:var(--ink)}
+.prow.on{outline:2px solid var(--pri);background:#f3f9fb}.pid{font-size:11.5px;color:var(--mut);font-weight:700;letter-spacing:.02em}.prow .mut{font-size:12.5px}.stg{font-size:12.5px;color:var(--pri);font-weight:600}
+.flag{align-self:flex-start;font-size:11px;background:#fdecdf;color:#8a3d0b;border-radius:5px;padding:1px 6px;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.card h4{margin:0 0 8px;font-size:15px}.card h3{margin:2px 0;font-size:18px}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+ol.steps{list-style:none;margin:12px 0 4px;padding:0;display:flex;flex-wrap:wrap;gap:6px}ol.steps li{display:flex;align-items:center;gap:6px;font-size:12.5px;background:#f1f4f6;border-radius:20px;padding:4px 10px 4px 4px;color:var(--mut)}
+ol.steps li span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d6dee4;color:#fff;font-size:11px;font-weight:700}
+ol.steps li.done{color:var(--ok)}ol.steps li.done span{background:var(--ok)}ol.steps li.cur{background:#e2f0f5;color:var(--pri);font-weight:700}ol.steps li.cur span{background:var(--pri)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.warnbox{background:#fff6ec;border:1px solid #f0d2b4;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:13.5px}
+.mut{color:var(--mut)}.sm{font-size:12.5px}.bad{color:var(--warn);font-weight:600}.r{text-align:right}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 13px;cursor:pointer;min-height:44px}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}.btn.sm{font-size:13px;padding:7px 10px;min-height:36px}
+ul.plain,ul.hist,#evts{margin:0;padding:0;list-style:none}ul.plain li{padding:6px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+ul.hist li,#evts li{display:flex;flex-direction:column;padding:7px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.pill{border-radius:6px;padding:1px 7px;font-size:12px;background:#e6ebee;color:var(--ink);font-weight:600}.pill.Sent{background:#e2f0f5;color:var(--pri)}.pill.Paid{background:#e3f3e9;color:var(--ok)}.pill.Expired{background:#fbe6e1;color:var(--warn)}.pill.Pendingapproval{background:#fff0dd;color:#8a4b0b}.pill.Required{background:#0b5c7a;color:#fff}.pill.Optional{background:#e6ebee}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpis b{font-size:24px;display:block}.kpis span{font-size:12.5px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:230px 1fr 30px;gap:8px;align-items:center;font-size:13.5px;padding:4px 0}.bar i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#0b5c7a,#2aa1b8)}.bar b{text-align:right}
+#intl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.card.int{margin:0}
+form label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}form input[type=text],form select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px}
+#pdocs label{font-weight:400;display:flex;gap:8px;align-items:center;margin:6px 0}#pdocs input{width:18px;height:18px}
+.okbox{background:#eef7f1;border:1px solid #c8e3d2;border-radius:10px;padding:9px 11px;margin:10px 0;font-size:13.5px}.okbox table{margin-top:6px}
+.lnk{font:inherit;font-size:12.5px;background:none;border:0;color:var(--warn);cursor:pointer;padding:4px 6px}ul.plain li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+ul.plain li.blk{display:block}#attn a,#invl a{color:var(--pri);font-weight:700;text-decoration:none}
+.hl{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}.prow.cl{opacity:.65}.card h4 em{font-style:normal;font-weight:400;color:var(--mut);font-size:12.5px}ol.steps li em{font-style:normal;font-size:10.5px;background:#fff;border-radius:4px;padding:0 4px}
+#reql{list-style:none;margin:0;padding:0}#reql li{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}#sched{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+.empty{padding:16px;color:var(--mut);background:#fff;border:1px dashed var(--line);border-radius:12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:none;padding:10px 2px 12px;color:var(--mut);cursor:pointer;min-height:54px}.tabs button.on{color:var(--pri);box-shadow:inset 0 3px 0 var(--pri)}
+.toast{position:fixed;left:50%;top:84px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ok);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;transition:.25s;z-index:50;max-width:92vw;pointer-events:none}.toast.on{opacity:1;transform:translateX(-50%)}.toast.bad{background:var(--warn)}
+#cap{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(660px,94vw);background:#fff;border:2px solid var(--pri);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:none;z-index:30}#cap.on{display:block}#capt{font-size:16px;font-weight:600;margin:0 0 6px;text-align:center}
+body.story main{padding-bottom:220px}
+@media(max-width:760px){.kpis.k3{grid-template-columns:1fr}#reql li{grid-template-columns:52px 1fr}#reql li button{grid-column:2}#night{display:none}.split,.two{grid-template-columns:1fr}#plist{max-height:none}.kpis{grid-template-columns:1fr 1fr}.bar{grid-template-columns:130px 1fr 24px}header h1{font-size:16px}#cap{bottom:62px;padding:10px}#capt{font-size:15px}body.story main{padding-bottom:280px}.tabs button{font-size:10px;padding:10px 1px 12px;letter-spacing:-.01em}#clock{display:inline;font-size:11px}.samp{display:none}}
+
+th{background:#f3f1ea;text-align:left;font-size:12.5px;padding:6px 8px}tr.flagrow td{background:#fff3e2}
+.chk.fixed,.chk.allowable{border-left:5px solid var(--ok)}.chk.open{border-left:5px solid var(--acc)}.chk.returned,.chk.held{border-left:5px solid #8a6d3b}
+.pill.open{background:#fff0dd;color:#8a4b0b}.pill.fixed,.pill.allowable{background:#e3f3e9;color:var(--ok)}.pill.returned,.pill.held{background:#efe6d4;color:#6b5221}
+ul.iss{margin:8px 0;padding-left:18px;color:#8a3d0b;font-size:13.5px}.okline{color:var(--ok);font-size:13.5px;margin:8px 0}
+.mbar{display:block;height:8px;background:#ece8dc;border-radius:4px;min-width:60px}.mbar i{display:block;height:8px;border-radius:4px;background:var(--pri)}
+td.good{color:var(--ok);font-weight:700}#log{list-style:none;margin:0;padding:0}#log li{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid #eef0f3;font-size:13.5px}
+#audit{list-style:none;padding:0;margin:0}#audit li{padding:6px 0;border-bottom:1px solid #eef0f3;font-size:14px}#audit input{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.hookc{border-left:5px solid var(--acc)}.hk{font-size:22px;margin-top:2px}.hk .strike{text-decoration:line-through;color:#8a3d0b}.pubsw{display:block;font-size:13px;margin:-4px 0 10px}.pubsw input{width:17px;height:17px;vertical-align:-3px}.two{align-items:start}
+.btn:disabled{opacity:.45;cursor:not-allowed}.card.ready{border:2px solid var(--ok)}.tw{overflow-x:auto}
+@media(max-width:760px){table.rt thead{display:none}table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}table.rt tr{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:6px 8px;background:#fff}table.rt td{border:0;padding:2px 0;text-align:left!important}table.rt td::before{content:attr(data-l);display:inline-block;min-width:96px;font-size:11px;color:var(--mut);font-weight:600;margin-right:6px}table.rt td:first-child{font-weight:700;color:var(--pri)}table.rt td:first-child::before{display:none}#intake table.rt td:nth-child(2)::before{content:'Plan item'}#intake table.rt td:nth-child(3)::before{display:none}.hk{font-size:18px}}
+</style>
+</head>
+<body>
+<div id="ld"><div>Loading Grant Desk&hellip;</div></div>
+<header><div class="t"><div><h1>Grant Desk &middot; City of Palm Desert</h1><p>Prop 64 Cohort 4 (BSCC 1461-26) compliance and reporting concept by Kalimba &middot; rules from the City&rsquo;s Local Evaluation Plan</p></div><div class="hr"><span class="samp">Sample figures, not City records</span><button id="night" style="display:none"></button><span id="clock"></span><button id="reset">Reset quarter</button><button id="replay">Replay story</button></div></div></header>
+<main>
+<div class="kpis"><div><b id="kOpen">0</b><span>checks needing a decision</span></div><div><b id="kRet">0</b><span>returned to an agency</span></div><div><b id="kExp">0</b><span>expenses still to review</span></div><div><b id="kStat">-</b><span>Oct-Dec 2026 report status</span></div></div>
+<div class="card hookc" id="hook"></div><label class="pubsw"><input type="checkbox" id="pub"> Public version (counts under 11 shown as &lt;11)</label>
+<section class="pane on" id="p-intake"><div id="intake" class="tw"></div></section>
+<section class="pane" id="p-checks"><div class="two"><div id="checks"></div><div class="card"><h4>Corrections log <em>every change, with its reason</em></h4><ul id="log"></ul></div></div></section>
+<section class="pane" id="p-out"><div class="card tw"><h4>Goal 1: confirmed campus vaping incidents involving cannabis/THC</h4><div id="out1"></div></div><div class="card"><h4>Goals 2 and 3: progress</h4><div id="out2"></div></div></section>
+<section class="pane" id="p-money"><div class="card tw"><h4>Budget by approved category <em>sample amounts</em></h4><div id="budget"></div></div><div class="two"><div id="exp"></div><div class="card" id="monthly"></div></div></section>
+<section class="pane" id="p-cal"><div class="two"><div class="card tw"><h4>Reporting calendar</h4><div id="cal"></div></div><div class="card"><h4>Audit readiness <em id="aud"></em></h4><ul id="audit"></ul></div></div></section>
+<section class="pane" id="p-qpr"><div id="qpr"></div></section>
+</main>
+<nav class="tabs"><button data-t="intake" class="on">Intake</button><button data-t="checks">Checks</button><button data-t="out">Outcomes</button><button data-t="money">Money</button><button data-t="cal">Calendar</button><button data-t="qpr">Report</button></nav>
+<div id="cap"><p id="capt"></p><div id="capnav"></div></div>
+<div class="toast" id="toast"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>/* Grant Desk: Prop 64 Cohort 4 compliance and reporting workbench for the City of Palm Desert (sample data). */
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const pct=n=>(Math.round(n*10)/10)+'%';
+
+/* ---------- sample data (illustrative, not City records) ---------- */
+const CAMPUS=[{k:'PDHS',n:'Palm Desert High',enr:2350},{k:'PDMS',n:'Palm Desert Middle',enr:1160},{k:'LQMS',n:'Lincoln-area Middle (sample)',enr:980},{k:'ALT',n:'Alternative campus (sample, reports twice a year)',enr:210,semi:1}];
+const DAYS6=78; // instructional days Jul-Dec (sample)
+const BASE6={PDHS:31,PDMS:11,LQMS:9,ALT:0}; // confirmed THC incidents, same months one year earlier (Jul-Dec 2025, sample)
+// baseline 12 months (pre-implementation) confirmed campus vaping incidents, by substance
+const BASE={PDHS:{thc:64,nic:41,unk:9},PDMS:{thc:22,nic:30,unk:6},LQMS:{thc:18,nic:19,unk:4}};
+let S; // state
+let PUBLIC=false;
+function fresh(){
+ PUBLIC=false;
+ S={q:'Oct-Dec 2026',log:[],status:'Intake',
+  rows:[ // submissions for the quarter (aggregate only)
+   {id:'D1',ag:'DSUSD',el:'1.1',what:'Confirmed campus vaping incidents, PDHS, Oct-Dec',thc:9,nic:8,unk:3,src:'School incident summary'},
+   {id:'R1',ag:'RCSD',el:'1.1',what:'Verified cannabis incidents on campus, PDHS, Oct-Dec',thc:4,nic:0,unk:0,src:'RCSD verified counts',dup:'D1',dupN:3},
+   {id:'D2',ag:'DSUSD',el:'1.1',what:'Confirmed campus vaping incidents, PDMS, Oct-Dec',thc:3,nic:5,unk:2,src:'School incident summary',unkAsThc:2},
+   {id:'D3',ag:'DSUSD',el:'1.1',what:'Confirmed campus vaping incidents, LQMS, Oct-Dec',thc:5,nic:4,unk:0,src:'School incident summary',sensor:3},
+   {id:'R2',ag:'RCSD',el:'1.3',what:'SRO prevention presentations and educational contacts',val:14,src:'SRO activity logs'},
+   {id:'R3',ag:'RCSD',el:'1.4',what:'Students attending cannabis prevention education',val:1240,src:'Presentation rosters (aggregate)'},
+   {id:'D4',ag:'DSUSD',el:'1.5',what:'THC-vaping interventions and referrals offered / completed',val:null,src:'District referral records',blank:true},
+   {id:'R4',ag:'RCSD',el:'1.6',what:'Suspected sales or distribution leads received',val:4,src:'RCSD aggregate summary'},
+   {id:'R5',ag:'RCSD',el:'2.1',what:'Grant cameras installed and operational',val:14,of:20,src:'Commissioning summary'},
+   {id:'R6',ag:'RCSD',el:'2.1b',what:'Licensed-retailer areas covered',val:4,of:6,src:'Commissioning summary'},
+   {id:'C1',ag:'Code Compliance',el:'2.4',what:'Cannabis-related Code Compliance cases in focus areas',val:7,src:'City case system'},
+   {id:'R7',ag:'RCSD',el:'2.5',what:'Investigations aided by the camera system',val:2,src:'RCSD attribution review',small:true},
+   {id:'P1',ag:'City staff',el:'3.1',what:'Cannabis-focused outreach events held',val:1,src:'Event closeout report'},
+   {id:'P2',ag:'City staff',el:'3.2',what:'Resident contacts at outreach booth',val:312,src:'Event tally sheet'},
+   {id:'P3',ag:'City staff',el:'3.3',what:'Education materials distributed',val:540,src:'Distribution log'}],
+  checks:[],
+  budget:[ // category, approved budget, spent to date (sample)
+   {k:'pers',n:'SRO deputies, personnel (RCSD)',b:1980000,s:154200},
+   {k:'cam',n:'Cameras, monitors and installation',b:640000,s:212400},
+   {k:'int',n:'Data integration',b:120000,s:18000},
+   {k:'sens',n:'Existing vape sensor maintenance',b:60000,s:0},
+   {k:'out',n:'Outreach events and materials',b:47400,s:6150},
+   {k:'adm',n:'Grant administration and evaluation',b:240000,s:0}],
+  exp:[ // expenditures to review this month
+   {id:'E1',cat:'pers',v:'RCSD',d:'SRO deputy services, December',a:51400,docs:['Invoice','Assignment summary'],need:['Time-and-effort record'],st:'open'},
+   {id:'E2',cat:'cam',v:'Camera vendor',d:'Cameras 15-20, installation',a:66300,docs:['Invoice','Purchase order','Council authorization'],need:[],st:'open'},
+   {id:'E3',cat:'cam',v:'Camera vendor',d:'Two additional cameras (22 total)',a:22100,docs:['Quote'],need:[],st:'open',prior:true},
+   {id:'E4',cat:'sens',v:'Sensor vendor',d:'Vape sensor maintenance, 6 months',a:9800,docs:['Invoice'],need:[],st:'open',budgetAuth:true},
+   {id:'E5',cat:'out',v:'Print shop',d:'Family guides, Spanish and English',a:1850,docs:['Invoice','Proof'],need:[],st:'open'},
+   {id:'E6',cat:'pers',v:'RCSD',d:'Existing school patrol overtime',a:12600,docs:['Invoice'],need:[],st:'open',supplant:true}],
+  audit:[['Executed grant agreement 1461-26 and approved work plan on file',1],['Local Evaluation Plan, approved version, on file',1],['Data-sharing protocols with RCSD and DSUSD documented',0],['Time-and-effort records for every grant-funded SRO hour',0],['Procurement file for cameras (authorization, PO, acceptance)',1],['Prior BSCC approvals for any change to budget or scope',0],['Quarterly invoice reconciliations tie to the City ledger',0],['Corrections log with reasons for every revised figure',1]]
+ };
+ buildChecks();
+}
+function addLog(t,who){S.log.unshift({t,who:who||'Analyst'});}
+function buildChecks(){
+ const c=[];
+ for(const r of S.rows){
+  if(r.dup)c.push({id:'K-'+r.id,row:r.id,sev:'fix',t:`${r.id} (RCSD) and ${r.dup} (DSUSD) describe ${r.dupN} of the same PDHS events. The plan counts each event once.`,fix:'Count the 3 shared events once',ret:'Ask RCSD and DSUSD to confirm the 3 matches',on:()=>{r.thc-=r.dupN;r.fixed=1;}});
+  if(r.unkAsThc)c.push({id:'K-'+r.id+'u',row:r.id,sev:'fix',t:`${r.id}: 2 incidents with no documented substance were coded as cannabis/THC. The plan says "unknown" is not presumed cannabis.`,fix:'Move 2 to unknown',ret:'Ask DSUSD for the substance records',on:()=>{r.thc-=2;r.unk+=2;r.unkAsThc=0;}});
+  if(r.sensor)c.push({id:'K-'+r.id+'s',row:r.id,sev:'fix',t:`${r.id}: 3 of the LQMS events are sensor alerts with no incident record. Sensor alerts are not confirmed incidents.`,fix:'Remove the 3 sensor alerts',ret:'Ask DSUSD for incident records',on:()=>{r.thc-=3;r.sensor=0;}});
+  if(r.blank)c.push({id:'K-'+r.id,row:r.id,sev:'fix',t:`${r.id}: referrals left blank. Blank must be reported as "not available", never as zero.`,fix:'Mark "not available" and note it',ret:'Request the figure from DSUSD by Jan 20',on:()=>{r.na=1;r.blank=0;}});
+  if(r.small)c.push({id:'K-'+r.id,row:r.id,sev:'note',t:`${r.id} and other counts under 11 could identify people or cases. BSCC gets the real figures; every public table shows them as "<11" (see the Public version switch).`,fix:'Apply the small-cell rule',ret:null,on:()=>{S.cellRule=1;r.small=0;}});
+  if(r.of&&r.val<r.of)c.push({id:'K-'+r.id,row:r.id,sev:'note',t:`${r.id}: ${r.val} of ${r.of} approved ${r.el==='2.1'?'cameras':'retailer areas'} so far. Report as progress, not as a crime outcome.`,fix:'Acknowledge',ret:null,on:()=>{r.ack=1;}});
+ }
+ S.checks=c.map(x=>Object.assign(x,{st:'open'}));
+}
+function resolve(id,how){
+ const k=S.checks.find(x=>x.id===id); if(!k||k.st!=='open')return;
+ if(how==='fix'){k.on();k.st='fixed';addLog(`${k.fix} (${k.row}). Reason: ${k.t.split('. ').slice(1).join('. ')||k.t}`);}
+ else {k.st='returned';addLog(`Returned to agency: ${k.ret}`);}
+}
+const openChecks=()=>S.checks.filter(k=>k.st==='open'&&k.sev==='fix').length;
+const returned=()=>S.checks.filter(k=>k.st==='returned').length;
+function agencyAnswers(id){const k=S.checks.find(x=>x.id===id);if(!k||k.st!=='returned')return;k.on();k.st='fixed';addLog(`Agency confirmed: ${k.fix} (${k.row})`,'Agency reply');}
+
+/* ---------- outcome math, exactly as the plan defines it ---------- */
+function quarterIncidents(){ // returns per campus thc/nic/unk after current corrections
+ const by={};CAMPUS.forEach(c=>by[c.k]={thc:0,nic:0,unk:0});
+ const map={D1:'PDHS',R1:'PDHS',D2:'PDMS',D3:'LQMS'};
+ for(const r of S.rows)if(map[r.id]){const b=by[map[r.id]];b.thc+=r.thc;b.nic+=r.nic;b.unk+=r.unk;}
+ return by;
+}
+function reduction(base,comp){return base===0?null:(base-comp)/base*100;}
+// first-year comparison uses 4 quarters; here we show Q1 (Jul-Sep, sample) + this quarter, annualized only for illustration
+const Q1={PDHS:{thc:11,nic:9,unk:2},PDMS:{thc:4,nic:6,unk:1},LQMS:{thc:3,nic:5,unk:1},ALT:{thc:1,nic:0,unk:0}};
+
+/* ---------- money ---------- */
+function reviewExp(e){
+ const issues=[];
+ if(e.need.length)issues.push('Missing: '+e.need.join(', '));
+ if(e.prior)issues.push('Goes beyond the approved 20 cameras: needs BSCC prior written approval before purchase');
+ if(e.budgetAuth)issues.push('Sensor maintenance is chargeable only if the approved budget line and BSCC authorization support it');
+ if(e.supplant)issues.push('Existing patrol overtime may supplant local funds: not allowable unless shown to be new, grant-funded SRO work');
+ return issues;
+}
+function decide(id,how){const e=S.exp.find(x=>x.id===id);if(!e)return;if(how==='approved'&&e.st==='held'&&e.prior){e.prior=false;e.docs.push('BSCC written approval');e.st='open';const fr=S.budget.find(b=>b.k==='int'),to=S.budget.find(b=>b.k==='cam');fr.b-=e.a;to.b+=e.a;addLog(`${e.id}: BSCC approved the modification; ${money(e.a)} moved from Data integration to Cameras; ready for review`);return '';}if(e.st!=='open')return;
+ if(how==='ok'){if(reviewExp(e).length)return 'Resolve the issues first, or hold it.';e.st='allowable';const b=S.budget.find(x=>x.k===e.cat);b.s+=e.a;addLog(`${e.id} ${e.d}: reviewed as allowable, ${money(e.a)} posted to ${b.n}`);}
+ else if(how==='auth'){e.budgetAuth=false;e.docs.push('Budget line + BSCC authorization');addLog(`${e.id}: approved budget line and BSCC authorization for sensor maintenance confirmed by the City`);}
+ else if(how==='docs'){e.docs.push(...e.need);addLog(`${e.id}: ${e.need.join(', ')} received from ${e.v}`);e.need=[];}
+ else if(how==='approved'){e.prior=false;e.docs.push('BSCC written approval');e.st='open';addLog(`${e.id}: BSCC prior written approval received; ready for review`);}
+ else {e.st='held';addLog(`${e.id} ${e.d}: held, written recommendation sent to the City (${reviewExp(e)[0]})`);}
+ return '';
+}
+
+/* ---------- calendar ---------- */
+function addBD(d,n){d=new Date(d);let k=0;const step=n<0?-1:1;while(k<Math.abs(n)){d.setDate(d.getDate()+step);const w=d.getDay();if(w&&w<6)k++;}return d;}
+const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function calendar(){
+ const ntp=new Date(2027,1,1); // assumed notice to proceed (sample)
+ const wk=d=>{d=new Date(d);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return d;};const bscc=[['QPR Jan-Mar 2027',wk(new Date(2027,4,15))],['QPR Apr-Jun 2027',wk(new Date(2027,7,15))],['QPR Jul-Sep 2027',wk(new Date(2027,10,15))]];
+ const rows=[['Kickoff and transition review',addBD(ntp,5),'5 business days after notice to proceed'],['Draft grant management plan, calendar, responsibilities, checklist',addBD(ntp,15),'15 business days'],['Data templates, data dictionary, reconciliation procedures',addBD(ntp,20),'20 business days'],['Final grant management plan',addBD(ntp,25),'25 business days'],['Monthly status and financial compliance report','Monthly, 5th business day','every month']];
+ rows.push(['QPR Oct-Dec 2026 catch-up (Section 3.8): draft to City',addBD(ntp,8),'BSCC date (Feb 15, sample) is too close for the usual 10-day lead: draft 3 business days after kickoff, as the City and we agree']);
+ bscc.forEach(([n,d])=>rows.push([n+' draft to City',addBD(d,-10),'10 business days before the BSCC date ('+f(d)+')']));
+ rows.push(['Final Local Evaluation Report draft',new Date(2031,10,28),'at least 30 days before Dec 31, 2031']);
+ return rows;
+}
+
+/* ---------- QPR draft (template from validated figures, not generated text) ---------- */
+function qpr(){
+ const q=quarterIncidents(); const v=id=>S.rows.find(r=>r.id===id);
+ const tot=CAMPUS.reduce((a,c)=>a+q[c.k].thc,0), totAll=CAMPUS.reduce((a,c)=>a+q[c.k].thc+q[c.k].nic+q[c.k].unk,0);
+ const ref=v('D4'); const refTxt=ref.na?'not available this quarter (requested from DSUSD; will be reported when received)':ref.blank?'[PENDING: requested from DSUSD, due Jan 20]':ref.val;
+ return [
+  ['Goal 1, Objective A',`Confirmed campus vaping incidents this quarter: ${totAll} across the three campuses that report quarterly (the alternative campus reports twice a year; its figure is not available this quarter), of which ${tot} involved documented cannabis/THC. Nicotine-only and unknown-substance incidents are reported separately.${S.checks.find(k=>k.id==='K-D3s').st==='fixed'?' Sensor alerts and unverified tips are excluded.':' [PENDING: LQMS sensor alerts not yet confirmed or removed.]'}${S.checks.find(k=>k.id==='K-R1').st==='fixed'?'':' [PENDING: possible double count at Palm Desert High.]'}${S.checks.find(k=>k.id==='K-D2u').st==='fixed'?'':' [PENDING: substance coding at Palm Desert Middle.]'}`],
+  ['Goal 1, Objectives B and C',`SROs delivered ${v('R2').val} prevention presentations and educational contacts reaching ${v('R3').val.toLocaleString()} students (aggregate rosters). THC-vaping interventions and referrals: ${refTxt}. Suspected sales or distribution leads received: ${v('R4').val}.`],
+  ['Goal 2, Objective A',`${v('R5').val} of 20 approved cameras are installed and operational, covering ${v('R6').val} of the 6 licensed-retailer areas. Installation is reported as implementation progress; it is not presented as evidence of reduced crime.`],
+  ['Goal 2, Objectives B and C',`Cannabis-related Code Compliance cases in the focus areas: ${v('C1').val}. Investigations aided by the system: ${v('R7').val}${S.cellRule?' (counts under 11 are suppressed in public summaries)':''}.`],
+  ['Goal 3',`${v('P1').val} cannabis-focused outreach event held with SRO participation; ${v('P2').val} resident contacts (${Math.round(v('P2').val/10)}% of the 1,000-contact grant target) and ${v('P3').val} education materials distributed.`]];
+}
+
+/* ---------- UI ---------- */
+function toast(t,bad){if(storyRun&&!bad)return;const el=$('#toast');el.textContent=t;el.className='toast on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>el.className='toast',3000);}
+function labels(){$$('table.rt').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.setAttribute('data-l',h[i]||'')));});}
+function render(){rIntake();rChecks();rOut();rMoney();rCal();rQpr();rHead();labels();}
+function rHead(){const o=openChecks(),rt=returned();$('#kOpen').textContent=o;$('#kRet').textContent=rt;const held=S.exp.filter(e=>e.st==='open').length;$('#kExp').textContent=held;$('#kStat').textContent=S.status==='Sent to City'?(S.prov?'Sent (provisional)':'Sent to City'):o?'Checking':rt?'Waiting on agencies':'Ready for City review';$('#pub').checked=PUBLIC;$('#hook').innerHTML=hook();}
+function rIntake(){
+ $('#intake').innerHTML=['DSUSD','RCSD','Code Compliance','City staff'].map(ag=>`<div class="card"><h4>${ag} <em>${S.rows.filter(r=>r.ag===ag).length} submission${S.rows.filter(r=>r.ag===ag).length===1?'':'s'}, aggregate only</em></h4><table class="rt"><thead><tr><th>#</th><th>Plan item</th><th>What</th><th class="r">Figure</th></tr></thead><tbody>${S.rows.filter(r=>r.ag===ag).map(r=>{const fig=r.thc!=null?`THC ${pub(r.thc)} &middot; nicotine ${pub(r.nic)} &middot; unknown ${pub(r.unk)}`:r.na?'<span class="bad">not available</span>':r.val==null?'<span class="bad">blank</span>':(r.of?r.val+' of '+r.of:(typeof pub(r.val)==='string'?pub(r.val):r.val.toLocaleString()));const open=S.checks.some(k=>k.row===r.id&&k.st==='open'&&k.sev==='fix');return `<tr class="${open?'flagrow':''}"><td>${r.id}</td><td>${r.el}</td><td>${esc(r.what)}<div class="mut sm">${esc(r.src)}</div></td><td class="r">${fig}</td></tr>`;}).join('')}</tbody></table></div>`).join('');
+}
+function rChecks(){
+ $('#checks').innerHTML=S.checks.map(k=>`<div class="card chk ${k.st}" id="${k.id}"><div class="dh"><b>${k.st==='fixed'?'Resolved':k.st==='returned'?'Waiting on agency, due Jan 20':k.sev==='fix'?'Needs a decision':'Note'} &middot; ${k.row}</b><span class="pill ${k.st}">${k.st}</span></div><p>${esc(k.t)}</p>${k.st==='open'?`<div class="row"><button class="btn pri" data-fix="${k.id}">${esc(k.fix)}</button>${k.ret?`<button class="btn" data-ret="${k.id}">${esc(k.ret)}</button>`:''}</div>`:''}${k.st==='returned'?`<div class="row"><button class="btn" data-ans="${k.id}">Agency replies and confirms</button></div>`:''}</div>`).join('');
+ $$('[data-fix]').forEach(b=>b.onclick=()=>{resolve(b.dataset.fix,'fix');render();});
+ $$('[data-ret]').forEach(b=>b.onclick=()=>{resolve(b.dataset.ret,'ret');render();toast('Returned to the agency, due Jan 20. The report stays provisional until it answers.');});
+ $$('[data-ans]').forEach(b=>b.onclick=()=>{agencyAnswers(b.dataset.ans);render();});
+ $('#log').innerHTML=S.log.map(l=>`<li><span class="mut sm">${esc(l.who)}</span>${esc(l.t)}</li>`).join('')||'<li class="mut">Every correction is logged here with its reason.</li>';
+}
+const pub=n=>(PUBLIC&&n>0&&n<11)?'&lt;11':n;
+function rOut(){
+ const q=quarterIncidents();
+ $('#out1').innerHTML=`<table class="rt"><thead><tr><th>Campus</th><th class="r">Jul-Dec 2025 (baseline)</th><th class="r">Jul-Dec 2026</th><th class="r">Change</th><th class="r">Per 1,000 students</th><th class="r">Per 100 instructional days</th></tr></thead><tbody>${CAMPUS.map(c=>{const b=BASE6[c.k], h=Q1[c.k].thc+(q[c.k]?q[c.k].thc:0), r=reduction(b,h), hid=PUBLIC&&((b>0&&b<11)||(h>0&&h<11));return `<tr><td>${c.n}</td><td class="r">${pub(b)}</td><td class="r">${c.semi?pub(Q1[c.k].thc)+' (Jul-Sep only; Oct-Dec not available)':pub(h)}</td><td class="r ${r!=null&&r>=50?'good':''}">${c.semi?'counts only (zero baseline)':hid?'suppressed':r==null?'counts only (zero baseline)':(r>0?'-':'+')+pct(Math.abs(r))}</td><td class="r">${c.semi?'not available':hid?'suppressed':(h/c.enr*1000).toFixed(1)}</td><td class="r">${c.semi?'not available':hid?'suppressed':(h/DAYS6*100).toFixed(1)}</td></tr>`;}).join('')}</tbody></table>
+ <p class="mut sm">Same months, same campuses, same definitions in both periods, so summer break falls the same way. Change = (baseline - comparison) / baseline x 100; a zero baseline is reported as counts only. The official first-year test of the 50% target uses the full 12 months after the agreed start date. ${S.checks.some(k=>k.st!=='fixed'&&k.sev==='fix')?'<b class="bad">Provisional: some figures are still being checked or are waiting on an agency.</b> ':''}All figures are sample data.</p>`;
+ const v=id=>S.rows.find(r=>r.id===id);
+ $('#out2').innerHTML=`<div class="kpis k3"><div><b>${v('R5').val} / 20</b><span>cameras operational</span></div><div><b>${v('R6').val} / 6</b><span>retailer areas covered</span></div><div><b>${v('P2').val} / 1,000</b><span>resident contacts toward grant target</span></div></div>`;
+}
+function rMoney(){
+ const tb=S.budget.reduce((a,b)=>a+b.b,0), ts=S.budget.reduce((a,b)=>a+b.s,0);
+ $('#budget').innerHTML=`<table class="rt"><thead><tr><th>Category</th><th class="r">Approved</th><th class="r">Spent</th><th class="r">Remaining</th><th>Used</th></tr></thead><tbody>${S.budget.map(b=>`<tr><td>${esc(b.n)}</td><td class="r">${money(b.b)}</td><td class="r">${money(b.s)}</td><td class="r">${money(b.b-b.s)}</td><td><i class="mbar"><i style="width:${Math.min(100,b.s/b.b*100)}%"></i></i></td></tr>`).join('')}<tr><td><b>Total grant</b></td><td class="r"><b>${money(tb)}</b></td><td class="r"><b>${money(ts)}</b></td><td class="r"><b>${money(tb-ts)}</b></td><td>${pct(ts/tb*100)}</td></tr></tbody></table>`;
+ $('#exp').innerHTML=S.exp.map(e=>{const is=reviewExp(e);return `<div class="card chk ${e.st}" id="${e.id}"><div class="dh"><b>${e.id} &middot; ${esc(e.d)}</b><span class="pill ${e.st}">${e.st}</span></div><div class="mut sm">${esc(e.v)} &middot; ${money(e.a)} &middot; ${esc(S.budget.find(b=>b.k===e.cat).n)} &middot; on file: ${esc(e.docs.join(', '))}</div>${is.length?`<ul class="iss">${is.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'<p class="okline">Allowable, allocable and documented against the approved budget.</p>'}${e.st==='open'?`<div class="row">${!is.length?`<button class="btn pri" data-ok="${e.id}">Mark reviewed: allowable</button>`:''}${e.need.length?`<button class="btn" data-docs="${e.id}">Missing record received</button>`:''}${e.budgetAuth?`<button class="btn" data-auth="${e.id}">City confirms budget line and BSCC authorization</button>`:''}${is.length?`<button class="btn" data-hold="${e.id}">Hold and send recommendation</button>`:''}</div>`:''}${e.st==='held'&&e.prior?`<div class="warnbox"><b>Draft BSCC modification request:</b> add 2 cameras (22 total) near the licensed retailers, ${money(e.a)} moved from Data integration; no change to goals or outcomes. <button class="btn sm" data-appr="${e.id}">BSCC approves</button></div>`:''}</div>`;}).join('');
+ $$('[data-ok]').forEach(b=>b.onclick=()=>{const r=decide(b.dataset.ok,'ok');if(r)toast(r,true);render();});
+ $$('[data-appr]').forEach(b=>b.onclick=()=>{decide(b.dataset.appr,'approved');render();});
+ $$('[data-auth]').forEach(b=>b.onclick=()=>{decide(b.dataset.auth,'auth');render();});
+ $$('[data-docs]').forEach(b=>b.onclick=()=>{decide(b.dataset.docs,'docs');render();});
+ $$('[data-hold]').forEach(b=>b.onclick=()=>{decide(b.dataset.hold,'hold');render();});
+ const held=S.exp.filter(e=>e.st==='held'), open=S.exp.filter(e=>e.st==='open'), ok=S.exp.filter(e=>e.st==='allowable');
+ $('#monthly').innerHTML=`<p><b>Monthly financial compliance summary, December 2026 (draft)</b></p><ul><li>Reviewed as allowable this month: ${ok.length} item${ok.length===1?'':'s'}, ${money(ok.reduce((a,e)=>a+e.a,0))}.</li><li>Held with a written recommendation: ${held.length?held.map(e=>`${e.id} (${money(e.a)})`).join(', '):'none'}.</li><li>Still open: ${open.length?open.map(e=>e.id).join(', '):'none'}.</li><li>Grant remaining: ${money(tb-ts)} of ${money(tb)}; ${pct(ts/tb*100)} spent at ${pct(6/66*100)} of the grant period (6 of 66 months).</li><li>Quarterly BSCC invoice, Oct-Dec: ${open.length?`not ready: ${open.length} item(s) still being reviewed`:`ready: ${money(ok.reduce((a,e)=>a+e.a,0))} of allowable costs, tied to the City ledger${held.length?`; left out and named: ${held.map(e=>e.id+' ('+money(e.a)+')').join(', ')}`:''}`}.</li><li>Needs City attention: ${[...held,...open].filter(e=>e.prior||e.supplant).map(e=>e.prior?'BSCC prior approval before any camera beyond 20':'supplanting question on patrol overtime').join('; ')||'nothing'}.</li></ul>`;
+}
+function rCal(){$('#cal').innerHTML=`<table class="rt"><thead><tr><th>Deliverable</th><th>Date</th><th>Rule</th></tr></thead><tbody>${calendar().map(([n,d,r])=>`<tr><td>${esc(n)}</td><td>${typeof d==='string'?d:f(d)}</td><td class="mut sm">${esc(r)}</td></tr>`).join('')}</tbody></table><p class="mut sm">Assumes notice to proceed Feb 1, 2027 and BSCC QPR dates shown as samples; the grant management plan sets the real dates.</p>`;
+ $('#audit').innerHTML=S.audit.map((a,i)=>`<li><label><input type="checkbox" data-a="${i}" ${a[1]?'checked':''}> ${esc(a[0])}</label></li>`).join('');
+ $$('[data-a]').forEach(c=>c.onchange=()=>{S.audit[+c.dataset.a][1]=c.checked?1:0;$('#aud').textContent=S.audit.filter(a=>a[1]).length+' of '+S.audit.length;});
+ $('#aud').textContent=S.audit.filter(a=>a[1]).length+' of '+S.audit.length;
+}
+function rQpr(){
+ const o=openChecks();
+ $('#qpr').innerHTML=`<div class="card ${o?'':'ready'}" id="qcard"><div class="dh"><h4>BSCC Quarterly Progress Report, Oct-Dec 2026 (draft)</h4><span class="pill ${o?'open':returned()?'returned':'fixed'}">${o?o+' checks open':returned()?returned()+' waiting on agencies':'validated'}</span></div>${qpr().map(([h,t])=>`<p><b>${h}.</b> ${esc(t)}</p>`).join('')}<div class="row">${returned()&&!o?`<div class="warnbox">${returned()} item(s) are waiting on RCSD or DSUSD (due Jan 20). You can send a provisional draft now; pending figures are marked in the text.</div>`:''}<button class="btn pri" id="send" ${o||(S.status==='Sent to City'&&!(S.prov&&!returned()))?'disabled':''}>${S.status==='Sent to City'&&S.prov&&!returned()?'Send final draft (agency figures confirmed)':S.status==='Sent to City'?'Sent to City for review':returned()?'Send provisional draft to City':'Send draft to City for review'}</button><button class="btn" id="dl">Download data tables (CSV)</button></div><p class="mut sm">The narrative is filled from the validated figures above. The City reviews and approves; we submit to BSCC only when the City authorizes it.</p></div>`;
+ $('#send').onclick=()=>{S.status='Sent to City';S.prov=returned()>0;addLog((S.prov?'Provisional ':'')+'QPR draft sent to the City project director ahead of the BSCC date (catch-up quarter; later quarters 10 business days ahead)','Analyst');render();toast('Draft sent to the City');};
+ $('#dl').onclick=()=>{const rows=[['Item','Agency','Plan element','Description','THC','Nicotine','Unknown','Value','Status']].concat(S.rows.map(r=>[r.id,r.ag,r.el,r.what,r.thc??'',r.nic??'',r.unk??'',r.na?'not available':(r.val??''),PUBLIC&&[r.val,r.thc,r.nic,r.unk].some(x=>x>0&&x<11)?'counts under 11 shown publicly as <11':'']));const c=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='prop64-q2-data.csv';document.body.appendChild(a);a.click();a.remove();};
+}
+function hook(){const raw=13,cur=S.rows.find(r=>r.id==='D1').thc+S.rows.find(r=>r.id==='R1').thc;return `<div><span class="mut sm">Palm Desert High, cannabis/THC incidents this quarter</span><div class="hk"><span class="${cur<raw?'strike':''}">${raw} as reported</span>${cur<raw?` <b>&rarr; ${pub(cur)} after the plan's rules</b>`:' <b class="mut">not yet checked</b>'}</div></div>`;}
+function tab(t){$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));window.scrollTo(0,0);}
+
+/* ---------- story ---------- */
+let storyRun=false,NAV=null,timers=[];
+const later=(fn,ms)=>timers.push(setTimeout(()=>{if(storyRun)fn();},ms));
+const hl=sel=>{$$('.hl').forEach(e=>e.classList.remove('hl'));const e=sel&&$(sel);if(e){e.classList.add('hl');e.scrollIntoView({block:'center',behavior:'smooth'});}};
+const STORY=[
+ {t:'Palm Desert has $3.09 million from the state Board of State and Community Corrections (BSCC) for school prevention, cameras and outreach. Every quarter the City must prove the results with figures from the Sheriff and the schools. Raw figures overstate them.',run(){tab('intake');hl('#hook');}},
+ {t:'The quarter\u2019s figures arrive. Before anything is reported, each one is checked against the City\u2019s own Local Evaluation Plan rules.',run(){tab('checks');hl('#checks .chk');}},
+ {t:'Three Palm Desert High events were reported by both the district and the Sheriff. The plan counts each event once, so they are merged, and the reason is logged.',run(){tab('checks');hl('#K-R1');later(()=>{resolve('K-R1','fix');render();hl('#log');},1100);},fin(){resolve('K-R1','fix');}},
+ {t:'Unknown substances are not treated as cannabis, sensor alerts are not incidents, and a blank is "not available", never zero. Each fix is one click and one logged reason.',run(){tab('checks');later(()=>{['K-D2u','K-D3s','K-D4','K-R7','K-R5','K-R6'].forEach(id=>resolve(id,'fix'));render();hl('#log');},900);},fin(){['K-D2u','K-D3s','K-D4','K-R7','K-R5','K-R6'].forEach(id=>resolve(id,'fix'));}},
+ {t:'Outcomes follow the plan’s math: same months a year earlier, per 1,000 students and per 100 school days, zero baselines shown as counts, cameras reported as progress, not as proof of less crime.',run(){tab('out');hl('#out1');}},
+ {t:'Every expense is checked before it is claimed. Two cameras beyond the approved 20 need BSCC approval first, and patrol overtime raises a supplanting question. Both are held with a written recommendation.',run(){tab('money');hl('#E3');later(()=>{decide('E3','hold');decide('E6','hold');render();hl('#monthly');},1200);},fin(){decide('E3','hold');decide('E6','hold');}},
+ {t:'The quarterly report fills in from the validated figures and goes to the City for review before the state deadline (ten business days ahead from next quarter on). Your turn.',run(){tab('qpr');render();hl('#qcard');later(()=>{S.status='Sent to City';addLog('QPR draft sent to the City project director ahead of the BSCC date (catch-up quarter; later quarters 10 business days ahead)');render();hl('#send');},1200);},fin(){if(S.status!=='Sent to City'){S.status='Sent to City';addLog('QPR draft sent to the City project director ahead of the BSCC date (catch-up quarter; later quarters 10 business days ahead)');}}}
+];
+function story(){
+ if(NAV){NAV.destroy();NAV=null;}$('#capnav').innerHTML='';
+ fresh();render();$('#cap').classList.add('on');document.body.classList.add('story');storyRun=true;let done=-1;
+ const clear=()=>{timers.forEach(clearTimeout);timers=[];};
+ const play=i=>{$('#capt').textContent=STORY[i].t;NAV.at(i);later(()=>NAV&&NAV.done(),1400);};
+ const runTo=i=>{clear();if(i<=done){fresh();render();done=-1;}if(done>=0&&STORY[done].fin)STORY[done].fin();while(done<i-1){done++;STORY[done].run();clear();if(STORY[done].fin)STORY[done].fin();}done=i;STORY[i].run();render();};
+ NAV=StepNav({mount:$('#capnav'),count:STORY.length,theme:'light',accent:'#f2b04c',lastLabel:'Try it yourself',skipButton:true,text:i=>STORY[i].t,go(i){runTo(i);play(i);},finish(){end();},skip(){end();}});
+ function end(){clear();if(NAV){NAV.destroy();NAV=null;}if(done>=0&&STORY[done].fin)STORY[done].fin();$('#capnav').innerHTML='';$('#cap').classList.remove('on');document.body.classList.remove('story');storyRun=false;hl(null);render();}
+ window.__end=end;done=0;STORY[0].run();play(0);
+}
+window.addEventListener('DOMContentLoaded',()=>{
+ $$('.tabs button').forEach(b=>b.onclick=()=>{if(storyRun&&window.__end)window.__end();tab(b.dataset.t);});
+ $('#replay').onclick=story;
+ $('#pub').onchange=e=>{PUBLIC=e.target.checked;render();toast(PUBLIC?'Public version: counts under 11 shown as <11':'Full figures (for the City and BSCC)');};
+ $('#reset').onclick=()=>{if(storyRun&&window.__end)window.__end();fresh();render();toast('Quarter reset to the raw submissions');};
+ fresh();render();
+ const ld=$('#ld');if(ld){ld.classList.add('off');setTimeout(()=>ld.remove(),400);}
+ if(/nointro/.test(location.search))tab('intake');else story();
+});
+window.__gd={get S(){return S},fresh,resolve,decide,quarterIncidents,reduction,qpr,openChecks,calendar};
+})();
+</script>
+</body>
+</html>
