@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nature Investment Vehicle planner · Kalimba</title><meta name="robots" content="noindex">
+<style>:root{--ink:#16231d;--mut:#5a6862;--line:#dde5e0;--bg:#f4f7f5;--acc:#1f7a4d;--c1:#1f7a4d;--c2:#4f9bd9;--c3:#e3a83b;--neg:#c0533b}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}.top b{font-size:17px}.sub{display:block;color:var(--mut);font-size:12.5px}.topr{display:flex;gap:8px;align-items:center}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f0d58a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ghost{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--ink)}.ghost.sm{padding:5px 9px;font-size:12.5px}
+.tabs{display:flex;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mut);font-weight:600;white-space:nowrap}.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+main{padding:14px;max-width:1320px;margin:0 auto}.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;align-items:start}.main{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:sticky;top:52px;max-height:calc(100vh - 64px);overflow:auto;scroll-margin-top:60px}
+.panel h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}.panel h3:first-child{margin-top:0}
+.panel label{display:block;font-size:13.5px;margin:0 0 9px}.panel select{width:100%;margin-top:3px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff}.panel input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:flex!important;gap:7px;align-items:flex-start}.chk input{margin-top:3px;accent-color:var(--acc)}
+.mx{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}.mx.on{border-color:var(--acc);background:#f1f8f4}.mx .h{display:flex;gap:7px;align-items:flex-start}.mx .h input{margin-top:3px;accent-color:var(--acc)}
+.mx .q{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:22px;color:var(--mut);font-size:12.5px}.mx .q input{width:90px;padding:4px;border:1px solid var(--line);border-radius:6px}
+.tab{display:none}.tab.on{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:15.5px}.card h3 small{font-weight:400;color:var(--mut);font-size:12.5px}
+.muted{color:var(--mut)}.sm{font-size:12.5px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:700;line-height:1.15}.kpi .s{font-size:12px;color:var(--mut)}.kpi.hl{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.plain{background:#f1f8f4;border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0 0}
+.bar{display:grid;grid-template-columns:minmax(120px,34%) 1fr 128px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.trk{position:relative;height:18px;background:#eef3f0;border-radius:4px}.trk i{position:absolute;top:0;bottom:0;border-radius:4px}.trk .rg{position:absolute;top:7px;height:4px;background:rgba(0,0,0,.45);border-radius:2px}
+.bar .n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.trk .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:#8a9a92}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:5px 6px}td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+.st{display:inline-block;width:22px;text-align:center;border-radius:5px;font-weight:700;font-size:12px}.st.A{background:#dff3e6;color:#17663a}.st.B{background:#e5eefb;color:#2c5aa0}.st.C{background:#fdebd8;color:#9a4d12}
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;margin:6px 0 12px}.ch div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;position:relative;background:#fbfdfc}.ch div b{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.ch div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:#8a9a92;font-weight:700}.chh{font-weight:700;margin:10px 0 2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.req{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:4px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:10px;border-radius:2px;display:inline-block}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px 14px 28px}.phone-only{display:none}.setl{background:var(--acc);color:#fff;text-decoration:none;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-weight:600;text-align:center}
+.mini{display:none}
+/* intro */
+.intro{position:fixed;inset:0;z-index:50;background:#0f1c16;color:#fff;display:flex;flex-direction:column}.in-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}.brand{font-weight:700}
+.ghost.dk{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.cap{max-width:760px;margin:0 auto 22px;padding:14px 18px;background:rgba(15,28,22,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;width:calc(100% - 24px)}.cap p{margin:0;font-size:18px;text-align:center}.kick{text-align:center;font-size:12px;color:#9fc9b2;margin-bottom:4px;letter-spacing:.05em;text-transform:uppercase}
+.node{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;text-align:center;font-size:14px;transition:all .8s;min-width:120px;background:#1a2b23;z-index:2}.node b{display:block;font-size:19px;color:#ffd27a}.node.dim{opacity:.25}
+.node.pay{border-color:#ffb08a}.node.nat{border-color:#7fe0a8;background:#1d3a2b}
+svg.flows{position:absolute;inset:0;width:100%;height:100%}svg.flows path{fill:none;stroke-linecap:round;transition:stroke-width .8s,opacity .8s}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.panel{position:static;max-height:none}.grid .main{order:-1}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.ch{grid-template-columns:1fr 1fr}.ch div:not(:last-child)::after{display:none}
+ .phone-only{display:block}.sub{display:none}.top{flex-wrap:wrap}main{padding:10px}.cap p{font-size:16px}.bar{grid-template-columns:104px 1fr 96px;font-size:12.5px}
+ body.on-sum .mini{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#16231d;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}footer{padding-bottom:70px}.node{min-width:0;max-width:44%;font-size:12px;padding:6px 8px}.node b{font-size:15px}}
+@media (max-width:520px){.kpi .v{font-size:20px}.badge{font-size:11px}}
+
+.cards{display:none}.evc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;display:grid;gap:3px}.capn{color:var(--neg);font-size:12px}
+.mini.hide{opacity:0;pointer-events:none}.mini{transition:opacity .2s}
+.oc{display:grid;grid-template-columns:minmax(150px,30%) 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13.5px}.oc b{font-size:14px}
+@media (max-width:900px){#evtab table{display:none}.cards{display:block}#evtab.tw{overflow:visible}.oc{grid-template-columns:1fr}}
+
+.stage.tiny .node{font-size:11px;padding:3px 8px;min-width:0}.stage.tiny .node b{font-size:13px}
+:root{--acc:#1d4f66}
+.tabs button[aria-selected=true]{color:#1d4f66;border-bottom-color:#1d4f66}
+.pipe{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.pc{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:grid;gap:6px;font-size:13px;background:#fff}.pc.on{border-color:#1d4f66;background:#f1f6f9;box-shadow:inset 0 3px 0 #1d4f66}
+.pc .h{display:flex;gap:8px;align-items:flex-start;cursor:pointer}.pc .h input{margin-top:3px;accent-color:#1d4f66}.pc .h span{display:grid}
+.sc{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;color:var(--mut)}.sc span{display:flex;justify-content:space-between}.dots{font-style:normal;color:#1d4f66;letter-spacing:1px}.dots em{font-style:normal;color:#d3dee5}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.tg{background:#eaf2f6;color:#1d4f66;border-radius:12px;padding:2px 8px;font-size:11.5px}
+.ck{border-left:4px solid #e3a83b;background:#fffaf0;padding:6px 9px;border-radius:6px;margin:0 0 7px}
+.fn{display:grid;grid-template-columns:minmax(150px,26%) 1fr 92px;gap:8px;align-items:center;margin:7px 0;font-size:13.5px}.fn .trk{height:26px}.fn .n{text-align:right;white-space:nowrap}
+.sb{border:1px solid var(--line);background:#fff;border-radius:6px;width:34px;padding:3px 0;font-weight:700;color:#1d4f66}.sb:hover{background:#eaf2f6}
+.grid2{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}.grid2 .panel{top:52px}
+.fy{margin:4px 0 10px}.fy .bar{margin:3px 0}
+.lc{padding:6px 8px;border-radius:6px;margin:0 0 5px;font-size:13.5px}.lc.ok{background:#e6f2ec;color:#17603a}.lc.no{background:#fbeee9;color:#8c3b25}
+th.hl{background:#d6e6ee;color:#1d4f66}.hlc{border-color:#1d4f66;background:#f1f6f9}
+.case{border-bottom:1px solid var(--line);padding:8px 0}.case p{margin:4px 0 0;font-size:14px}.chip{margin-left:8px;font-size:11.5px;border-radius:10px;padding:2px 8px}.chip.ok{background:#e6f2ec;color:#17603a}.chip.no{background:#fff4d6;color:#7a5600}
+.node.pay{border-color:#ffd27a}.node.nat{border-color:#7fd0e8;background:#16384a}
+#t-sum .kpis,#t-fin .kpis{margin-bottom:14px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.grid2 .panel{position:static;max-height:none}.fn{grid-template-columns:110px 1fr 80px}.pipe{grid-template-columns:1fr}}
+
+.node .sm{display:block}
+#wts label,#surplus label{display:block;font-size:13.5px;margin:0 0 9px}#wts input[type=range],#surplus input[type=range]{width:100%;accent-color:#1d4f66;display:block}
+.panel input[type=range]{accent-color:#1d4f66}
+
+.warn{background:#fff4d6;border-left:4px solid #e3a83b;padding:6px 9px;border-radius:6px;font-size:13px}
+.chip.mid{background:#eaf2f6;color:#1d4f66}
+.evc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;display:grid;gap:4px}.evc select{padding:5px;border:1px solid var(--line);border-radius:6px}
+#fdet summary{font-weight:700;cursor:pointer;padding:4px 0}#fdet:not([open]) summary::after{content:" (tap to change)";font-weight:400;color:var(--mut)}
+.node.hi{border-color:#7fe0a8;box-shadow:0 0 0 3px rgba(127,224,168,.35)}
+.stage.tiny .node{font-size:11px;padding:4px 8px;min-width:0}.stage.tiny .node b{font-size:12.5px}
+@media (max-width:900px){.grid2 .panel{order:-1}}
+
+.req{align-items:center}.req .chip{align-self:center;justify-self:end;white-space:nowrap}
+</style></head><body class="on-sum">
+<div id="intro" class="intro" role="dialog" aria-label="Introduction">
+ <div class="in-top"><span class="brand">A Nature Investment Vehicle for Cheshire and Warrington</span><button id="skip" class="ghost dk">Skip intro</button></div>
+ <div class="stage" id="stage" aria-hidden="true"></div>
+ <div class="cap"><div class="kick" id="kick"></div><p id="captxt"></p><div id="navmount"></div></div>
+</div>
+<header class="top"><div><b>Nature Investment Vehicle planner</b><span class="sub">Prototype by Kalimba for the Enterprise Cheshire and Warrington outline business plan · pipeline, demand, options, finance, governance, five cases</span></div>
+ <div class="topr"><span class="badge">Illustrative figures, not project data</span><button id="replay" class="ghost sm">Replay intro</button></div></header>
+<nav class="tabs" id="tabs" role="tablist">
+ <button data-t="sum" aria-selected="true">Portfolio</button><button data-t="dem">Demand</button><button data-t="opt">Options A to D</button><button data-t="fin">Finance and launch</button><button data-t="gov">Governance</button><button data-t="obc">Five-case summary</button></nav>
+<main>
+<section id="t-sum" class="tab on">
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><h3>Pipeline: pick the minimum viable launch portfolio <small>scores 1 to 5, illustrative until tested with partners</small></h3><div id="pipe" class="pipe"></div></div>
+ <div class="two"><div class="card"><h3>Revenue streams in the portfolio</h3><div id="streams"></div></div><div class="card"><h3>Stacking checks <small>where the same land sells more than one outcome</small></h3><div id="stack"></div></div></div>
+</section>
+<section id="t-dem" class="tab">
+ <div class="card"><h3>Market validation: how firm is demand? <small>move each buyer as engagement firms up</small></h3><div id="funnel"></div><p class="plain" id="demtxt"></p></div>
+ <div class="card"><h3>Market risks to test</h3><ul class="sm"><li><b>Nature Restoration Fund:</b> under the Planning and Infrastructure Act 2025, Environmental Delivery Plans can replace site-by-site nutrient and protected-species mitigation in some areas. That could shrink or reshape demand for local nutrient credits.</li><li><b>Biodiversity net gain changes:</b> proposed changes for small sites and minor development could reduce demand from smaller housebuilders.</li><li><b>Water company cycles:</b> catchment payments follow the 2025 to 2030 business plans and environment programmes, so timing matters.</li><li><b>Carbon prices and integrity rules:</b> corporate demand depends on voluntary market confidence and claims guidance.</li></ul></div>
+ <div class="card"><h3>Buyers and offtakers</h3><div id="buyers" class="tw"></div></div>
+</section>
+<section id="t-opt" class="tab">
+ <div class="two"><div class="card"><h3>Weights <small>agree these with the Steering Group first</small></h3><div id="wts"></div></div>
+ <div class="card"><h3>Result</h3><div id="rank"></div><p class="plain" id="robust"></p></div></div>
+ <div class="card"><h3>Leverage against the do-minimum <small>uses the Finance assumptions</small></h3><div id="vfm" class="tw"></div></div>
+ <div class="card"><h3>Scores by option <small>1 to 5; click a score to change it</small></h3><div id="scores" class="tw"></div></div>
+</section>
+<section id="t-fin" class="tab">
+ <div class="grid2"><aside class="panel" id="finctl"></aside>
+ <div><div class="kpis" id="fkpis"></div><div class="card"><h3>Three-year operating account <small>vehicle costs and income, £k</small></h3><div id="fchart"></div><div id="ftab" class="tw"></div></div>
+ <div class="two"><div class="card"><h3>Staffing</h3><div id="staff"></div></div><div class="card"><h3>Launch conditions</h3><div id="launch"></div></div></div></div></div>
+</section>
+<section id="t-gov" class="tab"><div class="card"><h3>Capacity and market gaps: the eight functions <small>Workstream 1</small></h3><div id="funcs"></div></div><div class="card"><h3>Legal form, in outline <small>no legal advice; the shortlist for detailed work</small></h3><div id="govtab" class="tw"></div><p class="plain" id="govtxt"></p></div>
+ <div class="card"><h3>Surplus and reinvestment principles</h3><div id="surplus"></div></div></section>
+<section id="t-obc" class="tab"><div class="card"><h3>Outline Business Case on the HM Treasury five-case model <small>assembled live from the other tabs</small></h3><div id="obc"></div></div>
+ <div class="card"><h3>Deliverables D1 to D9 and where each comes from</h3><div id="dels"></div><div class="row"><button id="dl" class="ghost">Download pipeline, scores and finance (CSV)</button></div></div></section>
+</main>
+<div id="mini" class="mini"></div>
+<footer>Prototype by Kalimba LLC for the Nature Investment Vehicle outline business plan tender (closing 14 January 2027). Programme names come from the tender; every score, value and buyer shown is an illustrative placeholder to show the method, not information about the programmes.</footer>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>(function(){
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fk=v=>{const a=Math.abs(v),s=v<-0.5?'−':'';return a>=1000?s+'£'+(a/1000).toFixed(a>=10000?1:2)+'m':s+'£'+Math.round(a)+'k'};
+const pct=x=>Math.round(x*100)+'%';const pl=(n,w)=>n+' '+w+(Math.abs(n-1)<1e-9?'':'s');
+const J=x=>x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0]||'';
+// ---------- illustrative data (programme names from the tender; all numbers are placeholders) ----------
+const STREAM={bng:'Biodiversity net gain units',nut:'Nutrient credits',carb:'Carbon (Woodland Carbon Code, Peatland Code)',water:'Water company outcome payments',flood:'Flood risk partnership funding',grant:'Public grants (e.g. Landscape Recovery, farming schemes)',sv:'Corporate nature contributions'};
+const OUTC={water:'water resilience',flood:'lower flood risk on homes and sites',nut:'housing delivery where nutrients block planning',bng:'housing and employment sites that need biodiversity units',carb:'employers\' and infrastructure carbon commitments',sv:'investment from major employers'};
+const STAGE=['Idea','Feasibility','Development','Ready to contract'];
+const PIPE=[
+ {id:'gowy',name:'Re-Wetting the Gowy programme',sh:'Gowy re-wetting',kind:'Peatland and wetland re-wetting',stage:2,cap:4.2,rev:310,s:{land:4,buyer:3,route:4,rev:4},st:['carb','bng','water','grant'],on:1},
+ {id:'lrs',name:'Deescapes Landscape Recovery Scheme',sh:'Deescapes LRS',kind:'Landscape-scale recovery',stage:2,cap:3.1,rev:180,s:{land:4,buyer:2,route:4,rev:3},st:['grant','bng','carb'],on:1},
+ {id:'mrt',name:'Mersey Rivers Trust pipeline',sh:'Mersey Rivers Trust',kind:'River restoration and natural flood management',stage:1,cap:2.4,rev:150,s:{land:3,buyer:4,route:3,rev:3},st:['water','flood','nut','sv'],on:1},
+ {id:'tfc',name:'Trees for Climate delivery pipeline',sh:'Trees for Climate',kind:'Woodland creation',stage:3,cap:1.8,rev:140,s:{land:4,buyer:4,route:4,rev:3},st:['carb','sv','grant'],on:1},
+ {id:'lnrs',name:'LNRS priorities',sh:'LNRS priorities',kind:'Priority habitat creation and connection',stage:1,cap:2.0,rev:120,s:{land:2,buyer:3,route:2,rev:3},st:['bng','sv'],on:0},
+ {id:'wg',name:'Weaver Gowy programme',sh:'Weaver Gowy',kind:'Catchment programme (from the feasibility study)',stage:1,cap:5.5,rev:360,s:{land:3,buyer:3,route:3,rev:4},st:['water','nut','flood','bng'],on:0},
+ {id:'ffg',name:'Future Farming Group opportunities',sh:'Future Farming',kind:'Farm-scale nature and soil measures',stage:0,cap:1.5,rev:90,s:{land:3,buyer:2,route:3,rev:2},st:['grant','carb','sv'],on:0},
+ {id:'lnp',name:'Local Nature Partnership investment opportunities',sh:'LNP opportunities',kind:'Mixed smaller sites',stage:0,cap:0.9,rev:60,s:{land:2,buyer:2,route:2,rev:2},st:['bng','sv'],on:0}];
+const SCORE={land:'Landowner readiness',buyer:'Buyer alignment',route:'Funding route',rev:'Revenue potential'};
+const STACK=[
+ [['carb','bng'],'Carbon and biodiversity units from the same land: possible where each outcome is additional and the claims made to buyers do not overlap; check both codes\' rules.'],
+ [['bng','nut'],'Biodiversity units and nutrient credits from the same land: can be combined if each is accounted for separately under the scheme rules.'],
+ [['grant','bng'],'Public grant and biodiversity units: grant cannot pay for the same action that is sold as a unit; split the land or the actions.'],
+ [['grant','carb'],'Public grant and carbon credits: check each carbon code\'s rules on public funding before selling credits.'],
+ [['water','nut'],'Water company payments and nutrient credits for the same reduction: risk of selling one outcome twice; agree one buyer per outcome.'],
+ [['water','bng'],'Water company payments and biodiversity units: if a water company pays for habitat to meet its own obligations, check additionality before units from that habitat are also sold.'],
+ [['flood','bng'],'Flood funding (largely public) and biodiversity units: public money for the same habitat affects what can be sold; separate the actions or the areas.'],
+ [['flood','grant'],'Flood partnership funding and other public grants: check each funder\'s match-funding and double-funding rules.'],
+ [['bng','sv'],'Biodiversity units and corporate contributions: the same habitat gain cannot back both a developer\'s units and a company\'s nature claim; keep separate gains.'],
+ [['flood','water'],'Flood funding and water company payments: usually different outcomes; agree in the contract who claims which.'],
+ [['flood','nut'],'Flood funding and nutrient credits: public flood money for the same wetland affects what credits can be sold; check additionality.'],
+ [['nut','sv'],'Nutrient credits and corporate contributions: the same reduction cannot back both a developer\'s mitigation and a company\'s claim.'],
+ [['water','sv'],'Water company payments and corporate contributions: agree which outcome each payer is funding so neither is claimed twice.'],
+ [['carb','sv'],'Carbon credits and corporate contributions: be clear whether a company buys offsets or makes a contribution claim; the same tonnes cannot support both.']];
+const CAT=['General interest','Qualified opportunity','Indicative commitment','Potential contracted demand'],FIRM=[0.05,0.25,0.6,0.9];
+const BUY=[['Regional water company: catchment outcomes','Utility','water',2,420],['Housebuilder: nutrient mitigation credits','Developer','nut',1,180],['Housebuilder: strategic site (biodiversity units)','Developer','bng',2,240],['Housebuilder: smaller sites (biodiversity units)','Developer','bng',0,90],['Strategic employment site promoter','Developer','bng',1,150],['Road operator: scheme biodiversity units','Infrastructure','bng',1,130],['Energy network operator: carbon and nature','Infrastructure','carb',0,110],['Major employer: chemicals (carbon)','Employer','carb',0,80],['Major employer: automotive (carbon)','Employer','carb',1,70],['Major employer: services (nature contribution)','Employer','sv',0,40],['Council: off-site biodiversity units','Public','bng',2,120],['Flood partnership: local levy contribution','Public','flood',1,60]];
+const CRIT=['Risk and benefit','Scalability and reproducibility','Governance implications','Delivery capability','Costs and risk ownership'];
+// conv = share of matched demand the model can turn into deals; keep = share of fees the vehicle keeps; mg = share of management fees earned (holds contracts)
+const OPT=[{k:'A',n:'Enhanced use of existing partnerships',s:[3,2,4,2,4],staff:[1,1.5,2],setup:15,over:30,form:'partnership',conv:0.4,keep:1,mg:0.5},
+ {k:'B',n:'Hosted delivery model',s:[3,3,4,3,3],staff:[2,3,4],setup:40,over:45,form:'hosted',conv:0.65,keep:1,mg:1},
+ {k:'C',n:'Dedicated Nature Investment Vehicle',s:[4,5,2,4,2],staff:[3,4,5],setup:120,over:70,form:'clg',conv:0.9,keep:1,mg:1},
+ {k:'D',n:'Third-party market platform',s:[2,4,3,3,3],staff:[1,1.5,2],setup:30,over:60,form:'contract',conv:0.75,keep:0.4,mg:0.5}];
+const FORMS={partnership:'Partnership agreement between existing bodies',hosted:'Hosted within an existing body',cic:'Community interest company',clg:'Company limited by guarantee',cls:'Company limited by shares',contract:'Contract with a market platform'};
+const GK=['hosted','cic','clg','cls'];
+const GOV=[['Set-up time','Fastest (months)','Medium (needs CIC Regulator approval)','Medium','Medium'],['Can take equity investment','No','Limited (dividend cap)','No','Yes'],['Asset lock and community benefit','Via host rules','Built in (CIC Regulator)','Via articles','Must be written in'],['Council control and public classification','Host\'s own rules','Depends on board control','Depends on board control','Depends on board control'],['Grant and loan funding','Yes','Yes','Yes','Yes, though some funders exclude profit-distributing bodies'],['Indicative set-up cost','Low','Medium','Medium','Medium to high']];
+const FUNCS=[['Project development','Partial','Trusts and Mersey Forest develop projects; no shared pipeline team'],['Project aggregation','Gap','No body bundles projects for buyers'],['Buyer engagement','Partial','Case by case; no single front door'],['Landowner engagement','Partial','Strong through farming and catchment groups; uneven by area'],['Contract management','Gap','No standard buyer or landholder contracts'],['Monitoring, reporting and verification','Partial','Project-level; no shared standard or register'],['Investment readiness','Gap','Few projects have costed revenue cases'],['Long-term stewardship','Partial','30-year obligations need a durable owner']];
+// ---------- state ----------
+const st={w:[20,20,20,20,20],opt:null,top:2,fee:7,mgmt:2,dep:[10,25,40],core:[300,150,0],sal:62,len:15,rei:70,resm:6};
+const sel=()=>PIPE.filter(p=>p.on);
+const ready=p=>(p.s.land+p.s.buyer+p.s.route+p.s.rev)/4;
+function portfolio(){const S=sel(),cap=S.reduce((t,p)=>t+p.cap,0),rev=S.reduce((t,p)=>t+p.rev,0),q=S.filter(p=>ready(p)>=3).length,streams=[...new Set(S.flatMap(p=>p.st))];return {S,cap,rev,q,streams}}
+function demand(){const P=portfolio(),tot=[0,0,0,0];BUY.forEach(b=>tot[b[3]]+=b[4]);const w=BUY.reduce((t,b)=>t+b[4]*FIRM[b[3]],0),m=BUY.filter(b=>P.streams.includes(b[2])).reduce((t,b)=>t+b[4]*FIRM[b[3]],0);return {tot,w,m,all:tot.reduce((a,b)=>a+b,0),firm:BUY.filter(b=>b[3]>=2&&P.streams.includes(b[2])).length}}
+// ---------- portfolio ----------
+function renderPipe(){$('#pipe').innerHTML=PIPE.map(p=>`<div class="pc${p.on?' on':''}" data-id="${p.id}"><label class="h"><input type="checkbox" ${p.on?'checked':''} aria-label="Include ${esc(p.name)}"><span><b>${esc(p.name)}</b><span class="muted sm">${esc(p.kind)} · ${STAGE[p.stage]}</span></span></label>
+ <div class="sc">${Object.keys(SCORE).map(k=>`<span title="${SCORE[k]}">${SCORE[k].split(' ')[0]}<i class="dots" aria-label="${p.s[k]} of 5">${'●'.repeat(p.s[k])}<em>${'●'.repeat(5-p.s[k])}</em></i></span>`).join('')}</div>
+ <div class="sm">Capital ${fk(p.cap*1000)} · revenue potential ${fk(p.rev)}/yr · readiness <b>${ready(p).toFixed(1)}</b></div><div class="tags">${p.st.map(s=>`<span class="tg">${esc(STREAM[s].split(' (')[0])}</span>`).join('')}</div></div>`).join('');
+ $$('#pipe .pc input').forEach(i=>i.onchange=e=>{PIPE.find(p=>p.id===e.target.closest('.pc').dataset.id).on=e.target.checked?1:0;render()})}
+function renderSum(){const P=portfolio(),k=(l,v,s,hl)=>`<div class="kpi${hl?' hl':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+ const n=P.S.length;
+ $('#kpis').innerHTML=k('Projects in launch portfolio',n,n<3?'D8 expects 3 to 4 major projects':n>4?'more than D8\'s 3 to 4: consider phasing':'within D8\'s 3 to 4',n>=3&&n<=4)+k('Capital to raise',fk(P.cap*1000),'across selected projects')+k('Revenue potential',fk(P.rev)+'/yr','once projects are delivering')+k('Launch-ready projects',`${P.q} of ${n}`,'launch test: at least 3 projects scoring 3 or more out of 5',P.q>=3);
+ const cnt={};P.S.forEach(p=>p.st.forEach(s=>cnt[s]=(cnt[s]||0)+p.rev/p.st.length));const mx=Math.max(1,...Object.values(cnt));
+ $('#streams').innerHTML=n?Object.keys(STREAM).filter(s=>cnt[s]).sort((a,b)=>cnt[b]-cnt[a]).map(s=>bar(STREAM[s],cnt[s],mx,'#2f6f8f',fk(cnt[s])+'/yr')).join('')+'<p class="muted sm">Each project\'s revenue potential split evenly across its streams, as a first view; the study replaces this with project-level estimates.</p>':'<p class="muted">Select at least one project.</p>';
+ const ch=[];P.S.forEach(p=>STACK.forEach(([pair,txt])=>{if(pair.every(x=>p.st.includes(x)))ch.push([p.name,txt])}));
+ $('#stack').innerHTML=ch.length?ch.map(c=>`<div class="ck"><b>${esc(c[0])}</b><div class="sm">${esc(c[1])}</div></div>`).join(''):`<p class="muted">${n?'No pair of streams in the selected projects needs a stacking check.':'Select at least one project.'}</p>`;
+ $('#mini').textContent=`${pl(n,'project')} · ${fk(P.cap*1000)} capital · ${P.q} launch-ready`}
+function bar(l,v,m,c,lab){return `<div class="bar"><span>${esc(l)}</span><div class="trk"><i style="left:0;width:${m?Math.max(0,v)/m*100:0}%;background:${c}"></i></div><span class="n">${lab}</span></div>`}
+// ---------- demand ----------
+function renderDem(){const D=demand(),P=portfolio(),m=Math.max(...D.tot,1);
+ $('#funnel').innerHTML=CAT.map((c,i)=>`<div class="fn"><span>${c}<br><span class="muted sm">counted at ${pct(FIRM[i])}</span></span><div class="trk"><i style="left:${(1-D.tot[i]/m)*50}%;width:${D.tot[i]/m*100}%;background:${['#9db8c7','#6b9bb5','#2f6f8f','#1d4f66'][i]}"></i></div><span class="n">${fk(D.tot[i])}/yr</span></div>`).join('');
+ const un=D.w-D.m;
+ $('#demtxt').textContent=`Stated demand is ${fk(D.all)} a year; weighted by how firm each buyer is, it is about ${fk(D.w)} a year. `+(P.S.length?`Of that, ${fk(D.m)} a year is for outcomes the launch portfolio actually sells${un>0.5?` (${fk(un)} is for outcomes it does not offer)`:''}. `+(D.m>=P.rev*0.5?`That is ${pct(D.m/P.rev)} of the portfolio's revenue potential: enough to test a launch.`:`That is only ${pct(D.m/P.rev)} of the portfolio's revenue potential, so firming up matching buyers comes before launch.`):'Select projects to match demand against.');
+ const nar=innerWidth<700,sl=(b,i)=>`<select data-b="${i}" aria-label="Stage for ${esc(b[0])}">${CAT.map((c,j)=>`<option value="${j}"${j===b[3]?' selected':''}>${c}</option>`).join('')}</select>`,inP=b=>P.streams.includes(b[2]);
+ $('#buyers').innerHTML=nar?BUY.map((b,i)=>`<div class="evc"><b>${esc(b[0])}</b><div class="sm muted">${b[1]} · buys ${esc(STREAM[b[2]].split(' (')[0].toLowerCase())}${inP(b)?'':' (not in portfolio)'}</div>${sl(b,i)}<div class="sm">£${b[4]}k a year stated · £${Math.round(b[4]*FIRM[b[3]])}k counted</div></div>`).join('')
+ :'<table><tr><th>Buyer (illustrative)</th><th>Type</th><th>Buys</th><th>Stage</th><th class="n">Indicative £k/yr</th><th class="n">Counted</th></tr>'+BUY.map((b,i)=>`<tr><td>${esc(b[0])}</td><td>${b[1]}</td><td>${esc(STREAM[b[2]].split(' (')[0])}${inP(b)?'':' <span class="muted sm">(not in portfolio)</span>'}</td><td>${sl(b,i)}</td><td class="n">${b[4]}</td><td class="n">${Math.round(b[4]*FIRM[b[3]])}</td></tr>`).join('')+'</table>';
+ $$('#buyers select').forEach(s=>s.onchange=e=>{BUY[+e.target.dataset.b][3]=+e.target.value;render()})}
+// ---------- options ----------
+const wsum=()=>st.w.reduce((a,b)=>a+b,0);
+function scoreOpt(w){const W=w.reduce((a,b)=>a+b,0)||1;return OPT.map(o=>o.s.reduce((t,s,i)=>t+s*w[i],0)/W)}
+function robust(){let r=7;const rng=()=>{r=(r*16807)%2147483647;return r/2147483647};const win=[0,0,0,0],N=2000;
+ for(let k=0;k<N;k++){const w=st.w.map(x=>x*(0.5+rng()));const s=scoreOpt(w),mx=Math.max(...s),ws=s.map((v,i)=>Math.abs(v-mx)<1e-9?i:-1).filter(i=>i>=0);ws.forEach(i=>win[i]+=1/ws.length)}return win.map(x=>x/N)}
+function appraisal(){if(!wsum())return {none:1};const s=scoreOpt(st.w),ord=s.map((v,i)=>i).sort((a,b)=>s[b]-s[a]||a-b),R=robust(),tie=Math.abs(s[ord[0]]-s[ord[1]])<1e-9,top=ord[0];
+ return {s,ord,R,top,tie,close:tie||R[top]<0.6||R[ord[1]]>R[top]}}
+function renderOpt(){$('#wts').innerHTML=CRIT.map((c,i)=>`<label>${c}: <b>${st.w[i]}</b><input type="range" min="0" max="50" step="5" value="${st.w[i]}" data-w="${i}"></label>`).join('')+'<p class="muted sm">Weights are relative; they need not add to 100.</p>';
+ $$('#wts input').forEach(x=>x.oninput=e=>{st.w[+e.target.dataset.w]=+e.target.value;renderOpt();renderFin();renderObc()});
+ const A=appraisal();
+ if(A.none){$('#rank').innerHTML='<p class="muted">All weights are zero, so no option can be preferred.</p>';$('#robust').textContent='Set at least one weight. The other tabs keep the last preferred option until then.'}
+ else{const {s,ord,R,top,tie}=A;if(!tie)st.top=top;const sec=ord[1],tied=ord.filter(i=>Math.abs(s[i]-s[top])<1e-9);
+  $('#rank').innerHTML=ord.map((i,k)=>bar(`${k===0&&!tie?'★ ':''}Option ${OPT[i].k}: ${OPT[i].n}`,s[i],5,tied.includes(i)?'#1d4f66':'#9db8c7',s[i].toFixed(2)+' / 5')).join('');
+  $('#robust').textContent=tie?`Options ${J(tied.map(i=>OPT[i].k))} tie at these weights. The Steering Group needs to settle the weights or scores before the business case can name a preferred option; the other tabs keep Option ${OPT[st.top].k} meanwhile.`
+   :R[sec]>R[top]?`Option ${OPT[top].k} scores highest at these exact weights, but when every weight moves up or down by half, Option ${OPT[sec].k} wins more often (${pct(R[sec])} against ${pct(R[top])}). The choice is not settled.`
+   :R[top]<0.6?`Option ${OPT[top].k} scores highest and wins ${pct(R[top])} of the time when every weight moves up or down by half; Option ${OPT[sec].k} wins ${pct(R[sec])}. Close: the Steering Group should settle the weights first.`
+   :`Option ${OPT[top].k} scores highest. If every weight moves up or down by half, it still wins ${pct(R[top])} of the time, so the choice holds up.`}
+ $('#scores').innerHTML='<table><tr><th>Criterion</th>'+OPT.map(o=>`<th class="n">${o.k}</th>`).join('')+'</tr>'+CRIT.map((c,i)=>`<tr><td>${c}</td>${OPT.map((o,j)=>`<td class="n"><button class="sb" data-o="${j}" data-c="${i}" aria-label="Option ${o.k}, ${c}: ${o.s[i]} of 5. Click to change">${o.s[i]}</button></td>`).join('')}</tr>`).join('')+'</table><p class="muted sm">Higher is better on every row (for costs and risk ownership, higher means lower cost and clearer risk ownership for partners).</p>';
+ $$('#scores .sb').forEach(b=>b.onclick=()=>{const o=OPT[+b.dataset.o];o.s[+b.dataset.c]=o.s[+b.dataset.c]%5+1;renderOpt();renderFin();renderObc()});
+ renderVfm()}
+// ---------- finance ----------
+function model(o){const P=portfolio(),D=demand();const tdep=st.dep.reduce((a,b)=>a+b,0),sc=tdep>100?100/tdep:1;const ramp=[0.2,0.35,0.45];const pool=D.m*st.len*o.conv;const yrs=[];let cum=0;
+ for(let y=0;y<3;y++){const plan=P.cap*1000*st.dep[y]*sc/100,tv=Math.min(plan,pool*ramp[y]);cum+=tv;const fee=tv*st.fee/100*o.keep,mg=cum*st.mgmt/100*o.mg,core=st.core[y];const staff=o.staff[y]*st.sal,cost=staff+o.over+(y===0?o.setup:0);
+  yrs.push({y:y+1,plan,tv,fee,mg,core,inc:fee+mg+core,staff,over:o.over,setup:y===0?o.setup:0,cost,net:fee+mg+core-cost})}
+ const y3=yrs[2],need=y3.cost-y3.mg,be=need<=0?0:(st.fee>0?need/(st.fee/100*o.keep):Infinity);
+ return {o,yrs,be,D,P,planT:yrs.reduce((t,y)=>t+y.plan,0),tvT:yrs.reduce((t,y)=>t+y.tv,0),cash:yrs.reduce((t,y)=>t+y.net,0),coreT:st.core.reduce((a,b)=>a+b,0),over100:tdep>100}}
+function finCtl(){const F=(id,l,v,min,max,step,suf)=>`<label>${l}: <b id="${id}v">${v}${suf}</b><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
+ $('#finctl').innerHTML=`<details id="fdet"${innerWidth<900?'':' open'}><summary>Assumptions</summary><h3>Delivery model</h3><label>Model<select id="fopt"><option value="">Preferred option from the appraisal</option>${OPT.map((o,i)=>`<option value="${i}">Option ${o.k}: ${o.n}</option>`).join('')}</select></label>
+ <h3>Income</h3>${F('fee','Arrangement fee on deals',st.fee,0,12,0.5,'%')}${F('mgmt','Yearly management fee on contracts held',st.mgmt,0,4,0.25,'%')}
+ <h3>Planned deployment of portfolio capital</h3>${[0,1,2].map(y=>F('dep'+y,'Year '+(y+1),st.dep[y],0,60,5,'%')).join('')}
+ <h3>Core funding (£k)</h3>${[0,1,2].map(y=>F('core'+y,'Year '+(y+1),st.core[y],0,400,10,'k')).join('')}
+ <h3>Buyers</h3>${F('len','Average buyer contract length (years)',st.len,5,30,1,'')}<h3>Costs</h3>${F('sal','Cost per staff post (salary and on-costs)',st.sal,40,90,1,'k')}</details>`;
+ $('#fopt').onchange=e=>{st.opt=e.target.value===''?null:+e.target.value;renderFin();renderObc()};
+ const hook=(id,fn,suf)=>{$('#'+id).oninput=e=>{fn(+e.target.value);$('#'+id+'v').textContent=e.target.value+suf;renderFin();renderVfm();renderObc()}};
+ hook('fee',v=>st.fee=v,'%');hook('mgmt',v=>st.mgmt=v,'%');[0,1,2].forEach(y=>{hook('dep'+y,v=>st.dep[y]=v,'%');hook('core'+y,v=>st.core[y]=v,'k')});hook('sal',v=>st.sal=v,'k');hook('len',v=>st.len=v,'')}
+function renderFin(){const oi=st.opt??st.top,R=model(OPT[oi]),{o,yrs,be,D,P}=R,k=(l,v,s,hl)=>`<div class="kpi${hl?' hl':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+ const y3x=yrs[2].net-yrs[2].core,notPref=st.opt!=null&&st.opt!==st.top;
+ $('#fkpis').innerHTML=k('Model',`Option ${o.k}`,notPref?`${o.n} (not the preferred option, which is ${OPT[st.top].k})`:(()=>{const A=appraisal();return A.none||A.tie?`${o.n} (the appraisal has no clear preference now; showing the last preferred option)`:o.n})())+k('Three-year position',fk(R.cash),R.cash>=0?'after core funding':'shortfall after core funding',R.cash>=0)+k('Year 3 without core funding',fk(y3x),y3x>=0?'self-funding by year 3':'still needs core funding',y3x>=0)+k('Deals needed a year to break even',be===0?'none':isFinite(be)?fk(be):'n/a',be===0?'management fees alone cover year-3 costs':isFinite(be)?`at a ${st.fee}% fee${o.keep<1?' (vehicle keeps '+pct(o.keep)+')':''}, year-3 costs`:'no fee set: costs are not covered');
+ const m=Math.max(1,...yrs.map(y=>Math.max(y.inc,y.cost)));
+ $('#fchart').innerHTML=(R.over100?'<p class="warn">Planned deployment adds up to more than 100% of portfolio capital, so it has been scaled to 100%.</p>':'')+`<p class="muted sm" style="margin-top:0">Deals are capped by demand: matched, probability-weighted demand of ${fk(D.m)}/yr over ${st.len}-year contracts, of which Option ${o.k} can convert about ${pct(o.conv)}${o.keep<1?`; the platform keeps ${pct(1-o.keep)} of arrangement fees as its commission, on top of a yearly subscription in running costs`:''}.</p><div class="leg"><span><i style="background:#2f6f8f"></i>Income</span><span><i style="background:#c0533b"></i>Costs</span></div>`+yrs.map(y=>`<div class="fy"><b>Year ${y.y}</b>${bar('Income',y.inc,m,'#2f6f8f',fk(y.inc))}${bar('Costs',y.cost,m,'#c0533b',fk(y.cost))}</div>`).join('');
+ const row=(l,f,b)=>`<tr><td>${b?'<b>':''}${l}${b?'</b>':''}</td>${yrs.map(y=>`<td class="n">${b?'<b>':''}${fk(f(y))}${b?'</b>':''}</td>`).join('')}</tr>`;
+ $('#ftab').innerHTML='<table><tr><th></th><th class="n">Year 1</th><th class="n">Year 2</th><th class="n">Year 3</th></tr>'+row('Deals planned (capital to deploy)',y=>y.plan)+row('Deals buyers can support',y=>y.tv)+row(o.keep<1?'Arrangement fees (vehicle share)':'Arrangement fees',y=>y.fee)+row('Management fees',y=>y.mg)+row('Core funding',y=>y.core)+row('Total income',y=>y.inc,1)+row('Staff',y=>y.staff)+row(o.form==='contract'?'Running costs incl. platform subscription':'Running costs',y=>y.over)+row('Set-up (legal, systems)',y=>y.setup)+row('Total costs',y=>y.cost,1)+row('Surplus or shortfall',y=>y.net,1)+'</table>';
+ const r1=o.form==='contract'?'Partnership manager for the platform contract':o.form==='partnership'?'Coordinator at the lead partner':o.staff[0]<3?'Programme lead; pipeline and land manager':'Director; pipeline and land manager; buyer partnerships lead';
+ const r2=o.staff[2]>=5?'Adds contracts and finance, monitoring and verification, and a community and landowner officer':o.staff[2]>=3?'Adds a contracts and monitoring officer':'Adds part-time contracts support';
+ $('#staff').innerHTML=`<table><tr><th>Phase</th><th class="n">Posts</th><th>Roles</th></tr><tr><td>Year 1: establishment</td><td class="n">${o.staff[0]}</td><td>${r1}</td></tr><tr><td>Years 2 and 3: delivery and scale</td><td class="n">${o.staff[1]} to ${o.staff[2]}</td><td>${r2}</td></tr></table><p class="muted sm">Posts are full-time equivalents; partners may provide some functions in kind.</p>`;
+ const checks=[[P.q>=3,`At least 3 projects scoring 3 or more (${P.q} now)`],[R.planT>0&&R.tvT>=0.75*R.planT,R.planT>0?`Buyers support at least 75% of planned deals (${pct(R.tvT/R.planT)} now)`:'Buyers support the planned deals (no deals planned yet)'],[yrs[0].net>=0,'Year-1 costs covered by fees or agreed core funding'],[y3x>=0,'Self-funding by year 3 (before core funding)'],[R.cash>=0,'No accumulated deficit after three years']];
+ $('#launch').innerHTML=checks.map(c=>`<div class="lc ${c[0]?'ok':'no'}">${c[0]?'✓':'○'} ${esc(c[1])}</div>`).join('')+'<p class="muted sm">Next step after these: choose the legal form (Governance tab) and take legal advice.</p>';
+ st.fin=R;renderGov()}
+function lev(){return OPT.map(o=>{const R=model(o),pub=R.yrs.reduce((t,y)=>t+Math.max(0,y.cost-y.fee-y.mg),0);return {o,tv:R.tvT,pub}})}
+function incr(k){const L=lev(),b=L[0],x=L[k];const dp=x.pub-b.pub,dt=x.tv-b.tv;return {dp,dt,r:dp>0?dt/dp:Infinity,x,b}}
+function renderVfm(){if(!$('#vfm'))return;const L=lev();const ex=I=>I.dp>0.5?(I.dt>0?'£'+I.r.toFixed(1):'none'):I.dt>=0?'no extra money':'–';
+ $('#vfm').innerHTML=innerWidth<700?L.map((r,k)=>{const I=incr(k);return `<div class="evc"><b>${r.o.k}: ${r.o.n}${k===0?' (do-minimum)':''}</b><div class="sm">Deals in 3 years ${fk(r.tv)} · public money to break even ${fk(r.pub)}</div>${k?`<div class="sm">Against A: ${Math.abs(I.dt)<0.5?'the same deals':fk(Math.abs(I.dt))+(I.dt>0?' more':' fewer')+' deals'} for ${Math.abs(I.dp)<0.5?'the same public money':fk(Math.abs(I.dp))+(I.dp>0?' more':' less')+' public money'} · extra deals per extra £1: ${ex(I)}</div>`:''}</div>`}).join('')+'<p class="muted sm">This is leverage, not yet value for money; the business case values the outcomes delivered.</p>':'<table><tr><th>Option</th><th class="n">Deals in 3 years</th><th class="n">Public money to break even</th><th class="n">Extra deals vs A</th><th class="n">Extra public money vs A</th><th class="n">Extra deals per extra £1</th></tr>'+L.map((r,k)=>{const I=incr(k);return `<tr><td>${r.o.k}: ${r.o.n}${k===0?' <span class="muted sm">(do-minimum)</span>':''}</td><td class="n">${fk(r.tv)}</td><td class="n">${fk(r.pub)}</td><td class="n">${k?fk(I.dt):'–'}</td><td class="n">${k?fk(I.dp):'–'}</td><td class="n">${k?ex(I):'–'}</td></tr>`}).join('')+'</table>'+
+ '<p class="muted sm">This is leverage, not yet value for money: deals arranged are not themselves a benefit. Where an option needs more public money than the do-minimum, the question is whether its extra deals justify it. The business case completes value for money by valuing the nature and growth outcomes delivered, with optimism bias.</p>'}
+// ---------- governance ----------
+function renderGov(){if(!st.fin)return;const o=st.fin.o,hl=o.form==='clg'?['clg','cic']:o.form==='hosted'?['hosted']:[];
+ const nar=innerWidth<700;
+ $('#govtab').innerHTML=(nar?GK.map((g,j)=>`<div class="evc${hl.includes(g)?' hlc':''}"><b>${FORMS[g]}</b>${GOV.map(r=>`<div class="sm"><span class="muted">${r[0]}:</span> ${esc(r[j+1])}</div>`).join('')}</div>`).join('')
+ :'<table><tr><th></th>'+GK.map(g=>`<th${hl.includes(g)?' class="hl"':''}>${FORMS[g]}</th>`).join('')+'</tr>'+GOV.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')+'</table>')+'<p class="muted sm">Council-controlled companies carry extra rules and a public-sector classification test. Other structures where justified: a charity or charitable incorporated organisation, or a community benefit society.</p>';
+ $('#govtxt').textContent=o.form==='partnership'?`For Option ${o.k}, no new body is formed: existing partners sign a partnership agreement, a lead partner coordinates, and each partner keeps its own contracts. Cheapest and quickest, but no single body can contract with buyers at scale.`:o.form==='hosted'?`For Option ${o.k}, the vehicle sits inside an existing body (for example a council, the combined authority or a partner organisation). It is fast to set up and keeps public control, but it cannot take equity and depends on the host's processes. A move to a company can follow once deal flow is proven.`:o.form==='clg'?`For Option ${o.k}, a company limited by guarantee or a community interest company fits best: partners become members, an asset lock can protect public and community benefit, and the company can take grant and loan funding. A company limited by shares only makes sense if equity investors are part of the funding plan.`:`For Option ${o.k}, partners contract with an existing market platform rather than forming an entity; governance sits in the contract (service levels, data, fees, exit). A light partnership board oversees it.`;
+ const R=st.fin,y3=R.yrs[2],opx=y3.net-y3.core,target=y3.cost*st.resm/12,cash=R.cash;let txt;
+ if(cash<0)txt=`<p>After three years the vehicle has an accumulated shortfall of <b>${fk(-cash)}</b>, so nothing is distributed: any surplus first makes good that shortfall.</p>`;
+ else if(cash<target)txt=`<p>Cash after three years is <b>${fk(cash)}</b>, below the reserve target of <b>${fk(target)}</b> (${st.resm} months of costs). Everything goes to reserves until the target is met.</p>`;
+ else{const dist=Math.max(0,Math.min(opx,cash-target));txt=dist>0?`<p>The reserve target of ${fk(target)} (${st.resm} months of costs) is met. Year-3 operating surplus available to distribute (core grant excluded): <b>${fk(dist)}</b>, of which ${fk(dist*st.rei/100)} is reinvested in new projects and ${fk(dist*(100-st.rei)/100)} goes to the community benefit fund.</p>`:`<p>Reserves meet the target, but there is no year-3 operating surplus once core grant is excluded, so nothing is distributed.</p>`}
+ $('#surplus').innerHTML=`<div class="two"><div><p class="sm" style="margin-top:0">Order of use: 1. make good any accumulated shortfall; 2. build reserves to the target; 3. split the rest.</p><label>Reserve target: <b>${st.resm} months of costs</b><input type="range" min="3" max="12" step="1" value="${st.resm}" data-s="resm"></label><label>Of what remains, reinvested in new projects: <b>${st.rei}%</b> (community benefit fund ${100-st.rei}%)<input type="range" min="0" max="100" step="5" value="${st.rei}" data-s="rei"></label></div><div>${txt}<p class="muted sm">Core grant is never distributed. The business plan sets these as principles in the articles or hosting agreement; detailed drafting follows in the legal stage.</p></div></div>`;
+ $$('#surplus input').forEach(x=>x.oninput=e=>{st[e.target.dataset.s]=+e.target.value;renderGov()});
+ $('#funcs').innerHTML=FUNCS.map(f=>`<div class="req"><span><b>${f[0]}</b><br><span class="muted sm">${f[2]}</span></span><span class="chip ${f[1]==='Gap'?'no':'mid'}">${f[1]}</span></div>`).join('')+'<p class="muted sm">Illustrative first view of the eight functions in the brief; Workstream 1 replaces it with the agreed capacity review (D2).</p>'}
+// ---------- five cases ----------
+function renderObc(){if(!st.fin)return;const P=portfolio(),D=demand(),R=st.fin,o=R.o,A=appraisal(),y3=R.yrs[2];
+ const outs=Object.keys(OUTC).filter(s=>P.streams.includes(s)).map(s=>OUTC[s]);
+ const nStack=P.S.filter(p=>STACK.some(([pr])=>pr.every(x=>p.st.includes(x)))).length,notPref=st.opt!=null&&st.opt!==st.top,nb=BUY.filter(b=>P.streams.includes(b[2])).length;
+ const C=[['Strategic case',P.q>=3&&outs.length>0,P.S.length?`Nature as infrastructure for growth: the launch portfolio (${J(P.S.map(p=>p.name))}) supports ${J(outs)||'no growth outcomes yet'}. Market gaps and functions come from the capacity review (D2); the business plan also sets out how the vehicle could receive devolved environmental funding.`:'No projects selected yet.'],
+ ['Economic case',!A.none&&!A.close&&(A.top===0||incr(A.top).dt>0.5),A.none?'No weights set, so no preferred option.':`Options A to D appraised on five criteria. ${A.tie?'Tie at these weights.':`Preferred: Option ${OPT[A.top].k} (${OPT[A.top].n}), score ${A.s[A.top].toFixed(2)} of 5, winning ${pct(A.R[A.top])} of weight tests.`}${A.close&&!A.tie?' Close result: weights need Steering Group agreement.':''} ${A.none||A.tie?'':A.top===0?' The preferred option is the do-minimum.':(()=>{const I=incr(A.top),o=OPT[A.top],better=['risk','scale','governance','delivery','cost and risk ownership'].filter((c,i)=>o.s[i]>OPT[0].s[i]&&st.w[i]>0);const money=Math.abs(I.dp)<0.5?'the same public money':I.dp>0?`${fk(I.dp)} more public money`:`${fk(-I.dp)} less public money`,deals=Math.abs(I.dt)<0.5?'the same deals':I.dt>0?`${fk(I.dt)} more deals`:`${fk(-I.dt)} fewer deals`;return ` Against the do-minimum, Option ${o.k} needs ${money} and enables ${deals}${I.dp>0.5&&I.dt>0.5?` (£${I.r.toFixed(1)} of deals per extra £1)`:''}${better.length?`, and scores higher on ${J(better)}`:''}.`})()} Full value for money, with outcomes valued and optimism bias, is completed in the business case.`],
+ ['Commercial case',D.m>0&&D.firm>0&&R.planT>0&&R.tvT>=0.75*R.planT,`Matched, probability-weighted demand ${fk(D.m)}/yr from ${pl(nb,'buyer')} (${D.firm} at indicative commitment or firmer); revenue from ${pl(P.streams.length,'stream')}; stacking checks on ${pl(nStack,'project')}. Contracts: biodiversity units bought by developers before development starts, with landholders paid over the 30-year management period under a conservation covenant or planning obligation; carbon and water company outcomes paid on verified delivery.`],
+ ['Financial case',y3.net-y3.core>=0&&R.cash>=0,`Three-year account for Option ${o.k}: year-1 costs ${fk(R.yrs[0].cost)}, core funding ${fk(R.coreT)} over three years, year-3 position before core funding ${fk(y3.net-y3.core)}, three-year position ${fk(R.cash)}. Break-even deal flow: ${R.be===0?'none needed (management fees cover costs)':isFinite(R.be)?fk(R.be)+'/yr':'n/a'}.`],
+ ['Management case',!notPref&&!A.none&&!A.tie&&P.q>=3,P.S.length===0?'No projects selected yet.':`${FORMS[o.form]}; ${pl(o.staff[0],'post')} in year 1 rising to ${o.staff[2]} by year 3; a landholder participation model with standard agreements; launch conditions and a year 1 to 3 roadmap (D8) with 3 to 4 major projects in years 2 and 3.${notPref?` Finance and management are shown for Option ${o.k}, not the preferred Option ${OPT[st.top].k}.`:''}`]];
+ $('#obc').innerHTML=C.map(c=>`<div class="case"><div><b>${c[0]}</b><span class="chip ${c[1]?'ok':'no'}">${c[1]?'case made':'needs more evidence'}</span></div><p>${esc(c[2])}</p></div>`).join('');
+ $('#dels').innerHTML=[['D1 Inception report','Method, governance, engagement plan, risks, data needs'],['D2 Strategic need and market gap','Capacity review across the eight functions (Governance tab)'],['D3 Market validation report','Demand tab: four-stage categorisation and market risks'],['D4 Environmental investment pipeline','Portfolio tab: maturity, revenue, stacking'],['D5 Governance and delivery options','Options and Governance tabs'],['D6 Draft outline business plan','Five-case summary, drafted'],['D7 Final outline business plan','Five cases with executive summaries, staffing, launch conditions'],['D8 Implementation roadmap','Finance tab: year 1 establishment, years 2 to 3 scale-up'],['D9 Summary document','10 pages for members and senior officers']].map(d=>`<div class="req"><span><b>${d[0]}</b></span><span class="muted sm">${d[1]}</span></div>`).join('')}
+function csv(){const q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const L=[['Nature Investment Vehicle planner export (illustrative figures, not project data)'],[],['Project','In portfolio','Stage','Capital £m','Revenue £k/yr','Landowner','Buyer','Funding route','Revenue','Readiness','Streams']];
+ PIPE.forEach(p=>L.push([p.name,p.on?'yes':'no',STAGE[p.stage],p.cap,p.rev,p.s.land,p.s.buyer,p.s.route,p.s.rev,ready(p).toFixed(2),p.st.map(s=>STREAM[s]).join('; ')]));
+ L.push([],['Buyer','Type','Buys','Stage','Indicative £k/yr','Counted £k/yr']);BUY.forEach(b=>L.push([b[0],b[1],STREAM[b[2]],CAT[b[3]],b[4],Math.round(b[4]*FIRM[b[3]])]));
+ L.push([],['Criterion','Weight'].concat(OPT.map(o=>'Option '+o.k)));CRIT.forEach((c,i)=>L.push([c,st.w[i]].concat(OPT.map(o=>o.s[i]))));L.push(['Weighted score',''].concat(scoreOpt(st.w).map(x=>x.toFixed(3))));
+ const R=st.fin;L.push([],['Finance: Option '+R.o.k,'Year 1','Year 2','Year 3']);[['Deals planned £k','plan'],['Deals buyers can support £k','tv'],['Arrangement fees £k','fee'],['Management fees £k','mg'],['Core funding £k','core'],['Staff £k','staff'],['Running costs £k','over'],['Set-up £k','setup'],['Surplus or shortfall £k','net']].forEach(([l,k])=>L.push([l].concat(R.yrs.map(y=>Math.round(y[k])))));
+ L.push(['Assumptions','fee '+st.fee+'%','management '+st.mgmt+'%','cost per post £'+st.sal+'k','contract length '+st.len+' years']);
+ const b=new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='niv-planner.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#dl').onclick=csv;
+function render(){renderPipe();renderSum();renderDem();renderOpt();renderFin();renderObc()}
+function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));document.body.classList.toggle('on-sum',t==='sum');window.scrollTo({top:0})}
+$$('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+let lastW=innerWidth;addEventListener('resize',()=>{if((innerWidth<700)!==(lastW<700)){renderDem();renderGov();renderVfm()}lastW=innerWidth});
+// ---------- intro: follow the Gowy re-wetting programme ----------
+const CAPS=['Cheshire and Warrington has strong nature schemes, but each raises money on its own. The Re-Wetting the Gowy programme has to find its own buyers for carbon, biodiversity and water outcomes.','Buyers want those outcomes at scale and from one reliable seller: water companies, housebuilders, infrastructure operators and major employers.','A Nature Investment Vehicle joins them up. The Gowy sells through it: bundled with other projects, matched to water companies and housebuilders, contracted and checked.','Enterprise Cheshire and Warrington\'s business plan tests which model, which projects, how firm demand is, and what it costs to launch.'];
+let nav=null,cur=0;
+function scene(i){const W=$('#stage').clientWidth,H=$('#stage').clientHeight,nar=W<700,tiny=!nar&&H<450;
+ const L=nar?[PIPE[0]].concat(PIPE.filter(p=>p.on&&p.id!=='gowy')).slice(0,4):PIPE,B=['Water companies','Housebuilders','Infrastructure operators','Major employers'],Bs=['Water cos','Housebuilders','Infrastructure','Employers'];
+ const pp=k=>nar?[[.27,.73][k%2],.09+.15*Math.floor(k/2)]:tiny?[[.1,.28][Math.floor(k/4)],.12+(k%4)*.25]:[.15,.1+k*(.8/(L.length-1))];
+ const pb=k=>nar?[[.27,.73][k%2],.8+.14*Math.floor(k/2)]:[.86,(tiny?.12:.2)+k*(tiny?.25:.2)],pv=[nar?.5:.55,.5];
+ const gi=L.findIndex(p=>p.id==='gowy');
+ let svg=`<svg class="flows" viewBox="0 0 ${W} ${H}">`;
+ if(i>=2){L.forEach((p,k)=>{const [x,y]=pp(k);const g=k===gi;svg+=`<path d="M${x*W} ${y*H} L${pv[0]*W} ${pv[1]*H}" stroke="${g?'#7fe0a8':'#7fd0e8'}" stroke-width="${g?6:2+ready(p)/1.5}" opacity="${g?.95:(i>=3&&!p.on?.15:.5)}"/>`});B.forEach((b,k)=>{const [x,y]=pb(k);const g=k<2;svg+=`<path d="M${pv[0]*W} ${pv[1]*H} L${x*W} ${y*H}" stroke="${g?'#7fe0a8':'#ffd27a'}" stroke-width="${g?6:4}" opacity="${g?.9:.5}"/>`})}
+ svg+='</svg>';let h=svg;
+ L.forEach((p,k)=>{const [x,y]=pp(k);const g=k===gi;h+=`<div class="node${g?' hi':''}${i===1&&!g?' dim':''}" style="left:${x*W}px;top:${y*H}px">${esc(nar||tiny?p.sh:p.name)}${g&&i===0&&!tiny?'<span class="sm">carbon · biodiversity · water</span>':''}${i>=3&&p.on&&!tiny&&!nar?'<span class="sm" style="color:#7fe0a8">launch portfolio</span>':''}</div>`});
+ if(i===0&&gi>=0){const [x,y]=pp(gi);const Q=nar?[[.5,.82,'Finds its own buyers, one contract at a time',1],[.2,.6,'Carbon buyer?'],[.8,.6,'Water company?'],[.5,.68,'Housebuilder?']]:tiny?[[.62,.13,'Finds its own buyers, one contract at a time',1],[.68,.42,'Carbon buyer?'],[.84,.62,'Water company?'],[.6,.8,'Housebuilder?']]:[[x+.3,y,'Finds its own buyers,<br>one contract at a time',1],[x+.55,y+.25,'Carbon buyer?'],[x+.62,y+.45,'Water company?'],[x+.5,y+.62,'Housebuilder?']];
+  let s2=`<svg class="flows" viewBox="0 0 ${W} ${H}">`;Q.slice(1).forEach(q=>s2+=`<path d="M${x*W} ${y*H} L${q[0]*W} ${q[1]*H}" stroke="#9fb3c0" stroke-width="1.5" stroke-dasharray="5 6" opacity=".5"/>`);h=s2+'</svg>'+h;
+  Q.forEach(q=>h+=`<div class="node" style="left:${q[0]*W}px;top:${q[1]*H}px;border-style:dashed;${q[3]?'':'opacity:.65'}">${q[2]}</div>`)}
+ if(i>=1)B.forEach((b,k)=>{const [x,y]=pb(k);h+=`<div class="node pay" style="left:${x*W}px;top:${y*H}px">${nar||tiny?Bs[k]:b}</div>`});
+ if(i>=2){const P=portfolio(),D=demand(),A=appraisal();h+=`<div class="node nat" style="left:${pv[0]*W}px;top:${pv[1]*H}px">Nature Investment Vehicle${i>=3?`<b>${pl(P.S.length,'project')} · ${fk(P.cap*1000)}</b><span class="sm">matched demand ${fk(D.m)}/yr${A.none||A.tie?'':' · Option '+OPT[A.top].k+' preferred'}</span>`:'<span class="sm">bundle · match · contract · verify</span>'}</div>`}
+ $('#stage').innerHTML=h;$('#stage').classList.toggle('tiny',tiny||nar)}
+function goStep(i){cur=i;$('#kick').textContent=`${i+1} of ${CAPS.length} · illustrative figures`;$('#captxt').textContent=CAPS[i];scene(i);nav.at(i);setTimeout(()=>nav&&nav.done(),700)}
+function openIntro(){$('#intro').hidden=false;if(nav)nav.destroy();nav=window.StepNav({mount:$('#navmount'),count:CAPS.length,go:goStep,finish:closeIntro,skip:closeIntro,text:i=>CAPS[i],theme:'dark',accent:'#7fd0e8',lastLabel:'Open the planner',tap:$('#captxt')});goStep(0)}
+function closeIntro(){$('#intro').hidden=true;if(nav){nav.destroy();nav=null}}
+$('#skip').onclick=closeIntro;$('#replay').onclick=openIntro;addEventListener('resize',()=>{if(!$('#intro').hidden)scene(cur)});
+finCtl();render();
+if('IntersectionObserver' in window){new IntersectionObserver(es=>es.forEach(en=>$('#mini').classList.toggle('hide',en.isIntersecting||en.boundingClientRect.top>0))).observe($('#kpis'))}
+if(/[?&]nointro/.test(location.search))closeIntro();else openIntro();
+})();
+</script>
+</body></html>
