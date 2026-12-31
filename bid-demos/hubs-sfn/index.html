@@ -1,0 +1,276 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hub SfN · démonstrateur Kalimba pour INRAE</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:#f3f6f4;color:#16261f}
+header{background:#0f4d3a;color:#fff;padding:10px 14px}header b{font-size:17px}header span{display:block;font-size:13px;opacity:.85}
+header select{font:inherit;margin-top:6px;padding:5px;border-radius:6px;max-width:420px}
+header .hb{margin-top:6px;margin-left:8px;padding:4px 10px;font-size:14px;background:transparent;color:#fff;border-color:#8fbcab}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #d6e2dc;position:sticky;top:0;z-index:3}
+button{font:inherit;border:1px solid #b5c7be;background:#fff;border-radius:8px;padding:8px 11px;cursor:pointer;color:#16261f}
+button.on,button.go{background:#0f7a55;border-color:#0f7a55;color:#fff;font-weight:600}button:disabled{opacity:.35;cursor:default}
+main{max-width:980px;margin:0 auto;padding:12px}.card{background:#fff;border:1px solid #d6e2dc;border-radius:12px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:19px}h3{font-size:16px;margin:12px 0 4px;color:#0f4d3a}small{color:#54685f}p{margin:8px 0}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px solid #edf2ef;padding:9px 0}
+.tag{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;background:#e0f2e9;color:#0c5c40}.tag.r{background:#fde5e3;color:#9c1c12}.tag.n{background:#eef1f0;color:#3d5047;font-weight:400;margin:3px 4px 0 0}
+@media(max-width:360px){table{table-layout:fixed;font-size:12px;overflow-wrap:anywhere;hyphens:auto}td,th{padding:4px 3px}}
+.bar{height:13px;background:#eaf0ed;border-radius:7px;flex:1 1 130px;display:flex;overflow:hidden}.bar i{display:block;height:100%;background:#0f7a55;transition:width .9s}
+.lab{flex:1 1 170px}label{display:block;margin:10px 0 3px;font-weight:600}select,input[type=range]{font:inherit;width:100%;max-width:420px}
+select{padding:6px;border-radius:6px}
+textarea{width:100%;font:14px/1.5 system-ui,Arial;padding:10px;border:1px solid #b5c7be;border-radius:8px;overflow:hidden;resize:none;color:inherit}
+.gap{border:2px solid #c0392b;background:#fdf0ef;border-radius:8px;padding:9px 11px;margin-top:8px}
+.hit{border:1px solid #d6e2dc;border-radius:8px;padding:8px 11px;margin-top:6px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:6px 0}.leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cell{background:#f6f9f7;border-radius:8px;padding:8px 10px;font-size:14px}.cell b{display:block}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #d6e2dc;padding:6px;text-align:left;vertical-align:top}
+details{border-top:1px solid #edf2ef;padding:8px 0}summary{cursor:pointer;font-weight:600}details p{font-size:14px}
+dt{font-weight:700;margin-top:10px;color:#0f4d3a}dd{margin:2px 0}
+.warn{background:#fff4d6;border-radius:8px;padding:8px 10px;font-size:14px}
+#dim{position:fixed;z-index:7;border-radius:10px;box-shadow:0 0 0 3px #ffc53d,0 0 0 200vmax rgba(8,30,22,.76);pointer-events:none;transition:top .3s,left .3s,width .3s,height .3s}
+#blk{position:fixed;inset:0;z-index:8}
+#cap{position:fixed;z-index:9;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#cap p{font-size:17px;margin:4px 0 10px;min-height:3em}#cap .b{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#cap .b label{margin:0 0 0 auto;font-weight:400;font-size:14px}
+body.tour nav{position:static}body.tour main{padding-bottom:100vh}
+#scene svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+#scene .water{transform:translateY(34px);animation:rise 2.4s ease-out forwards}@keyframes rise{to{transform:translateY(0)}}
+.pop{opacity:0;animation:pop .5s forwards}@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lit{animation:lit .6s forwards}@keyframes lit{to{background:#d5f0e2;border-color:#0f7a55}}
+.alarm{animation:alarm 1s 2}@keyframes alarm{50%{background:#f6b8b1}}
+@media(max-width:600px){
+header{padding:8px 10px}header b{font-size:15px;line-height:1.3;display:block}header span{font-size:12px}header select{font-size:14px}header .hb{font-size:13px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:5px}nav button{padding:6px 0;font-size:12px;line-height:1.25}nav button span{display:block}
+main{padding:8px}.card{padding:12px}.grid{grid-template-columns:1fr}
+.sc .lab,.nd .lab{flex-basis:100%}.sc .bar,.nd .bar{flex:1 1 0}
+#cap p{font-size:16px}#cap .b button{padding:9px 14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style></head><body>
+<header id="hd"><b>Hub d’expertise « Solutions fondées sur la nature »</b><span>Démonstrateur préparé par Kalimba pour INRAE Lyon-Grenoble · données fictives</span>
+<select id="reg" aria-label="Lot"><option value="0">Lot 1 · Bourgogne</option><option value="1">Lot 2 · Hauts-de-France</option><option value="2">Lot 3 · Occitanie</option></select><button class="hb" id="replay">Revoir l’histoire</button></header>
+<nav id="nav" aria-label="Étapes"></nav><main id="m"></main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const REG=['Bourgogne','Hauts-de-France','Occitanie'];
+const MACRO=['Bourgogne-Franche-Comté, à tester vers le Grand Est, Auvergne-Rhône-Alpes et le Centre-Val de Loire','Hauts-de-France, à tester vers la Normandie, l’Île-de-France et le Grand Est','Occitanie, à tester vers la Nouvelle-Aquitaine, Provence-Alpes-Côte d’Azur et Auvergne-Rhône-Alpes'];
+const NEED=['Savoir quel expert contacter','Guides et retours d’expérience','Formation des équipes','Aide au financement','Accès aux données','Appui au suivi des effets'];
+const TYPES=['Collectivité','Recherche','Ingénierie','Association','Entreprise ou agriculteur'];
+const COL=['#0f7a55','#2f6fb0','#b9770e','#8e4a9e','#b5473a'];
+/* Réponses fictives : une ligne par besoin, une colonne par type d'acteur */
+const BASE=[
+[[5,0,1,2,1],[2,1,2,1,0],[2,0,0,1,1],[4,0,1,1,2],[0,2,1,0,0],[1,2,0,1,0]],
+[[3,1,1,1,1],[2,0,2,1,0],[3,0,1,3,1],[4,0,0,1,1],[0,2,1,0,0],[1,2,1,1,0]],
+[[4,0,1,2,1],[3,1,2,1,1],[1,0,0,2,2],[4,0,1,1,1],[1,3,1,1,0],[1,2,0,1,0]]];
+/* Acteurs fictifs : nom, type, description, besoins couverts */
+const ACT=[[
+['Commune A','Collectivité','porte un projet : zone humide contre les crues',[]],
+['Intercommunalité B','Collectivité','a mené une restauration de berge et peut la raconter ; cherche un financement',[1]],
+['Laboratoire C','Recherche','hydrologie et sols des zones humides',[0,4,5]],
+['Bureau d’études D','Ingénierie','génie écologique des cours d’eau',[0,1]],
+['Association E','Association','suivi naturaliste et sorties de formation',[2,5]],
+['Coopérative F','Entreprise ou agriculteur','haies et agroforesterie, fiches de terrain',[1]]],[
+['Commune H','Collectivité','porte un projet : prairies inondables en bord de rivière',[]],
+['Syndicat de rivière I','Collectivité','oriente les communes et monte des dossiers de financement',[0,3]],
+['Université J','Recherche','écologie du littoral et des zones humides',[0,4]],
+['Bureau d’études K','Ingénierie','génie écologique littoral',[0,1]],
+['Association L','Association','formation des élus et des équipes techniques',[1,2]],
+['Exploitation M','Entreprise ou agriculteur','pâturage en zone humide, visites de ferme',[1]]],[
+['Commune O','Collectivité','porte un projet : désimperméabiliser et végétaliser contre la chaleur',[]],
+['Département S','Collectivité','aide au montage des demandes de financement',[3]],
+['Laboratoire P','Recherche','écologie méditerranéenne et de montagne',[0,5]],
+['Bureau d’études Q','Ingénierie','génie écologique et suivi de chantiers',[0,1,5]],
+['Association T','Association','ateliers et formation sur le terrain',[1,2]],
+['Groupement d’éleveurs U','Entreprise ou agriculteur','pastoralisme et prévention des incendies',[1]]]];
+const SC=['Hub macro-régional adossé à des structures existantes','Hub par région administrative','Pôle national avec relais régionaux'];
+const SHORT=['Hub macro-régional adossé','Hub par région administrative','Pôle national avec relais'];
+const CRIT=['Proximité du terrain','Coordination nationale','Coût de fonctionnement maîtrisé'];
+/* Grille par lot : [note sur 5, raison] par scénario puis par critère. Hypothèses fictives */
+const GRID=[
+[[[3,'Des relais existent, mais un seul hub couvre un grand territoire.'],[4,'Un interlocuteur par macro-région, facile à réunir au niveau national.'],[4,'Locaux et fonctions support partagés avec la structure d’accueil.']],
+ [[5,'Au plus près des communes, qui forment le plus grand groupe de répondants.'],[3,'Plus de hubs à accorder entre eux.'],[2,'Une équipe et des frais fixes par région.']],
+ [[2,'Les porteurs de projet locaux seraient loin du pôle.'],[5,'Une seule méthode et une seule plateforme.'],[3,'Coût du pôle, plus des relais à financer.']]],
+[[[4,'Le syndicat de rivière et l’université de l’échantillon offrent des points d’appui.'],[4,'Un interlocuteur par macro-région.'],[3,'Littoral et intérieur demandent deux antennes.']],
+ [[3,'Les bassins et le littoral dépassent les limites régionales.'],[3,'Plus de hubs à accorder entre eux.'],[2,'Frais fixes élevés pour chaque région.']],
+ [[3,'La formation, très demandée ici, peut se faire par sessions itinérantes.'],[5,'Parcours de formation communs à tous les territoires.'],[4,'Modules de formation produits une seule fois.']]],
+[[[3,'Du littoral à la montagne, les distances sont grandes.'],[3,'Les cas méditerranéens demandent des méthodes propres.'],[4,'Appui sur des structures déjà en place.']],
+ [[5,'Littoral, montagne et Méditerranée sont suivis sur place.'],[2,'Des pratiques qui risquent de diverger d’une région à l’autre.'],[2,'Plusieurs sites et équipes à financer.']],
+ [[2,'Trop loin de la diversité des milieux.'],[4,'Bon partage des données, mais relais à animer.'],[3,'Les relais doivent être renforcés pour couvrir le territoire.']]]];
+const ACTIV=['Annuaire d’experts et point de contact unique','Fiches de retours d’expérience et visites de sites','Modules de formation pour les élus et les équipes','Appui au montage des dossiers de financement','Portail d’accès aux données et aux connaissances','Protocoles de suivi des effets et aide à leur mise en œuvre'];
+const FORMAT=[['en ligne et par téléphone','gratuit'],['fiches en ligne et visites','gratuit'],['sessions en région','participation aux frais'],['permanences mensuelles','gratuit pour le premier rendez-vous'],['portail en ligne','accès libre'],['accompagnement sur projet','prestation au coût']];
+const OBST=[['les compétences existent mais sont difficiles à trouver','un point de contact unique et un annuaire tenu à jour'],['les réussites et les échecs sont peu partagés','capitaliser les projets menés dans la région'],['les équipes manquent de temps et de repères','des formations courtes, près du terrain'],['le montage financier est complexe','repérer les lignes de financement et accompagner les dossiers'],['les données sont dispersées','un accès commun, avec les producteurs de données'],['les effets sont rarement mesurés dans la durée','des indicateurs communs et un appui scientifique']];
+const MILIEU=['crues et zones humides en tête de bassin','littoral, zones humides et agriculture','littoral, montagne et Méditerranée'];
+const LOCAL=['des territoires de tête de bassin dispersés. Levier : des relais de proximité','des enjeux partagés entre littoral et intérieur. Levier : relier les deux réseaux','des milieux très différents, du littoral à la montagne. Levier : un référent par milieu'];
+const STATUT=['pas de structure dédiée, le hub est porté par un organisme existant de la macro-région','une cellule par région administrative, avec un règlement commun','un pôle national employeur, avec des relais conventionnés en région'];
+
+let r=0,tab=0,ftype='',btype=-1,w=[3,3,2];
+const added=[[],[],[]],last=[null,null,null],notes=[null,null,null],base=[null,null,null],ans=[[0,0,-1],[0,0,-1],[0,0,-1]];
+const TABS=['Sondage','Acteurs','Besoins','Scénarios','Note'];
+const nbsp=s=>s.replace(/ ([:;?!»%])/g,'\u00a0$1').replace(/« /g,'«\u00a0');
+function fr(el){const t=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=t.nextNode()){if(n.parentNode.tagName!='TEXTAREA')n.nodeValue=nbsp(n.nodeValue)}}
+const pl=(n,a,b)=>n+' '+(n>1?b:a);
+const rep=n=>pl(n,'réponse','réponses');
+const total=()=>BASE[r].flat().reduce((a,b)=>a+b,0)+added[r].length;
+const typeTotal=t=>BASE[r].reduce((a,row)=>a+row[t],0)+added[r].filter(a=>a.t==t).length;
+const cnt=(i,t)=>{if(t>=0)return BASE[r][i][t]+added[r].filter(a=>a.t==t&&a.n.includes(i)).length;return BASE[r][i].reduce((a,b)=>a+b)+added[r].filter(a=>a.n.includes(i)).length};
+const who=i=>ACT[r].filter(a=>a[3].includes(i));
+const gaps=()=>NEED.map((n,i)=>i).filter(i=>!who(i).length);
+const sorted=t=>NEED.map((n,i)=>[i,cnt(i,t)]).sort((a,b)=>b[1]-a[1]);
+const topOf=t=>{const s=sorted(t);return s.filter(x=>x[1]==s[0][1])};
+const top3=()=>{const s=sorted(-1);return s.filter(x=>x[1]>=s[2][1])};
+const exq=(x,list)=>list.filter(y=>y[1]==x[1]).length>1?', ex aequo':'';
+const anyW=()=>w.some(x=>x);
+const score=(s,lot=r)=>anyW()?Math.round(GRID[lot][s].reduce((t,c,i)=>t+c[0]*w[i],0)/(5*w.reduce((a,b)=>a+b))*100):0;
+const ranked=()=>[0,1,2].map(s=>({s,p:score(s)})).sort((a,b)=>b.p-a.p);
+const leaders=()=>anyW()?ranked().filter(x=>x.p==ranked()[0].p):[];
+
+/* Note d'étape : chaque préconisation porte sa source */
+function recos(){
+const N=total(),t3=top3(),lead=leaders(),g=gaps(),src=i=>'sondage, '+cnt(i,-1)+' réponses sur '+N+' citent ce besoin';
+const names=i=>who(i).map(a=>a[0]).join(', ');
+const out=[];
+const f=lead.length?lead.map(x=>SC[x.s]).join(' ; ou '):'à définir : aucune priorité choisie';
+out.push(['Forme de hub',(lead.length>1?'Formes ex aequo, à départager en atelier : ':'Forme à étudier en premier : ')+f+(lead.length?' ('+lead[0].p+' / 100).':'.'),lead.length?'grille des scénarios du lot (notes provisoires) et priorités choisies':'atelier à tenir',{score:true}]);
+t3.slice(0,3).forEach(([i])=>out.push(['Activités',ACTIV[i]+' ('+FORMAT[i][0]+', '+FORMAT[i][1]+' : hypothèse).',src(i)+(who(i).length?' ; carte des acteurs : '+names(i):' ; carte des acteurs : aucun acteur'),{need:i}]));
+out.push(['Fonctionnement','Un coordinateur, un réseau d’experts mobilisables et des réunions de travail régulières entre membres du hub.','moyens d’action cités au CCP ; organisation à préciser au premier atelier (à tenir)',{}]);
+out.push(['Statut',lead.length==1?'Hypothèse : '+STATUT[lead[0].s]+'.':'À trancher : le rattachement dépend de la forme retenue.','grille des scénarios ; entretiens (0 réalisé sur 25 prévus) et atelier à tenir',{score:true}]);
+out.push(['Gouvernance','Hypothèse : un comité directeur avec chercheurs, praticiens, entreprises, décideurs, enseignants et associations.','question posée par le CCP ; atelier à tenir',{}]);
+const ob=[...new Set([...t3.slice(0,3).map(x=>x[0]),...g])];
+ob.forEach(i=>out.push(['Obstacles et leviers','Obstacle supposé : '+OBST[i][0]+'. Levier : '+OBST[i][1]+'.'+(g.includes(i)?' Manque : aucun acteur recensé pour « '+NEED[i]+' ».':''),src(i)+(g.includes(i)?' ; carte des acteurs : 0 acteur':'')+' ; à confirmer en entretien',{need:i}]));
+out.push(['Obstacles et leviers','Spécificité de la macro-région, obstacle supposé : '+LOCAL[r]+'.','périmètre du lot ; à confirmer en entretien et en atelier',{}]);
+return out}
+function note(){
+const N=total(),t3=top3();let s='NOTE D’ÉTAPE (projet, fin 2027) · Hub SfN · '+REG[r]+'\nDONNÉES FICTIVES DE DÉMONSTRATION\n\n';
+s+='Périmètre : '+MACRO[r]+'.\nMilieux à enjeux : '+MILIEU[r]+'.\n\n';
+s+='1. Matière recueillie\n- Sondage : '+rep(N)+'.\n- Entretiens : 0 réalisé sur 25 prévus.\n- Ateliers : 0 tenu sur 2 prévus.\n\n';
+s+='2. Besoins les plus cités\n'+t3.map(x=>'- '+NEED[x[0]]+' : '+x[1]+' réponses sur '+N+exq(x,t3)).join('\n')+'\n\n';
+s+='3. Besoins par type d’acteur\n'+TYPES.map((t,k)=>{const n=typeTotal(k);if(!n)return '- '+t+' : aucune réponse.';const tp=topOf(k);return '- '+t+' ('+rep(n)+') : '+tp.map(x=>NEED[x[0]]).join(' ; ')+' ('+tp[0][1]+' sur '+n+(tp.length>1?', ex aequo':'')+').'}).join('\n')+'\n';
+let h='',k=3;recos().forEach(x=>{if(x[0]!=h){h=x[0];k++;s+='\n'+k+'. '+h+'\n'}s+='- '+x[1]+'\n  Source : '+x[2]+'.\n'});
+s+='\n'+(k+1)+'. Priorités retenues\n- '+CRIT.map((c,i)=>c+' : '+w[i]+' sur 5').join('\n- ')+'\n\n'+(k+2)+'. À valider en atelier\nÉchelle géographique, offre de services, publics, conditions d’accès et tarifs, rattachement, gouvernance, financement, articulation avec l’existant.';
+return nbsp(s)}
+
+function helpers(a){
+return `<div class="card" id="help"><h2>Qui peut vous aider</h2><small>Acteurs de la carte du lot qui couvrent votre besoin (exemples fictifs).</small>`+a.n.map((i,k)=>{const h=who(i);return `<div id="help${k}"><h3>${NEED[i]}</h3>`+(h.length?h.map(x=>`<div class="hit"><b>${x[0]} (exemple)</b> <span class="tag">${x[1]}</span><br><small>${x[2]}</small></div>`).join(''):`<div class="gap"><span class="tag r">Manque</span> <b>Aucun acteur recensé</b> ne couvre ce besoin, cité par ${cnt(i,-1)} répondants sur ${total()}. À chercher en entretien.</div>`)+'</div>'}).join('')+
+`<p><button onclick="go(2)">Voir les besoins de tous les répondants</button></p></div>`}
+const opts=(list,sel,first)=>(first?`<option value="-1">${first}</option>`:'')+list.map((t,i)=>`<option value="${i}"${i==sel?' selected':''}>${t}</option>`).join('');
+function render(){
+$('#nav').innerHTML=TABS.map((t,i)=>`<button class="${i==tab?'on':''}"${i==tab?' aria-current="step"':''} onclick="go(${i})"><span>${i+1}. </span>${t}</button>`).join('');
+let h='';const f=ans[r],N=total();
+if(tab==0){h=`<div class="card" id="survey"><h2>Sondage des acteurs · ${REG[r]}</h2><small>Votre réponse (fictive) entre aussitôt dans les résultats.</small>
+<label for="qt">Vous êtes</label><select id="qt" onchange="ans[r][0]=+this.value">${opts(TYPES,f[0])}</select>
+<label for="qn">Votre premier besoin</label><select id="qn" onchange="ans[r][1]=+this.value">${opts(NEED,f[1])}</select>
+<label for="qm">Un deuxième besoin (facultatif)</label><select id="qm" onchange="ans[r][2]=+this.value">${opts(NEED,f[2],'Aucun')}</select>
+<p><button class="go" id="send" onclick="send()">Envoyer ma réponse</button></p><p id="ok" role="status">${last[r]?'<span class="tag">Réponse enregistrée</span> '+pl(added[r].length,'réponse ajoutée','réponses ajoutées')+' pendant cette démonstration.':''}</p></div>`;
+if(last[r])h+=helpers(last[r])}
+if(tab==1){const g=gaps(),one=NEED.map((n,i)=>i).filter(i=>who(i).length==1);
+h=`<div class="card"><h2>Carte des acteurs · ${REG[r]} (exemples)</h2><div>${['',...TYPES].map((t,k)=>`<button class="${t==ftype?'on':''}" onclick="ftype=ftypes(${k});render()">${t||'Tous'}</button>`).join(' ')}</div>`+
+ACT[r].filter(a=>!ftype||a[1]==ftype).map(a=>`<div class="row"><div class="lab"><b>${a[0]} (exemple)</b> <span class="tag">${a[1]}</span><br><small>${a[2]}</small><br>${a[3].map(i=>`<span class="tag n">${NEED[i]}</span>`).join('')||'<span class="tag n">porteur de projet</span>'}</div></div>`).join('')+
+`</div><div class="card"><h2>Manques et points fragiles</h2><small>Calculés à partir des besoins couverts par les acteurs ci-dessus.</small>`+
+g.map(i=>`<div class="gap"><span class="tag r">Manque</span> <b>${NEED[i]}</b> : aucun acteur, pour ${rep(cnt(i,-1))} sur ${N}.</div>`).join('')+
+one.map(i=>`<div class="row"><div class="lab"><b>${NEED[i]}</b> : un seul acteur (${who(i)[0][0]}), pour ${rep(cnt(i,-1))} sur ${N}.</div></div>`).join('')+'</div>'}
+if(tab==2){const rows=sorted(btype),m=Math.max(1,...NEED.map((n,i)=>cnt(i,-1)));
+h=`<div class="card" id="needs"><h2>Besoins exprimés · ${REG[r]}</h2><small>${N} réponses fictives. Une réponse peut citer deux besoins.</small>
+<label for="bt">Vous êtes : voir les besoins d’un type d’acteur</label><select id="bt" onchange="btype=+this.value;render()">${opts(TYPES.map((t,k)=>t+' ('+rep(typeTotal(k))+')'),btype,'Tous les acteurs ('+rep(N)+')')}</select>
+<div class="leg">${TYPES.map((t,k)=>`<span><b style="background:${COL[k]}"></b>${t}</span>`).join('')}</div>`+
+rows.map(([i,v])=>`<div class="row nd" data-n="${i}"><div class="lab">${NEED[i]}${who(i).length?'':' <span class="tag r">aucun acteur</span>'}</div><div class="bar">${(btype<0?[0,1,2,3,4]:[btype]).map(k=>`<i data-w="${cnt(i,k)/m*100}" style="width:${cnt(i,k)/m*100}%;background:${COL[k]}" title="${TYPES[k]} : ${cnt(i,k)}"></i>`).join('')}</div><b>${v}</b></div>`).join('')+`</div>
+<div class="card"><h2>Besoin principal par type d’acteur</h2>`+TYPES.map((t,k)=>{const tp=topOf(k);return `<div class="row"><div class="lab"><b>${t}</b><br><small>${tp.map(x=>NEED[x[0]]).join(' ; ')} (${tp[0][1]} sur ${typeTotal(k)}${tp.length>1?', ex aequo':''})</small></div></div>`}).join('')+'</div>'}
+if(tab==3){const t3=top3().slice(0,3),few=TYPES.map((t,k)=>[t,typeTotal(k)]).sort((a,b)=>a[1]-b[1]),low=few.filter(x=>x[1]==few[0][1]);
+h=`<div class="card" id="rank"><h2>Quelle forme de hub ?</h2><small>Déplacez les priorités (0 à 5) : le classement se recalcule. Notes des scénarios fictives, à établir en atelier.</small>`+
+CRIT.map((c,i)=>`<label for="w${i}">${c} : <span id="v${i}">${w[i]}</span></label><input id="w${i}" type="range" min="0" max="5" value="${w[i]}" oninput="w[${i}]=+this.value;$('#v${i}').textContent=this.value;rk()">`).join('')+`<div id="rk"></div></div>
+<div class="card" id="grid"><h2>Pourquoi ces notes ? Grille du lot · ${REG[r]}</h2><small>Même trois critères pour les trois lots ; notes et raisons propres à chaque lot. Hypothèses fictives : le sondage ne les modifie pas automatiquement.</small>`+
+SC.map((s,a)=>`<h3>${s}</h3><div class="grid">`+GRID[r][a].map((c,i)=>`<div class="cell"><b>${CRIT[i]} : ${c[0]} / 5</b>${c[1]}</div>`).join('')+'</div>').join('')+
+`<h3>Les trois lots côte à côte</h3><table><tr><th>Forme de hub (sur 100)</th>${REG.map(x=>`<th>${x}</th>`).join('')}</tr><tbody id="cmp"></tbody></table></div>
+<div class="card" id="serv"><h2>Ce que le hub offrirait · ${REG[r]}</h2><small>Tiré des besoins du sondage. Formats et tarifs : hypothèses à tester.</small><dl>
+<dt>Services et publics</dt>${t3.map(([i])=>`<dd><b>${ACTIV[i]}</b><br><small>Surtout demandé par : ${TYPES.map((t,k)=>[t,cnt(i,k)]).sort((a,b)=>b[1]-a[1]).slice(0,2).filter(x=>x[1]).map(x=>x[0]+' ('+x[1]+')').join(', ')}</small></dd>`).join('')}
+<dt>Formats et conditions tarifaires</dt>${t3.map(([i])=>`<dd>${NEED[i]} : ${FORMAT[i][0]}, ${FORMAT[i][1]}.</dd>`).join('')}
+<dt>Rattachement et gouvernance</dt><dd>${leaders().length==1?'Forme en tête : '+STATUT[leaders()[0].s]+'.':'À trancher en atelier.'} Comité directeur à discuter : chercheurs, praticiens, entreprises, décideurs, enseignants, associations.</dd>
+<dt>Articulation et financement</dt><dd>Structures citées au CCP (génie écologique dont l’A-IGEco, GIEC locaux) et lignes de financement (ministères, Banque des Territoires) : à étudier en entretien.</dd>
+<dt>Écoute prévue pour ce lot</dt><dd>25 entretiens (0 réalisé), 1 sondage (${rep(N)} fictives), 2 ateliers (0 tenu) : besoins, manques et scénarios aux mois 7 et 8, mise à l’épreuve en 2028.</dd><dd>Le moins entendu à ce stade : ${low.map(x=>x[0]).join(', ')} (${rep(low[0][1])}${low.length>1?' chacun':''}), à relancer.</dd></dl></div>`}
+if(tab==4){const stale=notes[r]!==null&&base[r]!==note();
+h=`<div class="card" id="notec"><h2>Note d’étape · ${REG[r]}</h2><small>Construite à partir du sondage, des acteurs et des scénarios. Modifiable : votre texte est gardé pour chaque lot tant que la page reste ouverte.</small>
+<p><button class="go" onclick="copyNote()">Copier la note</button> <button id="regen" onclick="regen()">Régénérer</button> <span id="cp" role="status"></span></p>
+${stale?'<p class="warn">Les données ont changé depuis vos modifications. « Régénérer » remplace votre texte par la version à jour.</p>':''}
+<textarea id="note" aria-label="Note d’étape">${(notes[r]!==null?notes[r]:note()).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea></div>
+<div class="card" id="srcs"><h2>D’où vient chaque préconisation ?</h2><small>Touchez une ligne pour voir la matière derrière. Cette liste suit les données, pas vos retouches.</small>`+
+recos().map(x=>{const d=x[3];let p='<p>'+x[1]+'</p><p><b>Source :</b> '+x[2]+'.</p>';
+if(d.need!==undefined){const i=d.need;p+='<p><b>Réponses par type :</b> '+TYPES.map((t,k)=>t+' '+cnt(i,k)).join(' · ')+'</p><p><b>Acteurs :</b> '+(who(i).map(a=>a[0]+' (exemple)').join(', ')||'aucun')+'</p>'}
+if(d.score)p+='<p>'+ranked().map(s=>SC[s.s]+' : '+s.p+' ('+GRID[r][s.s].map((c,i)=>CRIT[i]+' '+c[0]+'/5').join(', ')+')').join('<br>')+'</p>';
+return `<details${d.need!==undefined?` data-need="${d.need}" data-k="${x[0]}"`:''}><summary>${x[0]}${d.need!==undefined?' : '+NEED[d.need]:x[1].startsWith('Spécificité')?' : propres à la macro-région':''}</summary>${p}</details>`}).join('')+'</div>'}
+$('#m').innerHTML=h;if(tab==3)rk();fr($('#nav'));fr($('#m'));fit();
+const ta=$('#note');if(ta)ta.oninput=()=>{if(notes[r]===null)base[r]=note();notes[r]=ta.value;fit()}}
+const ftypes=k=>k?TYPES[k-1]:'';
+function fit(){const t=$('#note');if(t){const y=scrollY;t.style.height='auto';t.style.height=t.scrollHeight+4+'px';scrollTo(0,y)}}
+addEventListener('resize',()=>{fit();if(step>=0)place()});
+function regen(){const b=$('#regen');if(notes[r]!==null&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Remplacer mon texte ?';return}notes[r]=null;render()}
+function copyNote(){const t=$('#note'),ok=()=>$('#cp').textContent='Copiée',no=()=>{t.focus();t.select();let done=false;try{done=document.execCommand('copy')}catch(e){}$('#cp').textContent=done?'Copiée':'Texte sélectionné : copiez-le au clavier.'};
+if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,no);else no()}
+function rk(){const lead=leaders();
+$('#rk').innerHTML=ranked().map(x=>{const top=lead.some(l=>l.s==x.s);return `<div class="row sc"><div class="lab">${top?'<b>'+SC[x.s]+'</b>':SC[x.s]}${top&&lead.length>1?' <span class="tag">ex aequo</span>':''}</div><div class="bar"><i style="width:${x.p}%" data-w="${x.p}"></i></div><b>${x.p}</b></div>`}).join('')+(anyW()?'':'<p class="warn">Choisissez au moins une priorité pour classer les formes.</p>');
+$('#cmp').innerHTML=SC.map((s,a)=>`<tr><td>${SHORT[a]}</td>${[0,1,2].map(l=>{const v=score(a,l),m=Math.max(...[0,1,2].map(b=>score(b,l)));return `<td>${v==m&&anyW()?'<b>'+v+'</b>':v}</td>`}).join('')}</tr>`).join('');fr($('#rk'))}
+function go(i){tab=i;render();scrollTo(0,0)}
+const same=(a,b)=>a.t==b.t&&a.n.join()==b.n.join();
+function send(){const t=ans[r][0],n=[ans[r][1]];if(ans[r][2]>=0&&ans[r][2]!=n[0])n.push(ans[r][2]);const a={t,n};
+if(added[r].some(x=>same(x,a))){last[r]=a;render();$('#ok').innerHTML='<span class="tag">Déjà enregistrée</span> Cette réponse a déjà été comptée. Changez un choix pour en envoyer une autre.';fr($('#ok'));return}
+added[r].push(a);last[r]=a;render()}
+$('#reg').onchange=e=>{r=+e.target.value;render()};
+
+/* Histoire guidée sur l'application : la Commune A */
+const STORY={t:0,n:[0,3],story:true};
+const svgA=`<svg viewBox="0 0 320 170" role="img" aria-label="Trois grandes régions, chacune avec un hub à créer"><rect width="320" height="170" rx="10" fill="#eef6f2"/>
+<text x="160" y="28" text-anchor="middle" font-size="15" font-weight="700" fill="#0f4d3a">INRAE : un hub par grande région</text>
+${[['Bourgogne',56],['Hauts-de-France',160],['Occitanie',264]].map((x,i)=>`<g class="pop" style="animation-delay:${.3+i*.5}s"><circle cx="${x[1]}" cy="86" r="30" fill="#0f7a55"/><text x="${x[1]}" y="91" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Hub ?</text><text x="${x[1]}" y="138" text-anchor="middle" font-size="12" fill="#16261f">${x[0]}</text></g>`).join('')}</svg>`;
+const house=(x,y)=>`<rect x="${x}" y="${y}" width="28" height="22" fill="#e9c9a0"/><path d="M${x-4} ${y}l18-15 18 15z" fill="#a4503c"/><rect x="${x+10}" y="${y+9}" width="8" height="13" fill="#6b4a34"/>`;
+const svgB=`<svg viewBox="0 0 320 170" role="img" aria-label="La rivière monte et inonde la Commune A"><defs><clipPath id="cl"><rect width="320" height="170" rx="10"/></clipPath></defs><g clip-path="url(#cl)"><rect width="320" height="170" fill="#dcebf5"/><rect y="104" width="320" height="66" fill="#a9c58f"/>
+${house(176,92)}${house(222,98)}${house(268,90)}
+<g class="water"><path d="M0 110q30-8 60 0t60 0t60 0t60 0t60 0t60 0V170H0z" fill="#4f8fc4" opacity=".85"/></g>
+<text x="232" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Commune A (exemple)</text>
+<g class="pop" style="animation-delay:1.6s"><rect x="14" y="120" width="112" height="38" rx="14" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/><text x="70" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">zone humide ?</text></g>
+<g class="pop" style="animation-delay:2.2s"><rect x="132" y="14" width="174" height="34" rx="17" fill="#fff"/><text x="219" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#9c1c12">Qui appeler ?</text></g></g></svg>`;
+const STEPS=[
+['INRAE veut créer, par grande région, un « hub » : un point d’entrée vers les experts qui s’appuient sur la nature pour protéger les territoires.',0,'#scene'],
+['La Commune A est inondée. Elle veut restaurer une zone humide, mais ne sait pas qui appeler.',0,'#scene'],
+['Avec notre outil, elle répond au sondage : qui elle est, et ce dont elle a besoin.',0,'#survey'],
+['Aussitôt, l’outil montre qui peut l’aider à trouver un expert : un laboratoire et un bureau d’études.',0,'#help0'],
+['Pour le financement, personne n’est recensé. Ce manque est signalé en rouge : le hub devra le combler.',0,'#help1'],
+['Sa réponse rejoint les autres : les barres de ses deux besoins grandissent.',2,'#needs'],
+['On compare trois formes de hub, avec des priorités que vous réglez vous-même.',3,'#rank'],
+['La note de fin 2027 se prépare : chaque préconisation dit d’où elle vient.',4,'#srcs details[data-need="3"][data-k="Obstacles et leviers"]'],
+['À vous : répondez au sondage, changez de région, réglez les priorités. Toutes les données sont fictives.',0,'#nav']];
+let step=-1,auto=false,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+function tourStart(){
+['dim','blk','cap'].forEach(id=>{if(!$('#'+id)){const d=document.createElement('div');d.id=id;document.body.appendChild(d)}});
+$('#cap').setAttribute('role','dialog');$('#cap').setAttribute('aria-label','Présentation guidée');
+$('#cap').innerHTML='<small id="sn"></small><p id="sp" aria-live="polite"></p><div class="b"><button id="sb">Retour</button><button class="go" id="sx">Suivant</button><button id="sk">Passer</button><label><input type="checkbox" id="au"> Lecture auto</label></div>';
+document.body.classList.add('tour');['#hd','#nav','#m'].forEach(s=>$(s).inert=true);
+$('#sb').onclick=()=>show(step-1);$('#sx').onclick=()=>step<STEPS.length-1?show(step+1):tourEnd();$('#sk').onclick=tourEnd;
+auto=false;$('#au').onchange=e=>{auto=e.target.checked;if(auto&&step<STEPS.length-1)later(()=>show(step+1),2500);else clearT(),show(step)};
+r=0;$('#reg').value=0;w=[3,3,2];show(0)}
+function tourEnd(){clearT();step=-1;['dim','blk','cap'].forEach(id=>$('#'+id).remove());document.body.classList.remove('tour');['#hd','#nav','#m'].forEach(s=>$(s).inert=false);
+if(added[0].some(a=>a.story))ans[0]=[0,1,-1];tab=0;render();scrollTo(0,0)}
+function show(i){
+clearT();step=i;const s=STEPS[i];
+added[0]=added[0].filter(a=>!a.story);last[0]=null;btype=-1;ans[0]=i<2?[0,0,-1]:[0,0,3];
+if(i>2){added[0].push(STORY);last[0]=STORY}
+tab=s[1];render();
+if(i<2){$('#m').innerHTML=`<div class="card" id="scene">${i?svgB:svgA}</div>`+$('#m').innerHTML}
+if(i==2){ans[0]=[0,0,-1];render();const q=['#qt','#qn','#qm'];q.forEach(x=>$(x).value=x=='#qm'?-1:x=='#qt'?1:2);
+later(()=>mark('#qt',0),500);later(()=>mark('#qn',0),1200);later(()=>mark('#qm',3),1900);
+later(()=>{ans[0]=[0,0,3];$('#send').textContent='Envoyée ✓';$('#send').style.outline='4px solid #ffc53d'},2600)}
+if(i==3)document.querySelectorAll('#help0 .hit').forEach((e,k)=>{e.classList.add('lit');e.style.animationDelay=(.4+k*.6)+'s'});
+if(i==4)$('#help1 .gap').classList.add('alarm');
+if(i==5){const bars=[0,3].map(n=>$(`.nd[data-n="${n}"]`));bars.forEach(row=>{row.style.background='#fff4d6';const v=row.querySelector(':scope>b'),n=+v.textContent;v.textContent=n-1;const seg=row.querySelector('i'),end=seg.style.width,m=Math.max(...[0,1,2,3,4,5].map(x=>cnt(x,-1)));seg.style.width=(parseFloat(end)-100/m)+'%';later(()=>{seg.style.width=end;v.textContent=n+' (+1)'},900)})}
+if(i==6)document.querySelectorAll('#rk .bar i').forEach(b=>{b.style.width='0';later(()=>b.style.width=b.dataset.w+'%',300)});
+if(i==7){const d=$(s[2]);d.open=true}
+$('#sn').textContent='Étape '+(i+1)+' sur '+STEPS.length+' · Commune A (exemple)';$('#sp').textContent=nbsp(s[0]);$('#sb').disabled=!i;$('#sx').textContent=i<STEPS.length-1?'Suivant':'Essayer';
+place();later(place,350);$('#sx').focus({preventScroll:true});
+if(auto&&i<STEPS.length-1)later(()=>show(i+1),7500)}
+function mark(sel,v){const e=$(sel);e.value=v;e.style.outline='4px solid #ffc53d'}
+function place(){const el=$(step==6&&innerHeight<700?'#rk':STEPS[step][2]);if(!el)return;const room=innerHeight-$('#cap').offsetHeight-24;
+let b=el.getBoundingClientRect();const top=b.top+scrollY,pad=Math.max(8,(room-b.height)/2);
+scrollTo(0,Math.max(0,top-pad));b=el.getBoundingClientRect();
+const d=$('#dim'),y=Math.max(4,b.top-4),x=Math.max(4,b.left-4);
+Object.assign(d.style,{left:x+'px',top:y+'px',width:Math.min(b.width+8,innerWidth-x-4)+'px',height:Math.max(20,Math.min(b.bottom+4,room+8)-y)+'px'})}
+$('#replay').onclick=tourStart;
+addEventListener('keydown',e=>{if(step>=0&&e.key=='Escape')tourEnd()});
+fr($('#hd'));render();if(!/nointro/.test(location.search))tourStart();
+</script></body></html>
