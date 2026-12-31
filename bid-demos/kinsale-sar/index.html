@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinsale SAR Desk · prototype</title><meta name="robots" content="noindex">
+<style>
+:root{--ink:#16231d;--mut:#55655f;--line:#dbe3e3;--bg:#f3f6f6;--acc:#0b5d6b;--warm:#c4622d;--ok:#1f7a4d}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}.top b{font-size:17px}.sub{display:block;color:var(--mut);font-size:12.5px}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f0d58a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600}
+.btn{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px}.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);padding:0 8px}.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 11px;color:var(--mut);font-weight:600}.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+main{padding:12px;max-width:1300px;margin:0 auto}.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;min-width:0}.card h3{margin:0 0 8px;font-size:15.5px}.card h3 small{font-weight:400;color:var(--mut);font-size:12.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+.muted{color:var(--mut)}.card{scroll-margin-top:8px}.card[tabindex]:focus,#dl:focus{outline:3px solid var(--warm);outline-offset:-1px}.sm{font-size:12.5px}
+#map svg,#plot svg{width:100%;height:auto;display:block;border-radius:8px}#map svg{max-height:82vh}
+.dot{cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font-size:13px}.chips button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pl{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0;cursor:pointer;background:none;border-width:0 0 1px;width:100%;text-align:left}
+.pl b{font-variant-numeric:tabular-nums}.pl .bar{height:7px;background:#e8eeee;border-radius:4px;margin-top:4px;overflow:hidden}.pl .bar i{display:block;height:100%;background:var(--acc)}
+.pl .r{text-align:right;font-size:12px;color:var(--mut)}.pl.sel{background:#eaf4f5}
+.w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;font-size:13px}.w input{width:100%;accent-color:var(--acc)}.w h4{grid-column:1/-1;margin:6px 0 0;font-size:12px;text-transform:uppercase;color:var(--mut)}
+dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:4px 10px;margin:0;font-size:13.5px}dt{color:var(--mut)}dd{margin:0}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mut);border-bottom:2px solid var(--line);padding:5px}td{border-bottom:1px solid var(--line);padding:5px;vertical-align:top}
+.gt{display:grid;grid-template-columns:minmax(110px,34%) repeat(10,minmax(0,1fr));gap:2px;font-size:12.5px;align-items:center}.gt span.h{font-size:10.5px;color:var(--mut);text-align:center}.gt i{display:block;height:15px;background:#eef2f2;border-radius:3px}.gt i.a{background:var(--acc)}.gt i.b{background:var(--warm)}
+label.f{display:block;margin:0 0 8px;font-size:13.5px}label.f select,label.f textarea,label.f input{width:100%;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.hb{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.hb div{height:12px;background:#e8eeee;border-radius:4px;overflow:hidden}.hb i{display:block;height:100%;background:var(--acc)}
+.req{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-bottom:1px solid var(--line);padding:7px 0}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:12px 16px 24px}
+.intro{position:fixed;inset:0;z-index:50;background:#0d2026;color:#fff;display:flex;flex-direction:column}.in-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}.in-top b{font-size:14px}
+.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 11px}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 8px}.stage svg{width:100%;height:100%}
+.cap{max-width:780px;margin:0 auto 14px;width:calc(100% - 20px);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 16px}.cap p{margin:0;text-align:center;font-size:18px}.kick{text-align:center;font-size:12px;color:#8fd0da;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.fx{opacity:0;animation:fx .7s forwards}@keyframes fx{to{opacity:1}}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.cap p{font-size:16px}dl{grid-template-columns:110px minmax(0,1fr)}.w{grid-template-columns:1fr}table.stack thead{display:none}table.stack tr,table.stack td,table.stack tbody,table.stack{display:block}table.stack tr{border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:7px}table.stack td{border:0;padding:2px 0}table.stack td::before{content:attr(data-l) ": ";color:var(--mut)}}
+@media (orientation:landscape) and (max-height:520px){.intro{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto minmax(0,1fr)}.in-top{grid-column:1/-1}.stage{grid-column:1}.cap{grid-column:2;align-self:center}.cap p{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.fx{animation-duration:.01s;animation-delay:0s!important}}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+em.tr{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 8px;margin-top:3px}em.tr.a{background:#dff3e6;color:#17663a}em.tr.b{background:#fde8d3;color:#8a4a12}em.tr.s{background:#e5eefb;color:#2c5aa0}em.tr.l{background:#eceef1;color:#4c5663}
+.grid8{table-layout:fixed}.grid8 th,.grid8 td{padding:2px;text-align:center;border:0}.grid8 thead th{font-size:10.5px;overflow-wrap:anywhere;vertical-align:bottom}.grid8 .cut{border-left:3px solid #9fb3b3}.grid8 button{width:100%;min-height:28px;border:1px solid var(--line);border-radius:5px;background:#fff;font-weight:700;padding:0}.grid8 .v5{background:#8fc7b3}.grid8 .v4{background:#c4e2d6}.grid8 .v3{background:#eef3f0}.grid8 .v2{background:#fbe6d4}.grid8 .v1{background:#f4c7a8}.grid8 tr.sel button{border-color:var(--acc);border-width:2px}
+table.why td{font-size:12.5px}tr.out td{color:var(--mut);background:#faf6f2}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;border-bottom:1px solid var(--line);padding:7px 0;font-size:13px}.done{color:var(--ok);font-weight:600}.fxf{background:#eef6f7;border-radius:8px;padding:8px 10px;margin:4px 0}
+.gt{grid-template-columns:minmax(110px,30%) repeat(11,minmax(0,1fr))!important}.gt .gh{grid-column:1/-1;font-weight:700;margin-top:6px}.gt i.c{background:#6d5aa8}
+.pl .bar{margin-bottom:2px}.pl{grid-template-columns:30px minmax(0,1fr) 96px!important}
+@media (max-width:900px){.two{grid-template-columns:1fr}table.why{display:table}}
+@media (max-width:1200px){#progcard table thead{display:none}#progcard table,#progcard tbody,#progcard tr,#progcard td{display:block}#progcard tr{border:1px solid var(--line);border-radius:9px;padding:6px 9px;margin-bottom:7px}#progcard td{border:0;padding:2px 0}#progcard td::before{content:attr(data-l) ": ";color:var(--mut)}}
+@media (max-width:900px){#screen table.stack td:nth-child(n+3):nth-child(-n+6){display:inline-block;margin-right:10px;font-size:12px}}
+</style></head><body>
+<div id="intro" class="intro" role="dialog" aria-label="Introduction">
+ <div class="in-top"><b>For Cork County Council: Kinsale Town Centre</b><button class="ghost" id="skip">Skip intro</button></div>
+ <div class="stage" id="stage" aria-hidden="true"></div>
+ <div class="cap"><div class="kick" id="kick"></div><p id="captxt"></p><div id="navmount"></div></div>
+</div>
+<header class="top"><div><b>Kinsale SAR Desk</b><span class="sub">Prototype by Kalimba for Cork County Council's Strategic Assessment Report</span></div>
+<div><span class="badge">Sample data, not findings</span> <button class="btn" id="replay">Replay intro</button></div></header>
+<nav class="tabs" id="tabs" role="tablist">
+<button role="tab" data-t="map" aria-selected="true">Map and stakeholder pins</button><button role="tab" data-t="mca">Screening and appraisal (MCA)</button><button role="tab" data-t="road">Investment programme</button><button role="tab" data-t="sur">Survey and engagement log</button><button role="tab" data-t="req">Brief checklist</button></nav>
+<main>
+<section id="t-map" class="tab on"><div class="cols">
+ <div class="card" id="mapcard"><h3>Study area <small>schematic drawn from the Project Brief map</small></h3><p class="sm muted" style="margin:0 0 6px">Type a note, pick a type and theme, then tap inside the study area. Tap a numbered node to read about it.</p><div class="chips" id="cats"></div><div class="two"><label class="f">Your note<input id="m-tx" maxlength="140" placeholder="For example: a bench with a harbour view"></label><label class="f">Theme<select id="m-th"></select></label></div><p class="sm" id="m-msg" role="status"></p><div id="map"></div></div>
+ <div><div class="card"><h3 id="ph">Visitor nodes</h3><div id="pinfo" class="sm">Tap a numbered node on the map to see its role in a linked visit.</div></div>
+ <div class="card"><h3>Pins <small id="pn"></small></h3><div id="pins" class="sm"></div><button class="btn sm" id="pdl">Download engagement log (CSV)</button></div></div></div></section>
+<section id="t-mca" class="tab">
+ <div class="card" id="scrcard"><h3>1. Longlist and screening <small>sample outcomes</small></h3><div id="screen"></div></div>
+ <div class="cols"><div><div class="card" id="rankcard"><h3>2. Priority by strategic benefit <small>tap a project for its profile</small></h3><p class="sm muted">Delivery difficulty never lowers a priority. It sets the track and the timing.</p><div id="rank"></div></div>
+ <div class="card" id="prof"></div></div>
+ <div><div class="card" id="plotcard"><h3>3. Benefit against deliverability</h3><div id="plot"></div><p class="sm muted">High benefit and hard to deliver goes to “Build the case”. It stays in the programme.</p></div>
+ <div class="card" id="gridcard"><h3>4. Score sheet <small>tap a score for its reason, 1 to 5</small></h3><div id="grid"></div><p class="sm" id="why" role="status">Rows are project numbers. The first four columns are benefit, the last four delivery.</p></div>
+ <div class="card"><h3>5. Weights and sensitivity</h3><div class="w" id="weights"></div><p class="sm" id="sens"></p><button class="btn sm" id="wreset">Reset weights</button></div></div></div></section>
+<section id="t-road" class="tab"><div class="card" id="progcard"><h3>Investment programme <small>every shortlisted project, in benefit order; sample figures</small></h3><div id="prog"></div><p class="sm muted">Committed funding shows published announcements only. Cost ranges are invented to show the format.</p><button class="btn" id="dl">Download register (CSV)</button></div>
+ <div class="card" id="ganttcard"><h3>Implementation roadmap <small>2027 to 2032, sample</small></h3><div id="gantt"></div><p class="sm muted">Teal: feasibility and approvals. Purple: building the case for a large project. Orange: delivery.</p></div></section>
+<section id="t-sur" class="tab"><div class="cols">
+ <div><div class="card" id="svcard"><h3>Inception-stage survey <small>try it</small></h3><form id="sv">
+ <label class="f">You are<select id="s-who"><option>A resident</option><option>A business owner</option><option>A community or heritage group</option><option>A young person</option><option>A visitor</option></select></label>
+ <label class="f">What matters most to you?<select id="s-top"></select></label>
+ <label class="f">Your view<select id="s-view"><option>Support</option><option>Concern</option></select></label>
+ <label class="f">Which place?<select id="s-pl"></select></label>
+ <label class="f">Your comment<textarea id="s-txt" rows="2" maxlength="300"></textarea></label>
+ <button class="btn pri" type="submit">Add my answer</button> <span id="s-ok" class="sm muted" role="status"></span>
+ <p class="sm muted">Prototype: answers stay in this browser and nothing is sent. Do not enter personal details.</p></form></div>
+ <div class="card"><h3>Sample results <small id="nr"></small></h3><p class="sm muted">Invented responses to show the reporting. No consultation has taken place.</p><div id="res"></div></div></div>
+ <div class="card" id="logcard"><h3>Engagement log: comment → theme → project → effect</h3><p class="sm muted">Comments never change a score by themselves. The appraiser records the effect and the reason, and the ranking updates.</p><div id="log"></div><button class="btn sm" id="ldl">Download engagement log (CSV)</button></div></div></section>
+<section id="t-req" class="tab"><div class="card"><h3>What the Project Brief asks for, and where it is here</h3><div id="reqs"></div></div></section>
+</main>
+<footer>Prototype by Kalimba LLC for Cork County Council's request for quotation (closing 14 January 2027). Projects, scores, costs, programmes and survey answers are illustrative and are not findings or proposals of the Council.</footer>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>'use strict';
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* nodes: positions traced from the Brief's study area map */
+const NODES=[
+ {n:'Desmond Castle',x:455,y:76,t:'Northern anchor. Heritage story and a start point for a walk down into the town.',p:[2,1]},
+ {n:'Kinsale Museum, Market Square',x:398,y:242,t:'The old market house: a natural place to tell the story of the town.',p:[6,3]},
+ {n:'Market Quay and Short Quay',x:497,y:281,t:'Busy streets between the square and the water. Movement and dwell are both at stake.',p:[5,1]},
+ {n:'Tourist Office',x:515,y:328,t:'Orientation point for arriving visitors and the start of wayfinding.',p:[1,8]},
+ {n:'Town Park',x:598,y:461,t:'Green pause between the centre and the harbour.',p:[10,4]},
+ {n:'Pier Road waterfront',x:648,y:505,t:'The harbour edge: views, marina and the walk south.',p:[4,10]},
+ {n:'Municipal Hall',x:556,y:598,t:'Refurbishment is a separate capital project. The task here is the connection to it.',p:[7,1]},
+];
+const POLY='463,69 527,132 462,219 600,300 549,360 624,431 700,600 727,645 737,642 748,678 787,660 797,682 740,718 733,708 697,732 655,671 555,620 525,553 513,486 388,373 407,340 346,241 358,181';
+const WATER='600,296 660,296 830,282 840,236 866,262 858,300 800,335 760,372 752,420 790,440 830,380 900,350 900,760 750,760 740,718 797,682 787,660 748,678 737,642 727,645 700,600 624,431 549,360';
+const STREETS=[['Pearse St',[[462,219],[600,300]]],['Market Sq',[[346,252],[455,228]]],['Main St',[[405,240],[465,310],[540,400],[545,460],[610,570],[690,700]]],['Pier Road',[[552,350],[618,430],[668,530],[722,650]]],["O'Connell St",[[375,300],[470,400],[540,480],[585,575],[665,690]]],['Long Quay',[[600,305],[700,292],[830,272]]],['Church St',[[260,268],[346,245]]]];
+function base(extra,vb){return `<svg viewBox="${vb||'250 40 620 720'}" preserveAspectRatio="xMidYMid meet"><rect x="0" y="0" width="1000" height="900" fill="#e9ede4"/><polygon points="${WATER}" fill="#cfe6ee"/>`+STREETS.map(s=>`<polyline points="${s[1].join(' ')}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`).join('')+`<polygon points="${POLY}" fill="rgba(196,98,45,.07)" stroke="#c4622d" stroke-width="3"/>`+[['Pearse St',570,268,29],['Main St',488,338,50],['Pier Road',702,588,66],['Long Quay',720,283,-6],["O'Connell St",424,357,46]].map(l=>`<text x="${l[1]}" y="${l[2]}" transform="rotate(${l[3]} ${l[1]} ${l[2]})" font-size="12" fill="#66756f">${l[0]}</text>`).join('')+`<text x="742" y="600" font-size="17" fill="#3d7488" font-style="italic">Harbour</text>`+(extra||'')+'</svg>'}
+const nodeSvg=sel=>NODES.map((n,i)=>`<g class="dot" data-n="${i}" tabindex="0" role="button" aria-label="${n.n}"><circle cx="${n.x}" cy="${n.y}" r="${innerWidth<600?19:15}" fill="${sel===i?'#c4622d':'#0b5d6b'}" stroke="#fff" stroke-width="3"/><text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${i+1}</text></g>`).join('');
+/* projects: id, name, scores 1-5 [experience, economy, heritage, residents | planning, affordability, funding, dependency], a reason per score,
+   cost range EUR k, running EUR k a year, income, possible funding, constraints, [start, case half-years, delivery half-years], package, lead, depends on, immediate action */
+const P=(id,n,s,why,cost,run,inc,fund,con,t,pk,lead,dep,act)=>({id,n,s,why,cost,run,inc,fund,con,t,pk,lead,dep,act});
+const PK=['Orientation and story','Streets and squares','Waterfront and harbour','Arrival and civic'];
+const PR=[
+ P(1,'Town-wide wayfinding and orientation',[5,4,4,5,4,5,4,4],['Links every node into one visit','Sends visitors past more shopfronts','Carries the story, but briefly','Step-free routes marked for all users','Mainly licences and conservation consent','Small capital sum','Fits town-centre and tourism programmes','Needs the story theme agreed first'],[250,450],15,'None','Town Centre First; Fáilte Ireland capital programmes','Architectural Conservation Area; sign siting and licences',[0,2,3],0,'Cork County Council, Municipal District','Agreed story and route network','Audit every existing sign and agree the family of signs'),
+ P(2,'Story of Kinsale interpretation trail',[5,4,5,3,4,5,4,4],['A reason to walk the whole town','Supports year-round guided trade','Tells the 1601, maritime and town story','Some benefit to local identity','Consent needed at protected structures','Small capital sum','Fits tourism and heritage programmes','Needs owners and guides on board'],[300,600],20,'Guided tours and events','Fáilte Ireland; heritage funds','Protected structures; owner consent at sites',[0,2,3],0,'Cork County Council with heritage groups','Site owners, OPW where its sites are used','Workshop the story themes with local historians and guides'),
+ P(3,'Market Square public realm at the Museum',[4,3,5,4,3,3,4,3],['A place to stop on the route','Modest trade effect beyond the square','Sets off the old market house','Better space for daily use','Part 8 approval and archaeology','Mid-sized capital sum','Fits regeneration programmes','Depends on parking and access changes'],[900,1800],25,'Markets and events','URDF or RRDF; Town Centre First Heritage Revival','Archaeology; Part 8 approval; parking displacement',[1,3,3],1,'Cork County Council','Short Quay design; parking strategy','Survey the square and test access during a trial closure'),
+ P(4,'Pier Road waterfront public realm',[5,4,3,5,2,2,3,2],['Reconnects the town with the water','Longer stays and more waterfront trade','Some maritime story','Major gain for residents and access','Flood zone, screening and road function','Large capital sum','Large regeneration bid needed','Depends on traffic and flood solutions'],[3000,6000],60,'Outdoor trading licences','RRDF; active travel and climate funds','Flood risk; protected sites screening; road function',[0,4,4],2,'Cork County Council','Flood assessment; traffic study','Scope the flood and traffic studies the business case needs'),
+ P(5,'Short Quay and Market Quay pedestrian priority',[4,5,3,5,2,4,3,2],['A central place to linger','Strong effect on central trade','Limited heritage content','More space and safer crossing','Traffic orders and access rights','Moderate capital sum','Partly matched to active travel','Depends on traffic study and trader support'],[600,1400],20,'Outdoor trading licences','NTA active travel; Town Centre First','Traffic study; servicing and access; trader consent',[0,3,2],1,'Cork County Council','Traffic study; 2024 Short Quay plaza design','Confirm the status of the Short Quay plaza design and trial seasonal measures'),
+ P(6,'Museum visitor experience, next phase',[4,3,5,3,4,4,3,3],['An indoor anchor for wet days','Modest direct trade','Core collection and story','Community and volunteer value','Works inside a protected structure','Moderate capital sum','Heritage grants are competitive','Depends on operating model'],[400,900],60,'Admissions, shop and hire','Heritage funds; Community Monuments Fund','Protected structure; staffing model',[0,2,2],0,'Museum group with Cork County Council','Current museum works; volunteer capacity','Agree an operating plan before further capital work'),
+ P(7,'Municipal Hall connecting route',[3,3,4,5,4,4,4,3],['Draws visitors up from the centre','Some footfall on connecting streets','Links a protected civic building','Step-free and safer access to the Hall','Mostly in the public road','Moderate capital sum','Fits regeneration and active travel','Follows the Hall works programme'],[400,900],15,'None','RRDF; active travel','St John\u2019s Hill gradient; follows Hall programme',[1,2,3],3,'Cork County Council','Hall refurbishment programme','Walk the routes with access representatives'),
+ P(8,'Visitor arrival and coach set-down',[4,5,1,4,2,3,3,2],['Sets the first impression','Coach visitors reach the town','Little heritage effect','Takes pressure off central streets','Land and traffic constraints','Mid to large capital sum','Partial transport funding fit','Depends on a site and a traffic study'],[800,2500],45,'Parking and coach charges','NTA; Fáilte Ireland','Land, traffic and visual impact',[1,4,3],3,'Cork County Council, transport','Site; traffic study','Test candidate sites against coach routes'),
+ P(9,'Harbour and heritage visitor centre',[5,5,5,3,1,1,2,1],['A destination that could anchor the town','Year-round spend and jobs','Could tell the whole harbour story','Less direct benefit to daily life','No site identified','Very large capital sum','Needs strategic funding not yet in place','Depends on site, operator and business case'],[6000,12000],450,'Admissions, retail, café and hire','RRDF; Fáilte Ireland strategic funding','Site not identified; business case; operator',[0,6,4],2,'Cork County Council with Fáilte Ireland','Site search; operator interest; business case','Commission a need and site options study'),
+ P(10,'Town Park to waterfront link',[3,2,2,4,4,4,3,4],['A pleasant short connection','Limited trade effect','Little heritage content','Good for residents and families','Small works, flood design needed','Small capital sum','Outdoor recreation funding possible','Few dependencies'],[200,500],10,'None','Outdoor Recreation Infrastructure Scheme; Town Centre First','Flood design; trees and drainage',[0,2,2],2,'Cork County Council, Municipal District','Flood design','Concept sketch and drainage check'),
+ P(11,'Harbour forts walking and boat link',[5,4,5,2,2,2,2,2],['Joins the town to both forts','Longer visits and boat trade','National military heritage','Limited daily use by residents','Several landowners and marine consents','Large capital and running cost','Funding fit uncertain','Depends on OPW and marine consents'],[1500,4000],120,'Boat fares; operator concession','Outdoor Recreation Infrastructure Scheme; Fáilte Ireland','Landowners, OPW, marine consents',[1,4,3],2,'Partnership: Cork County Council, OPW, operators','OPW; harbour users; marine consents','Open talks with the OPW and harbour users'),
+ P(12,'Off-season programme and heritage lighting',[4,5,3,3,4,5,3,5],['Adds evenings and winter visits','Directly targets seasonality','Lights heritage buildings','Some local enjoyment','Lighting needs conservation consent','Small capital sum','Festival support is annual','Can start on its own'],[150,350],80,'Sponsorship and ticketed events','Fáilte Ireland festivals; local sponsorship','Running budget; conservation consent for lighting',[0,1,3],0,'Chamber and community groups with Cork County Council','Running budget','Agree a first off-season weekend and its budget')
+];
+/* screening: S1 fits the objectives, S2 a plausible delivery route, S3 not already a separate live project, S4 in or linked to the study area */
+const SCR=[...PR.map(p=>[p.id,p.n,[1,1,1,1],'Shortlisted']),
+ [13,'Municipal Hall refurbishment',[1,1,0,1],'Screened out: a separate capital project. The Brief (5) asks only for its connections, taken forward as project 7'],
+ [14,'Cork to Kinsale greenway',[1,1,1,0],'Screened out: mainly outside the study area. Its arrival point is noted under project 8'],
+ [15,'New multi-storey car park',[1,0,1,1],'Not shortlisted: no site or delivery route until a transport study is done. Parking is tested under project 8']];
+const CRIT=[['Visitor experience and dwell time',20,'Visit'],['Local economy and year-round trade',15,'Econ.'],['Heritage and the story of Kinsale',15,'Herit.'],['Residents and accessibility',15,'Access'],['Planning and property ease',10,'Plan.'],['Affordability',10,'Cost'],['Funding fit',10,'Fund.'],['Low dependency risk',5,'Dep.']];
+const HI=3.6,OK=3;
+let W=CRIT.map(c=>c[1]),sel=1,node=null,cat=0;
+const sc=(s,w,a,b)=>{let t=0,d=0;for(let i=a;i<b;i++){t+=s[i]*w[i];d+=w[i]}return d?t/d:0};
+const ben=(p,w=W)=>Math.round(sc(p.s,w,0,4)*100)/100;
+const del=(p,w=W)=>Math.round(sc(p.s,w,4,8)*100)/100;
+const TR=[['Advance now','a'],['Build the case','b'],['Supporting','s'],['Later, conditional','l']];
+const track=(p,w=W)=>ben(p,w)>=HI?(del(p,w)>=OK?0:1):(del(p,w)>=OK?2:3);
+const ranked=(w=W)=>PR.slice().sort((a,b)=>ben(b,w)-ben(a,w)||a.id-b.id);
+const rankOf=(p,w=W)=>1+PR.filter(q=>ben(q,w)>ben(p,w)).length;
+const tied=(p,w=W)=>PR.filter(q=>ben(q,w)===ben(p,w)).length>1;
+const rk=p=>rankOf(p)+(tied(p)?'=':'');
+const chip=p=>`<em class="tr ${TR[track(p)][1]}">${TR[track(p)][0]}</em>`;
+/* sensitivity: 200 fixed pseudo-random reweightings within +/-50%, plus each benefit criterion removed in turn */
+function sens(){let r=7;const rnd=()=>(r=(r*48271)%2147483647)/2147483647;const runs=[];for(let k=0;k<200;k++)runs.push(W.map(x=>x*(0.5+rnd())));for(let i=0;i<4;i++)runs.push(W.map((x,j)=>j===i?0:x));
+ const S={};PR.forEach(p=>S[p.id]={lo:99,hi:0,top:0,same:0});
+ runs.forEach(w=>PR.forEach(p=>{const n=rankOf(p,w),o=S[p.id];o.lo=Math.min(o.lo,n);o.hi=Math.max(o.hi,n);if(n<=3)o.top++;if(track(p,w)===track(p))o.same++}));
+ S.n=runs.length;return S}
+const eur=v=>v>=1000?'€'+(v/1000).toFixed(v%1000?1:0)+'m':'€'+v+'k';
+const rng=p=>eur(p.cost[0])+' to '+eur(p.cost[1]);
+const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const blank=()=>!W.slice(0,4).some(x=>x)||!W.slice(4).some(x=>x);
+function renderMCA(){const S=sens();
+ $('#rank').innerHTML=blank()?'<p>Give at least one benefit weight and one delivery weight a value above zero.</p>':ranked().map(p=>`<button class="pl${p.id===sel?' sel':''}" data-p="${p.id}"><b>${rk(p)}</b><span>${p.id}. ${p.n}<div class="bar"><i style="width:${ben(p)*20}%"></i></div>${chip(p)}</span><span class="r">benefit ${ben(p).toFixed(2)}<br>delivery ${del(p).toFixed(2)}<br>rank ${S[p.id].lo===S[p.id].hi?S[p.id].lo:S[p.id].lo+' to '+S[p.id].hi}</span></button>`).join('');
+ const X=v=>40+(v-1)*90,Y=v=>30+(5-v)*75,seen={};
+ $('#plot').innerHTML=`<svg viewBox="0 0 420 372" role="img" aria-label="Strategic benefit against deliverability"><rect x="40" y="30" width="360" height="300" fill="#f6f9f9" stroke="#dbe3e3"/><path d="M${X(OK)} 30V330M40 ${Y(HI)}H400" stroke="#9fb3b3" stroke-dasharray="5 4"/><text x="394" y="46" text-anchor="end" font-size="13" font-weight="700" fill="#1f5d45">Advance now</text><text x="46" y="46" font-size="13" font-weight="700" fill="#8a4a12">Build the case</text><text x="394" y="322" text-anchor="end" font-size="13" fill="#55655f">Supporting</text><text x="46" y="322" font-size="13" fill="#55655f">Later, conditional</text>`+PR.map(p=>{let x=X(del(p)||1),y=Y(ben(p)||1);for(let i=0;i<12;i++){if(!Object.values(seen).some(q=>(q[0]-x)**2+(q[1]-y)**2<420))break;x+=21;if(x>390){x-=63;y+=21}}seen[p.id]=[x,y];return `<g class="dot" data-p="${p.id}" tabindex="0" role="button" aria-label="${p.n}"><circle cx="${x}" cy="${y}" r="11" fill="${p.id===sel?'#c4622d':'#0b5d6b'}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${p.id}</text></g>`}).join('')+`<text x="220" y="362" text-anchor="middle" font-size="13">Deliverability →</text><text x="14" y="180" transform="rotate(-90 14 180)" text-anchor="middle" font-size="13">Strategic benefit →</text></svg>`;
+ $('#grid').innerHTML='<table class="grid8"><thead><tr><th>No.</th>'+CRIT.map((c,i)=>`<th class="${i===4?'cut':''}" title="${c[0]}">${c[2]}</th>`).join('')+'</tr></thead><tbody>'+PR.map(p=>`<tr class="${p.id===sel?'sel':''}"><th><button data-p="${p.id}" title="${p.n}">${p.id}</button></th>`+p.s.map((v,i)=>`<td class="${i===4?'cut':''}"><button class="v${v}" data-why="${p.id}.${i}" aria-label="${p.n}, ${CRIT[i][0]}: ${v}">${v}</button></td>`).join('')+'</tr>').join('')+'</tbody></table>';
+ const p=PR[sel-1],mine=LOG.filter(l=>l.p===p.id),ch=CHG.filter(c=>c.p===p.id);
+ $('#prof').innerHTML=`<h3>Project ${p.id}: ${p.n} <small>profile, sample</small></h3><p>${chip(p)} <b>Strategic priority ${rk(p)}</b> on benefit ${ben(p).toFixed(2)}; deliverability ${del(p).toFixed(2)}, out of 5. ${S[p.id].top?`In the top three in ${Math.round(S[p.id].top/S.n*100)}% of sensitivity runs; `:''}keeps its track in ${Math.round(S[p.id].same/S.n*100)}%.</p><table class="why"><tbody>${CRIT.map((c,i)=>`<tr><td>${i===0?'<b>Benefit</b><br>':i===4?'<b>Delivery</b><br>':''}${c[0]}</td><td><b>${p.s[i]}</b></td><td>${p.why[i]}</td></tr>`).join('')}</tbody></table><dl><dt>Capital cost</dt><dd>${rng(p)} including fees and contingency</dd><dt>Running cost</dt><dd>about ${eur(p.run)} a year</dd><dt>Income potential</dt><dd>${p.inc}</dd><dt>Committed funding</dt><dd>${fundC(p)}</dd><dt>Possible funding</dt><dd>${p.fund}</dd><dt>Constraints and risks</dt><dd>${p.con}</dd><dt>Package</dt><dd>${PK[p.pk]}</dd><dt>Lead</dt><dd>${p.lead}</dd><dt>Depends on</dt><dd>${p.dep}</dd><dt>Immediate action</dt><dd>${p.act}</dd><dt>Stakeholder input</dt><dd>${mine.length?mine.map(l=>'#'+l.k+' '+esc(l.x)+(l.gone?' (pin withdrawn)':'')).join('<br>'):'None logged yet'}</dd><dt>Score changes</dt><dd>${ch.length?ch.map(c=>esc(c.t)).join('<br>'):'None'}</dd></dl>`;
+ const top=PR.filter(x=>S[x.id].top>=S.n*0.9).map(x=>'“'+x.n+'”');
+ $('#sens').innerHTML=blank()?'':`<b>Sensitivity test:</b> ${S.n} runs (200 reweightings of up to half each way, then each benefit criterion removed in turn). ${top.length?join(top)+(top.length>1?' stay':' stays')+' in the top three in at least 9 runs out of 10.':'No project stays in the top three in 9 runs out of 10.'} The range beside each project is its best and worst rank.`;
+ renderRoad();}
+function renderScreen(){$('#screen').innerHTML='<table class="stack"><thead><tr><th>No.</th><th>Longlisted project</th><th title="Fits the study objectives">Fits objectives</th><th>Delivery route</th><th>Not a separate live project</th><th>In or linked to study area</th><th>Outcome</th></tr></thead><tbody>'+SCR.map(r=>`<tr class="${r[2].includes(0)?'out':''}"><td data-l="No.">${r[0]}</td><td data-l="Project">${r[1]}</td>`+r[2].map((v,i)=>`<td data-l="${['Fits objectives','Delivery route','Not a separate project','In study area'][i]}">${v?'✓':'✗'}</td>`).join('')+`<td data-l="Outcome">${r[3]}</td></tr>`).join('')+'</tbody></table>'}
+function renderW(){$('#weights').innerHTML=['Strategic benefit (sets priority)','Delivery constraints (set track and timing)'].map((h,g)=>`<h4>${h}</h4>`+CRIT.slice(g*4,g*4+4).map((c,j)=>{const i=g*4+j;return `<label>${c[0]}: <b id="wv${i}">${W[i]}</b><input type="range" min="0" max="40" step="5" value="${W[i]}" data-w="${i}"></label>`}).join('')).join('')}
+/* committed: published announcements only */
+const fundC=p=>p.id===5?'€49,050 Town Centre First (announced August 2024) for survey and design of a Short Quay plaza; current status to confirm':'None shown';
+function renderRoad(){if(blank()){$('#prog').innerHTML='<p>Set the weights on the ranking tab.</p>';$('#gantt').innerHTML='';return}
+ $('#prog').innerHTML='<table class="stack"><thead><tr><th>Strategic priority</th><th>Project and package</th><th>Track</th><th>Lead</th><th>Depends on</th><th>Immediate action</th><th>Capital range</th><th>Committed</th><th>Possible sources</th></tr></thead><tbody>'+ranked().map(p=>`<tr><td data-l="Strategic priority">${rk(p)}</td><td data-l="Project"><b>${p.n}</b><br><span class="muted">${PK[p.pk]}</span></td><td data-l="Track">${chip(p)}</td><td data-l="Lead">${p.lead}</td><td data-l="Depends on">${p.dep}</td><td data-l="Next">${p.act}</td><td data-l="Capital">${rng(p)}</td><td data-l="Committed">${fundC(p)}</td><td data-l="Possible">${p.fund}</td></tr>`).join('')+'</tbody></table>';
+ const H=['H1 27','H2 27','H1 28','H2 28','H1 29','H2 29','H1 30','H2 30','H1 31','H2 31','H1 32'];
+ $('#gantt').innerHTML='<div class="gt"><span></span>'+H.map(h=>`<span class="h">${h.replace(' ','<br>')}</span>`).join('')+TR.map((t,ti)=>{const g=ranked().filter(p=>track(p)===ti);return g.length?`<span class="gh">${t[0]}</span>`+g.map(p=>{const late=ti===3?2:0,a=p.t[0]+1+late,b=a+p.t[1],c=b+p.t[2];return `<span>${p.n}</span>`+H.map((_,k)=>`<i class="${k>=a&&k<b?(ti===1?'c':'a'):k>=b&&k<c?'b':''}"></i>`).join('')}).join(''):''}).join('')+'</div>'}
+function csv(name,rows){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(v=>{let s=String(v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\n')],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+/* engagement log: every pin and survey answer, with theme and linked project; an assessor records the effect */
+const TOP=[['Easier to find your way',1],['Tell the story of the town',2],['More space for people on the quays',5],['A better waterfront',4],['Reasons to visit off season',12],['Coaches, parking and arrival',8],['The square and the museum',3],['Access to the Municipal Hall',7],['A visitor centre',9]];
+let K=0;const LOG=[],CHG=[];
+const log=(src,who,th,place,view,x)=>LOG.push({k:++K,src,who,th,place,view,p:TOP[th][1],x,effs:[],gone:false});
+const effText=l=>l.effs.join(' | ')||'Not yet reviewed';
+/* map and pins */
+const CATS=[['Idea','#0b5d6b'],['Problem','#c4622d'],['Value this','#1f7a4d']];
+let pins=[];
+function near(x,y){let b=0,d=1e9;NODES.forEach((n,i)=>{const q=(n.x-x)**2+(n.y-y)**2;if(q<d){d=q;b=i}});return NODES[b].n}
+const PTS=POLY.split(' ').map(s=>s.split(',').map(Number));
+function inArea(x,y){let c=false;for(let i=0,j=PTS.length-1;i<PTS.length;j=i++){const[a,b]=PTS[i],[d,e]=PTS[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}if(c)return true;
+ return PTS.some(([a,b],i)=>{const[d,e]=PTS[(i+1)%PTS.length],dx=d-a,dy=e-b,t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a-t*dx,y-b-t*dy)<14})}
+function addPin(x,y,c,th,t){log('Map pin','Map user',th,near(x,y),CATS[c][0],t);pins.push({x,y,c,k:K})}
+function renderMap(){$('#map').innerHTML=base('<polyline points="'+NODES.map(n=>n.x+','+n.y).join(' ')+'" fill="none" stroke="#0b5d6b" stroke-width="3" stroke-dasharray="7 7" opacity=".6"/>'+pins.map(p=>`<path d="M${p.x} ${p.y}l-8-16a9 9 0 1 1 16 0z" fill="${CATS[p.c][1]}" stroke="#fff" stroke-width="2"/>`).join('')+nodeSvg(node),'300 40 520 720');
+ $('#pn').textContent=pins.length+' on the map';
+ $('#pins').innerHTML=pins.map(p=>{const l=LOG.find(l=>l.k===p.k);return `<div class="req"><span><b style="color:${CATS[p.c][1]}">#${l.k} ${CATS[p.c][0]}</b> near ${l.place}: ${esc(l.x)}</span>${l.effs.length?'<span class="muted">Effect recorded: kept</span>':`<button class="btn sm" data-del="${p.k}" aria-label="Delete pin ${l.k}">Delete</button>`}</div>`}).reverse().join('')}
+function pick(i){node=i;const n=NODES[i];$('#ph').textContent=(i+1)+'. '+n.n;$('#pinfo').innerHTML=`<p>${n.t}</p><p>Longlisted projects here:</p>`+n.p.map(id=>`<p><button class="btn" data-go="${id}">${PR[id-1].n} →</button></p>`).join('');renderMap()}
+function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));window.scrollTo(0,0)}
+function land(s){const el=$(s);if(!el)return;if(!el.matches('button'))el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:el.matches('button')?'center':'start'})}
+/* survey and log */
+const base_=[34,27,41,29,18,15,12,9,11];const mine=base_.map(()=>0);let fx=null;
+function renderSur(){const c=base_.map((v,i)=>v+mine[i]),n=c.reduce((a,b)=>a+b),m=Math.max(...c);$('#nr').textContent=n+' answers';
+ $('#res').innerHTML=TOP.map((t,i)=>`<div class="hb"><span>${t[0]}</span><div><i style="width:${c[i]/m*100}%"></i></div><b>${c[i]}</b></div>`).join('');
+ $('#log').innerHTML=LOG.slice().reverse().map(l=>`<div class="lg"><div><b>#${l.k}</b> ${l.src}, ${esc(l.who)} · ${l.view} · ${l.place}<br>“${esc(l.x)}”<br><span class="muted">Theme: ${TOP[l.th][0]} → project ${l.p}, ${PR[l.p-1].n} (priority ${rk(PR[l.p-1])})</span><br>${l.effs.length?l.effs.map(e=>`<span class="done">${esc(e)}</span>`).join('<br>'):'<span class="muted">Effect on appraisal: not yet reviewed</span>'}${l.gone?'<br><span class="muted">Pin withdrawn from the map. The comment stays in the log.</span>':''}</div>${l.gone?'':`<button class="btn sm" data-fx="${l.k}">Record effect</button>`}</div>`+(fx===l.k?`<div class="fxf"><label class="f">Criterion<select id="fx-c">${CRIT.map((c,i)=>`<option value="${i}">${c[0]} (now ${PR[l.p-1].s[i]})</option>`).join('')}</select></label><label class="f">Change to the score<select id="fx-d"><option value="0">No change</option><option value="1">Up one</option><option value="-1">Down one</option></select></label><label class="f">Reason (required)<input id="fx-r" maxlength="200"></label><button class="btn pri" id="fx-ok">Save</button> <span id="fx-m" class="sm" role="status"></span></div>`:'')).join('')}
+function saveFx(){const l=LOG.find(l=>l.k===fx),p=PR[l.p-1],i=+$('#fx-c').value,d=+$('#fx-d').value,r=$('#fx-r').value.trim();
+ if(!r){$('#fx-m').textContent='Write the reason first.';return}
+ const old=p.s[i],nw=Math.max(1,Math.min(5,old+d));if(d&&nw===old){$('#fx-m').textContent='That score is already at the limit.';return}
+ const before=rankOf(p);p.s[i]=nw;
+ const line=(d?`${CRIT[i][0]}: ${old} to ${nw}. ${r}. Priority ${before} to ${rankOf(p)}.`:`No score change. ${r}.`);l.effs.push(line);
+ if(d){p.why[i]=`Revised after comment #${l.k}: ${esc(r)}`;CHG.push({p:p.id,t:`#${l.k}: ${line}`})}
+ fx=null;renderMCA();renderSur();renderMap()}
+addPin(520,262,1,2,'Footpath too narrow here (sample)');addPin(590,392,0,3,'A place to sit by the water (sample)');addPin(430,232,2,6,'The square and the museum (sample)');
+log('Survey','a business owner',5,'Market Quay and Short Quay','Concern','Deliveries and parking must still work (sample)');
+log('Survey','a resident',7,'Municipal Hall','Support','The hill up to the Hall is hard with a buggy (sample)');
+const REQ=[['Interactive project mapping exercise (4.4)','map','#mapcard'],['Municipal Hall connectivity (5): project 7 and its profile','mca','#prof',7],['Longlist, screening outcomes and shortlist (6, 7.4)','mca','#scrcard'],['Documented MCA: eight scores per project with reasons, and sensitivity (6, 7.5)','mca','#gridcard'],['Benefit kept separate from delivery constraints; big projects kept on a build-the-case track (6)','mca','#plotcard'],['Project profiles: cost, running cost, income, funding, constraints, lead, dependencies (6.1)','mca','#prof'],['Packaged programme with leads and dependencies (6.2)','road','#progcard'],['Phased implementation roadmap (6.2)','road','#ganttcard'],['Committed funding apart from possible funding (6.1)','road','#progcard'],['Editable register (7)','road','#dl'],['Online survey (8.5)','sur','#svcard'],['How input changed the appraisal (4.4.1): comment, theme, project, recorded effect','sur','#logcard']];
+/* wiring */
+$('#cats').innerHTML=CATS.map((c,i)=>`<button data-c="${i}" aria-pressed="${i===0}">${c[0]}</button>`).join('');
+$('#s-top').innerHTML=$('#m-th').innerHTML=TOP.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
+$('#s-pl').innerHTML=NODES.map(n=>`<option>${n.n}</option>`).join('');
+$('#reqs').innerHTML=REQ.map((r,i)=>`<div class="req"><span>${r[0]}</span><button class="btn" data-req="${i}">Show</button></div>`).join('');
+document.addEventListener('click',e=>{const t=e.target;
+ const b=t.closest('#tabs button');if(b)return tab(b.dataset.t);
+ const c=t.closest('[data-c]');if(c){cat=+c.dataset.c;$$('#cats button').forEach((x,i)=>x.setAttribute('aria-pressed',i===cat));return}
+ const dl=t.closest('[data-del]');if(dl){const id=+dl.dataset.del,l=LOG.find(l=>l.k===id);if(l.effs.length)return;l.gone=true;pins=pins.filter(p=>p.k!==id);if(fx===id)fx=null;renderMap();renderSur();renderMCA();return}
+ const f=t.closest('[data-fx]');if(f){fx=fx===+f.dataset.fx?null:+f.dataset.fx;return renderSur()}
+ if(t.id==='fx-ok')return saveFx();
+ const g=t.closest('[data-go]');if(g){sel=+g.dataset.go;renderMCA();tab('mca');return land('#prof')}
+ const rq=t.closest('[data-req]');if(rq){const r=REQ[+rq.dataset.req];if(r[3]){sel=r[3];renderMCA()}tab(r[1]);return land(r[2])}
+ const y=t.closest('[data-why]');if(y){const[id,i]=y.dataset.why.split('.').map(Number);sel=id;renderMCA();$('#why').innerHTML=`<b>${PR[id-1].n}</b>, ${CRIT[i][0].toLowerCase()}: <b>${PR[id-1].s[i]}</b> of 5. ${PR[id-1].why[i]}.`;return}
+ const p=t.closest('[data-p]');if(p){sel=+p.dataset.p;renderMCA();return land('#prof')}
+ const n=t.closest('[data-n]');if(n)return pick(+n.dataset.n);
+ const s=t.closest('#map svg');if(s){const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse());
+  const hit=NODES.findIndex(q=>Math.hypot(q.x-pt.x,q.y-pt.y)<28);if(hit>=0)return pick(hit);
+  if(!inArea(pt.x,pt.y)){$('#m-msg').textContent='That point is outside the study area. Tap inside the orange line.';return}
+  const tx=$('#m-tx').value.trim();if(!tx){$('#m-msg').textContent='Type your note first, then tap the map.';$('#m-tx').focus({preventScroll:true});return}
+  addPin(Math.round(pt.x),Math.round(pt.y),cat,+$('#m-th').value,tx);$('#m-tx').value='';$('#m-msg').textContent='Pin added and logged.';renderMap();renderSur();renderMCA()}});
+document.addEventListener('keydown',e=>{const d=e.target.dataset;if((e.key==='Enter'||e.key===' ')&&d){if(d.n!=null){e.preventDefault();pick(+d.n)}else if(d.p!=null&&e.target.tagName==='g'){e.preventDefault();sel=+d.p;renderMCA();land('#prof')}}});
+document.addEventListener('input',e=>{const i=e.target.dataset.w;if(i==null)return;W[+i]=+e.target.value;$('#wv'+i).textContent=e.target.value;renderMCA();renderSur()});
+$('#wreset').onclick=()=>{W=CRIT.map(c=>c[1]);renderW();renderMCA();renderSur()};
+$('#sv').addEventListener('submit',e=>{e.preventDefault();const th=+$('#s-top').value,x=$('#s-txt').value.trim();mine[th]++;log('Survey',$('#s-who').value.toLowerCase(),th,$('#s-pl').value,$('#s-view').value,x||'No written comment');renderSur();renderMCA();$('#s-txt').value='';$('#s-ok').textContent='Added to the log as #'+K+'. Stays in this browser.'});
+$('#pdl').onclick=()=>csv('kinsale-engagement-log-sample.csv',[['No.','Source','Who','View','Place (nearest node)','Theme','Comment','Linked project','Effects on appraisal (every recorded line)','Status']].concat(LOG.map(l=>[l.k,l.src,l.who,l.view,l.place,TOP[l.th][0],l.x,PR[l.p-1].n,effText(l),l.gone?'Pin withdrawn':'In log'])));
+$('#ldl').onclick=()=>$('#pdl').click();
+$('#dl').onclick=()=>csv('kinsale-project-register-sample.csv',[['Priority (benefit, sample)','Project','Track','Package','Benefit /5','Deliverability /5'].concat(CRIT.map(c=>c[0]),['Lead','Depends on','Immediate action','Capital low EUR','Capital high EUR','Running EUR/year','Income potential','Committed funding','Possible funding','Constraints'])].concat(ranked().map(p=>[rk(p),p.n,TR[track(p)][0],PK[p.pk],ben(p).toFixed(2),del(p).toFixed(2),...p.s,p.lead,p.dep,p.act,p.cost[0]*1000,p.cost[1]*1000,p.run*1000,p.inc,fundC(p),p.fund,p.con])));
+renderMap();renderScreen();renderW();renderMCA();renderSur();
+/* intro story */
+const CAP=[['Kinsale Town Centre','Cork County Council wants one visitor experience across Kinsale: a town where the story, the streets and the harbour link up.'],
+['The problem','Today the sights are separate stops. Summer traffic runs about a quarter above average, and good ideas sit in separate studies with no agreed order.'],
+['What we do','We ask the town, on a map and in the room, then score every project for benefit and for delivery, with cost, funding and constraints.'],
+['What you get','A ranked, costed, phased programme. Big projects stay in it, on their own track. Try it with sample data.']];
+function art(i){const d=(k)=>`class="fx" style="animation-delay:${k*.25}s"`;
+ if(i===0)return base(NODES.map((n,k)=>`<g ${d(k)}><circle cx="${n.x}" cy="${n.y}" r="13" fill="#0b5d6b" stroke="#fff" stroke-width="3"/><text x="${n.x>540?n.x+20:n.x-20}" y="${n.y+5}" text-anchor="${n.x>540?'start':'end'}" font-size="17" font-weight="700" fill="#14262c" stroke="#fff" stroke-width="4" paint-order="stroke">${n.n.split(',')[0].replace(' and Short Quay','').replace('Kinsale ','').replace(' waterfront','')}</text></g>`).join(''));
+ if(i===1)return base(NODES.map((n,k)=>`<circle ${d(k)} cx="${n.x}" cy="${n.y}" r="24" fill="none" stroke="#c4622d" stroke-width="4" stroke-dasharray="6 6"/>`).join('')+`<g ${d(8)}><rect x="262" y="520" width="240" height="96" rx="10" fill="#fff"/><text x="278" y="560" font-size="34" font-weight="800" fill="#c4622d">+25%</text><text x="278" y="584" font-size="14" fill="#16231d">summer traffic, study area</text><text x="278" y="603" font-size="12" fill="#55655f">Kinsale Transportation Study, 2009</text></g>`);
+ if(i===2)return base('<polyline class="fx" points="'+NODES.map(n=>n.x+','+n.y).join(' ')+'" fill="none" stroke="#0b5d6b" stroke-width="5" stroke-dasharray="10 8"/>'+NODES.map(n=>`<circle cx="${n.x}" cy="${n.y}" r="11" fill="#0b5d6b"/>`).join('')+[[520,262,'#c4622d'],[590,392,'#0b5d6b'],[430,215,'#1f7a4d'],[650,560,'#0b5d6b'],[505,440,'#c4622d'],[380,300,'#1f7a4d'],[540,570,'#0b5d6b']].map((p,k)=>`<path ${d(k+2)} d="M${p[0]} ${p[1]}l-10-20a11 11 0 1 1 20 0z" fill="${p[2]}" stroke="#fff" stroke-width="2"/>`).join(''));
+ return `<svg viewBox="0 0 520 ${innerHeight>innerWidth?560:410}" preserveAspectRatio="xMidYMid meet">`+ranked(CRIT.map(c=>c[1])).slice(0,6).map((p,k)=>{const h=innerHeight>innerWidth?90:66,y=10+k*h,t=track(p,CRIT.map(c=>c[1]));return `<g ${d(k*1.2)}><rect x="10" y="${y}" width="500" height="${h-10}" rx="9" fill="#fff"/><circle cx="38" cy="${y+28}" r="15" fill="#0b5d6b"/><text x="38" y="${y+34}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${rankOf(p,CRIT.map(c=>c[1]))}</text><text x="66" y="${y+23}" font-size="17" font-weight="700" fill="#16231d">${p.n.replace('Short Quay and Market Quay','Quays')}</text><text x="66" y="${y+44}" font-size="15" font-weight="700" fill="${t===1?'#8a4a12':'#1f5d45'}">${TR[t][0]} · <tspan fill="#55655f" font-weight="400">${rng(p)} sample</tspan></text></g>`}).join('')+'</svg>'}
+let nav=null,timer=0;
+function go(i){clearTimeout(timer);$('#kick').textContent=CAP[i][0];$('#captxt').textContent=CAP[i][1];$('#stage').innerHTML=art(i);nav.at(i);timer=setTimeout(()=>nav.done(),2200)}
+function close(){clearTimeout(timer);$('#intro').hidden=true;if(nav){nav.destroy();nav=null}}
+function open(){close();$('#intro').hidden=false;$('#navmount').innerHTML='';nav=StepNav({mount:$('#navmount'),count:CAP.length,go,finish:close,skip:close,text:i=>CAP[i][1],accent:'#8fd0da',lastLabel:'Open the desk'});go(0)}
+$('#skip').onclick=close;$('#replay').onclick=open;
+if(/[?&]nointro/.test(location.search))close();else open();
+const q=/[?&]tab=(\w+)/.exec(location.search);if(q)tab(q[1]);
+</script>
+</body></html>

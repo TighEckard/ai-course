@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Module cœur de métier : test de dépréciation | AMF 2026_027 | prototype Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(180deg,#fff,#f8fafc);overflow:hidden}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+
+:root{--acc:#13296b;--acc2:#0d8a7a}
+.tabbar button.on{background:#f6e9f1}
+.btn.pri{color:#fff}
+#stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden;padding:8px 12px}
+#stage svg{position:absolute;left:12px;top:8px;width:calc(100% - 24px);height:calc(100% - 16px)}
+#stage .fade{animation:fi .5s}
+#ititle{flex:none}.icard{flex:none;margin:0 auto 16px!important}
+#intro{overflow:hidden}
+@media (orientation:landscape) and (max-height:560px){
+ #intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #ititle{grid-column:1/-1;margin-top:8px}
+ #stage{grid-column:1;grid-row:2}
+ .icard{grid-column:2;grid-row:2;align-self:center;width:calc(100% - 16px);margin:0 8px!important;padding:10px 12px;max-height:100%;overflow:auto}
+ #icap{font-size:14.5px!important;min-height:0}
+}
+.hero h2{font-size:28px}
+.ring{width:100%;height:auto;max-width:420px;display:block;margin:0 auto}
+.stepbar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 12px}
+.stepbar button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 4px;cursor:pointer;font-size:12.5px;line-height:1.25;min-height:54px}
+.stepbar button b{display:block;font-size:15px;color:var(--acc)}
+.stepbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.stepbar button.on b{color:#fff}
+.stepbar button.done{border-color:var(--acc2);background:#eaf6f3}
+.timer{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+.timer.low{color:var(--bad)}
+.tbar{height:8px;background:#eef1f5;border-radius:5px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--acc2)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.role{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;background:#fafbfd}.role b{display:block;color:var(--acc);margin-bottom:3px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.pp{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 4px;cursor:pointer;text-align:center;font-size:13px;min-height:58px;font-weight:600}
+.pp small{display:block;font-weight:400;color:var(--mut)}.pp.zero{border-color:#e8a33a;background:#fff8ec}.pp.client{border-color:var(--acc);background:#f6e9f1;cursor:default}
+.note{border-left:4px solid var(--acc2);background:#f7fbfa;border-radius:0 8px 8px 0;padding:7px 10px;margin:6px 0;font-size:14px;display:flex;gap:8px;justify-content:space-between}
+.note button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px;min-width:32px}
+.inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+textarea.inp{min-height:70px;resize:vertical;font-family:inherit}
+.addrow{display:flex;gap:8px;align-items:stretch;margin-top:8px}.addrow .btn{margin-top:0;white-space:nowrap}
+.verdict{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14.5px}.verdict.g{background:#e3f6ef}.verdict.m{background:#fff4e2}.verdict.b{background:#fde8e8}
+.agenda{display:grid;grid-template-columns:104px minmax(0,1fr) 92px;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:start}
+.agenda time{font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.agenda em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;text-align:center;background:#eef1f5;color:#344;justify-self:end}
+.agenda em.p{background:#e3f6ef;color:#0b7a5d}.agenda em.a{background:#f6e9f1;color:#6d2650}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#6d2650;flex:none;margin-top:1px}
+.obj{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(80px,1fr) 70px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.dbar{position:relative;height:14px;background:#eef1f5;border-radius:7px}.dbar i{position:absolute;left:0;top:0;height:100%;border-radius:7px}
+.dbar .av1{background:#c9b7c3}.dbar .ap{background:#6d2650;height:7px;top:7px;border-radius:0 0 7px 7px}
+.req{grid-template-columns:28px minmax(0,1fr) auto}
+.att{border:2px solid #6d2650;border-radius:14px;padding:22px;background:#fff;text-align:center}
+.att h3{font-size:20px;margin:6px 0}
+.gbar{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;margin:6px 0}.gbar span{height:12px;border-radius:3px;background:#eef1f5}
+@media (max-width:860px){.roles{grid-template-columns:1fr}.stepbar{grid-template-columns:repeat(3,1fr)}.hero h2{font-size:22px}}
+@media (max-width:520px){.agenda{grid-template-columns:88px minmax(0,1fr)}.agenda em{grid-column:2;justify-self:start}.req{grid-template-columns:26px minmax(0,1fr)}.obj{grid-template-columns:minmax(0,1fr) 80px 52px;font-size:12.5px}.addrow{flex-direction:column}}
+#printroot{display:none}
+@media print{body>*:not(#printroot){display:none!important}#printroot{display:block}.att{break-inside:avoid;padding:14px}body{background:#fff}}
+@media (max-width:520px){#v-cohorte .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+.ch{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;margin:7px 0;cursor:pointer;font-size:14.5px;min-height:46px}.ch:hover{border-color:var(--acc)}.ch:disabled{cursor:default;color:var(--ink)}
+.req{display:grid;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.req .n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12.5px}
+.req button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 14px;font-weight:600;cursor:pointer;min-height:36px}
+@media (max-width:520px){.req button{grid-column:2;justify-self:start}}
+.chk input{width:24px;height:24px}
+#stage svg{max-width:900px;margin:0 auto;right:12px}
+
+.tabbar button.on{background:#e7ecf8}
+.ch.ok{border-color:#0b7a5d;background:#e3f6ef}.ch.ko{border-color:#b22c2c;background:#fde8e8}
+.fig{width:100%;height:auto;display:block}
+.sl{display:block;margin:10px 0;font-size:13.5px}.sl b{float:right;font-variant-numeric:tabular-nums}.sl input{width:100%;accent-color:var(--acc);min-height:30px}
+table.c{min-width:0}table.c td,table.c th{padding:5px 7px;text-align:right}table.c td:first-child,table.c th:first-child{text-align:left}
+@media (max-width:560px){table.c{font-size:12px}table.c td,table.c th{padding:4px 3px}.hero,.grid2,.grid3{grid-template-columns:1fr!important}}
+@media (max-width:900px){.hero,.grid2,.grid3{grid-template-columns:1fr!important}}
+@media (max-width:560px) and (orientation:portrait){#intro{justify-content:center}#intro #stage{flex:0 0 92vw}#intro .icard{margin:14px auto 0!important}#intro #ititle{margin:0 auto 8px}}
+@media (max-width:560px){#intro .snav{flex-wrap:nowrap;gap:5px}#intro .snav .sn-au{display:none}.tabbar{-webkit-mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 86%,rgba(0,0,0,.25))}}
+@media (max-height:560px){#intro .snav .sn-au{display:none}}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Présentation"><div id="ititle">AMF · Cœur de métier</div><div id="stage" aria-hidden="true"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-5 3 3 5-7"/></svg></div>
+  <div class="brand"><b>Module cœur de métier · Kalimba</b><small>Proposition à l’AMF, consultation 2026_027</small></div><div class="sp"></div>
+  <span class="sample" title="Émetteur, chiffres et annexe entièrement fictifs">Données fictives</span></header>
+ <nav class="tabbar" aria-label="Rubriques">
+  <button data-tab="home" class="on">Accueil</button>
+  <button data-tab="lecon"><span>1</span>Les règles</button>
+  <button data-tab="labo"><span>2</span>Tester les hypothèses</button>
+  <button data-tab="cas"><span>3</span>Le dossier</button>
+  <button data-tab="quiz"><span>4</span>Quiz et attestation</button>
+  <button data-tab="oblig">Module finance : obligations</button>
+  <button data-tab="prog">Programme ½ journée</button>
+  <button data-tab="exig">Exigences du CCP</button>
+ </nav>
+ <main class="views">
+  <section class="view on" id="v-home"></section><section class="view" id="v-lecon"></section><section class="view" id="v-labo"></section><section class="view" id="v-cas"></section><section class="view" id="v-quiz"></section><section class="view" id="v-oblig"></section><section class="view" id="v-prog"></section><section class="view" id="v-exig"></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Étape précédente">\u2039 Retour</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Étape suivante">Suivant \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Enchaîner les étapes seules, à vitesse de lecture">Lecture auto</button>'+(o.skipButton?'<button type="button" class="sn-sk">Passer</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Commencer')+' \u203a':'Suivant \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Lecture auto activée':'Lecture auto'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+const nf=(x,d=1)=>x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- SCORM 1.2 (sans effet hors plateforme) ---------- */
+let API=null;
+(function(){let w=window,i=0;try{while(w&&i<8){if(w.API){API=w.API;break}if(w.parent===w){w=w.opener}else w=w.parent;i++}}catch(e){}
+ if(API){try{API.LMSInitialize('');if(!/passed|completed/.test(API.LMSGetValue('cmi.core.lesson_status')))API.LMSSetValue('cmi.core.lesson_status','incomplete');API.LMSCommit('')}catch(e){}
+ window.addEventListener('pagehide',()=>{try{API.LMSFinish('')}catch(e){}})}})();
+function scorm(score){if(!API)return;try{API.LMSSetValue('cmi.core.score.min','0');API.LMSSetValue('cmi.core.score.max','100');API.LMSSetValue('cmi.core.score.raw',String(score));API.LMSSetValue('cmi.core.lesson_status',score>=60?'passed':'failed');API.LMSCommit('')}catch(e){}}
+
+/* ---------- Dossier fictif ---------- */
+const CF=[28,31,34,36,38];
+const BASE={wacc:10,g:2,flux:100};
+const AC={goodwill:150,incorp:70,corp:145,bfr:35};
+const VC=AC.goodwill+AC.incorp+AC.corp+AC.bfr, JV=220;
+function calc(p){const r=p.wacc/100,g=p.g/100,f=p.flux/100;
+ const flux=CF.map(x=>x*f);const va=flux.map((x,i)=>x/Math.pow(1+r,i+1));
+ const vt=flux[4]*(1+g)/(r-g),vavt=vt/Math.pow(1+r,5);const vu=va.reduce((a,b)=>a+b,0)+vavt;
+ const rec=Math.max(vu,JV),perte=Math.max(0,VC-rec);
+ const gw=Math.min(perte,AC.goodwill),reste=perte-gw,base=AC.incorp+AC.corp;
+ return {flux,va,vt,vavt,vu,rec,perte,gw,inc:reste*AC.incorp/base,cor:reste*AC.corp/base,marge:vu-VC}}
+function seuil(q){let lo=q.g+0.5,hi=60;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(calc({...q,wacc:m}).vu>VC)lo=m;else hi=m}return lo}
+const me=x=>x<0.5?nf(x,2):nf(x);
+
+function go(t){$$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
+ const b=$('.tabbar button.on');b&&b.scrollIntoView&&b.scrollIntoView({inline:'center',block:'nearest'});window.scrollTo(0,0);render[t]&&render[t]()}
+$$('.tabbar button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+const render={};const bind=()=>$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- Figure : valeur recouvrable contre valeur comptable ---------- */
+function barres(c,w=420,h=250){const max=Math.max(VC,c.vu,JV)*1.12,y=v=>h-34-(v/max)*(h-64);
+ const col=(x,v,color,l1,l2,dedans)=>`<rect x="${x}" y="${y(v)}" width="86" height="${h-34-y(v)}" rx="6" fill="${color}"/><text x="${x+43}" y="${dedans?y(v)+22:y(v)-8}" text-anchor="middle" font-size="16" font-weight="800" fill="#16202c">${nf(v,0)}</text><text x="${x+43}" y="${h-18}" text-anchor="middle" font-size="12" fill="#5c6b7b">${l1}</text><text x="${x+43}" y="${h-4}" text-anchor="middle" font-size="12" fill="#5c6b7b">${l2}</text>`;
+ return `<svg class="fig" viewBox="0 0 ${w} ${h}" role="img" aria-label="Valeur comptable ${nf(VC,0)}, valeur d’utilité ${nf(c.vu,0)}, juste valeur nette ${JV}">
+ ${col(40,VC,'#13296b','Valeur','comptable')}${col(167,c.vu,c.vu>=VC?'#0d8a7a':'#d64545','Valeur','d’utilité')}${col(294,JV,'#9aa8bd','Juste valeur','nette des coûts',1)}
+ <line x1="20" x2="${w-20}" y1="${y(VC)}" y2="${y(VC)}" stroke="#13296b" stroke-dasharray="6 5" stroke-width="1.5"/></svg>`}
+
+/* ---------- Accueil ---------- */
+render.home=()=>{const c=calc(BASE);$('#v-home').innerHTML=`
+<div class="card hero"><div><div class="eyebrow">Formation courte · ½ journée · niveau confirmé · présentiel AMF ou distance</div>
+<h2>Test de dépréciation (IAS 36) : lire une note annexe avec l’œil du régulateur</h2>
+<p>Le stagiaire ne regarde pas des diapositives : il fait varier les hypothèses d’un émetteur fictif, voit la marge disparaître, puis rédige les demandes à formuler.</p>
+<button class="btn pri" data-go="labo">Tester les hypothèses maintenant</button> <button class="btn" data-go="cas">Ouvrir le dossier</button></div>
+<div>${barres(c)}<p class="small mut" style="text-align:center">Lumera SA (fictive), UGT « Services numériques », M€</p></div></div>
+<div class="grid3">
+<div class="card"><div class="eyebrow">Comprendre</div><h3>Les règles utiles</h3><p class="small">Valeur recouvrable, ordre d’imputation, informations à fournir. Références aux paragraphes de la norme.</p><button class="btn" data-go="lecon">Lire</button></div>
+<div class="card"><div class="eyebrow">Pratiquer</div><h3>Le laboratoire</h3><p class="small">Taux d’actualisation, croissance terminale, flux : la valeur d’utilité se recalcule en direct.</p><button class="btn" data-go="labo">Manipuler</button></div>
+<div class="card"><div class="eyebrow">Valider</div><h3>Quiz et attestation</h3><p class="small">Cinq questions corrigées, score transmis à la plateforme (SCORM 1.2).</p><button class="btn" data-go="quiz">Répondre</button></div></div>`;bind()};
+
+/* ---------- Leçon ---------- */
+const LECON=[
+['Quand tester ?','Au moins une fois par an pour le goodwill, les incorporels à durée d’utilité indéterminée et ceux non encore mis en service ; sinon dès qu’il existe un indice de perte de valeur (IAS 36.9 et 36.10).','Indices typiques : capitalisation boursière sous l’actif net, hausse des taux, performance inférieure au budget.'],
+['Que compare-t-on ?','La valeur comptable à la valeur recouvrable, qui est la plus élevée de la juste valeur diminuée des coûts de sortie et de la valeur d’utilité (IAS 36.18).','Une seule des deux suffit à écarter la dépréciation si elle dépasse la valeur comptable.'],
+['Quels flux ?','Des flux de l’actif dans son état actuel : sans restructuration non engagée ni investissements qui améliorent la performance (IAS 36.44). Des prévisions de plus de cinq ans doivent être justifiées, comme un taux de croissance supérieur à la moyenne à long terme (IAS 36.33).','Un plan qui redresse fortement les marges mérite une question.'],
+['Quel taux ?','Un taux avant impôt reflétant la valeur temps et les risques propres à l’actif (IAS 36.55). Les flux sont avant impôt et hors financement (IAS 36.50), cohérents avec le taux.','Comparer le taux à celui de l’an passé et expliquer l’écart.'],
+['Où va la perte ?','D’abord sur le goodwill, puis sur les autres actifs de l’UGT au prorata, sans descendre sous leur valeur recouvrable propre (IAS 36.104 et 105). La perte sur goodwill n’est jamais reprise (IAS 36.124).','Le besoin en fonds de roulement relève d’autres normes.'],
+['Que publier ?','Hypothèses clés, période des prévisions, taux de croissance, taux d’actualisation ; pour chaque UGT significative. Si un changement raisonnablement possible d’une hypothèse conduit à déprécier : la marge, la valeur attribuée à l’hypothèse et la variation qui annule la marge (IAS 36.134).','C’est le point que le laboratoire rend concret.']];
+render.lecon=()=>{$('#v-lecon').innerHTML=`<div class="card"><h2>Six règles avant d’ouvrir le dossier</h2><p class="small mut">Synthèse pédagogique. Seul le texte de la norme en vigueur fait foi. L’IASB a proposé en mars 2024 de modifier IAS 36 (calcul de la valeur d’utilité) ; les travaux sont en cours, état à vérifier à la date de la session. En séance, le dossier est confronté aux recommandations de l’ESMA et de l’AMF alors en vigueur.</p></div><div class="grid2">${LECON.map((l,i)=>`<div class="card"><div class="eyebrow">${i+1}</div><h3>${l[0]}</h3><p class="small">${l[1]}</p><p class="small mut"><b>Œil du régulateur :</b> ${l[2]}</p></div>`).join('')}</div><button class="btn pri" data-go="labo">Passer au laboratoire</button>`;bind()};
+
+/* ---------- Laboratoire ---------- */
+let p={...BASE};
+render.labo=()=>{$('#v-labo').innerHTML=`<div class="card"><h2>Faites varier les hypothèses de Lumera SA</h2><p class="small">Valeur comptable de l’UGT : ${VC} M€ (goodwill ${AC.goodwill}, incorporels ${AC.incorp}, corporels ${AC.corp}, fonds de roulement ${AC.bfr}). La note annexe retient 10,0 % et 2,0 %.</p><p class="small mut">Flux avant impôt, hors financement (IAS 36.50), cohérents avec le taux avant impôt. Juste valeur nette des coûts de sortie : ${JV} M€, estimation fictive à partir de transactions comparables, lue dans le dossier de travail (la note ne la publie pas). Une croissance supérieure à la moyenne à long terme du secteur ou du pays doit être justifiée (IAS 36.33 c).</p></div>
+<div class="grid2"><div class="card">
+<label class="sl">Taux d’actualisation avant impôt <b id="o1"></b><input type="range" id="s1" min="8" max="13" step="0.1" value="${p.wacc}"></label>
+<label class="sl">Croissance au-delà de 5 ans <b id="o2"></b><input type="range" id="s2" min="0" max="3.5" step="0.1" value="${p.g}"></label>
+<label class="sl">Flux réalisés par rapport au plan <b id="o3"></b><input type="range" id="s3" min="80" max="110" step="1" value="${p.flux}"></label>
+<button class="btn" id="rz">Revenir aux hypothèses de l’émetteur</button> <button class="btn" id="st">Et +0,5 point de taux ?</button> <button class="btn" id="sv">Scénario sévère</button>
+<div id="ver"></div></div>
+<div class="card"><div id="fg"></div><div id="det"></div></div></div>
+<div class="card"><h3>Sensibilité de la marge (M€) : taux × croissance</h3><div class="tbl" id="sens"></div></div>`;
+ const maj=()=>{const c=calc(p);$('#o1').textContent=nf(p.wacc)+' %';$('#o2').textContent=nf(p.g)+' %';$('#o3').textContent=p.flux+' %';$('#fg').innerHTML=barres(c);
+  const plaf=JV>c.vu;
+  $('#ver').innerHTML=c.marge<0?`<div class="verdict b"><b>Dépréciation de ${me(c.perte)} M€.</b><br>${plaf?`Perte plafonnée par la juste valeur nette (${JV}), supérieure à la valeur d’utilité (${nf(c.vu)}).`:`Valeur recouvrable = valeur d’utilité (${nf(c.vu)}).`}<br>Goodwill : ${me(c.gw)} · Incorporels : ${me(c.inc)} · Corporels : ${me(c.cor)}${c.inc>0?'<br>Le goodwill est épuisé : le solde se répartit au prorata des autres actifs non courants.':''}</div>`:`<div class="verdict ${c.marge<20?'m':'g'}"><b>Pas de dépréciation.</b> Marge : ${me(c.marge)} M€. Avec la croissance et les flux affichés, elle disparaît à partir d’un taux d’environ ${nf(seuil(p),2)} %.</div>`;
+  $('#det').innerHTML=`<div class="tbl"><table class="c"><tr><th>M€</th>${[1,2,3,4,5].map(i=>`<th>A${i}</th>`).join('')}<th>Terminale</th></tr><tr><td>Flux</td>${c.flux.map(x=>`<td>${nf(x)}</td>`).join('')}<td>${nf(c.vt,0)}</td></tr><tr><td>Actualisé</td>${c.va.map(x=>`<td>${nf(x)}</td>`).join('')}<td>${nf(c.vavt,0)}</td></tr></table></div><p class="small mut">La valeur terminale représente ${nf(100*c.vavt/c.vu,0)} % de la valeur d’utilité.</p>`;
+  const W=[9,9.5,10,10.5,11],G=[1,1.5,2,2.5];
+  $('#sens').innerHTML=`<table class="c"><tr><th>Taux \\ g</th>${G.map(g=>`<th>${nf(g)} %</th>`).join('')}</tr>${W.map(w=>`<tr><td>${nf(w)} %</td>${G.map(g=>{const m=calc({wacc:w,g,flux:p.flux}).marge;return `<td style="background:${m<0?'#fde8e8':m<20?'#fff4e2':'#e3f6ef'}">${nf(m,Math.abs(m)<1?1:0)}</td>`}).join('')}</tr>`).join('')}</table>`};
+ $('#s1').oninput=e=>{p.wacc=+e.target.value;maj()};$('#s2').oninput=e=>{p.g=+e.target.value;maj()};$('#s3').oninput=e=>{p.flux=+e.target.value;maj()};
+ const set=()=>{$('#s1').value=p.wacc;$('#s2').value=p.g;$('#s3').value=p.flux;maj()};
+ $('#rz').onclick=()=>{p={...BASE};set()};$('#st').onclick=()=>{p={...BASE,wacc:10.5};set()};$('#sv').onclick=()=>{p={wacc:13,g:0,flux:80};set()};maj()};
+
+/* ---------- Dossier ---------- */
+const NOTE=[
+['« Le goodwill de l’UGT Services numériques a fait l’objet d’un test ; aucune dépréciation n’est constatée. »',false,'Rien à redire sur la phrase : c’est le résultat. Ce sont les informations qui l’accompagnent qu’il faut examiner.'],
+['« La valeur d’utilité repose sur les flux du plan à cinq ans, qui intègrent les gains d’une réorganisation envisagée pour l’an 2. »',true,'Une réorganisation non engagée et ses gains ne peuvent pas figurer dans les flux (IAS 36.44 et 36.46).'],
+['« Le taux d’actualisation retenu est approprié au secteur. »',true,'Le taux doit être chiffré : la valeur retenue pour chaque UGT significative (IAS 36.134 d).'],
+['« La croissance à long terme est de 2,0 %. »',false,'Le taux est donné. On peut demander sa justification au regard du marché, mais l’information est chiffrée.'],
+['« Aucun changement raisonnablement possible des hypothèses ne conduirait à une dépréciation. »',true,'Faux au vu du calcul : +0,5 point de taux supprime la marge. L’émetteur doit publier la marge et la valeur qui l’annule (IAS 36.134 f).']];
+let sel=new Set(),verif=false;
+render.cas=()=>{const c=calc(BASE);$('#v-cas').innerHTML=`<div class="card"><h2>Le dossier : la note annexe de Lumera SA</h2><p>Vous êtes chargé de dossier. Marge calculée avec les hypothèses de l’émetteur : <b>${nf(c.marge)} M€</b> sur ${VC}. <b>Touchez les phrases qui appellent une demande à l’émetteur.</b></p>
+${NOTE.map((n,i)=>`<button class="ch ${verif?(n[1]?'ok':sel.has(i)?'ko':''):''}" data-n="${i}" aria-pressed="${sel.has(i)}">${sel.has(i)?'☑':'☐'} ${n[0]}${verif?`<br><span class="small mut">${n[1]?(sel.has(i)?'Bien vu. ':'À relever. '):(sel.has(i)?'Pas nécessaire. ':'Correct. ')}${n[2]}</span>`:''}</button>`).join('')}
+<button class="btn pri" id="vf">${verif?'Recommencer':'Corriger'}</button> <button class="btn" data-go="labo">Revoir les chiffres</button>
+${verif?`<div class="verdict ${NOTE.every((n,i)=>n[1]===sel.has(i))?'g':'m'}">${NOTE.filter((n,i)=>n[1]&&sel.has(i)).length} demande(s) justifiée(s) sur 3${[...sel].some(i=>!NOTE[i][1])?', avec des demandes inutiles':''}.</div>`:''}</div>`;
+ $$('[data-n]').forEach(b=>b.onclick=()=>{if(verif)return;const i=+b.dataset.n;sel.has(i)?sel.delete(i):sel.add(i);render.cas()});
+ $('#vf').onclick=()=>{if(verif){sel.clear();verif=false}else verif=true;render.cas()};bind()};
+
+/* ---------- Quiz ---------- */
+const Q=[
+['La valeur recouvrable est :',['La plus faible de la valeur d’utilité et de la juste valeur nette','La plus élevée de la valeur d’utilité et de la juste valeur nette','La valeur d’utilité uniquement'],1,'IAS 36.18.'],
+['Une perte de valeur sur une UGT s’impute :',['D’abord sur le goodwill','Au prorata sur tous les actifs, goodwill compris','D’abord sur les corporels'],0,'IAS 36.104.'],
+['La dépréciation du goodwill peut-elle être reprise ?',['Oui si les flux s’améliorent','Non, jamais','Oui dans l’année seulement'],1,'IAS 36.124.'],
+['Dans les flux de la valeur d’utilité, une restructuration non engagée :',['Est exclue','Est incluse si elle est probable','Est incluse pour moitié'],0,'IAS 36.44.'],
+['Quand un changement raisonnablement possible d’une hypothèse conduirait à déprécier, l’émetteur publie :',['Rien tant que le test passe','La marge, la valeur de l’hypothèse et la variation qui annule la marge','Seulement le taux d’impôt'],1,'IAS 36.134 f.']];
+let ans=[],fini=false;
+render.quiz=()=>{const bon=ans.filter((a,i)=>a===Q[i][2]).length,score=Math.round(100*bon/Q.length);
+ $('#v-quiz').innerHTML=`<div class="card"><h2>Quiz : cinq questions</h2><p class="small mut">Seuil de réussite : 60 %. Sur la plateforme de l’AMF, le score et le statut remontent par SCORM 1.2.</p></div>
+${Q.map((q,i)=>`<div class="card"><h3>${i+1}. ${q[0]}</h3>${q[1].map((t,j)=>`<button class="ch ${ans[i]!=null&&j===q[2]?'ok':ans[i]===j?'ko':''}" data-q="${i}" data-a="${j}" ${ans[i]!=null?'disabled':''}>${t}</button>`).join('')}${ans[i]!=null?`<p class="small mut">${ans[i]===q[2]?'Exact. ':'Non. '}${q[3]}</p>`:''}</div>`).join('')}
+${fini?`<div class="card"><div class="eyebrow">Fin de module</div><h3>${score>=60?'Module réussi':'À revoir'} : ${bon} sur 5 (${score} %)</h3><p class="small">L’attestation de fin de formation est remise par Kalimba sous format électronique après la session. ${API?'Résultat enregistré sur la plateforme.':'Hors plateforme : rien n’est envoyé ni conservé.'}</p><button class="btn" id="re">Recommencer le quiz</button></div>`:''}`;
+ $$('[data-q]').forEach(b=>b.onclick=()=>{ans[+b.dataset.q]=+b.dataset.a;const n=Q.filter((q,i)=>ans[i]!=null).length;const y=window.scrollY;if(n===Q.length&&!fini){fini=true;scorm(Math.round(100*ans.filter((a,i)=>a===Q[i][2]).length/Q.length))}render.quiz();window.scrollTo(0,y)});
+ const re=$('#re');if(re)re.onclick=()=>{ans=[];fini=false;render.quiz();window.scrollTo(0,0)}};
+
+/* ---------- Obligations ---------- */
+let o={c:3,n:7,y:3.5};
+const prix=(c,n,y)=>{let s=0,d=0,cx=0;for(let t=1;t<=n;t++){const f=(t===n?100+c:c)/Math.pow(1+y/100,t);s+=f;d+=t*f;cx+=t*(t+1)*f}const mac=d/s,u=1+y/100;return{p:s,mac,mod:mac/u,conv:cx/(s*u*u)}};
+render.oblig=()=>{$('#v-oblig').innerHTML=`<div class="card"><div class="eyebrow">Lot 1 · finance de marché · extrait</div><h2>Une hausse des taux, quel effet sur un fonds obligataire ?</h2><p class="small">Obligation fictive à coupon annuel, remboursée à 100.</p></div>
+<div class="grid2"><div class="card">
+<label class="sl">Coupon <b id="a1"></b><input type="range" id="t1" min="0" max="8" step="0.25" value="${o.c}"></label>
+<label class="sl">Maturité <b id="a2"></b><input type="range" id="t2" min="1" max="30" step="1" value="${o.n}"></label>
+<label class="sl">Taux de rendement <b id="a3"></b><input type="range" id="t3" min="0" max="10" step="0.1" value="${o.y}"></label></div>
+<div class="card"><div class="kpis" id="kp"></div><div id="ch"></div></div></div>`;
+ const maj=()=>{const r=prix(o.c,o.n,o.y),r2=prix(o.c,o.n,o.y+1),ex=100*(r2.p/r.p-1),a=-r.mod,b=a+50*r.conv*0.0001*1;
+  $('#a1').textContent=nf(o.c,2)+' %';$('#a2').textContent=o.n+' an'+(o.n>1?'s':'');$('#a3').textContent=nf(o.y)+' %';
+  $('#kp').innerHTML=[['Prix',nf(r.p,2)],['Duration de Macaulay',nf(r.mac,2)+' ans'],['Sensibilité (duration modifiée)',nf(r.mod,2)],['Convexité',nf(r.conv,1)]].map(k=>`<div class="kpi"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+  const approx2=-r.mod*1+0.5*r.conv*0.01;
+  $('#ch').innerHTML=`<div class="verdict m"><b>Taux +1 point : prix ${nf(ex,2)} %</b><br>Estimation par la sensibilité seule : ${nf(a,2)} %. Avec la convexité : ${nf(approx2,2)} %.</div><p class="small mut">Question posée en séance : que dit cet écart d’un test de résistance fondé sur la seule duration ?</p>`};
+ $('#t1').oninput=e=>{o.c=+e.target.value;maj()};$('#t2').oninput=e=>{o.n=+e.target.value;maj()};$('#t3').oninput=e=>{o.y=+e.target.value;maj()};maj()};
+
+/* ---------- Programme ---------- */
+render.prog=()=>{const A=[['0 h 00','Positionnement : trois questions, attentes des directions représentées','15 min'],['0 h 15','Les six règles utiles d’IAS 36, avec questions flash','45 min'],['1 h 00','Laboratoire en binômes : faire varier les hypothèses, trouver le point de bascule','50 min'],['1 h 50','Pause','10 min'],['2 h 00','Le dossier : rédiger en groupe les demandes à l’émetteur, puis confrontation','60 min'],['3 h 00','Quiz, évaluation à chaud, ressources pour aller plus loin','30 min']];
+ $('#v-prog').innerHTML=`<div class="card"><h2>Programme de la demi-journée (3 h 30)</h2><p class="small"><b>Public :</b> auditeurs, financiers, juristes et inspecteurs connaissant les états financiers. <b>Objectifs :</b> expliquer le test, repérer une hypothèse fragile, formuler une demande précise sur une note annexe. 12 personnes maximum.</p>${A.map(a=>`<div class="agenda"><time>${a[0]}</time><div>${a[1]}</div><em>${a[2]}</em></div>`).join('')}</div>
+<div class="grid3"><div class="card"><h3>Avant (15 min)</h3><p class="small">Capsule vidéo de 2 à 3 minutes et fiche des six règles, en classe inversée.</p></div><div class="card"><h3>Pendant</h3><p class="small">Ce module, projeté ou sur poste, animé par un intervenant praticien.</p></div><div class="card"><h3>Après</h3><p class="small">Évaluation à froid à trois mois, mise à jour des supports si la norme évolue.</p></div></div><div class="card"><h3>Version niveau débutant</h3><p class="small">Mêmes six séquences, pour des participants qui découvrent le test : règles expliquées pas à pas sur un bilan simplifié, laboratoire guidé avec un seul curseur à la fois, dossier corrigé collectivement, quiz sur les notions de base.</p></div>`};
+
+/* ---------- Exigences ---------- */
+const EX=[['Format court, demi-journée (CCP 7.1.1)','prog'],['Exemples et cas pratiques (7.1.1)','cas'],['Contexte du régulateur, approche par les risques (7.2, 7.3)','cas'],['Mise en situation et quiz (7.1.1)','quiz'],['Norme IFRS / IAS ciblée, test de dépréciation (7.3.3)','lecon'],['Finance de marché, taux et obligations (7.2.3)','oblig'],['Contenu numérique importable, SCORM 1.2 (7.1.1, 7.1.5)','quiz'],['Évaluation à chaud et à froid (7.1.1)','prog'],['Mise à jour des contenus (8.4)','prog'],['Niveaux débutant et confirmé (7.1.1)','prog']];
+render.exig=()=>{$('#v-exig').innerHTML=`<div class="card"><h2>Où trouver chaque exigence</h2>${EX.map(e=>`<button class="ch" data-go="${e[1]}">${e[0]} →</button>`).join('')}<p class="small mut">Le module montre la méthode. Les programmes sont ajustés avec l’AMF à chaque commande.</p></div>`;bind()};
+
+render.home();
+
+/* ---------- Récit d’ouverture ---------- */
+(function intro(){const box=$('#intro');if(/[?&]nointro/.test(location.search)||API){box.remove();return}
+ const T=(x,y,s,w,t,f='#16202c',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="${w}" fill="${f}">${t}</text>`;
+ const note=(mark)=>`<rect x="30" y="14" width="340" height="256" rx="12" fill="#fff" stroke="#c9d3e1" stroke-width="2"/>${T(200,46,16,800,'Note annexe · Lumera SA')}<line x1="54" x2="346" y1="60" y2="60" stroke="#c9d3e1"/>${T(54,86,13,600,'Goodwill : UGT Services numériques',  '#334155','start')}${T(54,110,13,400,'Flux du plan à 5 ans, réorganisation comprise','#334155','start')}${T(54,134,13,400,'Taux « approprié au secteur »','#334155','start')}<rect x="48" y="148" width="304" height="58" rx="8" fill="${mark?'#fde8e8':'#eef2fa'}" stroke="${mark?'#d64545':'#13296b'}"/>${T(200,172,14,700,'« Aucun changement raisonnable')}${T(200,193,14,700,'ne conduirait à déprécier. »')}${T(54,232,13,400,'Croissance à long terme : 2,0 %','#334155','start')}${T(54,256,13,400,'Aucune dépréciation constatée','#334155','start')}`;
+ const S=[
+ {t:'À l’AMF, des experts lisent les comptes des émetteurs. Il leur faut des formations courtes et concrètes.',v:`<g class="fade">${[['Auditeurs','#13296b'],['Financiers','#0d8a7a'],['Juristes','#6d4bb3'],['Inspecteurs','#b35a12']].map((m,i)=>{const x=20+(i%2)*186,y=18+Math.floor(i/2)*116;return `<rect x="${x}" y="${y}" width="174" height="104" rx="14" fill="${m[1]}"/><circle cx="${x+87}" cy="${y+34}" r="15" fill="#fff"/><path d="M${x+62} ${y+74}q25-44 50 0z" fill="#fff"/>${T(x+87,y+94,15,800,m[0],'#fff')}`}).join('')}${T(200,274,17,800,'Des demi-journées, au niveau d’experts')}</g>`},
+ {t:'Le problème : une note annexe affirme que le goodwill ne risque rien. Sur une diapositive, personne ne peut le vérifier.',v:`<g class="fade">${note(false)}${T(200,292,15,800,'Vrai ou faux ?','#b22c2c')}</g>`},
+ {t:'Dans notre module, le stagiaire ajoute un demi-point au taux d’actualisation : la marge disparaît.',v:`<g class="fade">${(()=>{const a=calc(BASE),b=calc({...BASE,wacc:10.5});const y=v=>250-v*0.5;return `<rect x="50" y="${y(VC)}" width="90" height="${250-y(VC)}" rx="6" fill="#13296b"/>${T(95,y(VC)-8,16,800,nf(VC,0))}${T(95,272,13,600,'comptable')}<rect x="165" y="${y(a.vu)}" width="90" height="${250-y(a.vu)}" rx="6" fill="#0d8a7a"/>${T(210,y(a.vu)-8,16,800,nf(a.vu,0))}${T(210,272,13,600,'à 10,0 %')}<rect x="280" y="${y(b.vu)}" width="90" height="${250-y(b.vu)}" rx="6" fill="#d64545"/>${T(325,y(b.vu)-8,16,800,nf(b.vu,1))}${T(325,272,13,600,'à 10,5 %')}<line x1="30" x2="390" y1="${y(VC)}" y2="${y(VC)}" stroke="#13296b" stroke-dasharray="6 5"/>`})()}${T(200,300,13,400,'Valeur d’utilité contre valeur comptable, M€','#5c6b7b')}</g>`},
+ {t:'Il sait alors quoi demander à l’émetteur. À vous : bougez les curseurs, lisez le dossier, passez le quiz.',v:`<g class="fade">${note(true)}${T(200,292,15,800,'Demande : publier la marge et le point de bascule','#0b7a5d')}</g>`}];
+ function show(i){$('#stage').innerHTML=`<svg viewBox="0 0 400 310">${S[i].v}</svg>`;$('#icap').textContent=S[i].t;nav&&nav.at(i);setTimeout(()=>nav&&nav.i===i&&nav.done(),700)}
+ let nav=null;const close=()=>{nav.destroy();box.classList.add('off');setTimeout(()=>box.remove(),400)};
+ nav=StepNav({mount:$('#inav'),count:S.length,theme:'light',accent:'#13296b',skipButton:true,lastLabel:'Ouvrir le module',text:i=>S[i].t,go:show,finish:close,skip:close});show(0);})();
+})();
+</script>
+</body>
+</html>

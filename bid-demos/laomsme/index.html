@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>MSME Digital Diagnosis, Lao PDR | Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;min-height:180px;background:linear-gradient(180deg,#fff,#f8fafc)}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+/* survey phone */
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:start;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+/* kit features: multiple-choice tiles, children's version, blocks / sites view */
+.opt .ic{font-size:22px;margin-inline-end:10px;vertical-align:-3px}
+.opts.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts.tiles .opt{text-align:center;padding:10px 8px}.opts.tiles .ic{display:block;font-size:30px;margin:0 0 4px}
+.phone.kid .qhead{font-size:22px}.phone.kid .opt{font-size:17px;min-height:56px;border-radius:16px}.phone.kid .opts.tiles .ic{font-size:38px}
+.sech{margin:18px 4px 8px}
+.fixes{margin:6px 0 0;padding-left:22px}.fixes li{margin:0 0 10px}.fixes .pill{margin-left:4px}
+.audit{list-style:none;margin:6px 0;padding:0}.audit li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #f0f2f5;font-size:14px}.audit li>span{font-weight:800;width:16px;flex:none}.audit li.ok>span{color:#11a37f}.audit li.no>span{color:#d64545}
+.ulist{display:flex;flex-direction:column;gap:6px}
+.urow{display:grid;grid-template-columns:28px 1fr 90px;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit;min-height:48px}
+.urow.on{border-color:var(--acc);background:#eef5fe}.urow .ur{font-weight:800;color:var(--mut)}.urow .un{display:flex;flex-direction:column;gap:2px;min-width:0}
+.urow .ub{height:8px;background:#eef1f5;border-radius:6px;overflow:hidden}.urow .ub i{display:block;height:100%;background:#e8833a}
+#v-units .kpis.two{margin:10px 0}
+.pt text.pn{font-size:12px;font-weight:800;fill:#fff;stroke:none;paint-order:normal}
+.plist{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 16px}
+.plist li{display:flex;gap:8px;align-items:baseline;font-size:13.5px}.plist li>b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:11.5px;display:grid;place-items:center}
+.plist li>span{flex:1;min-width:0}.plist li>span .mut{display:block;font-size:12px}.plist em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--bad);border-radius:99px;padding:1px 7px;flex:none}
+.plan{margin:6px 0;padding-left:20px}.plan li{margin:0 0 8px}.plan li b{display:block}.plan li.mut b{color:var(--mut)}
+.consent{margin:10px 0}.consent .opt{width:100%;font-size:14px}.sg{padding-left:18px;margin:6px 0}.sg li{margin-bottom:5px}
+.vb .opts.tiles{grid-template-columns:repeat(3,1fr)}.vb .opt b{color:var(--acc)}
+.heat{display:grid;gap:4px;align-items:stretch;margin:10px 0}.heat>b{font-size:12px;text-align:center;align-self:end;color:var(--mut)}
+.heat .hl{font-size:13px;font-weight:600;align-self:center;min-width:0}.heat .hl i{display:block;font-style:normal;font-weight:400;font-size:11.5px}
+.heat .hc{border-radius:8px;padding:8px 4px;text-align:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;background:#eef5fe}.heat .hc i{display:block;font-style:normal;font-weight:500;font-size:11px;color:#41556b}
+.heat .hc.thin{background:#fff3e0}
+.heat>b,.heat .hc{min-width:0;overflow-wrap:anywhere}.heat .hl{min-width:0}
+@media (max-width:380px){.heat{gap:3px}.heat>b{font-size:10px;letter-spacing:-.2px;overflow-wrap:normal}.heat .hc{font-size:12.5px;padding:6px 2px}.heat .hc i{font-size:10px}.heat .hl{font-size:12px}}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.cmpgrid .card{margin:0}
+.kv{list-style:none;margin:6px 0 0;padding:0}.kv li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f0f2f5;font-size:13px}.kv li span{color:var(--mut)}.kv li b{text-align:right}
+.hhgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:4px;margin:8px 0}.hht{display:inline-grid;place-items:center;height:22px;border-radius:5px;background:#e9eef4;font-size:12px;color:#fff;font-style:normal}
+.legend .hht{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}.hht.ol{background:var(--acc)}.hht.dk{background:var(--acc2)}.hht.pp{background:#7a8fd6}.hht.hb{background:var(--warn)}.hht.no{background:#e1e6ec}
+.chart.hist .tt{font-size:11px}
+@media (max-width:560px){.slide{aspect-ratio:auto}.tbl table.hb{min-width:0}.quad .pt circle{r:17}.pt text.pn{font-size:19px}.chart.hist .tt{font-size:11px}.vb .opts.tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.urow{grid-template-columns:24px 1fr}.urow .ub{grid-column:2}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+</style>
+<style>
+.tbl{max-height:none}
+.kpis.four{grid-template-columns:repeat(4,1fr)}
+#intro{display:flex;flex-direction:column}#ititle{flex:none;margin:14px auto 6px}
+#iscene{flex:1;min-height:0;overflow:auto;display:flex;padding:6px 14px}
+.icard{flex:none;margin:8px auto 16px}
+.ic{margin:auto;width:100%;max-width:640px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:0 10px 30px rgba(16,24,40,.08);animation:fi .35s}
+.icq{font-size:22px;font-weight:800;line-height:1.25;margin-bottom:12px}.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box{border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;padding:10px;font-size:14px}.box b{display:block}
+.ih{font-weight:800;font-size:18px;line-height:1.25;margin-bottom:4px}.ih i{font-size:11.5px;font-weight:600;color:var(--mut)}.ih2{font-weight:700;margin-top:8px}.ic ul{margin:4px 0 0;padding-left:18px}
+.ic ul.chk{list-style:none;padding:0;margin-top:8px;font-size:14px}.chk li{padding:2px 0}.chk .y{color:#0b7a5d}.chk .n{color:#b22c2c}
+.qa{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.qa small{display:block;color:var(--mut);font-size:12px}.qa b{color:var(--acc)}
+.ib{display:grid;grid-template-columns:1fr 34px;gap:2px 8px;margin:7px 0;font-size:13.5px;align-items:center}.ib span{grid-column:1/-1;line-height:1.2}.ib em{height:12px;border-radius:5px}.ib b{text-align:right}.ib.me span{font-weight:800}
+.it{min-width:0;width:100%;font-size:13px}.it th{position:static}.it tr.me td{background:#fff7e6}
+.idl{margin:0;font-size:14px}.idl dt{font-weight:700;font-size:12px;color:var(--mut);margin-top:6px}.idl dd{margin:0}
+.dec{display:grid;grid-template-columns:1fr 1fr;gap:10px}.d{border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}.dh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.dh .pill{white-space:nowrap}.d dl{display:grid;grid-template-columns:92px 1fr;gap:3px 8px;margin:8px 0 0;font-size:13px}.d dt{color:var(--mut)}.d dd{margin:0}
+.br{grid-template-columns:minmax(0,1.5fr) minmax(60px,1fr) 100px}tr.thin td{color:#8d99a8}.pbody ul.steps{padding-left:18px}.pbody ul.steps li{margin-bottom:4px}
+@media (max-width:420px){.snav .sn-au{display:none}#v-provinces table{font-size:11px}#v-provinces td,#v-provinces th{padding:5px 2px}#v-provinces .card{padding:14px 10px}}
+@media (max-width:560px){.two2,.dec{grid-template-columns:1fr}.icq{font-size:19px}th.o,td.o{display:none}#icap{font-size:15px;line-height:1.4}.icard{padding:12px 14px}}
+@media (max-height:500px) and (orientation:landscape){#intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#ititle{grid-column:1/-1;margin:8px auto 2px}.icard{align-self:center;margin:6px 10px;width:auto;padding:10px}#icap{font-size:14px;min-height:0}.ic{padding:8px 12px;font-size:13px}.ih{font-size:15px}.icq{font-size:17px}.ic ul.chk{font-size:12.5px;margin-top:4px}.chk li{padding:0}.ib{margin:3px 0}.it{font-size:12px}.it td,.it th{padding:2px 6px}.qa{padding:4px 0;font-size:13px}.snav .sn-au{display:none}.snav{gap:5px}.snav button{padding:0 9px}}
+.reqs{display:grid;gap:6px}.req{display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:46px}.req:hover{border-color:var(--acc)}.req b{color:var(--acc);white-space:nowrap}
+.segcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sc{border:1px solid var(--line);border-top:6px solid var(--c);background:#fff;border-radius:12px;padding:10px;text-align:left;cursor:pointer}.sc b{display:block;font-size:26px}.sc span{display:block;font-weight:700;line-height:1.25}.sc i{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:4px}.sc.on{outline:3px solid var(--c);outline-offset:-1px}
+.needs{margin:0}.needs dt{font-weight:700;font-size:13px;margin-top:8px}.needs dd{margin:0}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px;margin-bottom:8px}.rules{margin-bottom:0}
+.pair{margin-bottom:8px}.pair .br{padding:2px 0}
+.mx{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(var(--n),minmax(0,1fr));gap:4px;align-items:center;margin:10px 0}.mh{font-size:11.5px;text-align:center;align-self:end;overflow-wrap:anywhere}.mf{font-size:13px;font-weight:600;line-height:1.25}
+.mc{height:38px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-weight:800;min-width:0;padding:0}.mc.v1{background:#bcd4f5}.mc.v2{background:#2a7de1;color:#fff;border-color:#2a7de1}
+.phone [lang=lo],button[lang=lo]{font-family:"Noto Sans Lao","Phetsarath OT","Leelawadee UI","Lao Sangam MN",sans-serif}
+@media (max-width:860px){.br{grid-template-columns:minmax(0,1.3fr) minmax(40px,.7fr) 92px}.kpis.four,.segcards{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.mx{grid-template-columns:repeat(var(--n),minmax(0,1fr))}.mx>b:first-child{display:none}.mf{grid-column:1/-1;margin-top:6px}.mh{font-size:9.5px}table{min-width:0;font-size:12px}.sv>div:nth-child(2){order:-1}td,th{padding:5px 4px}}
+</style></head><body>
+<div id="intro" role="dialog" aria-label="Introduction"><div id="ititle">For Expertise France · LEAP IMPACT · Lao PDR</div><div id="iscene"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+  <div class="brand"><b>MSME Digital Diagnosis · Lao PDR</b><small>Built for Expertise France (LEAP IMPACT) by Kalimba</small></div><div class="sp"></div>
+  <span class="sample" title="Every enterprise and score here is generated for illustration. None is a finding.">Sample data</span></header>
+ <nav class="tabbar" aria-label="Sections">
+  <button data-tab="home" class="on">Overview</button>
+  <button data-tab="survey"><span>1</span>Survey</button>
+  <button data-tab="segments"><span>2</span>Segments</button>
+  <button data-tab="provinces"><span>3</span>Provinces</button>
+  <button data-tab="women"><span>4</span>Women-led</button>
+  <button data-tab="inst"><span>5</span>Institutions</button>
+  <button data-tab="region"><span>6</span>Region and EU</button>
+  <button data-tab="roadmap"><span>7</span>Roadmap</button>
+ </nav>
+ <main class="views">
+  <section class="view on" id="v-home"></section><section class="view" id="v-survey"></section><section class="view" id="v-segments"></section>
+  <section class="view" id="v-provinces"></section><section class="view" id="v-women"></section><section class="view" id="v-inst"></section><section class="view" id="v-region"></section><section class="view" id="v-roadmap"></section>
+ </main>
+</div>
+<noscript><p style="padding:24px;font:16px system-ui">This demonstration runs in the browser and needs JavaScript. Screenshots of every screen are in our proposal.</p></noscript>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>/* MSME Digital Diagnosis (Lao PDR). Sample data generated in the page; every score, segment, ranking
+   and overlap on screen is computed live from it. */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pct=x=>Math.round(x*100)+'%';
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+
+const PROV=[['Vientiane Capital','ນະຄອນຫຼວງວຽງຈັນ'],['Luang Prabang','ຫຼວງພະບາງ'],['Savannakhet','ສະຫວັນນະເຂດ'],['Champasak','ຈຳປາສັກ'],['Oudomxay','ອຸດົມໄຊ'],['Khammouane','ຄຳມ່ວນ']];
+const SECT=[['Agro-processing and agritech','ປຸງແຕ່ງກະສິກຳ'],['Renewable energy','ພະລັງງານທົດແທນ'],['Tourism','ທ່ອງທ່ຽວ'],['Handicraft','ຫັດຖະກຳ'],['Textile','ແຜ່ນແພ ແລະ ຕັດຫຍິບ'],['Trade and services','ການຄ້າ ແລະ ບໍລິການ']];
+const SIZE=[['1-5 people','1–5 ຄົນ'],['6-19 people','6–19 ຄົນ'],['20-99 people','20–99 ຄົນ']];
+const USE=[['social','Talking to customers on social media','ຕິດຕໍ່ລູກຄ້າທາງໂຊຊຽວມີເດຍ',10],['epay','Taking QR or mobile payments','ຮັບຊຳລະຜ່ານ QR ຫຼື ມືຖື',20],['books','Keeping accounts in an app or software','ບັນທຶກບັນຊີດ້ວຍແອັບ',20],['stock','Managing stock','ຄຸ້ມຄອງສິນຄ້າໃນສາງ',15],['crm','Keeping customer records','ເກັບຂໍ້ມູນລູກຄ້າ',15],['online','Selling online','ຂາຍອອນລາຍ',20]];
+const GOAL=[['Keep it stable','ຮັກສາໃຫ້ໝັ້ນຄົງ'],['Grow','ຂະຫຍາຍກິດຈະການ'],['Export','ສົ່ງອອກ']];
+const BAR=[['Cost of tools and data','ຄ່າໃຊ້ຈ່າຍ'],['Lack of skills','ຂາດທັກສະ'],['Poor connection','ອິນເຕີເນັດບໍ່ດີ'],['Not knowing where to start','ບໍ່ຮູ້ຈະເລີ່ມແນວໃດ'],['Lack of trust','ບໍ່ໄວ້ໃຈ'],['Access to finance','ເຂົ້າເຖິງເງິນທຶນຍາກ']];
+const SEG=[
+ {k:'micro',n:'Informal microbusinesses',c:'#8b6fd0',path:'Formalise while digitalising',
+  needs:{'Digitalisation':'QR payments and simple sales records on the phone','Skills':'Short practical sessions in Lao, close to the market or village','Finance':'Small vouchers for first tools; steps toward a bank or e-money account','Market access':'Listing on social commerce; e-commerce registration when ready','Technical assistance':'Guided registration with the district office','Business development':'Basic bookkeeping and pricing'},
+  std:'A QR payment set up and used within two weeks; registration steps explained in writing'},
+ {k:'prod',n:'Productivity-seeking MSMEs',c:'#2a7de1',path:'Run the business digitally',
+  needs:{'Digitalisation':'Bookkeeping and stock tools that work on a phone and offline','Skills':'Coaching on records, stock and cash flow','Finance':'Co-paid voucher for software and setup','Market access':'Verified online listing; delivery and payment links','Technical assistance':'Provider-matched installation with follow-up visits','Business development':'Cost and productivity review'},
+  std:'Tool installed, staff trained, records kept for 8 weeks and checked'},
+ {k:'grow',n:'Growth-oriented firms',c:'#11a37f',path:'Sell further, prove origin',
+  needs:{'Digitalisation':'Customer management, e-commerce and traceability','Skills':'Digital marketing, export documentation','Finance':'Matching grant and lender introductions backed by digital records','Market access':'ASEAN and EU buyer standards; business links under Global Gateway','Technical assistance':'Traceability and quality-system set-up','Business development':'Growth and export plan'},
+  std:'Traceable batch records from supplier to buyer; online orders with delivery tracking'},
+ {k:'innov',n:'Innovation-driven firms and start-ups',c:'#e8833a',path:'From validation to investment',
+  needs:{'Digitalisation':'Cloud services, data protection, product development','Skills':'Product, team and investor readiness','Finance':'Pre-seed support and investor introductions','Market access':'Pilots with larger firms and public buyers; regional programmes','Technical assistance':'Mentoring through the planned MSME and Start-up Innovation Centre','Business development':'Market validation before scale'},
+  std:'Validation plan with named test customers; investment-readiness check'}];
+const S={tP:30,tI:45,w:{need:35,ready:20,serv:20,fit:25},sector:-1,lang:0,q:0,ans:{use:[]},me:null,seg:1};
+
+/* ---------- sample enterprises ---------- */
+const R=rng(2027);
+const pickW=a=>{let u=R()*a.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){u-=a[i];if(u<0)return i}return a.length-1};
+function make(){
+  const prov=pickW([38,15,17,13,9,8]);
+  const sect=pickW([[18,6,8,10,12,46],[20,5,30,20,9,16],[38,8,9,7,10,28],[34,6,18,9,13,20],[34,6,14,16,10,20],[30,14,8,10,8,30]][prov]);
+  const size=pickW([62,28,10]);
+  const reg=R()<[.28,.78,.95][size]+(prov===0?.08:-.03);
+  const woman=R()<([.3,.38,.45,.66,.72,.48][sect]);
+  const base=(prov===0?.12:prov===4?-.09:0)+[0,.12,.2][size]+(reg?.08:-.05)+[0,.05,.1,-.04,-.02,.03][sect]-(woman?.04:0);
+  const use={};const P={social:.72,epay:.42,books:.14,stock:.1,crm:.12,online:.2};
+  for(const k in P)use[k]=R()<Math.max(.02,Math.min(.95,P[k]+base*(k==='social'?.6:1)));
+  const goal=pickW(size===0?[55,40,5]:size===1?[28,57,15]:[15,55,30]);
+  const innov=R()<(size===0?.07:.16)+(sect===1?.15:0);
+  const w=woman?1:0;
+  const bar=pickW([22,22,prov===0?5:18,16,8,14+w*10+(size===0?6:0)]);
+  return{prov,sect,size,reg,woman,use,goal,innov,bar}
+}
+const firms=Array.from({length:420},make);
+const maturity=f=>USE.reduce((a,u)=>a+(f.use[u[0]]?u[3]:0),0);
+const level=m=>m<10?'Offline':m<30?'Communicating':m<60?'Transacting':m<80?'Managing':'Integrated';
+function segOf(f){const m=maturity(f);
+  if(f.innov&&m>=S.tI)return 3;
+  if(!f.reg&&f.size===0&&m<S.tP)return 0;
+  if(f.reg&&f.size>0&&f.goal>0)return 2;
+  return 1;}
+const why=(f,L)=>{const m=maturity(f),g=segOf(f);
+  if(g===3)return[`New product or method, and a digital score of ${m} (threshold ${S.tI}).`,`ມີຜະລິດຕະພັນ ຫຼື ວິທີການໃໝ່ ແລະ ຄະແນນດິຈິຕອນ ${m} (ເກນ ${S.tI}).`][L];
+  if(g===0)return[`Not registered, 1-5 people and a digital score of ${m} (below ${S.tP}).`,`ຍັງບໍ່ໄດ້ຂຶ້ນທະບຽນ, ມີຄົນເຮັດວຽກ 1–5 ຄົນ ແລະ ຄະແນນດິຈິຕອນ ${m} (ຕ່ຳກວ່າ ${S.tP}).`][L];
+  if(g===2)return['Registered, 6 or more people, and aims to grow or export.','ຂຶ້ນທະບຽນແລ້ວ, ມີຄົນເຮັດວຽກ 6 ຄົນຂຶ້ນໄປ ແລະ ຕ້ອງການຂະຫຍາຍ ຫຼື ສົ່ງອອກ.'][L];
+  if(f.reg)return['A registered business whose main gain is running better with digital tools.','ທຸລະກິດຂຶ້ນທະບຽນແລ້ວ; ປະໂຫຍດຫຼັກແມ່ນການບໍລິຫານໃຫ້ດີຂຶ້ນດ້ວຍເຄື່ອງມືດິຈິຕອນ.'][L];
+  if(f.size>0)return['Not registered yet, but with 6 or more people: the need is to run the business better and to register.','ຍັງບໍ່ໄດ້ຂຶ້ນທະບຽນ ແຕ່ມີຄົນເຮັດວຽກ 6 ຄົນຂຶ້ນໄປ: ຕ້ອງບໍລິຫານໃຫ້ດີຂຶ້ນ ແລະ ຂຶ້ນທະບຽນ.'][L];
+  return[`Not registered, but a digital score of ${m} (${S.tP} or more) shows it is ready to use tools.`,`ຍັງບໍ່ໄດ້ຂຶ້ນທະບຽນ ແຕ່ຄະແນນດິຈິຕອນ ${m} (${S.tP} ຂຶ້ນໄປ) ສະແດງວ່າພ້ອມໃຊ້ເຄື່ອງມື.`][L];};
+
+/* ---------- first step: built from the answers, not from the profile alone ---------- */
+const DO={epay:['Set up QR payment and check the money received each day','ເປີດການຮັບຊຳລະຜ່ານ QR ແລະ ກວດເງິນເຂົ້າທຸກມື້'],
+ social:['Open a shop page on social media and answer customers there','ເປີດໜ້າຮ້ານທາງໂຊຊຽວມີເດຍ ແລະ ຕອບລູກຄ້າທີ່ນັ້ນ'],
+ books:['Record sales and costs in an app every day','ບັນທຶກລາຍຮັບ ແລະ ລາຍຈ່າຍ ໃນແອັບທຸກມື້'],
+ stock:['Count stock in an app, starting with the best sellers','ນັບສິນຄ້າໃນແອັບ ໂດຍເລີ່ມຈາກສິນຄ້າທີ່ຂາຍດີ'],
+ crm:['Keep customers and orders in one list','ເກັບລາຍຊື່ລູກຄ້າ ແລະ ຄຳສັ່ງຊື້ໄວ້ບ່ອນດຽວ'],
+ online:['List the best-selling products online','ລົງຂາຍສິນຄ້າທີ່ຂາຍດີທາງອອນລາຍ']};
+const ORDER=[['epay','social','books','online','stock','crm'],['books','stock','epay','crm','online','social'],['crm','online','books','stock','epay','social'],['crm','online','books','stock','epay','social']];
+const NEXT=[null,['Link sales, stock and accounts so they are entered once','ເຊື່ອມຂໍ້ມູນການຂາຍ, ສິນຄ້າ ແລະ ບັນຊີ ໃຫ້ບັນທຶກເທື່ອດຽວ'],['Record where each product batch came from, supplier to buyer','ບັນທຶກແຫຼ່ງທີ່ມາຂອງສິນຄ້າແຕ່ລະຊຸດ ຈາກຜູ້ສະໜອງຮອດຜູ້ຊື້'],['Test with named customers and check how their data is protected','ທົດລອງກັບລູກຄ້າທີ່ລະບຸຊື່ ແລະ ກວດການປົກປ້ອງຂໍ້ມູນຂອງເຂົາ']];
+const HELP=[['Cost: start with a free tool; move to a co-paid voucher once it is in use.','ຄ່າໃຊ້ຈ່າຍ: ເລີ່ມຈາກເຄື່ອງມືບໍ່ເສຍຄ່າ; ຕໍ່ໄປໃຊ້ຄູປອງຮ່ວມຈ່າຍ.'],
+ ['Skills: one short hands-on session in Lao.','ທັກສະ: ຝຶກອົບຮົມສັ້ນໆ ເປັນພາສາລາວ ດ້ວຍການລົງມືເຮັດ.'],
+ ['Connection: choose a tool that works offline and syncs later.','ອິນເຕີເນັດ: ເລືອກເຄື່ອງມືທີ່ໃຊ້ໄດ້ເມື່ອບໍ່ມີອິນເຕີເນັດ.'],
+ ['Where to start: one guided visit from a local support organisation.','ບໍ່ຮູ້ຈະເລີ່ມແນວໃດ: ໃຫ້ອົງການສະໜັບສະໜູນໃນທ້ອງຖິ່ນມາແນະນຳ.'],
+ ['Trust: see it used by a firm in the same sector and learn safe payment habits.','ຄວາມໄວ້ໃຈ: ເບິ່ງຕົວຢ່າງຈາກທຸລະກິດໃນຂະແໜງດຽວກັນ ແລະ ຮຽນວິທີຊຳລະຢ່າງປອດໄພ.'],
+ ['Finance: keep the records a lender asks for, then meet a lender.','ເງິນທຶນ: ເກັບບັນທຶກທີ່ຜູ້ໃຫ້ກູ້ຕ້ອງການ ແລ້ວໄປພົບຜູ້ໃຫ້ກູ້.']];
+function firstStep(f,L){const g=segOf(f),k=ORDER[g].find(x=>!f.use[x]);const out=[(k?DO[k]:NEXT[g]||NEXT[1])[L]+'.',HELP[f.bar][L]];
+  if(!f.reg)out.push(['Also: ask the district office for the registration steps and costs.','ພ້ອມກັນນັ້ນ: ຂໍໃຫ້ຫ້ອງການເມືອງອະທິບາຍຂັ້ນຕອນ ແລະ ຄ່າໃຊ້ຈ່າຍການຂຶ້ນທະບຽນ.'][L]);
+  if(f.goal===2)out.push(['For your export aim: keep dated product and batch records a buyer can check.','ສຳລັບເປົ້າໝາຍສົ່ງອອກ: ບັນທຶກສິນຄ້າແຕ່ລະຊຸດພ້ອມວັນທີ ໃຫ້ຜູ້ຊື້ກວດໄດ້.'][L]);
+  return out;}
+const LV={'Offline':'ຍັງບໍ່ໄດ້ໃຊ້ດິຈິຕອນ','Communicating':'ໃຊ້ເພື່ອຕິດຕໍ່','Transacting':'ໃຊ້ເພື່ອຊື້ຂາຍ','Managing':'ໃຊ້ເພື່ອຄຸ້ມຄອງ','Integrated':'ເຊື່ອມໂຍງຄົບວົງຈອນ'};
+const SEGLO=[['ທຸລະກິດຈຸນລະພາກທີ່ຍັງບໍ່ໄດ້ຂຶ້ນທະບຽນ','ຂຶ້ນທະບຽນ ພ້ອມກັບນຳໃຊ້ດິຈິຕອນ'],['ວິສາຫະກິດທີ່ຕ້ອງການເພີ່ມປະສິດທິພາບ','ບໍລິຫານທຸລະກິດດ້ວຍເຄື່ອງມືດິຈິຕອນ'],['ວິສາຫະກິດທີ່ເນັ້ນການເຕີບໂຕ','ຂາຍໃຫ້ກວ້າງຂຶ້ນ ແລະ ຢັ້ງຢືນແຫຼ່ງທີ່ມາ'],['ວິສາຫະກິດນະວັດຕະກຳ ແລະ ສະຕາດອັບ','ຈາກການທົດລອງຕະຫຼາດ ສູ່ການລົງທຶນ']];
+const avg=(a,fn)=>a.length?a.reduce((x,f)=>x+fn(f),0)/a.length:0;
+const share=(a,fn)=>avg(a,f=>fn(f)?1:0);
+const nn=(a,fn)=>a.filter(fn).length;
+const sh=(a,fn)=>pct(share(a,fn))+' ('+nn(a,fn)+')';
+const bar=(label,v,color,txt)=>`<div class="br"><div class="bl">${label}</div><div class="bt"><b style="width:${Math.round(v*100)}%;${color?'background:'+color:''}"></b></div><div class="bv">${txt!==undefined?txt:pct(v)}</div></div>`;
+
+/* ---------- views ---------- */
+const V={};
+V.home=()=>{const shallow=share(firms,f=>!f.use.books&&!f.use.stock&&!f.use.crm);
+ $('#v-home').innerHTML=`<div class="card"><div class="eyebrow">Diagnosis on digitalisation · institutions and enterprises</div>
+ <h2>Which Lao enterprises need what, where, and who should deliver it.</h2>
+ <p>MSMEs are 99% of registered businesses in Lao PDR and 82% of jobs, yet contribute under 20% of GDP (Terms of Reference). Many use digital tools mainly to chat and post. LEAP IMPACT needs evidence to target its support. This is how we get it and what you receive.</p>
+ <button class="btn pri" data-go="survey">Try the enterprise survey (2 minutes)</button> <button class="btn" data-go="segments">See the four support pathways</button> <button class="btn ghost" id="replay">Replay the story</button></div>
+ <div class="card"><h3>Sample dataset in this demonstration</h3><div class="kpis four">
+ <div class="kpi"><b>${firms.length}</b><span>sample enterprises, 6 provinces</span></div>
+ <div class="kpi"><b>${pct(share(firms,f=>!f.reg))}</b><span>not registered (informal)</span></div>
+ <div class="kpi"><b>${pct(share(firms,f=>f.woman))}</b><span>women-led</span></div>
+ <div class="kpi"><b>${pct(shallow)}</b><span>no digital records, stock or customer tools</span></div></div>
+ <p class="small mut">Illustrative figures generated for this demonstration. The real ones come from the fieldwork.</p></div>
+ <div class="card"><h3>Terms of Reference: what to open for each requirement</h3><div class="reqs">${[
+ ['Deliverable 1: existing policies, strategies and support programmes, and their impact on adoption','inst','sec-pol'],
+ ['Deliverable 1: overlapping and fragmented mandates','inst'],
+ ['Deliverable 1: provincial bottlenecks','inst','sec-bot'],
+ ['Deliverable 2: firm-level segmentation by size, formality, digital maturity, growth ambition, innovation and needs','segments'],
+ ['Surveys of firms across sectors, areas and categories, informal businesses included','survey'],
+ ['Two to three provinces besides Vientiane Capital, and the priority sub-sectors','provinces'],
+ ['Cross-cutting analysis of women\'s inclusion, by firm profile','women'],
+ ['Regional benchmarking (ASEAN) and Global Gateway alignment','region'],
+ ['Roadmap: actions with evidence, lead, first step, cost and indicator; minimum service standards','roadmap']
+ ].map(r=>`<button class="req" data-go="${r[1]}" data-sec="${r[2]||''}"><span>${r[0]}</span><b>Open ›</b></button>`).join('')}</div></div>`;
+ $('#replay').onclick=()=>intro();};
+
+const QS=[
+ {k:'prov',q:['Which province is your business in?','ທຸລະກິດຂອງທ່ານຕັ້ງຢູ່ແຂວງໃດ?'],o:PROV},
+ {k:'sect',q:['Which sector are you in?','ທຸລະກິດຂອງທ່ານຢູ່ໃນຂະແໜງການໃດ?'],o:SECT},
+ {k:'size',q:['How many people work in the business?','ມີຈັກຄົນເຮັດວຽກໃນທຸລະກິດຂອງທ່ານ?'],o:SIZE},
+ {k:'reg',q:['Is the business registered?','ທຸລະກິດຂອງທ່ານໄດ້ຂຶ້ນທະບຽນແລ້ວບໍ?'],o:[['Yes, registered','ຂຶ້ນທະບຽນແລ້ວ'],['Not yet','ຍັງບໍ່ທັນ']],v:[true,false]},
+ {k:'woman',q:['Is the business led by a woman?','ທຸລະກິດນີ້ນຳພາໂດຍແມ່ຍິງບໍ?'],o:[['Yes','ແມ່ນ'],['No','ບໍ່ແມ່ນ']],v:[true,false]},
+ {k:'use',multi:1,q:['What do you use digital tools for? Tick all that apply.','ທ່ານໃຊ້ເຄື່ອງມືດິຈິຕອນເຮັດຫຍັງແດ່? (ເລືອກໄດ້ຫຼາຍຂໍ້)'],o:USE.map(u=>[u[1],u[2]])},
+ {k:'goal',q:['What is your aim for the next three years?','ເປົ້າໝາຍໃນ 3 ປີຂ້າງໜ້າແມ່ນຫຍັງ?'],o:GOAL},
+ {k:'innov',q:['Did you launch a new product or method in the past year?','ທ່ານມີຜະລິດຕະພັນ ຫຼື ວິທີການໃໝ່ໃນປີຜ່ານມາບໍ?'],o:[['Yes','ມີ'],['No','ບໍ່ມີ']],v:[true,false]},
+ {k:'bar',q:['What holds you back most?','ອຸປະສັກໃຫຍ່ທີ່ສຸດແມ່ນຫຍັງ?'],o:BAR}];
+V.survey=()=>{const L=S.lang,el=$('#v-survey');let body;
+ if(S.q<QS.length){const Q=QS[S.q],cur=S.ans[Q.k];
+  body=`<div class="pbar"><span>${L?'ແບບສຳຫຼວດ':'Enterprise survey'}</span><span>${S.q+1} / ${QS.length}</span></div><div class="pprog"><i style="width:${(S.q/QS.length)*100}%"></i></div><div class="pbody">
+  <div class="qhead" lang="${L?'lo':'en'}">${Q.q[L]}</div><div class="opts">${Q.o.map((o,i)=>{const on=Q.multi?S.ans.use.includes(i):cur===i;return `<button class="opt${on?' on':''}" data-o="${i}" aria-pressed="${on}">${Q.multi?(on?'☑ ':'☐ '):''}${o[L]}</button>`}).join('')}</div>
+  <div class="row sb">${S.q?`<button class="btn ghost" id="sback">‹ ${L?'ກັບຄືນ':'Back'}</button>`:'<span></span>'}${Q.multi?`<button class="btn pri" id="snext">${L?'ຕໍ່ໄປ':'Next'} ›</button>`:''}</div>
+  ${S.q===0?`<p class="small mut" lang="${L?'lo':'en'}">${L?'ຄຳຕອບຂອງທ່ານຈະຖືກຮັກສາເປັນຄວາມລັບ.':'Anonymous. No name or phone number is asked here.'}</p>`:''}</div>`;
+ }else{const f=S.me,m=maturity(f),i=segOf(f),g=SEG[i],steps=firstStep(f,L),t=(en,lo)=>L?lo:en;
+  body=`<div class="pbar"><span>${t('Your result','ຜົນຂອງທ່ານ')}</span><span>✓</span></div><div class="pprog"><i style="width:100%"></i></div><div class="pbody" lang="${L?'lo':'en'}">
+  <div class="qsec">${t('Digital score','ຄະແນນດິຈິຕອນ')} ${m} / 100 · ${t(level(m),LV[level(m)])}</div><div class="qhead" style="color:${g.c}">${t(g.n,SEGLO[i][0])}</div>
+  <p><b>${t('Support pathway','ເສັ້ນທາງສະໜັບສະໜູນ')}:</b> ${t(g.path,SEGLO[i][1])}.</p><p class="small">${why(f,L)}</p>
+  <p class="small" style="margin-bottom:4px"><b>${t('Your first step','ຂັ້ນຕອນທຳອິດຂອງທ່ານ')}</b></p><ul class="small steps">${steps.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <button class="btn pri blk" data-go="segments">${t('See it counted in the segments','ເບິ່ງໃນກຸ່ມວິສາຫະກິດ')} ›</button><button class="btn blk" id="sagain">${t('Start again','ເລີ່ມໃໝ່')}</button></div>`;}
+ el.innerHTML=`<div class="grid2 sv"><div class="card"><div class="eyebrow">Step 1 · Data collection</div><h2>One short survey, in Lao or English</h2>
+ <p>Owners answer on a phone by QR code or link, or with our expert in person or by phone, so firms with no smartphone and informal traders are reached too. Each answer is scored and placed in a segment at once. Answer as any Lao business owner and watch the result.</p>
+ <div class="seg"><button class="${L?'':'on'}" data-lang="0">English</button><button class="${L?'on':''}" data-lang="1" lang="lo">ພາສາລາວ</button></div>
+ <p class="small mut">Lao wording is a draft; the Lao-speaking expert finalises and pre-tests it at inception.</p>
+ <h4>Who we reach, and how (targets)</h4><ul class="small"><li>At least 150 completed questionnaires (about 65 with our expert, 85 by link or QR code): at least 35% women-led, 30% informal, 50% outside Vientiane Capital.</li><li>Distribution through DoSMEP, provincial Industry and Commerce offices, LNCCI and business associations, and women's and youth networks.</li><li>In-depth interviews with enterprises, business support organisations, ministries and provincial offices.</li></ul></div>
+ <div><div class="phone">${body}</div></div></div>`;
+ el.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{S.lang=+b.dataset.lang;V.survey()});
+ if(S.q===QS.length&&innerWidth<860){const ph=el.querySelector('.phone');ph.scrollIntoView({block:'start'});window.scrollBy(0,-120)}
+ el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const Q=QS[S.q],i=+b.dataset.o;
+   if(Q.multi){const a=S.ans.use,k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);V.survey()}else{S.ans[Q.k]=i;advance()}});
+ const n=el.querySelector('#snext');if(n)n.onclick=advance;
+ const bk=el.querySelector('#sback');if(bk)bk.onclick=()=>{S.q--;V.survey()};
+ const ag=el.querySelector('#sagain');if(ag)ag.onclick=()=>{S.q=0;S.ans={use:[]};V.survey()};
+};
+function advance(){S.q++;if(S.q===QS.length){const a=S.ans,use={};USE.forEach((u,i)=>use[u[0]]=a.use.includes(i));
+  const f={prov:a.prov,sect:a.sect,size:a.size,reg:a.reg===0,woman:a.woman===0,use,goal:a.goal,innov:a.innov===0,bar:a.bar,mine:true};
+  if(S.me){firms.splice(firms.indexOf(S.me),1)}S.me=f;firms.push(f)}
+ V.survey()}
+
+function scatter(){const ph=innerWidth<600,W=ph?340:640,H=ph?330:300,r=rng(5);const gs=f=>f.size*30+f.goal*18+(f.innov?16:0),x0=ph?30:42,kx=(W-x0-12)/100,ky=(H-70)/115,fs=ph?'style="font-size:12.5px"':'';
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Enterprises by digital score and growth profile">
+ <line x1="${x0-6}" y1="${H-34}" x2="${W-4}" y2="${H-34}" stroke="#c3ccd6"/><line x1="${x0-6}" y1="8" x2="${x0-6}" y2="${H-34}" stroke="#c3ccd6"/>
+ <text class="tt" ${fs} x="${W/2}" y="${H-4}" text-anchor="middle">Digital score (0 to 100)</text>
+ <text class="tt" ${fs} transform="translate(13 ${H/2}) rotate(-90)" text-anchor="middle">Smaller, stable → larger, ambitious</text>
+ ${[0,25,50,75,100].map(v=>`<text class="tt" ${fs} x="${x0+v*kx}" y="${H-20}" text-anchor="middle">${v}</text>`).join('')}
+ ${firms.map(f=>`<circle cx="${(x0+maturity(f)*kx+r()*10-5).toFixed(1)}" cy="${(H-44-gs(f)*ky+r()*14-7).toFixed(1)}" r="${f.mine?8:ph?3.4:3.2}" fill="${SEG[segOf(f)].c}" ${f.mine?'stroke="#16202c" stroke-width="3"':'opacity=".75"'}/>`).join('')}</svg>`}
+V.segments=()=>{const el=$('#v-segments'),groups=SEG.map((s,i)=>firms.filter(f=>segOf(f)===i)),g=SEG[S.seg],a=groups[S.seg];
+ el.innerHTML=`<div class="card"><div class="eyebrow">Step 2 · Deliverable 2</div><h2>Four profiles, four support pathways</h2><p>No single start-up model for the whole private sector. Tap a profile. ${S.me?`<b>Your survey answer is in ${SEG[segOf(S.me)].n}</b> (the ringed dot).`:''}</p>
+ <div class="segcards">${SEG.map((s,i)=>`<button class="sc${i===S.seg?' on':''}" data-s="${i}" style="--c:${s.c}"><b>${groups[i].length}</b><span>${s.n}</span><i>${pct(groups[i].length/firms.length)} of ${firms.length} · score ${Math.round(avg(groups[i],maturity))} · ${sh(groups[i],f=>f.woman)} women-led</i></button>`).join('')}</div></div>
+ <div class="grid2"><div class="card"><h3 style="color:${g.c}">${g.n}: ${g.path}</h3><dl class="needs">${Object.entries(g.needs).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+ <div class="card"><h3>What holds this group back</h3><p class="small mut">Share of the ${a.length} sample firms in this profile (count in brackets).</p>${BAR.map((b,i)=>[b[0],share(a,f=>f.bar===i)]).sort((x,y)=>y[1]-x[1]).map(x=>bar(x[0],x[1],g.c,pct(x[1])+' ('+Math.round(x[1]*a.length)+')')).join('')}
+ <h4>Digital use in this group</h4>${USE.map(u=>bar(u[1],share(a,f=>f.use[u[0]]),'',sh(a,f=>f.use[u[0]]))).join('')}</div></div>
+ <div class="card"><h3>The segmentation rule is open: move a threshold</h3><div class="grid2 rules"><label class="fld">An unregistered firm of 1-5 people counts as productivity-seeking from digital score <b id="vtp">${S.tP}</b><input type="range" min="10" max="60" step="5" value="${S.tP}" id="tp"></label>
+ <label class="fld">Innovation-driven needs a new product or method and a score of at least <b id="vti">${S.tI}</b><input type="range" min="10" max="80" step="5" value="${S.tI}" id="ti"></label></div>
+ <p class="small mut">Rules, applied in this order. Innovation-driven: new product or method and a score of at least ${S.tI}. Informal microbusiness: not registered, 1-5 people and a score below ${S.tP}. Growth-oriented: registered, 6 or more people, aims to grow or export. Productivity-seeking: every other enterprise. The thresholds are agreed with the LEAP IMPACT team.</p>
+ ${scatter()}<div class="legend">${SEG.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')}</div>
+ <button class="btn" id="csv">Download the sample dataset (CSV)</button></div>`;
+ el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.seg=+b.dataset.s;V.segments()});
+ $('#tp').onchange=e=>{S.tP=+e.target.value;V.segments()};$('#ti').onchange=e=>{S.tI=+e.target.value;V.segments()};
+ $('#tp').oninput=e=>$('#vtp').textContent=e.target.value;$('#ti').oninput=e=>$('#vti').textContent=e.target.value;
+ $('#csv').onclick=()=>{const rows=[['province','sector','size','registered','women_led','digital_score','goal','innovation','main_barrier','segment']].concat(firms.map(f=>[PROV[f.prov][0],SECT[f.sect][0],SIZE[f.size][0],f.reg?'yes':'no',f.woman?'yes':'no',maturity(f),GOAL[f.goal][0],f.innov?'yes':'no',BAR[f.bar][0],SEG[segOf(f)].n]));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n')],{type:'text/csv'}));a.download='lao_msme_sample_data.csv';a.click()};
+};
+
+const MIN=20, SERV=[90,62,60,55,30,35], FIT=[70,85,80,75,60,50]; // illustrative desk scores, replaced by inception desk review
+function ranking(){const W=S.w,tot=W.need+W.ready+W.serv+W.fit||1;
+ return PROV.map((p,i)=>{const a=firms.filter(f=>f.prov===i&&(S.sector<0||f.sect===S.sector));
+  const need=Math.round(100-avg(a,maturity)),ready=Math.round(100*share(a,f=>f.use.epay));
+  return{i,n:p[0],a,need,ready,serv:SERV[i],fit:FIT[i],score:Math.round((need*W.need+ready*W.ready+SERV[i]*W.serv+FIT[i]*W.fit)/tot)}})}
+V.provinces=()=>{const el=$('#v-provinces'),rk=ranking(),ok=r=>r.a.length>=MIN,out=rk.filter(r=>r.i).sort((a,b)=>ok(b)-ok(a)||b.score-a.score),elig=out.filter(ok),top=elig.length>=2?elig.slice(0,3).map(r=>r.i):[];
+ const sec=SECT.slice(0,5).map((s,i)=>{const a=firms.filter(f=>f.sect===i);const gap=1-avg(a,maturity)/100,amb=share(a,f=>f.goal>0);return{n:s[0],c:a.length,gap,amb,v:a.length*gap*amb}}).sort((a,b)=>b.v-a.v),mx=sec[0].v||1;
+ el.innerHTML=`<div class="card"><div class="eyebrow">Step 3 · Where to act</div><h2>Which provinces besides Vientiane Capital?</h2>
+ <p>A scorecard you can argue with: change what matters and the ranking recomputes. With these settings: <b id="top3">${top.length?top.map(i=>PROV[i][0]).join(', '):'no shortlist: too few sample firms in this sector'}</b>.</p>
+ ${out.some(r=>!ok(r))?`<p class="small" style="color:#b35a12"><b>Small sample:</b> a province with fewer than ${MIN} sample firms is greyed and is not ranked. Use the all-sector view to choose provinces.</p>`:''}
+ <div class="wgrid">${[['need','Need (digital gap)'],['ready','Readiness (QR payment use)'],['serv','Support services available'],['fit','Fit with project aims']].map(([k,l])=>`<label class="fld">${l}: <b>${S.w[k]}</b><input type="range" min="0" max="60" step="5" value="${S.w[k]}" data-w="${k}"></label>`).join('')}
+ <label class="fld">Sector<select id="sec"><option value="-1">All sectors</option>${SECT.map((s,i)=>`<option value="${i}"${S.sector===i?' selected':''}>${s[0]}</option>`).join('')}</select></label></div>
+ <div class="tbl"><table class="m"><thead><tr><th>Province</th><th>Firms</th><th>Need</th><th>Ready</th><th>Services</th><th>Fit</th><th>Score</th></tr></thead><tbody>${[rk[0],...out].map(r=>`<tr class="${top.includes(r.i)?'me':''}${ok(r)?'':' thin'}"><td>${r.n}${r.i?'':' <span class="pill">base</span>'}${top.includes(r.i)?' <span class="pill ok">shortlist</span>':''}</td><td>${r.a.length}</td><td>${r.need}</td><td>${r.ready}</td><td>${r.serv}</td><td>${r.fit}</td><td><b>${ok(r)?r.score:'–'}</b></td></tr>`).join('')}</tbody></table></div>
+ <p class="small mut">Services and fit scores are placeholders for this demonstration; the desk review and provincial consultations set them.</p></div>
+ <div class="card"><h3>Priority sub-sectors named in the Terms of Reference</h3><p class="small mut">Opportunity index (top sector = 100): sample firms × digital gap × share wanting to grow or export. Firm counts shown beside it.</p>${sec.map(s=>bar(s.n,s.v/mx,'',`${Math.round(100*s.v/mx)} · ${s.c} firms`)).join('')}</div>`;
+ el.querySelectorAll('[data-w]').forEach(x=>x.onchange=()=>{S.w[x.dataset.w]=+x.value;V.provinces()});
+ $('#sec').onchange=e=>{S.sector=+e.target.value;V.provinces()};};
+
+S.wp=-1;
+V.women=()=>{const el=$('#v-women'),base=S.wp<0?firms:firms.filter(f=>segOf(f)===S.wp),wm=base.filter(f=>f.woman),mn=base.filter(f=>!f.woman);
+ el.innerHTML=`<div class="card"><div class="eyebrow">Step 4 · Gender lens</div><h2>Where women-led enterprises differ, profile by profile</h2>
+ <p>Every table in the diagnosis is split by sex of the business lead, so a difference cannot hide in an average. Choose a profile.</p>
+ <div class="seg">${['All firms',...SEG.map(s=>s.n)].map((n,i)=>`<button class="${S.wp===i-1?'on':''}" data-wp="${i-1}">${n}</button>`).join('')}</div>
+ <div class="kpis four"><div class="kpi"><b>${Math.round(avg(wm,maturity))}</b><span>digital score, ${wm.length} women-led firms</span></div><div class="kpi"><b>${Math.round(avg(mn,maturity))}</b><span>digital score, ${mn.length} men-led firms</span></div>
+ <div class="kpi"><b>${pct(share(wm,f=>f.bar===5))}</b><span>women-led naming finance first (${nn(wm,f=>f.bar===5)})</span></div><div class="kpi"><b>${pct(share(mn,f=>f.bar===5))}</b><span>men-led naming finance first (${nn(mn,f=>f.bar===5)})</span></div></div>
+ ${Math.min(wm.length,mn.length)<20?'<p class="small" style="color:#b35a12"><b>Small sample:</b> fewer than 20 firms on one side. Read as a question for interviews, not as a finding.</p>':''}</div>
+ <div class="card"><h3>Main barrier: women-led and men-led</h3>${BAR.map((b,i)=>`<div class="pair"><b>${b[0]}</b>${bar('Women-led',share(wm,f=>f.bar===i),'#c2417a',sh(wm,f=>f.bar===i))}${bar('Men-led',share(mn,f=>f.bar===i),'#7b8794',sh(mn,f=>f.bar===i))}</div>`).join('')}</div>
+ <div class="card"><h3>Women-led share and score within each profile</h3><div class="tbl"><table class="m"><thead><tr><th>Profile</th><th>Women-led</th><th>Score, women</th><th>Score, men</th></tr></thead><tbody>${SEG.map((s,i)=>{const a=firms.filter(f=>segOf(f)===i);return `<tr><td>${s.n} (${a.length})</td><td>${sh(a,f=>f.woman)}</td><td>${Math.round(avg(a.filter(f=>f.woman),maturity))}</td><td>${Math.round(avg(a.filter(f=>!f.woman),maturity))}</td></tr>`}).join('')}</tbody></table></div>
+ <p class="small">Also covered in interviews, as the Terms of Reference ask: equipment, professional networks, social norms, care duties and access to support services, with women-only discussion groups where participants prefer them.</p></div>`;
+ el.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{S.wp=+b.dataset.wp;V.women()});};
+
+const INST=['MoIC (DoSMEP)','MTC','Bank of Lao PDR','LNCCI and its SME Service Centres','Provincial offices','Donor projects'];
+const FUNC=['MSME policy and promotion','E-commerce rules and registration','Digital payments','Connectivity and digital infrastructure','Digital skills training','Finance and vouchers','Business support in provinces','Data on enterprises'];
+const M0=[[2,1,0,1,1,1],[2,2,0,0,1,0],[0,1,2,0,0,0],[0,2,0,0,1,0],[1,1,0,1,0,1],[1,0,1,0,0,1],[1,0,0,1,1,1],[2,2,0,1,1,1]];
+S.m=M0.map(r=>r.slice());
+const POL=[
+ ['National Digital Economy Development Vision (2021-2040)','Long-term frame for the digital economy, with strategy and plans under it','Which MSME actions are planned, funded and reaching provinces'],
+ ['Start-up Decree','Recent framework for start-ups; in practice the term overlaps with MSMEs','Who qualifies, who uses it, overlap with MSME support'],
+ ['Decree on E-commerce (2021); MoIC Notice No. 3988 (Dec 2025)','E-commerce certificates and licences required from 1 February 2026; electronic route through E-Trust','Cost and ease of compliance for small and informal sellers'],
+ ['National MSME and Start-up Innovation Centre','Being established by MoIC to coordinate support','Its remit against existing bodies and provincial coverage'],
+ ['Digital in Motion for MSMEs','Initiative launched in June 2026 to promote digital adoption','Who it reaches, what it offers, how to avoid duplication'],
+ ['LNCCI SME Service Centres','Business services run by the national chamber, for example in Luang Prabang','Digital services offered, demand, staffing']];
+const BOT=[['Operational','Do firms know where to get help, and can they reach it?',f=>f.bar===3,'name not knowing where to start'],
+ ['Institutional','Can a small seller register and comply locally?',f=>!f.reg,'are not registered'],
+ ['Technical','Is connection good enough for payments and online sales?',f=>f.bar===2,'name a poor connection'],
+ ['Human resources','Are there trainers, advisers and office staff to deliver?',f=>f.bar===1,'name lack of skills']];
+S.bp=1;
+V.inst=()=>{const el=$('#v-inst'),ov=[],gap=[],weak=[];
+ S.m.forEach((r,i)=>{const leads=r.map((v,j)=>v===2?INST[j]:null).filter(Boolean);
+  if(leads.length>1)ov.push(`<b>${FUNC[i]}</b>: ${leads.join(' and ')} both lead`);
+  if(!leads.length)gap.push(`<b>${FUNC[i]}</b>: no clear lead`);
+  if(!r[4])weak.push(FUNC[i])});
+ el.innerHTML=`<div class="card"><div class="eyebrow">Step 5 · Deliverable 1</div><h2>Who does what, where mandates overlap, where nobody leads</h2>
+ <p>Tap a cell to change it (empty, supports, leads). Findings below recompute. <b>This starting picture is a working assumption to be tested, not a finding.</b></p>
+ <div class="mx" style="--n:${INST.length}"><b></b>${INST.map(x=>`<b class="mh">${x}</b>`).join('')}${FUNC.map((f,i)=>`<span class="mf">${f}</span>`+INST.map((x,j)=>`<button class="mc v${S.m[i][j]}" data-i="${i}" data-j="${j}" aria-label="${f}, ${x}: ${['no role','supports','leads'][S.m[i][j]]}">${['','S','L'][S.m[i][j]]}</button>`).join('')).join('')}</div>
+ <div class="legend"><span><i style="background:#2a7de1"></i>L leads</span><span><i style="background:#bcd4f5"></i>S supports</span></div></div>
+ <div class="grid2"><div class="card"><h3>Overlaps (${ov.length})</h3><ul>${ov.map(x=>`<li>${x}</li>`).join('')||'<li class="mut">None</li>'}</ul><h3>No clear lead (${gap.length})</h3><ul>${gap.map(x=>`<li>${x}</li>`).join('')||'<li class="mut">None</li>'}</ul></div>
+ <div class="card"><h3>No provincial-office role (${weak.length})</h3><p class="small mut">From the Provincial offices column of the matrix.</p><ul>${weak.map(x=>`<li>${x}</li>`).join('')||'<li class="mut">None</li>'}</ul>
+ <p class="small">In the diagnosis each cell carries its source: the decree, strategy or interview that shows the role, and the operational, institutional, technical and staffing barriers in each visited province.</p>
+ <button class="btn" id="mreset">Reset the matrix</button></div></div>
+ <div class="card" id="sec-bot"><h3>Provincial bottlenecks: what each visit must establish</h3>
+ <label class="fld">Province<select id="bp">${PROV.map((p,i)=>`<option value="${i}"${S.bp===i?' selected':''}>${p[0]}</option>`).join('')}</select></label>
+ <div class="tbl"><table class="m"><thead><tr><th>Barrier type</th><th>Question to test</th><th>Signal in the sample</th></tr></thead><tbody>${(()=>{const a=firms.filter(f=>f.prov===S.bp);return BOT.map(b=>`<tr><td><b>${b[0]}</b></td><td>${b[1]}</td><td>${sh(a,b[2])} of ${a.length} firms ${b[3]}</td></tr>`).join('')})()}</tbody></table></div>
+ <p class="small mut">Signals come from the sample data and are hypotheses. Interviews with provincial offices, support organisations and firms confirm or reject each one.</p></div>
+ <div class="card" id="sec-pol"><h3>Existing policies and support programmes: the review starts here</h3>
+ <div class="tbl"><table class="m"><thead><tr><th>Measure</th><th>What is published</th><th>What the diagnosis assesses</th></tr></thead><tbody>${POL.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join('')}</tbody></table></div>
+ <p class="small mut">Starting list from the Terms of Reference and public sources. Impact on adoption is assessed from what enterprises report using and being offered.</p></div>`;
+ $('#bp').onchange=e=>{S.bp=+e.target.value;V.inst()};
+ el.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j;S.m[i][j]=(S.m[i][j]+1)%3;V.inst()});
+ $('#mreset').onclick=()=>{S.m=M0.map(r=>r.slice());V.inst()};};
+
+const BENCH=[
+ ['Singapore','SMEs Go Digital (2017)','Sector digital plans and pre-approved tools with co-funding','A short vetted tool list for each priority sector','IMDA factsheet, 2022'],
+ ['Malaysia','MSME Digital Grant MADANI','Matching grant: up to 50% of the invoice, capped at RM5,000, through listed providers','Co-payment and a provider list, sized for Lao firms','Bank Simpanan Nasional'],
+ ['Thailand','depa Mini Transformation Voucher for SMEs','Voucher for SMEs; eligibility tied to registered businesses','A route in for informal firms before any voucher','depa'],
+ ['Viet Nam','SMEdx programme (2021)','Ministry programme run with the chamber of commerce and SME association','Chambers and associations as delivery channels','The Star, 1 Feb 2021']];
+V.region=()=>{$('#v-region').innerHTML=`<div class="card"><div class="eyebrow">Step 6 · Regionalisation and Global Gateway</div><h2>What neighbours do, and what fits Lao PDR</h2>
+ <div class="tbl"><table class="m"><thead><tr><th>Country</th><th>Measure</th><th>How it works</th><th>Test for Lao PDR</th><th class="o">Source</th></tr></thead><tbody>${BENCH.map(b=>`<tr><td><b>${b[0]}</b></td><td>${b[1]}</td><td>${b[2]}</td><td>${b[3]}</td><td class="o">${b[4]}</td></tr>`).join('')}</tbody></table></div>
+ <p class="small mut">Starting comparison from published sources, to be checked and extended in the desk review, with ASEAN Economic Community digital integration.</p></div>
+ <div class="grid2"><div class="card"><h3>Global Gateway in Lao PDR: where this diagnosis connects</h3><ul>
+ <li><b>EUR 45 million for 2025-2027</b> in grants, announced 31 January 2025: green and inclusive economy, human capital including vocational training, and governance.</li>
+ <li><b>Team Europe flagship on coffee, tea and forest value chains</b> (14 March 2024): a natural test bed for traceability.</li></ul></div>
+ <div class="card"><h3>Lao and European business links</h3><ul><li>Which buyers ask for traceability, digital payment or online ordering</li><li>Which Lao firms in agro-processing, textile, handicraft, tourism and renewable energy can meet them</li><li>What support closes the gap, and who offers it</li></ul></div></div>`;};
+
+function actions(){const by=g=>firms.filter(f=>segOf(f)===g),mi=by(0),pr=by(1),gr=by(2),iv=by(3),wm=firms.filter(f=>f.woman),of=(a,fn,t)=>`${nn(a,fn)} of ${a.length} ${t}`;
+ return[['QR payment and simple records starter for informal microbusinesses',of(mi,f=>!f.use.epay,'informal firms take no QR payments'),'DoSMEP with provincial Industry and Commerce offices','Agree a village or market session in each chosen province','Low','Firms still using QR payment after 3 months','0-6 months'],
+ ['One contact point for e-commerce registration',of(firms,f=>!f.reg,'firms are not registered'),'MoIC with MTC','Publish one Lao-language guide to steps and fees','Low','Certificates issued to small sellers','0-6 months'],
+ ['Co-paid voucher for accounts and stock tools',of(pr,f=>!f.use.books,'productivity-seeking firms keep no digital accounts'),'LNCCI SME Service Centres with DoSMEP','Vet three to five providers','Medium','Records kept for 8 weeks','0-6 months'],
+ ['Women-focused finance and records sessions',of(wm,f=>f.bar===5,'women-led firms name finance first'),'Women\'s business networks with DoSMEP','Co-design with participants','Low','Women-led firms that apply for finance','6-18 months'],
+ ['Traceability pilot in agro-processing and textile',of(gr,f=>!f.use.crm,'growth firms keep no customer records'),'DoSMEP with sector associations','Pick one chain and one buyer requirement','Medium','Batches traced from supplier to buyer','6-18 months'],
+ ['Market validation support for start-ups',of(iv,f=>!f.use.online,'innovation-driven firms do not sell online'),'MSME and Start-up Innovation Centre','Define entry criteria and mentors','Medium','Firms with named test customers','6-18 months']];}
+V.roadmap=()=>{const el=$('#v-roadmap'),g=SEG.map((s,i)=>firms.filter(f=>segOf(f)===i).length);
+ el.innerHTML=`<div class="card"><div class="eyebrow">Step 7 · Roadmap</div><h2>Decision table: who does what first, and how you will know</h2>
+ <div class="dec">${actions().map(a=>`<div class="d"><div class="dh"><b>${a[0]}</b><span class="pill">${a[6]}</span></div><dl><dt>Evidence</dt><dd>${a[1]}</dd><dt>Proposed lead</dt><dd>${a[2]}</dd><dt>First step</dt><dd>${a[3]}</dd><dt>Cost level</dt><dd>${a[4]}</dd><dt>Indicator</dt><dd>${a[5]}</dd></dl></div>`).join('')}</div>
+ <p class="small mut">Sample actions computed from the sample data, to show the form of the recommendations. Leads are proposals to be agreed with the institutions. Later horizon: shared enterprise data between ministries and delivery through business service hubs.</p></div>
+ <div class="card"><h3>Minimum service standards by profile (draft)</h3><div class="tbl"><table class="m"><thead><tr><th>Profile (sample firms)</th><th>Pathway</th><th>Minimum service standard</th></tr></thead><tbody>${SEG.map((s,i)=>`<tr><td><b style="color:${s.c}">${s.n}</b> (${g[i]})</td><td>${s.path}</td><td>${s.std}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>The assignment: 12 weeks, 50 expert days</h3><div class="tbl"><table class="m"><thead><tr><th>Week</th><th>What happens</th><th>You receive</th></tr></thead><tbody>
+ <tr><td>1-2</td><td>Kick-off, desk review starts, tools translated and pre-tested</td><td>Inception report (5 days)</td></tr>
+ <tr><td>3-8</td><td>Survey, interviews, three provincial missions</td><td>Two intermediate reports (30 days)</td></tr>
+ <tr><td>9-10</td><td>Analysis; validation workshop before Lao New Year</td><td>Draft final reports and slides (12 days)</td></tr>
+ <tr><td>11-12</td><td>Comments from Expertise France, Lao authorities and the EU Delegation</td><td>Two final reports (3 days)</td></tr></tbody></table></div></div>`;};
+
+function go(t){$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));$$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ V[t]();window.scrollTo(0,0);const b=$('.tabbar button.on');const bar=$('.tabbar');bar.scrollLeft=b.offsetLeft-40}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);const x=g.dataset.sec&&document.getElementById(g.dataset.sec);if(x){x.scrollIntoView();window.scrollBy(0,-120)}}const t=e.target.closest('.tabbar [data-tab]');if(t)go(t.dataset.tab)});
+
+/* ---------- opening story: one enterprise, followed through the same code the app uses ---------- */
+const HERO=()=>({prov:1,sect:4,size:0,reg:false,woman:true,use:{social:true,epay:false,books:false,stock:false,crm:false,online:false},goal:1,innov:false,bar:3});
+const STORY=[
+ 'We are Kalimba. Expertise France needs to know which Lao enterprises need what kind of digital help, where, and who should lead it.',
+ 'The problem, through one example: a weaving workshop chats with customers on a phone, but takes no QR payments and keeps no digital records.',
+ 'Our survey asks the owner nine short questions in Lao, on a phone or with our expert.',
+ 'The software scores the answers, names the profile and builds a first step from what the owner said.',
+ 'The workshop falls in one of four groups. The sample data show how large each group is.',
+ 'Provinces are compared on need, readiness, services and project fit. The weights are yours to change.',
+ 'For institutions, the other half of the work, the same software maps who leads, who only supports and where nobody leads.',
+ 'Each action gets evidence, a proposed lead, a first step and an indicator. Now try it yourself.'];
+function scene(i){const f=HERO(),g=segOf(f),s=SEG[g],m=maturity(f);
+ if(i===0)return `<div class="ic"><div class="icq">Which Lao enterprises need what, where, and who should lead?</div><div class="two2"><div class="box"><b>Deliverable 1</b>Institutions: policies, mandates, overlaps, gaps in provinces</div><div class="box"><b>Deliverable 2</b>Enterprises: profiles, needs, barriers, support pathways</div></div></div>`;
+ if(i===1)return `<div class="ic"><div class="ih">A weaving workshop, Luang Prabang <i>illustrative</i></div><div class="small mut">Led by a woman · 3 people · not registered</div><ul class="chk">${USE.map(u=>`<li class="${f.use[u[0]]?'y':'n'}">${f.use[u[0]]?'✓':'✗'} ${u[1]}</li>`).join('')}</ul></div>`;
+ if(i===2)return `<div class="ic ph" lang="lo"><div class="ih">ແບບສຳຫຼວດ</div>${[[0,PROV[f.prov][1]],[3,'ຍັງບໍ່ທັນ'],[8,BAR[f.bar][1]]].map(([q,a])=>`<div class="qa"><span>${QS[q].q[1]}<small lang="en">${QS[q].q[0]}</small></span><b>✓ ${a}</b></div>`).join('')}</div>`;
+ if(i===3)return `<div class="ic" style="border-top:6px solid ${s.c}"><div class="small mut">Digital score ${m} / 100 · ${level(m)}</div><div class="ih" style="color:${s.c}">${s.n}</div><div class="small">${why(f,0)}</div><div class="ih2">First step</div><ul class="small">${firstStep(f,0).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+ if(i===4){const n=SEG.map((x,k)=>nn(firms,q=>segOf(q)===k)),mx=Math.max(...n);return `<div class="ic"><div class="ih">${firms.length} sample enterprises</div>${SEG.map((x,k)=>`<div class="ib${k===g?' me':''}"><span>${x.n}${k===g?' · the workshop':''}</span><em style="width:${Math.round(100*n[k]/mx)}%;background:${x.c}"></em><b>${n[k]}</b></div>`).join('')}</div>`}
+ if(i===5){const rk=ranking().filter(r=>r.i).sort((a,b)=>b.score-a.score);return `<div class="ic"><div class="ih">Where to act, besides Vientiane Capital</div><table class="it"><tr><th>Province</th><th>Firms</th><th>Need</th><th>Score</th></tr>${rk.map((r,k)=>`<tr class="${k<3?'me':''}"><td>${r.n}${r.i===f.prov?' · the workshop':''}</td><td>${r.a.length}</td><td>${r.need}</td><td><b>${r.score}</b></td></tr>`).join('')}</table><div class="small mut">Sample data</div></div>`}
+ if(i===6){const rows=[0,1,2,5,6].map(k=>{const L=S.m[k].map((v,j)=>v===2?INST[j]:null).filter(Boolean);return[FUNC[k],L.join(' and ')||'no clear lead',L.length!==1]});return `<div class="ic"><div class="ih">Who leads, today?</div><table class="it"><tr><th>Function</th><th>Lead</th></tr>${rows.map(r=>`<tr class="${r[2]?'me':''}"><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join('')}</table><div class="small mut">Working assumption to be tested, not a finding</div></div>`}
+ const a=actions()[0];return `<div class="ic"><div class="ih">${a[0]}</div><dl class="idl"><dt>Evidence</dt><dd>${a[1]}</dd><dt>Proposed lead</dt><dd>${a[2]}</dd><dt>First step</dt><dd>${a[3]}</dd><dt>Indicator</dt><dd>${a[5]}</dd></dl></div>`}
+let nav,timer;
+function play(i){clearTimeout(timer);nav.at(i);$('#icap').textContent=STORY[i];const e=$('#iscene');e.innerHTML=scene(i);e.scrollTop=0;timer=setTimeout(()=>nav&&nav.done(),900)}
+function close(){const e=$('#intro');if(!e)return;e.classList.add('off');clearTimeout(timer);nav&&nav.destroy();nav=null;setTimeout(()=>e.style.display='none',420)}
+function intro(){const e=$('#intro');e.style.display='';e.classList.remove('off');$('#inav').innerHTML='';
+ nav=StepNav({mount:$('#inav'),count:STORY.length,go:play,finish:close,skip:close,text:i=>STORY[i],skipButton:true,tap:$('#icap'),theme:'light',accent:'#2a7de1',lastLabel:'Open demo'});
+ play(0)}
+const qs=new URLSearchParams(location.search);
+go(V[location.hash.slice(1)]?location.hash.slice(1):'home');
+if(qs.has('nointro')||!window.StepNav)$('#intro').style.display='none';else intro();
+})();
+</script></body></html>

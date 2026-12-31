@@ -71,7 +71,7 @@ ol.st{list-style:none;padding:0;margin:8px 0}ol.st li{display:flex;gap:9px;paddi
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
-const PU=0.11,PG=40;
+const PU=0.10,PG=35;
 const eur=n=>n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
 const iso=d=>d.toISOString().slice(0,10);
 const fd=s=>new Date(s+"T12:00:00Z").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
@@ -89,7 +89,7 @@ const price=(w,g)=>w*PU+(g?PG:0);
 const words=()=>{const v=Number($("#wc").value);return Number.isInteger(v)&&v>0&&v<=500000?v:0};
 function quote(){const w=words(),g=$("#gr").checked,dt=$("#dt").value;$("#add").disabled=!w||!dt;
 $("#pr").textContent=eur(price(w,g))+" HT";
-$("#ql").innerHTML=`<tr><td>Traduction avec relecture et contrôle qualité</td><td>${w.toLocaleString("fr-FR")} mots × 0,11 €</td></tr>${g?"<tr><td>Mise en forme des graphismes</td><td>1 document × 40,00 €</td></tr>":""}`;
+$("#ql").innerHTML=`<tr><td>Traduction avec relecture et contrôle qualité</td><td>${w.toLocaleString("fr-FR")} mots × 0,10 €</td></tr>${g?"<tr><td>Mise en forme des graphismes</td><td>1 document × 35,00 €</td></tr>":""}`;
 if(!w||!dt){$("#dl").textContent="à calculer";$("#dn").textContent="Saisissez une date et un nombre entier de mots, de 1 à 500 000.";return}
 const n=days(w);$("#dl").textContent=fd(due(dt,n));$("#dn").textContent=`${n} jours ouvrés (délai du cahier des charges pour ce volume). Week-ends et jours fériés français exclus.`}
 function list(){$("#tb").innerHTML="<tr><th>N°</th><th>Document</th><th class='ec'>Échéance</th><th>État</th></tr>"+R.map(r=>`<tr class="r ${r.id==sel?"sel":""}" tabindex="0" data-id="${r.id}"><td>${r.id}</td><td>${esc(r.n)}<div class="mut">${r.d} · ${r.w.toLocaleString("fr-FR")} mots<span class="m"> · échéance ${new Date(due(r.dt,days(r.w))+"T12:00Z").toLocaleDateString("fr-FR")}</span></div></td><td class="ec">${new Date(due(r.dt,days(r.w))+"T12:00Z").toLocaleDateString("fr-FR")}</td><td><span class="p ${r.s==7?"ok":r.s==4?"wa":""}">${r.s==7?"Livré":["Nouvelle","À deviser","Devis envoyé","En traduction","En relecture","Contrôle qualité","Prêt à livrer"][r.s]}</span></td></tr>`).join("");det()}
@@ -120,7 +120,7 @@ $("#q").oninput=glo;$("#gadd").onclick=()=>{const f=$("#gf").value.trim(),s=$("#
 const ln=(n,fill)=>Array.from({length:n},(_,i)=>`<div class="ln">${fill?`<i style="animation-delay:${i*.35}s"></i>`:""}</div>`).join("");
 const at=(d,h)=>`<div class="in" style="animation-delay:${d}s">${h}</div>`;
 const IN=[["CFI attend une traduction dans cinq jours.","Une synthèse de 4 100 mots doit passer du français à l’espagnol, sans intelligence artificielle. Un retard ou une erreur coûte une pénalité, et peut retarder un projet.",0,0,()=>`<h3>📄 Synthèse QARIB – environnement.docx</h3>${ln(5)}${at(.6,'<span class="p wa">4 100 mots · 5 jours ouvrés · sans IA</span>')}`],
-["Devis et échéance, au plus tard le lendemain.","Le prix vient du BPU et la date du cahier des charges. CFI valide, le bon de commande part.",2,0,()=>`<h3>Devis · BC-027</h3>${at(.2,"4 100 mots × 0,11 €")}${at(.7,'<div class="big">451,00 € HT</div>')}${at(1.3,"Livraison au plus tard le <b>mardi 30 mars 2027</b>")}${at(1.9,'<span class="p ok">✓ Bon de commande validé</span>')}`],
+["Devis et échéance, au plus tard le lendemain.","Le prix vient du BPU et la date du cahier des charges. CFI valide, le bon de commande part.",2,0,()=>`<h3>Devis · BC-027</h3>${at(.2,"4 100 mots × 0,10 €")}${at(.7,'<div class="big">410,00 € HT</div>')}${at(1.3,"Livraison au plus tard le <b>mardi 30 mars 2027</b>")}${at(1.9,'<span class="p ok">✓ Bon de commande validé</span>')}`],
 ["Une personne traduit vers sa langue maternelle.","Un traducteur travaille dans le fichier d’origine, avec le glossaire. Aucun outil d’IA.",3,0,()=>`<h3>Traducteur A · FR → ES</h3>${ln(6,true)}${at(2.3,'<span class="p ok">Traduction terminée, à relire</span>')}`],
 ["Personne n’a relu : rien ne part.","Tant que le second traducteur n’a pas rempli sa fiche, le bouton de livraison reste bloqué.",4,1,()=>`<h3>Livraison</h3>${at(.2,"☐ Fidélité<br>☐ Terminologie<br>☐ Langue<br>☐ Mise en forme")}${at(.9,'<div class="stop">⛔ Livraison bloquée : fiche de relecture incomplète</div>')}`],
 ["Le second traducteur trouve une erreur et la corrige.","Un chiffre inversé : l’original dit 13 journalistes, la version à relire dit 31. Corrigé avant que CFI ne le voie.",5,0,()=>`<h3>Relecture · réviseur B</h3><div class="fig">Original : <b>13</b> journalistes</div>${at(.5,'<div class="fig">À relire : <s>31</s></div>')}${at(1.5,'<div class="fig">Corrigé : <b style="color:#1f7a4d">13 ✓</b></div>')}${at(2.2,"☑ Fidélité ☑ Terminologie ☑ Langue ☑ Mise en forme")}`],
