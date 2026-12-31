@@ -42,3 +42,7 @@ Each row: idea, how it brings traffic or sales, success signal.
 ## Added by Dec 28 review ($0)
 15. Personal first reply: every real signup gets a short human email from support@riside.com within a day with two concrete class times and "reply and I will run it even if you are the only one". Signal: first attended class and first paid member.
 16. Most real visitors land on "/" not city pages. Add a small "Classes near you" line on the home page linking to the visitor's nearest city page (static list by US state, no tracking), tag with ?src=homecity. Signal: clicks from home to city pages and signup rate.
+
+## Added by Dec 31 review ($0)
+17. January "learn AI in the new year" guide set (3 pages: resolutions, scam-proofing, first 7 days) shared on Eventbrite/Craigslist posts with ?src=newyear. Signal: impressions Jan 14, src=newyear signups.
+18. If Zoho stays signed out, send the personal first reply through the existing Resend setup from support@riside.com to each distinct signup. Signal: reply or first attended class.

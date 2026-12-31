@@ -2,13 +2,13 @@
 
 Owner: the weekly strategy review task (Mondays). Worker tasks (daily SEO pages, etc.) read this first and follow it. Workers never edit this file; they may append observations to growth/strategy/worker-notes.md.
 
-Last reviewed: 2026-12-28 (Monday review)
+Last reviewed: 2026-12-31 (daily review, owner wants one macro review per day)
 
 ## Where we are
-- 15 real signups total (2 this week), 0 paid. Real visitors 22 in 7d (4 the week before, 28 before that), 86 all time, 42 in 30d. Visitors are no longer under 10, so the batch task stays ON. Most real visitors land on "/" (44 of 55 pageviews), few on city pages; referrers are mostly none, plus Bing, DuckDuckGo, Yahoo, ChatGPT, one Craigslist.
-- Search Console (Dec 21): 0 clicks, 109 impressions/28d, avg position 37.7, 1.41K indexed, 844 discovered-not-indexed, 13 crawled-not-indexed (no spike). No newer check: the eckartig Chrome has not been connected on any authority run. Workers log "no spike" without data, so treat that as unverified.
-- Sitemap 2,681 URLs, 2,066 city dirs. UK is exhausted (London districts skipped). Canada started Dec 28 via scripts/build_ca_towns.py + ca_town_notes.py (TOWN_NOTES gates builds).
-- Backlinks earned: 0. The authority builder fired Dec 21 and Dec 24 but was blocked both times (wrong Chrome). It was recreated Dec 28 with cloud-first work (outreach queue in seo/outreach-queue.md) so it produces something with the PC off.
+- 15 signup rows but only ~9 distinct people (one person signed up 3x, another 2x). 1 signup in 7d, 0 paid. Real visitors 14 in 7d (22 prior), 89 all time. Most land on "/" and come from direct/ChatGPT/Bing/DDG.
+- EVENT HYPOTHESIS (Dec 31): NOT supported yet. The Dec 6-14 jump (7 rows) started a week BEFORE Eventbrite went live Dec 13 and came from state/city/guide pages (Syracuse, Alabama, Washington, Scottsdale) plus 1 Craigslist. Zero signups tagged src=eventbrite/allevents/meetup/nextdoor/patch. Eventbrite could not be fetched from the cloud, so liveness is unverified. Keep listings as cheap upkeep, do not scale them yet.
+- Search Console (Dec 28): 2 clicks, 102 impressions, position 29.1, 1,050 discovered-not-indexed (up from 844), 13 crawled-not-indexed. Backlinks 0; 5 outreach pitches QUEUED because Zoho is signed out.
+- City sources: UK, CA, AU, IE, NZ standalone towns are nearly exhausted; guides ~595 (saturating). US towns need hand-written notes.
 
 ## OWNER DIRECTIVE (updated Dec 20, from Ovoa, supersedes the Dec 18 authority-first pause)
 - Dec 20: after the Dec 6-14 signup run (about 6 people, mostly from new city/state/guide pages found via Bing/Yahoo/ChatGPT plus one Craigslist post), Ovoa said "scale what's working" and "ok go" to turning the daily page batches back on.
@@ -20,11 +20,11 @@ Last reviewed: 2026-12-28 (Monday review)
 - Never change URLs of existing pages. Keep signup.js on every page. Workers merge their own PRs.
 
 ## Priorities (in order)
-1. First paid member: every signup is a real person. Reply personally from support@riside.com and make sure the next class runs even with 1 attendee (nobody joined the Dec 15/17 classes).
-2. Backlinks and citations (cloud outreach queue first, browser sends when eckartig Chrome is up).
-3. Keep ~30 unique pages/day with per-town NOTES (CA next, then IE/AU/NZ gaps, then US with real notes). No name-swapped pages.
-4. Lift existing pages with impressions (home, /ai-classes/san-jose-ca/).
-5. Listings with ?src tags; social only what is automated.
+1. First attended class and first paid member: personally email every distinct signup (support@riside.com) with 2 times and "I will run it even for one person". Zoho must be signed in (owner action) or Resend is the fallback.
+2. Keep SEO pages at ~30/day but shift to US towns with real notes (30-50k) and fresh guide families, e.g. "AI for the new year" resolutions in Jan. Hold, do not raise, while discovered-not-indexed grows.
+3. Backlinks and citations via cloud outreach queue; send when eckartig Chrome and Zoho are up.
+4. Lift pages with impressions (home, san-jose-ca). Home is the real landing page.
+5. Listings with ?src tags: Eventbrite renewal and Craigslist only; judge by src signups by Jan 14 before adding sites.
 
 ## Quality rules (from review slips)
 - Dec 21 (PR 80) removed stray Beaumont TX JSON-LD from hubs; Dec 20 note says ~300 older intl pages may still carry it: workers grep for "Beaumont" and fix additively.
@@ -46,7 +46,6 @@ Last reviewed: 2026-12-28 (Monday review)
 - Workers append one dated line to growth/strategy/worker-notes.md.
 
 ## Open questions for next review
-- Did seo/outreach-queue.md fill and did any backlink land (seo/backlinks-log.md)?
-- Is Search Console reachable? If still no check by Jan 4, hold at 30/day and do not raise.
-- Any paid signup or class attendee? If not by Jan 4, ask the owner one sentence about running a class for a single attendee.
-- Pause the batch task if real visitors fall under 10/week again or indexing drops.
+- Any src=eventbrite/craigslist/homecity signup by Jan 14? If none, drop listing upkeep to weekly.
+- Did Zoho get signed in and pitches go out? Any backlink in seo/backlinks-log.md?
+- Any attended class or paid member? Pause the batch if real visitors fall under 10/week or indexing drops.
