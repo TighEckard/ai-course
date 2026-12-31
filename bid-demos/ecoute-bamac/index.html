@@ -96,8 +96,8 @@ td:first-child{white-space:nowrap}
 .msgs .m{margin:6px 0;padding:8px 10px;border-radius:10px;background:#eef2ec;max-width:85%}.msgs .m.me{background:#e4ebf6;margin-left:auto}
 @media (max-width:600px){nav.tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:0}nav.tabs button{padding:6px 4px;min-height:44px;white-space:normal;line-height:1.2;font-size:14px}}
 
-.rule{border-left:5px solid #b3261e;background:#fff;padding:8px 12px;border-radius:6px}.lvl{margin:6px 0}.lvl .btn{min-height:44px}.alert a{font-weight:700;color:inherit}
-#fr .alert{scroll-margin-top:130px}
+.rule{border-left:5px solid #b3261e;background:#fff;padding:8px 12px;border-radius:6px}.lvl{margin:6px 0}.lvl .btn{min-height:44px}.alert a,.help a{font-weight:700;color:inherit}.help{background:#eef2f7;border-left:4px solid var(--pri);border-radius:8px;padding:10px 12px;margin:10px 0}
+#fr .help{scroll-margin-top:130px}
 </style></head><body>
 <header class="top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#3d6fb0"/><path d="M8 10h16v10H15l-5 4v-4H8z" fill="#fff"/></svg><div>Écoute<span class="demo"> · DÉMO</span><small>Kalimba · cellule externalisée de signalement</small></div></div>
 <div class="proj"><b>Démonstration préparée pour le MEFSIN</b>Personnes et faits fictifs · <button class="btn ghost" data-act="reset" style="min-height:44px;padding:0 4px;color:#fff;text-decoration:underline">Réinitialiser</button></div></header>
@@ -178,7 +178,7 @@ const add=(i,who,what)=>i.log.push({at:Date.now(),who,what});
 function vSig(){const last=st.items.find(i=>i.code===st.last);
  return `<h1>Signaler des faits</h1><p class="lead">L’espace de l’agent : victime ou témoin, avec ou sans son nom, depuis un ordinateur ou un téléphone, 24 h sur 24. Essayez avec un récit inventé.</p>
  <p class="rule"><b>${RULE}.</b> D’ici là, il est traité comme urgent. En cas de danger immédiat, n’attendez pas : 17 ou 112.</p>
- ${last?`<div class="card" role="status"><h2>Signalement enregistré</h2><p>Votre code de suivi :</p><p class="code">${last.code}</p><p class="small">Ce code permet de suivre le dossier et d’échanger avec la cellule, même anonymement. ${delay(last)}.</p>${last.alert?SOS:""}<button class="btn" data-go="cel">Voir ce que reçoit la cellule</button></div>`:""}
+ ${last?`<div class="card" role="status"><h2>Signalement enregistré</h2><p>Votre code de suivi :</p><p class="code">${last.code}</p>${SOS}<p class="small">Ce code permet de suivre le dossier et d’échanger avec la cellule, même anonymement. ${delay(last)}.</p><button class="btn" data-go="cel">Voir ce que reçoit la cellule</button></div>`:""}
  <form class="card" id="sf"><label class="f" for="fc">De quoi s’agit-il ?</label><select class="t" id="fc">${Object.entries(CAT).reverse().map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>
  <label class="f" for="ft">Ce qui s’est passé</label><textarea class="t" id="ft" placeholder="Les faits, les dates, les témoins éventuels"></textarea>
  <label class="chk"><input type="checkbox" id="fd"> Je me sens en danger ou la situation peut se reproduire très vite</label>
@@ -186,11 +186,11 @@ function vSig(){const last=st.items.find(i=>i.code===st.last);
  <div class="row" style="margin-top:8px"><button class="btn" type="submit">Envoyer à la cellule</button></div>
  <p class="small mut">En cas de danger immédiat : 17 ou 112. Violences Femmes Info : 3919. France Victimes : 116 006. Prévention du suicide : 3114.</p></form>
  <div class="card"><form id="cf"><h2>Suivre mon signalement</h2><label class="f" for="fk">Code de suivi</label><div class="row"><input class="t" id="fk" style="max-width:220px" placeholder="MEF-7K2Q"><button class="btn sec" type="submit">Consulter</button></div></form><div id="fr" aria-live="polite"></div></div>`}
-const SOS=`<div class="alert" role="alert"><b>Si vous êtes en danger ou pensez au suicide, appelez maintenant, sans attendre notre réponse :</b><br><a href="tel:3114">3114</a> (prévention du suicide, jour et nuit) · <a href="tel:17">17</a> ou <a href="tel:112">112</a> (police, urgences) · <a href="tel:3919">3919</a> (Violences Femmes Info)</div>`;
+const SOS=`<div class="help" role="note"><b>Si vous êtes en danger ou pensez au suicide, vous pouvez appeler tout de suite, sans attendre notre réponse :</b><br><a href="tel:3114">3114</a> (prévention du suicide, jour et nuit) · <a href="tel:17">17</a> ou <a href="tel:112">112</a> (police, urgences) · <a href="tel:3919">3919</a> (Violences Femmes Info)</div>`;
 const delay=i=>i.stage===5?"Dossier clos. Tout nouveau message le rouvre en urgence":i.pending?"Lecture par un écoutant sous 2 h ouvrées":i.urg==="h"?(i.anon?"Réponse sur la messagerie sous 2 h ouvrées":"Rappel sous 2 h ouvrées"):URG[i.urg][2];
 const thread=(i,me)=>`<div class="msgs">${i.msgs.map(m=>`<p class="m ${m.from===me?"me":""}"><span class="small mut">${m.from==="cel"?"Cellule":"Agent"} · ${dt(m.at)}</span><br>${esc(m.t)}</p>`).join("")||`<p class="small mut">Aucun message.</p>`}</div>
  <form class="mf" data-c="${i.code}" data-from="${me}"><label class="f" for="m-${me}-${i.code}">${me==="cel"?"Écrire à la personne":"Écrire à la cellule"}</label><div class="row"><input class="t" id="m-${me}-${i.code}" style="flex:1;min-width:180px" autocomplete="off"><button class="btn sec" type="submit">Envoyer le message</button></div></form>`;
-function follow(i){$("#fr").innerHTML=i?`${i.alert?SOS:""}${stages(i.stage)}<p class="small">${delay(i)}. Dernière action : ${esc(i.log[i.log.length-1].what)}.</p><h3>Messagerie avec la cellule</h3>${thread(i,"agent")}`:`<p class="small">Code inconnu. Vérifiez les quatre caractères après « MEF- ».</p>`;nbsp($("#fr"))}
+function follow(i){$("#fr").innerHTML=i?`${SOS}${stages(i.stage)}<p class="small">${delay(i)}. Dernière action : ${esc(i.log[i.log.length-1].what)}.</p><h3>Messagerie avec la cellule</h3>${thread(i,"agent")}`:`<p class="small">Code inconnu. Vérifiez les quatre caractères après « MEF- ».</p>`;nbsp($("#fr"))}
 let openMsg=null;
 function acts(i){const b=(a,l,c="")=>`<button class="btn ${c}" data-a="${a}" data-c="${i.code}">${l}</button>`;
  if(i.stage===0)return b("ack",hot(i)?(i.anon?"Répondre en urgence par la messagerie":"Rappeler en urgence et accuser réception"):"Accuser réception et proposer un créneau");
@@ -256,10 +256,10 @@ document.addEventListener("submit",e=>{e.preventDefault();
  if(e.target.classList.contains("mf")){const f=e.target,i=st.items.find(x=>x.code===f.dataset.c),t=f.querySelector("input").value.trim();if(!t)return;const me=f.dataset.from;msg(i,me,t);
   const was=i.stage===5,d=me==="agent"&&dangerIn(t);
   add(i,me==="cel"?"Écoutant E1":"Agent",me==="cel"?"Message envoyé à la personne":"Message reçu");
-  if(me==="agent"){i.pending=i.pending||Date.now();
+  if(me==="agent"){i.pending=i.pending||i.msgs[i.msgs.length-1].at;
    if(d){i.alert=true;i.urg="h";i.why=`Un message mentionne « ${d.word} » (${d.label})`;add(i,"Plateforme","Urgence après un message")}
    if(was){i.stage=0;i.ref=Date.now();i.reopened=true;i.consent=false;i.next="Dossier rouvert : la personne a écrit après la clôture";i.urg="h";if(!d)i.why="Message reçu sur un dossier clos";add(i,"Plateforme","Dossier rouvert en urgence")}}
-  save();if(me==="agent"){follow(i);if(i.alert)$("#fr .alert").scrollIntoView({block:"start"})}else{openMsg=i.code;render()}toast("Message envoyé.")}});
+  save();if(me==="agent"){follow(i);$("#fr .help").scrollIntoView({block:"start"})}else{openMsg=i.code;render()}toast("Message envoyé.")}});
 history.replaceState({t:st.tab},"");render();
 
 </script><script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
