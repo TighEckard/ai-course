@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VRU Tertiary Service: learning and evaluation workbench (Kalimba, illustrative)</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#fffdf9">
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#faf7f1;--ink:#1f2633;--mut:#667085;--line:#e6e0d4;--M:#c2416b;--Ml:#fbe8ef;--C:#0f8a7e;--Cl:#e1f4f1;--D:#4b4fc4;--Dl:#e9e9fb;--X:#8a6d1f;--Xl:#f6efd9;--card:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fffdf9;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{display:flex;gap:10px;align-items:center}.logo svg{flex:none}
+.logo b{display:block;font-size:15px;letter-spacing:.01em}.logo small{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:4px;margin-left:10px;background:#f1ece2;padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:600;color:#4a5262;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.sp{flex:1}.ill{font-size:12px;background:var(--Xl);color:var(--X);border:1px solid #e8d9a8;padding:2px 10px;border-radius:20px;font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.view{display:none}.view.on{display:block}
+/* map */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 61px)}.cvwrap{position:relative;flex:1;min-height:0;display:flex}.cvwrap .canvas{flex:1}.mapcol{display:flex;flex-direction:column;min-height:0;min-width:0}
+.mapside{border-left:1px solid var(--line);background:#fff;overflow:auto;padding:18px}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fffdf9}
+.toolbar select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;background:#fff}
+.lens{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;cursor:pointer}
+.canvas{position:relative;overflow:auto;flex:1;min-height:0;cursor:grab;user-select:none;-webkit-user-select:none}
+.canvas.drag{cursor:grabbing}
+svg#map{display:block;transform-origin:0 0}
+.node rect{fill:#fff;stroke-width:1.5;rx:10;filter:url(#sh);transition:opacity .25s}
+.node text{font-size:15px;fill:var(--ink);pointer-events:none}
+.node .lay{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.node{cursor:pointer;transition:opacity .25s}
+.node:hover rect{stroke-width:2.5}
+.node.sel rect{stroke-width:3.5}
+.node.dim{opacity:.16}.edge.dim{opacity:.06}
+.node.gap rect{stroke-dasharray:6 4}
+.edge{fill:none;stroke:#b9b2a4;stroke-width:1.4;opacity:.55;transition:opacity .25s}
+.edge.hot{stroke-width:2.6;opacity:1;stroke-dasharray:7 6;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.band text{font-size:11px;font-weight:700;letter-spacing:.12em;fill:#9a917f}
+.lane text{font-size:13px;font-weight:700}
+.badge{font-size:10px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
+.chip.M{background:var(--Ml);color:var(--M)}.chip.C{background:var(--Cl);color:var(--C)}.chip.D{background:var(--Dl);color:var(--D)}
+.side h2{font-size:18px;margin:6px 0 8px;line-height:1.3}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
+.side ul{margin:0;padding-left:0;list-style:none}.side li{padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.side li:hover{background:#f6f2ea}.dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+.meas{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffdf9}
+.meas .big{font-size:26px;font-weight:700}
+.quote{border-left:3px solid #d8cfbd;padding:4px 10px;margin:6px 0;font-style:italic;color:#3d4452}
+.quote small{display:block;font-style:normal;color:var(--mut);margin-top:2px}
+.hint{color:var(--mut)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+/* other views */
+.page{max-width:1180px;margin:0 auto;padding:24px 22px 60px}
+.page h1{font-size:24px;margin:0 0 4px}.page .sub{color:var(--mut);margin-bottom:18px}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.prog{height:8px;background:#efe9de;border-radius:4px;position:relative;min-width:120px}.prog i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.prog b{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink)}
+.theme{border-radius:14px;padding:14px;border:1px solid var(--line);background:#fff}
+.sticky{background:#fff6c9;border-radius:4px;padding:9px 10px;margin:8px 0;box-shadow:0 2px 4px #0001;font-size:13px;transform:rotate(-.4deg)}
+.sticky:nth-child(even){background:#e6f3ff;transform:rotate(.5deg)}
+.linkchip{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:10px;background:#f1ece2;font-size:12px;cursor:pointer;border:0;font:inherit;font-size:12px}
+.gantt{position:relative}
+.grow{display:grid;grid-template-columns:240px 1fr;align-items:center;border-bottom:1px solid var(--line);min-height:44px}
+.gbar{position:absolute;height:22px;border-radius:6px;top:11px;color:#fff;font-size:11.5px;font-weight:600;padding:3px 8px;white-space:nowrap;overflow:hidden}
+.ms{position:absolute;top:13px;width:16px;height:16px;transform:rotate(45deg);background:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(14,1fr);font-size:11px;color:var(--mut)}
+.step{display:grid;grid-template-columns:64px 1fr 260px;gap:16px;align-items:start}.step .n{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}.step h3{margin:0 0 4px;font-size:16px}.step .give{font-size:13px;background:#faf7f1;border-radius:10px;padding:10px}.stagecap{padding:8px 16px;background:#fff8e6;border-bottom:1px solid #f0dca6;font-size:13px;display:none}
+@media(max-width:900px){.step{grid-template-columns:52px 1fr}.step .give{grid-column:1/-1}}
+.check li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.check input{width:18px;height:18px}
+/* intro */
+.intro{position:fixed;inset:0;background:#1f263399;z-index:50;display:grid;place-items:center}
+.intro .box{background:#fff;border-radius:18px;max-width:520px;padding:26px;box-shadow:0 20px 60px #0005}
+.intro h2{margin:0 0 8px}.intro .pg{color:var(--mut);font-size:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;opacity:0;transition:.3s;z-index:60;pointer-events:none}.toast.on{opacity:1}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;box-shadow:0 2px 6px #0001}
+#mtab{min-width:860px}@media(max-width:700px){#mtab{min-width:0}#mtab th:nth-child(2),#mtab td:nth-child(2),#mtab th:nth-child(3),#mtab td:nth-child(3),#mtab th:nth-child(5),#mtab td:nth-child(5),#mtab th:nth-child(6),#mtab td:nth-child(6){display:none}#mtab{width:100%;table-layout:fixed}#mtab td,#mtab th{word-wrap:break-word;padding-left:6px;padding-right:6px}#mtab th:nth-child(4),#mtab td:nth-child(4){width:64px}.sidehint{display:none}}@media(max-width:700px){#mkpi{grid-template-columns:1fr 1fr!important}#mkpi>div{padding:12px!important}}#ptitle{display:none}@page{size:landscape;margin:10mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#ptitle{display:block;font:700 20px Segoe UI,Arial,sans-serif;margin:0 0 2px}#ptitle small{display:block;font:400 12px Segoe UI,Arial,sans-serif;color:#8a6d1f;margin-top:2px}header,.toolbar,.mapside,.zoom,.intro,.stagecap,#toast{display:none!important}.mapwrap{display:block;height:auto}.canvas{overflow:visible;height:auto}body{background:#fff}}
+.intro .box{margin:16px}.shut{display:none}@media(max-width:900px){.shut{display:inline-block}}.tabs{scrollbar-width:none}
+@media(max-width:900px){body{overflow-x:hidden}.legend{display:none}#map{margin-bottom:46vh}.zoom{top:auto;bottom:10px}body.sheet .zoom{display:none}.toolbar label[for=sect],.toolbar label[for=stage]{display:none}.toolbar select{max-width:48%}#svgdl,#prt{display:none}.mhint{display:block!important}.toolbar{gap:6px;padding:8px 10px}.toolbar .btn{padding:5px 9px;font-size:13px}.mapside{display:none}.mapside.open{display:block;position:fixed;left:0;right:0;bottom:0;max-height:44vh;z-index:30;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0003;padding-top:10px}.mapside.open:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#d6cfc2;margin:0 auto 8px}.wk{font-size:9px}.wk div{min-width:0;overflow:hidden;text-align:left}.wk div:nth-child(even){visibility:hidden}.grow{grid-template-columns:96px minmax(0,1fr)}.grow>div:first-child{font-size:11px!important}#v-plan .card{overflow:hidden;padding:10px}.gbar{font-size:0;padding:0}.tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}.mapwrap{grid-template-columns:minmax(0,1fr);height:auto}.tabs button{white-space:nowrap}.mapside{overflow-wrap:anywhere}.canvas{height:62vh}.mapside{border-left:0;border-top:1px solid var(--line)}.g3,.g2{grid-template-columns:1fr}.tabs{margin-left:0;overflow-x:auto;max-width:100%}.grow{grid-template-columns:120px 1fr}header{padding:10px 12px}}
+
+:root{color-scheme:light only}
+#ptools,#popts{display:none}
+.tabs .ti,.tabs .ts{display:none}
+@media(max-width:900px){
+ body{font-size:15px;-webkit-text-size-adjust:100%}
+ header{height:56px;flex-wrap:nowrap;padding:0 14px!important;gap:10px}
+ .logo small{display:none}.logo b{font-size:17px}.logo svg{width:30px;height:30px}
+ header .ill{font-size:11px;padding:2px 8px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;margin:0!important;border-radius:0;background:rgba(255,253,249,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid!important;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:45;-webkit-mask-image:none!important;mask-image:none;overflow:visible!important;max-width:none!important;gap:0}
+ .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;font-size:10.5px;font-weight:600;background:none!important;box-shadow:none!important;color:#8b909a;white-space:normal!important;line-height:1.1;border-radius:0}
+ .tabs button[aria-selected=true]{color:var(--ink)}
+ .tabs button[aria-selected=true] .ti{color:var(--M)}
+ .tabs .ti{display:block;width:24px;height:24px}.tabs .ts{display:block}.tabs .tl{display:none}
+ .view{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ #v-map{padding-bottom:0}
+ #v-map .toolbar{display:none!important}
+ .mapwrap{display:block!important;height:auto!important}
+ .mapcol{height:calc(100vh - 56px - 64px);height:calc(100dvh - 56px - 64px - env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ .cvwrap{flex:1;min-height:0}
+ .canvas{height:auto!important}
+ #map{margin-bottom:0!important}
+ #ptools{display:block;background:#fffdf9;border-bottom:1px solid var(--line);padding:8px 10px 8px}
+ #ptools .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ #ptools .lanes button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;font:600 13px/1.15 inherit;color:#4a5262;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+ #ptools .lanes button i{width:9px;height:9px;border-radius:50%;flex:none}
+ #ptools .lanes button.on{border-color:currentColor;background:var(--ln-bg);color:var(--ln-c)}
+ #ptools .prow{display:flex;gap:6px;align-items:center;margin-top:8px}
+ #ptools .pills{display:flex;flex:1;background:#f1ece2;border-radius:12px;padding:3px;gap:2px}
+ #ptools .pills button{flex:1;border:0;background:none;border-radius:9px;padding:8px 0;font:600 13px inherit;color:#5a6170;min-height:36px}
+ #ptools .pills button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+ #ptools .ib{width:42px;height:42px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:16px;display:grid;place-items:center;color:var(--ink)}
+ #ptools .ib.on{background:var(--ink);color:#fff}
+ .toast{bottom:auto!important;top:64px;max-width:88vw;text-align:center}
+ #ptools .pills button{min-height:40px!important}
+ .mapside .btn,#popts .btn{min-height:44px}
+ #popts .sw{width:56px;height:34px;border-radius:17px}#popts .sw:after{width:28px;height:28px}#popts .sw.on:after{left:25px}
+ #mtab td:nth-child(4){white-space:nowrap;font-size:24px!important}
+ #mtab td:nth-child(5) *{font-size:12.5px!important}
+ #v-use table,#v-use tbody{display:block;width:auto!important}
+ #v-use table tr:first-child{display:none}
+ #v-use table tr{display:block;background:#faf7f1;border-radius:14px;padding:12px 14px;margin:0 0 10px}
+ #v-use table td{display:block;border:0!important;padding:0!important}
+ #v-use table td:nth-child(1){font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:4px}
+ #v-use table td:nth-child(2){font-size:16px;line-height:1.4}
+ #v-use table td:nth-child(3){font-size:13.5px;color:var(--mut);margin-top:6px}
+ #v-use table td:nth-child(3):before{content:'Who: ';font-weight:600}
+ .check li{padding:12px 0!important;font-size:15.5px}.check input{width:24px!important;height:24px!important;flex:none}
+ header .ill{font-size:12px!important}
+ .stagecap{font-size:12.5px!important;padding:7px 12px!important;line-height:1.35}
+ .zoom{right:10px!important;bottom:12px!important}.zoom button{width:40px;height:40px}
+ .mapside.open{bottom:calc(62px + env(safe-area-inset-bottom))!important;max-height:56vh!important;z-index:40!important;font-size:15px;padding:12px 18px 18px!important}
+ .mapside.open h2{font-size:20px}
+ #popts{position:fixed;inset:0;z-index:55;background:#1f263366;align-items:flex-end}
+ #popts.on{display:flex}
+ #popts .sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0003}
+ #popts .sheet:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#d6cfc2;margin:0 auto 12px}
+ #popts h3{margin:0 0 12px;font-size:18px}
+ #popts .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
+ #popts select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;max-width:60%}
+ #popts .sw{width:50px;height:30px;border-radius:15px;background:#d9d4ca;position:relative;border:0;flex:none}
+ #popts .sw:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
+ #popts .sw.on{background:#1f7a4d}#popts .sw.on:after{left:23px}
+ #popts .done{width:100%;margin-top:14px;padding:13px;border-radius:12px;border:0;background:var(--ink);color:#fff;font:600 16px inherit}
+ .page{padding:18px 16px!important}
+ .page h1{font-size:24px}
+ .sub{font-size:15px}
+ #mtab,#mtab tbody{display:block;width:auto!important;table-layout:auto!important}
+ #mtab tr:first-child,#mtab tr:has(th){display:none!important}
+ .logo b{white-space:nowrap;font-size:16px!important}.logo>div{min-width:0}.logo b{overflow:hidden;text-overflow:ellipsis}
+ #mtab tr{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+ #mtab td{display:block!important;border:0!important;padding:0!important;max-width:none!important}
+ #mtab td:nth-child(2),#mtab td:nth-child(3),#mtab td:nth-child(6){display:none!important}
+ #mtab td:nth-child(1){grid-column:1/-1;font-size:16px;font-weight:600}
+ #mtab td:nth-child(4){font-size:26px;font-weight:700;align-self:center}
+ #mtab td:nth-child(5){align-self:center}
+ #mtab td:nth-child(7){grid-column:1/-1;font-size:14px}
+ #v-meas .card:has(#mtab){background:none;border:0;padding:0;box-shadow:none}
+ .sidehint{display:none}
+ .intro .box{margin:16px;padding:22px}
+ .intro h2{font-size:22px}.intro p{font-size:16px}
+}
+.seg{display:inline-flex;background:#f1ece2;border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;color:#4a5262}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.bar2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.h2{font-size:18px;margin:24px 0 10px}.h3{margin:0 0 10px;font-size:16px}
+.fld{display:block;font-weight:600;font-size:13px;margin:0 0 10px}.fld select,.fld input{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400}.fld select{padding:8px;border-radius:8px;border:1px solid var(--line);background:#fff}.fld input[type=range]{accent-color:#4b4fc4;height:28px}
+.fld.inl{margin:0;min-width:260px}
+.result{border-radius:12px;background:#faf7f1;border:1px solid var(--line);padding:12px 14px;margin-top:6px}.result .big{font-size:30px;font-weight:800;line-height:1.1}
+.assume{margin-top:8px;font-size:12.5px;color:var(--mut)}.assume summary{cursor:pointer;font-weight:600}
+.timeline{list-style:none;margin:6px 0 10px;padding:0}.timeline li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.timeline b{color:#4b4fc4}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}.tag.core{background:#1f2633;color:#fff}.tag.local{background:#f1ece2;color:#4a5262}
+.tag.t1{background:var(--Xl);color:var(--X)}.tag.t2{background:var(--Cl);color:#0b6b62}.tag.t3{background:var(--Dl);color:var(--D)}.tag.mon{background:#eee;color:#555}
+.tag.ok{background:#e3f3e8;color:#1f6b41}.tag.def{background:#fdf0d5;color:#8a5a00}.tag.miss{background:#fbe3e3;color:#a32626}
+#ftab tbody tr{cursor:pointer}#ftab tbody tr:hover{background:#faf7f1}
+.tcard{overflow-x:auto}
+.prow2{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.prow2 .v{font-weight:800;font-size:18px;text-align:right;min-width:56px}
+.dotrow{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.dotrow button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);font:700 11px inherit;cursor:pointer;background:#e3f3e8;color:#1f6b41}.dotrow button.def{background:#fdf0d5;color:#8a5a00}.dotrow button.miss{background:#fbe3e3;color:#a32626}.dotrow button.cur{outline:3px solid var(--ink)}
+.q h3{margin:0 0 6px;font-size:15.5px}.q p{margin:0 0 6px}
+.gr{display:grid;grid-template-columns:230px repeat(6,1fr);align-items:center;min-height:40px;border-bottom:1px solid var(--line);position:relative;font-size:13px}
+.gr .m{font-size:11px;color:var(--mut);font-weight:700;border-left:1px solid var(--line);padding-left:4px}
+.gtrack{grid-column:2/8;position:relative;height:22px}.gtrack i{position:absolute;top:0;bottom:0;border-radius:5px}
+#psect{display:none}#plist{display:none}
+.mapwrap{grid-template-columns:minmax(0,1fr) 320px}.tabs button{padding:7px 10px}
+
+
+.sm{display:none}
+.subbar{display:flex;gap:12px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line);background:#fffdf9;flex-wrap:wrap}.draft{font-size:12.5px;color:var(--X);font-weight:600}
+.subbar .seg button{padding:5px 14px}
+.mapwrap{height:calc(100vh - 61px - 49px)!important}
+.chg{display:grid;grid-template-columns:96px minmax(0,1.2fr) minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.st{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--Cl);color:#0b6b62}.st.Reworded{background:var(--Xl);color:var(--X)}.st.Split{background:var(--Dl);color:var(--D)}.st.Extended{background:var(--Ml);color:var(--M)}
+.lk{display:inline-block;margin:4px 6px 0 0;border:1px solid var(--line);background:#faf7f1;border-radius:8px;padding:3px 8px;font:600 12.5px inherit;cursor:pointer;text-align:left}
+.kind{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+#rtab th.ac{font-size:10.5px;letter-spacing:0;text-transform:none;vertical-align:bottom;width:9%;line-height:1.25}
+#rtab td.c{text-align:center}#rtab .sq{display:inline-block;width:18px;height:18px;border-radius:5px;background:#eee9df}#rtab .sq.on{background:var(--D)}
+#rtab tr.gap td{background:#fff6e3}
+@media(max-width:900px){
+ .lg{display:none}.sm{display:inline}header .ill{display:inline-block!important;font-size:11px!important;padding:2px 8px;white-space:nowrap}header{gap:8px!important}
+ .subbar{padding:8px 10px;gap:6px}.subbar .seg{display:flex;width:100%}.subbar .seg button{flex:1;padding:8px 4px;font-size:13px}.subbar .draft{font-size:12px}
+ .mapwrap{height:auto!important}
+ .chg{grid-template-columns:1fr;gap:6px}
+ #rtab .sm{display:block}#rtab td span.sm{display:inline}#rtab,#rtab tbody,#rtab tr,#rtab td{display:block;width:auto}#rtab thead{display:none}#rtab tr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}#rtab td{border:0;padding:2px 0;text-align:left!important}#rtab td.c{display:none}#rtab tr.gap{background:#fff6e3}#rtab tr.gap td{background:none}
+ header .logo{min-width:0;flex:1 1 0;overflow:hidden}header .sp{display:none}#replay{flex:none}
+ html,body{height:auto!important;min-height:100%}
+ .toast{top:auto!important;bottom:calc(80px + env(safe-area-inset-bottom))!important;width:max-content}
+ .cvwrap{display:none!important}.mapcol{height:auto!important}
+ #ptools{position:sticky;top:56px;z-index:15}
+ #plist{display:block;padding:10px 14px calc(30px + env(safe-area-inset-bottom))}
+ body.sheet #plist{padding-bottom:60vh}
+ #plist h4{margin:14px 0 6px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+ .pc{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;margin:0 0 8px;font:600 16px/1.35 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+ .pc small{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--c)}
+ .pc.dim{opacity:.3}.pc.sel{box-shadow:0 0 0 3px var(--c)}
+ #replay{font-size:14px;padding:8px 11px}
+ .tabs{grid-template-columns:repeat(6,1fr)!important}
+ #ptools .prow{margin-top:8px}#psect{display:block;flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font:600 13px inherit;padding:0 8px}
+ .page h1{font-size:23px}
+ .timeline li{grid-template-columns:1fr;gap:2px}
+ .fld.inl{min-width:0;width:100%}
+ #ftab,#ftab tbody,#ftab tr,#ftab td{display:block;width:auto}#ftab thead{display:none}
+ #ftab tr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+ #ftab td{border:0;padding:2px 0}#ftab td:first-child{font-weight:700;font-size:16px}#ftab td:nth-child(5),#ftab td:nth-child(6){display:inline-block;margin-right:8px}
+ #ftab td[data-l]:before{content:attr(data-l) ': ';color:var(--mut);font-size:12.5px}
+ .tcard{background:none;border:0;padding:0}
+ .gr{grid-template-columns:104px repeat(6,1fr);font-size:11.5px}
+ .prow2{grid-template-columns:1fr auto}.prow2 .tag{grid-column:1/-1;justify-self:start}
+ .dotrow button{width:36px;height:36px}
+}
+
+#film{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1d2740,#0e1220 75%);color:#fff}
+#film.on{display:flex}
+.ftop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:#aab3c5}.ftop b{color:#fff}
+#stage{flex:1;min-height:0;width:100%;display:block;overflow:hidden}
+.fcard{width:min(780px,calc(100% - 20px));margin:8px auto calc(10px + env(safe-area-inset-bottom));background:#182036;border:1px solid #ffffff22;border-radius:18px;padding:12px 16px 12px}
+#s-prog{display:flex;gap:5px;margin-bottom:10px}#s-prog i{flex:1;height:4px;border-radius:2px;background:#ffffff22}#s-prog i.on{background:#ff8fb1}
+#s-h{margin:0 0 5px;font-size:23px;line-height:1.2}#s-p{margin:0 0 10px;font-size:15.5px;line-height:1.42;color:#c9d0df;min-height:2.9em}
+#film .snav{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#film .btn{background:transparent;color:#fff;border-color:#ffffff44;min-height:44px}#film .btn.pri{background:#fff;color:#141a27;border-color:#fff;min-width:120px}#film .btn:disabled{opacity:.3}
+@media(max-width:900px){#s-h{font-size:20px}#s-p{font-size:15px}#replay{font-size:12px!important;padding:8px 8px!important;white-space:nowrap}header .logo b{font-size:15px!important}}
+#film .btn{white-space:nowrap}
+@media(max-width:380px){#film .snav{gap:6px}#film .btn{padding:7px 8px;font-size:13px}#film .btn.pri{min-width:0}}
+
+.result.stop{background:#fbe3e3;border-color:#e9b4b4}.result.hold{background:#fdf0d5;border-color:#ecd39a}
+.fn{padding:8px 0;border-bottom:1px solid var(--line)}.fnh{display:flex;justify-content:space-between;gap:10px}.fnh b{white-space:nowrap}.fnb{height:10px;background:#f1ece2;border-radius:5px;margin-top:5px}.fnb i{display:block;height:100%;border-radius:5px;background:#0f8a7e}.fn.loss .fnb i{background:#c2416b}.fn.loss b{color:#c2416b}
+.cy{padding:8px 0;border-bottom:1px solid var(--line)}.cy b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}.cy:last-of-type{border:0}
+.fld[hidden]{display:none}
+.gr .gtrack .m{border-left:1px solid var(--line)}
+#v-pt .bar2 .fld.inl{min-width:220px}
+@media(max-width:900px){#v-pt .bar2 .fld.inl{min-width:0;width:100%}}
+
+.seg.wide button{white-space:nowrap}
+.flow{list-style:none;margin:0;padding:0;counter-reset:f}.flow li{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:18px;position:relative}.flow li:not(:last-child):after{content:'';position:absolute;left:38px;bottom:-18px;height:17px;border-left:3px solid #c2416b}.flow b{font-size:22px}.flow li.off{opacity:.4}
+.bal td.good{color:#1f6b41;font-weight:700}.bal td.bad{color:#a32626;font-weight:700;background:#fbe3e3}
+.num{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.num b{font-size:24px}
+.clubs{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;margin-bottom:10px;max-width:520px}.clubs i{aspect-ratio:1;border-radius:50%;background:#cfe9e5}.clubs i.on{background:#0f8a7e;box-shadow:0 0 0 3px #fff,0 0 0 5px #0f8a7e}
+#run{gap:24px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ .seg.wide{display:flex;width:100%}.seg.wide button{flex:1;font-size:12.5px!important;padding:8px 2px!important;white-space:normal}
+ #fid,#fid tbody,#fid tr,#fid td,#clubq,#clubq tbody,#clubq tr,#clubq td,#v-4e,#v-4e tbody,#v-4e tr,#v-4e td{display:block;width:auto}#fid thead,#clubq thead,#v-4e thead{display:none}
+ #fid tr,#clubq tr,#v-4e tr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+ #fid td,#clubq td,#v-4e td{border:0;padding:2px 0}#fid td:first-child,#clubq td:first-child,#v-4e td:first-child{font-weight:700;font-size:16px}
+ #fid td[data-l]:before,#clubq td[data-l]:before,#v-4e td[data-l]:before{content:attr(data-l) ': ';color:var(--mut);font-size:12.5px}
+ .bal{font-size:12.5px}.bal th,.bal td{padding:7px 4px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1f2633"/><path d="M8 24 L14 16 L19 20 L26 10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="2.6" fill="#f0b6c8"/></svg>
+  <div><b><span class="lg">Learning and evaluation workbench</span><span class="sm">VRU evaluation</span></b><small>VRU Tertiary Service and Safety Programme &middot; prepared by Kalimba</small></div></div>
+  <div class="tabs" role="tablist" aria-label="Views"></div>
+  <span class="sp"></span><button class="btn" id="replay">&#9654; Story</button><span class="ill" title="Figures and draft content are Kalimba's illustration, not VRU data or policy"><span class="lg">Illustrative</span><span class="sm">Our draft</span></span>
+</header>
+
+<section class="view on" id="v-map">
+ <div class="subbar"><div class="seg" id="msub"><button data-s="dia" class="on">Diagram</button><button data-s="risk">Outcome coverage</button></div><span class="draft">Kalimba's draft, not VRU policy</span></div>
+ <div class="sub-p" id="sub-risk" hidden><div class="page">
+  <h1>Every outcome you named, and what delivers it</h1><div class="sub">The outcomes in the VRU's notices against the activities in our draft. A filled square means the activity is expected to contribute. The last column is the strongest test planned near that activity, not a finding. <b>Kalimba's draft, not VRU policy.</b></div>
+  <div class="card tcard"><table id="rtab"></table></div><div class="hint" id="rkey"></div>
+ </div></div>
+ <div class="sub-p" id="sub-dia"><div class="mapwrap">
+  <div class="mapcol">
+   <div class="toolbar">
+     <label for="sect" style="font-weight:600;font-size:13px">Show outcome</label>
+     <select id="sect"></select>
+     <label class="lens"><input type="checkbox" id="core"> Highlight measures taken for everyone</label>
+     <span class="sp"></span>
+     <div class="legend"><span class="chip M">Tertiary Service</span><span class="chip C">Safety Programme</span><span class="chip D">Wider system</span></div>
+     <button class="btn" id="svgdl">Download diagram (SVG)</button>
+   </div>
+   <div id="ptools"><div class="lanes"><button data-ln="M" style="--ln-c:#c2416b;--ln-bg:#fbe8ef"><i style="background:#c2416b"></i>Tertiary</button><button data-ln="C" style="--ln-c:#0f8a7e;--ln-bg:#e1f4f1"><i style="background:#0f8a7e"></i>Safety</button><button data-ln="D" style="--ln-c:#4b4fc4;--ln-bg:#e9e9fb"><i style="background:#4b4fc4"></i>System</button></div><div class="prow"><select id="psect" aria-label="Show outcome"></select><button class="ib" id="pcore" aria-label="Highlight measures taken for everyone">&#9733;</button></div></div>
+   <div id="plist"></div><div class="cvwrap"><div class="canvas" id="canvas"><svg id="map" role="img" aria-label="Theory of change"></svg></div>
+     <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="zf" aria-label="Fit whole diagram" style="font-size:13px">Fit</button></div></div>
+  </div>
+  <aside class="mapside side" id="side" aria-live="polite"></aside>
+ </div></div>
+</section>
+
+<section class="view" id="v-fw"><div class="page">
+ <h1>Service-level outcome measures</h1><div class="sub">What is measured, from where and when. <b>Everyone</b> measures are taken for every young person, referral or borough; <b>Subset</b> measures use a sample, an age group or an agreed data extract. Tap a row to see it in the theory of change. <b>Kalimba's draft, to be co-designed with the VRU, providers and young people.</b></div>
+ <div class="bar2"><div class="seg" id="fseg"><button data-f="all" class="on">All</button><button data-f="M">Tertiary</button><button data-f="C">Safety</button><button data-f="D">System</button></div><button class="btn" id="csv">Download measures (CSV)</button></div>
+ <div class="hint" id="fcount"></div>
+ <div class="card tcard"><table id="ftab"></table></div>
+</div></section>
+
+<section class="view" id="v-ev">
+ <div class="subbar"><div class="seg wide" id="esub"><button data-s="claim" class="on">Claims and power</button><button data-s="comp">Comparison group</button><button data-s="vfm">Value for money</button></div><span class="draft">Planning tools with assumed numbers, not results</span></div>
+ <div id="sub-claim"><div class="page">
+ <h1>What can this evaluation claim?</h1><div class="sub">Pick a design and see the strongest honest claim, and how big a change it could detect. Built on HM Treasury's Magenta Book and Youth Endowment Fund practice. </div>
+ <div class="grid g2">
+  <div class="card"><h3 class="h3">1. Design</h3>
+   <label class="fld">How is change judged?<select id="e-d"><option value="mon">Activity records only</option><option value="pp">Same young people, before and after</option><option value="hist">Against young people supported earlier (VESS records)</option><option value="match" selected>Against a matched comparison group from linked records</option><option value="rct">Random allocation of who gets support</option></select></label>
+   <div id="e-out" class="result" aria-live="polite"></div>
+  </div>
+  <div class="card"><h3 class="h3">2. Smallest change we could detect</h3>
+   <label class="fld">Young people starting in the analysis window: <b id="o-n"></b><input type="range" id="m-n" min="100" max="900" step="25" value="500"></label>
+   <label class="fld">Share with usable data: <b id="o-u"></b><input type="range" id="m-u" min="20" max="95" step="5" value="60"></label>
+   <label class="fld" id="l-p">Outcome rate without the service: <b id="o-p"></b><input type="range" id="m-p" min="10" max="70" step="5" value="35"></label>
+   <label class="fld" id="l-r">Comparison young people for each one supported: <b id="o-r"></b><input type="range" id="m-r" min="1" max="4" step="1" value="2"></label>
+   <div id="m-out" class="result" aria-live="polite"></div>
+   <details class="assume"><summary>How this is calculated</summary>5% two-sided significance, 80% power (multiplier 2.80). Comparison designs: two proportions, normal approximation, no gain from matching variables assumed. Before and after: smallest average shift in standard deviations, assuming a correlation of 0.5 between the two scores. Ignores clustering by practitioner, which would raise the figures. 500 is a year of planned starts, roughly the number who can reach six months’ follow-up in time for the March 2029 report; more needs the optional 2029/30 year. A full power analysis replaces this in the evaluation plan.</details>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3 class="h3">3. When will we know?</h3>
+  <div class="grid g2"><label class="fld">Young person starts support in<select id="w-q"></select></label><label class="fld">Follow-up needed<select id="w-f"><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></label></div>
+  <div id="w-out" class="result" aria-live="polite"></div>
+  <div class="hint">Assumes records reach us three months after the period they describe, and analysis needs one further month.</div>
+ </div>
+</div></div>
+ <div id="sub-comp" hidden><div class="page">
+  <h1>Who we compare with, and when we would refuse to</h1><div class="sub">The service is open across London, so there is no untouched borough and nobody is made to wait. The comparison is young people with the same recorded risk in police records who had no such support. <b>Proposed design; every count here is invented.</b></div>
+  <div class="grid g2">
+   <div class="card"><h3 class="h3">Test the design</h3>
+    <label class="fld">Lawful access to police records<select id="k-acc"><option value="1">Agreed with the data owner</option><option value="0">Not agreed by March 2028</option></select></label>
+    <label class="fld">Supported young people we can link: <b id="k-l"></b><input type="range" id="k-link" min="20" max="90" step="5" value="60"></label>
+    <label class="fld">Balance after matching<select id="k-bal"><option value="1">All measured differences under 0.1</option><option value="0">Prior missing episodes still differ</option></select></label>
+    <div id="k-out" class="result" aria-live="polite"></div>
+   </div>
+   <div class="card"><h3 class="h3">From 500 starts to a fair match</h3><ol class="flow" id="k-flow"></ol></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3 class="h3">Balance check (invented)</h3><div class="hint" style="font-size:13px">Standardised difference between supported and comparison young people. Above 0.1 we treat the groups as unlike.</div><table class="bal" id="k-tab"></table></div>
+  <div class="grid g2" style="margin-top:14px"><div class="card"><h3 class="h3">Lawful basis, to be confirmed</h3><div id="k-law"></div></div><div class="card"><h3 class="h3">What matching cannot fix</h3><div id="k-lim"></div></div></div>
+ </div></div>
+ <div id="sub-vfm" hidden><div class="page">
+  <h1>Value for money</h1><div class="sub">What the Tertiary Service costs for each young person, and how much harm it would need to prevent to repay it. <b>The £12.3m ceiling and 500 starts a year are from the notices; the shares are assumptions.</b></div>
+  <div class="grid g2">
+   <div class="card"><h3 class="h3">Assumptions</h3>
+    <label class="fld">Service spend: <b id="v-s"></b><input type="range" id="v-spend" min="6" max="12.3" step="0.1" value="12.3"></label>
+    <label class="fld">Young people starting over that spend: <b id="v-n"></b><input type="range" id="v-starts" min="600" max="1600" step="50" value="1500"></label>
+    <label class="fld">Met at least once: <b id="v-m"></b><input type="range" id="v-met" min="50" max="95" step="5" value="80"></label>
+    <label class="fld">Still engaged at 12 weeks (of all starts): <b id="v-k"></b><input type="range" id="v-sus" min="30" max="90" step="5" value="55"></label>
+    <label class="fld">Harm to set against cost<select id="v-u"><option value="15880">Violence with injury, £15,880 each</option><option value="10850">Robbery, £10,850 each</option><option value="42200">Rape, £42,200 each</option></select></label>
+   </div>
+   <div class="card"><h3 class="h3">What it costs</h3><div id="v-out" aria-live="polite"></div></div>
+  </div>
+  <div class="card tcard" style="margin-top:14px"><table id="v-4e"></table></div>
+  <div class="hint">Unit costs: Home Office, economic and social costs of crime, amended 2019 to 2020 estimates. They leave out harm from exploitation, gains in wellbeing, school and work, and later savings.</div>
+ </div></div>
+</section>
+
+<section class="view" id="v-pt">
+ <div class="subbar"><div class="seg wide" id="dsub"><button data-s="path" class="on">Referral pathway</button><button data-s="impl">Delivery check</button><button data-s="club">Youth clubs</button></div><span class="draft">Every figure here is invented to show the method</span></div>
+ <div id="sub-path"><div class="page">
+ <h1>From youth club to specialist support</h1><div class="sub">Who is lost between referral and support, how long the rest wait, and what changed when. Area views hide counts under 10 and round the rest to the nearest 5.</div>
+ <div class="bar2"><label class="fld inl">Quarter of referral<select id="q-sel"></select></label><label class="fld inl">Area<select id="a-sel"></select></label><button class="btn" id="tmpl">Download blank referral template (CSV)</button></div>
+ <div class="grid g2">
+  <div class="card"><h3 class="h3" id="pt-h"></h3><div id="fun"></div></div>
+  <div class="card"><h3 class="h3">Review of this quarter</h3><div id="cyc"></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3 class="h3">Run chart, all London, up to this quarter</h3><div class="grid g2" id="run"></div><div class="hint" id="run-n" style="font-size:13px"></div></div>
+ </div></div>
+ <div id="sub-impl" hidden><div class="page">
+  <h1>Is the service being delivered as intended?</h1><div class="sub">Implementation evaluation of the Tertiary Service: what we check, where it comes from, and what a first reading could look like. <b>Readings are invented.</b></div>
+  <div class="card tcard"><table id="fid"></table></div>
+  <div class="card" style="margin-top:14px"><h3 class="h3">Fieldwork planned</h3><div id="field"></div></div>
+ </div></div>
+ <div id="sub-club" hidden><div class="page">
+  <h1>The Safety Programme in youth clubs</h1><div class="sub">Developmental exploration, as the VRU asks: how it works in 33 clubs, what it reaches, and whether impact could fairly be tested later. No impact verdict.</div>
+  <div class="card"><div class="clubs" id="clubs" aria-hidden="true"></div><div class="hint">33 Mayoral youth clubs; the eight ringed are an illustrative case study sample, chosen for variety of area, size and hours.</div></div>
+  <div class="card tcard" style="margin-top:14px"><table id="clubq"></table></div>
+ </div></div>
+</section>
+
+<section class="view" id="v-q"><div class="page">
+ <h1>Ethics and safeguarding</h1><div class="sub">Research with young people who have been harmed. Safety comes before data, every time. <b>Our proposed rules; independent ethics review settles them before fieldwork.</b></div>
+ <div class="grid g2">
+  <div class="card"><h3 class="h3">Can we invite this young person to take part?</h3>
+   <label class="fld">Age<select id="c-age"><option value="14">11 to 15</option><option value="16">16 or 17</option><option value="18">18 to 25</option></select></label>
+   <label class="fld">Practitioner reports a crisis or immediate safeguarding concern now<select id="c-cr"><option value="0">No</option><option value="1">Yes</option></select></label>
+   <label class="fld">Telling a parent or carer<select id="c-par"><option value="ok">Is safe</option><option value="risk">Could put the young person at risk</option></select></label>
+   <label class="fld">Young person understands what is asked and what happens to it<select id="c-un"><option value="1">Yes</option><option value="0">Not yet</option></select></label>
+   <div id="c-out" class="result" aria-live="polite"></div>
+  </div>
+  <div class="card"><h3 class="h3">Rules that do not bend</h3><div id="rules"></div></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-plan"><div class="page">
+ <h1>Twenty-five month plan</h1><div class="sub">April 2027 to April 2029, the initial contract in the notice. Services mobilise first; Tertiary delivery runs from June 2027. <b>Our proposed plan.</b></div>
+ <div class="card" id="gantt"></div>
+ <div class="grid" style="gap:12px;margin-top:14px" id="steps"></div>
+</div></section>
+
+<div id="film" role="dialog" aria-modal="true" aria-label="Introduction">
+ <div class="ftop"><span><b>Kalimba</b> &middot; our draft, illustrative</span><button class="btn" id="s-skip">Skip</button></div>
+ <svg id="stage" role="img" aria-label="Animated introduction"></svg>
+ <div class="fcard"><div id="s-prog"></div><h2 id="s-h"></h2><p id="s-p"></p>
+ <div class="snav"><button class="btn" id="s-back">Back</button><button class="btn" id="s-auto" aria-pressed="false">Auto-play</button><button class="btn pri" id="s-next">Next</button></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>// Service facts (ages, reach, dates, contract ceilings, 33 youth clubs) come from the Find a Tender notices 115711-2026, 110238-2026 and 098582-2026.
+// The theory of change, measures and every figure about referrals or people are Kalimba's illustration.
+const PR={M:'Tertiary Service',C:'Safety Programme',D:'Wider system',X:'All parts'};
+const LAYERS=['Inputs','Activities','Reach','Early outcomes','Middle outcomes','Long-term outcomes','Impact'];
+const RISKS=['Safety','Wellbeing','Stability: home, school, training, work','Resilience','Less vulnerability to violence and exploitation','Stronger safeguarding and partnership response'];
+// id, layer, strand, short text, outcomes, links up to, what has to be true
+const NODES=[
+['I1',6,'X','Less harm from violence and exploitation for London\u2019s young people',[1,2,3,4,5,6],[],''],
+['T5',5,'M','Young people are safer and less exposed to further harm',[1,5],['I1'],'Gains in safety last after support ends.'],
+['T6',5,'M','Lives are more stable: home, school, training, work',[3,4],['I1'],'Housing, education and job options exist to be reached.'],
+['C5',5,'C','Fewer young people in clubs reach crisis unnoticed',[1,5],['I1'],'Practitioners stay long enough to be known and trusted.'],
+['W5',5,'D','Local safeguarding responds earlier and together',[6],['I1'],'Boroughs act on what the services surface.'],
+['A4',4,'M','Risk of exploitation and violence reduces',[1,5],['T5'],'The plan reaches peers, places and online risk, not only the individual.'],
+['B4',4,'M','Housing, health, education and work are reached',[3],['T6'],'Partner services accept and prioritise the referral.'],
+['D4',4,'M','Wellbeing and coping improve',[2,4],['T6'],'Support lasts long enough and is shaped around trauma.'],
+['C4',4,'C','Young people feel safer at and around the club',[1,4],['C5'],'Local risks raised by young people are acted on.'],
+['W4',4,'D','Partners act on shared information',[6],['W5'],'Sharing is lawful, timely and understood by each agency.'],
+['A3',3,'M','A trusted relationship with a named practitioner',[2,4],['A4','D4'],'The same practitioner stays with the young person.'],
+['B3',3,'M','A safety and support plan is agreed and acted on',[1,3,5],['A4','B4'],'The young person helps write it.'],
+['C3',3,'C','Young people who need more accept a referral',[5],['C4'],'The referral is explained by someone they already trust.'],
+['W3',3,'D','A shared picture of local risk, places and peers',[6],['W4'],'Both services and boroughs contribute.'],
+['A2',2,'M','Young people in established harm start and stay with support',[1,5],['A3','B3'],'First contact is quick and on the young person\u2019s terms.'],
+['C2',2,'C','Youth Practitioners identify young people at risk',[1,5],['C3'],'Practitioners are present when young people are.'],
+['W2',2,'D','Police, councils, schools, health and community groups take part',[6],['W3'],'Roles and contacts are agreed borough by borough.'],
+['A1',1,'M','Intensive, trauma-informed one-to-one casework',[1,2,4,5],['A2'],'Caseloads stay low enough for intensive work.'],
+['B1',1,'M','Advocacy and help to navigate services',[3],['A2'],'Practitioners have routes into local services.'],
+['C1',1,'C','Youth Practitioners in 33 Mayoral youth clubs',[1,4,5],['C2'],'Clubs make room for them as part of the team.'],
+['CR',1,'C','Warm referral from club to specialist support',[5],['A2'],'Referral and acceptance criteria are shared and clear.'],
+['W1',1,'D','Multi-agency working, contextual safeguarding, pathways',[6],['W2'],'Partners have time and a reason to attend.'],
+['N1',0,'X','VRU funding: Tertiary up to \u00a312.3m, Safety up to \u00a34.3m',[],['A1','B1','C1'],''],
+['N2',0,'X','Delivery Partners and their practitioners',[],['A1','C1','CR'],''],
+['N3',0,'X','Youth clubs and community organisations',[],['C1','CR'],''],
+['N4',0,'X','Police, councils, schools and health',[],['B1','W1'],''],
+['N5',0,'X','Young people\u2019s voice and lived experience',[],['A1','W1'],'']
+];
+// measures: id -> [measure, source, when, core (1 = everyone, 0 = sample or subset), claim: mon | chg | imp]
+const MEASURES={
+C2:['Young people identified as at risk, and what prompted it','Safety Programme case records','Every contact, reported quarterly',1,'mon'],
+CR:['Days from identification to referral, and from referral to first meeting','Both services\u2019 referral records, matched by a shared reference','Every referral',1,'mon'],
+C3:['Share of offered referrals accepted, with reasons for declining','Referral records','Every referral',1,'mon'],
+A2:['Start within 10 working days; still engaged at 12 and 26 weeks','Tertiary Service case records','Every young person',1,'mon'],
+A3:['Short trusted-relationship scale chosen with young people','Self-report, private from the practitioner','Week 6, then every 6 months',1,'chg'],
+B3:['Plan agreed with the young person; actions completed','Case records, audit of a sample','Quarterly',1,'mon'],
+A4:['Police-recorded victimisation and suspected offending; missing episodes','Police and council records, under a data sharing agreement','12 months before and 6 months after start; 12 months after in the optional year',0,'imp'],
+D4:['SWEMWBS wellbeing for ages 14 to 25; Strengths and Difficulties Questionnaire for ages 11 to 17','Self-report, licences arranged before use','Start, 6 months, exit',1,'chg'],
+B4:['Access to housing, mental health, education, training or work','Case records and young person report','Start, 6 months, exit',1,'chg'],
+T5:['Self-reported offending (SRDS, ages 11 to 17) and feelings of safety','Private self-report, never shared with practitioners or police','Start, 6 months, exit',0,'chg'],
+T6:['In stable housing and in education, training or work','Case records, young person report','Start, 6 months, exit (12 months in the optional year)',1,'chg'],
+C4:['Feeling safe at and around the club','Short pulse survey designed with young people','Every six months',0,'chg'],
+C5:['Share of crisis cases already known to a practitioner','Safety Programme and safeguarding records','Yearly',0,'mon'],
+W2:['Partners attending and contributing, by borough','Meeting and referral logs','Quarterly',1,'mon'],
+W3:['Local risks logged, with source and action owner','Shared risk log','Quarterly',0,'mon'],
+W4:['Shared information that led to an action','Case audit and practitioner interviews','Every six months',0,'mon'],
+W5:['Practitioners\u2019 view of speed and join-up of response','Partner survey and interviews','Yearly',0,'chg']
+};
+const AREAS=['North','East','Central','South','West'];
+const QTRS=['Jun to Aug 2027','Sept to Nov 2027','Dec 2027 to Feb 2028','Mar to May 2028'];
+const STAGES=['Identified as at risk at a club','Referred to the Tertiary Service','Referral accepted','Met at least once','Still engaged 12 weeks after first meeting'];
+// invented: [quarter][area] = [identified, referred, accepted, met, engaged, met within 10 working days]
+const FUNNEL=[
+[[18,10,9,7,6,5],[22,13,12,9,7,7],[14,8,7,6,5,4],[17,9,8,6,5,5],[9,5,4,3,2,3]],
+[[20,12,11,9,7,7],[24,14,12,9,8,7],[16,9,8,6,5,5],[19,11,10,8,6,6],[11,6,5,4,3,3]],
+[[21,12,11,10,8,9],[26,16,14,13,11,12],[17,10,9,8,7,8],[20,11,10,9,8,8],[12,7,6,5,4,5]],
+[[22,13,12,11,9,10],[27,16,14,13,11,12],[18,10,9,8,7,8],[21,12,11,10,9,9],[12,7,6,5,4,5]]
+];
+const MEDIAN=[8,8,6,6]; // invented: median working days to first meeting, for those met
+const CHANGES=[[2,'1 Dec 2027','Joint first visit offered'],[3,'1 Mar 2028','Young person chooses who comes']];
+// each review uses the latest quarter with 12-week figures; a change starts only after the review that agrees it
+const CYCLES=[
+['late November 2027','Where after referral do we lose young people?','9 of 40 accepted referrals (23%) were never met: the biggest loss after referral. Those met waited a median of 8 working days.','Offer a joint first visit with the club Youth Practitioner, from 1 December 2027.','Never-met share and median days, quarter by quarter.'],
+['late February 2028','Was that quarter a one-off?','10 of 46 (22%) were never met in September to November, still before the change.','From 1 March 2028 the young person chooses who comes: club practitioner, someone else, or nobody.','Which option young people take, and whether they are met.'],
+['late May 2028','What moved after 1 December?','5 of 50 (10%) never met and a median of 6 days. It moved after the change, but a new service also settles in during its first months, and four points are too few to call it.','No verdict. Keep offering the visit, record who takes it and compare those offered in each area.','A run chart needs six or more quarters on one side of the median before we call a shift.'],
+['late August 2028','Who do we lose now?','5 of 52 never met. The biggest loss after referral is now leaving before 12 weeks (7 young people).','Peer researchers ask those who agreed to be contacted why support did not work for them.','12-week engagement by age, sex and ethnicity, hidden where counts are small.']
+];
+// implementation (process) evaluation: what we check, how, and an invented first reading
+const FIDELITY=[
+['Reaching the young people it is for','Referred and engaged by age, sex, ethnicity and borough against local need','Case records, borough data','Girls are 1 in 5 referrals: ask providers why'],
+['Quick first contact','Working days to first meeting; never met','Referral records','Median 8 days, 23% never met'],
+['Intensity','Contacts per young person per month, against the providers\u2019 own model','Case records','Lower in weeks 9 to 12'],
+['Consistency','Share still with their first named practitioner at 6 months','Case records','Not due yet'],
+['Caseload','Open cases per practitioner','Provider staffing data','Within the providers\u2019 limit'],
+['Trauma-informed and culturally competent','Young people\u2019s account; practice observation where welcome','Interviews by peer researchers','Fieldwork from 2028'],
+['Partnership response','Partner attendance and actions completed, by borough','Meeting and referral logs','Uneven across boroughs']
+];
+const CLUBQ=[
+['Where are Youth Practitioners, and when?','Placement map and hours for all 33 clubs, at one practitioner to every two clubs','Which clubs are thin at the hours young people attend'],
+['Who is identified, and who is missed?','Identification records against who attends; practitioner and club staff interviews','Groups and places the programme is not reaching'],
+['What happens before a referral?','Eight club case studies: direct support, contextual safeguarding, group work','What the programme does itself, apart from referring'],
+['Where else do referrals go?','Referral destinations and refusals: housing, mental health, education, social care','Gaps in tertiary prevention, borough by borough'],
+['Could it be evaluated for impact later?','Evaluability assessment: clear model, outcome data, comparison possible','A yes, no or not yet, with the data to start collecting']
+];
+const HARMS=['Being labelled by referral to a violence service','Shared information leading to unwanted police attention','Distress from repeated questions','Losing a trusted youth worker at handover'];
+const PHASES=[
+['1. Co-design and baseline','2027-04-01','2027-06-30','#1f2633','Inception, theory of change workshops with VRU, Delivery Partners and young people, evaluation plan, ethics review, data protection impact assessment and sharing agreements. A minimum baseline set and shared referral reference are built into provider records for the first start on 1 June.','Inception report (April). Agreed theory of change and evaluation plan (June).','Named contract lead, introductions to Delivery Partners, sight of VESS records and data.'],
+['2. Early delivery and set-up','2027-07-01','2027-12-31','#c2416b','Full measure set live in providers\u2019 systems, fieldworker and practitioner training, early process findings, first learning review.','Full measure set live (July). Research contact and record linkage after ethics approval and agreements (September). Early implementation report (December).','Providers to collect core measures; data contacts at police and boroughs.'],
+['3. Implementation and learning','2028-01-01','2028-06-30','#0f8a7e','Interviews, observation, pathway analysis, Safety Programme exploration. Impact feasibility decision in March 2028.','Feasibility decision (March). Interim report (June).','Decision on the impact design.'],
+['4. Outcomes and impact','2028-07-01','2029-01-31','#4b4fc4','Follow-up measures, matched comparison if agreed, contribution analysis, costs for value for money.','Emerging findings (December 2028).','Access to agreed data extracts and cost information.'],
+['5. Final report and handover','2029-02-01','2029-04-30','#8a6d1f','Final report, youth-friendly summary, practitioner sessions, data and tools handover, extension-year plan.','Draft final report (February). Final report (March 2029). Sessions and handover (April).','Comments within 10 working days; publication decision.']
+];
+(function(){
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HEX={M:'#c2416b',C:'#0f8a7e',D:'#4b4fc4',X:'#8a6d1f'},LIGHT={M:'#fbe8ef',C:'#e1f4f1',D:'#e9e9fb'};
+const N=NODES.map(a=>({id:a[0],L:a[1],p:a[2],t:a[3],risks:a[4],up:a[5],assume:a[6]}));
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));N.forEach(n=>n.down=[]);N.forEach(n=>n.up.forEach(u=>byId[u].down.push(n.id)));
+const M=Object.fromEntries(Object.entries(MEASURES).map(([k,v])=>[k,{t:v[0],src:v[1],when:v[2],core:!!v[3],ev:v[4]}]));
+const CL={mon:'Monitoring',chg:'Change over time',imp:'Impact test'},CT={mon:'mon',chg:'t2',imp:'t3'};
+const evTag=e=>'<span class="tag '+CT[e]+'">'+CL[e]+'</span>';
+const coreTag=c=>c?'<span class="tag core">Everyone</span>':'<span class="tag local">Subset</span>';
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved '+name)}
+const csv=rows=>'\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+const NOTE="Illustrative draft prepared by Kalimba. Not VRU policy.";
+// ---------- tabs
+const TABS=[['map','Theory of change','Change','M4 6h6v5H4zM14 6h6v5h-6zM9 15h6v5H9zM7 11l5 4 5-4'],['fw','Outcomes','Measures','M4 6h16M4 12h16M4 18h10'],['ev','Impact and value','Impact','M5 13l4 4L19 7'],['pt','Delivery','Delivery','M3 5h18l-7 8v6l-4-2v-4z'],['q','Safeguarding','Ethics','M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'],['plan','Plan','Plan','M4 7h16v13H4zM4 11h16M8 4v4M16 4v4']];
+$('.tabs').innerHTML=TABS.map((t,i)=>'<button role="tab" data-v="'+t[0]+'" aria-selected="'+(!i)+'"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+t[3]+'"/></svg><span class="tl">'+t[1]+'</span><span class="ts">'+t[2]+'</span></button>').join('');
+function show(v){$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$('#toast').classList.remove('on');window.scrollTo(0,0);const s=v==='map'&&msub==='dia'&&!!sel;document.body.classList.toggle('sheet',s);$('#side').classList.toggle('open',s);if(v==='map'&&msub==='dia'&&!phone())fitAll()}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+// ---------- map layout
+const W=1500,BW=196,BH=108,ROWH=150,TOP=46,LEFT=106;
+const laneX={M:[LEFT,LEFT+624],C:[LEFT+632,LEFT+1016],D:[LEFT+1024,W-6]};
+for(let L=0;L<7;L++){const row=N.filter(n=>n.L===L);
+ if(L===6){row[0].x=(W+LEFT)/2-200;row[0].w=400;continue}
+ if(L===0){const step=(W-14-LEFT)/row.length;row.forEach((n,i)=>{n.w=step-14;n.x=LEFT+i*step+7});continue}
+ ['M','C','D'].forEach(p=>{const a=row.filter(n=>n.p===p);const[x0,x1]=laneX[p];const step=(x1-x0)/Math.max(a.length,1);a.forEach((n,i)=>{n.w=Math.min(p==='D'?BW+80:BW+14,step-12);n.x=x0+i*step+(step-n.w)/2})})}
+N.forEach(n=>n.y=TOP+(6-n.L)*ROWH);
+const H=TOP+7*ROWH;
+function wrap(t,w){const words=t.split(' '),lines=[];let cur='';const max=Math.floor((w-16)/8.1);words.forEach(x=>{if(cur&&(cur+' '+x).length>max){lines.push(cur);cur=x}else cur=cur?cur+' '+x:x});lines.push(cur);return lines}
+let svg='<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a39b8b"/></marker></defs><rect width="'+W+'" height="'+H+'" fill="#faf7f1"/>';
+['M','C','D'].forEach(p=>{const[x0,x1]=laneX[p];svg+='<g class="lane"><rect x="'+x0+'" y="'+(TOP+ROWH-30)+'" width="'+(x1-x0)+'" height="'+(ROWH*5+16)+'" rx="16" fill="'+LIGHT[p]+'" opacity=".55"/></g>'});
+for(let L=0;L<7;L++){const y=TOP+(6-L)*ROWH;svg+='<g class="band">'+LAYERS[L].toUpperCase().replace(' OUTCOMES','|OUTCOMES').split('|').map((s,i)=>'<text x="12" y="'+(y+BH/2+i*14)+'" style="font:700 11px Segoe UI,Arial,sans-serif;letter-spacing:.1em" fill="#8d8473">'+s+'</text>').join('')+'</g>'}
+N.forEach(n=>n.up.forEach(u=>{const a=byId[u];const x1=n.x+n.w/2,y1=n.y,x2=a.x+a.w/2,y2=a.y+BH;const my=(y1+y2)/2;svg+='<path class="edge" fill="none" stroke="#b9b2a4" marker-end="url(#ar)" data-a="'+n.id+'" data-b="'+u+'" d="M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+(y2+4)+'"/>'}));
+['M','C','D'].forEach(p=>{svg+='<text x="'+(laneX[p][0]+10)+'" y="'+(TOP+ROWH-12)+'" fill="'+HEX[p]+'" stroke="#faf7f1" stroke-width="7" stroke-linejoin="round" paint-order="stroke" style="font:700 14px Segoe UI,Arial,sans-serif;letter-spacing:.06em">'+PR[p].toUpperCase()+'</text>'});
+N.forEach(n=>{const lines=wrap(n.t,n.w);const m=M[n.id];svg+='<g class="node" tabindex="0" role="button" aria-label="'+esc(n.t)+'" data-id="'+n.id+'"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+BH+'" rx="10" fill="#fff" stroke="'+HEX[n.p]+'" stroke-width="1.5"/>'+lines.map((l,i)=>'<text x="'+(n.x+10)+'" y="'+(n.y+22+i*17)+'" fill="#1f2633" style="font:'+(n.L===6?'700 ':'')+'15px Segoe UI,Arial,sans-serif">'+esc(l)+'</text>').join('')+(m?'<text x="'+(n.x+10)+'" y="'+(n.y+BH-8)+'" fill="'+HEX[n.p]+'" style="font:700 11px Segoe UI,Arial,sans-serif">'+CL[m.ev].toUpperCase()+'</text>':'')+'</g>'});
+const map=$('#map');map.innerHTML=svg;map.setAttribute('viewBox','0 0 '+W+' '+H);
+const cv=$('#canvas');let z=1,sel=null,msub='dia';
+const phone=()=>innerWidth<=900;
+let ln='M';
+function setZ(v){const cx=(cv.scrollLeft+cv.clientWidth/2)/z,cy=(cv.scrollTop+cv.clientHeight/2)/z;z=Math.max(.22,Math.min(2,v));map.setAttribute('width',W*z);map.setAttribute('height',H*z);cv.scrollLeft=cx*z-cv.clientWidth/2;cv.scrollTop=cy*z-cv.clientHeight/2}
+function fitAll(){if(!cv.clientWidth)return;setZ(Math.min((cv.clientWidth-12)/W,(cv.clientHeight-12)/H,1));cv.scrollLeft=0;cv.scrollTop=0}
+function lane(p){ln=p;$$('#ptools .lanes button').forEach(b=>b.classList.toggle('on',b.dataset.ln===p));plist()}
+function plist(){const r=+$('#sect').value,wide=!!(r||coreOn);const on=sel?new Set([sel,...chain(sel,'down'),...chain(sel,'up')]):null;
+ let h='<div class="hint ph">'+(wide?'Showing matching boxes from all three strands':'Impact at the top, inputs at the bottom. Tap a box.')+'</div>';
+ for(let L=6;L>=0;L--){const row=N.filter(n=>n.L===L&&(wide||n.p===ln||n.p==='X'||(on&&on.has(n.id)))&&(!r||n.risks.includes(r))&&(!coreOn||(M[n.id]&&M[n.id].core)));if(!row.length)continue;
+  h+='<h4>'+LAYERS[L]+'</h4>'+row.map(n=>{const m=M[n.id];return '<button class="pc'+(on&&!on.has(n.id)?' dim':'')+(n.id===sel?' sel':'')+'" data-id="'+n.id+'" style="--c:'+HEX[n.p]+'">'+esc(n.t)+(m?'<small>'+CL[m.ev]+' &middot; '+(m.core?'Everyone':'Subset')+'</small>':'')+'</button>'}).join('')}
+ if(!sel)h+='<h4>Harms we watch for</h4><p class="hint">'+HARMS.join('<br>')+'</p>';
+ $('#plist').innerHTML=h;$$('#plist .pc').forEach(b=>b.onclick=()=>pick(b.dataset.id===sel?null:b.dataset.id))}
+$$('#ptools .lanes button').forEach(b=>b.onclick=()=>{sel=null;$('#sect').value=$('#psect').value='0';setCore(false);apply();side();lane(b.dataset.ln);window.scrollTo(0,0)});
+$('#zi').onclick=()=>setZ(z*1.25);$('#zo').onclick=()=>setZ(z/1.25);$('#zf').onclick=fitAll;
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZ(z*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+let pd=null;cv.addEventListener('mousedown',e=>{if(e.target.closest('.node'))return;pd={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+addEventListener('mousemove',e=>{if(!pd)return;cv.scrollLeft=pd.l-(e.clientX-pd.x);cv.scrollTop=pd.t-(e.clientY-pd.y)});addEventListener('mouseup',()=>{pd=null;cv.classList.remove('drag')});
+function chain(id,k,acc){acc=acc||new Set();byId[id][k].forEach(x=>{if(!acc.has(x)){acc.add(x);chain(x,k,acc)}});return acc}
+const riskSel=()=>+$('#sect').value;let coreOn=false;
+function apply(){const r=riskSel();const on=sel?new Set([sel,...chain(sel,'down'),...chain(sel,'up')]):null;
+ $$('.node').forEach(g=>{const n=byId[g.dataset.id];const dim=(on&&!on.has(n.id))||(r&&!n.risks.includes(r))||(coreOn&&!(M[n.id]&&M[n.id].core));g.classList.toggle('dim',!!dim);g.classList.toggle('sel',n.id===sel)});
+ $$('.edge').forEach(e=>{const a=byId[e.dataset.a],b=byId[e.dataset.b];const up=sel?new Set([sel,...chain(sel,'up')]):null,dn=sel?new Set([sel,...chain(sel,'down')]):null;const hot=sel&&((up.has(a.id)&&up.has(b.id))||(dn.has(a.id)&&dn.has(b.id)));const out=(r&&!(a.risks.includes(r)&&b.risks.includes(r)))||coreOn||(on&&!hot);e.classList.toggle('hot',!!hot);e.classList.toggle('dim',!!out&&!hot);e.style.stroke=hot?HEX[byId[sel].p]:''});plist()}
+const li=id=>'<li tabindex="0" data-go="'+id+'"><span class="dot" style="background:'+HEX[byId[id].p]+'"></span><span>'+esc(byId[id].t)+'</span></li>';
+function side(){const s=$('#side');const open=!!sel&&msub==='dia'&&$('#v-map').classList.contains('on');s.classList.toggle('open',open);document.body.classList.toggle('sheet',open);
+ if(!sel){const n=Object.values(M);s.innerHTML='<div class="hint kick">Draft theory of change</div><h2>Read from the bottom up</h2><p>Funding and people make activities possible, activities reach young people and partners, and outcomes build toward less harm.</p><p><b>Click any box</b> to light up what drives it, what it leads to, how it is measured and what has to be true.</p><h3>Try one</h3><ul>'+['CR','A3','A4','W4'].map(li).join('')+'</ul><h3>Harms we watch for</h3><p>'+HARMS.join('<br>')+'</p><h3>At a glance</h3><p>'+n.length+' measures: '+n.filter(m=>m.core).length+' taken for everyone, '+n.filter(m=>!m.core).length+' for a subset.</p>';}
+ else{const n=byId[sel],m=M[sel];s.innerHTML='<button class="btn shut" id="shut" style="float:right">Close</button><span class="chip '+(n.p==='X'?'':n.p)+'">'+PR[n.p]+'</span> <span class="hint" style="font-size:12px">'+LAYERS[n.L]+'</span><h2>'+esc(n.t)+'</h2>'+
+ (m?'<div class="meas"><div class="hint" style="font-size:12px">How we would measure it</div><b>'+esc(m.t)+'</b><div style="margin:8px 0">'+coreTag(m.core)+' '+evTag(m.ev)+'</div><div style="font-size:13px"><b>Source:</b> '+esc(m.src)+'<br><b>Collected:</b> '+esc(m.when)+'</div></div>':(n.L===1?'<div class="meas" style="font-size:13px">Recorded for each young person (what, when, how long) so that reach and outcomes can be linked to it.</div>':''))+
+ (n.assume?'<h3>What has to be true</h3><p>'+esc(n.assume)+'</p>':'')+
+ (n.risks.length?'<h3>Outcomes it serves</h3><p>'+n.risks.map(r=>esc(RISKS[r-1])).join('<br>')+'</p>':'')+
+ (n.up.length?'<h3>Leads to</h3><ul>'+n.up.map(li).join('')+'</ul>':'')+
+ (n.down.length?'<h3>Driven by</h3><ul>'+n.down.map(li).join('')+'</ul>':'')+
+ '<button class="btn" id="clr" style="margin-top:14px">Clear selection</button>';$('#clr').onclick=()=>pick(null);$('#shut').onclick=()=>pick(null)}
+ $$('#side li[data-go]').forEach(l=>{l.onclick=()=>pick(l.dataset.go);l.onkeydown=e=>{if(e.key==='Enter')l.click()}});s.scrollTop=0}
+function pick(id){sel=id;
+ if(id&&riskSel()&&!byId[id].risks.includes(riskSel())){$('#sect').value=$('#psect').value='0';toast('Showing all outcomes so this box is visible')}
+ if(id&&coreOn&&!(M[id]&&M[id].core))setCore(false);
+ if(id&&byId[id].p!=='X'&&byId[id].p!==ln){ln=byId[id].p;$$('#ptools .lanes button').forEach(b=>b.classList.toggle('on',b.dataset.ln===ln))}
+ apply();side();
+ if(!id)return;const n=byId[id];
+ if(phone()){const el=$('#plist [data-id="'+id+'"]');if(el){const y=el.getBoundingClientRect().top+scrollY-($('header').offsetHeight+$('#ptools').offsetHeight+10);window.scrollTo({top:y,behavior:'smooth'})}}
+ else cv.scrollTo({left:(n.x+n.w/2)*z-cv.clientWidth/2,top:n.y*z-cv.clientHeight/2+60,behavior:'smooth'})}
+$$('.node').forEach(g=>{g.onclick=()=>pick(g.dataset.id===sel?null:g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.id)}}});
+$('#sect').innerHTML=$('#psect').innerHTML='<option value="0">All outcomes</option>'+RISKS.map((r,i)=>'<option value="'+(i+1)+'">'+r+'</option>').join('');
+function setRisk(v){$('#sect').value=$('#psect').value=v;sel=null;apply();side();if(+v){const k=N.filter(n=>n.risks.includes(+v)).length;toast(k+(k===1?' box serves ':' boxes serve ')+RISKS[v-1].split(':')[0].toLowerCase());if(phone())window.scrollTo(0,0)}}
+$('#sect').onchange=e=>setRisk(e.target.value);$('#psect').onchange=e=>setRisk(e.target.value);
+function setCore(v){coreOn=v;$('#core').checked=v;$('#pcore').classList.toggle('on',v)}
+$('#core').onchange=()=>{setCore($('#core').checked);sel=null;apply();side();if(coreOn){toast(Object.values(M).filter(m=>m.core).length+' measures taken for everyone');if(phone())window.scrollTo(0,0)}};
+$('#pcore').onclick=()=>{$('#core').checked=!coreOn;$('#core').onchange()};
+$('#svgdl').onclick=()=>{const c=map.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',W);c.setAttribute('height',H+50);c.setAttribute('viewBox','0 -50 '+W+' '+(H+50));
+ c.querySelectorAll('[class]').forEach(e=>e.removeAttribute('class'));c.querySelectorAll('[tabindex]').forEach(e=>{e.removeAttribute('tabindex');e.removeAttribute('role')});c.querySelectorAll('path[data-a]').forEach(e=>{e.removeAttribute('style');e.setAttribute('stroke-width','1.4')});
+ const NS='http://www.w3.org/2000/svg';const bg=document.createElementNS(NS,'rect');bg.setAttribute('x','0');bg.setAttribute('y','-50');bg.setAttribute('width',W);bg.setAttribute('height','50');bg.setAttribute('fill','#faf7f1');c.appendChild(bg);
+ [['VRU Tertiary Service and Safety Programme: draft theory of change',-24,'700 22px Segoe UI, Arial, sans-serif','#1f2633'],["Kalimba's illustrative draft, not VRU policy. Read from the bottom up.",-6,'13px Segoe UI, Arial, sans-serif','#8a6d1f']].forEach(t=>{const e=document.createElementNS(NS,'text');e.setAttribute('x','12');e.setAttribute('y',t[1]);e.setAttribute('style','font:'+t[2]+';fill:'+t[3]);e.textContent=t[0];c.appendChild(e)});
+ download('vru-theory-of-change.svg','<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(c),'image/svg+xml')};
+// ---------- outcomes table
+let filt='all';const order=['C2','CR','C3','C4','C5','A2','A3','B3','D4','B4','A4','T5','T6','W2','W3','W4','W5'];
+const ids=()=>order.filter(i=>filt==='all'||byId[i].p===filt);
+function fw(){$('#fcount').textContent=ids().length+' measures shown';
+ $('#ftab').innerHTML='<thead><tr><th>Outcome</th><th>Measure</th><th>Data source</th><th>Collected</th><th>Who</th><th>Use</th></tr></thead><tbody>'+ids().map(i=>{const m=M[i];return '<tr tabindex="0" data-go="'+i+'"><td>'+esc(byId[i].t)+'</td><td data-l="Measure">'+esc(m.t)+'</td><td data-l="Source">'+esc(m.src)+'</td><td data-l="Collected">'+esc(m.when)+'</td><td>'+coreTag(m.core)+'</td><td>'+evTag(m.ev)+'</td></tr>'}).join('')+'</tbody>';
+ $$('#ftab tbody tr').forEach(r=>{r.onclick=()=>goNode(r.dataset.go);r.onkeydown=e=>{if(e.key==='Enter')r.click()}})}
+$$('#fseg button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;$$('#fseg button').forEach(x=>x.classList.toggle('on',x===b));fw()});fw();
+$('#csv').onclick=()=>{const n={all:'',M:'-tertiary',C:'-safety',D:'-system'}[filt];download('vru-outcome-measures'+n+'.csv',csv([['Outcome','Part','Level','Measure','Data source','Collected','Who','Use','Outcomes served','What has to be true'],...ids().map(i=>{const x=byId[i],m=M[i];return [x.t,PR[x.p],LAYERS[x.L],m.t,m.src,m.when,m.core?'Everyone':'Subset',CL[m.ev],x.risks.map(r=>RISKS[r-1]).join('; '),x.assume]}),[],[NOTE]]),'text/csv')};
+// ---------- evidence checks
+const DES={mon:['Monitoring only','Shows what was delivered and to whom. It cannot show change.','Use it to run the service, not to judge it.'],
+pp:['Change, not cause','Shows whether young people\u2019s scores or circumstances moved. Many would improve after a crisis anyway, so it cannot say the service caused it.','Report it beside contribution analysis; add a comparison where records allow.'],
+hist:['Association, not cause','Compares with young people supported before the new service. Different years, referral routes and recording can explain a difference.','Useful as context; check how alike the two groups were at the start.'],
+match:['Estimate of effect, if the test holds','A quasi-experimental estimate from linked records. It depends on lawful access, enough linked young people and groups that look alike before support starts.','Feasibility decision in March 2028: go ahead, narrow it, or rely on contribution analysis and say so.'],
+rct:['Not proposed','Would mean some young people in established harm are refused or made to wait for support so that we can study them.','We do not do that. No young person waits or is turned away for the evaluation.']};
+function evid(){const d=$('#e-d').value,x=DES[d];$('#e-out').innerHTML='<div class="big" style="font-size:24px">'+x[0]+'</div><p style="margin:6px 0">'+x[1]+'</p><div style="font-size:13px"><b>What we would do:</b> '+x[2]+'</div>';mde()}
+const mdeP=(p,nt,r)=>(1.959964+0.841621)*Math.sqrt(p*(1-p)*(1/nt+1/(nt*r)));
+const mdeS=n=>(1.959964+0.841621)/Math.sqrt(n);
+function mde(){const d=$('#e-d').value,n=+$('#m-n').value,u=+$('#m-u').value/100,p=+$('#m-p').value/100,r=+$('#m-r').value,nt=Math.round(n*u);
+ $('#o-n').textContent=n;$('#o-u').textContent=Math.round(u*100)+'%';$('#o-p').textContent=Math.round(p*100)+'%';$('#o-r').textContent=r;
+ const two=d==='hist'||d==='match';$('#l-p').hidden=!two;$('#l-r').hidden=!two;const out=$('#m-out');
+ if(d==='mon'||d==='rct'){out.innerHTML='<div class="big">No effect figure</div><p style="margin:6px 0 0">'+(d==='mon'?'Activity records hold no measure of change.':'We do not propose this design.')+'</p>';return}
+ if(d==='pp'){const s=mdeS(nt);out.innerHTML='<div class="big">'+s.toFixed(2)+' standard deviations</div><p style="margin:6px 0">The smallest average shift in a score we could tell apart from chance with '+nt+' young people measured twice.</p><p style="margin:0;font-size:13px"><b>A shift of this size would show change, not that the service caused it.</b></p>';return}
+ const pts=mdeP(p,nt,r)*100;if(pts>=p*100){out.innerHTML='<div class="big">Not detectable</div><p style="margin:6px 0 0">With '+nt+' supported young people, even a fall from '+Math.round(p*100)+'% to nothing could not be told apart from chance. More young people or better data are needed.</p>';return}const big=pts>=10?'Only a large effect would show. Smaller real gains would be missed.':pts>=5?'A fairly large effect would show.':'A moderate effect would show.';
+ out.innerHTML='<div class="big">'+pts.toFixed(1)+' points</div><p style="margin:6px 0">For example, a fall from '+Math.round(p*100)+'% to '+(p*100-pts).toFixed(1)+'% or lower in a recorded outcome, with '+nt+' supported and '+(nt*r).toLocaleString('en-GB')+' comparison young people. '+big+'</p><p style="margin:0;font-size:13px"><b>'+(d==='match'?'With a sound match, a difference this large can be attributed to support, though unmeasured differences remain possible.':'A difference this large would still be association: the groups come from different years.')+'</b></p>'}
+$('#e-d').onchange=evid;['#m-n','#m-u','#m-p','#m-r'].forEach(i=>$(i).oninput=mde);evid();
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const mstr=i=>MON[i%12]+' '+(2027+Math.floor(i/12));
+const WQ=[['June to August 2027',7],['September to November 2027',10],['December 2027 to February 2028',13],['March to May 2028',16],['June to August 2028',19],['September to November 2028',22],['December 2028 to February 2029',25]];
+$('#w-q').innerHTML=WQ.map((q,i)=>'<option value="'+i+'">'+q[0]+'</option>').join('');
+function when(){const q=WQ[+$('#w-q').value],f=+$('#w-f').value;const last=q[1],due=last+f,rec=due+4;const inside=rec<=26;const ext=rec<=39;
+ $('#w-out').innerHTML='<div class="big" style="font-size:24px">'+mstr(rec)+'</div><p style="margin:6px 0">The last young person in that group reaches '+f+' months in '+mstr(due)+'. '+(inside?'<b>In time for the final report in March 2029.</b>':ext?'<b>Too late for the initial contract. It needs the optional 2029/30 year.</b>':'<b>Too late even for the optional year.</b>')+'</p>'}
+$('#w-q').onchange=when;$('#w-f').onchange=when;when();
+// ---------- referral pathway (all figures invented)
+$('#q-sel').innerHTML=QTRS.map((q,i)=>'<option value="'+i+'">'+q+'</option>').join('');
+$('#a-sel').innerHTML='<option value="-1">All London</option>'+AREAS.map((a,i)=>'<option value="'+i+'">'+a+' (illustrative area)</option>').join('');
+const total=(q,s)=>FUNNEL[q].reduce((t,a)=>t+a[s],0);
+const vals=(q,a)=>[0,1,2,3,4,5].map(s=>a<0?total(q,s):FUNNEL[q][a][s]);
+const shown=(v,a)=>a<0?String(v):v<10?'Under 10':String(5*Math.round(v/5));
+const LOSS=['','','declined the referral','were never met','left before 12 weeks'];
+function losses(v){return [2,3,4].map(s=>({s,n:v[s-1]-v[s]}))}
+function chart(title,data,unit,q){const W=420,H=170,L=34,R=14,T=16,B=34,max=Math.max(10,Math.ceil(Math.max(...data)*1.3/5)*5),x=i=>L+(W-L-R)*(i+.5)/4,y=v=>T+(H-T-B)*(1-v/max);
+ let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'" style="width:100%;font:12px Segoe UI,Arial,sans-serif"><line x1="'+L+'" y1="'+y(0)+'" x2="'+(W-R)+'" y2="'+y(0)+'" stroke="#d8d2c4"/><text x="'+(L-6)+'" y="'+(y(0)+4)+'" text-anchor="end" fill="#667085">0</text><text x="'+(L-6)+'" y="'+(y(max)+4)+'" text-anchor="end" fill="#667085">'+max+'</text>';
+ CHANGES.forEach((c,k)=>{if(c[0]<=q){const cx=(x(c[0]-1)+x(c[0]))/2;s+='<line x1="'+cx+'" y1="'+T+'" x2="'+cx+'" y2="'+y(0)+'" stroke="#8a6d1f" stroke-dasharray="4 3"/><text x="'+(cx+4)+'" y="'+(T+10+k*13)+'" fill="#8a6d1f" style="font-weight:700">'+'AB'[k]+'</text>'}});
+ const pts=data.slice(0,q+1);if(pts.length>1)s+='<polyline fill="none" stroke="#c2416b" stroke-width="2.5" points="'+pts.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+ pts.forEach((v,i)=>s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="5" fill="#c2416b"/><text x="'+x(i)+'" y="'+(y(v)-10)+'" text-anchor="middle" fill="#1f2633" style="font-weight:700;font-size:13px">'+v+unit+'</text>');
+ ['Jun–Aug 27','Sep–Nov 27','Dec–Feb 28','Mar–May 28'].forEach((l,i)=>s+='<text x="'+x(i)+'" y="'+(H-14)+'" text-anchor="middle" fill="'+(i>q?'#b9b2a4':'#667085')+'">'+l+'</text>');
+ return '<div><b style="font-size:13px">'+title+'</b>'+s+'</svg></div>'}
+const NEVER=[0,1,2,3].map(q=>Math.round(100*(total(q,2)-total(q,3))/total(q,2)));
+function pt(){const q=+$('#q-sel').value,a=+$('#a-sel').value,v=vals(q,a),L=vals(q,-1);$('#pt-h').textContent=(a<0?'All London':AREAS[a])+', referred '+QTRS[q]+' (invented)';
+ const w=losses(L).reduce((m,x)=>x.n>m.n?x:m);
+ $('#fun').innerHTML=STAGES.map((s,i)=>{const width=a<0?v[i]/v[0]*100:v[i]<10?0:5*Math.round(v[i]/5)/(5*Math.round(v[0]/5))*100;const lost=i>1?(a<0?v[i-1]-v[i]:null):null;return '<div class="fn'+(i===w.s?' loss':'')+'"><div class="fnh"><span>'+s+'</span><b>'+shown(v[i],a)+'</b></div><div class="fnb"><i style="width:'+Math.min(100,width)+'%"></i></div>'+(lost!==null?'<div class="hint" style="font-size:12.5px">'+lost+' '+LOSS[i]+'</div>':'')+'</div>'}).join('')+
+ (a<0?'<p style="margin:10px 0 0"><b>Timing, kept separate from loss:</b> of those met, the median wait was '+MEDIAN[q]+' working days; '+v[5]+' of '+v[2]+' accepted ('+Math.round(100*v[5]/v[2])+'%) were met within 10.</p>':'')+
+ '<p class="hint" style="margin:8px 0 0;font-size:13px">Biggest London loss after referral this quarter: '+w.n+' young people '+LOSS[w.s]+'. Not everyone identified at a club needs this service, so that step is not counted as a loss.</p>';
+ const c=CYCLES[q];$('#cyc').innerHTML='<p class="hint" style="margin:0 0 8px">Review in '+c[0]+' with Delivery Partners, the VRU and the young people’s reference group</p>'+[['Question',c[1]],['What the evidence said',c[2]],['Decision',c[3]],['How we check it',c[4]]].map(r=>'<div class="cy"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('')+'<p class="hint" style="font-size:12.5px;margin:8px 0 0">Invented example, London-wide.</p>';
+ $('#run').innerHTML=chart('Accepted referrals never met',NEVER,'%',q)+chart('Median working days to first meeting',MEDIAN,'',q);
+ $('#run-n').innerHTML=CHANGES.filter(c=>c[0]<=q).map((c,k)=>'<b>'+'AB'[k]+':</b> '+c[2]+', from '+c[1]+'.').join(' ')+(q<2?' No change has started in the quarters shown.':' The line moving after a dated change does not show the change caused it.')}
+$('#q-sel').onchange=pt;$('#a-sel').onchange=pt;pt();
+$('#tmpl').onclick=()=>{const q=+$('#q-sel').value,a=+$('#a-sel').value;download('vru-referral-template-blank.csv',csv([['Quarter','Area','Shared referral reference','Date identified','Date referred','Referred by','Accepted (yes or no)','Reason if not accepted or declined','Joint visit offered','Who the young person chose','Date of first meeting (blank if never met)','Engaged 12 weeks after first meeting (yes, no, not due)','Age band','Notes (no names or addresses)'],[QTRS[q],a<0?'':AREAS[a],'','','','','','','','','','','',''],[],[NOTE]]),'text/csv')};
+// ---------- delivery and clubs
+const tbl=(id,head,rows)=>$(id).innerHTML='<thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i?' data-l="'+head[i]+'"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody>';
+tbl('#fid',['What we check','Measure','Source','First reading (invented)'],FIDELITY);
+tbl('#clubq',['Question','How we answer it','What the VRU gets'],CLUBQ);
+$('#clubs').innerHTML=Array.from({length:33},(x,i)=>'<i class="'+([2,6,11,14,19,23,27,31].includes(i)?'on':'')+'"></i>').join('');
+$('#field').innerHTML=[['40','young people interviewed, in two rounds, with paid peer researchers'],['30','practitioners from both services'],['20','partner staff: police, councils, schools, health, community groups'],['8','youth club case studies'],['6','quarterly learning reviews in the initial contract']].map(r=>'<div class="num"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('');
+// ---------- comparison group
+const BAL=[['Age',0.21,0.03],['Sex',0.18,0.02],['Borough',0.26,0.06],['Police-recorded victimisation, prior 12 months',0.34,0.07],['Suspected offending, prior 12 months',0.29,0.05],['Missing episodes, prior 12 months',0.41,0.08],['Recorded exploitation concern',0.38,0.09]];
+function comp(){const acc=$('#k-acc').value==='1',l=+$('#k-link').value/100,bal=$('#k-bal').value==='1',n=Math.round(500*l);$('#k-l').textContent=Math.round(l*100)+'%';
+ $('#k-bal').disabled=!acc;$('#k-link').disabled=!acc;
+ const step=(a,b,off)=>'<li class="'+(off?'off':'')+'"><b>'+a+'</b><span>'+b+'</span></li>';
+ $('#k-flow').innerHTML=step('500','young people starting support, June 2027 to May 2028')+step(acc?n:'0','linked to police records, pseudonymised by the data owner',!acc)+step(acc?'2,400':'0','others in police records, same months and risk flags, no such support',!acc)+step(acc?(2*n).toLocaleString('en-GB'):'0','matched comparison young people, two for each, on the measures below',!acc||!bal);
+ const out=$('#k-out');let h,t,c='';
+ if(!acc){h='No matched estimate';t='We report outcome change and contribution analysis, and say plainly that no causal figure exists.';c='stop'}
+ else if(n<200){h='Too few linked';t='Under 200 linked young people the smallest detectable difference is too large to be useful. No causal figure.';c='stop'}
+ else if(!bal){h='Do not publish an effect';t='One narrower group may be tried once, fixed in advance. If the difference stays above 0.1, we drop the estimate.';c='hold'}
+ else{h='Go ahead';t='Smallest detectable difference about '+(mdeP(.35,n,2)*100).toFixed(1)+' points in an outcome that 35% would otherwise have (before clustering).'}
+ out.className='result '+c;out.innerHTML='<div class="big" style="font-size:22px">'+h+'</div><p style="margin:6px 0 0">'+t+'</p>';
+ $('#k-tab').innerHTML=acc?'<thead><tr><th>Before support starts</th><th>Before matching</th><th>After matching</th></tr></thead><tbody>'+BAL.map((r,i)=>{const after=!bal&&i===5?0.18:r[2];return '<tr><td>'+r[0]+'</td><td>'+r[1].toFixed(2)+'</td><td class="'+(after>0.1?'bad':'good')+'">'+after.toFixed(2)+(after>0.1?' unlike':'')+'</td></tr>'}).join('')+'</tbody>':'<tbody><tr><td>No records, so no balance check.</td></tr></tbody>'}
+['#k-acc','#k-bal'].forEach(i=>$(i).onchange=comp);$('#k-link').oninput=comp;comp();
+const rowsT=(id,rows)=>$(id).innerHTML=rows.map(r=>'<div class="cy"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('');
+rowsT('#k-law',[['Basis','Public task (UK GDPR Article 6(1)(e)); research condition for sensitive data (Article 9(2)(j), with the Data Protection Act 2018 research condition, also used for offence data).'],['People never asked','Comparison young people are not contacted. The data owner links and pseudonymises; we see no names. A public privacy notice explains the study, and no decision is ever made about an individual.'],['Gate','Data protection impact assessment and the data owner’s written agreement first. No agreement, no linkage.']]);
+rowsT('#k-lim',[['Why they were referred','A practitioner’s concern may never appear in police records.'],['Recording','Police-recorded victimisation can rise when a young person starts trusting adults enough to report.'],['Other help','Some comparison young people will get other support, which shrinks the measured difference.']]);
+// ---------- value for money
+function vfm(){const s=+$('#v-spend').value*1e6,n=+$('#v-starts').value,m=+$('#v-met').value/100;let k=+$('#v-sus').value/100;const u=+$('#v-u').value,capped=k>m;if(capped)k=m;
+ const f=x=>'£'+Math.round(x).toLocaleString('en-GB');$('#v-s').textContent='£'+(s/1e6).toFixed(1)+'m';$('#v-n').textContent=n.toLocaleString('en-GB');$('#v-m').textContent=Math.round(m*100)+'%';$('#v-k').textContent=Math.round(+$('#v-sus').value)+'%';
+ const be=100*(s/n)/u;
+ $('#v-out').innerHTML=[[f(s/n),'per young person starting'],[f(s/(n*m)),'per young person met'],[f(s/(n*k)),'per young person still engaged at 12 weeks']].map(r=>'<div class="num"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('')+'<div class="result"><div class="big" style="font-size:22px">'+Math.round(be)+' per 100</div><p style="margin:6px 0 0">To repay its cost from this harm alone, the service would need to prevent about '+Math.round(be)+' such offences for every 100 young people who start. A lower figure can still be good value once other benefits count.</p>'+(capped?'<p class="hint" style="margin:6px 0 0">Engaged cannot exceed met, so engaged is held at '+Math.round(m*100)+'%.</p>':'')+'</div>'}
+['#v-spend','#v-starts','#v-met','#v-sus'].forEach(i=>$(i).oninput=vfm);$('#v-u').onchange=vfm;vfm();
+tbl('#v-4e',['Test','Question','What we measure'],[['Economy','Are inputs bought sensibly?','Spend by line against the contract; vacancy and turnover'],['Efficiency','What does each step cost?','Cost per start, per meeting, per 12-week engagement'],['Effectiveness','Does spend buy change?','Outcome change; impact estimate only if the comparison holds'],['Equity','Who gets the benefit?','Cost and engagement by age, sex, ethnicity and borough']]);
+function subnav(id,keys){$$(id+' button').forEach(b=>b.onclick=()=>{$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));keys.forEach(k=>$('#sub-'+k).hidden=k!==b.dataset.s);window.scrollTo(0,0)})}
+subnav('#esub',['claim','comp','vfm']);subnav('#dsub',['path','impl','club']);
+// ---------- safeguarding
+function consent(){const age=+$('#c-age').value,cr=$('#c-cr').value==='1',risk=$('#c-par').value==='risk',un=$('#c-un').value==='1';$('#c-par').disabled=age===18;let h,t,c='';
+ if(cr){h='Do not invite now';t='Safeguarding comes first. Tell the safeguarding lead and the practitioner the same day under the service\u2019s procedure. Research contact waits until the practitioner says it is safe.';c='stop'}
+ else if(!un){h='Do not take consent yet';t='Explain again in plain words or a format that suits them, with a trusted adult if they want one. No data is collected for the evaluation until they understand.';c='stop'}
+ else if(age===14&&!risk){h='Parent or carer consent, and the young person\u2019s own agreement';t='Both are needed. The young person can still say no, skip questions or withdraw, and support carries on.'}
+ else if(age===14){h='Pause: ethics lead decides';t='Under 16 and contact at home could cause harm. Only the ethics lead may approve the young person\u2019s own consent, with reasons recorded and under terms approved at ethics review.';c='hold'}
+ else if(age===16){h='Young person\u2019s own consent';t=risk?'No contact with parents about the research. Record why.':'We tell them they may involve a parent or carer, and offer the information sheet for home if they want it.'}
+ else{h='Young person\u2019s own consent';t='Adult consent. An advocate or trusted adult can sit in if they wish.'}
+ $('#c-out').className='result '+c;$('#c-out').innerHTML='<div class="big" style="font-size:22px">'+h+'</div><p style="margin:6px 0 0">'+t+'</p>'}
+['#c-age','#c-cr','#c-par','#c-un'].forEach(i=>$(i).onchange=consent);consent();
+$('#rules').innerHTML=[['No support depends on research','Saying no changes nothing about the help a young person gets.'],['Limits of confidentiality said first','We explain before any question that a risk of serious harm will be passed on, and to whom.'],['No retelling the worst day','We do not ask young people to describe the incidents that brought them in.'],['Checked people only','Enhanced DBS before any contact with children or young adults, and a named safeguarding lead on call for every fieldwork day.'],['Paid for their time','Young people are thanked with vouchers, not tied to what they say.'],['Sensitive answers','Questions on offending are answered privately, ask for no names, places or dates, and are never given to practitioners or police. A disclosed risk of serious harm is the exception, and we say so first.'],['Data kept tight','UK-hosted, pseudonymised, access by named people, small counts hidden, deleted on the agreed date.']].map(r=>'<div class="cy"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('');
+// ---------- plan
+const d0=Date.UTC(2027,3,1),d1=Date.UTC(2029,3,30),px=s=>(Date.parse(s+'T00:00:00Z')-d0)/(d1-d0)*100;
+const TICKS=[['Apr 27','2027-04-01'],['Oct 27','2027-10-01'],['Apr 28','2028-04-01'],['Oct 28','2028-10-01']];
+$('#gantt').innerHTML='<div class="gr" style="min-height:24px"><span></span><div class="gtrack">'+TICKS.map(t=>'<span class="m" style="position:absolute;left:'+px(t[1])+'%;white-space:nowrap">'+t[0]+'</span>').join('')+'</div></div>'+PHASES.map(p=>'<div class="gr"><span>'+p[0]+'</span><div class="gtrack"><i style="left:'+px(p[1])+'%;width:'+(px(p[2])-px(p[1]))+'%;background:'+p[3]+'"></i></div></div>').join('');
+const dt=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+$('#steps').innerHTML=PHASES.map(p=>'<div class="card" style="border-left:5px solid '+p[3]+'"><h3 class="h3">'+p[0]+' <span class="hint" style="font-weight:500">'+dt(p[1])+' to '+dt(p[2])+'</span></h3><p style="margin:0 0 6px">'+esc(p[4])+'</p><p style="margin:0 0 4px"><b>Delivered:</b> '+esc(p[5])+'</p><p style="margin:0" class="hint"><b>From the VRU:</b> '+esc(p[6])+'</p></div>').join('');
+// ---------- ToC sub-views
+function sub(s){msub=s;$$('#msub button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));['dia','risk'].forEach(k=>$('#sub-'+k).hidden=k!==s);const o=s==='dia'&&!!sel;document.body.classList.toggle('sheet',o);$('#side').classList.toggle('open',o);window.scrollTo(0,0)}
+$$('#msub button').forEach(b=>b.onclick=()=>{sub(b.dataset.s);if(msub==='dia'&&!phone())fitAll()});
+const goNode=id=>{msub='dia';show('map');sub('dia');if(!phone())fitAll();setCore(false);$('#sect').value=$('#psect').value='0';pick(id)};
+const ACTS=['A1','B1','C1','CR','W1'].map(i=>byId[i]);
+const RANK={mon:1,chg:2,imp:3},NEAR={A1:['A2','A3','D4','A4'],B1:['B3','B4'],C1:['C2','C3','C4'],CR:['CR','A2'],W1:['W2','W3','W4']};
+$('#rtab').innerHTML='<thead><tr><th>Outcome</th>'+ACTS.map(a=>'<th class="ac">'+esc(a.t)+'</th>').join('')+'<th>Measures</th><th>Strongest test near the activity</th></tr></thead><tbody>'+RISKS.map((r,i)=>{const k=i+1,as=ACTS.filter(a=>a.risks.includes(k)),ms=N.filter(n=>M[n.id]&&n.risks.includes(k)),near=as.flatMap(a=>NEAR[a.id]).filter(x=>M[x].ev&&byId[x].risks.includes(k));const top=near.reduce((t,x)=>RANK[M[x].ev]>RANK[t]?M[x].ev:t,'mon');
+ return '<tr><td><b>'+r+'</b><div class="sm" style="font-size:13px">Activities: '+as.map(a=>esc(a.t)).join('; ')+'</div></td>'+ACTS.map(a=>'<td class="c"><span class="sq'+(a.risks.includes(k)?' on':'')+'" title="'+esc(a.t)+(a.risks.includes(k)?': contributes to ':': does not target ')+esc(r)+'"></span></td>').join('')+'<td>'+ms.length+'<span class="sm"> measures</span></td><td>'+(near.length?evTag(top):'<span class="tag mon">Monitoring</span>')+'</td></tr>'}).join('')+'</tbody>';
+$('#rkey').textContent='Impact test means a measure that a matched comparison could be run on, if the March 2028 feasibility decision allows it.';
+// ---------- opening film: one world, one case. The camera follows the case; each step plays, then holds for Next.
+const film=$('#film'),stage=$('#stage'),NS='http://www.w3.org/2000/svg';
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2},at=(t,s,d)=>ease((t-s)/d),lin=(a,b,p)=>a+(b-a)*p;
+function el(tag,a,par,text){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(text!=null)e.textContent=text;par.appendChild(e);return e}
+const tx=(par,x,y,s,size,o)=>el('text',Object.assign({x,y,'text-anchor':'middle',fill:'#fff',style:'font:'+((o&&o.w)||600)+' '+size+'px Segoe UI,system-ui,Arial,sans-serif'},o&&o.a),par,s);
+const rc=(par,x,y,w,h,fill,rx,a)=>el('rect',Object.assign({x,y,width:w,height:h,fill,rx:rx||0},a),par);
+const op=(e,v)=>e.setAttribute('opacity',v),mv=(e,x,y,s)=>e.setAttribute('transform','translate('+x+' '+y+')'+(s!=null?' scale('+s+')':''));
+const PINK='#ff8fb1',SAM='#ffd166',TEAL='#2fb8a8',VIOL='#9b9dff',GREY='#aab3c5',GAP=1150,GY=150;
+// a walking figure, feet at (0,0), about 120 tall
+function person(par,col,name){const g=el('g',{},par),legs=[-1,1].map(d=>el('line',{x1:d*7,y1:-42,x2:d*11,y2:-2,stroke:col,'stroke-width':11,'stroke-linecap':'round'},g));
+ el('path',{d:'M-20,-40 L-17,-74 Q-15,-88 0,-88 Q15,-88 17,-74 L20,-40 Z',fill:col},g);el('circle',{cx:0,cy:-106,r:16,fill:'#f3d3bd'},g);el('path',{d:'M-17,-108 Q-15,-128 2,-124 Q18,-122 16,-104 Q6,-116 -17,-108 Z',fill:'#3a2a26'},g);
+ if(name)tx(g,0,22,name,15,{w:800,a:{fill:col}});
+ return {g,go(x,y,walk,o){mv(g,x,y);const sw=walk?Math.sin(walk*14)*11:0;legs.forEach((l,i)=>l.setAttribute('x2',(i?1:-1)*11+(i?-sw:sw)));op(g,o==null?1:o)}}}
+function building(par,x,w,h,name,col){const g=el('g',{},par);rc(g,x,GY-h,w,h,'#26314f',8);el('path',{d:'M'+(x-8)+','+(GY-h)+' L'+(x+w/2)+','+(GY-h-34)+' L'+(x+w+8)+','+(GY-h)+' Z',fill:col},g);
+ rc(g,x+10,GY-h+10,w-20,30,col,6);tx(g,x+w/2,GY-h+31,name,15,{w:800,a:{fill:'#0e1220'}});
+ for(let r=0;r<2;r++)for(let c=0;c<3;c++)rc(g,x+18+c*(w-36)/3,GY-h+54+r*38,(w-36)/3-10,24,'#ffe7a3',4,{opacity:.85});
+ const dx=x+w/2-24;const glow=rc(g,dx,GY-72,48,72,'#ffe7a3',4);const door=rc(g,dx,GY-72,48,72,'#10172b',4,{stroke:col,'stroke-width':3});return {g,door,glow,dx}}
+function calendar(par,x,y){const g=el('g',{},par);mv(g,x,y);rc(g,-62,0,124,108,'#fff',14);rc(g,-62,0,124,28,'#c2416b',14);rc(g,-62,16,124,12,'#c2416b');tx(g,0,20,'Working day',14,{w:700});const n=tx(g,0,88,'0',56,{w:800,a:{fill:'#1f2633'}});return {g,n}}
+function bubble(par,x,y,text,sub){const g=el('g',{},par);mv(g,x,y);const w=Math.max(150,text.length*8.4+26);rc(g,-w/2,-22,w,sub?52:36,'#fff',14);tx(g,0,1,text,14.5,{w:700,a:{fill:'#1f2633'}});if(sub)tx(g,0,20,sub,12.5,{w:800,a:{fill:'#c2416b'}});return g}
+function backdrop(svg){const g=el('g',{},svg);rc(g,-1200,GY,11200,900,'#151c31');rc(g,-1200,GY,11200,6,'#3a466b');
+ for(let x=-1200,i=0;x<9800;x+=86,i++){const h=70+((i*53)%97);rc(g,x,GY-h,70,h,'#ffffff',4,{opacity:.045});for(let k=0;k<(h-30)/26;k++)if((i+k*3)%4===0)rc(g,x+14+((i+k)%3)*16,GY-h+14+k*26,9,11,'#ffe7a3',1,{opacity:.25})}
+ el('line',{x1:-1200,y1:GY+62,x2:10000,y2:GY+62,stroke:'#ffffff30','stroke-width':4,'stroke-dasharray':'26 22'},g);
+ for(let i=0;i<86;i++)el('circle',{cx:-900+i*131,cy:-330+((i*47)%150),r:1.6,fill:'#fff',opacity:.45},g)}
+// ---------- stations: each returns frame(t) and its length in seconds
+function stClub(g){building(g,-188,176,240,'Youth club',TEAL);tx(g,0,-232,'London, 2027',17,{w:800,a:{fill:GREY}});
+ const yp=person(g,TEAL,'Practitioner'),jay=person(g,PINK,'Jay');const b=bubble(g,75,-24,'Want some more support?');
+ const post=el('g',{},g);rc(post,166,40,6,110,'#3a466b');rc(post,122,34,70,26,VIOL,6);tx(post,157,52,'Support →',12,{w:800,a:{fill:'#0e1220'}});
+ return {dur:3.6,frame:t=>{const p=at(t,.3,2);yp.go(90,GY);jay.go(lin(-100,25,p),GY,p<1&&p>0?t:0);op(b,at(t,2.5,.5))}}}
+function stRefer(g){building(g,20,176,230,'Tertiary Service',VIOL);const jay=person(g,PINK,'Jay');jay.go(-135,GY);const cal=calendar(g,-70,-220);
+ const env=el('g',{},g);rc(env,-30,-20,60,40,'#fff',5);el('path',{d:'M-30,-20 L0,4 L30,-20',fill:'none',stroke:'#c2416b','stroke-width':3},env);tx(env,0,37,'Referral',15,{w:800});
+ return {dur:3.2,frame:t=>{const p=at(t,.4,2.2);mv(env,lin(-135,108,p),lin(0,40,p)-Math.sin(Math.PI*p)*130,1-.35*at(t,2.4,.4));cal.n.textContent='0'}}}
+function stWait(g){building(g,30,166,230,'Tertiary Service',VIOL);const cal=calendar(g,-70,-245);const jay=person(g,PINK,'Jay');
+ const m=[[3,'Can we meet Tuesday?',-236],[8,'Are you free this week?',-180],[12,'Just checking in',-124]].map(a=>({d:a[0],g:bubble(g,98,a[2],a[1],'No reply')}));
+ const never=el('g',{},g);rc(never,-176,-20,150,46,'#c2416b',10);tx(never,-101,10,'Never met',21,{w:800});
+ return {dur:5,frame:t=>{const day=Math.round(15*clamp((t-.3)/3.4));cal.n.textContent=day;m.forEach(x=>op(x.g,day>=x.d?1:0));const p=at(t,2.6,1.8);jay.go(lin(-60,-170,p),GY,p>0&&p<1?t:0,1-.65*p);op(never,at(t,4.2,.4))}}}
+function stCount(g){tx(g,0,-236,'40 referrals accepted',23,{w:800});tx(g,0,-210,'June to August 2027, invented',14,{a:{fill:GREY}});
+ const never=new Set([2,7,11,16,19,24,29,33,38]),dots=[];for(let i=0;i<40;i++){const d=el('circle',{cx:(i%8-3.5)*42,cy:-166+Math.floor(i/8)*42,r:15,fill:'#4a5677'},g);dots.push(d)}
+ const ring=el('circle',{cx:(19%8-3.5)*42,cy:-166+2*42,r:22,fill:'none',stroke:'#fff','stroke-width':3},g),lab=tx(g,(19%8-3.5)*42,-166+2*42+5,'Jay',12,{w:800,a:{fill:'#141a27'}});
+ const met=tx(g,-90,78,'31 met',30,{w:800,a:{fill:TEAL}}),nv=tx(g,90,78,'9 never met',30,{w:800,a:{fill:PINK}}),ref=tx(g,0,122,'One shared reference follows each referral',15,{a:{fill:GREY}});
+ return {dur:4.4,frame:t=>{let n=0;dots.forEach((d,i)=>{const on=t>.4+i*.04;const isN=never.has(i);const f=at(t,2.4,.6);d.setAttribute('fill',!on?'#4a5677':isN&&f>.5?PINK:TEAL);d.setAttribute('r',isN?15+2*f:15);op(d,isN?1:1-.45*f)});op(ring,at(t,3.1,.4));op(lab,at(t,3.1,.4));op(met,at(t,2,.4));op(nv,at(t,2.8,.4));op(ref,at(t,.3,.4))}}}
+function stReview(g){tx(g,0,-232,'Quarterly review',23,{w:800});tx(g,0,-206,'late November 2027',14,{a:{fill:GREY}});
+ const ps=[[-135,TEAL,'Providers'],[-45,VIOL,'VRU'],[45,SAM,'Young people'],[135,'#fff','Kalimba']].map(a=>{const p=person(g,a[1]);p.go(a[0],70);return a});
+ el('ellipse',{cx:0,cy:54,rx:188,ry:32,fill:'#3a466b'},g);ps.forEach(a=>tx(g,a[0],112,a[2],13.5,{w:800,a:{fill:a[1]}}));
+ const card=el('g',{},g);rc(card,-150,-192,300,92,'#fff',14);rc(card,-150,-192,9,92,'#c2416b',4);tx(card,4,-154,'Offer a joint first visit',20,{w:800,a:{fill:'#1f2633'}});tx(card,4,-124,'with the club practitioner',15,{a:{fill:'#4a5262'}});
+ const stamp=el('g',{},g);rc(stamp,-90,-94,180,34,'none',8,{stroke:PINK,'stroke-width':3});tx(stamp,0,-71,'FROM 1 DECEMBER',15,{w:800,a:{fill:PINK}});
+ return {dur:3.6,frame:t=>{const p=at(t,.6,.9);mv(card,0,lin(-60,0,p));op(card,p);const s=at(t,2.2,.4);op(stamp,s);mv(stamp,0,0)}}}
+function stSam(g){const b=building(g,30,166,230,'Tertiary Service',VIOL);const cal=calendar(g,-70,-245);const host=person(g,VIOL),yp=person(g,TEAL,'Practitioner'),sam=person(g,SAM,'Sam');const hi=bubble(g,100,-156,'Met on day 6');tx(g,-95,-118,'January 2028',15,{w:800,a:{fill:GREY}});
+ return {dur:4.8,frame:t=>{const p=at(t,.5,3);cal.n.textContent=Math.round(6*p);sam.go(lin(-150,28,p),GY,p>0&&p<1?t:0);yp.go(lin(-200,-52,p),GY,p>0&&p<1?t:0);const o=at(t,3.2,.6);b.door.setAttribute('width',48*(1-.82*o));host.go(b.dx+38,GY,0,o);op(b.glow,o);op(hi,at(t,3.8,.4))}}}
+function stHonest(g){tx(g,0,-238,'Never met, by quarter (invented)',19,{w:800});const v=[23,22,10,10],x=i=>-135+i*90,y=p=>-60-p*5.4;
+ el('line',{x1:-175,y1:-60,x2:175,y2:-60,stroke:'#ffffff55','stroke-width':2},g);['Jun–Aug','Sep–Nov','Dec–Feb','Mar–May'].forEach((l,i)=>tx(g,x(i),-40,l,13,{a:{fill:GREY}}));
+ const line=el('polyline',{fill:'none',stroke:PINK,'stroke-width':5,'stroke-linejoin':'round'},g);const pts=v.map((p,i)=>{const d=el('g',{},g);el('circle',{cx:x(i),cy:y(p),r:8,fill:PINK},d);tx(d,x(i),y(p)-15,p+'%',17,{w:800});return d});
+ const chg=el('g',{},g);el('line',{x1:-0,y1:-206,x2:0,y2:-60,stroke:SAM,'stroke-width':2,'stroke-dasharray':'6 5'},chg);tx(chg,6,-208,'visit offered',13,{w:800,a:{fill:SAM,'text-anchor':'start'}});
+ const verdict=el('g',{},g);rc(verdict,-160,-24,320,40,'#fff',10);tx(verdict,0,2,'It moved. Cause not yet shown.',17,{w:800,a:{fill:'#c2416b'}});
+ const cmp=el('g',{},g);tx(cmp,0,48,'For impact: matched comparison',16,{w:800});for(let i=0;i<5;i++)el('circle',{cx:-150+i*24,cy:80,r:9,fill:'#c2416b'},cmp);for(let i=0;i<10;i++)el('circle',{cx:8+(i%5)*24,cy:80+Math.floor(i/5)*24,r:9,fill:'#8c97ad'},cmp);
+ tx(cmp,-102,108,'supported',13,{a:{fill:PINK}});tx(cmp,56,134,'two each, from police records',13,{a:{fill:GREY}});
+ return {dur:5.2,frame:t=>{const n=4*clamp((t-.3)/2);line.setAttribute('points',v.slice(0,Math.ceil(n)).map((p,i)=>x(i)+','+y(p)).join(' '));pts.forEach((d,i)=>op(d,n>i?1:0));op(chg,at(t,1.3,.4));op(verdict,at(t,2.7,.4));op(cmp,at(t,3.8,.6))}}}
+function stEnd(g){tx(g,0,-232,'What happens when',23,{w:800});const ev=[['April 2027','Co-design with young people'],['June 2027','First young people, baseline taken'],['Every quarter','Review, change, check'],['March 2029','Final report: what, for whom, cost']];
+ el('line',{x1:-160,y1:-186,x2:-160,y2:78,stroke:'#ffffff30','stroke-width':6},g);const run=el('line',{x1:-160,y1:-186,x2:-160,y2:-186,stroke:'#c2416b','stroke-width':6},g);
+ const rows=ev.map((e,i)=>{const y=-186+i*88,r=el('g',{},g);el('circle',{cx:-160,cy:y,r:11,fill:'#c2416b',stroke:'#fff','stroke-width':3},r);tx(r,-136,y,e[0],21,{w:800,a:{'text-anchor':'start'}});tx(r,-136,y+23,e[1],15,{a:{'text-anchor':'start',fill:'#c5ccda'}});return r});
+ return {dur:4,frame:t=>{const p=3*clamp((t-.3)/3);run.setAttribute('y2',-186+p*88);rows.forEach((r,i)=>op(r,p>=i-.02&&t>.2?1:.25))}}}
+const SHOTS=[
+ [stClub,'London is linking youth clubs to specialist support.','The Violence Reduction Unit is starting two services. Jay, an invented young person, is noticed at a youth club.'],
+ [stRefer,'Jay is referred for one-to-one support.','The club practitioner sends a referral to the new Tertiary Service.'],
+ [stWait,'Days pass, and Jay does not reply.','Jay is never met. Without one record across both services, nobody sees where Jay was lost.'],
+ [stCount,'We count every referral, start to finish.','As learning and evaluation partner we would see it: Jay is one of 9 never met.'],
+ [stReview,'Every quarter, the evidence leads to a dated change.','Providers, the VRU and young people agree one thing to try.'],
+ [stSam,'The next young person is offered that visit.','Sam meets a practitioner on day 6. One good case proves nothing, so we keep counting.'],
+ [stHonest,'We say what the numbers can and cannot show.','Never-met fell after the change, but timing is not proof. Impact is tested against matched young people, if lawful.'],
+ [stEnd,'Learning from the first year. A final judgement in 2029.','Our working draft of the measures, referral tracking and safeguards is open to try.']];
+let si=0,sts=[],cam=0,cam0=0,t0=0,raf=0,auto=false,autoT=0,view=null,world=null;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function build(){stage.innerHTML='';const r=stage.getBoundingClientRect(),sc=Math.min(r.width/418,r.height/462);view={w:r.width/sc,h:r.height/sc};
+ world=el('g',{},stage);backdrop(world);sts=SHOTS.map((s,i)=>{const g=el('g',{transform:'translate('+i*GAP+' 0)'},world);return s[0](g)})}
+function look(x){cam=x;// scene runs y=-264 (top bubble) to 198 (below the name labels): centre it
+ const top=-33-view.h/2;stage.setAttribute('viewBox',(x-view.w/2)+' '+top+' '+view.w+' '+view.h)}
+function tick(ts){if(!sts.length)return;if(!t0)t0=ts;const t=still?99:(ts-t0)/1000,move=cam0===si*GAP?0:1.1;look(lin(cam0,si*GAP,still?1:ease(t/(move||1))));const u=Math.max(0,t-move*.8);sts[si].frame(Math.min(u,sts[si].dur));
+ if(u<sts[si].dur)raf=requestAnimationFrame(tick);else{look(si*GAP);film.dataset.held=si;if(auto&&si<SHOTS.length-1)autoT=setTimeout(()=>step(si+1),3500)}}
+function step(i,jump){cancelAnimationFrame(raf);clearTimeout(autoT);si=i;film.dataset.held='';const s=SHOTS[i];
+ $('#s-h').textContent=s[1];$('#s-p').textContent=s[2];$('#s-prog').innerHTML=SHOTS.map((x,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('');$('#s-back').disabled=!i;$('#s-next').textContent=i===SHOTS.length-1?'Open workbench':'Next';
+ if(jump||!world)build();sts.forEach((st,k)=>st.frame(k<i?99:0));cam0=jump?i*GAP:cam;look(cam0);t0=0;raf=requestAnimationFrame(tick)}
+function openStory(){sel=null;apply();side();film.classList.add('on');document.body.style.overflow='hidden';world=null;cam=0;step(0);$('#s-next').focus()}
+function endTour(){cancelAnimationFrame(raf);clearTimeout(autoT);sts=[];world=null;stage.innerHTML='';film.classList.remove('on');document.body.style.overflow='';msub='dia';show('map');sub('dia');apply();side();start()}
+$('#s-next').onclick=()=>si<SHOTS.length-1?step(si+1):endTour();$('#s-back').onclick=()=>step(Math.max(0,si-1));$('#s-skip').onclick=endTour;$('#replay').onclick=openStory;
+$('#s-auto').onclick=()=>{auto=!auto;$('#s-auto').setAttribute('aria-pressed',auto);$('#s-auto').textContent=auto?'Pause':'Auto-play';clearTimeout(autoT);if(auto&&film.dataset.held!=='')autoT=setTimeout(()=>step(Math.min(SHOTS.length-1,si+1)),900)};
+addEventListener('keydown',e=>{if(film.classList.contains('on')){if(e.key==='Escape')endTour();if(e.key==='ArrowRight')$('#s-next').click();if(e.key==='ArrowLeft')$('#s-back').click()}else if(e.key==='Escape'&&sel)pick(null)});
+function start(){if(phone())lane(ln);else fitAll()}
+window.__pick=id=>goNode(id);
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(film.classList.contains('on'))step(si,true);else start()}});
+map.setAttribute('width',W);map.setAttribute('height',H);side();apply();start();
+if(!/[?&]nointro/.test(location.search))openStory();
+})();
+</script>
+</body>
+</html>

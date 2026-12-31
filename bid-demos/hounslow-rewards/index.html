@@ -1,0 +1,906 @@
+<!doctype html><html lang="en-GB" class="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Hounslow Moves: rewards programme prototype</title>
+<link rel="icon" href="data:,">
+<style>/* Kalimba demo kit: design tokens + app components for office-software demos.
+   Phone-first. Dark by default; add class "light" on <html> for a light theme. */
+:root{
+  --bg:#0a0f16;--bg2:#0f1620;--panel:#121b27;--panel2:#172231;--line:#223044;--line2:#2c3d55;
+  --ink:#e8eef6;--ink2:#a9b7c9;--mut:#6f819a;
+  --acc:#4c9dff;--acc2:#7cc4ff;--accbg:rgba(76,157,255,.14);
+  --ok:#2fd08a;--okbg:rgba(47,208,138,.13);--warn:#ffb547;--warnbg:rgba(255,181,71,.14);
+  --bad:#ff5d6c;--badbg:rgba(255,93,108,.14);--vio:#a98bff;--viobg:rgba(169,139,255,.14);
+  --r:14px;--r2:10px;--sh:0 10px 30px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --tabh:62px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+html.light{--bg:#f4f6f9;--bg2:#eef1f5;--panel:#fff;--panel2:#f7f9fb;--line:#e3e8ee;--line2:#d3dbe5;--ink:#0e1726;--ink2:#435063;--mut:#7a8797;--sh:0 8px 24px rgba(16,24,40,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mut{color:var(--mut)}.ink2{color:var(--ink2)}.small{font-size:12px}.tiny{font-size:11px}
+.mono{font-family:var(--mono);font-size:12px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- App shell ---------- */
+.app{display:grid;height:100%;grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+.topbar{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 16px 10px;background:linear-gradient(180deg,var(--bg) 60%,transparent);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.01em;font-size:15px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--acc),#6be3ff);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 6px 16px rgba(76,157,255,.35)}
+.brand .logo svg{stroke:#04101f;stroke-width:2.2}
+.brand small{display:block;font-weight:500;color:var(--mut);font-size:11px;letter-spacing:0}
+.topbar .sp{flex:1}
+.views{overflow:hidden;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(var(--tabh) + var(--sab) + 18px);display:none}
+.view.on{display:block;animation:vin .28s ease}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:6px 6px calc(6px + var(--sab));background:rgba(10,15,22,.82);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--line)}
+html.light .tabbar{background:rgba(255,255,255,.85)}
+.tabbar button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mut);font-size:10.5px;font-weight:550;cursor:pointer;position:relative}
+.tabbar button svg.i{width:22px;height:22px}
+.tabbar button.on{color:var(--acc2)}
+.tabbar .dot{position:absolute;top:3px;left:calc(50% + 7px);min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+@media(min-width:900px){
+  .app{grid-template-columns:76px 1fr;grid-template-rows:auto 1fr}
+  .topbar{grid-column:2;padding:14px 22px}
+  .views{grid-column:2}
+  .view{padding:0 22px 24px}
+  .tabbar{position:static;grid-row:1/3;grid-column:1;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 8px;border-top:0;border-right:1px solid var(--line);background:var(--bg2)}
+  .tabbar button{flex:none;padding:10px 0;border-radius:12px}
+  .tabbar button.on{background:var(--accbg)}
+  .tabbar .rail-logo{margin:0 auto 14px}
+}
+.tabbar .rail-logo{display:none}
+@media(min-width:900px){.tabbar .rail-logo{display:grid}}
+
+/* ---------- Building blocks ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card.flush{padding:0;overflow:hidden}
+.card h3,.sec h3{margin:0;font-size:13px;font-weight:650;letter-spacing:.01em}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sec{margin:18px 2px 8px;display:flex;align-items:baseline;justify-content:space-between}
+.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:650}
+.grid{display:grid;gap:12px}
+.stack>*+*{margin-top:12px}
+.row{display:flex;align-items:center;gap:10px}
+.row.wrap{flex-wrap:wrap}.row.sb{justify-content:space-between}.grow{flex:1;min-width:0}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;background:var(--panel2);color:var(--ink2);border:1px solid var(--line)}
+.pill.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.pill.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.pill.acc{background:var(--accbg);color:var(--acc2);border-color:transparent}
+.pill.vio{background:var(--viobg);color:var(--vio);border-color:transparent}
+.pill .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.live .d{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;border:1px solid var(--line2);background:var(--panel2);padding:9px 13px;font-weight:600;font-size:13.5px;cursor:pointer;transition:transform .08s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled,.btn[disabled]{opacity:.42;filter:saturate(.35);cursor:not-allowed;transform:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#03101f}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#03140c}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--acc2);padding:6px 8px}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.btn.blk{width:100%;padding:13px}
+.btn.icon{padding:8px;border-radius:10px}
+
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1;border:0;background:none;padding:7px 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.seg button .c{color:var(--mut);font-weight:500;margin-left:4px}
+
+/* KPI tiles; .kpis scrolls sideways on phone */
+.kpis{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 4px;scrollbar-width:none}
+.kpis::-webkit-scrollbar{display:none}
+.kpi{flex:0 0 46%;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 8px;min-width:150px}
+.kpi .l{font-size:11.5px;color:var(--mut);font-weight:550;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:24px;font-weight:680;letter-spacing:-.02em;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:12px;color:var(--mut);font-weight:550;margin-left:3px}
+.kpi .s{font-size:11px;color:var(--ink2);margin-top:1px}
+.kpi svg.sp{display:block;width:100%;height:30px;margin-top:4px}
+@media(min-width:900px){.kpis{margin:0;padding:0;overflow:visible;display:grid;grid-template-columns:repeat(var(--kc,5),1fr)}.kpi{min-width:0}}
+
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}
+.li:first-child{border-top:0}
+.li:active,.li:hover{background:var(--panel2)}
+.li .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--panel2);border:1px solid var(--line)}
+.li .t{font-weight:600;font-size:14px}
+.li .sub{font-size:12px;color:var(--mut);margin-top:1px}
+.li .r{text-align:right;flex:none}
+.prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:7px}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:2px;transition:width .4s}
+.prog.ok i{background:var(--ok)}.prog.bad i{background:var(--bad)}.prog.warn i{background:var(--warn)}
+
+/* stacked bar */
+.sbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
+.sbar i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend b{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* alert feed */
+.feed .it{display:flex;gap:11px;padding:12px 14px;border-top:1px solid var(--line);animation:fin .35s ease}
+.feed .it:first-child{border-top:0}
+.feed .it .bar{width:3px;border-radius:2px;flex:none;background:var(--warn)}
+.feed .it.bad .bar{background:var(--bad)}.feed .it.ok .bar{background:var(--ok)}.feed .it.acc .bar{background:var(--acc)}
+.feed .it .m{font-size:13px}.feed .it .w{font-size:11px;color:var(--mut);margin-top:2px}
+@keyframes fin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* stepper (order lifecycle) */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.step:last-child{padding-bottom:0}
+.step .k{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);display:grid;place-items:center;flex:none;z-index:1}
+.step .k svg{width:12px;height:12px;stroke-width:3}
+.step::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line2)}
+.step:last-child::before{display:none}
+.step.done .k{background:var(--ok);border-color:var(--ok);color:#03140c}
+.step.done::before{background:var(--ok)}
+.step.now .k{border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.step .tt{font-weight:600;font-size:13.5px}.step .ts{font-size:12px;color:var(--mut)}
+
+/* sheet: bottom sheet on phone, right drawer on desktop */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92%;background:var(--bg2);border-top-left-radius:20px;border-top-right-radius:20px;border:1px solid var(--line);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+.sheet.on{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line2);margin:8px auto 2px;flex:none}
+.sheet .sh-h{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;flex:none}
+.sheet .sh-h h2{margin:0;font-size:17px;font-weight:680;letter-spacing:-.01em}
+.sheet .sh-b{overflow-y:auto;padding:4px 16px calc(20px + var(--sab));-webkit-overflow-scrolling:touch}
+@media(min-width:900px){.sheet{left:auto;top:0;width:460px;max-height:none;border-radius:0;border-left:1px solid var(--line);transform:translateX(105%)}.sheet .grab{display:none}.sheet .sh-h{padding-top:18px}}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--sab) + 14px);transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;font-weight:600;font-size:13px;box-shadow:var(--sh);transition:all .3s;display:flex;gap:8px;align-items:center;max-width:90vw}
+.toast{pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){.toast{bottom:24px}}
+
+.field{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+.field:first-child{border-top:0}
+.qty{display:flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.qty button{border:0;background:var(--panel2);width:34px;height:32px;font-size:18px;cursor:pointer}
+.qty span{min-width:54px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.sig{width:100%;height:150px;background:var(--panel);border:1px dashed var(--line2);border-radius:12px;touch-action:none;display:block}
+
+.sample{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:650;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:4px 9px;letter-spacing:.02em;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-weight:550}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line2);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.chips::-webkit-scrollbar{display:none}
+.gauge{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:visible}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.gauge .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink2);border-radius:1px}
+.gauge .mk span{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap}
+
+/* scroll hint: fade at the right edge of sideways scrollers on phones */
+@media(max-width:899px){.kpis,.chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:40px}
+.seg{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+.chip{min-height:40px}
+.btn.sm{min-height:36px}
+.qty button{width:44px;height:40px}
+</style><style>html.light{--acc:#0b7a67;--acc2:#0a6b5b;--accbg:rgba(11,122,103,.11);--ok:#137a43;--okbg:rgba(19,122,67,.12);--warn:#8a5a00;--warnbg:#fff1cf;--bad:#b4232f;--mut:#5f6d7e}
+html.light .brand .logo{background:#0b7a67;box-shadow:none}html.light .brand .logo svg{stroke:#fff}
+html.light .btn.pri{color:#fff}
+html.big{zoom:1.15}
+.tabbar button{font-size:11px}
+.wrapv{max-width:980px;margin:0 auto}
+.two{display:grid;gap:12px;align-items:start}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+h2.pg{font-size:22px;margin:6px 0 10px;letter-spacing:-.02em}
+.hero{display:flex;gap:16px;align-items:center}
+.ring{width:132px;height:132px;flex:none}
+.ring text{fill:var(--ink);font-weight:750}
+.big-n{font-size:30px;font-weight:750;letter-spacing:-.02em}
+.msg{border-left:4px solid var(--acc);background:var(--accbg);border-radius:10px;padding:11px 13px;font-size:14px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acts .btn{flex-direction:column;white-space:normal;min-height:58px;font-size:13px;padding:8px 4px}
+.acts .btn small{font-weight:500;color:var(--mut)}
+.note{font-size:12px;color:var(--mut);margin:8px 2px 0}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;width:100%}
+label.f{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin:10px 0 4px}
+.code{font:800 40px/1 var(--mono);letter-spacing:.2em;text-align:center;padding:16px 0}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.sw input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--acc)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{font-size:11px;color:var(--mut);text-align:right;font-weight:650;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.t td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:900px){.kg{grid-template-columns:repeat(4,1fr)}}
+.kg .kpi{min-width:0;flex:none}
+.foot{font-size:11.5px;color:var(--mut);text-align:center;margin:18px 0 4px}
+.top-b{min-width:40px;min-height:40px}
+.sheet .sh-h h2{font-size:17px}
+/* story */
+.story{position:fixed;inset:0;z-index:80;background:#0d1f1c;color:#fff;display:flex;flex-direction:column}
+.story[hidden]{display:none}
+.story .st-top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + var(--sat)) 14px 6px;font-size:13px;font-weight:700;gap:10px}
+.story .st-top span{opacity:.75;font-weight:600}
+.story .st-skip{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;min-height:38px;padding:0 14px;font-weight:700;cursor:pointer;flex:none}
+.story .stage{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;padding:0 6px}
+.story svg.scene{width:100%;height:100%;max-width:760px}
+.story .cap{padding:12px 16px calc(14px + var(--sab));background:#132a26;border-top:1px solid rgba(255,255,255,.1)}
+.story .cap p{margin:0 auto;max-width:640px;text-align:center;font-size:18px;line-height:1.35;font-weight:600;min-height:74px}
+.story .cap em{display:block;font-style:normal;font-size:13px;font-weight:500;opacity:.75;margin-top:4px}
+.scene .fade{transition:opacity .25s}
+.scene text{font-family:var(--font)}
+.tabbar button{min-width:0;font-size:10.5px}
+.scrollx{overflow-x:auto}.scrollx table.t{min-width:520px}
+.story .stage{padding:4px 8px}
+@media(max-width:420px){.story .cap p{font-size:16.5px;min-height:0}}
+.seg button{min-height:36px}
+#role{-webkit-mask-image:none;mask-image:none}
+</style></head><body>
+<div class="story" id="story">
+ <div class="st-top"><div>Hounslow Moves <span>prototype by Kalimba</span></div><button class="st-skip" id="skip">Skip</button></div>
+ <div class="stage"><svg class="scene" id="scene" viewBox="0 0 360 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Animated example of one resident using the programme"></svg></div>
+ <div class="cap" id="cap"><p id="captx" aria-live="polite"></p></div>
+</div>
+<div class="app">
+ <nav class="tabbar" id="tabbar">
+  <div class="brand rail-logo"><div class="logo"></div></div>
+  <button data-tab="today" class="on"></button><button data-tab="play"></button><button data-tab="checkin"></button><button data-tab="quit"></button><button data-tab="rewards"></button><button data-tab="officers"></button>
+ </nav>
+ <header class="topbar">
+  <div class="brand"><div class="logo"></div><div>Hounslow Moves<small>Prototype, sample data</small></div></div>
+  <div class="sp"></div>
+  <button class="btn sm top-b" id="bBrief">Checklist</button>
+  <button class="btn sm top-b" id="bMe">Me</button>
+ </header>
+ <div class="views">
+  <section class="view on" id="v-today"></section><section class="view" id="v-play"></section><section class="view" id="v-checkin"></section><section class="view" id="v-quit"></section><section class="view" id="v-rewards"></section><section class="view" id="v-officers"></section>
+ </div>
+</div>
+<script>/* Kalimba demo kit: small helpers for office-software demos (no dependencies). */
+(function(){
+const K=window.K={};
+K.$=(s,r=document)=>r.querySelector(s);
+K.$$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---- numbers / time ---- */
+K.fmt=v=>{const a=Math.abs(v);if(a>=1e6)return(v/1e6).toFixed(a>=1e7?1:2).replace(/\.0+$/,'')+'M';if(a>=1e4)return Math.round(v/1e3)+'K';if(a>=1e3)return(v/1e3).toFixed(1).replace(/\.0$/,'')+'K';return Math.round(v).toLocaleString()};
+K.int=v=>Math.round(v).toLocaleString();
+K.pct=v=>Math.round(v*100)+'%';
+K.rng=seed=>{let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}};
+K.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+K.lerp=(a,b,f)=>a+(b-a)*f;
+K.ease=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+
+/* ---- icons (stroke, 24 grid) ---- */
+const I={
+ truck:'<path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+ box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+ meal:'<path d="M4 11h16v2a8 8 0 0 1-16 0z"/><path d="M8 4v4M12 3v5M16 4v4"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ bed:'<path d="M3 18V8M21 18v-5a3 3 0 0 0-3-3H9v6"/><path d="M3 15h18"/><circle cx="6" cy="11.5" r="1.5"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+ check:'<path d="m4 12 5 5L20 6"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ live:'<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a4.5 4.5 0 0 0 0 7M15.5 8.5a4.5 4.5 0 0 1 0 7"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+ plug:'<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
+ pause:'<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',
+ back:'<path d="m15 6-6 6 6 6"/>',
+ storm:'<path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M12 4c-5 0-8 3-8 6 2-2 5-2 5-2M12 20c5 0 8-3 8-6-2 2-5 2-5 2"/>',
+ pin:'<path d="M12 21s7-6.2 7-12A7 7 0 0 0 5 9c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ wh:'<path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/>',
+ shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ split:'<path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6M18 3v6a6 6 0 0 1-6 6"/>',
+ file:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'
+};
+K.icon=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+
+/* ---- sparkline (svg string) ---- */
+K.spark=(vals,color='var(--acc)',opt={})=>{
+  const w=120,h=30,n=vals.length;if(n<2)return `<svg class="sp" viewBox="0 0 ${w} ${h}"></svg>`;
+  const mx=opt.max??Math.max(...vals,1),mn=opt.min??0;
+  const pts=vals.map((v,i)=>[i/(n-1)*w,h-2-((v-mn)/(mx-mn||1))*(h-6)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  const id='g'+Math.random().toString(36).slice(2,7);
+  return `<svg class="sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w} ${h}L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>`;
+};
+
+/* ---- tabs / router ---- */
+K.tabs=(onChange)=>{
+  const btns=K.$$('.tabbar [data-tab]');
+  const go=id=>{btns.forEach(b=>b.classList.toggle('on',b.dataset.tab===id));K.$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));onChange&&onChange(id)};
+  btns.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+  return go;
+};
+K.seg=(el,onChange)=>{el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;K.$$('button',el).forEach(x=>x.classList.toggle('on',x===b));onChange(b.dataset.v)})};
+
+/* ---- sheet ---- */
+let scrim,sheet;
+K.sheet={
+  open(title,body,opt={}){
+    if(!scrim){scrim=document.createElement('div');scrim.className='scrim';document.body.appendChild(scrim);scrim.onclick=()=>K.sheet.close();
+      sheet=document.createElement('div');sheet.className='sheet';document.body.appendChild(sheet);
+      let y0=null;sheet.addEventListener('touchstart',e=>{if(e.target.closest('.grab,.sh-h'))y0=e.touches[0].clientY},{passive:true});
+      sheet.addEventListener('touchmove',e=>{if(y0!=null){const dy=e.touches[0].clientY-y0;if(dy>0)sheet.style.transform=`translateY(${dy}px)`}},{passive:true});
+      sheet.addEventListener('touchend',e=>{if(y0!=null){const dy=e.changedTouches[0].clientY-y0;sheet.style.transform='';if(dy>90)K.sheet.close();y0=null}});}
+    sheet.innerHTML=`<div class="grab"></div><div class="sh-h"><div class="grow">${title}</div><button class="btn icon" data-close aria-label="Close">${K.icon('x')}</button></div><div class="sh-b">${body}</div>`;
+    sheet.querySelector('[data-close]').onclick=()=>K.sheet.close();
+    requestAnimationFrame(()=>{scrim.classList.add('on');sheet.classList.add('on')});
+    K.sheet.el=sheet.querySelector('.sh-b');K.sheet.onclose=opt.onclose;return K.sheet.el;
+  },
+  body(html){if(K.sheet.el)K.sheet.el.innerHTML=html;return K.sheet.el},
+  close(){if(!sheet)return;scrim.classList.remove('on');sheet.classList.remove('on');const f=K.sheet.onclose;K.sheet.onclose=null;K.sheet.el=null;f&&f()},
+  isOpen(){return !!(sheet&&sheet.classList.contains('on'))}
+};
+
+/* ---- toast ---- */
+let toastEl,toastT;
+K.toast=(msg,icon='check')=>{if(!toastEl){toastEl=document.createElement('div');toastEl.className='toast';document.body.appendChild(toastEl)}
+  toastEl.innerHTML=K.icon(icon)+'<span>'+msg+'</span>';toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2600)};
+
+/* ---- signature pad ---- */
+K.sigpad=cv=>{const D=devicePixelRatio||1;const r=cv.getBoundingClientRect();cv.width=r.width*D;cv.height=r.height*D;const c=cv.getContext('2d');c.scale(D,D);
+  c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#fff';
+  let drawing=false,last=null,len=0;const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  cv.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);c.beginPath();c.moveTo(...last);c.lineTo(...p);c.stroke();len+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;cv.dispatchEvent(new Event('sig'))});
+  cv.addEventListener('pointerup',()=>drawing=false);
+  return{get len(){return len},clear(){c.clearRect(0,0,cv.width,cv.height);len=0},
+    auto(){/* draws a sample cursive signature */const w=r.width,h=r.height;const R=Math.min(h*.16,16);c.beginPath();
+      for(let i=0;i<=260;i++){const f=i/260,a=f*Math.PI*2*5.5,env=(f<.16?1.9:0.55+0.35*Math.sin(f*17))*(1-f*.3),x=w*.14+f*w*.62+R*.8*env*Math.sin(a),y=h*.52-R*env*(Math.cos(a)*1.1)+(f>.55?Math.sin(f*9)*R*.3:0);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+      c.beginPath();c.moveTo(w*.12,h*.78);c.bezierCurveTo(w*.35,h*.7,w*.6,h*.86,w*.86,h*.68);c.stroke();len=400;cv.dispatchEvent(new Event('sig'))}};
+};
+
+/* ---- geo: Albers USA (lower 48), matches us-atlas states-albers-10m (975x610) ---- */
+const R=Math.PI/180,p1=29.5*R,p2=45.5*R,n=(Math.sin(p1)+Math.sin(p2))/2,C=Math.cos(p1)**2+2*n*Math.sin(p1);
+const raw=(lon,lat)=>{const l=(lon+96)*R,f=lat*R,r=Math.sqrt(C-2*n*Math.sin(f))/n,t=n*l;return[r*Math.sin(t),Math.sqrt(C)/n-r*Math.cos(t)]};
+const c0=raw(-96.6,38.7);
+K.proj=(lon,lat)=>{const q=raw(lon,lat);return[487.5+1300*(q[0]-c0[0]),305-1300*(q[1]-c0[1])]};
+
+/* ---- MapView: canvas map with pan / pinch / wheel zoom. draw(ctx, view) is called every frame. ---- */
+K.MapView=class{
+  constructor(cv,opt){this.cv=cv;this.opt=opt;this.k=1;this.x=0;this.y=0;this.target=null;this.paths=null;this.ptrs=new Map();
+    const G=window.USGEO;this.states=G.states.map(s=>({...s,p:new Path2D(s.d)}));this.inner=new Path2D(G.inner);this.nation=new Path2D(G.nation);
+    this.resize();addEventListener('resize',()=>this.resize());
+    cv.addEventListener('pointerdown',e=>{this.ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);this.target=null;this.moved=0});
+    cv.addEventListener('pointermove',e=>{if(!this.ptrs.has(e.pointerId))return;const prev=[...this.ptrs.values()];const old=this.ptrs.get(e.pointerId);this.ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+      if(this.ptrs.size===1){this.x+=e.clientX-old[0];this.y+=e.clientY-old[1];this.moved+=Math.abs(e.clientX-old[0])+Math.abs(e.clientY-old[1])}
+      else if(this.ptrs.size===2){const now=[...this.ptrs.values()];const d0=Math.hypot(prev[0][0]-prev[1][0],prev[0][1]-prev[1][1]),d1=Math.hypot(now[0][0]-now[1][0],now[0][1]-now[1][1]);const b=cv.getBoundingClientRect();const cx=(now[0][0]+now[1][0])/2-b.left,cy=(now[0][1]+now[1][1])/2-b.top;this.zoomAt(cx,cy,d1/(d0||1));this.moved+=99}});
+    const up=e=>{const was=this.ptrs.size===1&&this.moved<6;this.ptrs.delete(e.pointerId);if(was&&opt.onTap){const b=cv.getBoundingClientRect();opt.onTap(e.clientX-b.left,e.clientY-b.top)}};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>this.ptrs.delete(e.pointerId));
+    cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();this.zoomAt(e.clientX-b.left,e.clientY-b.top,Math.exp(-e.deltaY*0.0015));this.target=null},{passive:false});
+  }
+  resize(){const b=this.cv.getBoundingClientRect();this.w=b.width;this.h=b.height;const D=this.D=Math.min(devicePixelRatio||1,2.5);this.cv.width=b.width*D;this.cv.height=b.height*D;if(this.box)this.fit(this.box,true)}
+  zoomAt(cx,cy,f){const k2=K.clamp(this.k*f,this.minK||0.5,(this.minK||1)*14);f=k2/this.k;this.x=cx-(cx-this.x)*f;this.y=cy-(cy-this.y)*f;this.k=k2}
+  /* fit a box [x0,y0,x1,y1] in map units */
+  fit(box,instant){this.box=box;const pad=this.opt.pad||[20,20,20,20];const W=this.w-pad[1]-pad[3],H=this.h-pad[0]-pad[2];const k=Math.min(W/(box[2]-box[0]),H/(box[3]-box[1]));
+    const t={k,x:pad[3]+(W-(box[2]-box[0])*k)/2-box[0]*k,y:pad[0]+(H-(box[3]-box[1])*k)/2-box[1]*k};this.minK=k*0.6;
+    if(instant){Object.assign(this,t);this.target=null}else this.target=t}
+  toScreen(p){return[this.x+p[0]*this.k,this.y+p[1]*this.k]}
+  frame(){const c=this.cv.getContext('2d');if(this.target){const t=this.target,f=0.14;this.k+=(t.k-this.k)*f;this.x+=(t.x-this.x)*f;this.y+=(t.y-this.y)*f;if(Math.abs(t.k-this.k)<1e-3*t.k&&Math.abs(t.x-this.x)<.3)this.target=null}
+    c.setTransform(this.D,0,0,this.D,0,0);c.clearRect(0,0,this.w,this.h);
+    c.save();c.translate(this.x,this.y);c.scale(this.k,this.k);
+    const o=this.opt;c.fillStyle=o.land||'#141e2b';c.fill(this.nation);
+    if(o.stateFill)for(const s of this.states){const f=o.stateFill(s);if(f){c.fillStyle=f;c.fill(s.p)}}
+    c.lineWidth=0.7/this.k;c.strokeStyle=o.border||'rgba(140,170,210,.18)';c.stroke(this.inner);
+    c.lineWidth=1.1/this.k;c.strokeStyle=o.coast||'rgba(140,170,210,.32)';c.stroke(this.nation);
+    o.drawMap&&o.drawMap(c,this);c.restore();o.draw&&o.draw(c,this)}
+};
+})();
+</script><script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>(function(){
+const $=K.$,$$=K.$$;
+const ico={today:'<circle cx="13" cy="4.5" r="2"/><path d="m8 21 3-7 3 3v4M11 14l1-6-4 2v3M12 8l3 3 3 1"/>',
+ play:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a4 4 0 0 0 4 4M17 6h3v1a4 4 0 0 1-4 4M12 14v4M8 21h8"/>',
+ checkin:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 19h1M19 14h1"/>',
+ quit:'<path d="M5 19C5 10 11 5 20 4c0 9-5 15-13 15zM5 20c2-5 5-8 9-10"/>',
+ rewards:'<path d="M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7S10 2 7.500 4s4.500 3 4.500 3zM12 7s2-5 4.500-3-4.500 3-4.500 3z"/>',
+ officers:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
+const svg=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const labels={today:'Today',play:'Challenges',checkin:'Check in',quit:'Quit',rewards:'Rewards',officers:'Officers'};
+$$('.tabbar [data-tab]').forEach(b=>b.innerHTML=svg(ico[b.dataset.tab])+`<span>${labels[b.dataset.tab]}</span>`);
+$$('.logo').forEach(l=>l.innerHTML=svg(ico.today));
+
+/* ---------- money: 1 point = 1p ---------- */
+const FUND=116700;          /* activity fund a month, pence */
+const QUITFUND=33300;       /* quit reward reserve a month, pence */
+const USED0=90500;          /* sample: already reserved this month */
+const gbp=p=>'£'+(p/100).toFixed(2);
+const pounds=v=>'£'+Math.round(v).toLocaleString('en-GB');
+
+const fresh=()=>({
+ name:'Aisha',persona:true,joined:true,week:5,dayOff:0,base:25,goal:95,mins:40,paidBlocks:4,priority:true,smoker:true,travel:'bus',
+ pts:380,quitStart:-31,co:null,counted:false,paidDay:null,checks:[],refs:[],coach:null,gym:0,tries:0,streak:4,missed:false,team:false,tickets:3,kinds:{walk:true},
+ chan:'Text message',freq:'Twice a week',
+ log:[{t:'Week 5: breath test due, 31 days after quit date',h:1},{t:'Week 4: 85 active minutes, goal met'},{t:'Week 1: first goal set at 55 minutes'}],
+ vouchers:[],consent:{activity:true,health:true,share:true},big:false
+});
+const blank=()=>Object.assign(fresh(),{name:'',persona:false,joined:false,week:1,base:0,goal:30,mins:0,paidBlocks:0,priority:false,smoker:null,travel:'walk',pts:0,quitStart:null,streak:0,tickets:0,kinds:{},log:[],consent:{activity:false,health:false,share:false}});
+let S=fresh();
+let P={used:USED0,offer:null,extraQuits:0};
+const today=()=>S.dayOff;
+const hlog=(t)=>{S.log.unshift({t,h:1});S.log=S.log.slice(0,14)};
+const log=(t)=>{S.log.unshift({t});S.log=S.log.slice(0,14)};
+/* points are reserved from the month's fund the moment they are earned */
+function award(n){const g=Math.max(0,Math.min(n,FUND-P.used));P.used+=g;S.pts+=g;return g}
+
+/* ---------- segments (sample figures) ---------- */
+const SEG={
+ core_inactive:{n:'CORE20 residents who were inactive',joined:150,earn:65,avg:135,base:2,w4:'74%',w12:'55%',w26:'41%',refs:38,att:96},
+ inactive:{n:'Inactive at joining',joined:389,earn:170,avg:130,base:2,w4:'72%',w12:'54%',w26:'40%',refs:88,att:231},
+ below:{n:'Below the guideline at joining',joined:747,earn:390,avg:145,base:1,w4:'76%',w12:'58%',w26:'44%',refs:141,att:402},
+ priority:{n:'Living in a CORE20 area',joined:429,earn:210,avg:165,base:2,w4:'75%',w12:'57%',w26:'43%',refs:96,att:268},
+ smoker:{n:'Smokers who consented',joined:174,earn:90,avg:150,base:1,w4:'78%',w12:'59%',w26:'45%',refs:104,att:377}};
+const offerApplies=o=>{if(!o||!S.joined)return false;return{core_inactive:S.priority&&S.base<30,inactive:S.base<30,below:S.base<150,priority:S.priority,smoker:S.smoker===true&&S.consent.health}[o.seg]};
+const stdMult=()=>(S.priority||S.base<30)?2:1;
+const mult=()=>Math.max(stdMult(),offerApplies(P.offer)?P.offer.mult:1);
+const MSG={walk:'Ten minutes counts.',centre:'Try a swim or a class too.',quit:'Stop smoking support is free.'};
+const offerText=o=>(o.mult>1?`This month your walks earn ${o.mult}×. `:'')+MSG[o.msg];
+
+const smokeFree=()=>S.quitStart==null?0:Math.max(0,today()-S.quitStart);
+const verified=()=>!!(S.co&&S.co.ok);
+
+/* ---------- messages ---------- */
+function tip(){return{bus:'get off the bus one stop early',car:'park ten minutes away and walk in',walk:'add one loop of the park to a walk you already make'}[S.travel]||'walk to the shops'}
+function message(){
+ if(!S.consent.activity)return 'Activity tracking is off. Turn it on under Me to earn points for walking, running and cycling.';
+ const offer=offerApplies(P.offer)?offerText(P.offer)+' ':'';
+ const left=S.goal-S.mins;
+ if(S.base>=150)return offer+(left>0?`${left} minutes to hold your 150 this week. You already meet the guideline, so add two short strength sessions.`:'Guideline met. Two short strength sessions would complete the week.');
+ if(left<=0)return offer+`Goal met with ${S.mins} minutes. Well done.`;
+ if(S.missed&&S.mins===0)return offer+`Last week was a busy one. One 10 minute walk restarts it: ${tip()}.`;
+ if(S.mins===0&&S.base<30)return offer+`Start small. One 10 minute walk counts: ${tip()}.`;
+ if(left<=20)return offer+`${left} minutes to go. One more ${Math.ceil(left/5)*5} minute walk does it.`;
+ return offer+`${left} minutes to go: ${Math.ceil(left/10)} walks of 10 minutes across the week. One idea: ${tip()}.`;
+}
+function ring(){
+ const f=Math.min(1,S.mins/S.goal),C=2*Math.PI*54;
+ return `<svg class="ring" viewBox="0 0 132 132" role="img" aria-label="${S.mins} of ${S.goal} minutes"><circle cx="66" cy="66" r="54" fill="none" stroke="var(--line)" stroke-width="14"/><circle cx="66" cy="66" r="54" fill="none" stroke="var(--acc)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 66 66)" opacity="${f?1:0}"/><text x="66" y="68" text-anchor="middle" font-size="30">${S.mins}</text><text x="66" y="88" text-anchor="middle" font-size="12" style="font-weight:500">of ${S.goal} min</text></svg>`;
+}
+const joinCard=()=>`<div class="card"><h3>Not joined</h3><p class="ink2">Nothing is stored about you. Join to start.</p><button class="btn pri blk" data-join>Join in one minute</button></div>`;
+const page=(el,title,body)=>{$(el).innerHTML=`<div class="wrapv stack"><h2 class="pg">${title}</h2>${body}</div>`;$$(el+' [data-join]').forEach(b=>b.onclick=onboard)};
+
+function vToday(){
+ if(!S.joined)return page('#v-today','Today',joinCard());
+ const dis=S.consent.activity?'':'disabled';
+ const next=S.consent.health?S.refs.find(r=>r.status==='Booked'):null;
+ page('#v-today',`${S.persona?'Aisha’s':'Your'} week ${S.week}`,`
+ <div class="two"><div class="stack">
+  <div class="card hero">${ring()}<div><div class="big-n num">${S.pts.toLocaleString('en-GB')}</div><div class="mut">points, worth ${gbp(S.pts)}</div><div style="margin-top:8px"><span class="pill ${mult()>1?'ok':''}">${mult()}× walking points</span></div></div></div>
+  <div class="msg">${message()}<div class="note">${S.freq==='Off'?'Messages are off':`Sent by ${S.chan.toLowerCase()}, ${S.freq.toLowerCase()}`}</div></div>
+  ${next?`<div class="msg">Reminder: ${next.svc}, Thursday 10am (sample). Booked by the service.</div>`:''}
+  <div class="card"><div class="hd"><h3>Add activity</h3><span class="sample">Simulated phone data</span></div>
+   <div class="acts"><button class="btn" data-act="Walk,10" ${dis}>Walk<small>10 min</small></button><button class="btn" data-act="Cycle,15" ${dis}>Cycle<small>15 min</small></button><button class="btn" data-act="Run,20" ${dis}>Run<small>20 min</small></button></div>
+   <p class="note">In the live app these minutes come from Apple Health or Android Health Connect. Typed entries earn nothing. Points stop at 150 minutes a week.</p></div>
+  <button class="btn blk" id="bWeek">Finish this week</button>
+ </div><div class="stack">
+  <div class="card"><h3>Why this goal</h3><p class="ink2" style="margin:6px 0 0">${S.coach?`Set by your health coach: ${S.coach} minutes.`:S.base>=150?'Already meeting the guideline at joining, so the goal is to hold 150 minutes.':`Joined at about ${S.base} active minutes a week. The goal rises 15 minutes after a week that meets it and eases by 15 after a week that does not, between 30 and the Chief Medical Officers’ 150.`}</p></div>
+  <div class="card"><h3>History</h3>${S.log.filter(l=>!l.h||S.consent.health).map(l=>`<div class="field ink2">${l.t}</div>`).join('')||'<p class="mut">Nothing yet.</p>'}</div>
+ </div></div>
+ <p class="foot">Prototype for tender DN838844. Not a Council service. Aisha and all figures are made up.</p>`);
+ $$('#v-today [data-act]').forEach(b=>b.onclick=()=>{const [n,m]=b.dataset.act.split(',');addAct(n,+m)});
+ $('#bWeek').onclick=finishWeek;
+}
+function addAct(n,m){
+ if(!S.consent.activity||!S.joined)return;
+ if(S.mins+m>1260){K.toast('More than 21 hours in a week. Held for review.','alert');return}
+ const before=S.mins;S.mins+=m;S.kinds[n.toLowerCase()]=true;S.tickets=Math.min(7,S.tickets+1);
+ const blocks=Math.floor(Math.min(S.mins,150)/10),nb=Math.max(0,blocks-S.paidBlocks),want=nb*mult(),got=award(want);S.paidBlocks=Math.max(S.paidBlocks,blocks);
+ log(`${n}, ${m} minutes: +${got} points`);
+ K.toast(got<want?'This month’s reward fund is used. Minutes and draw tickets still count':before<S.goal&&S.mins>=S.goal?`Weekly goal met. +${got} points`:got?`+${got} points`:S.mins>150?'Counted. Weekly points limit reached':'Counted. Points arrive every 10 minutes');
+ render();
+}
+function finishWeek(){
+ const met=S.mins>=S.goal,done=S.mins;let t;
+ if(met){const g=award(25);S.streak++;if(!S.coach)S.goal=Math.min(150,S.goal+15);t=`Week ${S.week}: ${done} active minutes, goal met, +${g} points`;S.missed=false}
+ else{S.streak=0;S.missed=true;if(!S.coach)S.goal=Math.max(S.base>=150?150:30,S.goal-15);t=`Week ${S.week}: ${done} active minutes. New goal ${S.goal}`}
+ log(t);S.week++;S.mins=0;S.paidBlocks=0;S.dayOff+=7;S.tries=0;S.tickets=0;
+ if((S.week-1)%4===0){S.gym=0;P.used=0;if(P.offer){P.offer=null;log('New month: last month’s offer has ended')}}
+ K.toast(met?`Well done. Next goal: ${S.goal} minutes`:`Fresh week. Goal: ${S.goal} minutes`);render();
+}
+
+/* ---------- gamification ---------- */
+function vPlay(){
+ if(!S.joined)return page('#v-play','Challenges',joinCard());
+ const team=[['Feltham',9420],['Heston',8760],['Hanworth',8310+(S.team?S.mins:0)],['Cranford',6240]].sort((a,b)=>b[1]-a[1]);
+ const max=team[0][1];
+ const B=[['First steps','Log a first walk',!!S.kinds.walk],['Three in a row','Meet the goal 3 weeks running',S.streak>=3],['Mix it up','Walk, cycle and run',!!(S.kinds.walk&&S.kinds.cycle&&S.kinds.run)],['Showed up','Check in at a venue',S.checks.filter(c=>!c.h||S.consent.health).length>0]];
+ if(S.consent.health&&S.smoker)B.push(['4 weeks free','Quit confirmed by breath test',verified()]);
+ page('#v-play','Challenges',`
+ <div class="two"><div class="stack">
+  <div class="card"><div class="hd"><h3>This week’s challenge</h3><span class="pill acc">${Math.max(0,S.goal-S.mins)} min left</span></div><div class="big-n num">${S.mins} / ${S.goal}</div><div class="prog ok" style="height:8px"><i style="width:${Math.min(100,S.mins/S.goal*100)}%"></i></div><p class="note">Your own target, not a race against runners.</p></div>
+  <div class="card"><h3>Streak</h3><div class="big-n num">${S.streak} week${S.streak===1?'':'s'}</div><p class="note">Weeks in a row with your goal met. A missed week costs no points.</p></div>
+  <div class="card"><h3>Monthly prize draw</h3><p style="margin:6px 0"><b class="big-n num">${S.tickets}</b> tickets this week</p><p class="note">One ticket for each activity, up to 7 a week. Draw on the last Friday of the month. Sample prizes: eight £20 vouchers.</p></div>
+ </div><div class="stack">
+  <div class="card"><h3>Neighbourhood challenge: active minutes this week</h3>${team.map(t=>`<div style="margin-top:10px"><div class="row sb small"><b>${t[0]}${t[0]==='Hanworth'&&S.team?' (your team)':''}</b><span class="num">${t[1].toLocaleString('en-GB')}</span></div><div class="prog"><i style="width:${t[1]/max*100}%"></i></div></div>`).join('')}
+   <button class="btn pri blk" id="team" style="margin-top:12px">${S.team?'Leave the Hanworth team':'Join a team: Hanworth'}</button><p class="note">Sample totals. Only team sums are shown.</p></div>
+  <div class="card"><h3>Badges</h3>${B.map(b=>`<div class="field"><span><b>${b[0]}</b><br><span class="mut small">${b[1]}</span></span><span class="pill ${b[2]?'ok':''}">${b[2]?'Earned':'Not yet'}</span></div>`).join('')}</div>
+ </div></div>`);
+ $('#team').onclick=()=>{S.team=!S.team;render()};
+}
+
+/* ---------- check in and referral ---------- */
+const VEN=[['leisure','Lampton Leisure gym or pool',25,0],['coach','Health Coaching',50,1],['cvd','Community CVD Outreach',50,1],['weight','Healthy Weight session',50,1],['smoke','Stop smoking session',50,1]];
+const SVC={coach:'Health Coaching',cvd:'CVD Outreach check',weight:'Healthy Weight',smoke:'Stop smoking'};
+const codeFor=(v,d)=>{let h=2166136261;for(const c of v+'|'+d){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return String(1000+h%9000)};
+let sel='leisure';
+function vCheck(){
+ if(!S.joined)return page('#v-checkin','Check in',joinCard());
+ const checks=S.checks.filter(c=>!c.h||S.consent.health),refs=S.consent.health?S.refs:[];
+ page('#v-checkin','Check in',`
+ <div class="two"><div class="card">
+  <label class="f" for="ven">Where are you?</label><select id="ven">${VEN.map(v=>`<option value="${v[0]}" ${v[0]===sel?'selected':''}>${v[1]} (+${v[2]})</option>`).join('')}</select>
+  <label class="f" for="code">Today’s 4 digit code</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="From the desk or the QR poster">
+  <button class="btn pri blk" id="go" style="margin-top:12px">Check in</button>
+  <button class="btn blk" id="staff" style="margin-top:8px">Show the venue’s code (demo)</button>
+  <p class="note">The code changes daily and works once per person. At outreach events a QR poster carries the code, so people can join on the spot. Gym and pool points: up to 100 a month.</p>
+  ${checks.slice().reverse().map(c=>`<div class="field"><span>${c.n}</span><span class="mut">${c.sent?'seen by the service':'points only'}</span></div>`).join('')}
+ </div><div class="card"><h3>Ask a Healthy Hounslow service to contact you</h3>
+  ${Object.entries(SVC).map(([k,n])=>{const r=refs.find(x=>x.k===k);return `<div class="field"><span>${n}</span>${r?`<span class="pill ${r.status==='Booked'?'ok':'warn'}">${r.status}</span>`:`<button class="btn sm" data-ref="${k}">Refer me</button>`}</div>`}).join('')}
+  <p class="note">${S.consent.health&&S.consent.share?'Your name and this request go to that service only. Staff answer in the Officers tab.':'Needs both “health data” and “share with Healthy Hounslow” under Me.'}</p></div></div>`);
+ $('#ven').onchange=e=>{sel=e.target.value};
+ $('#staff').onclick=()=>{const v=VEN.find(x=>x[0]===sel);K.sheet.open('<h2>Venue code</h2>',`<p>${v[1]}</p><div class="code">${codeFor(sel,today())}</div><p class="note">Staff show this code or print it as a QR poster. Demo only: a resident never sees this screen.</p>`)};
+ $$('#v-checkin [data-ref]').forEach(b=>b.onclick=()=>{if(!(S.consent.health&&S.consent.share)){K.toast('Turn on health data and sharing under Me first','info');return}
+  S.refs.push({k:b.dataset.ref,svc:SVC[b.dataset.ref],status:'Waiting'});hlog(`Referral sent: ${SVC[b.dataset.ref]}`);K.toast('Referral sent');render()});
+ $('#go').onclick=()=>{
+  const v=VEN.find(x=>x[0]===sel),c=$('#code').value.trim();
+  if(v[3]&&!S.consent.health){K.toast('This is a health service: allow health data under Me first','info');return}
+  if(S.tries>=5){K.toast('Too many wrong codes. Ask the desk.','alert');return}
+  if(c!==codeFor(sel,today())){S.tries++;K.toast(c===codeFor(sel,today()-7)||c===codeFor(sel,today()-1)?'That code has expired':'That code is not right','alert');return}
+  if(S.checks.some(x=>x.id===sel&&x.day===today())){K.toast('Already checked in here today','info');return}
+  let want=v[2];if(sel==='leisure'){want=Math.min(want,100-S.gym)}
+  const p=award(want);if(sel==='leisure')S.gym+=p;
+  S.checks.push({id:sel,n:v[1],h:v[3],day:today(),sent:!!v[3]&&S.consent.share});(v[3]?hlog:log)(`Checked in: ${v[1]}, +${p} points`);
+  K.toast(p?`Checked in. +${p} points`:'Checked in. Points limit reached for this month');render();
+ };
+}
+
+/* ---------- stop smoking ---------- */
+function coCheck(v){
+ const d=smokeFree();
+ if(v===''||!(+v>=0)||+v>100)return 'Enter a reading from 0 to 100';
+ if(S.quitStart==null)return 'No quit date set';
+ if(S.co)return 'This quit already has a 4-week result';
+ if(d<25)return `Too early. The check is on days 25 to 42; this is day ${d}`;
+ if(d>42)return `Day ${d} is after the day 25 to 42 window, so this cannot count as a 4-week quit`;
+ S.co={day:today(),ppm:+v,ok:+v<10};
+ if(!S.co.ok){hlog(`Breath test ${+v} ppm: not confirmed`);return '10 ppm or more: not counted as a quit'}
+ if(S.paidDay==null||today()-S.paidDay>=365){S.paidDay=today();P.extraQuits++;S.pts+=5000;hlog('4-week quit confirmed: +5,000 points (£50)');return 'Quit confirmed. £50 in points added'}
+ hlog('4-week quit confirmed. Reward already paid this year');return 'Quit confirmed. The reward is paid once in 12 months'
+}
+function vQuit(){
+ if(!S.joined)return page('#v-quit','Stop smoking',joinCard());
+ if(!S.consent.health)return page('#v-quit','Stop smoking',`<div class="card">Smoking is health data. Nothing is held or shown until you allow it under Me.</div>`);
+ const d=smokeFree(),ok=verified(),failed=S.co&&!S.co.ok;
+ let main;
+ if(S.smoker==null)main=`<div class="card"><h3>Do you smoke?</h3><button class="btn pri" id="iSmoke">Yes</button> <button class="btn" id="noSmoke">No</button></div>`;
+ else if(!S.smoker)main=`<div class="card"><p>You told us you do not smoke. Nothing to do here.</p><button class="btn" id="iSmoke">I do smoke</button></div>`;
+ else if(S.quitStart==null)main=`<div class="card"><h3>Set your quit date</h3><p class="ink2">Free support from Healthy Hounslow. £50 once your adviser confirms by breath test that you are smoke free at 4 weeks.</p><button class="btn pri blk" id="qToday">I quit today</button></div>`;
+ else main=`<div class="card"><div class="big-n num">${d} days</div><div class="mut">smoke free</div><div class="prog ok" style="height:8px"><i style="width:${Math.min(100,d/28*100)}%"></i></div><p class="note">${ok?'4-week quit confirmed. Next milestone: 12 weeks.':failed?'Not confirmed. Set a new date when ready.':d<25?`${25-d} days until the 4-week check opens.`:d<=42?'Your 4-week breath test is due now.':'The 4-week check window has closed.'}</p>
+  <label class="f" for="cigs">Cigarettes a day before quitting</label><input id="cigs" type="number" min="0" max="80" value="${S.cigs??10}">
+  <label class="f" for="price">Price of 20 (£, change to yours)</label><input id="price" type="number" min="0" max="40" step="0.5" value="${S.price??15}">
+  <p style="margin:10px 0 0">Money kept so far: <b id="saved"></b></p>
+  <button class="btn blk" id="slip" style="margin-top:10px">I smoked: restart gently</button></div>`;
+ const went=S.checks.some(c=>c.id==='smoke'&&c.day===today());
+ const sess=S.quitStart==null?'':`<div class="card"><h3>This week’s stop smoking session</h3>${went?'<p class="ink2">Attendance recorded. Well done for going.</p>':'<p class="ink2">Going this week? Check in with the code at the session so your attendance is counted (+50 points).</p><button class="btn pri blk" id="sess">Check in at my session</button>'}</div>`;
+ page('#v-quit','Stop smoking',`<div class="two"><div class="stack">${main}${sess}</div>
+ <div class="card"><div class="hd"><h3>Adviser’s 4-week check</h3><span class="sample">Adviser screen (demo)</span></div>
+  <label class="f" for="ppm">Carbon monoxide breath reading (ppm)</label><input id="ppm" type="number" min="0" max="100" placeholder="for example 4" ${S.co?'disabled':''}>
+  <button class="btn pri blk" id="coGo" style="margin-top:10px" ${S.co?'disabled':''}>${S.co?'Result recorded':'Record reading'}</button>
+  <p class="note">Counts as a 4-week quit when the reading is under 10 ppm on days 25 to 42 (Russell Standard). Self-report alone releases no money. ${S.co?`Recorded: ${S.co.ppm} ppm.`:''}</p>
+  <p class="ink2">£50 reward: <b>${S.paidDay!=null?'paid (once in 12 months)':'not yet released'}</b></p></div></div>`);
+ const sv=()=>{const c=Math.min(80,Math.max(0,+$('#cigs').value||0)),p=Math.min(40,Math.max(0,+$('#price').value||0));S.cigs=c;S.price=p;$('#saved').textContent=gbp(Math.round(d*c/20*p*100))};
+ if($('#cigs')){sv();$('#cigs').oninput=sv;$('#price').oninput=sv}
+ if($('#qToday'))$('#qToday').onclick=()=>{S.quitStart=today();S.co=null;S.counted=false;hlog('Quit date set');K.toast('Quit date set. Day 0.');render()};
+ if($('#iSmoke'))$('#iSmoke').onclick=()=>{S.smoker=true;render()};
+ if($('#noSmoke'))$('#noSmoke').onclick=()=>{S.smoker=false;render()};
+ if($('#slip'))$('#slip').onclick=()=>{S.quitStart=null;S.co=null;S.counted=false;hlog('Restart: a slip is part of most quits');K.toast('No points lost. Set a new date when ready','info');render()};
+ if($('#sess'))$('#sess').onclick=()=>{sel='smoke';go('checkin')};
+ $('#coGo').onclick=()=>{const m=coCheck($('#ppm').value);K.toast(m,'info');render()};
+}
+
+/* ---------- rewards ---------- */
+const REW=[['£3 swim at a leisure centre',300],['£5 supermarket voucher',500],['£5 local market voucher',500],['£1 to a local charity',100],['£50 supermarket voucher',5000]];
+function vRewards(){
+ if(!S.joined)return page('#v-rewards','Rewards',joinCard());
+ page('#v-rewards','Rewards',`
+ <div class="card"><div class="big-n num">${S.pts.toLocaleString('en-GB')} points</div><div class="mut">100 points = £1</div></div>
+ <div class="two"><div class="list">${REW.map((r,i)=>{const why=S.pts<r[1]?`${r[1]-S.pts} more points`:'';return `<div class="li" style="cursor:default"><div class="grow"><div class="t">${r[0]}</div><div class="sub">${r[1]} points${why?' · '+why:''}</div></div><button class="btn sm ${why?'':'pri'}" data-r="${i}" ${why?'disabled':''}>Get</button></div>`}).join('')}</div>
+ <div class="card"><h3>Your vouchers</h3>${S.vouchers.length?S.vouchers.map(v=>`<div class="field"><span>${v.n}</span><span class="mono">${v.code}</span></div>`).join(''):'<p class="mut">None yet.</p>'}
+  <p class="note">Money for points is set aside the moment they are earned, so every point shown can be spent. Partners and offers shown here are examples.</p></div></div>`);
+ $$('#v-rewards [data-r]').forEach(b=>b.onclick=()=>{const r=REW[+b.dataset.r];if(S.pts<r[1])return;S.pts-=r[1];S.vouchers.unshift({n:r[0],code:'HM-SAMPLE-'+(5000+S.vouchers.length*137)});log(`Took: ${r[0]}`);K.toast('Voucher added (sample)');render()});
+}
+
+/* ---------- officers ---------- */
+const AREAS=[['Feltham',236,151,41,118,17],['Hanworth',174,109,33,81,12],['Heston',208,131,22,57,11],['Cranford',121,79,17,49,7],['Hounslow Central',219,133,31,72,14],['Brentford',132,70,19,33,9],['Isleworth',104,55,13,19,6],['Chiswick',46,19,5,0,3]];
+const areaRows=()=>AREAS.map((r,k)=>k?r:[...r.slice(0,5),r[5]+P.extraQuits]);   /* demo resident counted in Feltham */
+const sum=i=>AREAS.reduce((a,r)=>a+r[i],0);
+const sm=v=>v>0&&v<10?'&lt;10':v.toLocaleString('en-GB');
+let role='ph',tb={seg:'core_inactive',mult:3,msg:'walk'};
+function est(){const s=SEG[tb.seg];return{s,extra:Math.round(s.earn*s.avg*Math.max(0,tb.mult-s.base)/s.base)}}
+const SAMPLEREFS=[{who:'Resident HM-0412',svc:'Healthy Weight',source:'App',att:'3 of 3 sessions',out:'active minutes 40 to 85'},{who:'Resident HM-0388',svc:'CVD Outreach check',source:'Event QR code',att:'attended',out:'referred on to Health Coaching'},{who:'Resident HM-0351',svc:'Stop smoking',source:'Adviser',att:'4 of 5 sessions',out:'4-week quit, 3 ppm'}];
+function vOfficers(){
+ const head=`<div class="seg" id="role"><button data-v="ph" class="${role==='ph'?'on':''}">Public health</button><button data-v="hh" class="${role==='hh'?'on':''}">Healthy Hounslow</button></div><span class="sample">Illustrative figures, not Council data</span>`;
+ page('#v-officers',role==='ph'?'Public health view':'Service view',head+(role==='ph'?phBody():hhBody()));
+ K.seg($('#role'),v=>{role=v;vOfficers()});
+ role==='ph'?phWire():hhWire();
+}
+function hhBody(){
+ const mine=S.joined&&S.consent.health&&S.consent.share;
+ const rows=mine?S.refs:[];
+ const who=S.persona?'Aisha':'New resident';
+ const att=S.checks.filter(c=>c.sent);
+ return `<div class="two"><div class="card"><h3>Referrals</h3>
+  ${rows.length?rows.map((r,i)=>`<div class="field"><span><b>${who}</b>: ${r.svc}<br><span class="mut small">From the app · ${r.status}</span></span>${r.status==='Waiting'?`<button class="btn sm pri" data-book="${i}">Accept and book</button>`:'<span class="pill ok">Reminder set</span>'}</div>`).join(''):'<p class="mut">No new referral. Send one from Check in.</p>'}
+  ${SAMPLEREFS.map(r=>`<div class="field"><span><b>${r.who}</b>: ${r.svc}<br><span class="mut small">${r.source} · ${r.att} · ${r.out}</span></span></div>`).join('')}</div>
+ <div class="stack"><div class="card"><h3>${who}: coaching and outcomes</h3>${mine?`
+  <div class="field"><span>Attendance shared</span><b>${att.length?att.map(c=>c.n).join(', '):'none yet'}</b></div>
+  <div class="field"><span>Active minutes this week</span><b>${S.consent.activity?S.mins+' of '+S.goal:'tracking off'}</b></div>
+  <div class="field"><span>4-week quit</span><b>${S.co?(S.co.ok?'confirmed, '+S.co.ppm+' ppm':'not confirmed'):'not yet tested'}</b></div>
+  <label class="f" for="cg">Coach-set weekly goal (minutes, 30 to 150)</label><input id="cg" type="number" min="30" max="150" step="5" value="${S.coach||S.goal}"><button class="btn pri blk" id="setg" style="margin-top:8px">Set goal</button>`:'<p class="mut">This resident has not agreed to share with Healthy Hounslow, so nothing is shown.</p>'}</div></div></div>`;
+}
+function hhWire(){
+ $$('#v-officers [data-book]').forEach(b=>b.onclick=()=>{const r=S.refs[+b.dataset.book];r.status='Booked';hlog(`Booked: ${r.svc}, reminder set`);K.toast('Booked. The resident gets a reminder');keep()});
+ if($('#setg'))$('#setg').onclick=()=>{const v=+$('#cg').value;if(!(v>=30&&v<=150)){K.toast('Choose 30 to 150 minutes','info');return}S.coach=v;S.goal=v;hlog(`Health coach set your goal: ${v} minutes`);K.toast('Goal sent to the resident');keep()};
+}
+function phBody(){
+ const joined=sum(1),quits=areaRows().reduce((a,r)=>a+r[5],0),left=Math.max(0,FUND-P.used),e=est();
+ const kp=(l,v,s)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+ return `<div class="kg">${kp('Joined',joined.toLocaleString('en-GB'),'since launch')}${kp('Below guideline at joining',Math.round(sum(2)/joined*100)+'%',sum(2)+' residents')}${kp('CORE20 areas',Math.round(sum(4)/joined*100)+'%',sum(4)+' residents')}${kp('4-week quits',quits,'breath test confirmed')}</div>
+ <div class="two"><div class="card" id="target"><h3>Target an offer</h3>
+  <label class="f" for="sg">Who</label><select id="sg">${Object.entries(SEG).map(([k,v])=>`<option value="${k}" ${k===tb.seg?'selected':''}>${v.n}</option>`).join('')}</select>
+  <label class="f" for="ml">Walking points</label><select id="ml">${[1,2,3].map(m=>`<option value="${m}" ${m===tb.mult?'selected':''}>${m===1?'Message only':m+'× for this month'}</option>`).join('')}</select>
+  <label class="f" for="mg">Message</label><select id="mg">${Object.entries(MSG).map(([k,v])=>`<option value="${k}" ${k===tb.msg?'selected':''}>${v}</option>`).join('')}</select>
+  <p class="ink2">Reaches ${e.s.joined.toLocaleString('en-GB')} residents. Estimated extra cost ${pounds(e.extra/100)} against ${pounds(left/100)} left this month${e.extra>left?'. <b style="color:var(--bad)">Too high: narrow the group or lower the points.</b>':'.'}</p>
+  <p class="note">Estimate: ${e.s.earn} of this group earn in a month, about ${gbp(e.s.avg)} each today (sample). Residents already on 2× cost only the difference.</p>
+  <button class="btn pri blk" id="pub" ${e.extra>left?'disabled':''}>Publish offer</button>${P.offer?`<p class="note">Live: ${P.offer.mult>1?P.offer.mult+'×':'message'} for “${SEG[P.offer.seg].n}”. ${offerApplies(P.offer)?(S.persona?'It is on Aisha’s Today screen.':'It is on this resident’s Today screen.'):'The demo resident is not in this group.'} <button class="btn ghost" id="unpub">Withdraw</button></p>`:''}</div>
+  <div class="card"><h3>This month’s activity fund</h3><div class="big-n num">${pounds(left/100)} left</div><div class="mut">of ${pounds(FUND/100)}, reserved as points are earned</div><div class="prog ${left<20000?'warn':''}" style="height:8px"><i style="width:${P.used/FUND*100}%"></i></div>
+   <p class="note">A further ${pounds(QUITFUND/100)} a month is held for quit rewards. Together £18,000 a year.</p>
+   <button class="btn blk" id="empty">${left?'Test: use up the fund':'Test: restore the fund'}</button>
+   <div class="field" style="margin-top:8px"><span>Median active minutes, week 1</span><b>45</b></div><div class="field"><span>Week 12, same residents</span><b>95</b></div><p class="note">512 of 702 who joined 12 or more weeks ago. The other 190 stopped and are reported.</p></div></div>
+ <div class="card"><h3>By segment</h3><div class="scrollx"><table class="t"><thead><tr><th>Segment</th><th>Joined</th><th>Still active wk 4</th><th>wk 12</th><th>wk 26</th><th>Referrals</th><th>Sessions attended</th></tr></thead><tbody>${Object.values(SEG).map(s=>`<tr><td>${s.n}</td><td>${s.joined}</td><td>${s.w4}</td><td>${s.w12}</td><td>${s.w26}</td><td>${s.refs}</td><td>${s.att}</td></tr>`).join('')}</tbody></table></div><p class="note">Segments overlap. Swipe sideways on a phone.</p></div>
+ <div class="card"><h3>By neighbourhood</h3><table class="t"><thead><tr><th>Area</th><th>Joined</th><th>Below guideline</th><th>CORE20</th><th>Quits</th></tr></thead><tbody>${areaRows().map(r=>`<tr><td>${r[0]}</td><td>${sm(r[1])}</td><td>${sm(r[2])}</td><td>${sm(r[4])}</td><td>${sm(r[5])}</td></tr>`).join('')}</tbody></table>
+  <p class="note">&lt;10 means 1 to 9, hidden to protect residents. No names or postcodes reach this screen. CORE20 means the home postcode is in England’s most deprived 20%.</p>
+  <button class="btn blk" id="csv">Download this table (CSV)</button></div>`;
+}
+function phWire(){
+ $('#sg').onchange=e=>{tb.seg=e.target.value;keep()};$('#ml').onchange=e=>{tb.mult=+e.target.value;keep()};$('#mg').onchange=e=>{tb.msg=e.target.value;keep()};
+ $('#pub').onclick=()=>{P.offer={seg:tb.seg,mult:tb.mult,msg:tb.msg};K.toast('Offer published to the group');keep()};
+ if($('#unpub'))$('#unpub').onclick=()=>{P.offer=null;keep()};
+ $('#empty').onclick=()=>{P.used=P.used>=FUND?USED0:FUND;keep()};
+ $('#csv').onclick=()=>{const c=v=>v>0&&v<10?'<10':v;const rows=[['Illustrative figures (not Council data)'],['Area','Joined','Below guideline at joining','CORE20','4-week quits'],...areaRows().map(r=>[r[0],c(r[1]),c(r[2]),c(r[4]),c(r[5])])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(x=>`"${x}"`).join(',')).join('\r\n')],{type:'text/csv'}));a.download='hounslow-moves-sample.csv';a.click()};
+}
+function keep(){const v=$('#v-officers'),y=v.scrollTop;vOfficers();v.scrollTop=y}
+
+/* ---------- me, consent, joining ---------- */
+let confirm='';
+function withdrawHealth(){S.consent.health=false;S.smoker=null;S.quitStart=null;S.co=null;S.counted=false;S.refs=[];S.coach=null;S.checks=S.checks.filter(c=>!c.h);S.log=S.log.filter(l=>!l.h)}
+function me(){
+ if(!S.joined){const b=K.sheet.open('<h2>Me and my data</h2>',`<p>Nothing is stored about you and every permission is off.</p><button class="btn pri blk" data-n>Join in one minute</button><button class="btn blk" data-a style="margin-top:8px">Back to Aisha</button>`);$('[data-n]',b).onclick=onboard;$('[data-a]',b).onclick=()=>reset(fresh());return}
+ const c=(k,t,d)=>`<label class="sw"><input type="checkbox" data-c="${k}" ${S.consent[k]?'checked':''}><span><b>${t}</b><br><span class="mut">${d}</span></span></label>`;
+ const opt=(id,l,opts,v)=>`<label class="f" for="${id}">${l}</label><select id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+ const b=K.sheet.open('<h2>Me and my data</h2>',`
+ ${c('activity','Activity data','Minutes of walking, running and cycling from your phone.')}
+ ${c('health','Health data','Smoking and health service attendance. Special category data under UK GDPR.')}
+ ${confirm==='health'?'<div class="msg">Turning health data off deletes your smoking record, referrals and service check-ins. <button class="btn pri sm" id="yesH">Delete and turn off</button></div>':''}
+ ${c('share','Share with Healthy Hounslow','So your coach or adviser can see attendance and progress.')}
+ ${opt('chan','Send my messages by',['App notification','Text message','Email'],S.chan)}
+ ${opt('freq','How often',['Daily','Twice a week','Weekly','Off'],S.freq)}
+ <label class="sw"><input type="checkbox" id="big" ${S.big?'checked':''}><span><b>Larger text</b></span></label>
+ <button class="btn blk" id="dl">Download my data</button><button class="btn blk" id="del" style="margin-top:8px">${confirm==='del'?'Tap again to delete everything':'Delete my data'}</button>
+ <button class="btn pri blk" id="new" style="margin-top:8px">Start as a new resident</button>
+ <button class="btn blk" id="aisha" style="margin-top:8px">Back to Aisha</button><button class="btn blk" id="rep" style="margin-top:8px">Replay the introduction</button>
+ <p class="note">No smartphone? The programme also works with a paper card stamped at sessions and reminders by text message. Staff enter the stamps.</p>`);
+ $$('[data-c]',b).forEach(i=>i.onchange=()=>{if(!S.joined||!K.sheet.isOpen())return;const k=i.dataset.c;if(k==='health'&&!i.checked){confirm='health';me();return}confirm='';S.consent[k]=i.checked;render();me()});
+ if($('#yesH',b))$('#yesH',b).onclick=()=>{withdrawHealth();confirm='';K.toast('Health data deleted');render();me()};
+ $('#chan',b).onchange=e=>{S.chan=e.target.value;render()};$('#freq',b).onchange=e=>{S.freq=e.target.value;render()};
+ $('#big',b).onchange=e=>{S.big=e.target.checked;document.documentElement.classList.toggle('big',S.big)};
+ $('#dl',b).onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='my-data-sample.json';a.click()};
+ $('#del',b).onclick=()=>{if(confirm!=='del'){confirm='del';me();return}confirm='';reset(blank());K.toast('Deleted. All permissions are off')};
+ $('#aisha',b).onclick=()=>reset(fresh());
+ $('#new',b).onclick=onboard;
+ $('#rep',b).onclick=()=>{K.sheet.close();startStory()};
+}
+function reset(n){S=n;confirm='';if(n.persona){P={used:USED0,offer:null,extraQuits:0}}document.documentElement.classList.remove('big');K.sheet.close();go('today')}
+function onboard(){
+ const o=(id,l,opts)=>`<label class="f" for="${id}">${l}</label><select id="${id}">${opts.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>`;
+ const b=K.sheet.open('<h2>Join in one minute</h2>',`
+ ${o('od','Days last week you moved enough to breathe harder',[0,1,2,3,4,5,6,7].map(i=>[i,i]))}
+ ${o('om','About how many minutes on each of those days?',[10,15,20,30,45,60].map(i=>[i,i]))}
+ ${o('tr','How do you usually get about?',[['bus','Bus or train'],['car','Car'],['walk','On foot']])}
+ ${o('os','Do you smoke?',[[0,'No'],[1,'Yes']])}
+ ${o('op','Home postcode (demo choices)',[[1,'Sample postcode A (in a CORE20 area)'],[0,'Sample postcode B (not in one)']])}
+ <label class="sw"><input type="checkbox" id="oa"><span>Use my phone’s activity data</span></label>
+ <label class="sw"><input type="checkbox" id="oh"><span>Store health data: smoking and service attendance</span></label>
+ <label class="sw"><input type="checkbox" id="os2"><span>Share with Healthy Hounslow services</span></label>
+ <button class="btn pri blk" id="ok">Set my first goal</button><p class="note">The postcode is checked once. Only a yes or no is kept. Without the health tick your smoking answer is not stored.</p>`);
+ $('#ok',b).onclick=()=>{const base=+$('#od',b).value*+$('#om',b).value,health=$('#oh',b).checked;
+  const goal=base>=150?150:Math.max(30,Math.min(150,Math.ceil((base+25)/5)*5));
+  S=Object.assign(blank(),{joined:true,base,goal,priority:$('#op',b).value==='1',travel:$('#tr',b).value,smoker:health?$('#os',b).value==='1':null,log:[{t:`First goal set at ${goal} minutes`}],consent:{activity:$('#oa',b).checked,health,share:$('#os2',b).checked}});
+  document.documentElement.classList.remove('big');K.sheet.close();go('today');K.toast(`First goal: ${goal} minutes this week`)};
+}
+const BRIEF=[
+ ['Rewards for walking, active travel, running','today'],['Use of Lampton Leisure facilities','checkin'],['Gamification and challenges','play'],['Tailored incentives and messages','today'],['Targeting CORE20 and below-guideline residents','officers:ph'],['Smoking cessation','quit'],['Referral to Health Coaching, CVD Outreach, Healthy Weight','checkin'],['Healthy Hounslow staff view','officers:hh'],['Reports by segment and neighbourhood','officers:ph'],['Incentives','rewards'],['Consent, notifications and personal data','me']];
+function brief(){
+ const nm=g=>g==='me'?'Me':g==='officers:ph'?'Officers, public health':g==='officers:hh'?'Officers, service view':labels[g];
+ const b=K.sheet.open('<h2>What the Council asked for</h2>',`<div class="list">${BRIEF.map((r,i)=>`<div class="li" data-go="${r[1]}"><div class="grow"><div class="t">${i+1}. ${r[0]}</div><div class="sub">Open: ${nm(r[1])}</div></div></div>`).join('')}</div>`);
+ $$('[data-go]',b).forEach(x=>x.onclick=()=>{const [g,r]=x.dataset.go.split(':');if(g==='me'){me();return}if(r)role=r;K.sheet.close();go(g)});
+}
+$('#bMe').onclick=()=>{confirm='';me()};$('#bBrief').onclick=brief;
+const views={today:vToday,play:vPlay,checkin:vCheck,quit:vQuit,rewards:vRewards,officers:vOfficers};
+let cur='today';
+const tabGo=K.tabs(id=>{cur=id;views[id]();$('#v-'+id).scrollTop=0});
+function go(id){tabGo(id)}
+function render(){views[cur]()}
+
+/* ---------- story: follows Aisha, ends with an officer's offer reaching Aisha's phone ---------- */
+const sc=$('#scene');
+const txt=(x,y,s,size=13,fill='#fff',anchor='middle',w=700)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="${w}" fill="${fill}">${s}</text>`;
+/* borough map, areas placed roughly as they sit on the ground (west to east) */
+const PL=[['Cranford',92,70],['Heston',160,108],['Hounslow Central',166,182],['Isleworth',258,196],['Brentford',286,122],['Chiswick',322,70],['Feltham',78,248],['Hanworth',126,326],['Bedfont',48,192]];
+function mapSvg(mode,f,aisha){
+ let h=`<path d="M14 214 40 160 56 92 96 34 134 62 188 92 250 84 300 40 348 34 352 96 318 138 282 160 290 208 250 232 214 214 180 244 168 300 144 372 90 360 92 300 40 282Z" fill="#17423a" stroke="#3b7a6c" stroke-width="2"/>
+ <path d="M356 44C332 98 352 120 322 140S270 150 296 196 282 260 250 270 214 330 240 392" fill="none" stroke="#3f7fb8" stroke-width="11" stroke-linecap="round"/>${txt(268,306,'River Thames',11,'#9cc6ea','start',600)}
+ <path d="M40 130 130 136 230 130 344 92" fill="none" stroke="#2f6458" stroke-width="5"/>`;
+ const r=K.rng(11);
+ PL.forEach((p,k)=>{for(let j=0;j<11;j++){const x=p[1]+(r()-.5)*46,y=p[2]+(r()-.5)*40,inactive=j%4===0,target=inactive&&[0,2,6,7].includes(k);
+   const rad=mode==='target'&&target?3+3*f:inactive?3+(mode==='problem'?2*f:0):2.6;
+   h+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(1)}" fill="${mode==='target'&&target?'#ffd27a':inactive?'#f0b44c':'#6f9e93'}" opacity="${mode==='target'&&!target?.3:1}"/>`;
+   if(mode==='target'&&target&&f>.6)h+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="10" fill="none" stroke="#ffd27a" stroke-width="1.5" opacity=".7"/>`}});
+ PL.slice(0,8).forEach(p=>{h+=`<text x="${p[1]}" y="${p[2]-27}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" stroke="#17423a" stroke-width="4" paint-order="stroke">${p[0]}</text>`});
+ if(aisha)h+=`<circle cx="78" cy="262" r="${10+4*f}" fill="#ffd27a" opacity=".35"/><circle cx="78" cy="262" r="8" fill="#ffd27a" stroke="#0d1f1c" stroke-width="2.5"/><rect x="92" y="252" width="52" height="20" rx="6" fill="#ffd27a"/>${txt(118,266,'Aisha',12,'#10201d')}`;
+ return h;
+}
+/* a phone, large, showing what Aisha sees */
+function phone(x,y,w,h,{mins,goal,pts,offer,note,head}){
+ const C=2*Math.PI*46,cx=x+w/2;
+ let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="30" fill="#05100e" stroke="#6b8d85" stroke-width="3"/><rect x="${x+9}" y="${y+9}" width="${w-18}" height="${h-18}" rx="22" fill="#f4f6f9"/>`;
+ s+=txt(cx,y+42,head,15,'#10201d');
+ s+=`<circle cx="${cx}" cy="${y+112}" r="46" fill="none" stroke="#dde4ea" stroke-width="12"/><circle cx="${cx}" cy="${y+112}" r="46" fill="none" stroke="#0b7a67" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*Math.min(1,mins/goal)} ${C}" transform="rotate(-90 ${cx} ${y+112})"/>`;
+ s+=txt(cx,y+116,mins,30,'#10201d')+txt(cx,y+134,`of ${goal} min`,12,'#4b5a6b','middle',500);
+ s+=txt(cx,y+188,pts,16,'#0b7a67');
+ if(note)s+=`<rect x="${x+18}" y="${y+204}" width="${w-36}" height="${note.length*18+16}" rx="10" fill="${offer?'#ffe6b0':'#dff3ee'}"/>`+note.map((l,i)=>txt(cx,y+224+i*18,l,13,'#10201d')).join('');
+ return s;
+}
+function street(f){
+ const pts=[[302,330],[302,250],[220,250],[220,150],[70,150],[70,100]];
+ let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+ let t=f*L,pos=pts[0],trail=`M${pts[0]}`;for(let i=0;i<seg.length;i++){const a=pts[i],b=pts[i+1];if(t>=seg[i]){t-=seg[i];trail+=`L${b}`;pos=b}else{pos=[a[0]+(b[0]-a[0])*t/seg[i],a[1]+(b[1]-a[1])*t/seg[i]];trail+=`L${pos}`;break}}
+ return{trail,pos,road:'M'+pts.join('L')};
+}
+const STEPS=[
+ ['Hounslow Council wants residents who move very little to get active, and smokers to quit.','26.4% of adults here are inactive, against 21.8% in England (2024/25).'],
+ ['Meet Aisha, a made-up resident. About 25 active minutes a week, and she smokes.','The app sets her first goal at 55 minutes, not the full 150.'],
+ ['She gets off the bus one stop early. Her phone counts the walk and points arrive.','She also sets a quit date with Healthy Hounslow.'],
+ ['By week 5, a public health officer targets residents like her: CORE20 and inactive.','Triple walking points this month, within a fixed fund.'],
+ ['The offer reaches her phone. Her next 10 minute walk earns 3 points, not 2.','Her 4-week breath test is also due: £50 if it confirms she quit.'],
+ ['She meets her goal of 95 minutes, and her adviser’s breath test confirms she quit.','Points for the walking, and £50 for the 4-week quit.'],
+ ['The Council sees totals by group and neighbourhood, never her name.','Now try it: walk, check in, record the breath test.']];
+let nav,raf=0;
+function move(dur,fn){cancelAnimationFrame(raf);const t0=performance.now();const tick=t=>{const f=Math.max(0,Math.min(1,(t-t0)/dur));fn(K.ease(f));if(f<1)raf=requestAnimationFrame(tick);else nav&&nav.done()};raf=requestAnimationFrame(tick)}
+function step(i){
+ nav.at(i);$('#captx').innerHTML=STEPS[i][0]+`<em>${STEPS[i][1]}</em>`;
+ if(i===0)move(1800,f=>{sc.innerHTML=mapSvg('problem',f)+`<g opacity="${f}"><circle cx="70" cy="404" r="6" fill="#f0b44c"/>${txt(82,408,'resident who is inactive (illustrative)',12,'#fff','start',600)}</g>`});
+ else if(i===1)move(1800,f=>{sc.innerHTML=phone(70,6,220,408,{head:'Aisha’s week 1',mins:0,goal:55,pts:'0 points so far',note:['First goal: 55 minutes','3 short walks will do it','Double points (CORE20)']})});
+ else if(i===2)move(3600,f=>{const s=street(f),m=25+Math.round(30*f),p=Math.floor((m-25)/10)*2;
+  sc.innerHTML=`<rect x="14" y="44" width="332" height="318" rx="18" fill="#17423a"/><path d="${s.road}" fill="none" stroke="#2f6458" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/><path d="${s.trail}" fill="none" stroke="#ffd27a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="290" y="318" width="24" height="24" rx="5" fill="#4c9dff"/>${txt(274,335,'Bus stop',13,'#fff','end')}<path d="M46 90 70 68 94 90v22H46z" fill="#e8f1ee"/>${txt(104,100,'Home',13,'#fff','start')}
+  <circle cx="${s.pos[0]}" cy="${s.pos[1]}" r="18" fill="#ffd27a" opacity=".3"/><circle cx="${s.pos[0]}" cy="${s.pos[1]}" r="11" fill="#ffd27a" stroke="#0d1f1c" stroke-width="3"/>
+  ${txt(180,28,`${m} of 55 minutes this week`,19,m>=55?'#5fe0b4':'#fff')}${txt(180,394,`+${p} points`,22,'#ffd27a')}`});
+ else if(i===3)move(2400,f=>{const tap=f>.72;
+  sc.innerHTML=`<g transform="translate(54,0) scale(.68)">${mapSvg('target',Math.min(1,f*2))}</g><rect x="14" y="264" width="332" height="150" rx="14" fill="#fff"/>${txt(30,286,'Public health view',12,'#5f6d7e','start')}
+  ${txt(30,310,'Who: CORE20 and inactive (150)',15,'#10201d','start')}${txt(30,332,'Walking points: 3× this month',15,'#10201d','start')}${txt(30,354,'Extra cost £44 of £262 left (sample)',13,'#10201d','start',500)}
+  <rect x="30" y="366" width="300" height="38" rx="10" fill="${tap?'#137a43':'#0b7a67'}"/>${txt(180,390,tap?'Published ✓':'Publish offer',15)}${f>.55&&f<.8?`<circle cx="225" cy="386" r="${14+(f-.55)*40}" fill="#10201d" opacity=".22"/>`:''}`});
+ else if(i===4)move(2600,f=>{
+  sc.innerHTML=phone(70,6,220,408,{head:'Aisha’s week 5',mins:40,goal:95,pts:'380 points',offer:1,note:f>.3?['This month your walks','earn 3×. Ten minutes','counts.']:null})+(f<.75?`<g transform="translate(0,${-60+Math.min(1,f*3)*60})" opacity="${1-Math.max(0,f-.55)*5}"><rect x="56" y="14" width="248" height="46" rx="12" fill="#10201d"/>${txt(180,42,'New offer for you: 3× walks',14)}</g>`:'')});
+ else if(i===5)move(2200,f=>{const m=40+Math.round(55*f),done=f>.75;
+  sc.innerHTML=phone(70,6,220,408,{head:'Aisha’s week 5',mins:m,goal:95,pts:done?'5,420 points':'380 points',offer:1,note:done?['Weekly goal met','4-week quit confirmed','£50 added']:null})});
+ else move(1700,f=>{sc.innerHTML=txt(180,30,'What the Council sees (illustrative)',15)+`<rect x="14" y="48" width="332" height="360" rx="14" fill="#fff"/>`+txt(30,74,'Joined, by neighbourhood',13,'#10201d','start')+AREAS.map((r,k)=>txt(30,102+k*37,r[0],12.500,'#10201d','start')+`<rect x="150" y="${92+k*37}" width="${r[1]*.6*f}" height="12" rx="5" fill="#0b7a67"/>`+txt(330,102+k*37,r[1],12,'#445','end',600)).join('')});
+}
+function endStory(){cancelAnimationFrame(raf);$('#story').hidden=true;nav&&nav.destroy();nav=null;cur='today';tabGo('today')}
+function startStory(){
+ S=fresh();P={used:USED0,offer:{seg:'core_inactive',mult:3,msg:'walk'},extraQuits:0};
+ $('#story').hidden=false;if(nav)nav.destroy();
+ nav=StepNav({mount:$('#cap'),count:STEPS.length,go:step,finish:endStory,skip:endStory,text:i=>STEPS[i].join(' '),accent:'#ffd27a',lastLabel:'Open the app'});step(0);
+}
+$('#skip').onclick=endStory;
+if(/nointro/.test(location.search)){P.offer={seg:'core_inactive',mult:3,msg:'walk'};$('#story').hidden=true;vToday()}else startStory();
+window.__t={get S(){return S},get P(){return P},codeFor,go,FUND,fresh:()=>{S=fresh();P={used:USED0,offer:null,extraQuits:0};go('today')}};
+})();
+</script></body></html>

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Tenant feedback and TSM insight for Beyond Housing | Kalimba</title>
+<style>
+
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;min-height:180px;background:linear-gradient(180deg,#fff,#f8fafc)}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+/* survey phone */
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:start;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+.views{padding:16px}
+.note{font-size:12.5px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;border-radius:8px;padding:6px 10px;margin:0 0 12px}
+.tabbar{top:59px}
+.kpis.four{grid-template-columns:repeat(4,1fr)}
+.li{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font:inherit;color:inherit}
+button.li{cursor:pointer;min-height:48px}.li.on{border-color:var(--acc);background:#eef5fe}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;background:#eef1f5;color:#41556b}
+.tag.hz{background:#fde8e8;color:#a42323}.tag.good{background:#e3f6ef;color:#0b7a5d}
+mark{background:#ffe7a8;border-radius:3px;padding:0 1px}
+.sc{display:inline-block;min-width:38px;font-weight:800}.sc.lo{color:#b22c2c}.sc.hi{color:#0b7a5d}
+.abar{display:grid;grid-template-columns:170px 1fr 110px;gap:10px;align-items:center}.abar .bt{height:14px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}.two>*{min-width:0}
+.tsm{display:grid;grid-template-columns:44px minmax(0,1.4fr) minmax(80px,1fr) 96px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #f0f2f5;font-size:14px}
+.tsm .c{font-weight:800;color:var(--acc)}.tsm small{display:block;color:var(--mut);font-size:12px}
+.tsm .v{text-align:right;font-weight:800}.tsm .v small{font-weight:400}
+.pubg{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.pubg div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.pubg b{display:block;font-size:18px}.pubg span{font-size:11.5px;color:var(--mut);display:block;line-height:1.3}
+textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:88px}
+.scores{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}.scores button{min-height:52px;border:1.5px solid var(--line);background:#fff;border-radius:10px;font-weight:800;cursor:pointer;font-size:17px}.scores button small{display:block;font-weight:500;font-size:10.5px;color:var(--mut)}.scores button.on{border-color:var(--acc);background:#eef5fe}
+.sms{background:#eef1f5;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px}.sms.me{background:#dbeafe;margin-left:28px}
+.steps3{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:12.5px}.steps3 span{padding:2px 8px;border-radius:6px;background:#eef1f5;color:var(--mut);font-weight:700}.steps3 span.d{background:#e3f6ef;color:#0b7a5d}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+.fx{width:100%;border-collapse:collapse;min-width:0}
+/* intro: one home, followed from repair to result */
+#intro{position:fixed;inset:0;z-index:100;background:#e9eff6;display:flex;flex-direction:column}
+#intro.off{display:none}
+.ihead{padding:10px 16px 0;display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;color:#1b3a5f}
+.ihead span{font-weight:700;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;border-radius:99px;padding:2px 9px;font-size:11.5px;white-space:nowrap}
+.trail{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px 16px 0}.trail span{border-top:5px solid #c9d5e3;padding-top:4px;font-size:12px;font-weight:700;color:#7b8794;text-align:center;line-height:1.2}.trail span.d{border-color:#11a37f;color:#0b5f49}.trail span.c{border-color:#d64545;color:#a42323}
+#scene{flex:1;min-height:0;width:100%;display:block;margin-top:8px}
+.icard{background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));text-align:center}
+#icap{font-size:19px;line-height:1.4;min-height:2.8em;max-width:760px;margin:0 auto;font-weight:600}
+.bh{font-style:normal}@media (max-width:600px){.bh{display:none}}
+@media (max-width:860px){.two,.kpis.four{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.pubg{grid-template-columns:repeat(3,1fr)}
+ .views{padding:10px}.topbar{padding:6px 10px;position:static}.logo{width:28px;height:28px}.tabbar{position:static;display:grid;grid-template-columns:repeat(3,1fr);padding:4px 8px;gap:2px;overflow:visible}.tabbar button{padding:4px;min-height:40px;font-size:14px}.note{font-size:11.5px;padding:4px 8px;margin-bottom:8px}
+ #icap{font-size:16.5px;min-height:4.2em}.trail{padding:8px 10px 0}.trail span{font-size:10.5px}
+ .abar{grid-template-columns:1fr auto;gap:3px 10px}.abar .bt{grid-column:1/-1;grid-row:2}
+ .tsm{grid-template-columns:40px minmax(0,1fr) 84px}.tsm .bt{grid-column:2/-1;grid-row:2}.tsm .v{grid-column:3;grid-row:1}}
+@media (max-height:700px){.trail{display:none}#icap{font-size:15px;min-height:4.1em}.icard{padding:6px 10px}.ihead{padding-top:6px}}
+@media (max-height:500px){#icap{font-size:14px;min-height:0}.ihead{display:none}.icard .snav{margin-top:4px}}
+@media (max-width:360px){.icard .snav{flex-wrap:wrap;row-gap:6px}.icard{padding-left:8px;padding-right:8px}}
+.audit{list-style:none;margin:6px 0;padding:0}.audit li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #f0f2f5;font-size:14px}.audit li>span{font-weight:800;width:16px;flex:none}.audit li.ok>span{color:#11a37f}.audit li.no>span{color:#d64545}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="How it works, in seven steps">
+ <div class="ihead"><div><i class="bh">Beyond Housing · </i>Tenant feedback and insight</div><span>Illustrative example</span></div>
+ <div class="trail" id="trail"></div>
+ <canvas id="scene" role="img"></canvas>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div>
+</div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 10v10h12V10"/></svg></div>
+  <div class="brand"><b><i class="bh">Beyond Housing </i>Feedback and insight</b><small>Built by Kalimba for this tender</small></div><div class="sp"></div>
+  <button class="btn" id="replay" style="margin:0">Story</button></header>
+ <nav class="tabbar" id="tabs"></nav>
+ <main class="views"><div class="note">Illustrative data. Replies, homes, cases and scores are samples, except the block marked "Published by Beyond Housing".</div><div id="view"></div></main>
+</div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+'use strict';
+/* beyondhousing config: sample records. Every record is generated here from a fixed seed and is illustrative.
+   Published 2025/26 figures (PUB) come from Beyond Housing's own TSM page. */
+const FRAME=15232;
+const PUB={year:'2025/26',n:1096,hh:15232,by:'IFF Research',
+ tp:[71.3,75.1,69.8,69.7,75.3,61.6,67.1,75.0,30.7,65.3,56.7,53.3]};
+const TSM=[
+ ['TP01','Overall satisfaction','Taking everything into account, how satisfied or dissatisfied are you with the service provided by Beyond Housing?'],
+ ['TP02','Overall repairs service','How satisfied or dissatisfied are you with the overall repairs service from Beyond Housing over the last 12 months?','rep'],
+ ['TP03','Time taken for most recent repair','How satisfied or dissatisfied are you with the time taken to complete your most recent repair after you reported it?','rep'],
+ ['TP04','Home is well maintained','How satisfied or dissatisfied are you that Beyond Housing provides a home that is well maintained?'],
+ ['TP05','Home is safe','Thinking about the condition of the property or building you live in, how satisfied or dissatisfied are you that Beyond Housing provides a home that is safe?'],
+ ['TP06','Listens to views and acts','How satisfied or dissatisfied are you that Beyond Housing listens to your views and acts upon them?'],
+ ['TP07','Keeps you informed','How satisfied or dissatisfied are you that Beyond Housing keeps you informed about things that matter to you?'],
+ ['TP08','Treats you fairly and with respect','To what extent do you agree or disagree with the following: "Beyond Housing treats me fairly and with respect"?'],
+ ['TP09','Complaint handling','How satisfied or dissatisfied are you with Beyond Housing\'s approach to complaints handling?','cmp'],
+ ['TP10','Communal areas clean and maintained','How satisfied or dissatisfied are you that Beyond Housing keeps these communal areas clean and well maintained?','com'],
+ ['TP11','Positive contribution to neighbourhood','How satisfied or dissatisfied are you that Beyond Housing makes a positive contribution to your neighbourhood?'],
+ ['TP12','Approach to anti-social behaviour','How satisfied or dissatisfied are you with Beyond Housing\'s approach to handling anti-social behaviour?']];
+const AREAS=['Redcar','Eston and South Bank','Guisborough and Skelton','East Cleveland','Whitby','Scarborough','Filey and Hunmanby'];
+const ASH=[.19,.17,.14,.12,.09,.22,.07];
+const AGES=['16 to 34','35 to 49','50 to 64','65 and over'], AGE_P=[.17,.23,.27,.33];
+const TEN=['General needs','Housing for older people','Supported housing'], TEN_P=[.80,.17,.03];
+const SERVICES=['Repairs','Anti-social behaviour','Complaints'];
+
+/* comment codebook: theme -> phrases. Shown to the visitor, editable in a real contract. */
+const BOOK=[
+ ['damp','Damp and mould',['damp','mould','mouldy','mold','condensation','black spots']],
+ ['fix','Not fixed or repeat visit',['is back','come back','came back','still leaking','still broken','still not','not fixed','same problem','again','second visit','third visit','keeps happening']],
+ ['wait','Waiting time and appointments',['waiting','waited','weeks','months','missed appointment','no show','never turned up','did not turn up','didn\'t turn up','late','took too long','rearranged','cancelled']],
+ ['comms','Keeping me informed',['nobody called','nobody has called','no one called','no one has called','no call','not told','no update','never heard','heard nothing','chase','chasing','rang three times','didn\'t tell','did not tell']],
+ ['resp','Attitude and respect',['rude','dismissive','didn\'t listen','did not listen','spoke down','attitude','not listened','ignored']],
+ ['qual','Quality of work and mess',['mess','poor job','bodged','botched','dust','rubbish left','damaged','not finished','half done']],
+ ['heat','Heating and hot water',['boiler','heating','hot water','radiator','freezing','cold house']],
+ ['asb','Noise and neighbours',['noise','noisy','neighbour','shouting','drug','dumping','fly tipping','dog barking','intimidat']],
+ ['cmp','Complaint handling',['complaint','stage 1','stage 2','response letter','escalat']],
+ ['good','Praise',['friendly','polite','great','brilliant','quick','sorted','helpful','thank','excellent','clean and tidy','really good','happy with','kept me updated','kept me informed']]];
+/* comment templates by service; [text, lowest score, highest score] */
+const CM={
+ 'Repairs':[
+  ['The mould in the bathroom is back and nobody has called me.',1,2],['Damp on the bedroom wall again, I have been waiting weeks.',1,2],['Condensation and black spots round the window, still not looked at.',1,3],
+  ['Tap is still leaking after the visit, same problem as before.',1,2],['Second visit for the same fence panel and it is still broken.',1,3],['The job was not finished and dust was left everywhere.',1,3],
+  ['Waited in all day and nobody turned up. Missed appointment.',1,2],['It took too long, nearly two months for a simple door.',1,3],['Appointment was cancelled and I was not told.',1,3],
+  ['Boiler broken again, no heating since Friday.',1,2],['No hot water for three days and I heard nothing back.',1,2],['The lad was rude and didn\'t listen to what was wrong.',1,2],
+  ['Plasterer left a mess in the hallway and a damaged skirting board.',2,3],['Fine in the end but I had to chase for a date.',3,3],['Work was okay. Would have liked a time slot.',3,4],
+  ['Really friendly joiner, job sorted first visit. Thank you.',4,5],['Quick and polite, left everything clean and tidy.',4,5],['Great service, the plumber was brilliant and kept me informed.',5,5],
+  ['Very happy with the new kitchen tap, sorted same day.',4,5],['No damp since the fan went in, really good.',4,5],['Electrician was helpful and explained the fault.',4,5],['All done, no complaints.',4,5]],
+ 'Anti-social behaviour':[
+  ['The noise from next door is still happening most nights.',1,2],['I reported drug use in the stairwell and heard nothing back.',1,2],['My neighbour has been shouting and I am scared to go out.',1,2],
+  ['Fly tipping at the back keeps happening, nobody has called.',1,3],['Officer closed the case but the dog barking carries on.',2,3],['Had to chase for an update twice.',2,3],
+  ['Officer was helpful and the noise has stopped. Thank you.',4,5],['They kept me updated and it got sorted.',4,5],['Felt listened to, really good support.',4,5]],
+ 'Complaints':[
+  ['My complaint got a response letter but nothing has changed.',1,2],['Had to escalate to stage 2 before anyone listened, waited months.',1,2],['Nobody called to talk through the complaint.',1,3],
+  ['The stage 1 reply missed half of what I raised.',2,3],['Complaint answered on time but the repair is still not done.',1,3],['The officer was polite and explained the outcome.',3,4],['Sorted quickly once I complained, thank you.',4,5]]};
+
+/* Hazard and safeguarding reading. It looks for what is being talked about AND what is wrong with it, sentence by
+   sentence, so free wording is caught ("socket is smoking", "walls are black and wet"). It is a first layer only:
+   every reply it does not flag is still read by a person. */
+function clean(t){return String(t).toLowerCase().normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[\u2018\u2019`]/g,"'")
+  .replace(/\b(isn|wasn|hasn|haven|doesn|don|didn|won|aren|couldn|wouldn)'?t\b/g,'$1t').replace(/\bcan'?t\b|\bcannot\b/g,'cant').replace(/\bi'?m\b/g,'im')}
+const OUT="(?:not (?:working|coming on|turning on|heating|flushing|draining)|isnt (?:working|coming on)|doesnt work|wont (?:work|come on|turn on|flush|drain)|stopped (?:working)?|broken|broke|packed in|gave up|is off|has gone off|been off|out of order|dead|cut off)";
+const HZR=[
+ /* [type, level, label shown, pattern] */
+ ['Gas or fire','now','gas and a leak or smell',/\b(strong|funny|weird) smell\b[^.!?]{0,30}\b(cooker|hob|oven|boiler|meter)\b|\b(eggy|rotten eggs?) (smell|stink)|smells? (of )?(rotten )?eggs?\b|\bgas\b[^.!?]{0,30}\b(leak\w*|smell\w*|hiss\w*|escap\w*)|\b(leak\w*|smell\w*|whiff)\b[^.!?]{0,20}\bgas\b/],
+ ['Gas or fire','soon','no gas or cooker',/\b(no|without( a| any)?) (cooker or gas|gas|cooker)\b/],
+ ['Gas or fire','now','carbon monoxide',/carbon monoxide|\bco (alarm|detector)/],
+ ['Gas or fire','now','fire, smoke or burning',/\b(on fire|caught fire|catching fire|flames|smoke coming|smells? (of )?(burning|smoke)|burning smell|smell of burning)\b/],
+ ['Gas or fire','soon','alarm or fire door fault',/\b(smoke|heat|fire) (alarm|detector)s?\b[^.!?]{0,30}(beep\w*|going off|not working|broken|missing|fell|flat)|\bfire door\b/],
+ ['Electrical','now','an electrical fitting and heat, smoke, sparks or water',/\b(socket|plug|switch|wir\w+|cable|fuse ?box|fuses?|consumer unit|light( fitting| switch)?|lights|electric\w*|cooker|meter|extractor|heater)\b[^.!?]{0,40}(smok\w+|spark\w*|burn\w*|scorch\w*|\bhot\b|warm to touch|crackl\w*|buzz\w*|melt\w*|exposed|shock\w*|\bbang\w*|water|\bwet\b|drip\w*|leak\w*|hanging)/],
+ ['Electrical','now','water or damage at an electrical fitting',/\b(water|leak\w*|drip\w*|smok\w+|spark(?!y)\w*|bare|exposed|shock)\b[^.!?]{0,40}\b(socket|light fitting|fuse ?box|consumer unit|wir\w+|electrics?|plug|switch|the light|lights|heater)\b/],
+ ['Electrical','now','loss of power',/\b(no|without|lost( all)?) (electric\w*|power|lights)\b|\b(electric\w*|power)\b[^.!?]{0,20}(\bis off|been off|gone off|cut out|not working|keeps tripping)|keeps tripping/],
+ ['Water','now','water coming in or a burst',/\bwater\b[^.!?]{0,30}(coming|pouring|pissing|running|gushing|leaking|dripping) (through|in|into|down)|\b(flood\w*|burst( pipe)?)\b|(ceiling|roof)[^.!?]{0,25}(leak\w*|drip\w*|pouring)|leak\w* (in|through)to (the |my |our )?(kitchen|room|bedroom|flat|living|hall)/],
+ ['Water','soon','discoloured or smelly tap water',/(tap )?water[^.!?]{0,20}(brown|discolou?red|cloudy and smells|stinks)/],
+ ['Water','now','no water supply',/\b(no|without)( any| running| cold)? water\b|\bwater\b[^.!?]{0,12}(is off|been off|cut off)/],
+ ['Sewage and toilet','now','sewage or no working toilet',/sewage|raw waste|human waste|(toilet|loo)\b[^.!?]{0,35}(backing up|overflow\w*|bunged|not flushing|wont flush|blocked|broken|doesnt work|not working)|(drain|toilet|bath|sink)s?[^.!?]{0,25}(backing up|coming up|stink\w*)/],
+ ['Excess cold','soon','no heat or hot water',new RegExp("\\b(no|without( any)?|not had( any)?|havent had( any)?) (heat\\b|heating|hot water|warm water|gas)|\\b(heating|heaters?|boiler|radiators?|hot water|storage heater)\\b[^.!?]{0,30}"+OUT+"|\\b(radiators?|heating)\\b[^.!?]{0,20}\\b(cold|stone cold)\\b|freezing|so cold in|ice cold|coats on (indoors|inside|in the house)|(sat|sitting) (here |in )?with (our |my )?coats on|no warmth")],
+ ['Damp and mould','soon','damp, mould or wet walls',/\b(damp\w*|mou?ld\w*|mildew|fungus|mushrooms?|condensation)\b|(black|green) (spots?|patches|stuff|fur)|\b(walls?|ceiling|carpet|floor|plaster|window ?sill)\b[^.!?]{0,30}\b(wet|soak\w*|sodden|black|green|running with water|crumbling)|wet through|black and wet|water[^.!?]{0,20}(down|through) (the )?(inside )?(of the )?walls?/],
+ ['Falls or structure','soon','part of the building and damage',/\b(hand ?rail|rail|banister|bannister|stairs?|steps?|floor\w*|ceiling|wall|roof|balcony|path|paving|slab|tiles?|window|gate|porch)\b[^.!?]{0,35}(came (off|away|down)|come (off|away|down)|coming (off|away|down)|fell|fallen|falling|collaps\w+|loose|broken|rotten|rotted|gave way|giving way|hole|hanging|sagging|bulging|crack\w*|snapped|unsafe|going to (go through|give way|come down)|feels like[^.!?]{0,20}go through|wobbl\w+|off (the )?(ceiling|wall|roof))|plaster[^.!?]{0,20}(fell|falling|came)|(loose|broken|rotten|missing)[^.!?]{0,15}(hand ?rail|rail|banister|step|stair|floorboard|window|slab)/],
+ ['Falls or structure','soon','a person fell or was hurt',/\b(i|mum|mam|mom|dad|nan|grandad|wife|husband|partner|son|daughter|child|kid|baby|neighbour|he|she|someone)\b[^.!?]{0,20}\b(fell (down|over|on|off|through)|fell\b|tripped|slipped|got hurt|hurt (him|her)self|cut (him|her)self|burnt? (him|her|his|my)\w*)/],
+ ['Security','soon','home cannot be secured',/(front|back|main) door[^.!?]{0,30}(wont (lock|shut|close)|doesnt lock|not locking|cant be locked|broken|kicked in)|cant (lock|shut|secure)[^.!?]{0,20}(door|window)|window[^.!?]{0,20}(smashed|wont shut|wont close)/],
+ ['Pests and hygiene','soon','pests or asbestos',/\b(rats?|mice|mouse|cockroach\w*|infest\w*|bed ?bugs|maggots|asbestos)\b/],
+ ['Safeguarding','now','words suggesting self-harm or risk to life',/suicid\w*|\b(kill|hurt|harm)(ing)? myself|self[- ]?harm|end(ing)? (it all|my life|things)|(dont|do not) want to (be here|live|go on|wake up)|(cant|can not) (go on|take (it|this|any ?more))|no (point|reason) (in )?(going on|living|carrying on)|better off (dead|without me)|wish i was(nt)? (dead|here)|(want|wanted) to disappear|nothing (left )?to live for|take my own life|overdos\w+/],
+ ['Safeguarding','now','words suggesting threat, violence or abuse',/threat\w*|\b(hit|hits|hitting|beats?|beating|punch\w*|kick\w*|attack\w*|assault\w*|strangl\w*|grabbed|pushed) (me\b(?! up)|my (mum|mam|kid|child|son|daughter|partner))|\b(he|she|they|partner|husband|boyfriend) (hit|hits|beat|beats|hurts) |abus(e|ed|ing|ive)\b|\b(scared|afraid|frightened|terrified) (of (him|her|them|my|the (man|woman|neighbour|lads?|people))|to (go|open|leave|sleep|be|come|answer)|in (my|our)|for (my|our|the (kids?|children|baby)))\b|\b(im|i am|we are) (really |so )?(scared|terrified|frightened)\b(?! (of|about) (the )?(cost|bill|price))|banging on (my|our) door|\b(knife|weapon|gun)\b|\b(dont|do not|doesnt) feel safe|feel(ing)? unsafe|not safe in (my|our)/],
+ ['Welfare','soon','may not be able to eat or heat the home',/(no|cant afford( any| to buy)?) food|cant afford (to )?(eat|heat|top up|the (gas|electric))|not eaten (in|for)/]
+];
+/* wider reading by category: a thing in the home AND something wrong with it, in either order, within one sentence */
+const both=(s,p,n=45)=>new RegExp(`\\b(?:(?:${s})\\b[^.!?]{0,${n}}?\\b(?:${p})|(?:${p})\\b[^.!?]{0,${n}}?\\b(?:${s}))\\b`);
+const ELEC="sockets?|plugs?|plugged|switch\\w*|wir(?:e|es|ing)|cables?|fuses?|fuse ?box|consumer unit|bulb( holder)?|light (fitting|switch)|pull ?cord|kettle|toaster|cooker|oven|hob|microwave|washer|washing machine|dryer|fridge|freezer|shower|extractor|(?:bathroom|kitchen) fan|heater|immersion|meter|appliance";
+HZR.push(
+ ['Electrical','now','an appliance or fitting sparking, crackling or giving a shock',both(ELEC,"spark(?:s|ed|ing)?|(?:blue )?flash\\w*|crackl\\w*|fizz\\w*|buzzing|popp(?:ed|ing)|(?:electric )?shock|black (?:mark|burn)s?|scorch\\w*|melt\\w*|tripp(?:ed|ing|s) (?:everything|the)")],
+ ['Water','now','water dripping or leaking where it should not',both("ceilings?|extractor|(?:bathroom|kitchen) fan|light( fitting)?|fitting|boiler|tank|pipes?|cylinder|toilet|loo|cistern|bath|shower|sink|radiator|roof|upstairs|flat above","drip(?:s|ped|ping)?|leak(?:s|ed|ing)?|(?:pouring|coming) (?:through|down|out)|burst|split")],
+ ['Water','now','water coming out or getting in',both("water","(?:coming|pouring|gushing|spraying) (?:out|from|through|up)|full of|all over|through the (?:ceiling|wall|floor)|everywhere")],
+ ['Water','now','a wet stain on a ceiling or wall',both("ceiling|wall","stain\\w*[^.!?]{0,30}\\b(?:wet|spreading|growing)")],
+ ['Sewage and toilet','now','sewage coming up or an overflowing toilet',/\b(poo|poop|shit|faeces|sewage)\b[^.!?]{0,25}\b(coming|came|backing)\b|\b(toilet|loo)\b[^.!?]{0,25}\boverflow\w*/],
+ ['Falls or structure','soon','part of the building giving way',both("ceilings?|floor\\w*|walls?|roof|stairs?|steps?|stair tread|tread|banister|bannister|rail|balcony|decking","bow(?:s|ed|ing)|sag\\w*|bulg\\w+|(?:going|gone|feels?) (?:\\w+ )?(?:soft|spongy)|spongy|snapped|come (?:away|off|loose)|came (?:away|off)|cracking|giving way|caving\\w*")],
+ ['Security','soon','glass, door or lock damaged',both("glass|windows?|(?:front|back|patio) door|door|locks?|pane|panel","shatter\\w*|smash(?:ed)?(?! job)|put (?:through|in)|kicked (?:in|off (?:its|the) hinges)|forced|busted|jemmied|wont (?:close|shut|lock)|anyone can (?:walk|get) in",35)],
+ ['Safeguarding','now','words suggesting someone is being targeted or followed',/\b(kick\w*|bang\w*|hammer\w*|smash\w*|boot\w*) (on |at |in |down )?(my|our|the) (front |back )?(door|window)|\b(my|an?) ex\b[^.!?]{0,30}\b(turn\w* up|outside|kicking|banging|watching|following|wont leave)|\b(follow(s|ed|ing)? me|tr(y|ies|ied|ying) to (get|break) in|by the throat|stalk\w*|burn us out)/],
+ ['Safeguarding','now','words suggesting someone cannot cope',/\b(cant|can not|cannot) (cope(?! with (these|this|the|your) (\w+ )?(phone|menu|app|form|text|website|system))|do this any ?more|carry on)|\b(im )?not coping\b|whats? (is )?the point(?! (of|in) (?!anything|everything)(\w+ing\b|the|a|this|your|these)\b)|giv(e|ing|en) up on (life|everything|living)|want(ed)? (it )?(all )?(this )?to (all )?(stop|end)\b|(nobody|no one) would (care|notice|miss me)/]
+);
+const VULN=/\b(new ?born|bab(y|ies)|toddler|child(ren)?|kids?|asthma|copd|elderly|disabled|disability|wheelchair|pregnan\w+|oxygen|dialysis|\d+ (month|week)s? old)\b/;
+/* a hazard is dropped only when the sentence clearly says there is none, or it has gone */
+const NONE=/(\bno (problems?|issues?|trouble|sign|more)( (with|of|from))?( the| any)?\s+|\b(no|not any|without any|never had( any)?)\s+|\bisnt (any )?|\bnot (the )?)$/;
+const NEGIN=/\b(no|not|never|isnt|arent|wasnt|no longer|stopped|nothing)\s+(is\s+|any\s+|more\s+|longer\s+)?(spark\w*|leak\w*|drip\w*|smok\w+|burn\w*|buzz\w*|crackl\w*|pour\w*|sag\w*|bow\w*|water (coming|leaking|dripping|getting|pouring)|coming (through|in)\b)|\bstopped the (leak|drip)/;
+const DONE=/^(?:(?!\band\b)[^.!?]){0,20}?\b(has|have|is|are)?\s*(now )?(gone|cleared up|stopped|been (fixed|sorted)|all (fixed|sorted)|replaced|repaired|fixed now|sorted now)\b/;
+function hazards(text){const t=clean(text),out=[];
+  HZR.forEach(([type,lvl,why,re])=>{const g=new RegExp(re.source,'g');let m;
+    while((m=g.exec(t))){const a=m.index,b=a+m[0].length;
+      const self=/^(no|not|without|havent|cant|dont|do not|doesnt|wish)\b/.test(m[0]);
+      if(type!=='Safeguarding'&&NEGIN.test(t.slice(Math.max(0,a-14),b+12)))continue;
+      if(!self&&type!=='Safeguarding'&&(NONE.test(t.slice(0,a))||DONE.test(t.slice(b))))continue;
+      out.push({type,lvl,why,words:m[0].trim()});break}});
+  if(out.length&&VULN.test(t))out.forEach(h=>{h.vuln=true;h.lvl='now'});
+  return out}
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(20270615);
+const pick=p=>{let u=R(),a=0;for(let i=0;i<p.length;i++){a+=p[i];if(u<=a)return i}return p.length-1};
+/* ---- text theming: word and phrase codebook with negation check ---- */
+const norm=t=>String(t).toLowerCase().normalize('NFKC').replace(/[\u2018\u2019]/g,"'");
+const NEG=/(\bno|\bnot|\bnever|\bwithout|\bisn't|\bwasn't)\s+((any|more|longer|sign of|had any)\s+)?$/;
+const GONE=/^\s*(has|is|have)?\s*(now\s+)?(gone|cleared|stopped|sorted|fixed)\b/;
+function hits(text,terms){const t=norm(text),out=[];
+  terms.forEach(w=>{let i=0;while((i=t.indexOf(w,i))>=0){
+    const startsWord=i===0||!/[a-z]/.test(t[i-1]);
+    if(startsWord){const before=t.slice(0,i),after=t.slice(i+w.length);
+      // a phrase that itself carries the negative ("no heating", "not fixed") is never negated
+      const selfNeg=/^(no |not |never |nobody|no one|didn|did not)/.test(w);
+      const negated=!selfNeg&&(NEG.test(before)||GONE.test(after));
+      if(!negated)out.push([i,i+w.length,w])}
+    i+=w.length}});
+  return out}
+function theme(text){const th=[],marks=[];BOOK.forEach(([k,l,terms])=>{const h=hits(text,terms);if(h.length){th.push(k);h.forEach(x=>marks.push(x))}});
+  const found=hazards(text),hz=[...new Set(found.map(h=>h.type))];
+  const low=clean(text);found.forEach(h=>{const i=String(text).toLowerCase().replace(/[\u2018\u2019]/g,"'").indexOf(h.words);if(i>=0)marks.push([i,i+h.words.length,h.words])});
+  return{th,hz,found,marks}}
+function themesFor(text,score){const r=theme(text);
+  // praise words inside a low score are not counted as praise ("not really good", sarcasm)
+  if(score<=2)r.th=r.th.filter(k=>k!=='good');
+  if(score>=4){r.th=r.th.filter(k=>k!=='cmp')}
+  return r}
+/* ---- transactional replies, one sample quarter ---- */
+const AFF={'Redcar':0,'Eston and South Bank':-.07,'Guisborough and Skelton':.05,'East Cleveland':-.02,'Whitby':.03,'Scarborough':-.04,'Filey and Hunmanby':.06};
+const BASE={'Repairs':[.09,.09,.09,.28,.45],'Anti-social behaviour':[.17,.15,.16,.26,.26],'Complaints':[.33,.22,.17,.17,.11]};
+const TX=[];
+(function(){
+  const N={'Repairs':940,'Anti-social behaviour':170,'Complaints':72};
+  let id=1000;
+  SERVICES.forEach(sv=>{for(let i=0;i<N[sv];i++){
+    const area=AREAS[pick(ASH)];let s=pick(BASE[sv])+1;
+    if(AFF[area]<0&&s>2&&R()<-AFF[area]*4)s-=1; if(AFF[area]>0&&s<4&&R()<AFF[area]*4)s+=1;
+    let c='';if(R()<(s<=2?.82:s===3?.6:.34)){const pool=CM[sv].filter(x=>s>=x[1]&&s<=x[2]);let p=pool[Math.floor(R()*pool.length)];
+      if(area==='Eston and South Bank'&&sv==='Repairs'&&s<=2&&R()<.45)p=pool[Math.floor(R()*3)]||p;
+      c=p?p[0]:''}
+    TX.push({id:'S'+(id++),sv,area,score:s,text:c,day:Math.floor(R()*89),ch:['Text','Email','Phone'][pick([.68,.17,.15])]});
+  }});
+  TX.sort((a,b)=>a.day-b.day);
+})();
+const HERO={id:'S0147',sv:'Repairs',area:'Redcar',score:2,text:'The mould in the bathroom is back and nobody has called me.',day:89,ch:'Text',hero:true};
+TX.push(HERO);
+TX.forEach(r=>Object.assign(r,themesFor(r.text,r.score)));
+/* ---- TSM perception sample wave ---- */
+const BASEP=[.76,.79,.74,.74,.79,.66,.71,.79,.36,.70,.61,.57];
+const DKOK={TP05:1,TP06:1,TP07:1,TP08:1,TP11:1,TP12:1};
+const TS=[];
+(function(){
+  for(let i=0;i<1134;i++){
+    // achieved sample leans older, as tenant surveys usually do; weighting corrects it
+    const age=pick([.11,.21,.29,.39]),area=pick(ASH),ten=pick([.78,.19,.03]);
+    const rep=R()<.79,cmp=R()<.11,cf=pick([.27,.69,.04]),com=cf===0;
+    const mood=(age-1.5)*.05+AFF[AREAS[area]]+(R()-.5)*1.0;
+    const a={};
+    TSM.forEach((t,j)=>{const need=t[3];if((need==='rep'&&!rep)||(need==='cmp'&&!cmp)||(need==='com'&&!com)){a[t[0]]=null;return}
+      const u0=R();if(DKOK[t[0]]&&u0<(j>=10?.13:.02)){a[t[0]]='dk';return}
+      const p=Math.max(.04,Math.min(.96,BASEP[j]+mood));const u=R();
+      a[t[0]]=u<p?(u<p*.55?5:4):(u<p+(1-p)*.35?3:(u<p+(1-p)*.66?2:1))});
+    TS.push({age,area,ten,rep,cmp,com,cf:['yes','no','dk'][cf],a,w:1});
+  }
+})();
+const TARG={age:AGE_P,area:ASH,ten:TEN_P};
+function rake(list){list.forEach(r=>r.w=1);
+  for(let it=0;it<40;it++){let dev=0;Object.keys(TARG).forEach(d=>{const tot=list.reduce((a,r)=>a+r.w,0);TARG[d].forEach((t,i)=>{const m=list.filter(r=>r[d]===i),sw=m.reduce((a,r)=>a+r.w,0);if(!sw)return;const f=t*tot/sw;dev=Math.max(dev,Math.abs(f-1));m.forEach(r=>r.w*=f)})});if(dev<.0005)break}
+  const sw=list.reduce((a,r)=>a+r.w,0),sw2=list.reduce((a,r)=>a+r.w*r.w,0);return list.length*sw2/(sw*sw)}
+function moe(n,deff,p){p=p==null?.5:p;if(n<2)return 1;const f=(FRAME-n)/(FRAME-1);return 1.96*Math.sqrt((deff||1)*p*(1-p)/n*f)}
+function needed(e){const n0=1.96*1.96*.25/(e*e);return Math.round(n0/(1+(n0-1)/FRAME))}
+function tsm(code,list,weighted){let s=0,b=0,n=0;list.forEach(r=>{const v=r.a[code];if(typeof v!=='number')return;const w=weighted?r.w:1;b+=w;n++;if(v>=4)s+=w});return{p:b?s/b:0,n}}
+function corr(code,list){const x=[],y=[];list.forEach(r=>{const a=r.a[code],o=r.a.TP01;if(typeof a==='number'&&typeof o==='number'){x.push(a);y.push(o)}});const n=x.length;if(n<30)return{r:0,n};
+  const mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let c=0,vx=0,vy=0;for(let i=0;i<n;i++){c+=(x[i]-mx)*(y[i]-my);vx+=(x[i]-mx)**2;vy+=(y[i]-my)**2}return{r:c/Math.sqrt(vx*vy),n}}
+let DEFF=rake(TS);
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=x=>Math.round(x*100)+'%';
+const nf=n=>n.toLocaleString('en-GB');
+const LBL={};BOOK.forEach(b=>LBL[b[0]]=b[1]);
+const sat=l=>l.length?l.filter(r=>r.score>=4).length/l.length:0;
+const LOW=30;
+const dstr=d=>new Date(Date.UTC(2027,9,1+d)).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+function hl(r){const t=r.text;if(!t)return'<span class="mut">Score only, no comment</span>';
+  const m=r.marks.filter(x=>r.hz.length||r.th.length).slice().sort((a,b)=>a[0]-b[0]);let o='',p=0;
+  m.forEach(([a,b])=>{if(b<=p)return;a=Math.max(a,p);o+=esc(t.slice(p,a))+'<mark>'+esc(t.slice(a,b))+'</mark>';p=b});return o+esc(t.slice(p))}
+const tags=r=>r.hz.map(h=>`<span class="tag hz">Hazard: ${h}</span>`).join(' ')+' '+r.th.map(k=>`<span class="tag${k==='good'?' good':''}">${LBL[k]}</span>`).join(' ')+(r.text&&!r.th.length?`<span class="tag">${r.hz.length?'Case raised':'No theme matched: a person reads it'}</span>`:'');
+const item=r=>`<div class="li" data-id="${r.id}"><span class="sc ${r.score<=2?'lo':r.score>=4?'hi':''}">${r.score}/5</span> <b>${r.sv}</b> <span class="mut small">${r.area} · ${r.ch} · ${dstr(r.day)}${r.own?' · yours':''}</span><div>${hl(r)}</div><div>${tags(r)}</div></div>`;
+
+/* ---------- urgent cases and the human read ---------- */
+const CASES=[];
+function mkCase(r,by){const found=r.found&&r.found.length?r.found:[{type:by||'Raised by a person',lvl:'soon',why:'a person read it and raised it',words:''}];
+  const c={r,sg:found.some(h=>h.type==='Safeguarding'),haz:[...new Set(found.map(h=>h.type))].join(', '),now:found.some(h=>h.lvl==='now'),found,step:0,log:[]};CASES.push(c);return c}
+TX.filter(r=>r.hz.length).forEach(r=>{const c=mkCase(r);if(!r.hero&&r.day<82){c.step=3}});
+const why=c=>c.found.map(h=>h.words?`${h.why} ("${h.words}")`:h.why).join('; ')+(c.found.some(h=>h.vuln)?'; a child or vulnerable person is mentioned':'');
+const rule=c=>c.sg?'Safeguarding lead today. No automatic case message is sent to the home. If life is at risk, call 999.':c.now?"Treat as a possible emergency: officer calls now. Awaab's Law: emergency hazards made safe within 24 hours.":"Officer triages today. Awaab's Law: significant hazard investigated within 10 working days; 24 hours if it is an emergency.";
+const openCases=()=>CASES.filter(c=>c.step<3);
+/* every reply the automatic read does not flag is read by a person: any comment, and any score of 1 or 2 */
+const needsRead=r=>!r.hz.length&&(r.text||r.score<=2);
+TX.forEach(r=>{r.read=needsRead(r)&&r.day<87});
+const toRead=()=>TX.filter(r=>needsRead(r)&&!r.read).sort((a,b)=>(b.own?1:0)-(a.own?1:0)||a.score-b.score);
+function rulesCheck(){const bad1=TSM.filter(t=>!DKOK[t[0]]).reduce((n,t)=>n+TS.filter(r=>r.a[t[0]]==='dk').length,0);
+  const bad2=TS.filter(r=>(!r.rep&&!r.own&&(r.a.TP02!=null||r.a.TP03!=null))||(!r.cmp&&!r.own&&r.a.TP09!=null)||(r.cf!=='yes'&&r.a.TP10!=null)).length;
+  const old=TS.filter(r=>r.age===3).length/TS.length;
+  const L=[[bad1===0,`"Don't know" recorded on TP01 to TP04, TP09 or TP10: ${bad1}. The response scales do not offer it there.`,'Table 2 and paragraph 12'],
+   [bad2===0,`Filtered measures answered by tenants who did not say yes to the filter: ${bad2}. TP10 filter is Yes, No or Don't know.`,'Table 2'],
+   [true,`Repair, ASB and complaint replies used in these figures: 0.`,'Paragraph 8'],
+   [TS.length>=needed(.03),`Responses ${nf(TS.length)} against ${nf(needed(.03))} needed for ±3% at ${nf(FRAME)} households.`,'Table 5, paragraph 44'],
+   [true,`Profile check: 65 and over are ${pc(old)} of responses and ${pc(AGE_P[3])} of households, so weights are applied, the same weights on every measure.`,'Paragraphs 48 to 55']];
+  return `<div class="card" id="rules"><h3>Rules check, run on this wave</h3><ul class="audit">${L.map(x=>`<li class="${x[0]?'ok':'no'}"><span>${x[0]?'✓':'✗'}</span><div>${x[1]} <span class="mut small">Tenant Survey Requirements, ${x[2]}.</span></div></li>`).join('')}</ul></div>`}
+/* ---------- state ---------- */
+const S={tab:'home',sv:'All',area:'All',th:'All',score:'All',n:20,asv:'Repairs',measure:'sat',pick:'Redcar',wt:true,tarea:'All',mode:'tx',txs:0,txsv:'Repairs',txar:'Redcar',txt:'',last:null,q:0,ans:{}};
+const TABS=[['home','Overview'],['feed','Comments'],['areas','Areas'],['tsm','TSM'],['act','Actions'],['try','Try a survey']];
+const opt=(l,v)=>l.map(x=>{const [k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`}).join('');
+const sel=(id,label,l,v)=>`<label class="fld">${label}<select id="${id}">${opt(l,v)}</select></label>`;
+function priorities(){return BOOK.filter(b=>b[0]!=='good').map(([k,l])=>{const m=TX.filter(r=>r.score<=2&&r.th.includes(k));
+  const g={};m.forEach(r=>{const key=r.sv+'|'+r.area;g[key]=(g[key]||0)+1});const top=Object.entries(g).sort((a,b)=>b[1]-a[1])[0];return{k,l,n:m.length,top}}).sort((a,b)=>b.n-a.n)}
+const V={};
+V.home=()=>{const rep=TX.filter(r=>r.sv==='Repairs'),low=TX.filter(r=>r.score<=2),P=priorities().slice(0,5);
+ return `<div class="card"><div class="eyebrow">Sample quarter, Oct to Dec 2027</div><h2>What tenants told you, and what to do first</h2>
+ <div class="kpis four"><div class="kpi"><b>${nf(TX.length)}</b><span>replies after repairs, ASB cases and complaints</span></div>
+ <div class="kpi"><b>${pc(sat(rep))}</b><span>satisfied after a repair (4 or 5 out of 5)</span></div>
+ <div class="kpi"><b>${openCases().length}</b><span>hazard or safeguarding cases still open</span></div>
+ <div class="kpi"><b>${nf(TS.length)}</b><span>TSM survey responses, ${nf(needed(.03))} needed</span></div></div></div>
+ <div class="card"><h3>Fix first: themes in the ${low.length} dissatisfied replies (1 or 2 out of 5)</h3>
+ ${P.map(p=>{const [sv,ar]=p.top?p.top[0].split('|'):['',''];return `<button class="li go" data-k="${p.k}" data-sv="${sv}" data-ar="${ar}"><b>${p.l}: ${p.n} replies</b><div class="mut small">${p.top?`Most in ${sv.toLowerCase()} in ${ar} (${p.top[1]}). Tap to open.`:''}</div></button>`}).join('')}
+ <p class="small mut">One reply can carry more than one theme, so the counts overlap.</p></div>
+ <div class="card"><h3>Published by Beyond Housing: your TSM results ${PUB.year}</h3>
+ <div class="pubg">${TSM.map((t,i)=>`<div><b>${PUB.tp[i].toFixed(1)}%</b><span>${t[0]} ${t[1]}</span></div>`).join('')}</div>
+ <p class="small mut">Real figures from beyondhousing.co.uk, ${nf(PUB.n)} responses from ${nf(PUB.hh)} households, collected by ${PUB.by}. They are not mixed with any sample number in this demo.</p></div>`};
+V.feed=()=>{let l=TX.filter(r=>r.text&&(S.sv==='All'||r.sv===S.sv)&&(S.area==='All'||r.area===S.area)&&(S.score==='All'||(S.score==='low'?r.score<=2:r.score>=4))&&(S.th==='All'||(S.th==='none'?!r.th.length:r.th.includes(S.th)))).slice().reverse();
+ return `<div class="card"><h2>Comments, themed as they arrive</h2><p class="mut small">Each theme comes from words you can see. Matched words are highlighted. Anything unmatched goes to a person.</p>
+ <div class="kpis">${sel('fsv','Service',['All',...SERVICES],S.sv)}${sel('far','Area',['All',...AREAS],S.area)}${sel('fth','Theme',['All',...BOOK.map(b=>[b[0],b[1]]),['none','No theme matched']],S.th)}${sel('fsc','Score',[['All','All'],['low','1 or 2 out of 5'],['hi','4 or 5 out of 5']],S.score)}</div>
+ <div class="row sb"><b id="fcount">${nf(l.length)} comment${l.length===1?'':'s'}</b><button class="btn" id="csv">Download these as CSV</button></div></div>
+ ${l.slice(0,S.n).map(item).join('')||'<div class="card">No comments match these filters.</div>'}${l.length>S.n?`<button class="btn" id="more">Show 20 more</button>`:''}
+ <div class="card"><details><summary>The codebook: every theme and its words</summary>${BOOK.map(b=>`<p class="small"><b>${b[1]}:</b> ${b[2].join(', ')}</p>`).join('')}
+ <p class="small mut">Words straight after "no", "not" or "never" are skipped, as are hazards reported as gone or fixed. Hazard words err on the side of raising a case, and an officer clears false alarms. Your officers agree the words and themes with us, and we check a sample by hand every month.</p></details></div>`};
+const areaList=()=>TX.filter(r=>S.asv==='All'||r.sv===S.asv);
+V.areas=()=>{const all=areaList(),m=S.measure;const val=l=>m==='sat'?sat(l):l.filter(r=>r.th.includes(m)).length/(l.length||1);
+ const rows=AREAS.map(a=>{const l=all.filter(r=>r.area===a);return{a,l,n:l.length,v:val(l)}}).sort((x,y)=>(x.n<LOW)-(y.n<LOW)||(x.n<LOW?y.n-x.n:m==='sat'?x.v-y.v:y.v-x.v));
+ const max=m==='sat'?1:Math.max(.01,...rows.filter(x=>x.n>=LOW).map(x=>x.v));
+ const d=all.filter(r=>r.area===S.pick),low=d.filter(r=>r.score<=2);
+ const th=BOOK.filter(b=>b[0]!=='good').map(([k,l])=>[l,low.filter(r=>r.th.includes(k)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ const months=['October','November','December'].map((nm,i)=>{const l=d.filter(r=>Math.min(2,Math.floor(r.day/30.4))===i);return[nm,l]});
+ const oc=openCases().filter(c=>c.r.area===S.pick&&(S.asv==='All'||c.r.sv===S.asv));
+ return `<div class="card"><h2>Drill down by area and service</h2><div class="seg" id="asv">${['All',...SERVICES].map(s=>`<button class="${S.asv===s?'on':''}" data-v="${s}">${s}</button>`).join('')}</div>
+ ${sel('meas','Show for each area',[['sat','Satisfied (4 or 5 out of 5)'],...BOOK.filter(b=>b[0]!=='good').map(b=>[b[0],'Share of replies mentioning: '+b[1].toLowerCase()])],m)}
+ <p class="small mut">Weakest area first. Under ${LOW} replies we show the count only. Tap an area. Area groupings are samples; your patch list loads from your housing system.</p></div>
+ <div class="two"><div>${rows.map(x=>`<button class="li ar ${x.a===S.pick?'on':''}" data-a="${x.a}"><span class="abar"><b>${x.a}</b><span class="bt"><b style="width:${x.n<LOW?0:x.v/max*100}%"></b></span><span style="text-align:right">${x.n<LOW?`<span class="mut small">${x.n} replies</span>`:`<b>${pc(x.v)}</b> <span class="mut small">of ${x.n}</span>`}</span></span></button>`).join('')}</div>
+ <div class="card" id="detail"><h3>${S.pick}: ${S.asv==='All'?'all services':S.asv.toLowerCase()}</h3>
+ <p>${d.length<LOW?`${d.length} replies, too few for a percentage. ${low.length} scored 1 or 2.`:`${pc(sat(d))} satisfied from ${d.length} replies (margin about ±${Math.round(196*Math.sqrt(sat(d)*(1-sat(d))/d.length))} points). ${low.length} scored 1 or 2.`}</p>
+ <h4>By month</h4>${months.map(([nm,l])=>l.length<LOW?`<div class="br"><div>${nm}</div><div></div><div class="bv mut small">${l.length} replies</div></div>`:`<div class="br"><div>${nm}</div><div class="bt"><b style="width:${sat(l)*100}%"></b></div><div class="bv">${pc(sat(l))}</div></div>`).join('')}
+ <h4>Themes among the dissatisfied</h4>${th.length?th.map(x=>`<div class="br"><div>${x[0]}</div><div class="bt"><b style="width:${x[1]/th[0][1]*100}%;background:#e8833a"></b></div><div class="bv">${x[1]}</div></div>`).join(''):'<p class="mut">None.</p>'}
+ <h4>Open cases here: ${oc.length}</h4><h4>Latest low-score comments</h4>${low.filter(r=>r.text).slice(-4).reverse().map(item).join('')||'<p class="mut">None.</p>'}</div></div>`};
+V.tsm=()=>{const list=S.tarea==='All'?TS:TS.filter(r=>r.area===AREAS.indexOf(S.tarea));const e=moe(list.length,S.wt?DEFF:1);
+ const dr=TSM.slice(1).map(t=>({t,...corr(t[0],TS)})).sort((a,b)=>b.r-a.r).slice(0,5);
+ return `<div class="card"><div class="eyebrow">Sample perception wave, 2027/28 (illustrative)</div><h2>TSM perception measures TP01 to TP12</h2>
+ <div class="kpis four"><div class="kpi"><b>${nf(TS.length)}</b><span>responses</span></div><div class="kpi"><b>${nf(needed(.03))}</b><span>needed for ±3% at ${nf(FRAME)} households</span></div>
+ <div class="kpi"><b>±${(moe(TS.length,DEFF)*100).toFixed(1)}</b><span>margin on TP01 after weighting (95%)</span></div><div class="kpi"><b>${DEFF.toFixed(2)}</b><span>design effect from weighting by age, area, tenure</span></div></div></div>
+ <div class="card"><div class="kpis">${sel('tar','Area',['All',...AREAS],S.tarea)}${sel('wt','Figures',[['1','Weighted to the household profile'],['0','Unweighted']],S.wt?'1':'0')}</div>
+ <p class="small mut">${S.tarea==='All'?'All households.':`${S.tarea}: ${list.length} responses, margin about ±${(e*100).toFixed(0)} points. Use for direction, not ranking.`} Satisfied means the top two answers. "Not applicable or don't know" is offered only on TP05 to TP08, TP11 and TP12, and is left out of the base there.</p>
+ ${TSM.map(t=>{const x=tsm(t[0],list,S.wt);const who={rep:'Asked only if a repair in the last 12 months',cmp:'Asked only if a complaint in the last 12 months',com:'Asked only if the home has communal areas'}[t[3]]||'';
+   return `<div class="tsm"><span class="c">${t[0]}</span><span>${t[1]}<small>${who}</small></span><span class="bt"><b style="display:block;height:100%;width:${x.n<LOW?0:x.p*100}%"></b></span><span class="v">${x.n<LOW?'n/a':(x.p*100).toFixed(1)+'%'}<small>base ${x.n}</small></span></div>`}).join('')}
+ <button class="btn pri" id="appr">Download the summary of survey approach (draft)</button></div>
+ ${rulesCheck()}
+ <div class="card"><h3>Kept out of these scores: ${nf(TX.length)} repair, ASB and complaint replies</h3><p class="small">The Regulator's Tenant Survey Requirements say providers must not use any data from transactional surveys to calculate TSMs. The two are stored apart, and only the perception wave feeds this page.</p></div>
+ <div class="card"><h3>What moves with overall satisfaction (TP01)</h3>${dr.map(d=>`<div class="br"><div>${d.t[0]} ${d.t[1]}</div><div class="bt"><b style="width:${Math.max(0,d.r)/dr[0].r*100}%"></b></div><div class="bv">r = ${d.r.toFixed(2)}</div></div>`).join('')}<p class="small mut">Correlation in the sample wave. It shows what rises and falls together, not proof of cause.</p></div>`};
+V.act=()=>{const o=openCases().slice().sort((a,b)=>(b.r.own?4:b.r.hero?3:b.sg?2:b.now?1:0)-(a.r.own?4:a.r.hero?3:a.sg?2:a.now?1:0)||b.r.day-a.r.day),done=CASES.length-o.length,q=toRead();
+ const card=c=>{const r=c.r,i=CASES.indexOf(c);const steps=c.sg?['Referred to safeguarding lead','Safe contact made','Closed']:['Officer contact logged','Tenant update recorded','Closed'];
+  const btn=c.sg?['Refer to safeguarding lead','Log safe contact','Close with outcome']:['Log officer call','Record tenant update','Close with outcome'];
+  return `<div class="card case" id="case-${r.id}"><div class="row sb"><b>${c.haz}: ${r.hero?'the Redcar home from the story':r.area}</b><span class="mut small">${r.id} · ${r.sv} · ${dstr(r.day)}</span></div>
+  ${r.hero&&!c.step?'<p class="small"><b>The case from the story, as it stood when the reply arrived. Work it through yourself.</b></p>':''}<p>"${hl(r)}"</p><p class="small"><b>Why it was raised:</b> ${esc(why(c))}.</p><p class="small">${rule(c)}</p><div class="steps3">${steps.map((s,k)=>`<span class="${c.step>k?'d':''}">${k+1}. ${s}</span>`).join('')}</div>
+  ${c.step===1&&!c.sg?`<div class="sms">Draft text to the tenant: "Thank you for telling us. An officer has your report and will confirm a visit. If it gets worse or feels unsafe, call us straight away."</div>`:''}
+  ${c.step===2?`<label class="fld">Outcome<select id="out${i}">${opt([['','Choose an outcome'],'Work booked','Work completed and checked','No hazard found, written summary sent','False alarm'],'')}</select></label>`:''}
+  ${c.step<3?`<button class="btn pri step" data-i="${i}">${btn[c.step]}</button>`:'<span class="tag good">Closed</span>'}</div>`};
+ return `<div class="card"><h2>Actions: replies that cannot wait for a report</h2><p>${o.length} open, ${done} closed in the sample quarter. The automatic read raises cases the moment a reply arrives. It will not catch every way of putting things, so a person reads all the others the same working day.</p></div>
+ <div class="card" id="queue"><h3>To be read by a person today: ${q.length}</h3>${q.slice(0,8).map(r=>`<div class="li"><span class="sc ${r.score<=2?'lo':''}">${r.score}/5</span> <b>${r.sv}</b> <span class="mut small">${r.area}${r.own?' · yours':''}</span><div>${r.text?esc(r.text):'<span class="mut">Score only: call to ask why</span>'}</div><button class="btn rd" data-id="${r.id}">Read, nothing urgent</button> <button class="btn raise" data-id="${r.id}">Raise a case</button></div>`).join('')||'<p class="mut">All read.</p>'}${q.length>8?`<p class="small mut">${q.length-8} more below these.</p>`:''}</div>
+ ${o.map(card).join('')||'<div class="card">No open cases.</div>'}`};
+const SC5=['Very dissatisfied','Fairly dissatisfied','Neither','Fairly satisfied','Very satisfied'];
+function tsmQs(){const q=[];const a=S.ans;TSM.forEach(t=>{if(t[3]){const f={rep:'Has Beyond Housing carried out a repair to your home in the last 12 months?',cmp:'Have you made a complaint to Beyond Housing in the last 12 months?',com:'Do you live in a building with communal areas that Beyond Housing is responsible for?'}[t[3]];
+   const id='f_'+t[3];if(!q.some(x=>x.id===id))q.push({id,f:1,text:f});if(a[id]!=='yes')return}q.push({id:t[0],t,text:t[2]})});return q}
+V.try=()=>{const modes=`<div class="seg" id="mode"><button class="${S.mode==='tx'?'on':''}" data-v="tx">Text after a service</button><button class="${S.mode==='tsm'?'on':''}" data-v="tsm">TSM survey</button></div>`;
+ if(S.mode==='tx'){const r=S.last;
+  return `<div class="card"><h2>Answer as a tenant</h2>${modes}</div><div class="two"><div class="card">
+  <div class="kpis">${sel('txsv','Service just used',SERVICES,S.txsv)}${sel('txar','Area',AREAS,S.txar)}</div>
+  <div class="sms">Beyond Housing: how happy were you with your ${S.txsv==='Repairs'?'recent repair':S.txsv==='Complaints'?'complaint handling':'anti-social behaviour case'}? Reply 1 (very unhappy) to 5 (very happy), and tell us why.</div>
+  <div class="scores">${[1,2,3,4,5].map(n=>`<button class="${S.txs===n?'on':''}" data-s="${n}" aria-label="Score ${n}">${n}</button>`).join('')}</div>
+  <textarea id="txt" maxlength="400" placeholder="Try: There is black mould in the bedroom and nobody has called">${esc(S.txt)}</textarea>
+  <button class="btn pri" id="send" ${S.txs?'':'disabled'}>Send reply</button>${S.txs?'':'<p class="small mut">Choose a score to send.</p>'}</div>
+  <div class="card" id="result"><h3>What the system does with it</h3>${r?`${item(r)}
+   <ol class="steps"><li>Stored as a ${r.sv.toLowerCase()} reply for ${r.area}. It now counts on the Overview and Areas pages.</li>
+   <li>${r.hz.length?`The automatic read raised a case. Why: ${esc(why(CASES.find(c=>c.r===r)))}. ${rule(CASES.find(c=>c.r===r))}`:(needsRead(r)?'The automatic read found no hazard. It can miss things, so this reply is now in the queue a person reads the same working day (Actions page).':'A top score with no comment: nothing to read.')}</li>
+   <li>${r.score<=2?'The tenant is told how to make a formal complaint. A survey reply is not itself logged as a complaint (Complaint Handling Code 1.6).':'No complaint information needed.'}</li>
+   <li>It is not used in any TSM score.</li></ol>${autoText(r)}`:'<p class="mut">Send a reply to see it themed, routed and counted.</p>'}</div></div>`}
+ const qs=tsmQs(),q=qs[S.q];
+ if(!q){const ok=TSM.filter(t=>typeof S.ans[t[0]]==='number').length;
+  return `<div class="card"><h2>Answer as a tenant</h2>${modes}<h3>Response added to the sample wave</h3><p>${ok} of 12 measures count from your answers. Skipped or filtered questions leave that measure's base unchanged. The wave now holds ${nf(TS.length)} responses.</p><button class="btn" id="again">Start again</button></div>`}
+ const opts=q.f?[['yes','Yes'],['no','No'],...(q.id==='f_com'?[['dk',"Don't know"]]:[])]:[...(q.t[0]==='TP08'?['Strongly agree','Agree','Neither agree nor disagree','Disagree','Strongly disagree']:['Very satisfied','Fairly satisfied','Neither satisfied nor dissatisfied','Fairly dissatisfied','Very dissatisfied']).map((l,i)=>[String(5-i),l]),...(DKOK[q.t[0]]?[['dk',"Not applicable or don't know"]]:[])];
+ return `<div class="card" style="max-width:560px;margin:0 auto 14px"><h2>Answer as a tenant</h2>${modes}<div class="qsec">${q.f?'Filter question':q.t[0]} · ${S.q+1} of ${qs.length}</div><div class="qhead">${esc(q.text)}</div><div class="opts">${opts.map(([v,l])=>`<button class="opt ans" data-v="${v}">${l}</button>`).join('')}</div>${S.q?'<button class="btn" id="qback">Back</button>':''}<p class="small mut">Wording to be checked against the current Tenant Survey Requirements at set-up. Area and age come from your records, with consent, not from extra questions.</p></div>`};
+
+function autoText(r){const f=r.found||[];let m=[];
+  if(f.some(h=>h.type==='Safeguarding'))m.push('If you or someone at home is in danger now, call 999. Samaritans are there day and night on 116 123.');
+  if(f.some(h=>h.why==='gas and a leak or smell'||h.why==='carbon monoxide'))m.push('If you smell gas or a carbon monoxide alarm sounds, leave the home and call the gas emergency line on 0800 111 999.');
+  if(!m.length&&(r.score<=2||r.hz.length))m.push('Thank you. If anything is unsafe right now, please call our emergency repairs line.');
+  if((r.text||r.score<=2)&&!f.some(h=>h.type==='Safeguarding'))m.push('If anyone is in danger, call 999. Samaritans are there day and night on 116 123.');
+  if(r.score<=2&&!f.some(h=>h.type==='Safeguarding'))m.push('To make a formal complaint, reply COMPLAINT or call us, and we will explain the steps.');
+  return m.length?`<p class="small mut">Automatic reply to the tenant:</p><div class="sms">${m.join(' ')}</div>`:''}
+/* ---------- render ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+function render(){
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l}${k==='act'?` (${openCases().length})`:''}</button>`).join('');
+  $('#view').innerHTML=V[S.tab]();wire()}
+function go(t){S.tab=t;S.n=20;render();window.scrollTo(0,0)}
+const into=sel=>{if(innerWidth<=860){const e=$(sel);if(e)e.scrollIntoView({block:'start'})}};
+const on=(s,ev,fn)=>$$(s).forEach(e=>e.addEventListener(ev,()=>fn(e)));
+function csvCell(v){let s=String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloaded '+name)}
+function filtered(){return TX.filter(r=>r.text&&(S.sv==='All'||r.sv===S.sv)&&(S.area==='All'||r.area===S.area)&&(S.score==='All'||(S.score==='low'?r.score<=2:r.score>=4))&&(S.th==='All'||(S.th==='none'?!r.th.length:r.th.includes(S.th)))).slice().reverse()}
+function approach(){return ['SUMMARY OF SURVEY APPROACH (DRAFT, ILLUSTRATIVE SAMPLE WAVE)','Beyond Housing, tenant perception survey, 2027/28','',
+ `Achieved sample: ${TS.length} responses. Required for +/-3% at ${FRAME} households: ${needed(.03)}.`,
+ 'Timing: two waves, September to December and January to February.',
+ 'Collection methods: online (text and email invitation) and telephone.',
+ 'Sample method: quota by age, area and tenure sub-type, drawn at random within quota.',
+ `Weighting: applied because the achieved sample differs from the household profile (age) in a way that would affect scores; raked to age, area and tenure, the same weights on every measure. Design effect ${DEFF.toFixed(2)}. Weighted margin on TP01 +/-${(moe(TS.length,DEFF)*100).toFixed(1)} points.`,
+ 'Representativeness: achieved profile compared with households by age, area and tenure before and after weighting.',
+ 'Incentives: none. Exclusions: none.','Transactional survey data: not used in any TSM.','',
+ 'Questionnaire:',...TSM.map(t=>t[0]+' '+t[2]),'','Sample figures (illustrative, not Beyond Housing results):',...TSM.map(t=>{const x=tsm(t[0],TS,true);return `${t[0]} ${(x.p*100).toFixed(1)}% (base ${x.n})`})].join('\r\n')}
+function wire(){
+  on('#tabs button','click',b=>go(b.dataset.t));
+  on('button.go','click',b=>{S.th=b.dataset.k;S.sv=b.dataset.sv||'All';S.area=b.dataset.ar||'All';S.score='low';go('feed')});
+  const bind=(id,key,fn)=>{const e=$('#'+id);if(e)e.addEventListener('change',()=>{S[key]=fn?fn(e.value):e.value;S.n=20;render()})};
+  bind('fsv','sv');bind('far','area');bind('fth','th');bind('fsc','score');bind('meas','measure');bind('tar','tarea');bind('wt','wt',v=>v==='1');bind('txsv','txsv');bind('txar','txar');
+  on('#more','click',()=>{S.n+=20;render()});
+  on('#csv','click',()=>{const l=filtered();download('beyond-housing-sample-comments.csv','\ufeff'+[['ILLUSTRATIVE SAMPLE DATA'],['Reference','Date','Service','Area','Channel','Score 1-5','Comment','Themes','Hazard check'],...l.map(r=>[r.id,dstr(r.day),r.sv,r.area,r.ch,r.score,r.text,r.th.map(k=>LBL[k]).join('; '),r.hz.join('; ')])].map(x=>x.map(csvCell).join(',')).join('\r\n'),'text/csv')});
+  on('#asv button','click',b=>{S.asv=b.dataset.v;render()});
+  on('button.ar','click',b=>{S.pick=b.dataset.a;render();into('#detail')});
+  on('#appr','click',()=>download('beyond-housing-survey-approach-draft.txt',approach(),'text/plain'));
+  on('button.step','click',b=>{const c=CASES[+b.dataset.i];if(c.step===2){const o=$('#out'+b.dataset.i).value;if(!o){toast('Choose an outcome before closing');return}c.outcome=o}
+    c.step++;const y=window.scrollY;render();window.scrollTo(0,y);toast(c.step===3?'Case '+c.r.id+' closed: '+c.outcome:'Logged on case '+c.r.id)});
+  on('button.rd','click',b=>{TX.find(r=>r.id===b.dataset.id).read=true;const y=window.scrollY;render();window.scrollTo(0,y)});
+  on('button.raise','click',b=>{const r=TX.find(x=>x.id===b.dataset.id);r.read=true;mkCase(r);const y=window.scrollY;render();window.scrollTo(0,y);toast('Case raised for '+r.id)});
+  on('#mode button','click',b=>{S.mode=b.dataset.v;render()});
+  on('.scores button','click',b=>{S.txs=+b.dataset.s;S.txt=$('#txt').value;render()});
+  const t=$('#txt');if(t)t.addEventListener('input',()=>S.txt=t.value);
+  on('#send','click',()=>{const text=S.txt.trim();const r={id:'Y'+(TX.filter(x=>x.own).length+1),sv:S.txsv,area:S.txar,score:S.txs,text,day:91,ch:'Text',own:true};Object.assign(r,themesFor(text,r.score));r.read=false;TX.push(r);if(r.hz.length)mkCase(r);S.last=r;S.txt='';S.txs=0;render();into('#result');toast(r.hz.length?'Case opened.':'Reply received.')});
+  on('button.ans','click',b=>{const q=tsmQs()[S.q];S.ans[q.id]=q.f||b.dataset.v==='dk'?b.dataset.v:+b.dataset.v;S.q++;
+    if(!tsmQs()[S.q]){const a={};TSM.forEach(t=>{const need=t[3];a[t[0]]=need&&S.ans['f_'+need]!=='yes'?null:S.ans[t[0]]});const ar=AREAS.indexOf(S.txar);TS.push({age:2,area:ar,ten:0,cf:S.ans.f_com,a,w:1,own:true});DEFF=rake(TS);toast('Added to the sample wave')}render()});
+  on('#qback','click',()=>{S.q--;render()});
+  on('#again','click',()=>{S.q=0;S.ans={};render()});
+}
+
+/* ---------- opening story ---------- */
+/* ---------- opening scene: one home, one reply, followed to the fix, then the seven areas ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ease=t=>{t=clamp(t,0,1);return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}, seg=(t,a,b)=>ease((t-a)/(b-a));
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function box(c,x,y,w,h,r,fill,stroke,lw){rr(c,x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.5;c.stroke()}}
+const font=(c,px,wt)=>c.font=`${wt||400} ${px}px system-ui,-apple-system,"Segoe UI",sans-serif`;
+function wrap(c,text,maxW){const out=[];let cur='';text.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(cur&&c.measureText(t).width>maxW){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur);return out}
+function para(c,text,x,y,maxW,px,wt,col,lh){font(c,px,wt);c.fillStyle=col;const l=wrap(c,text,maxW);l.forEach((s,i)=>c.fillText(s,x,y+i*(lh||px*1.35)));return l.length*(lh||px*1.35)}
+function person(c,x,y,s,shirt,o){o=o||{};c.save();c.translate(x,y);c.scale(s,s);c.lineCap='round';
+  const step=o.walk?Math.sin(o.walk*9)*7:0;c.strokeStyle='#2c3e57';c.lineWidth=8;c.beginPath();
+  if(o.sit){c.moveTo(-4,-18);c.lineTo(12,-16);c.lineTo(14,0);c.moveTo(4,-18);c.lineTo(20,-16);c.lineTo(22,0)}else{c.moveTo(-5,-22);c.lineTo(-6+step,0);c.moveTo(5,-22);c.lineTo(6-step,0)}c.stroke();
+  box(c,-12,-52,24,34,10,shirt);if(o.vest){c.fillStyle='#f6c700';c.fillRect(-12,-44,7,24);c.fillRect(5,-44,7,24)}
+  c.fillStyle='#e9b48d';c.beginPath();c.arc(0,-64,11,0,7);c.fill();c.fillStyle=o.hair||'#4a3426';c.beginPath();c.arc(0,-67,11.5,Math.PI,0);c.fill();
+  c.strokeStyle=shirt;c.lineWidth=7;c.beginPath();c.moveTo(8,-44);c.lineTo(20,o.up?-58:-34);c.stroke();
+  if(o.phone){box(c,17,-46,9,15,2,'#16202c');c.fillStyle='#8fd0ff';c.fillRect(18.5,-44,6,10)}
+  c.fillStyle='#16202c';c.beginPath();c.arc(4,-65,1.4,0,7);c.fill();c.strokeStyle='#16202c';c.lineWidth=1.3;c.beginPath();
+  if(o.sad){c.arc(5,-56,4,Math.PI*1.2,Math.PI*1.8)}else{c.arc(5,-61,4,Math.PI*.2,Math.PI*.8)}c.stroke();c.restore()}
+/* the home, drawn in a 400 x 360 box. st: mould 0..1, leak, fixed 0..1, officer {x,y,walk,up}, van 0..1, sad */
+function home(c,R,st,now){const k=Math.min(R.w/400,R.h/350),ox=R.x+(R.w-400*k)/2,oy=R.y+(R.h-350*k)/2+Math.max(0,(R.h-350*k)/2)*.5;
+  c.save();c.translate(ox,oy);c.scale(k,k);
+  c.fillStyle='#a9cf95';c.fillRect(-600,318,1600,40);c.fillStyle='#8a9aaa';c.fillRect(-600,340,1600,12);
+  c.fillStyle='#33567d';c.beginPath();c.moveTo(52,108);c.lineTo(222,20);c.lineTo(392,108);c.closePath();c.fill();c.fillStyle='#9c5b45';c.fillRect(318,38,20,44);
+  box(c,72,106,300,214,3,'#f1e4cf','#7a5c48',4);
+  /* rooms */
+  c.fillStyle='#dcebf2';c.fillRect(76,110,170,102);c.strokeStyle='#c3d8e2';c.lineWidth=1;for(let x=76;x<=246;x+=17){c.beginPath();c.moveTo(x,110);c.lineTo(x,212);c.stroke()}for(let y=127;y<212;y+=17){c.beginPath();c.moveTo(76,y);c.lineTo(246,y);c.stroke()}
+  c.fillStyle='#f3dfe0';c.fillRect(250,110,118,102);c.fillStyle='#f6ead1';c.fillRect(76,220,292,96);
+  c.fillStyle='#7a5c48';c.fillRect(72,212,300,8);c.fillRect(245,108,6,104);
+  box(c,286,150,48,36,2,'#bfe0fb','#7a5c48',3);box(c,270,190,76,20,5,'#c77b86');box(c,276,183,26,12,5,'#fff');
+  /* bath and basin */
+  box(c,82,182,78,28,12,'#fff','#8aa0b8',2);box(c,208,176,26,10,4,'#fff','#8aa0b8',2);c.fillStyle='#8aa0b8';c.fillRect(219,186,4,26);
+  /* extractor fan and the pipe behind it */
+  c.strokeStyle='#b87333';c.lineWidth=6;c.beginPath();c.moveTo(178,110);c.lineTo(178,140);c.stroke();
+  box(c,164,134,30,30,5,'#fff','#5c6b7b',2.5);c.save();c.translate(179,149);c.rotate(now/300);c.strokeStyle='#5c6b7b';c.lineWidth=3;for(let i=0;i<3;i++){c.rotate(2.09);c.beginPath();c.moveTo(0,0);c.lineTo(10,3);c.stroke()}c.restore();
+  if(st.leak&&st.fixed<.35){for(let i=0;i<4;i++){const p=((now/700)+i/4)%1;c.fillStyle='#2a7de1';c.beginPath();c.arc(178+(i%2)*5-2,166+p*p*44,2.8,0,7);c.fill()}c.fillStyle='rgba(42,125,225,.45)';rr(c,164,206,34,6,3);c.fill()}
+  if(st.fixed>=.35){box(c,171,122,14,11,3,'#11a37f')}
+  const m=st.mould*(1-seg(st.fixed,.45,1));
+  if(m>0){[[146,136,11],[200,132,9],[206,150,13],[156,166,8],[196,170,10],[140,120,7],[214,124,6],[150,152,6],[210,168,5]].forEach(([x,y,r],i)=>{const g=clamp(m*9-i*.7,0,1);if(!g)return;c.fillStyle='rgba(47,75,51,.8)';c.beginPath();c.arc(x,y,r*g,0,7);c.fill();for(let j=0;j<5;j++){c.beginPath();c.arc(x+Math.cos(j*1.7+i)*r*g*1.2,y+Math.sin(j*2.3+i)*r*g*1.2,r*g*.32,0,7);c.fill()}})}
+  /* living room: sofa, lamp, door */
+  box(c,92,276,96,26,9,'#4d7ea8');box(c,88,258,18,44,7,'#3f6b91');box(c,174,258,18,44,7,'#3f6b91');
+  person(c,128,312,.92,'#e8833a',{sit:1,phone:st.phone,sad:st.sad,hair:'#2b2b2b'});
+  c.strokeStyle='#5c6b7b';c.lineWidth=3;c.beginPath();c.moveTo(228,316);c.lineTo(228,250);c.stroke();c.fillStyle='#ffd27a';c.beginPath();c.moveTo(216,252);c.lineTo(240,252);c.lineTo(234,236);c.lineTo(222,236);c.fill();
+  box(c,310,240,40,78,3,'#8a4b32');c.fillStyle='#ffd27a';c.beginPath();c.arc(342,280,3,0,7);c.fill();
+  if(st.van!=null){const vx=-170+st.van*175;c.save();c.translate(vx,0);box(c,-18,272,86,44,7,'#fff','#33567d',3);box(c,68,288,28,28,7,'#fff','#33567d',3);c.fillStyle='#bfe0fb';c.fillRect(72,292,18,11);
+    c.fillStyle='#11a37f';c.fillRect(-14,292,78,8);font(c,11,800);c.fillStyle='#33567d';c.textAlign='center';c.fillText('REPAIRS',24,286);c.textAlign='left';
+    [2,76].forEach(x=>{c.fillStyle='#16202c';c.beginPath();c.arc(x,318,11,0,7);c.fill();c.fillStyle='#c3ccd6';c.beginPath();c.arc(x,318,4,0,7);c.fill()});c.restore()}
+  if(st.officer){const o=st.officer;person(c,o.x,o.y,.95,'#2f5d46',{walk:o.walk,up:o.up,vest:1,hair:'#8a5a2b'});if(o.up){c.save();c.translate(o.x+22,o.y-58);c.rotate(Math.sin(now/120)*.5);c.strokeStyle='#33414f';c.lineWidth=4;c.beginPath();c.moveTo(0,10);c.lineTo(0,-8);c.stroke();c.beginPath();c.arc(0,-11,5,.8,5.5);c.stroke();c.restore()}}
+  c.restore();return{k,pt:(x,y)=>[ox+x*k,oy+y*k]}}
+function badge(c,cx,y,text,col,px){font(c,px,800);const w=c.measureText(text).width+px*1.6;box(c,cx-w/2,y,w,px*2,px*.5,col);c.fillStyle='#fff';c.textAlign='center';c.fillText(text,cx,y+px*1.36);c.textAlign='left'}
+function card(c,B,px,title,col){box(c,B.x,B.y,B.w,B.h,16,'#fff',col||'#d5dee8',col?3:1.5);font(c,px*.8,800);c.fillStyle=col||'#5c6b7b';c.fillText(title,B.x+px,B.y+px*1.6);return B.y+px*3}
+function handset(c,B,px){box(c,B.x,B.y,B.w,B.h,26,'#16202c');box(c,B.x+7,B.y+7,B.w-14,B.h-14,20,'#fff');font(c,px*.82,800);c.fillStyle='#33567d';c.textAlign='center';c.fillText('Beyond Housing',B.x+B.w/2,B.y+7+px*1.5);c.textAlign='left';c.fillStyle='#e1e6ec';c.fillRect(B.x+16,B.y+px*2.4,B.w-32,1.5);return B.y+px*3.2}
+function bubble(c,x,y,w,text,px,mine,marks,hlA){font(c,px,500);const l=wrap(c,text||' ',w-px*1.4),h=l.length*px*1.35+px*.9;box(c,x,y,w,h,px*.8,mine?'#cfe3ff':'#eef1f5');
+  l.forEach((s,i)=>{const ty=y+px*1.35+i*px*1.35;(marks||[]).forEach(m=>{const j=s.indexOf(m);if(j>=0&&hlA>0){c.fillStyle=`rgba(255,207,77,${hlA})`;c.fillRect(x+px*.7+c.measureText(s.slice(0,j)).width,ty-px*.95,c.measureText(m).width,px*1.25)}});c.fillStyle='#16202c';c.fillText(s,x+px*.7,ty)});return h}
+const ASKT='How happy were you with your bathroom repair? Reply 1 to 5 and tell us why.';
+const REPLYT='2. The mould in the bathroom is back and nobody has called me.';
+const AREAXY=[[.36,.17],[.13,.28],[.24,.48],[.62,.29],[.69,.49],[.76,.68],[.82,.87]];
+const AREASIDE=['r','b','b','r','l','l','l'];
+function areaShares(){return AREAS.map(a=>{const l=TX.filter(r=>!r.own&&r.sv==='Repairs'&&r.area===a);return l.filter(r=>r.th.includes('damp')).length/l.length})}
+const DUR=[2.6,2.4,3.6,3,4.6,3,3];
+function drawStep(c,W,H,i,t,now){
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#cfe6fb');g.addColorStop(1,'#eef5f0');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const land=W>H*1.12;
+  const A=land?{x:W*.01,y:H*.03,w:W*.57,h:H*.94}:{x:0,y:0,w:W,h:H*(H<430?.5:.54)};
+  const B=land?{x:W*.59,y:H*.06,w:W*.39,h:H*.88}:{x:W*.035,y:A.h+H*.015,w:W*.93,h:H-A.h-H*.03};
+  const px=clamp(Math.min(B.w/21,B.h/13),10.5,26);
+  if(B.h>px*17){B.y+=(B.h-px*17)/2;B.h=px*17}
+  if(i<5){
+    const st={mould:0,leak:false,fixed:0,phone:i>=1,sad:false};
+    if(i===0){st.leak=t>.9;}
+    if(i===1){st.leak=true;st.mould=seg(t,0,2.4)*.25}
+    if(i===2){st.leak=true;st.mould=.25+seg(t,0,3)*.75;st.sad=true}
+    if(i===3){st.leak=true;st.mould=1;st.sad=true;st.van=seg(t,.6,2.8)}
+    if(i===4){st.leak=true;st.mould=1;st.van=1;st.fixed=clamp((t-2.2)/2.2,0,1);st.sad=st.fixed<1;
+      const a=seg(t,0,1.1),b=seg(t,1.1,2.1);st.officer=t<1.1?{x:40+a*290,y:316,walk:t}:t<2.1?{x:330-b*180,y:316-b*104,walk:t}:{x:150,y:212,up:st.fixed<1}}
+    const h=home(c,A,st,now),mid=h.pt(222,0)[0],top=Math.max(A.y+4,h.pt(0,0)[1]-4),bp=clamp(15*h.k,11,19);
+    const flag=i<2?['Repair: completed','#11a37f']:i===2?['Tenant: the mould is back','#d64545']:i===3?['Case open: damp and mould','#d64545']:t>=4.65?['Leak fixed, tenant told','#11a37f']:['Officer on site','#b86a00'];
+    badge(c,mid,top,flag[0],flag[1],bp);
+    font(c,bp*.82,700);c.fillStyle='#1b3a5f';c.textAlign='center';c.fillText('Sample home, Redcar',mid,Math.min(h.pt(0,336)[1],A.y+A.h-3));c.textAlign='left';
+    if(i===0){const y=card(c,B,px,'REPAIR RECORD');para(c,'Extractor fan and mould treatment',B.x+px,y,B.w-2*px,px*1.1,800,'#16202c');
+      let yy=y+px*3.4;yy+=para(c,'Status: completed',B.x+px,yy,B.w-2*px,px,600,'#0b7a5d')+px*.6;
+      c.globalAlpha=seg(t,1.2,2);para(c,'Nobody has asked whether it worked.',B.x+px,yy,B.w-2*px,px,500,'#5c6b7b');c.globalAlpha=1}
+    if(i===1){const y=handset(c,B,px);const a=seg(t,.5,1.3);c.globalAlpha=a;bubble(c,B.x+px,y+(1-a)*40,B.w-2.6*px,ASKT,px,false);c.globalAlpha=1;
+      const f=seg(t,0,.9);if(f<1){const [sx,sy]=h.pt(150,275),ex=B.x+B.w/2,ey=B.y+B.h/2,x=ex+(sx-ex)*(1-f),yy=ey+(sy-ey)*(1-f)-Math.sin(f*Math.PI)*60;box(c,x-14,yy-10,28,20,6,'#2a7de1')}}
+    if(i===2){const y=handset(c,B,px),typed=REPLYT.slice(0,Math.round(REPLYT.length*clamp((t-.3)/1.7,0,1))),w=B.w-3.4*px;
+      let yy=y+4;yy+=bubble(c,B.x+B.w-px-w,yy,w,typed,px,true,['mould','is back','nobody has called','nobody has','called'],seg(t,2.1,2.5))+px*.7;
+      let tx=B.x+px,ty=yy;[['Hazard: damp and mould','#d64545'],['Not fixed','#41556b'],['Keeping me informed','#41556b']].forEach((tg,j)=>{font(c,px*.82,700);const tw=c.measureText(tg[0]).width+px;
+        if(tx+tw>B.x+B.w-px*.6){tx=B.x+px;ty+=px*1.8}const x=tx;tx+=tw+px*.4;const al=seg(t,2.4+j*.3,2.8+j*.3);if(!al)return;c.globalAlpha=al;box(c,x+(1-al)*30,ty,tw,px*1.5,6,tg[1]);c.fillStyle='#fff';c.fillText(tg[0],x+(1-al)*30+px*.5,ty+px*1.05);c.globalAlpha=1})}
+    if(i===3){const a=seg(t,.1,1);const C2={x:B.x,y:B.y+(1-a)*50,w:B.w,h:B.h};c.globalAlpha=a;const y=card(c,C2,px,"REPAIRS OFFICER'S SCREEN",'#d64545');
+      let yy=y;yy+=para(c,'Damp and mould, Redcar',B.x+px,yy+(1-a)*50,B.w-2*px,px*1.15,800,'#16202c')+px*.4;
+      yy+=para(c,'"The mould in the bathroom is back and nobody has called me."',B.x+px,yy+(1-a)*50,B.w-2*px,px*.95,500,'#41556b')+px*.5;
+      c.globalAlpha=seg(t,1.2,1.8);yy+=para(c,'Triage today. Significant hazard: investigate within 10 working days.',B.x+px,yy,B.w-2*px,px*.95,700,'#a42323')+px*.6;
+      c.globalAlpha=seg(t,2,2.6);if(yy+px*1.4<B.y+B.h-6){box(c,B.x+px,yy,Math.min(B.w-2*px,px*13),px*2,8,'#2a7de1');font(c,px*.95,800);c.fillStyle='#fff';c.fillText('✆  Calling the tenant',B.x+px*1.8,yy+px*1.35)}c.globalAlpha=1}
+    if(i===4){const y=card(c,B,px,'SAME CASE',t>=4.65?'#11a37f':'#b86a00');let yy=y;
+      [[1.0,'Officer called the tenant'],[2.3,'Leak found behind the fan'],[3.3,'Pipe repaired, mould treated'],[4.3,'Tenant told what was done']].forEach(([at,s])=>{const a=seg(t,at,at+.35);c.globalAlpha=Math.max(.18,a);
+        box(c,B.x+px,yy-px*.9,px*1.15,px*1.15,5,a>=1?'#11a37f':'#e1e6ec');if(a>=1){font(c,px*.9,800);c.fillStyle='#fff';c.fillText('✓',B.x+px*1.2,yy+px*.05)}
+        yy+=Math.max(para(c,s,B.x+px*2.8,yy,B.w-3.8*px,px,600,'#16202c'),px*1.4)+px*.45;c.globalAlpha=1})}
+  }
+  if(i===5){
+    const M={x:W*.02,y:H*.02,w:W*.96,h:H*.96},mw=Math.min(M.w,M.h*1.45),mh=Math.min(M.h,M.w*1.35),mx=M.x+(M.w-mw)/2,my=M.y+(M.h-mh)/2,fs=clamp(Math.min(mw,mh)/30,11,17);
+    const P=(u,v)=>[mx+u*mw,my+v*mh];
+    c.fillStyle='#dbe9d0';c.beginPath();[[0,.12],[.2,.05],[.38,.09],[.55,.19],[.72,.37],[.84,.6],[.93,.85],[1,1],[0,1]].forEach((p,k)=>{const [x,y]=P(...p);k?c.lineTo(x,y):c.moveTo(x,y)});c.closePath();c.fill();
+    font(c,fs,700);c.fillStyle='#4a7aa6';c.fillText('North Sea',...P(.72,.18));c.fillStyle='#1b3a5f';c.fillText('Damp mentioned in repair replies, by area (sample)',...P(.02,.035));
+    const v=areaShares(),max=Math.max(...v),R0=Math.min(mw,mh)*.085;
+    AREAS.forEach((a,k)=>{const [x,y]=P(...AREAXY[k]),g2=seg(t,.3+k*.18,1.1+k*.18),r=Math.max(9,R0*Math.sqrt(v[k]/max))*g2,top=v[k]===max;if(!g2)return;
+      c.fillStyle=top?'#d64545':'#5f86b3';c.beginPath();c.arc(x,y,r,0,7);c.fill();if(top&&t>2){c.strokeStyle='rgba(214,69,69,.6)';c.lineWidth=3;c.beginPath();c.arc(x,y,r+5+(now/90%10),0,7);c.stroke()}
+      font(c,fs*.95,700);const lab=(W<500?a.replace(' and South ',' & S. ').replace(' and Skelton',' & Skelton').replace(' and Hunmanby',' & Hunmanby'):a)+' '+pc(v[k]),tw=c.measureText(lab).width,sd=AREASIDE[k],lx=clamp(sd==='l'?x-r-8-tw:sd==='r'?x+r+8:x-tw/2,M.x+4,M.x+M.w-tw-4),ly=sd==='b'?y+r+fs*1.15:y+fs*.2;box(c,lx-4,ly-fs*1.1,tw+8,fs*1.5,5,'rgba(255,255,255,.92)');c.fillStyle='#16202c';c.fillText(lab,lx,ly)});
+    const f=seg(t,0,1),[ex,ey]=P(AREAXY[0][0],AREAXY[0][1]);const hx=ex+(W*.3-ex)*(1-f),hy=ey-28+(H*.45-ey+28)*(1-f),s=(1-f)*3+1;
+    c.save();c.translate(hx,hy);c.scale(s,s);c.fillStyle='#33567d';c.beginPath();c.moveTo(-12,0);c.lineTo(0,-11);c.lineTo(12,0);c.fill();c.fillStyle='#f1e4cf';c.fillRect(-9,0,18,12);c.restore();
+    font(c,fs*.8,500);c.fillStyle='#5c6b7b';c.fillText('Sketch map, not to scale',...P(.02,.975));
+  }
+  if(i===6){
+    const fs=clamp(Math.min(W,H)/26,11,18),h2=H*.42,x0=W*.04,w=W*.92;
+    [[H*.03,'Texts after repairs, ASB cases and complaints','Read and acted on the day they arrive','#d64545'],[H*.55,'TSM perception survey, TP01 to TP12','Separate sample, weighted if needed, reported yearly','#2a7de1']].forEach(([y,title,sub,col],n)=>{
+      box(c,x0,y,w,h2,16,'#fff',col,2.5);let yy=y+fs*1.6;yy+=para(c,title,x0+fs,yy,w-2*fs,fs*1.05,800,'#16202c');yy+=para(c,sub,x0+fs,yy,w-2*fs,fs*.92,500,'#5c6b7b');
+      const base=y+h2-fs,area=base-yy;if(area<24)return;const s=clamp(area/95,.35,1.2),endX=x0+w-fs-90*s;
+      for(let k=0;k<9;k++){const p=(now/3200+k/9)%1,xx=x0+fs+p*(endX-x0-2*fs),yyy=base-area*.4+Math.sin(k*2+p*6)*area*.12;box(c,xx,yyy,22*s,15*s,5*s,n?'#9cc3f2':'#f0a9a9')}
+      if(n===0){person(c,endX+45*s,base,s,'#2f5d46',{vest:1,phone:1})}
+      else{for(let k=0;k<6;k++){const bh=area*(.35+[.5,.55,.4,.45,.6,.2][k]*.8)*seg(t,.4+k*.15,1.6+k*.15);box(c,endX+k*14*s,base-bh,10*s,Math.max(2,bh),3,'#2a7de1')}}});
+    const a=seg(t,1,1.8);c.globalAlpha=a;c.fillStyle='#16202c';c.fillRect(x0,H*.49-2,w,5);badge(c,W/2,H*.49-fs,'Never mixed',  '#16202c',fs*.85);c.globalAlpha=1;
+  }
+}
+
+const STORY=[
+ 'Beyond Housing closes a bathroom repair at this Redcar home. On the system it is done. Is it?',
+ 'So our system texts the tenant the same day and asks how it went.',
+ 'The reply: the mould is back and nobody called. It is read the moment it arrives.',
+ "Damp and mould falls under Awaab's Law, so the case reaches a repairs officer that day.",
+ 'The officer calls, finds a leak behind the fan, fixes it and tells the tenant.',
+ 'Every reply is read the same way, so you see which of your areas needs attention first.',
+ "Your TSM scores come from a separate survey, run to the Regulator's rules. Repair texts never count."];
+const TRAIL=['Repair done','Tenant asked','Reply read','Case raised','Fixed'];
+const SC={i:0,t0:0,raf:0,done:false};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(){const cv=$('#scene'),d=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);const now=performance.now(),t=still?99:(now-SC.t0)/1000;drawStep(c,W,H,SC.i,t,still?0:now);
+  if(!SC.done&&t>=DUR[SC.i]){SC.done=true;nav&&nav.done()}
+  if(!$('#intro').classList.contains('off'))SC.raf=requestAnimationFrame(frame)}
+let nav=null;
+function step(i){SC.i=i;SC.t0=performance.now();SC.done=false;$('#icap').textContent=STORY[i];$('#scene').setAttribute('aria-label',STORY[i]);
+  $('#trail').innerHTML=TRAIL.map((t,k)=>`<span class="${k<=Math.min(i,4)?((k===i&&(i===2||i===3))?'c':'d'):''}">${t}</span>`).join('');
+  nav&&nav.at(i);cancelAnimationFrame(SC.raf);SC.raf=requestAnimationFrame(frame)}
+function closeStory(){cancelAnimationFrame(SC.raf);nav&&nav.destroy();nav=null;$('#inav').innerHTML='';$('#intro').classList.add('off');document.body.style.overflow='';render();window.scrollTo(0,0)}
+function story(){$('#intro').classList.remove('off');document.body.style.overflow='hidden';$('#inav').innerHTML='';
+  nav=StepNav({mount:$('#inav'),count:STORY.length,go:step,finish:closeStory,skip:closeStory,text:i=>STORY[i],skipButton:true,tap:null,theme:'light',accent:'#2a7de1',lastLabel:'Open demo'});step(0)}
+$('#replay').addEventListener('click',story);
+$('#icap').addEventListener('click',()=>{const b=$('#inav .sn-nx');b&&b.click()});
+render();story();
+
+})();</script>
+</body>
+</html>
