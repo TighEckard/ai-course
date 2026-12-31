@@ -90,7 +90,7 @@ const words=()=>{const v=Number($("#wc").value);return Number.isInteger(v)&&v>0&
 function quote(){const w=words(),g=$("#gr").checked,dt=$("#dt").value;$("#add").disabled=!w||!dt;
 $("#pr").textContent=eur(price(w,g))+" HT";
 $("#ql").innerHTML=`<tr><td>Traduction avec relecture et contrôle qualité</td><td>${w.toLocaleString("fr-FR")} mots × 0,11 €</td></tr>${g?"<tr><td>Mise en forme des graphismes</td><td>1 document × 40,00 €</td></tr>":""}`;
-if(!w||!dt){$("#dl").textContent="—";$("#dn").textContent="Saisissez une date et un nombre entier de mots, de 1 à 500 000.";return}
+if(!w||!dt){$("#dl").textContent="à calculer";$("#dn").textContent="Saisissez une date et un nombre entier de mots, de 1 à 500 000.";return}
 const n=days(w);$("#dl").textContent=fd(due(dt,n));$("#dn").textContent=`${n} jours ouvrés (délai du cahier des charges pour ce volume). Week-ends et jours fériés français exclus.`}
 function list(){$("#tb").innerHTML="<tr><th>N°</th><th>Document</th><th class='ec'>Échéance</th><th>État</th></tr>"+R.map(r=>`<tr class="r ${r.id==sel?"sel":""}" tabindex="0" data-id="${r.id}"><td>${r.id}</td><td>${esc(r.n)}<div class="mut">${r.d} · ${r.w.toLocaleString("fr-FR")} mots<span class="m"> · échéance ${new Date(due(r.dt,days(r.w))+"T12:00Z").toLocaleDateString("fr-FR")}</span></div></td><td class="ec">${new Date(due(r.dt,days(r.w))+"T12:00Z").toLocaleDateString("fr-FR")}</td><td><span class="p ${r.s==7?"ok":r.s==4?"wa":""}">${r.s==7?"Livré":["Nouvelle","À deviser","Devis envoyé","En traduction","En relecture","Contrôle qualité","Prêt à livrer"][r.s]}</span></td></tr>`).join("");det()}
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
