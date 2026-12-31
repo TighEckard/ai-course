@@ -340,8 +340,9 @@ h2.pt{font-size:21px;margin:6px 0 0;letter-spacing:-.02em}
     </div></section>
     <section class="view" id="v-method"><div class="wrap">
       <h2 class="pt">How the review is run</h2>
-      <div class="card"><h3>Review question</h3><p>What is known about how young people aged 18 to 30 understand peace, the conditions they believe enable it, and how education, opportunity and social cohesion shape their ability to build peaceful futures?</p></div>
+      <div class="card"><h3>Review question</h3><p>What is known about how young people aged 18 to 35 understand peace, the conditions they believe enable it, and how education, opportunity and social cohesion shape their ability to build peaceful futures?</p></div>
       <div class="card"><h3>Protocol we propose, to be agreed before searching</h3><ol id="steps"></ol></div>
+      <div class="card"><h3>Countries we propose for the contract</h3><p>Sudan, Iraq, Colombia, Sri Lanka, Pakistan, Bangladesh, Albania, Poland, Brazil and the United Kingdom: survey comparison, qualitative fieldwork (120 participants) and a country brief for each. Confirmed with you at inception. These ten are the first ten rows of the map; the other rows are published reports that add comparison.</p></div>
       <div class="card"><h3>What we mean by peace</h3><p>Both the absence of violence and the conditions that sustain peace, such as fairness, trust and opportunity (Galtung's negative and positive peace), including the everyday peace young people make between neighbours and groups (Mac Ginty). Gender, digital life and climate will be coded across all six themes in the review.</p></div>
       <div class="card"><h3>Grading rule used on this map</h3><dl class="rule" id="rule"></dl></div>
       <div class="card"><h3>Sources behind this sample</h3><p class="small mut">Every study on the map, with its sample, age band and fieldwork.</p><div id="srcs"></div></div>
@@ -592,6 +593,9 @@ const KIND={a:'Representative or household survey',b:'Quota or other survey',q:'
 const BC='https://www.britishcouncil.org/sites/default/files/';
 /* t title, y year, by, sample, age, field (null = take from methods annex), des = default source type, note */
 const SRC={
+ sd:{t:'Next Generation Sudan',y:2024,by:'K. D. Svendsen, M. Yasir and A. Kahlmeyer, Conflict Management Consulting',sample:'1,611 young people, survey using purposive, cluster and quota sampling; focus groups',age:'18-35',field:'October to December 2023',des:'b',note:'Sampling was redesigned after war began in April 2023, so results are not nationally representative.',u:BC+'20240814_next_generation_sudan_report_v6.pdf'},
+ al:{t:'Next Generation Albania',y:2023,by:'M&C Saatchi World Services and IDRA Research & Consulting',sample:'1,155 young people: 1,005 national sample and 150 from marginalised groups',age:'18-29',field:null,des:'a',u:BC+'ng_albania_report_a4_rgb_aw.pdf'},
+ pl:{t:'Next Generation Poland',y:2021,by:'J. Raven, L. Becko, A. Kaczmarek, J. Herbst and A. Go\u0142asa',sample:'2,000 young people, representative online survey; 12 online focus groups',age:'18-30',field:'Survey 25 August to 8 September 2020',des:'a',note:'Fieldwork predates the 2022 full-scale invasion of Ukraine.',u:BC+'next_generation_poland.pdf'},
  mm:{t:'Next Generation Myanmar',y:2019,by:'M. N. Christensen, J. Gayeski and A. Kahlmeyer',sample:'2,473 young people, household survey; 8 focus groups, 18 interviews',age:'18-30',field:'August to November 2018',des:'a',note:'Youth in open-conflict areas were under-sampled.',u:BC+'next-generation-myanmar-2019-report.pdf'},
  pk:{t:'Next Generation Pakistan',y:2023,by:'British Council, with Ipsos Pakistan',sample:'Over 3,400 young people, stratified random sample; focus groups, interviews',age:'16-34',field:'September to October 2022',des:'a',u:'https://www.britishcouncil.pk/sites/default/files/next_generation_pakistan_-_9_june_2023.pdf'},
  lb:{t:'Next Generation Lebanon',y:2020,by:'Connecting Research to Development',sample:'2,089 young people (1,591 Lebanese, 260 Syrian, 238 Palestinian), household cluster survey; photovoice',age:'15-29',field:'September to December 2019, disrupted by the October uprising',des:'a',u:BC+'next_generation_lebanon.pdf'},
@@ -609,7 +613,9 @@ const SRC={
  uk:{t:'Next Generation UK 2024',y:2024,by:'British Council',sample:'3,084 young people, nationally representative quota survey; focus groups',age:'18-30',field:null,des:'a',u:BC+'next_generation_uk_2024.pdf'},
  wb:{t:'Next Generation What We Know: mis/disinformation in the Western Balkans',y:2026,by:'A. Ajanovi\u0107',sample:'13 focus groups and media diaries, 160 young people; 48 adult interviews',age:'18-30',field:null,des:'q',u:BC+'bc_next_generation_wb_online_artwork_eng.pdf'},
  pp:{t:'Peace Perceptions Poll',y:2018,by:'International Alert and British Council, with RIWI',sample:'Over 100,000 adults in 15 countries, opt-in online; youth subgroup size by country not given',age:'16-24 (16-34 in Colombia)',field:'May to July 2018',des:'o',u:BC+'global_peace_perceptions_poll_2018.pdf'}};
-const C=[['Ethiopia','Africa'],['Kenya','Africa'],['Nigeria','Africa'],['Iraq','Middle East'],['Lebanon','Middle East'],['Bangladesh','South Asia'],['Pakistan','South Asia'],['Sri Lanka','South Asia'],['Myanmar','East Asia'],['Thailand','East Asia'],['Ukraine','Europe'],['United Kingdom','Europe'],['Western Balkans','Europe'],['Brazil','Latin America'],['Colombia','Latin America']];
+/* the ten countries proposed for the contract come first */
+const PROP=['Sudan','Iraq','Colombia','Sri Lanka','Pakistan','Bangladesh','Albania','Poland','Brazil','United Kingdom'];
+const C=[['Sudan','Africa'],['Iraq','Middle East'],['Colombia','Latin America'],['Sri Lanka','South Asia'],['Pakistan','South Asia'],['Bangladesh','South Asia'],['Albania','Europe'],['Poland','Europe'],['Brazil','Latin America'],['United Kingdom','Europe'],['Lebanon','Middle East'],['Ukraine','Europe'],['Western Balkans','Europe'],['Ethiopia','Africa'],['Kenya','Africa'],['Nigeria','Africa'],['Myanmar','East Asia'],['Thailand','East Asia']];
 /* [country, theme, source, page, text, type override] */
 const RAW=[
 ['Lebanon','peace','lb',27,'\u201cLet\u2019s live in peace, get an education, find a job, stay away from conflicts.\u201d (man, 22, North Lebanon)','q'],
@@ -692,7 +698,23 @@ const RAW=[
 ['Brazil','safety','br',31,'86% of Black Brazilians surveyed have personally experienced at least one form of violence.'],
 ['Brazil','cohesion','br',26,'86% of Black respondents report personal experience of racism.'],
 ['Brazil','voice','br',11,'Trust in political institutions is low.','q'],
-['Brazil','jobs','br',12,'One in four informal workers who declared themselves so earns less than the minimum wage.']];
+['Brazil','jobs','br',12,'One in four informal workers who declared themselves so earns less than the minimum wage.'],
+['Sudan','safety','sd','pp. 46-47','44.9% name violence and conflict among their top concerns, ahead of poverty (39.9%) and unemployment (38.2%).'],
+['Sudan','cohesion','sd','pp. 30-33','62.5% disagree that people are treated equally across racial and ethnic lines.'],
+['Sudan','voice','sd','pp. 34-35','Young people in Blue Nile and Darfur want greater involvement in national matters.','q'],
+['Sudan','jobs','sd','pp. 14-15','About 21.6% were looking for work and unable to find it.'],
+['Sudan','jobs','sd','pp. 44-45','85.9% are willing to move to another country.'],
+['Albania','voice','al','pp. 10-11','65% express little or no trust in the political system.'],
+['Albania','cohesion','al','pp. 6-7','50% acknowledge discrimination based on disability and 48% on sexual orientation.'],
+['Albania','education','al','pp. 6-7','Only 32% agree that the quality of education is good.'],
+['Albania','jobs','al',9,'65% are willing to move to another country.'],
+['Poland','voice','pl',36,'80% believe they have little impact and influence.'],
+['Poland','cohesion','pl',32,'Over half report being treated unfairly because of their age or their views.'],
+['Poland','education','pl',34,'The majority report feeling unprepared for life by their education.'],
+['Poland','jobs','pl',24,'Around three-quarters believe financial security, foreign travel and a job they love are achievable.']];
+/* Judgements for the worked sample brief. Kept apart from the findings. */
+const JUDGE={Lebanon:{j:['Young people here link peace to ordinary prospects, education and work, as much as to the absence of fighting.','Tolerance in principle runs ahead of comfort in practice: 67% see people of other faiths as equally moral, yet 46% are uneasy where most people differ from them.','Trust in government fell while belief in personal influence rose, so work through community and education channels may be a better starting point than party politics. This is a point to test, not a finding.'],
+ l:['Whether discomfort in mixed areas leads to avoidance or conflict. The survey measured feeling, not behaviour.','What has changed since 2019. Fieldwork predates the Beirut port explosion, most of the economic collapse and the 2023 to 2024 conflict.','Any cause. These figures sit side by side; none shows that education, work or trust produces peace.']}};
 /* Exact survey question, where the pages read give it */
 const QW={'lb27a':'\u201cDo you feel comfortable in areas of Lebanon\u2026\u201d where most people differ in religion or party','lb30':'Agreement with \u201cThe education system in Lebanon needs serious reform.\u201d'};
 /* Illustrative youth consultation notes. Invented to show the format. Never counted in a grade. */
@@ -722,7 +744,7 @@ function why(list){const v=[...studies(list).values()],n=v.length,a=v.filter(x=>
  if(g===3)return head+'Two or more surveys, at least one representative or household.';
  if(g===2)return head+(a?'A representative or household survey supports it. A second independent survey would make it Strong.':'Two independent surveys, neither representative.');
  return head+(sv?'One survey that is not stated to be representative.':'Only focus groups, interviews, an opt-in poll or second-hand figures.');}
-const ageFlag=a=>a==='18-30'?'':/^\d/.test(a)?'Differs from 18-30':'';
+const ageFlag=a=>a==='18-35'?'':/^\d/.test(a)?'Differs from 18-35':'';
 const countries=()=>C.filter(c=>st.region==='All'||c[1]===st.region).map(c=>c[0]);
 const page=e=>e.p?', '+pg(e.p):'';
 const fw=s=>s.field||'';
@@ -744,7 +766,7 @@ function drawMap(){
  $('#grid').innerHTML='<thead><tr><th>Country</th>'+THEMES.map(t=>`<th title="${t.n}"><span class="sh">${t.s}</span><span class="lg">${t.l}</span></th>`).join('')+'</tr></thead><tbody>'+cs.map(c=>`<tr><td>${c}</td>`+THEMES.map(t=>{const l=cell(c,t.id),g=grade(l),h=!l.length&&hid(c,t.id),il=st.ill&&IL.some(e=>e.c===c&&e.t===t.id),n=studies(l).size;return `<td><button class="${h?'gh':GR[g][1]}" data-c="${c}" data-t="${t.id}" aria-label="${c}, ${t.n}: ${h?'hidden by filter':GR[g][0]+', '+n+' stud'+(n===1?'y':'ies')}">${n||(h?'\u2022':'')}${il?'<span class="il" title="Has an illustrative note"></span>':''}</button></td>`}).join('')+'</tr>').join('')+'</tbody>';
  const peace=cs.filter(c=>all(c,'peace').length),two=cs.reduce((n,c)=>n+THEMES.filter(t=>studies(all(c,t.id)).size>1).length,0);
  const shownF=E.filter(e=>cs.includes(e.c)&&(!st.hh||e.k==='a')),ns=new Set(shownF.map(e=>e.s)).size;
- $('#mapLead').innerHTML=`<b>${shownF.length} findings</b> from ${ns} studies, sorted by country and theme, each with its page, sample and age band.${st.region==='All'?' In Lebanon and in the 2018 Peace Perceptions Poll, young people tie peace to education.':''}`;
+ $('#mapLead').innerHTML=`<b>${shownF.length} findings</b> from ${ns} studies, sorted by country and theme, each with its page, sample and age band.${st.region==='All'?' In Lebanon and in the 2018 Peace Perceptions Poll, young people tie peace to education. The first ten rows are the countries we propose for the contract.':''}`;
  $('#leg').innerHTML=(cs.some(c=>THEMES.some(x=>grade(cell(c,x.id))===3))?[3,2,1,0]:[2,1,0]).map(g=>`<span><b class="${GR[g][1]}"></b>${GR[g][0]}</span>`).join('')+(st.hh?'<span><b class="gh"></b>Hidden by filter</span>':'')+'<span>Number = independent studies</span><span class="sh">Unity = cohesion, Skills = education</span>'+(st.ill?'<span><b style="border-radius:50%;width:10px;height:10px;background:#c2410c"></b>Illustrative note</span>':'');
 }
 function openCell(c,t){
@@ -817,6 +839,11 @@ function briefHTML(){
   const f=THEMES.filter(t=>!cell(v,t.id).length&&hid(v,t.id)),g=THEMES.filter(t=>!all(v,t.id).length);
   if(f.length)sec+=`<h4>Hidden by the survey filter</h4><p>Evidence exists from other source types on: ${f.map(t=>t.n.toLowerCase()).join('; ')}.</p>`;
   if(g.length)sec+=`<h4>Not found yet</h4><ul>${g.map(t=>`<li>${t.n}. Ask young people: \u201c${t.q}\u201d</li>`).join('')}</ul>`;
+  const J=JUDGE[v],ks=[...studies(E.filter(e=>e.c===v)).keys()].map(k=>SRC[k]);
+  if(J)sec+=`<h4>Our judgements</h4><p class="src">Our reading of the findings above, kept separate from them.</p><ul>${J.j.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  const lim=(J?J.l:[]).concat(ks.filter(m=>m.note).map(m=>`${m.t} (${m.y}): ${m.note}`),ks.some(m=>ageFlag(m.age))?['The 18 to 35 age group exactly: '+ks.filter(m=>ageFlag(m.age)).map(m=>`${m.t} covers ages ${m.age}`).join('; ')+'.']:[]);
+  if(!J&&!all(v,'peace').length)lim.unshift('What peace means to young people here. The findings above are related indicators, not direct evidence about peace.');
+  if(lim.length)sec+=`<h4>What this evidence does not tell us</h4><ul>${lim.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  }else{
   const t=th(v),cs=C.map(c=>c[0]),have=cs.filter(c=>cell(c,v).length),f=cs.filter(c=>!cell(c,v).length&&hid(c,v)),no=cs.filter(c=>!all(c,v).length);
   h=`<h3>${t.n}: evidence across contexts</h3><p class="src">${note} Recommendations are written by the research lead after the full review and youth consultation.</p><p>Findings shown for ${have.length} of ${C.length} contexts.</p>`;
@@ -833,7 +860,7 @@ $('#bsel').onchange=drawBrief;
 $('#dl').onclick=()=>{const v=$('#bsel').value,name=(bk==='country'?'country-brief-':'policy-brief-')+v.toLowerCase().replace(/\s+/g,'-')+'.html';
  save(name,'text/html;charset=utf-8',`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><style>body{font:15px/1.45 Georgia,serif;max-width:720px;margin:32px auto;padding:0 18px;color:#14202e}h3{font:700 22px/1.2 Arial,sans-serif}h4{font:700 15px Arial,sans-serif;margin:20px 0 4px;border-bottom:1px solid #ccd5de;padding-bottom:3px}.src{font-size:12.5px;color:#4a5a6c}.tag{font:700 11px Arial,sans-serif;border:1px solid #8aa;border-radius:4px;padding:1px 6px;margin-left:8px}a{color:#154a73;overflow-wrap:anywhere}</style><body>${briefHTML()}</body></html>`)};
 /* ---------- method ---------- */
-$('#steps').innerHTML=['Agree the question, the countries, the age band (18 to 30) and the dates covered.','Search British Council series, UN and multilateral libraries, academic databases and local-language sources, and record every search string.','Screen on stated criteria. Keep a log of what was excluded and why.','Extract each finding with country, theme, sample, method, page and link.','Grade the evidence. A second reviewer checks a sample of at least 20% and settles disagreements.','Test findings and gaps with young people, then write the report, policy brief and country briefs.'].map(s=>`<li>${s}</li>`).join('');
+$('#steps').innerHTML=['Agree the question, the countries, the age band (18 to 35) and the dates covered.','Search British Council series, UN and multilateral libraries, academic databases and local-language sources, and record every search string.','Screen on stated criteria. Keep a log of what was excluded and why.','Extract each finding with country, theme, sample, method, page and link.','Grade the evidence. A second reviewer checks a sample of at least 20% and settles disagreements.','Test findings and gaps with young people, then write the report, policy brief and country briefs.'].map(s=>`<li>${s}</li>`).join('');
 $('#rule').innerHTML=[[3,'At least two independent surveys, one of them representative or household.'],[2,'One representative or household survey, or two other independent surveys.'],[1,'One other survey, or only focus groups, interviews, opt-in polls or second-hand figures.'],[0,'Nothing found in this first extraction. Not yet a gap.']].map(r=>`<dt><span class="tag ${GR[r[0]][1]}">${GR[r[0]][0]}</span></dt><dd>${r[1]}</dd>`).join('');
 $('#srcs').innerHTML=Object.entries(SRC).map(([k,m])=>{const l=E.filter(e=>e.s===k);return `<div class="src1"><b><a href="${m.u}" target="_blank" rel="noopener">${esc(m.t)}</a> (${m.y})</b>${esc(m.by)}. ${esc(m.sample)}.<br><span class="mut">${ageNum(m.age)?`Ages ${m.age}. `:''}${m.field?`Fieldwork: ${m.field}. `:''}Findings used: ${l.length}.</span></div>`}).join('');
 /* ---------- tabs ---------- */
