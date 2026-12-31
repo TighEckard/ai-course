@@ -13,3 +13,5 @@ Free, legitimate links only, using Riside-branded identities and support@riside.
 | 2026-12-24 | none | n/a | BLOCKED | Only a non-eckartig Chrome (def7a32e) connected, so no browser or outreach work. Still 0 backlinks. |
 | 2026-12-28 | 5 targets queued | outreach | QUEUED | See seo/outreach-queue.md (LPL, Bathurst Library, Boroondara, Online Tech Tips, Savvy Senior). 0 backlinks earned yet. |
 | 2026-12-28 | Zoho send of queued pitches | email | BLOCKED | Zoho webmail signed out in eckartig Chrome; pitches stay QUEUED. |
+| 2026-12-31 | 5 more targets queued | outreach | QUEUED | Woollahra Library, Christchurch City Libraries, Sunshine Coast Libraries, Vail Daily column, City of Lawrence CityBeat (queue items 6-10). 0 backlinks earned. |
+| 2026-12-31 | Zoho send of queued pitches | email | BLOCKED | Zoho still signed out in eckartig Chrome; 10 pitches QUEUED. |

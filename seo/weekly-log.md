@@ -22,3 +22,8 @@
 - Browser (eckartig Chrome 1226a35e, verified eckartig0@gmail.com): Search Console riside.com, 28d to Dec 26: 2 clicks, 102 impressions, avg position 29.1 (was 37.7). Top pages: home 71 imp / 2 clicks, san-jose-ca 22, guides hub 3, fort-worth-tx 3.
 - Indexing: 1.41K indexed (flat), 1,050 Discovered-not-indexed (up from 844), 13 Crawled-not-indexed (no spike), 127 alternate canonical, 16 404. Google is crawling new pages slowly; hold batch at 30/day, do not raise.
 - Outreach emails: NOT sent. Zoho webmail is signed out (login page), and passwords cannot be entered by the agent. Owner needs to sign support@riside.com back in in the eckartig Chrome. 5 pitches remain QUEUED.
+
+## 2026-12-31 (authority run, cloud first)
+- Cloud: 5 new targets queued (queue items 6-10: Woollahra, Christchurch, Sunshine Coast, Vail Daily, Lawrence KS). Container could not fetch those hosts, so contacts must be verified in the browser step. Improved /ai-classes/fort-worth-tx/ (additive local section: hail roofer and rodeo ticket scams, 3 prompts, links to scam-check and cheat sheet). No new pages (batch covers volume).
+- Browser: see below.
+- Browser (eckartig Chrome 1226a35e, verified eckartig0@gmail.com): Zoho webmail still signed out (marketing page), so 0 emails sent; 10 pitches QUEUED. Search Console 28d to Dec 29: 2 clicks, 101 impressions, avg pos 30.3 (was 29.1). Top pages: home 78 imp/2 clicks, san-jose-ca 16, fort-worth-tx 3. Indexing: 1.41K indexed (flat), 1,050 discovered-not-indexed (flat), 13 crawled-not-indexed (no spike), 127 alt canonical, 16 404.
