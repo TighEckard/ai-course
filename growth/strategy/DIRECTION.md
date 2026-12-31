@@ -8,7 +8,7 @@ Last reviewed: 2026-12-31 (daily review, owner wants one macro review per day)
 - 15 signup rows but only ~9 distinct people (one person signed up 3x, another 2x). 1 signup in 7d, 0 paid. Real visitors 14 in 7d (22 prior), 89 all time. Most land on "/" and come from direct/ChatGPT/Bing/DDG.
 - EVENT HYPOTHESIS (Dec 31): NOT supported yet. The Dec 6-14 jump (7 rows) started a week BEFORE Eventbrite went live Dec 13 and came from state/city/guide pages (Syracuse, Alabama, Washington, Scottsdale) plus 1 Craigslist. Zero signups tagged src=eventbrite/allevents/meetup/nextdoor/patch. Eventbrite could not be fetched from the cloud, so liveness is unverified. Keep listings as cheap upkeep, do not scale them yet.
 - Search Console (Dec 28): 2 clicks, 102 impressions, position 29.1, 1,050 discovered-not-indexed (up from 844), 13 crawled-not-indexed. Backlinks 0; 5 outreach pitches QUEUED because Zoho is signed out.
-- City sources: UK, CA, AU, IE, NZ standalone towns are nearly exhausted; guides ~595 (saturating). US towns need hand-written notes.
+- UK/CA/AU/IE/NZ towns nearly exhausted; guides ~595. US towns need hand-written notes.
 
 ## OWNER DIRECTIVE (updated Dec 20, from Ovoa, supersedes the Dec 18 authority-first pause)
 - Dec 20: after the Dec 6-14 signup run (about 6 people, mostly from new city/state/guide pages found via Bing/Yahoo/ChatGPT plus one Craigslist post), Ovoa said "scale what's working" and "ok go" to turning the daily page batches back on.
@@ -27,7 +27,7 @@ Last reviewed: 2026-12-31 (daily review, owner wants one macro review per day)
 5. Listings with ?src tags: Eventbrite renewal and Craigslist only; judge by src signups by Jan 14 before adding sites.
 
 ## Quality rules (from review slips)
-- Dec 21 (PR 80) removed stray Beaumont TX JSON-LD from hubs; Dec 20 note says ~300 older intl pages may still carry it: workers grep for "Beaumont" and fix additively.
+- Workers grep for stray "Beaumont" JSON-LD on older intl pages and fix additively.
 - Read 3 random pages per run and check repeated names, odd grammar, wrong time zone, generic copy-pasted prompts.
 - Prefer UK/IE/AU/NZ/CA towns with hand-written NOTES and guide families over name-swapped US pages.
 
