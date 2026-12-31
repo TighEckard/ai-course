@@ -253,63 +253,63 @@ const SHORT={};
 const SAT=['Very satisfied','Somewhat satisfied','Somewhat dissatisfied','Very dissatisfied'];
 const CONFIGS={
  relondon:(()=>{
-  /* 48 pilot blocks (16 per borough, the notice's figure). Block names, household counts, site / model assignment
-     and bin store check results are illustrative; the real list comes from ReLondon and the boroughs at kickoff. */
+  /* 19 pilot blocks on 8 sites. Households per borough and intervention model are Table 1 of the tender (1,182 in all).
+     Block names, the split into blocks and sites, building types and bin store check results are illustrative. */
   let q=917;const rn=()=>{q=(q*16807)%2147483647;return q/2147483647};
-  const NAMES={Bexley:['Ash Court','Birch House','Cedar Court','Larch House','Hazel Court','Rowan House','Alder Court','Holly House','Juniper Court','Maple House','Willow Court','Poplar House','Laurel Court','Hornbeam House','Rosewood Court','Aspen House'],
-   Lewisham:['Elm Court','Hatfield House','Brockley House','Ravens Court','Medway House','Pond Court','Sydenham House','Quarry Court','Riverdale House','Burnt Ash Court','Ladywell House','Honor Court','Granville House','Mercer Court','Arden House','Thurston Court'],
-   'Kensington and Chelsea':['Portland House','Kenmore Court','Lancaster House','Silchester Court','Bramley House','Treverton Court','Golborne House','Elgin Court','Swinbrook House','Raymede Court','Wornington House','Hesketh Court','Ladbroke House','Westbourne Court','Oxford Gardens House','Cambridge Court']};
-  const SITES={Bexley:[['Site B1','Model A'],['Site B2','Model B']],Lewisham:[['Site L1','Model C'],['Site L2','Model A'],['Site L3','Model D']],'Kensington and Chelsea':[['Site K1','Model E'],['Site K2','Model B'],['Site K3','Model D']]};
+  const MOD=['1 Loose · DMR bin','2 Sacks · DMR bin','3 Loose · flex bin','4 Sacks · flex bin','5 Bag · flex bin'];
   const BT=['Low-rise (up to 4 floors)','Mid-rise (5-9 floors)','High-rise (10+ floors)'];
   const AUD=['sign','light','access','cap','cont','clean'];
+  /* [block, site, model 1-5, households, building type] */
+  const BLOCKS={
+   Bexley:[['Ash Court','B1',1,70,1],['Birch House','B1',2,67,0],['Cedar Court','B1',2,67,0],['Larch House','B2',3,90,1],['Hazel Court','B2',4,70,0],['Rowan House','B2',5,76,1]],
+   Lewisham:[['Elm Court','L1',3,38,0],['Hatfield House','L1',1,39,1],['Brockley House','L1',4,52,1],['Ravens Court','L2',5,47,0],['Medway House','L2',3,46,2],['Pond Court','L2',1,25,0],['Sydenham House','L3',4,37,1],['Quarry Court','L3',5,37,2]],
+   'Kensington and Chelsea':[['Portland House','K1',1,125,2],['Kenmore Court','K1',2,122,2],['Lancaster House','K2',3,57,1],['Silchester Court','K2',4,57,1],['Bramley House','K3',5,60,2]]};
   const list=[];
-  Object.keys(NAMES).forEach(b=>NAMES[b].forEach((nm,i)=>{const st=SITES[b][i%SITES[b].length];const bt=BT[b==='Bexley'?(i%3===0?1:0):b==='Lewisham'?i%3:(i%2?1:2)];
+  Object.keys(BLOCKS).forEach(b=>BLOCKS[b].forEach(([nm,site,m,hh,t])=>{const model=MOD[m-1],bt=BT[t];
     const audit={};AUD.forEach(a=>{audit[a]=rn()>(a==='cont'?.45:a==='sign'?.3:.22)});
     const eff={};['store','bins','know','trust','space','reach'].forEach(t=>eff[t]=(rn()-.5)*.24);['space','what','trust','full','lang'].forEach(k=>eff['bar.'+k]=(rn()-.5)*.22);
     if(audit.light===false||audit.clean===false){eff.bins-=.12;eff['bar.store']=.12}
     if(audit.cap===false){eff.space-=.12;eff['bar.full']=.12}
     if(audit.sign===false){eff.know-=.08;eff['bar.what']=.08}
-    list.push({name:nm,sub:`${b} · ${st[0]} · ${st[1]}`,hh:14+Math.floor(rn()*24),rr:.8+rn()*.5,by:{bor:b,model:st[1],bt},audit,eff})}));
+    list.push({name:nm,sub:`${b} · Site ${site} · ${model}`,hh,rr:.8+rn()*.5,by:{bor:b,model,bt},audit,eff})}));
   const hero=list.findIndex(u=>u.name==='Elm Court');
-  Object.assign(list[hero],{hh:34,rr:1.6,audit:{sign:false,light:false,access:true,cap:false,cont:false,clean:false},
+  Object.assign(list[hero],{rr:1.6,audit:{sign:false,light:false,access:true,cap:false,cont:false,clean:false},
     eff:{store:-.24,bins:-.32,know:-.16,trust:-.06,'bar.space':.32,'bar.store':.36,'bar.what':.14,'bar.none':-.14,'part.every':-.12,'part.never':.12}});
-  // household counts add up to exactly 1,200
-  let diff=1200-list.reduce((a,u)=>a+u.hh,0);for(let i=0;diff;i=(i+1)%list.length){if(i===hero)continue;const d=Math.sign(diff);if(list[i].hh+d>=12){list[i].hh+=d;diff-=d}}
   const tot=list.reduce((a,u)=>a+u.hh,0), tg=(k,cats)=>cats.map(c=>list.filter(u=>u.by[k]===c).reduce((a,u)=>a+u.hh,0)/tot);
-  const BOR=['Bexley','Lewisham','Kensington and Chelsea'], MOD=['Model A','Model B','Model C','Model D','Model E'];
-  const STEPS=[['Letter with QR code (paper on request)',0,'all 1,200 households'],['Reminder letter',7,'households yet to answer'],['Door-knock 1 (tablet, interpreters on call)',10,'households yet to answer'],['Door-knock 2',19,'households still yet to answer']];
+  const BOR=['Bexley','Lewisham','Kensington and Chelsea'];
+  const STEPS=[['Letter 1 with QR code and freephone',0,'all 1,182 households'],['Letter 2 with paper questionnaire and freepost envelope',10,'households yet to answer'],['Targeted doorstep visits with a tablet (days 17-24)',17,'blocks and models below target']];
   return {
   buyer:'ReLondon', short:'FlexFlats', job:'FlexFlats resident insights research', scale:'easy', cur:'£', locale:'en-GB',
-  pop:'1,200 households in 48 blocks of flats', wave:'Phase 1 survey · 4 weeks', days:28, target:400, popN:1200, popUnit:'households',
-  modeNote:'Phase 1: a short survey offered to all 1,200 pilot households at least twice (letter with a QR code, reminder, then two door-knocks with a tablet, in the languages residents speak). Phase 2: about 30 in-depth online interviews of up to 60 minutes, recruited from the survey.',
+  pop:'1,182 households in 19 blocks of flats', wave:'Phase 1 survey · 4 weeks', days:26, target:350, popN:1182, popUnit:'households',
+  modeNote:'Phase 1: a short survey for all 1,182 pilot households. Letter 1 (day 0) has a QR code and a freephone number, Letter 2 (day 10) a paper questionnaire and freepost envelope, then targeted doorstep visits with a tablet (days 17-24) at blocks and models below target. Phone-assisted completion on request throughout. Aim: about 350 clean completes (about 30%). Prize draw: ten £35 generic vouchers. Phase 2: at least 40 online interviews (8-10 per model), with a £35 generic voucher each.',
   langs:['English','العربية','Polski','Türkçe'], fullTr:true, recordLang:true, langDim:{dim:'hl',map:{English:'English'},other:'Another language'},
   prior:false, aud:'residents', aud1:'resident', org:'ReLondon', orgThe:'ReLondon', board:'Evaluation', everyone:'household',
-  headline:'Every number traced from one household\'s answer to the fix list for its block.', whole:'the pilot\'s 1,200 households',
-  tgtSrc:'pilot property list: households per borough and intervention model (illustrative split of the 1,200 households)', tgtShort:'pilot property list',
+  headline:'Every number traced from one household\'s answer to the fix list for its block.', whole:'the pilot\'s 1,182 households',
+  tgtSrc:'pilot property list: households per borough and intervention model, as in Table 1 of the tender (1,182 in all)', tgtShort:'pilot property list',
   moeNote:'assumes households that answered are like those that did not within each borough and model; we check this against the pilot\'s collection data and read margins as a guide',
   focusQ:'Which of these should be fixed first at your block? Pick up to three.',
   privacy:'Answers are anonymous and used only for the FlexFlats evaluation. The full privacy notice is on your letter.',
-  versNote:'Door-knock interviewers use the same questions on a tablet, so doorstep and online answers land in one dataset, with the contact step that produced each answer.',
-  introEn:'ReLondon and your council want to know how the new collection of plastic bags and wrapping is working at your block. This survey takes about 10 minutes. Your answers are confidential and reported only in groups.',
+  versNote:'Doorstep visitors use the same questions on a tablet, so doorstep and online answers land in one dataset, with the contact step that produced each answer.',
+  introEn:'ReLondon and your council want to know how the new collection of plastic bags and wrapping is working at your block. This survey takes about 10 minutes. Your answers are confidential and reported only in groups. You can also enter a prize draw for one of ten £35 vouchers.',
   postGen:(r,R)=>{r.slang=r.demo.hl==='Another language'&&R()<.55?['العربية','Polski','Türkçe'][Math.floor(R()*3)]:'English'},
-  dupNote:'Door-knock tablets are shared between flats, so repeats are caught by block and flat number, not by device.',
-  modeFn:(r,R)=>{const d=r.day;r.att=d<7?0:d<10?1:d<19?2:3;const u=R();return r.att<2?(u<.88?'Online (QR code)':'Paper'):(u<.68?'Door-knock (tablet)':u<.94?'Online (QR code)':'Paper')},
-  contacts:{title:'Contact attempts and response',note:'Households that answer drop out of later contacts; the rest get all four.',steps:STEPS,by:['bor','model']},
-  plan:['Fieldwork plan',[['Letter with QR code','Day 0: all 1,200 households, with a translated summary on the back.'],['Reminder letter','Day 7: households yet to answer.'],['Door-knocks 1 and 2','Days 10 and 19: tablet survey at the door, interpreters on call; a QR card and a paper questionnaire with a freepost envelope if nobody is in.'],['Paper on request','Every letter offers a paper questionnaire by phone or email; large print on request.'],['Bin store checks','All 48 bin stores, one checklist, dated photos.'],['Phase 2 interviews','About 30 online interviews of up to 60 minutes, chosen from volunteers across the five models.'],['Analysis and report','COM-B analysis per model and per block; findings to ReLondon by the end of April 2027.']]],
+  dupNote:'Doorstep tablets are shared between flats, so repeats are caught by block and flat number, not by device.',
+  modeFn:(r,R)=>{const d=r.day;r.att=d<10?0:d<17?1:2;const u=R();return r.att===0?(u<.9?'Online (QR code)':'Phone'):r.att===1?(u<.6?'Online (QR code)':u<.92?'Paper':'Phone'):(u<.7?'Doorstep (tablet)':u<.84?'Online (QR code)':u<.94?'Paper':'Phone')},
+  contacts:{title:'Contact attempts and response',note:'Households that answer drop out of later contacts; the rest get Letter 2; doorstep visits are targeted at blocks and models below target. Phone-assisted completion is available on request throughout.',steps:STEPS,by:['bor','model']},
+  plan:['Fieldwork plan',[['Letter 1','Day 0: all 1,182 households, with a QR code, a freephone number and a translated summary on the back.'],['Letter 2','Day 10: households yet to answer, with a paper questionnaire and freepost envelope.'],['Targeted doorstep visits','Days 17-24: tablet survey at the door at blocks and models below target, interpreters on call.'],['Phone-assisted completion','On request throughout, by freephone; large print on request.'],['Survey prize draw','Ten £35 generic vouchers; entry details held apart from answers.'],['Bin store checks','All 19 blocks, one checklist, dated photos.'],['Phase 2 interviews','At least 40 online interviews (8-10 per model) of up to 60 minutes, chosen from volunteers; £35 generic voucher each.'],['Analysis and report','COM-B analysis per model and per block; findings to ReLondon by the end of April 2027.']]],
   story:[
-   'ReLondon is testing collections of plastic bags and wrapping from 1,200 flats. Follow one block: Elm Court, Lewisham (illustrative).',
-   'Every household is asked at least twice: a letter with a QR code, then door-knocks in four languages.',
+   'ReLondon is testing collections of plastic bags and wrapping from c.1,200 flats. Follow one block: Elm Court, Lewisham (illustrative).',
+   'Households yet to answer get a second letter, then targeted doorstep visits. Four languages.',
    'Each answer is checked for repeats, speeders and bots. Our team also checks Elm Court\'s bin store.',
    'Answers are weighted to the pilot\'s property list, so every borough and model counts fairly.',
-   st=>{const ranked=[...st].sort((a,b)=>b.need-a.need),h=st[hero];if(!h)return'';const rk=ranked.indexOf(h)+1,f=h.fixes;return `Elm Court ranks ${rk===1?'first':rk} of 48 blocks by need. First fixes: ${f[0].f.short} and ${f[1].f.short}.`}
+   st=>{const ranked=[...st].sort((a,b)=>b.need-a.need),h=st[hero];if(!h)return'';const rk=ranked.indexOf(h)+1,f=h.fixes;return `Elm Court ranks ${rk===1?'first':rk} of 19 blocks by need. First fixes: ${f[0].f.short} and ${f[1].f.short}.`}
   ],
   hero:{g:1,place:'Elm Court',
     dots:()=>{const got=respondents.filter(r=>r.unit===hero&&r.day<=S.day),G=r=>/Door/.test(r.mode)?1:/Paper/.test(r.mode)?2:0,a=got.map(r=>({g:G(r),ans:true,bad:r.flags.length>0,w:r.flags.length?null:r.w}));
       const h=a.find(d=>!d.bad&&d.g===1)||a.find(d=>!d.bad);if(h)h.hero=true;while(a.length<list[hero].hh)a.push({g:0,ans:false,bad:false});return a},
     dotNote:d=>`each dot = one of Elm Court's ${d.length} households · ${d.filter(x=>x.ans).length} answered`,scene:['flats','Illustrative: dark bin store, wrong items',st=>{const h=st[hero];return h?'Fix list: '+h.fixes.slice(0,3).map(x=>x.f.mini).join(', '):''}],
     tags:['Elm Court, Lewisham','one Elm Court household','checked','weighted','in Elm Court\'s fix list'],
-    chips:[null,['✉️ Letter + QR code','🚪 Door-knocks 1 and 2','💬 4 languages'],['🔍 Repeats, speeders, bots','🗑️ Bin store check'],['⚖️ Weighted to 1,200 households'],null]},
-  glab:[['online','at the door','paper'],['answered online','answered at the door','answered on paper']],
+    chips:[null,['✉️ QR code + freephone','📝 Paper form, day 10','🚪 Doorstep visits','💬 4 languages'],['🔍 Repeats, speeders, bots','🗑️ Bin store check'],['⚖️ Weighted to 1,182 households'],null]},
+  glab:[['online/phone','at the door','paper'],['answered online or by phone','answered at the door','answered on paper']],
   dims:{bor:{label:'Borough',cats:BOR,target:tg('bor',BOR),resp:[.33,.34,.33]},
         model:{label:'Intervention model',cats:MOD,target:tg('model',MOD),resp:[.2,.2,.2,.2,.2]},
         bt:{label:'Building type',cats:BT,target:null,resp:[.34,.33,.33]},
@@ -329,31 +329,31 @@ const CONFIGS={
    {id:'habit',q:'Fit it into your everyday routine',s:'Fitting it into routine',sec:'Motivation',base:.62,imp:.66},
    {id:'other',q:'Recycle everything else (paper, cans, bottles, food waste)',s:'Other recycling',sec:'Context: other recycling',base:.66,imp:.60}],
   effects:{ten:{'Private rent':{aware:-.12,know:-.08,how:-.06},'Council or housing association':{trust:-.06}},hl:{'Another language':{know:-.14,aware:-.10,how:-.08}},
-           bt:{'High-rise (10+ floors)':{reach:-.18,bins:-.05},'Low-rise (up to 4 floors)':{reach:+.08}},hh:{'3 or more':{store:-.14,habit:-.05}},model:{'Model C':{store:+.08},'Model E':{reach:+.10,trust:+.04},'Model B':{know:-.08,aware:-.06},'Model D':{trust:-.08,habit:-.06}}},
+           bt:{'High-rise (10+ floors)':{reach:-.18,bins:-.05},'Low-rise (up to 4 floors)':{reach:+.08}},hh:{'3 or more':{store:-.14,habit:-.05}},model:{[MOD[2]]:{store:+.08},[MOD[4]]:{reach:+.10,trust:+.04},[MOD[1]]:{know:-.08,aware:-.06},[MOD[3]]:{trust:-.08,habit:-.06}}},
   picks:[
    {id:'before',sec:'Before the pilot',q:'Before the pilot, what did you usually do with plastic bags and wrapping?',max:1,
     opts:[['gen','Put it in the general rubbish'],['shop','Took it to a supermarket collection point'],['mix','Put it in the recycling bin anyway'],['reuse','Reused it at home (bin liners, storage)'],['ns','Not sure or something else']],p:[.50,.16,.20,.10,.04],
     eff:{hl:{'Another language':{mix:.06}},ten:{'Own (incl. shared ownership)':{shop:.10}}}},
    {id:'part',sec:'Taking part',q:'In the last two weeks, how often did you put plastic bags and wrapping out for recycling with the new service?',max:1,
     opts:[['every','Every time'],['most','Most times'],['some','Sometimes'],['never','Never'],['unaware','I didn\'t know about it']],p:[.26,.20,.18,.20,.16],
-    eff:{ten:{'Private rent':{unaware:.10,every:-.06}},hl:{'Another language':{unaware:.08}},model:{'Model B':{unaware:.08},'Model E':{every:.08}}}},
+    eff:{ten:{'Private rent':{unaware:.10,every:-.06}},hl:{'Another language':{unaware:.08}},model:{[MOD[1]]:{unaware:.08},[MOD[4]]:{every:.08}}}},
    {id:'bar',sec:'Barriers',q:'What, if anything, makes it harder to recycle plastic bags and wrapping? Pick up to three.',max:3,whyVerb:'said',
     opts:[['space','No space in the kitchen for another bag'],['what','Not sure what can go in'],['store','Bin store is dirty, dark or far'],['full','Bins are often full'],['trust','Don\'t think it really gets recycled'],['clean','Too much effort to rinse or sort'],['lang','Information not in my language'],['none','Nothing, it\'s easy','','x']],
-    p:[.28,.26,.20,.15,.20,.14,.05,.22],eff:{hh:{'3 or more':{space:.14}},hl:{'Another language':{lang:.14,what:.08}},bt:{'High-rise (10+ floors)':{store:.10}},model:{'Model B':{what:.08},'Model D':{trust:.10}}}},
-   {id:'p2',sec:'Phase 2',q:'Would you take part in a 60-minute online interview about the service later in the pilot?',max:1,note:'If yes, the live survey takes a phone number or email on a separate form; contact details are never stored with your answers.',
+    p:[.28,.26,.20,.15,.20,.14,.05,.22],eff:{hh:{'3 or more':{space:.14}},hl:{'Another language':{lang:.14,what:.08}},bt:{'High-rise (10+ floors)':{store:.10}},model:{[MOD[1]]:{what:.08},[MOD[3]]:{trust:.10}}}},
+   {id:'p2',sec:'Phase 2',q:'Would you take part in a 60-minute online interview about the service later in the pilot? (£35 voucher on completion)',max:1,note:'If yes, the live survey takes a phone number or email on a separate form; contact details are never stored with your answers.',
     opts:[['yes','Yes, you can contact me about this'],['no','No, thank you']],p:[.22,.78],eff:{hl:{'Another language':{yes:-.04}}}}],
   units:{tab:'Blocks',one:'Block',plural:'blocks',ask:'Your block',derived:['bor','model','bt'],k:8,auditW:.7,hero,heroTag:'Followed in the opening',list,doorstep:{p2:['p2','yes']},
    checkName:'Bin store check',checkNote:'Field team visit with a fixed checklist; in the live study each failed item is backed by dated photos of the bin store. Results here are illustrative.',
-   audit:[['sign','Clear sign for plastic bags and wrapping','Sign missing or faded'],['light','Bin store well lit','Light out or too dim'],['access','Step-free route from the entrance','Steps or a heavy door on the route'],['cap','Enough bin room on collection day','Overflowing at the visit'],['cont','Flexibles bin free of wrong items','Food, glass or rigid plastic found (contamination)'],['clean','Clean, no smell or pests','Litter or smell at the visit']],
+   audit:[['sign','Clear sign for plastic bags and wrapping','Sign missing or faded'],['light','Bin store well lit','Light out or too dim'],['access','Step-free route from the entrance','Steps or a heavy door on the route'],['cap','Enough bin room on collection day','Overflowing at the visit'],['cont','Collection bin free of wrong items','Food, glass or rigid plastic found (contamination)'],['clean','Clean, no smell or pests','Litter or smell at the visit']],
    fixes:[
     {id:'caddy',label:'A free kitchen caddy or reusable bag for flexibles in every flat',short:'a kitchen caddy for every flat',mini:'caddy',tag:'Opportunity',sig:[['p','bar.space',1.7],['t','store']]},
-    {id:'sign',label:'A new picture sign and bin-lid sticker showing what goes in',short:'a picture sign on the bin',mini:'sign',tag:'Capability',sig:[['a','sign'],['p','bar.what',2],['t','know']]},
-    {id:'light',label:'Repaired lighting and a deep clean of the bin store',short:'better lighting and a clean bin store',mini:'lighting',tag:'Opportunity',sig:[['a','light'],['a','clean'],['p','bar.store',2],['t','bins']]},
+    {id:'sign',label:'A new picture sign and bin-lid sticker showing what goes in',short:'a picture sign',mini:'sign',tag:'Capability',sig:[['a','sign'],['p','bar.what',2],['t','know']]},
+    {id:'light',label:'Repaired lighting and a deep clean of the bin store',short:'better lighting and cleaning',mini:'lighting',tag:'Opportunity',sig:[['a','light'],['a','clean'],['p','bar.store',2],['t','bins']]},
     {id:'cap',label:'An extra bin or collection',short:'an extra bin',mini:'extra bin',tag:'Opportunity',sig:[['a','cap'],['p','bar.full',3],['t','space']]},
-    {id:'door',label:'Door-knocks with a translated leaflet and a demonstration',short:'door-knocks with translated leaflets',mini:'door-knocks',tag:'Capability',sig:[['p','bar.lang',4],['t','aware'],['t','how']]},
+    {id:'door',label:'Doorstep visits with a translated leaflet and a demonstration',short:'doorstep visits with translated leaflets',mini:'doorstep visits',tag:'Capability',sig:[['p','bar.lang',4],['t','aware'],['t','how']]},
     {id:'trust',label:'A "where it goes" poster and feedback on results',short:'"where it goes" feedback',mini:'feedback',tag:'Motivation',sig:[['p','bar.trust',2],['t','trust']]},
-    {id:'cont',label:'Tag-and-tell checks on the flexibles bin to cut contamination',short:'tag-and-tell checks',mini:'tag-and-tell',tag:'Capability',sig:[['a','cont'],['t','know']]}],
-   fixTitle:'Fix first at this block',listTitle:'All 48 blocks, ranked by need',
+    {id:'cont',label:'Tag-and-tell checks on the collection bin to cut contamination',short:'tag-and-tell checks',mini:'tag-and-tell',tag:'Capability',sig:[['a','cont'],['t','know']]}],
+   fixTitle:'Fix first at this block',listTitle:'All 19 blocks, ranked by need',
    scoreNote:'Need score = average strength of the block\'s top three fixes, from residents\' answers and the bin store check.',
    stepTxt:'Each block\'s answers, response rate and bin store check turned into a ranked fix list.',dlLabel:'Block fix list',
    keyStat:(mine,pS)=>{const b=[['space','no kitchen space'],['what','not sure what goes in'],['store','bin store dirty, dark or far'],['full','bins full'],['trust','doubt it is recycled'],['clean','rinsing or sorting'],['lang','language']].map(([k,l])=>[pS('bar',k),l]).sort((x,y)=>y[0]-x[0])[0];
@@ -361,43 +361,43 @@ const CONFIGS={
   compare:{tab:'Models · COM-B',title:'The five intervention models side by side (COM-B)',stepTxt:'The five models compared on capability, opportunity and motivation.',dim:'model',pick:'bar',
    comps:[['Capability',['aware','know','how'],['what','lang']],['Opportunity',['store','reach','bins','space'],['space','store','full']],['Motivation',['trust','habit'],['trust','clean']]],
    top:'bar',topLab:'barrier',part:['part',['every','most'],'Take part most times or every time'],audit:['cont','Contamination at bin store check'],
-   note:'COM-B (capability, opportunity, motivation), the framework ReLondon and Defra use: each column groups the ease questions and barriers of that type. Model names are placeholders until ReLondon shares the pilot design.',slide:'COM-B by intervention model'},
-  recruit:{pick:'p2',yes:'yes',rows:'model',cols:[['Regular users',['part',['every','most']]],['Rare or non-users',['part',['some','never','unaware']]]],per:3,lang:['hl','Another language'],langTxt:'of them speak another main language at home',
-   title:'Phase 2 interview sample plan',note:'Volunteers are drawn at random within each cell, then checked for a spread of boroughs, building types and languages; thin cells (amber) get a targeted ask at the second door-knock. Contact details are held apart from answers and deleted after fieldwork.',
+   note:'COM-B (capability, opportunity, motivation), the framework ReLondon and Defra use: each column groups the ease questions and barriers of that type. Models: 1 loose into mixed recycling bin; 2 sacks into mixed recycling bin; 3 loose into separate flexibles bin; 4 sacks into separate flexibles bin; 5 reusable bag into separate flexibles bin. DMR = mixed (dry) recycling.',slide:'COM-B by intervention model'},
+  recruit:{pick:'p2',yes:'yes',rows:'model',cols:[['Regular users',['part',['every','most']]],['Rare or non-users',['part',['some','never','unaware']]]],per:4,lang:['hl','Another language'],langTxt:'of them speak another main language at home',
+   title:'Phase 2 interview sample plan',note:'Volunteers are drawn at random within each cell, then checked for a spread of boroughs, building types and languages; thin cells (amber) get a targeted ask at the doorstep visits. At least 40 online interviews (8-10 per model), £35 generic voucher each. Contact details are held apart from answers and deleted after fieldwork.',
    guide:['Awareness: how they heard about the service and what they think it is for','Capability: what they believe can go in, and where they learned it','Opportunity: kitchen space, the walk to the bin store, its state, room in the bins','Motivation: trust that it is recycled, habit, what would make it worth the effort','Before and after: what they did with bags and wrapping before the pilot, and now','Their reaction to the fixes proposed for their block']},
   tr:{'العربية':{secs:{Capability:'القدرة',Opportunity:'الفرصة',Motivation:'الدافع','Context: other recycling':'السياق: إعادة تدوير أخرى','Before the pilot':'قبل التجربة','Taking part':'المشاركة',Barriers:'العوائق','Phase 2':'المرحلة 2'},
       done:{thanks:'شكرًا لك.',held:'تم استلام ردك و<b>حُجز بواسطة فحوص الجودة</b>: %f. يراجع محلل هذه الحالات، ولا يُحذف أي رد دون أثر.',ok:'اجتاز ردك جميع فحوص الجودة وأصبح الآن <b>واحدًا من %n ردًا مكتملًا وسليمًا</b>.',okW:' وزنه <b>%w</b> بناءً على ما اخترته في "عنك".',timing:'توقيت العرض: الشاشات هنا قصيرة، لذا تُحسب كل ثانية 30 ثانية من الاستبيان الحقيقي في فحص السرعة.',results:'شاهده في النتائج',again:'ابدأ ردًا جديدًا (الشخص التالي)'},
-      flags:{partial:'أُجيب على أقل من نصف أسئلة التقييم',bot:'تمت الإجابة على السؤال المخفي (تعبئة آلية)',speeder:'اكتمل في أقل من ثلث الوقت المتوسط','straight-line':'الإجابة المتطرفة نفسها على كل أسئلة التقييم',duplicate:'الأسرة أو الجهاز نفسه لرد سابق'},intro:'تريد ReLondon ومجلسك المحلي معرفة كيف تعمل خدمة جمع الأكياس والأغلفة البلاستيكية الجديدة في مبناك. يستغرق الاستبيان حوالي 10 دقائق. إجاباتك سرية ولا تُنشر إلا في مجموعات.',opts:['سهل جدًا','سهل إلى حد ما','صعب إلى حد ما','صعب جدًا'],
+      flags:{partial:'أُجيب على أقل من نصف أسئلة التقييم',bot:'تمت الإجابة على السؤال المخفي (تعبئة آلية)',speeder:'اكتمل في أقل من ثلث الوقت المتوسط','straight-line':'الإجابة المتطرفة نفسها على كل أسئلة التقييم',duplicate:'الأسرة أو الجهاز نفسه لرد سابق'},intro:'تريد ReLondon ومجلسك المحلي معرفة كيف تعمل خدمة جمع الأكياس والأغلفة البلاستيكية الجديدة في مبناك. يستغرق الاستبيان حوالي 10 دقائق. إجاباتك سرية ولا تُنشر إلا في مجموعات. يمكنك أيضًا دخول سحب على واحدة من عشر قسائم بقيمة £35.',opts:['سهل جدًا','سهل إلى حد ما','صعب إلى حد ما','صعب جدًا'],
       stem:'ما مدى سهولة أو صعوبة:',
       q:{aware:'معرفة الخدمة الجديدة لجمع الأكياس والأغلفة البلاستيكية',know:'معرفة أي الأكياس والأغلفة البلاستيكية يمكن وضعها وأيها لا يمكن',how:'معرفة كيفية استخدام الخدمة في مبناك',store:'الاحتفاظ بالأكياس والأغلفة البلاستيكية في شقتك حتى تنزلها',reach:'الوصول إلى نقطة إعادة التدوير في مبناك (المسافة، السلالم، المصاعد)',bins:'استخدام غرفة الحاويات (نظيفة، مضاءة جيدًا، آمنة)',space:'إيجاد مكان في الحاويات عند وصولك',trust:'الثقة بأن ما تضعه يُعاد تدويره فعلًا',habit:'جعل ذلك جزءًا من روتينك اليومي',other:'إعادة تدوير كل شيء آخر (الورق، العلب، الزجاجات، بقايا الطعام)'},
       pk:{before:['قبل التجربة، ماذا كنت تفعل عادةً بالأكياس والأغلفة البلاستيكية؟',['أضعها في القمامة العامة','آخذها إلى نقطة الجمع في السوبرماركت','أضعها في حاوية إعادة التدوير على أي حال','أعيد استخدامها في المنزل','لست متأكدًا أو شيء آخر']],
           part:['خلال الأسبوعين الماضيين، كم مرة وضعت الأكياس والأغلفة البلاستيكية لإعادة التدوير عبر الخدمة الجديدة؟',['في كل مرة','في معظم المرات','أحيانًا','أبدًا','لم أكن أعلم بها']],
           bar:['ما الذي يجعل إعادة تدوير الأكياس والأغلفة البلاستيكية أصعب، إن وجد؟ اختر حتى ثلاثة.',['لا توجد مساحة في المطبخ لكيس إضافي','لست متأكدًا مما يمكن وضعه','غرفة الحاويات متسخة أو مظلمة أو بعيدة','الحاويات ممتلئة غالبًا','لا أعتقد أنها يعاد تدويرها فعلًا','الشطف أو الفرز يتطلب جهدًا كبيرًا','المعلومات ليست بلغتي','لا شيء، الأمر سهل']],
-          p2:['هل ترغب في المشاركة لاحقًا في مقابلة عبر الإنترنت مدتها 60 دقيقة حول هذه الخدمة؟',['نعم، يمكنكم التواصل معي','لا، شكرًا'],'تُجمع بيانات الاتصال في نموذج منفصل ولا تُحفظ أبدًا مع إجاباتك.']},
+          p2:['هل ترغب في المشاركة لاحقًا في مقابلة عبر الإنترنت مدتها 60 دقيقة حول هذه الخدمة؟ (قسيمة بقيمة £35 عند إتمامها)',['نعم، يمكنكم التواصل معي','لا، شكرًا'],'تُجمع بيانات الاتصال في نموذج منفصل ولا تُحفظ أبدًا مع إجاباتك.']},
       focusQ:'ما الذي يجب إصلاحه أولًا في مبناك؟ اختر حتى ثلاثة.',ui:{next:'التالي',back:'رجوع',submit:'إرسال',last:'السؤال الأخير',about:'عنك',choose:'اختر…',of:'من',pick:'اختر حتى %n.'},
       dl:{ten:['نوع السكن',['مستأجر من المجلس أو جمعية إسكان','إيجار خاص','ملكية (بما في ذلك الملكية المشتركة)']],hh:['عدد أفراد الأسرة',['شخص واحد','شخصان','3 أو أكثر']],hl:['اللغة الرئيسية في المنزل',['الإنجليزية','لغة أخرى']]},
       unitAsk:'مبناك',aboutNote:'اختياري. يُستخدم فقط للإبلاغ عن المجموعات، ولا يُستخدم أبدًا للتعرف عليك.',privacy:'الإجابات مجهولة الهوية وتُستخدم فقط لتقييم مشروع FlexFlats. إشعار الخصوصية الكامل موجود في رسالتك.'},
       'Polski':{secs:{Capability:'Zdolności',Opportunity:'Możliwości',Motivation:'Motywacja','Context: other recycling':'Kontekst: inny recykling','Before the pilot':'Przed pilotażem','Taking part':'Udział',Barriers:'Bariery','Phase 2':'Etap 2'},
       done:{thanks:'Dziękujemy.',held:'Twoja odpowiedź została przyjęta i <b>wstrzymana przez kontrolę jakości</b>: %f. Takie odpowiedzi sprawdza analityk; nic nie jest usuwane bez śladu.',ok:'Twoja odpowiedź przeszła wszystkie kontrole jakości i jest teraz <b>jedną z %n poprawnych odpowiedzi</b>.',okW:' Jej waga to <b>%w</b>, zgodnie z odpowiedziami w części „O Tobie”.',timing:'Czas w demo: ekrany są krótkie, więc każda sekunda liczy się tu jak 30 sekund prawdziwej ankiety.',results:'Zobacz w wynikach',again:'Nowa odpowiedź (następna osoba)'},
-      flags:{partial:'Odpowiedź na mniej niż połowę pytań',bot:'Wypełnione ukryte pole (automat)',speeder:'Ukończone w mniej niż jednej trzeciej mediany czasu','straight-line':'Ta sama skrajna odpowiedź na każde pytanie',duplicate:'To samo gospodarstwo lub urządzenie co wcześniejsza odpowiedź'},welcome:'Witamy',intro:'ReLondon i Twoja rada dzielnicy chcą wiedzieć, jak działa nowa zbiórka plastikowych torebek i folii w Twoim budynku. Ankieta zajmuje około 10 minut. Odpowiedzi są poufne i podawane wyłącznie zbiorczo.',start:'Rozpocznij ankietę',opts:['Bardzo łatwe','Raczej łatwe','Raczej trudne','Bardzo trudne'],dk:'Nie wiem',
+      flags:{partial:'Odpowiedź na mniej niż połowę pytań',bot:'Wypełnione ukryte pole (automat)',speeder:'Ukończone w mniej niż jednej trzeciej mediany czasu','straight-line':'Ta sama skrajna odpowiedź na każde pytanie',duplicate:'To samo gospodarstwo lub urządzenie co wcześniejsza odpowiedź'},welcome:'Witamy',intro:'ReLondon i Twoja rada dzielnicy chcą wiedzieć, jak działa nowa zbiórka plastikowych torebek i folii w Twoim budynku. Ankieta zajmuje około 10 minut. Odpowiedzi są poufne i podawane wyłącznie zbiorczo. Możesz też wziąć udział w losowaniu jednego z dziesięciu bonów o wartości £35.',start:'Rozpocznij ankietę',opts:['Bardzo łatwe','Raczej łatwe','Raczej trudne','Bardzo trudne'],dk:'Nie wiem',
       stem:'Jak łatwo lub trudno jest:',
       q:{aware:'Dowiedzieć się o nowej zbiórce plastikowych torebek i folii',know:'Wiedzieć, które torebki i folie można wrzucać, a których nie',how:'Wiedzieć, jak korzystać ze zbiórki w Twoim budynku',store:'Przechowywać torebki i folie w mieszkaniu, zanim je wyniesiesz',reach:'Dojść do punktu recyklingu przy budynku (odległość, schody, windy)',bins:'Korzystać z wiaty śmietnikowej (czysto, jasno, bezpiecznie)',space:'Znaleźć miejsce w pojemnikach, gdy tam dojdziesz',trust:'Mieć pewność, że to, co wrzucasz, naprawdę trafia do recyklingu',habit:'Włączyć to do codziennej rutyny',other:'Segregować wszystko inne (papier, puszki, butelki, odpady spożywcze)'},
       pk:{before:['Przed pilotażem, co zwykle robiłeś(-aś) z plastikowymi torebkami i folią?',['Wyrzucałem(-am) do zwykłych śmieci','Zanosiłem(-am) do punktu w supermarkecie','Wrzucałem(-am) mimo to do pojemnika na recykling','Używałem(-am) ponownie w domu','Nie wiem / coś innego']],
           part:['W ostatnich dwóch tygodniach, jak często oddawałeś(-aś) torebki i folie do nowej zbiórki?',['Za każdym razem','Zwykle','Czasami','Nigdy','Nie wiedziałem(-am) o niej']],
           bar:['Co, jeśli cokolwiek, utrudnia recykling plastikowych torebek i folii? Wybierz maksymalnie trzy.',['Brak miejsca w kuchni na kolejną torbę','Nie wiem, co można wrzucać','Wiata śmietnikowa jest brudna, ciemna lub daleko','Pojemniki są często pełne','Nie wierzę, że to naprawdę jest przetwarzane','Za dużo pracy z płukaniem lub sortowaniem','Informacje nie są w moim języku','Nic, to łatwe']],
-          p2:['Czy chcesz wziąć udział w 60-minutowej rozmowie online o tej zbiórce w późniejszym etapie?',['Tak, możecie się ze mną skontaktować','Nie, dziękuję'],'Dane kontaktowe podajesz w osobnym formularzu; nigdy nie są przechowywane razem z odpowiedziami.']},
+          p2:['Czy chcesz wziąć udział w 60-minutowej rozmowie online o tej zbiórce w późniejszym etapie? (bon £35 po jej ukończeniu)',['Tak, możecie się ze mną skontaktować','Nie, dziękuję'],'Dane kontaktowe podajesz w osobnym formularzu; nigdy nie są przechowywane razem z odpowiedziami.']},
       focusQ:'Co należy poprawić w pierwszej kolejności w Twoim budynku? Wybierz maksymalnie trzy.',ui:{next:'Dalej',back:'Wstecz',submit:'Wyślij',last:'Ostatnie pytanie',about:'O Tobie',choose:'Wybierz…',of:'z',pick:'Wybierz maksymalnie %n.'},
       dl:{ten:['Forma najmu',['Mieszkanie komunalne lub od stowarzyszenia mieszkaniowego','Wynajem prywatny','Własność (w tym współwłasność)']],hh:['Liczba osób w gospodarstwie',['1 osoba','2 osoby','3 lub więcej']],hl:['Główny język w domu',['Angielski','Inny język']]},
       unitAsk:'Twój budynek',aboutNote:'Opcjonalne. Służy tylko do raportowania grup, nigdy do identyfikacji.',privacy:'Odpowiedzi są anonimowe i służą wyłącznie ocenie projektu FlexFlats. Pełna informacja o prywatności jest w liście.'},
       'Türkçe':{secs:{Capability:'Yeterlilik',Opportunity:'Fırsat',Motivation:'Motivasyon','Context: other recycling':'Bağlam: diğer geri dönüşüm','Before the pilot':'Pilot öncesi','Taking part':'Katılım',Barriers:'Engeller','Phase 2':'2. aşama'},
       done:{thanks:'Teşekkür ederiz.',held:'Yanıtınız alındı ve <b>kalite kontrollerinde bekletildi</b>: %f. Bu durumdaki yanıtları bir analist inceler; hiçbir şey sessizce silinmez.',ok:'Yanıtınız tüm kalite kontrollerini geçti ve artık <b>%n temiz yanıttan biri</b>.',okW:' "Hakkınızda" bölümündeki seçimlerinize göre ağırlığı <b>%w</b>.',timing:'Demo zamanlaması: ekranlar kısa olduğu için buradaki her saniye, hız kontrolünde gerçek anketin 30 saniyesi sayılır.',results:'Sonuçlarda görün',again:'Yeni yanıt başlat (sıradaki kişi)'},
-      flags:{partial:'Değerlendirme sorularının yarısından azı yanıtlandı',bot:'Gizli soru yanıtlandı (otomatik doldurma)',speeder:'Ortanca sürenin üçte birinden kısa sürede bitirildi','straight-line':'Her soruya aynı uç yanıt',duplicate:'Önceki bir yanıtla aynı hane veya cihaz'},welcome:'Hoş geldiniz',intro:'ReLondon ve belediyeniz, binanızdaki yeni plastik poşet ve ambalaj toplama hizmetinin nasıl işlediğini öğrenmek istiyor. Anket yaklaşık 10 dakika sürer. Yanıtlarınız gizlidir ve yalnızca toplu olarak raporlanır.',start:'Ankete başla',opts:['Çok kolay','Oldukça kolay','Oldukça zor','Çok zor'],dk:'Bilmiyorum',
+      flags:{partial:'Değerlendirme sorularının yarısından azı yanıtlandı',bot:'Gizli soru yanıtlandı (otomatik doldurma)',speeder:'Ortanca sürenin üçte birinden kısa sürede bitirildi','straight-line':'Her soruya aynı uç yanıt',duplicate:'Önceki bir yanıtla aynı hane veya cihaz'},welcome:'Hoş geldiniz',intro:'ReLondon ve belediyeniz, binanızdaki yeni plastik poşet ve ambalaj toplama hizmetinin nasıl işlediğini öğrenmek istiyor. Anket yaklaşık 10 dakika sürer. Yanıtlarınız gizlidir ve yalnızca toplu olarak raporlanır. Ayrıca £35 değerindeki on hediye çekinden biri için çekilişe katılabilirsiniz.',start:'Ankete başla',opts:['Çok kolay','Oldukça kolay','Oldukça zor','Çok zor'],dk:'Bilmiyorum',
       stem:'Aşağıdakiler ne kadar kolay ya da zor:',
       q:{aware:'Plastik poşet ve ambalajlar için yeni hizmetten haberdar olmak',know:'Hangi plastik poşet ve ambalajların atılabileceğini, hangilerinin atılamayacağını bilmek',how:'Binanızdaki hizmeti nasıl kullanacağınızı bilmek',store:'Plastik poşet ve ambalajları aşağı indirene kadar dairenizde saklamak',reach:'Binanızın geri dönüşüm noktasına ulaşmak (mesafe, merdiven, asansör)',bins:'Çöp odasını kullanmak (temiz, aydınlık, güvenli)',space:'Oraya vardığınızda konteynerlerde yer bulmak',trust:'Attığınız şeylerin gerçekten geri dönüştürüldüğünden emin olmak',habit:'Bunu günlük rutininize katmak',other:'Diğer her şeyi geri dönüştürmek (kağıt, kutu, şişe, yemek atığı)'},
       pk:{before:['Pilot uygulamadan önce plastik poşet ve ambalajlarla genellikle ne yapıyordunuz?',['Genel çöpe atıyordum','Süpermarketteki toplama noktasına götürüyordum','Yine de geri dönüşüm kutusuna atıyordum','Evde yeniden kullanıyordum','Emin değilim / başka bir şey']],
           part:['Son iki haftada plastik poşet ve ambalajları yeni hizmetle ne sıklıkla geri dönüşüme verdiniz?',['Her seferinde','Çoğu zaman','Bazen','Hiç','Hizmetten haberim yoktu']],
           bar:['Plastik poşet ve ambalajları geri dönüştürmeyi ne zorlaştırıyor? En fazla üç seçin.',['Mutfakta bir torba daha için yer yok','Neyin atılabileceğinden emin değilim','Çöp odası kirli, karanlık ya da uzak','Konteynerler genelde dolu','Gerçekten geri dönüştürüldüğüne inanmıyorum','Yıkamak ya da ayırmak çok zahmetli','Bilgiler benim dilimde değil','Hiçbir şey, kolay']],
-          p2:['Pilotun ilerleyen aşamasında bu hizmet hakkında 60 dakikalık çevrim içi bir görüşmeye katılmak ister misiniz?',['Evet, benimle iletişime geçebilirsiniz','Hayır, teşekkürler'],'İletişim bilgileriniz ayrı bir formda alınır ve yanıtlarınızla birlikte asla saklanmaz.']},
+          p2:['Pilotun ilerleyen aşamasında bu hizmet hakkında 60 dakikalık çevrim içi bir görüşmeye katılmak ister misiniz? (tamamlayınca £35 hediye çeki)',['Evet, benimle iletişime geçebilirsiniz','Hayır, teşekkürler'],'İletişim bilgileriniz ayrı bir formda alınır ve yanıtlarınızla birlikte asla saklanmaz.']},
       focusQ:'Binanızda önce neyin düzeltilmesi gerekiyor? En fazla üç seçin.',ui:{next:'İleri',back:'Geri',submit:'Gönder',last:'Son soru',about:'Hakkınızda',choose:'Seçin…',of:'/',pick:'En fazla %n seçin.'},
       dl:{ten:['Konut durumu',['Belediye veya konut derneği kiracısı','Özel kiracı','Ev sahibi (ortak sahiplik dahil)']],hh:['Hanedeki kişi sayısı',['1 kişi','2 kişi','3 veya daha fazla']],hl:['Evde konuşulan ana dil',['İngilizce','Başka bir dil']]},
       unitAsk:'Binanız',aboutNote:'İsteğe bağlı. Yalnızca grupları raporlamak için kullanılır, sizi tanımlamak için asla.',privacy:'Yanıtlar anonimdir ve yalnızca FlexFlats değerlendirmesi için kullanılır. Gizlilik bildiriminin tamamı mektubunuzdadır.'}},
@@ -959,7 +959,7 @@ function intro(){
     const font=(px,wt='')=>`${wt} ${Math.max(10,px)*s}px system-ui`;
     // step chips: what happens in this step, drawn as labelled badges above the dots
     const chips=C.hero&&C.hero.chips&&C.hero.chips[step]||null;
-    const LB=[],DB=[];const box2=(t,x0,y0,x1,y1)=>LB.push({t,x0:x0/s,y0:y0/s,x1:x1/s,y1:y1/s});
+    const LB=[],DB=[];let RING=null;const box2=(t,x0,y0,x1,y1)=>LB.push({t,x0:x0/s,y0:y0/s,x1:x1/s,y1:y1/s});
     OB=[];
     // chips shrink, then drop, on short screens so the dots keep room (the caption says the same thing)
     if(chips){let lay=null;for(const [fs,rh,ph] of [[13,32,26],[11.5,26,22]]){ctx.font=font(fs,'600');let cx=area.x,cy=area.y,rows=1;const pos=[];
@@ -984,8 +984,6 @@ function intro(){
     const legLines=[];{const ws=GLn.map(l=>ctx.measureText('● '+l).width);let cur=[],cw=0;GLn.forEach((l,i)=>{const need=ws[i]+(cur.length?16*s:0);if(cur.length&&cw+need>area.w){legLines.push({it:cur,w:cw});cur=[];cw=0}cur.push([i,ws[i]]);cw+=cur.length>1?ws[i]+16*s:ws[i]});if(cur.length)legLines.push({it:cur,w:cw})}
     const legH=step>=4?0:legLines.length*LH+6*s; area.h-=legH;
     let sc=null, gx0=area.x, colTop=area.y, colBot=area.y+area.h;
-    if(SCN&&step>=4){if(land){const sz=Math.min(area.w*.3,area.h*1.0);sc=[area.x+sz/2+4*s,area.y+area.h/2+14*s,sz];gx0=area.x+sz+18*s}
-      else{const sz=Math.min(area.w*.5,area.h*.48);sc=[area.x+area.w/2,area.y+sz*.42+30*s,sz];colTop=area.y+sz*.92+36*s}}
     // scattered layout: one jittered grid cell per dot, so no two dots ever overlap
     // the hero's tag gets its own space: grid cells under it stay empty, so the tag never covers a dot
     const nD=dots.length, tagT=H&&step>=1?((C.hero.tags||[])[step]||C.hero.name):null;ctx.font=font(13,'700');const tagW=tagT?ctx.measureText(tagT).width+16*s:0,tagH=22*s;
@@ -993,23 +991,39 @@ function intro(){
     for(let it=0;it<60;it++){cwD=area.w/gc;chD=area.h/gr;rcap=Math.min(cwD,chD)*.46;freeC=[];heroCell=-1;
       if(tagT&&step<4){const hcx=Math.floor(gc/2),hcy=Math.min(gr-1,Math.max(Math.ceil((tagH+12*s+rcap)/chD-.5),Math.floor(gr*.55)));heroCell=hcy*gc+hcx;
         const hx0=area.x+(hcx+.5)*cwD,hy0=area.y+(hcy+.5)*chD,bx0=Math.max(area.x,Math.min(hx0-tagW/2,area.x+area.w-tagW))-3*s,bx1=bx0+tagW+6*s,by0=hy0-rcap-8*s-tagH,by1=hy0-1;
-        for(let c=0;c<gc*gr;c++){if(c===heroCell)continue;const x0=area.x+(c%gc)*cwD,y0=area.y+Math.floor(c/gc)*chD;if(x0<bx1&&x0+cwD>bx0&&y0<by1&&y0+chD>by0)continue;freeC.push(c)}
+        const RR=rcap+9*s;for(let c=0;c<gc*gr;c++){if(c===heroCell)continue;const x0=area.x+(c%gc)*cwD,y0=area.y+Math.floor(c/gc)*chD;if(x0<bx1&&x0+cwD>bx0&&y0<by1&&y0+chD>by0)continue;
+          const nx=Math.max(x0+rcap,Math.min(hx0,x0+cwD-rcap)),ny=Math.max(y0+rcap,Math.min(hy0,y0+chD-rcap));if(Math.hypot(nx-hx0,ny-hy0)<RR+rcap)continue;freeC.push(c)}
         if(freeC.length>=nD-1)break}
       else{for(let c=0;c<gc*gr;c++)freeC.push(c);if(freeC.length>=nD)break}
       if(cwD>chD*1.1)gc++;else gr++}
     // payoff layout: groups sized by their dots and measured label, packed left to right and wrapped onto new lines when they do not fit
     const gCount=[0,1,2].map(g=>dots.filter(q=>q.ans&&!q.bad&&q.g===g).length);ctx.font=font(12.5,'600');const lw=GLn.map(l=>ctx.measureText(l).width);
-    let GLY=null,pitch=11*s*DR;
-    if(step>=4){const Wa=area.x+area.w-gx0,Ht=colBot-colTop-(H?tagH+10*s:0),GG=16*s;
-      for(let tries=0;tries<14&&!GLY;tries++,pitch*=.88){
-        for(let L=1;L<=3&&!GLY;L++)for(const wide of [1.6,1.2,.9,.7,.5,.35,0]){if(GLY)break;const rowsFit=Math.floor((Ht/L-LH-6*s)/pitch);if(rowsFit<1)continue;
-          const per=gCount.map(n=>Math.max(1,Math.min(n,Math.max(Math.ceil(n/rowsFit),wide?Math.ceil(Math.sqrt(n)*wide):1))));const gw=per.map((p,i)=>Math.max(lw[i],p*pitch));if(gw.some(x=>x>Wa))continue;
+    // payoff layout. Groups: sized by dots and measured label, packed and wrapped; never below a readable dot size, groups of 10+ get 2+ rows.
+    // The followed dot is lifted above its group's top row, with room for its ring and tag. If the picture leaves too little room it moves
+    // beside the groups and shrinks, and as a last resort only its label is kept.
+    let GLY=null,pitch=11*s*DR;const minP=7*s,hClean=H&&H.ans&&!H.bad,hg=hClean&&step>=4?H.g:-1,hrX=Math.min(4.4*s*DR,pitch*.45),lift=2*hrX+20*s;
+    const nG=gCount.map((n,i)=>n-(i===hg?1:0));
+    const lay=(gx0,colTop,colBot)=>{const Wa=area.x+area.w-gx0,Ht=colBot-colTop-(H?tagH+10*s:0),GG=16*s;let P=11*s*DR;
+      for(;P>=minP;P*=.9){
+        for(let L=1;L<=3;L++)for(const wide of [1.6,1.2,.9,.7,.5,.35,0]){const rowsFit=Math.floor((Ht/L-LH-6*s-(hg>=0?lift:0))/P);if(rowsFit<1)continue;
+          const per=nG.map(n=>Math.max(1,Math.min(n>=10?Math.ceil(n/2):Math.max(1,n),Math.max(Math.ceil(n/rowsFit),wide?Math.ceil(Math.sqrt(n)*wide):1))));
+          if(nG.some((n,i)=>Math.ceil(Math.max(1,n)/per[i])>rowsFit))continue;
+          const gw=per.map((q,i)=>Math.max(lw[i],q*P,i===hg?2*(hrX+8*s):0));if(gw.some(x=>x>Wa))continue;
           const lines=[[]];let cw=0;[0,1,2].forEach(i=>{const need=gw[i]+(lines[lines.length-1].length?GG:0);if(lines[lines.length-1].length&&cw+need>Wa){lines.push([i]);cw=gw[i]}else{lines[lines.length-1].push(i);cw+=need}});
           if(lines.length>L)continue;
-          const lh=lines.map(ln=>Math.max(...ln.map(i=>Math.ceil(Math.max(1,gCount[i])/per[i])))*pitch+LH+8*s);let yb=colBot-lh.slice(1).reduce((a,b)=>a+b,0)+0;GLY=[];
-          lines.forEach((ln,j)=>{const tot=ln.reduce((a,i)=>a+gw[i],0)+(ln.length-1)*GG;let x=gx0+(Wa-tot)/2;const lineBot=colTop+lh.slice(0,j+1).reduce((a,b)=>a+b,0)+(Ht-lh.reduce((a,b)=>a+b,0));
-            ln.forEach(i=>{GLY[i]={cx:x+gw[i]/2,dotBot:lineBot-LH-6*s-pitch/2,labY:lineBot-4*s,per:per[i]};x+=gw[i]+GG})})}}
-      if(!GLY){pitch/=.88;GLY=[0,1,2].map(i=>({cx:gx0+Wa*(i+.5)/3,dotBot:colBot-LH,labY:colBot,per:Math.max(1,Math.floor(Wa/3/pitch))}))}}
+          const lh=lines.map(ln=>Math.max(...ln.map(i=>Math.ceil(Math.max(1,nG[i])/per[i])))*P+LH+8*s+(ln.includes(hg)?lift:0));const tot=lh.reduce((a,b)=>a+b,0);if(tot>Ht+.5)continue;
+          const G=[];lines.forEach((ln,j)=>{const tw=ln.reduce((a,i)=>a+gw[i],0)+(ln.length-1)*GG;let x=gx0+(Wa-tw)/2;const lineBot=colBot-lh.slice(j+1).reduce((a,b)=>a+b,0);
+            ln.forEach(i=>{G[i]={cx:x+gw[i]/2,dotBot:lineBot-LH-6*s-P/2,labY:lineBot-4*s,per:per[i]};x+=gw[i]+GG})});
+          return {G,P}}}
+      return null};
+    if(step>=4){const modes=[];
+      if(SCN){if(land){const sz=Math.min(area.w*.3,area.h*1.0);modes.push({sc:[area.x+sz/2+4*s,area.y+area.h/2+14*s,sz],gx0:area.x+sz+18*s})}
+        else{const sz=Math.min(area.w*.5,area.h*.48);modes.push({sc:[area.x+area.w/2,area.y+sz*.42+30*s,sz],colTop:area.y+sz*.92+36*s});
+          for(const f of [.4,.32]){const z=Math.min(area.w*f,(area.h-30*s)/.9);if(z>=60*s)modes.push({sc:[area.x+z/2+4*s,area.y+30*s+z*.42,z],gx0:area.x+z+14*s,colTop:area.y+28*s})}}
+        modes.push({sc:[area.x+area.w/2,area.y+30*s,0],colTop:area.y+30*s})}
+      else modes.push({});
+      for(const m of modes){const r=lay(m.gx0!=null?m.gx0:area.x,m.colTop!=null?m.colTop:area.y,colBot);if(r){GLY=r.G;pitch=r.P;sc=m.sc||null;gx0=m.gx0!=null?m.gx0:area.x;break}}
+      if(!GLY){const m=modes[modes.length-1];sc=m.sc||null;pitch=minP;const Wa=area.x+area.w-gx0;GLY=[0,1,2].map(i=>({cx:gx0+Wa*(i+.5)/3,dotBot:colBot-LH,labY:colBot,per:Math.max(1,Math.floor(Wa/3/pitch))}))}}
     dots.forEach((d,i)=>{
       const isH=H&&d===H&&heroCell>=0, cell=isH?heroCell:freeC[d.rank!=null?d.rank:i], ccx=cell%gc, ccy=Math.floor(cell/gc);
       let r=3.2*s*DR,a=SCN&&step<1?.14:.35,c='#8aa0b8';
@@ -1020,9 +1034,9 @@ function intro(){
       r=Math.min(r,rcap);const jx=isH?0:(cwD-2*rcap)*(d.x-.5),jy=isH?0:(chD-2*rcap)*(d.y-.5);
       let x=area.x+(ccx+.5)*cwD+jx,y=area.y+(ccy+.5)*chD+jy;
       if(step>=4&&!d.ans)a=.12*(1-e);
-      if(step>=4&&d.ans&&!d.bad){const G=GLY[d.g],idx=H&&d===H?gCount[d.g]-1:dots.filter((q,j)=>j<i&&q.ans&&!q.bad&&q.g===d.g&&q!==H).length;const tx=G.cx+((idx%G.per)-(G.per-1)/2)*pitch,ty=G.dotBot-Math.floor(idx/G.per)*pitch;x=x+(tx-x)*e;y=y+(ty-y)*e;r=Math.min(big*s*DR,4.4*s*DR,pitch*.45)}
+      if(step>=4&&d.ans&&!d.bad){const G=GLY[d.g];r=Math.min(big*s*DR,4.4*s*DR,pitch*.45);let tx,ty;if(H&&d===H){const rows=Math.max(1,Math.ceil(nG[d.g]/G.per));tx=G.cx;ty=nG[d.g]?G.dotBot-(rows-1)*pitch-pitch*.45-r-16*s:G.dotBot}else{const idx=dots.filter((q,j)=>j<i&&q.ans&&!q.bad&&q.g===d.g&&q!==H).length;tx=G.cx+((idx%G.per)-(G.per-1)/2)*pitch;ty=G.dotBot-Math.floor(idx/G.per)*pitch}x=x+(tx-x)*e;y=y+(ty-y)*e}
       ctx.globalAlpha=Math.max(0,a);ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
-      if(a>.05)DB.push({x:x/s,y:y/s,r:r/s,a});
+      if(a>.05)DB.push({x:x/s,y:y/s,r:r/s,a,g:d.g,h:H&&d===H?1:0});
       if(H&&d===H){hx=x;hy=y;hr=r}
     });
     ctx.globalAlpha=1;
@@ -1052,13 +1066,14 @@ function intro(){
           tagPos={key,x:bx,y:by}}}
       const tcx=Math.max(bx,Math.min(hx,bx+TW)),tcy=Math.max(by,Math.min(hy,by+TH)),dist=Math.hypot(hx-tcx,hy-tcy);
       if(dist>hr+16*s){ctx.strokeStyle='#14243a';ctx.lineWidth=1.5*s;ctx.beginPath();ctx.moveTo(hx+(tcx-hx)*(hr+6*s)/dist,hy+(tcy-hy)*(hr+6*s)/dist);ctx.lineTo(tcx,tcy);ctx.stroke()}
-      ctx.strokeStyle='#14243a';ctx.lineWidth=2.5*s;ctx.beginPath();ctx.arc(hx,hy,hr+6*s,0,7);ctx.stroke();
+      ctx.strokeStyle='#14243a';ctx.lineWidth=2.5*s;ctx.beginPath();ctx.arc(hx,hy,hr+6*s,0,7);ctx.stroke();RING={x:hx/s,y:hy/s,r:(hr+7.25*s)/s};
       ctx.fillStyle='#14243a';ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,TW,TH,6*s):ctx.rect(bx,by,TW,TH);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tag,bx+8*s,by+15.5*s);box2(tag,bx,by,bx+TW,by+TH)}
-    window.__intro={step,k,dots:DB,labels:LB,w:w/s,h:h/s};
+    window.__intro={step,k,dots:DB,labels:LB,ring:RING,scene:step>=4?OB:[],w:w/s,h:h/s};
     if(k<1||step===2||step===3) raf=requestAnimationFrame(draw); else if(nav) nav.done();
   }
   /* buyer scene for the followed block / play area: before (k=0) and after the fix (k=1) */
   function scene(cx,cy,S0,k,s){const x0=cx-S0/2,y0=cy-S0*.42,u=S0/100,bad='#d64545',ok='#11a37f',mix=k>=.5;ctx.save();ctx.globalAlpha=1;
+    if(S0>0){
     ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x0-4*u,y0-4*u,108*u,92*u,8*u):ctx.rect(x0-4*u,y0-4*u,108*u,92*u);ctx.fill();
     ctx.strokeStyle='#c9d4e0';ctx.lineWidth=1*s;ctx.stroke();
     if(SCN==='flats'){
@@ -1081,8 +1096,12 @@ function intro(){
       if(!mix){ctx.fillStyle=bad;ctx.font=`800 ${10*u}px system-ui`;ctx.fillText('✗',x0+30*u,y0+40*u)}else{ctx.fillStyle=ok;ctx.font=`800 ${10*u}px system-ui`;ctx.fillText('✓',x0+30*u,y0+40*u)}
       ctx.fillStyle='#14243a';ctx.font=`700 ${Math.max(10*s,5.2*u)}px system-ui`;ctx.fillText(C.hero.place||'',x0+50*u,y0+81*u);
     }
+    }
     let lab=C.hero.scene[mix?2:1]||'';if(typeof lab==='function')lab=lab(unitStats());ctx.font=`700 ${12.5*s}px system-ui`;ctx.textAlign='center';const tw=ctx.measureText(lab).width;
-    OB.push({t:'scene',x0:Math.min(x0-4*u,cx-tw/2-9*s)/s,y0:(y0-30*s)/s,x1:Math.max(x0+104*u,cx+tw/2+9*s)/s,y1:(y0+88*u)/s});ctx.fillStyle=mix?ok:bad;ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-tw/2-9*s,y0-30*s,tw+18*s,22*s,6*s):ctx.rect(cx-tw/2-9*s,y0-30*s,tw+18*s,22*s);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(lab,cx,y0-14.5*s);
+    // the label pill stays on screen even when the picture sits at the side
+    const pw=tw+18*s,px=Math.max(6*s,Math.min(cx-pw/2,cv.width-6*s-pw));
+    if(step>=4){OB.push({t:'scene label',x0:px/s,y0:(y0-30*s)/s,x1:(px+pw)/s,y1:(y0-8*s)/s});if(S0)OB.push({t:'scene',x0:(x0-4*u)/s,y0:(y0-4*u)/s,x1:(x0+104*u)/s,y1:(y0+88*u)/s})}
+    ctx.fillStyle=mix?ok:bad;ctx.beginPath();ctx.roundRect?ctx.roundRect(px,y0-30*s,pw,22*s,6*s):ctx.rect(px,y0-30*s,pw,22*s);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(lab,px+pw/2,y0-14.5*s);
     ctx.restore();ctx.textAlign='start'}
   let nav;
   function play(i){step=i;t0=performance.now();cap.textContent=storyText(i);cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);nav.at(i);if(i===2||i===3)setTimeout(()=>nav.done(),1700)}

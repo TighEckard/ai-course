@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Survey Studio | Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;min-height:180px;background:linear-gradient(180deg,#fff,#f8fafc)}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+/* survey phone */
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:start;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+/* kit features: multiple-choice tiles, children's version, blocks / sites view */
+.opt .ic{font-size:22px;margin-inline-end:10px;vertical-align:-3px}
+.opts.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts.tiles .opt{text-align:center;padding:10px 8px}.opts.tiles .ic{display:block;font-size:30px;margin:0 0 4px}
+.phone.kid .qhead{font-size:22px}.phone.kid .opt{font-size:17px;min-height:56px;border-radius:16px}.phone.kid .opts.tiles .ic{font-size:38px}
+.sech{margin:18px 4px 8px}
+.fixes{margin:6px 0 0;padding-left:22px}.fixes li{margin:0 0 10px}.fixes .pill{margin-left:4px}
+.audit{list-style:none;margin:6px 0;padding:0}.audit li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #f0f2f5;font-size:14px}.audit li>span{font-weight:800;width:16px;flex:none}.audit li.ok>span{color:#11a37f}.audit li.no>span{color:#d64545}
+.ulist{display:flex;flex-direction:column;gap:6px}
+.urow{display:grid;grid-template-columns:28px 1fr 90px;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit;min-height:48px}
+.urow.on{border-color:var(--acc);background:#eef5fe}.urow .ur{font-weight:800;color:var(--mut)}.urow .un{display:flex;flex-direction:column;gap:2px;min-width:0}
+.urow .ub{height:8px;background:#eef1f5;border-radius:6px;overflow:hidden}.urow .ub i{display:block;height:100%;background:#e8833a}
+#v-units .kpis.two{margin:10px 0}
+.pt text.pn{font-size:12px;font-weight:800;fill:#fff;stroke:none;paint-order:normal}
+.plist{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 16px}
+.plist li{display:flex;gap:8px;align-items:baseline;font-size:13.5px}.plist li>b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:11.5px;display:grid;place-items:center}
+.plist li>span{flex:1;min-width:0}.plist li>span .mut{display:block;font-size:12px}.plist em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--bad);border-radius:99px;padding:1px 7px;flex:none}
+.plan{margin:6px 0;padding-left:20px}.plan li{margin:0 0 8px}.plan li b{display:block}.plan li.mut b{color:var(--mut)}
+.consent{margin:10px 0}.consent .opt{width:100%;font-size:14px}.sg{padding-left:18px;margin:6px 0}.sg li{margin-bottom:5px}
+.vb .opts.tiles{grid-template-columns:repeat(3,1fr)}.vb .opt b{color:var(--acc)}
+.heat{display:grid;gap:4px;align-items:stretch;margin:10px 0}.heat>b{font-size:12px;text-align:center;align-self:end;color:var(--mut)}
+.heat .hl{font-size:13px;font-weight:600;align-self:center;min-width:0}.heat .hl i{display:block;font-style:normal;font-weight:400;font-size:11.5px}
+.heat .hc{border-radius:8px;padding:8px 4px;text-align:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;background:#eef5fe}.heat .hc i{display:block;font-style:normal;font-weight:500;font-size:11px;color:#41556b}
+.heat .hc.thin{background:#fff3e0}
+.heat>b,.heat .hc{min-width:0;overflow-wrap:anywhere}.heat .hl{min-width:0}
+@media (max-width:380px){.heat{gap:3px}.heat>b{font-size:10px;letter-spacing:-.2px;overflow-wrap:normal}.heat .hc{font-size:12.5px;padding:6px 2px}.heat .hc i{font-size:10px}.heat .hl{font-size:12px}}
+.cmpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.cmpgrid .card{margin:0}
+.kv{list-style:none;margin:6px 0 0;padding:0}.kv li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #f0f2f5;font-size:13px}.kv li span{color:var(--mut)}.kv li b{text-align:right}
+.hhgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:4px;margin:8px 0}.hht{display:inline-grid;place-items:center;height:22px;border-radius:5px;background:#e9eef4;font-size:12px;color:#fff;font-style:normal}
+.legend .hht{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}.hht.ol{background:var(--acc)}.hht.dk{background:var(--acc2)}.hht.pp{background:#7a8fd6}.hht.hb{background:var(--warn)}.hht.no{background:#e1e6ec}
+.chart.hist .tt{font-size:11px}
+@media (max-width:560px){.slide{aspect-ratio:auto}.tbl table.hb{min-width:0}.quad .pt circle{r:17}.pt text.pn{font-size:19px}.chart.hist .tt{font-size:11px}.vb .opts.tiles{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.urow{grid-template-columns:24px 1fr}.urow .ub{grid-column:2}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Introduction"><canvas id="icv" aria-hidden="true"></canvas><div id="ititle"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+  <div class="brand"><b id="bname"></b><small><span id="bjob"></span> · <span id="bstudio">Survey Studio</span> by Kalimba</small></div><div class="sp"></div>
+  <span class="sample" title="Respondents in this demo are generated for illustration">Sample data</span></header>
+ <nav class="tabbar" aria-label="Sections">
+  <button data-tab="home" class="on">Overview</button>
+  <button data-tab="survey"><span>1</span>Survey</button>
+  <button data-tab="field"><span>2</span>Fieldwork</button>
+  <button data-tab="weight"><span>3</span>Weighting</button>
+  <button data-tab="results"><span>4</span>Results</button>
+  <button data-tab="priority"><span>5</span>Priorities</button>
+  <button data-tab="compare" hidden><span>6</span>Compare</button>
+  <button data-tab="units" hidden><span>6</span>Sites</button>
+  <button data-tab="deliver"><span>6</span>Deliverables</button>
+ </nav>
+ <main class="views">
+  <section class="view on" id="v-home"></section><section class="view" id="v-survey"></section><section class="view" id="v-field"></section>
+  <section class="view" id="v-weight"></section><section class="view" id="v-results"></section><section class="view" id="v-priority"></section><section class="view" id="v-compare"></section><section class="view" id="v-units"></section><section class="view" id="v-deliver"></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<noscript><p style="padding:24px;font:16px system-ui">This demo runs in the browser and needs JavaScript. Screenshots of every screen are in our proposal.</p></noscript>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>/* Survey Studio by Kalimba. Every number on screen is computed in the page from the sample respondents below:
+   quality checks, weights, margins of error, cross-tabs and priority scores are real code. */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=(x,d=0)=>(x*100).toFixed(d)+'%';
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- buyer versions ---------- */
+const SHORT={};
+const SAT=['Very satisfied','Somewhat satisfied','Somewhat dissatisfied','Very dissatisfied'];
+const CONFIGS={
+ relondon:(()=>{
+  /* 48 pilot blocks (16 per borough, the notice's figure). Block names, household counts, site / model assignment
+     and bin store check results are illustrative; the real list comes from ReLondon and the boroughs at kickoff. */
+  let q=917;const rn=()=>{q=(q*16807)%2147483647;return q/2147483647};
+  const NAMES={Bexley:['Ash Court','Birch House','Cedar Court','Larch House','Hazel Court','Rowan House','Alder Court','Holly House','Juniper Court','Maple House','Willow Court','Poplar House','Laurel Court','Hornbeam House','Rosewood Court','Aspen House'],
+   Lewisham:['Elm Court','Hatfield House','Brockley House','Ravens Court','Medway House','Pond Court','Sydenham House','Quarry Court','Riverdale House','Burnt Ash Court','Ladywell House','Honor Court','Granville House','Mercer Court','Arden House','Thurston Court'],
+   'Kensington and Chelsea':['Portland House','Kenmore Court','Lancaster House','Silchester Court','Bramley House','Treverton Court','Golborne House','Elgin Court','Swinbrook House','Raymede Court','Wornington House','Hesketh Court','Ladbroke House','Westbourne Court','Oxford Gardens House','Cambridge Court']};
+  const SITES={Bexley:[['Site B1','Model A'],['Site B2','Model B']],Lewisham:[['Site L1','Model C'],['Site L2','Model A'],['Site L3','Model D']],'Kensington and Chelsea':[['Site K1','Model E'],['Site K2','Model B'],['Site K3','Model D']]};
+  const BT=['Low-rise (up to 4 floors)','Mid-rise (5-9 floors)','High-rise (10+ floors)'];
+  const AUD=['sign','light','access','cap','cont','clean'];
+  const list=[];
+  Object.keys(NAMES).forEach(b=>NAMES[b].forEach((nm,i)=>{const st=SITES[b][i%SITES[b].length];const bt=BT[b==='Bexley'?(i%3===0?1:0):b==='Lewisham'?i%3:(i%2?1:2)];
+    const audit={};AUD.forEach(a=>{audit[a]=rn()>(a==='cont'?.45:a==='sign'?.3:.22)});
+    const eff={};['store','bins','know','trust','space','reach'].forEach(t=>eff[t]=(rn()-.5)*.24);['space','what','trust','full','lang'].forEach(k=>eff['bar.'+k]=(rn()-.5)*.22);
+    if(audit.light===false||audit.clean===false){eff.bins-=.12;eff['bar.store']=.12}
+    if(audit.cap===false){eff.space-=.12;eff['bar.full']=.12}
+    if(audit.sign===false){eff.know-=.08;eff['bar.what']=.08}
+    list.push({name:nm,sub:`${b} · ${st[0]} · ${st[1]}`,hh:14+Math.floor(rn()*24),rr:.8+rn()*.5,by:{bor:b,model:st[1],bt},audit,eff})}));
+  const hero=list.findIndex(u=>u.name==='Elm Court');
+  Object.assign(list[hero],{hh:34,rr:1.6,audit:{sign:false,light:false,access:true,cap:false,cont:false,clean:false},
+    eff:{store:-.24,bins:-.32,know:-.16,trust:-.06,'bar.space':.32,'bar.store':.36,'bar.what':.14,'bar.none':-.14,'part.every':-.12,'part.never':.12}});
+  // household counts add up to exactly 1,200
+  let diff=1200-list.reduce((a,u)=>a+u.hh,0);for(let i=0;diff;i=(i+1)%list.length){if(i===hero)continue;const d=Math.sign(diff);if(list[i].hh+d>=12){list[i].hh+=d;diff-=d}}
+  const tot=list.reduce((a,u)=>a+u.hh,0), tg=(k,cats)=>cats.map(c=>list.filter(u=>u.by[k]===c).reduce((a,u)=>a+u.hh,0)/tot);
+  const BOR=['Bexley','Lewisham','Kensington and Chelsea'], MOD=['Model A','Model B','Model C','Model D','Model E'];
+  const STEPS=[['Letter with QR code (paper on request)',0,'all 1,200 households'],['Reminder letter',7,'households yet to answer'],['Door-knock 1 (tablet, interpreters on call)',10,'households yet to answer'],['Door-knock 2',19,'households still yet to answer']];
+  return {
+  buyer:'ReLondon', short:'FlexFlats', job:'FlexFlats resident insights research', scale:'easy', cur:'£', locale:'en-GB',
+  pop:'1,200 households in 48 blocks of flats', wave:'Phase 1 survey · 4 weeks', days:28, target:400, popN:1200, popUnit:'households',
+  modeNote:'Phase 1: a short survey offered to all 1,200 pilot households at least twice (letter with a QR code, reminder, then two door-knocks with a tablet, in the languages residents speak). Phase 2: about 30 in-depth online interviews of up to 60 minutes, recruited from the survey.',
+  langs:['English','العربية','Polski','Türkçe'], fullTr:true, recordLang:true, langDim:{dim:'hl',map:{English:'English'},other:'Another language'},
+  prior:false, aud:'residents', aud1:'resident', org:'ReLondon', orgThe:'ReLondon', board:'Evaluation', everyone:'household',
+  headline:'Every number traced from one household\'s answer to the fix list for its block.', whole:'the pilot\'s 1,200 households',
+  tgtSrc:'pilot property list: households per borough and intervention model (illustrative split of the 1,200 households)', tgtShort:'pilot property list',
+  moeNote:'assumes households that answered are like those that did not within each borough and model; we check this against the pilot\'s collection data and read margins as a guide',
+  focusQ:'Which of these should be fixed first at your block? Pick up to three.',
+  privacy:'Answers are anonymous and used only for the FlexFlats evaluation. The full privacy notice is on your letter.',
+  versNote:'Door-knock interviewers use the same questions on a tablet, so doorstep and online answers land in one dataset, with the contact step that produced each answer.',
+  introEn:'ReLondon and your council want to know how the new collection of plastic bags and wrapping is working at your block. This survey takes about 10 minutes. Your answers are confidential and reported only in groups.',
+  postGen:(r,R)=>{r.slang=r.demo.hl==='Another language'&&R()<.55?['العربية','Polski','Türkçe'][Math.floor(R()*3)]:'English'},
+  dupNote:'Door-knock tablets are shared between flats, so repeats are caught by block and flat number, not by device.',
+  modeFn:(r,R)=>{const d=r.day;r.att=d<7?0:d<10?1:d<19?2:3;const u=R();return r.att<2?(u<.88?'Online (QR code)':'Paper'):(u<.68?'Door-knock (tablet)':u<.94?'Online (QR code)':'Paper')},
+  contacts:{title:'Contact attempts and response',note:'Households that answer drop out of later contacts; the rest get all four.',steps:STEPS,by:['bor','model']},
+  plan:['Fieldwork plan',[['Letter with QR code','Day 0: all 1,200 households, with a translated summary on the back.'],['Reminder letter','Day 7: households yet to answer.'],['Door-knocks 1 and 2','Days 10 and 19: tablet survey at the door, interpreters on call; a QR card and a paper questionnaire with a freepost envelope if nobody is in.'],['Paper on request','Every letter offers a paper questionnaire by phone or email; large print on request.'],['Bin store checks','All 48 bin stores, one checklist, dated photos.'],['Phase 2 interviews','About 30 online interviews of up to 60 minutes, chosen from volunteers across the five models.'],['Analysis and report','COM-B analysis per model and per block; findings to ReLondon by the end of April 2027.']]],
+  story:[
+   'ReLondon is testing collections of plastic bags and wrapping from 1,200 flats. Follow one block: Elm Court, Lewisham (illustrative).',
+   'Every household is asked at least twice: a letter with a QR code, then door-knocks in four languages.',
+   'Each answer is checked for repeats, speeders and bots. Our team also checks Elm Court\'s bin store.',
+   'Answers are weighted to the pilot\'s property list, so every borough and model counts fairly.',
+   st=>{const ranked=[...st].sort((a,b)=>b.need-a.need),h=st[hero];if(!h)return'';const rk=ranked.indexOf(h)+1,f=h.fixes;return `Elm Court ranks ${rk===1?'first':rk} of 48 blocks by need. First fixes: ${f[0].f.short} and ${f[1].f.short}.`}
+  ],
+  hero:{g:1,place:'Elm Court',
+    dots:()=>{const got=respondents.filter(r=>r.unit===hero&&r.day<=S.day),G=r=>/Door/.test(r.mode)?1:/Paper/.test(r.mode)?2:0,a=got.map(r=>({g:G(r),ans:true,bad:r.flags.length>0,w:r.flags.length?null:r.w}));
+      const h=a.find(d=>!d.bad&&d.g===1)||a.find(d=>!d.bad);if(h)h.hero=true;while(a.length<list[hero].hh)a.push({g:0,ans:false,bad:false});return a},
+    dotNote:d=>`each dot = one of Elm Court's ${d.length} households · ${d.filter(x=>x.ans).length} answered`,scene:['flats','Illustrative: dark bin store, wrong items',st=>{const h=st[hero];return h?'Fix list: '+h.fixes.slice(0,3).map(x=>x.f.mini).join(', '):''}],
+    tags:['Elm Court, Lewisham','one Elm Court household','checked','weighted','in Elm Court\'s fix list'],
+    chips:[null,['✉️ Letter + QR code','🚪 Door-knocks 1 and 2','💬 4 languages'],['🔍 Repeats, speeders, bots','🗑️ Bin store check'],['⚖️ Weighted to 1,200 households'],null]},
+  glab:[['online','at the door','paper'],['answered online','answered at the door','answered on paper']],
+  dims:{bor:{label:'Borough',cats:BOR,target:tg('bor',BOR),resp:[.33,.34,.33]},
+        model:{label:'Intervention model',cats:MOD,target:tg('model',MOD),resp:[.2,.2,.2,.2,.2]},
+        bt:{label:'Building type',cats:BT,target:null,resp:[.34,.33,.33]},
+        ten:{label:'Tenure',cats:['Council or housing association','Private rent','Own (incl. shared ownership)'],target:null,resp:[.58,.27,.15]},
+        hh:{label:'Household size',cats:['1 person','2 people','3 or more'],target:null,resp:[.34,.30,.36]},
+        hl:{label:'Main language at home',cats:['English','Another language'],target:null,resp:[.66,.34]}},
+  weightBy:['bor','model'],
+  topics:[
+   {id:'aware',q:'Find out about the new service for plastic bags and wrapping',s:'Finding out about it',sec:'Capability',base:.62,imp:.70},
+   {id:'know',q:'Know which plastic bags and wrapping can go in, and which can\'t',s:'Knowing what goes in',sec:'Capability',base:.50,imp:.86},
+   {id:'how',q:'Know how to use the service at your block',s:'Knowing how to use it',sec:'Capability',base:.66,imp:.72},
+   {id:'store',q:'Keep plastic bags and wrapping in your flat until you take them down',s:'Storing it in the flat',sec:'Opportunity',base:.48,imp:.84},
+   {id:'reach',q:'Get to your block\'s recycling point (distance, stairs, lifts)',s:'Getting to the recycling point',sec:'Opportunity',base:.70,imp:.74},
+   {id:'bins',q:'Use the bin store (clean, well lit, feels safe)',s:'Using the bin store',sec:'Opportunity',base:.56,imp:.80},
+   {id:'space',q:'Find room in the bins when you get there',s:'Room in the bins',sec:'Opportunity',base:.60,imp:.76},
+   {id:'trust',q:'Feel sure that what you put in really gets recycled',s:'Trust that it is recycled',sec:'Motivation',base:.42,imp:.82},
+   {id:'habit',q:'Fit it into your everyday routine',s:'Fitting it into routine',sec:'Motivation',base:.62,imp:.66},
+   {id:'other',q:'Recycle everything else (paper, cans, bottles, food waste)',s:'Other recycling',sec:'Context: other recycling',base:.66,imp:.60}],
+  effects:{ten:{'Private rent':{aware:-.12,know:-.08,how:-.06},'Council or housing association':{trust:-.06}},hl:{'Another language':{know:-.14,aware:-.10,how:-.08}},
+           bt:{'High-rise (10+ floors)':{reach:-.18,bins:-.05},'Low-rise (up to 4 floors)':{reach:+.08}},hh:{'3 or more':{store:-.14,habit:-.05}},model:{'Model C':{store:+.08},'Model E':{reach:+.10,trust:+.04},'Model B':{know:-.08,aware:-.06},'Model D':{trust:-.08,habit:-.06}}},
+  picks:[
+   {id:'before',sec:'Before the pilot',q:'Before the pilot, what did you usually do with plastic bags and wrapping?',max:1,
+    opts:[['gen','Put it in the general rubbish'],['shop','Took it to a supermarket collection point'],['mix','Put it in the recycling bin anyway'],['reuse','Reused it at home (bin liners, storage)'],['ns','Not sure or something else']],p:[.50,.16,.20,.10,.04],
+    eff:{hl:{'Another language':{mix:.06}},ten:{'Own (incl. shared ownership)':{shop:.10}}}},
+   {id:'part',sec:'Taking part',q:'In the last two weeks, how often did you put plastic bags and wrapping out for recycling with the new service?',max:1,
+    opts:[['every','Every time'],['most','Most times'],['some','Sometimes'],['never','Never'],['unaware','I didn\'t know about it']],p:[.26,.20,.18,.20,.16],
+    eff:{ten:{'Private rent':{unaware:.10,every:-.06}},hl:{'Another language':{unaware:.08}},model:{'Model B':{unaware:.08},'Model E':{every:.08}}}},
+   {id:'bar',sec:'Barriers',q:'What, if anything, makes it harder to recycle plastic bags and wrapping? Pick up to three.',max:3,whyVerb:'said',
+    opts:[['space','No space in the kitchen for another bag'],['what','Not sure what can go in'],['store','Bin store is dirty, dark or far'],['full','Bins are often full'],['trust','Don\'t think it really gets recycled'],['clean','Too much effort to rinse or sort'],['lang','Information not in my language'],['none','Nothing, it\'s easy','','x']],
+    p:[.28,.26,.20,.15,.20,.14,.05,.22],eff:{hh:{'3 or more':{space:.14}},hl:{'Another language':{lang:.14,what:.08}},bt:{'High-rise (10+ floors)':{store:.10}},model:{'Model B':{what:.08},'Model D':{trust:.10}}}},
+   {id:'p2',sec:'Phase 2',q:'Would you take part in a 60-minute online interview about the service later in the pilot?',max:1,note:'If yes, the live survey takes a phone number or email on a separate form; contact details are never stored with your answers.',
+    opts:[['yes','Yes, you can contact me about this'],['no','No, thank you']],p:[.22,.78],eff:{hl:{'Another language':{yes:-.04}}}}],
+  units:{tab:'Blocks',one:'Block',plural:'blocks',ask:'Your block',derived:['bor','model','bt'],k:8,auditW:.7,hero,heroTag:'Followed in the opening',list,doorstep:{p2:['p2','yes']},
+   checkName:'Bin store check',checkNote:'Field team visit with a fixed checklist; in the live study each failed item is backed by dated photos of the bin store. Results here are illustrative.',
+   audit:[['sign','Clear sign for plastic bags and wrapping','Sign missing or faded'],['light','Bin store well lit','Light out or too dim'],['access','Step-free route from the entrance','Steps or a heavy door on the route'],['cap','Enough bin room on collection day','Overflowing at the visit'],['cont','Flexibles bin free of wrong items','Food, glass or rigid plastic found (contamination)'],['clean','Clean, no smell or pests','Litter or smell at the visit']],
+   fixes:[
+    {id:'caddy',label:'A free kitchen caddy or reusable bag for flexibles in every flat',short:'a kitchen caddy for every flat',mini:'caddy',tag:'Opportunity',sig:[['p','bar.space',1.7],['t','store']]},
+    {id:'sign',label:'A new picture sign and bin-lid sticker showing what goes in',short:'a picture sign on the bin',mini:'sign',tag:'Capability',sig:[['a','sign'],['p','bar.what',2],['t','know']]},
+    {id:'light',label:'Repaired lighting and a deep clean of the bin store',short:'better lighting and a clean bin store',mini:'lighting',tag:'Opportunity',sig:[['a','light'],['a','clean'],['p','bar.store',2],['t','bins']]},
+    {id:'cap',label:'An extra bin or collection',short:'an extra bin',mini:'extra bin',tag:'Opportunity',sig:[['a','cap'],['p','bar.full',3],['t','space']]},
+    {id:'door',label:'Door-knocks with a translated leaflet and a demonstration',short:'door-knocks with translated leaflets',mini:'door-knocks',tag:'Capability',sig:[['p','bar.lang',4],['t','aware'],['t','how']]},
+    {id:'trust',label:'A "where it goes" poster and feedback on results',short:'"where it goes" feedback',mini:'feedback',tag:'Motivation',sig:[['p','bar.trust',2],['t','trust']]},
+    {id:'cont',label:'Tag-and-tell checks on the flexibles bin to cut contamination',short:'tag-and-tell checks',mini:'tag-and-tell',tag:'Capability',sig:[['a','cont'],['t','know']]}],
+   fixTitle:'Fix first at this block',listTitle:'All 48 blocks, ranked by need',
+   scoreNote:'Need score = average strength of the block\'s top three fixes, from residents\' answers and the bin store check.',
+   stepTxt:'Each block\'s answers, response rate and bin store check turned into a ranked fix list.',dlLabel:'Block fix list',
+   keyStat:(mine,pS)=>{const b=[['space','no kitchen space'],['what','not sure what goes in'],['store','bin store dirty, dark or far'],['full','bins full'],['trust','doubt it is recycled'],['clean','rinsing or sorting'],['lang','language']].map(([k,l])=>[pS('bar',k),l]).sort((x,y)=>y[0]-x[0])[0];
+     return [[pct(pS('part','every')+pS('part','most')),'put flexibles out most times or every time'],[pct(b[0]),'top barrier: '+b[1]]]}},
+  compare:{tab:'Models · COM-B',title:'The five intervention models side by side (COM-B)',stepTxt:'The five models compared on capability, opportunity and motivation.',dim:'model',pick:'bar',
+   comps:[['Capability',['aware','know','how'],['what','lang']],['Opportunity',['store','reach','bins','space'],['space','store','full']],['Motivation',['trust','habit'],['trust','clean']]],
+   top:'bar',topLab:'barrier',part:['part',['every','most'],'Take part most times or every time'],audit:['cont','Contamination at bin store check'],
+   note:'COM-B (capability, opportunity, motivation), the framework ReLondon and Defra use: each column groups the ease questions and barriers of that type. Model names are placeholders until ReLondon shares the pilot design.',slide:'COM-B by intervention model'},
+  recruit:{pick:'p2',yes:'yes',rows:'model',cols:[['Regular users',['part',['every','most']]],['Rare or non-users',['part',['some','never','unaware']]]],per:3,lang:['hl','Another language'],langTxt:'of them speak another main language at home',
+   title:'Phase 2 interview sample plan',note:'Volunteers are drawn at random within each cell, then checked for a spread of boroughs, building types and languages; thin cells (amber) get a targeted ask at the second door-knock. Contact details are held apart from answers and deleted after fieldwork.',
+   guide:['Awareness: how they heard about the service and what they think it is for','Capability: what they believe can go in, and where they learned it','Opportunity: kitchen space, the walk to the bin store, its state, room in the bins','Motivation: trust that it is recycled, habit, what would make it worth the effort','Before and after: what they did with bags and wrapping before the pilot, and now','Their reaction to the fixes proposed for their block']},
+  tr:{'العربية':{secs:{Capability:'القدرة',Opportunity:'الفرصة',Motivation:'الدافع','Context: other recycling':'السياق: إعادة تدوير أخرى','Before the pilot':'قبل التجربة','Taking part':'المشاركة',Barriers:'العوائق','Phase 2':'المرحلة 2'},
+      done:{thanks:'شكرًا لك.',held:'تم استلام ردك و<b>حُجز بواسطة فحوص الجودة</b>: %f. يراجع محلل هذه الحالات، ولا يُحذف أي رد دون أثر.',ok:'اجتاز ردك جميع فحوص الجودة وأصبح الآن <b>واحدًا من %n ردًا مكتملًا وسليمًا</b>.',okW:' وزنه <b>%w</b> بناءً على ما اخترته في "عنك".',timing:'توقيت العرض: الشاشات هنا قصيرة، لذا تُحسب كل ثانية 30 ثانية من الاستبيان الحقيقي في فحص السرعة.',results:'شاهده في النتائج',again:'ابدأ ردًا جديدًا (الشخص التالي)'},
+      flags:{partial:'أُجيب على أقل من نصف أسئلة التقييم',bot:'تمت الإجابة على السؤال المخفي (تعبئة آلية)',speeder:'اكتمل في أقل من ثلث الوقت المتوسط','straight-line':'الإجابة المتطرفة نفسها على كل أسئلة التقييم',duplicate:'الأسرة أو الجهاز نفسه لرد سابق'},intro:'تريد ReLondon ومجلسك المحلي معرفة كيف تعمل خدمة جمع الأكياس والأغلفة البلاستيكية الجديدة في مبناك. يستغرق الاستبيان حوالي 10 دقائق. إجاباتك سرية ولا تُنشر إلا في مجموعات.',opts:['سهل جدًا','سهل إلى حد ما','صعب إلى حد ما','صعب جدًا'],
+      stem:'ما مدى سهولة أو صعوبة:',
+      q:{aware:'معرفة الخدمة الجديدة لجمع الأكياس والأغلفة البلاستيكية',know:'معرفة أي الأكياس والأغلفة البلاستيكية يمكن وضعها وأيها لا يمكن',how:'معرفة كيفية استخدام الخدمة في مبناك',store:'الاحتفاظ بالأكياس والأغلفة البلاستيكية في شقتك حتى تنزلها',reach:'الوصول إلى نقطة إعادة التدوير في مبناك (المسافة، السلالم، المصاعد)',bins:'استخدام غرفة الحاويات (نظيفة، مضاءة جيدًا، آمنة)',space:'إيجاد مكان في الحاويات عند وصولك',trust:'الثقة بأن ما تضعه يُعاد تدويره فعلًا',habit:'جعل ذلك جزءًا من روتينك اليومي',other:'إعادة تدوير كل شيء آخر (الورق، العلب، الزجاجات، بقايا الطعام)'},
+      pk:{before:['قبل التجربة، ماذا كنت تفعل عادةً بالأكياس والأغلفة البلاستيكية؟',['أضعها في القمامة العامة','آخذها إلى نقطة الجمع في السوبرماركت','أضعها في حاوية إعادة التدوير على أي حال','أعيد استخدامها في المنزل','لست متأكدًا أو شيء آخر']],
+          part:['خلال الأسبوعين الماضيين، كم مرة وضعت الأكياس والأغلفة البلاستيكية لإعادة التدوير عبر الخدمة الجديدة؟',['في كل مرة','في معظم المرات','أحيانًا','أبدًا','لم أكن أعلم بها']],
+          bar:['ما الذي يجعل إعادة تدوير الأكياس والأغلفة البلاستيكية أصعب، إن وجد؟ اختر حتى ثلاثة.',['لا توجد مساحة في المطبخ لكيس إضافي','لست متأكدًا مما يمكن وضعه','غرفة الحاويات متسخة أو مظلمة أو بعيدة','الحاويات ممتلئة غالبًا','لا أعتقد أنها يعاد تدويرها فعلًا','الشطف أو الفرز يتطلب جهدًا كبيرًا','المعلومات ليست بلغتي','لا شيء، الأمر سهل']],
+          p2:['هل ترغب في المشاركة لاحقًا في مقابلة عبر الإنترنت مدتها 60 دقيقة حول هذه الخدمة؟',['نعم، يمكنكم التواصل معي','لا، شكرًا'],'تُجمع بيانات الاتصال في نموذج منفصل ولا تُحفظ أبدًا مع إجاباتك.']},
+      focusQ:'ما الذي يجب إصلاحه أولًا في مبناك؟ اختر حتى ثلاثة.',ui:{next:'التالي',back:'رجوع',submit:'إرسال',last:'السؤال الأخير',about:'عنك',choose:'اختر…',of:'من',pick:'اختر حتى %n.'},
+      dl:{ten:['نوع السكن',['مستأجر من المجلس أو جمعية إسكان','إيجار خاص','ملكية (بما في ذلك الملكية المشتركة)']],hh:['عدد أفراد الأسرة',['شخص واحد','شخصان','3 أو أكثر']],hl:['اللغة الرئيسية في المنزل',['الإنجليزية','لغة أخرى']]},
+      unitAsk:'مبناك',aboutNote:'اختياري. يُستخدم فقط للإبلاغ عن المجموعات، ولا يُستخدم أبدًا للتعرف عليك.',privacy:'الإجابات مجهولة الهوية وتُستخدم فقط لتقييم مشروع FlexFlats. إشعار الخصوصية الكامل موجود في رسالتك.'},
+      'Polski':{secs:{Capability:'Zdolności',Opportunity:'Możliwości',Motivation:'Motywacja','Context: other recycling':'Kontekst: inny recykling','Before the pilot':'Przed pilotażem','Taking part':'Udział',Barriers:'Bariery','Phase 2':'Etap 2'},
+      done:{thanks:'Dziękujemy.',held:'Twoja odpowiedź została przyjęta i <b>wstrzymana przez kontrolę jakości</b>: %f. Takie odpowiedzi sprawdza analityk; nic nie jest usuwane bez śladu.',ok:'Twoja odpowiedź przeszła wszystkie kontrole jakości i jest teraz <b>jedną z %n poprawnych odpowiedzi</b>.',okW:' Jej waga to <b>%w</b>, zgodnie z odpowiedziami w części „O Tobie”.',timing:'Czas w demo: ekrany są krótkie, więc każda sekunda liczy się tu jak 30 sekund prawdziwej ankiety.',results:'Zobacz w wynikach',again:'Nowa odpowiedź (następna osoba)'},
+      flags:{partial:'Odpowiedź na mniej niż połowę pytań',bot:'Wypełnione ukryte pole (automat)',speeder:'Ukończone w mniej niż jednej trzeciej mediany czasu','straight-line':'Ta sama skrajna odpowiedź na każde pytanie',duplicate:'To samo gospodarstwo lub urządzenie co wcześniejsza odpowiedź'},welcome:'Witamy',intro:'ReLondon i Twoja rada dzielnicy chcą wiedzieć, jak działa nowa zbiórka plastikowych torebek i folii w Twoim budynku. Ankieta zajmuje około 10 minut. Odpowiedzi są poufne i podawane wyłącznie zbiorczo.',start:'Rozpocznij ankietę',opts:['Bardzo łatwe','Raczej łatwe','Raczej trudne','Bardzo trudne'],dk:'Nie wiem',
+      stem:'Jak łatwo lub trudno jest:',
+      q:{aware:'Dowiedzieć się o nowej zbiórce plastikowych torebek i folii',know:'Wiedzieć, które torebki i folie można wrzucać, a których nie',how:'Wiedzieć, jak korzystać ze zbiórki w Twoim budynku',store:'Przechowywać torebki i folie w mieszkaniu, zanim je wyniesiesz',reach:'Dojść do punktu recyklingu przy budynku (odległość, schody, windy)',bins:'Korzystać z wiaty śmietnikowej (czysto, jasno, bezpiecznie)',space:'Znaleźć miejsce w pojemnikach, gdy tam dojdziesz',trust:'Mieć pewność, że to, co wrzucasz, naprawdę trafia do recyklingu',habit:'Włączyć to do codziennej rutyny',other:'Segregować wszystko inne (papier, puszki, butelki, odpady spożywcze)'},
+      pk:{before:['Przed pilotażem, co zwykle robiłeś(-aś) z plastikowymi torebkami i folią?',['Wyrzucałem(-am) do zwykłych śmieci','Zanosiłem(-am) do punktu w supermarkecie','Wrzucałem(-am) mimo to do pojemnika na recykling','Używałem(-am) ponownie w domu','Nie wiem / coś innego']],
+          part:['W ostatnich dwóch tygodniach, jak często oddawałeś(-aś) torebki i folie do nowej zbiórki?',['Za każdym razem','Zwykle','Czasami','Nigdy','Nie wiedziałem(-am) o niej']],
+          bar:['Co, jeśli cokolwiek, utrudnia recykling plastikowych torebek i folii? Wybierz maksymalnie trzy.',['Brak miejsca w kuchni na kolejną torbę','Nie wiem, co można wrzucać','Wiata śmietnikowa jest brudna, ciemna lub daleko','Pojemniki są często pełne','Nie wierzę, że to naprawdę jest przetwarzane','Za dużo pracy z płukaniem lub sortowaniem','Informacje nie są w moim języku','Nic, to łatwe']],
+          p2:['Czy chcesz wziąć udział w 60-minutowej rozmowie online o tej zbiórce w późniejszym etapie?',['Tak, możecie się ze mną skontaktować','Nie, dziękuję'],'Dane kontaktowe podajesz w osobnym formularzu; nigdy nie są przechowywane razem z odpowiedziami.']},
+      focusQ:'Co należy poprawić w pierwszej kolejności w Twoim budynku? Wybierz maksymalnie trzy.',ui:{next:'Dalej',back:'Wstecz',submit:'Wyślij',last:'Ostatnie pytanie',about:'O Tobie',choose:'Wybierz…',of:'z',pick:'Wybierz maksymalnie %n.'},
+      dl:{ten:['Forma najmu',['Mieszkanie komunalne lub od stowarzyszenia mieszkaniowego','Wynajem prywatny','Własność (w tym współwłasność)']],hh:['Liczba osób w gospodarstwie',['1 osoba','2 osoby','3 lub więcej']],hl:['Główny język w domu',['Angielski','Inny język']]},
+      unitAsk:'Twój budynek',aboutNote:'Opcjonalne. Służy tylko do raportowania grup, nigdy do identyfikacji.',privacy:'Odpowiedzi są anonimowe i służą wyłącznie ocenie projektu FlexFlats. Pełna informacja o prywatności jest w liście.'},
+      'Türkçe':{secs:{Capability:'Yeterlilik',Opportunity:'Fırsat',Motivation:'Motivasyon','Context: other recycling':'Bağlam: diğer geri dönüşüm','Before the pilot':'Pilot öncesi','Taking part':'Katılım',Barriers:'Engeller','Phase 2':'2. aşama'},
+      done:{thanks:'Teşekkür ederiz.',held:'Yanıtınız alındı ve <b>kalite kontrollerinde bekletildi</b>: %f. Bu durumdaki yanıtları bir analist inceler; hiçbir şey sessizce silinmez.',ok:'Yanıtınız tüm kalite kontrollerini geçti ve artık <b>%n temiz yanıttan biri</b>.',okW:' "Hakkınızda" bölümündeki seçimlerinize göre ağırlığı <b>%w</b>.',timing:'Demo zamanlaması: ekranlar kısa olduğu için buradaki her saniye, hız kontrolünde gerçek anketin 30 saniyesi sayılır.',results:'Sonuçlarda görün',again:'Yeni yanıt başlat (sıradaki kişi)'},
+      flags:{partial:'Değerlendirme sorularının yarısından azı yanıtlandı',bot:'Gizli soru yanıtlandı (otomatik doldurma)',speeder:'Ortanca sürenin üçte birinden kısa sürede bitirildi','straight-line':'Her soruya aynı uç yanıt',duplicate:'Önceki bir yanıtla aynı hane veya cihaz'},welcome:'Hoş geldiniz',intro:'ReLondon ve belediyeniz, binanızdaki yeni plastik poşet ve ambalaj toplama hizmetinin nasıl işlediğini öğrenmek istiyor. Anket yaklaşık 10 dakika sürer. Yanıtlarınız gizlidir ve yalnızca toplu olarak raporlanır.',start:'Ankete başla',opts:['Çok kolay','Oldukça kolay','Oldukça zor','Çok zor'],dk:'Bilmiyorum',
+      stem:'Aşağıdakiler ne kadar kolay ya da zor:',
+      q:{aware:'Plastik poşet ve ambalajlar için yeni hizmetten haberdar olmak',know:'Hangi plastik poşet ve ambalajların atılabileceğini, hangilerinin atılamayacağını bilmek',how:'Binanızdaki hizmeti nasıl kullanacağınızı bilmek',store:'Plastik poşet ve ambalajları aşağı indirene kadar dairenizde saklamak',reach:'Binanızın geri dönüşüm noktasına ulaşmak (mesafe, merdiven, asansör)',bins:'Çöp odasını kullanmak (temiz, aydınlık, güvenli)',space:'Oraya vardığınızda konteynerlerde yer bulmak',trust:'Attığınız şeylerin gerçekten geri dönüştürüldüğünden emin olmak',habit:'Bunu günlük rutininize katmak',other:'Diğer her şeyi geri dönüştürmek (kağıt, kutu, şişe, yemek atığı)'},
+      pk:{before:['Pilot uygulamadan önce plastik poşet ve ambalajlarla genellikle ne yapıyordunuz?',['Genel çöpe atıyordum','Süpermarketteki toplama noktasına götürüyordum','Yine de geri dönüşüm kutusuna atıyordum','Evde yeniden kullanıyordum','Emin değilim / başka bir şey']],
+          part:['Son iki haftada plastik poşet ve ambalajları yeni hizmetle ne sıklıkla geri dönüşüme verdiniz?',['Her seferinde','Çoğu zaman','Bazen','Hiç','Hizmetten haberim yoktu']],
+          bar:['Plastik poşet ve ambalajları geri dönüştürmeyi ne zorlaştırıyor? En fazla üç seçin.',['Mutfakta bir torba daha için yer yok','Neyin atılabileceğinden emin değilim','Çöp odası kirli, karanlık ya da uzak','Konteynerler genelde dolu','Gerçekten geri dönüştürüldüğüne inanmıyorum','Yıkamak ya da ayırmak çok zahmetli','Bilgiler benim dilimde değil','Hiçbir şey, kolay']],
+          p2:['Pilotun ilerleyen aşamasında bu hizmet hakkında 60 dakikalık çevrim içi bir görüşmeye katılmak ister misiniz?',['Evet, benimle iletişime geçebilirsiniz','Hayır, teşekkürler'],'İletişim bilgileriniz ayrı bir formda alınır ve yanıtlarınızla birlikte asla saklanmaz.']},
+      focusQ:'Binanızda önce neyin düzeltilmesi gerekiyor? En fazla üç seçin.',ui:{next:'İleri',back:'Geri',submit:'Gönder',last:'Son soru',about:'Hakkınızda',choose:'Seçin…',of:'/',pick:'En fazla %n seçin.'},
+      dl:{ten:['Konut durumu',['Belediye veya konut derneği kiracısı','Özel kiracı','Ev sahibi (ortak sahiplik dahil)']],hh:['Hanedeki kişi sayısı',['1 kişi','2 kişi','3 veya daha fazla']],hl:['Evde konuşulan ana dil',['İngilizce','Başka bir dil']]},
+      unitAsk:'Binanız',aboutNote:'İsteğe bağlı. Yalnızca grupları raporlamak için kullanılır, sizi tanımlamak için asla.',privacy:'Yanıtlar anonimdir ve yalnızca FlexFlats değerlendirmesi için kullanılır. Gizlilik bildiriminin tamamı mektubunuzdadır.'}},
+  priorLabel:''};
+ })(),
+};
+const SCALES={
+ sat:{opts:SAT,stem:'How satisfied are you with:',metric:'satisfied',low:'Lowest satisfaction right now',axis:'more satisfied'},
+ rate:{opts:['Excellent','Good','Fair','Poor'],stem:'How would you rate {short} for:',metric:'rated good or excellent',low:'Lowest-rated right now',axis:'rated better'},
+ met:{opts:['Fully met','Mostly met','Partly met','Not met'],stem:'How well is this need met for your household:',metric:'needs mostly or fully met',low:'Least-met needs right now',axis:'needs better met'},
+ easy:{opts:['Very easy','Fairly easy','Fairly difficult','Very difficult'],stem:'How easy or difficult is it to:',metric:'finding it easy',low:'Biggest barriers right now',axis:'easier',word:'ease',neg:'find it difficult'},
+ play:{opts:['Very good','Good','Not very good','Poor'],stem:'How good are Fleetwood\'s play areas now for:',metric:'rating it good or very good',low:'Weakest points right now',axis:'rated better',word:'rating',neg:'rate it not very good or poor'}};
+const ONLY=1, KEY='relondon';
+const C=CONFIGS[KEY];
+const DAYS=C.days||20, REM=Math.round(DAYS*.4);
+const SC=Object.assign({},SCALES[C.scale||'sat']);SC.stem=SC.stem.replace('{short}',C.short);
+const P=C.picks||[], U=C.units||null, CUR=C.cur||'$', LOC=C.locale||'en-US', ORG=C.orgThe||('the '+(C.org||'City'));
+const sh=t=>t.s||SHORT[t.id]||t.sec;
+const storyText=i=>typeof C.story[i]==='function'?C.story[i](unitStats()):C.story[i];
+document.title=`${C.job} · ${C.buyer} · ${C.aud?'Survey Studio':'Resident Survey Studio'} | Kalimba`;
+
+/* ---------- sample respondents ---------- */
+const R=rng(KEY.length*7919+20261230);
+function pick(p){let u=R(),a=0;for(let i=0;i<p.length;i++){a+=p[i];if(u<=a)return i}return p.length-1}
+const DIMS=Object.keys(C.dims);
+const UW=U?(()=>{const w=U.list.map(u=>(u.hh||1)*(u.rr||1)),t=w.reduce((a,b)=>a+b,0);return w.map(x=>x/t)})():null;
+/* multiple-choice questions: option odds move with the respondent's groups and their block / site */
+function genPick(r,q){
+  const pr=q.opts.map((o,i)=>{let v=q.p[i];DIMS.forEach(d=>{const e=((q.eff||{})[d]||{})[r.demo[d]];if(e&&e[o[0]])v+=e[o[0]]});
+    if(U){const ue=U.list[r.unit].eff||{};if(ue[q.id+'.'+o[0]])v+=ue[q.id+'.'+o[0]]}return Math.max(.005,Math.min(.95,v))});
+  if(q.max===1){const t=pr.reduce((a,b)=>a+b,0);return [q.opts[pick(pr.map(v=>v/t))][0]]}
+  let got=q.opts.map((o,i)=>({k:o[0],x:o[3]==='x',u:R(),p:pr[i]})).filter(o=>!o.x&&o.u<o.p).sort((a,b)=>a.u/a.p-b.u/b.p).slice(0,q.max).map(o=>o.k);
+  if(!got.length){const x=q.opts.find(o=>o[3]==='x');got=[x?x[0]:q.opts[pick(pr.map(v=>v/pr.reduce((a,b)=>a+b,0)))][0]]}
+  return got;
+}
+const RAW=Math.round(C.target*1.16);
+const respondents=[];
+const start=Date.UTC(2027,3,5);
+for(let i=0;i<RAW;i++){
+  const r={id:'R'+String(1001+i),demo:{},ans:{},flags:[],own:false};
+  DIMS.forEach(d=>{r.demo[d]=C.dims[d].cats[pick(C.dims[d].resp)]});
+  if(U){r.unit=pick(UW);Object.assign(r.demo,U.list[r.unit].by||{})}
+  // day of arrival: front-loaded with a bump after the reminder on day 8
+  let day=Math.floor(Math.pow(R(),1.7)*(DAYS+1)); if(R()<.18) day=REM+Math.floor(R()*4); r.day=Math.min(DAYS,day);
+  if(C.postGen)C.postGen(r,R);
+  r.mode=C.modeFn?C.modeFn(r,R,pick):C.paper?(r.demo.mode==='Paper'?'Paper':'Online'):(R()<.86?'Online':(R()<.5?'Phone':'Paper'));
+  if(C.paper) r.mode=r.demo.mode;
+  r.secs=Math.round(380+R()*520);
+  C.topics.forEach(t=>{
+    let p=t.base;
+    DIMS.forEach(d=>{const e=(C.effects[d]||{})[r.demo[d]];if(e&&e[t.id])p+=e[t.id]});
+    if(U){const ue=U.list[r.unit].eff||{};if(ue[t.id])p+=ue[t.id]}
+    p=Math.max(.04,Math.min(.97,p+(R()-.5)*.06));
+    // 4-point scale: satisfied split into very/somewhat
+    const sat=R()<p; r.ans[t.id]= sat?(R()<p*.62?0:1):(R()<.62?2:3);
+  });
+  if(P.length){r.pk={};P.forEach(q=>r.pk[q.id]=genPick(r,q))}
+  r.imp=C.topics.map(t=>({id:t.id,k:R()*t.imp})).sort((x,y)=>y.k-x.k).slice(0,R()<.8?3:2).map(x=>x.id);
+  respondents.push(r);
+}
+// plant realistic problems for the quality checks
+const pool=respondents.slice(); const take=n=>{const out=[];for(let k=0;k<n&&pool.length;k++){out.push(pool.splice(Math.floor(R()*pool.length),1)[0])}return out};
+const nBad=Math.round(RAW*.115);
+take(Math.round(nBad*.30)).forEach(r=>{r.secs=Math.round(55+R()*60)});              // speeders
+take(Math.round(nBad*.30)).forEach(r=>{const v=R()<.5?0:3;C.topics.forEach(t=>r.ans[t.id]=v);r.secs=Math.round(140+R()*90)}); // straight-liners
+take(Math.round(nBad*.22)).forEach(r=>{const i=+r.id.slice(1)-1001;if(i>0){const o=respondents[Math.floor(R()*i)];r.dupOf=o.id;
+  // a real repeat: same household (same answers about who they are, same block or site), arriving after the original
+  r.demo=Object.assign({},o.demo);if(U)r.unit=o.unit;r.day=Math.max(r.day,o.day);if(C.modeFn)r.mode=C.modeFn(r,R,pick);if(o.slang)r.slang=o.slang}}); // duplicate household / device
+// repeats of repeats: copy again in id order so every repeat matches its original's final record (no new random draws)
+respondents.filter(r=>r.dupOf).sort((a,b)=>a.id<b.id?-1:1).forEach(r=>{const o=respondents.find(x=>x.id===r.dupOf);r.demo=Object.assign({},o.demo);if(U)r.unit=o.unit;r.day=Math.max(r.day,o.day);if(o.slang)r.slang=o.slang});
+take(Math.round(nBad*.18)).forEach(r=>{r.honeypot=true;r.secs=Math.round(20+R()*30)}); // bot filled the hidden field
+let medianSecs=0;
+function runQC(){
+  const s=respondents.map(r=>r.secs).sort((a,b)=>a-b); medianSecs=s[Math.floor(s.length/2)];
+  respondents.forEach(r=>{
+    r.flags=[];
+    if(r.honeypot) r.flags.push('bot');
+    if(r.secs<medianSecs/3) r.flags.push('speeder');
+    const vals=C.topics.map(t=>r.ans[t.id]); if(vals.length>=6&&vals[0]!=null&&vals.every(v=>v===vals[0])&&(vals[0]===0||vals[0]===3)) r.flags.push('straight-line');
+    if(r.dupOf&&r.dupOf!==r.id) r.flags.push('duplicate');
+    const ans=C.topics.map(t=>r.ans[t.id]), got=ans.filter(v=>v!=null);
+    if(got.length<C.topics.length/2) r.flags.push('partial');
+    if(FLAGTXT.contradictory&&r.ans.qol===0&&got.length>=4&&got.filter(v=>v===3).length>=got.length-2) r.flags.push('contradictory');
+  });
+}
+const FLAGTXT0={'partial':'Answered fewer than half of the rating questions (kept as a partial, not counted as a complete)','contradictory':'Very satisfied overall but very dissatisfied with nearly everything','bot':'Hidden question answered (automated form filler)','speeder':'Finished in under a third of the median time','straight-line':'Same extreme answer to every rating question','duplicate':'Same household or device as an earlier response'};
+const FLAGTXT=Object.assign({},FLAGTXT0);if(!C.topics.some(t=>t.id==='qol'))delete FLAGTXT.contradictory;
+
+/* ---------- raking (iterative proportional fitting) ---------- */
+let rakeLog=[];
+function rake(clean){
+  const wdims=C.weightBy.filter(d=>C.dims[d].target);
+  clean.forEach(r=>r.w=1); rakeLog=[];
+  for(let it=0;it<40;it++){
+    let maxDev=0;
+    wdims.forEach(d=>{
+      const cats=C.dims[d].cats, tg=C.dims[d].target, tot=clean.reduce((a,r)=>a+r.w,0);
+      cats.forEach((c,i)=>{const mem=clean.filter(r=>r.demo[d]===c),sw=mem.reduce((a,r)=>a+r.w,0);if(!sw)return;const f=(tg[i]*tot)/sw;maxDev=Math.max(maxDev,Math.abs(f-1));mem.forEach(r=>r.w*=f)});
+    });
+    rakeLog.push(maxDev); if(maxDev<0.0005)break;
+  }
+  // trim extreme weights at 0.3x-3.5x, re-normalise to mean 1
+  if(C.noWeight) clean.forEach(r=>r.w=1);
+  for(let k=0;k<6;k++){clean.forEach(r=>r.w=Math.max(.3,Math.min(3.5,r.w)));const m=clean.reduce((a,r)=>a+r.w,0)/clean.length; clean.forEach(r=>r.w/=m)}
+  const sw=clean.reduce((a,r)=>a+r.w,0), sw2=clean.reduce((a,r)=>a+r.w*r.w,0);
+  return {deff:clean.length*sw2/(sw*sw), iters:rakeLog.length};
+}
+function moe(n,deff=1,p=.5){const f=C.popN&&n<C.popN?(C.popN-n)/(C.popN-1):1;return 1.96*Math.sqrt(deff*p*(1-p)/n*f)}
+
+/* ---------- state ---------- */
+const S={day:DAYS,lang:0,xdim:DIMS[0],topic:C.topics[0].id,weighted:true,survey:{step:0,ans:{},imp:[],pk:{},t0:0,demo:{}},votes:{},unit:U?(U.hero||0):0};
+let clean=[],W={deff:1,iters:0};
+function recompute(){
+  runQC();
+  clean=respondents.filter(r=>r.day<=S.day&&!r.flags.length);
+  W=rake(clean);
+}
+
+/* ---------- helpers for charts ---------- */
+function share(list,fn,w=true){let a=0,b=0;list.forEach(r=>{const x=w?r.w:1;b+=x;if(fn(r))a+=x});return b?a/b:0}
+function satShare(list,id,w){return share(list.filter(r=>r.ans[id]!=null),r=>r.ans[id]<=1,w)}
+function bar(label,v,opts={}){if(C.noMoe)opts.moe=null;const m=opts.moe!=null?`<span class="moe">±${(opts.moe*100).toFixed(1)}</span>`:'';const tgt=opts.tgt!=null?`<i class="tgt" style="left:${opts.tgt*100}%"></i>`:'';
+ return `<div class="br"><div class="bl">${label}</div><div class="bt"><b style="width:${Math.max(.5,v*100)}%;${opts.color?'background:'+opts.color:''}"></b>${tgt}</div><div class="bv">${opts.label!=null?opts.label:pct(v)}${m}</div></div>`}
+
+/* ---------- views ---------- */
+function vHome(){
+  const all=respondents.filter(r=>r.day<=S.day), bad=all.filter(r=>r.flags.length);
+  const m=moe(clean.length,W.deff);
+  const lowest=[...C.topics].sort((a,b)=>satShare(clean,a.id,true)-satShare(clean,b.id,true)).slice(0,3);
+  $('#v-home').innerHTML=`
+  <div class="hero card"><div><div class="eyebrow">${esc(C.buyer)} · ${esc(C.job)}</div>
+    <h2>${C.headline||`Every number traced from ${C.aud?'a family or staff answer':'a resident\'s answer'} to the ${C.board||'Council'} slide.`}</h2>
+    <p class="mut">${esc(C.modeNote)}</p></div>
+    <div class="kpis">
+     <div class="kpi"><b>${all.length}</b><span>responses received</span></div>
+     <div class="kpi"><b>${bad.length}</b><span>held back by quality checks</span></div>
+     <div class="kpi"><b>${clean.length}</b><span>clean completes (target ${C.target})</span></div>
+     ${C.noMoe?`<div class="kpi"><b>${clean.filter(r=>C.childCats.includes(r.demo[C.childDim])).length}</b><span>children and young people among them</span></div>`:`<div class="kpi"><b>±${(m*100).toFixed(1)}%</b><span>margin of error at 95%, after weighting</span></div>`}
+    </div></div>
+  <div class="grid2">
+   <div class="card"><h3>${SC.low}</h3><p class="small mut">Share ${SC.metric}, ${C.noMoe?'all answers (opt-in consultation, so no margin of error)':'weighted, with margin of error'}.</p>${lowest.map(t=>bar(esc(t.q),satShare(clean,t.id,true),{moe:moe(clean.length,W.deff,satShare(clean,t.id,true))})).join('')}
+    <button class="btn ghost" data-go="results">Open all results →</button></div>
+   <div class="card"><h3>What each step does</h3><ol class="steps">
+    <li><b>Survey</b> Take the real questionnaire on your phone, in ${C.langs.length} version${C.langs.length>1?'s':''}.</li>
+    <li><b>${esc((C.tabNames||{}).field||'Fieldwork')}</b> Responses by day and ${C.noWeight?'channel':'mode'}, and every quality check with its reason.</li>
+    <li><b>${esc((C.tabNames||{}).weight||'Weighting')}</b> ${C.noWeight?`Who took part, checked against the ${esc(C.tgtShort)}; no weighting, because this is an opt-in consultation.`:`Who answered vs. the ${C.tgtShort||'Census profile'}, and the weights that fix it.`}</li>
+    <li><b>Results</b> Every question ${C.noMoe?'as shares of all answers':'with its margin of error'}, split by any group.</li>
+    <li><b>${C.matrix?'Funding matrix':'Priorities'}</b> ${C.matrix?'Need, service gap and impact combined into a ranked funding list.':(C.aud?'Priority':'Resident priority')+' against rating: what to fix first.'}</li>
+    ${U?`<li><b>${esc(U.tab)}</b> ${esc(U.stepTxt)}</li>`:''}
+    ${C.compare?`<li><b>${esc(C.compare.tab)}</b> ${esc(C.compare.stepTxt)}</li>`:''}
+    <li><b>Deliverables</b> Clean dataset, codebook, ${C.noWeight?'':'weights, '}the ${C.board||'Council'} slides${C.recruit?' and the interview sample plan':''}.</li></ol></div>
+  </div>${C.plan?`<div class="card"><h3>${esc(C.plan[0])}</h3><ol class="plan">${C.plan[1].map(([h,t])=>`<li><b>${esc(h)}</b><span class="small mut">${esc(t)}</span></li>`).join('')}</ol></div>`:''}`;
+}
+
+function svCtx(){
+  const L=C.langs[S.lang];
+  const tr=(TR[L]||(C.tr||{})[L])?Object.assign({},TR[L]||{},(C.tr||{})[L]||{}):null;
+  const kid=!!(tr&&tr.kids);
+  return {L,tr,kid,PV:P.filter(q=>!(kid&&q.noKids)),
+    ask:(C.ask&&C.ask[L])||Object.fromEntries(DIMS.filter(d=>d!=='lang'&&d!=='mode'&&!(U&&U.derived||[]).includes(d)).map(d=>[d,true]))};
+}
+function vSurvey(){
+  const T=C.topics, st=S.survey, {L,tr,kid,PV,ask}=svCtx(), n=T.length+PV.length+3;
+  const tl=tr&&(tr.opts||(C.scale==='met'?tr.met:!C.scale?tr.sat:null)), ui=Object.assign({next:'Next',back:'Back',submit:'Submit',last:'Last question',about:'About you',choose:'Choose…',of:'of',pick:'Pick up to %n.'},(tr&&tr.ui)||{});
+  const qt=t=>kid&&t.qk?t.qk:(tr&&tr.q&&tr.q[t.id])||t.q, sec=x=>esc((tr&&tr.secs&&tr.secs[x])||x);
+  if(kid&&tr.consent&&!st.consent&&st.step>0) st.step=0;   // the grown-up's consent gates every way into the children's version
+  const nav=(ok,k='next')=>`<div class="row"><button class="btn ghost" data-sv="back">${ui.back}</button><span class="sp"></span><button class="btn pri" data-sv="${k}" ${ok?'':'disabled'}>${k==='submit'?ui.submit:ui.next}</button></div>`;
+  let body='';
+  if(st.step===0){
+    body=`<div><div class="qhead">${tr&&tr.welcome?tr.welcome:'Welcome'}</div><p>${tr&&tr.intro?tr.intro:C.introEn?esc(C.introEn):`The ${esc(C.buyer)} wants to hear from you. This survey takes about 12 minutes. Your answers are confidential and reported only in groups.`}</p>
+    ${C.privacy&&!kid?`<p class="small mut">${esc((tr&&tr.privacy)||C.privacy)}</p>`:''}</div>
+    ${kid&&tr.consent?`<div class="consent"><button class="opt chk ${st.consent?'on':''}" data-consent="1" aria-pressed="${!!st.consent}">${esc(tr.consent)}</button><p class="small mut">${esc(tr.consentNote||'')}</p></div>`:''}
+    <label class="hp" aria-hidden="true">Leave this blank <input id="hpf" tabindex="-1" autocomplete="off"></label>
+    <button class="btn pri blk" data-sv="next" ${kid&&tr.consent&&!st.consent?'disabled':''}>${tr&&tr.start?tr.start:'Start the survey'}</button>`;
+  } else if(st.step<=T.length){
+    const t=T[st.step-1];
+    body=`<div class="qsec">${kid?'':sec(t.sec)+' · '}${st.step} ${ui.of} ${T.length+PV.length}</div>${/\?$/.test(t.q)?'':`<div class="small mut">${esc((tr&&tr.stem)||SC.stem)}</div>`}<div class="qhead" id="qh">${esc(qt(t))}</div>
+    <div class="opts" role="radiogroup" aria-labelledby="qh">${SC.opts.map((o,i)=>`<button role="radio" aria-checked="${st.ans[t.id]===i}" class="opt ${st.ans[t.id]===i?'on':''}" data-a="${i}">${esc(tl?tl[i]:o)}</button>`).join('')}
+    <button class="opt dk ${st.ans[t.id]===9?'on':''}" data-a="9" role="radio" aria-checked="${st.ans[t.id]===9}">${(tr&&tr.dk)||"Don't know"}</button></div>${nav(st.ans[t.id]!=null)}`;
+  } else if(st.step<=T.length+PV.length){
+    const q=PV[st.step-T.length-1], cur=st.pk[q.id]||[], qtr=tr&&tr.pk&&tr.pk[q.id];
+    body=`<div class="qsec">${kid?'':sec(q.sec)+' · '}${st.step} ${ui.of} ${T.length+PV.length}</div><div class="qhead" id="qh">${esc(kid&&q.qk?q.qk:qtr?qtr[0]:q.q)}</div>${q.max>1?`<div class="small mut">${kid?'Pick up to '+q.max+'!':ui.pick.replace('%n',q.max)}</div>`:''}${q.note&&!kid?`<p class="small mut">${esc(qtr&&qtr[2]||q.note)}</p>`:''}
+    <div class="opts ${q.icons?'tiles':''}" role="${q.max===1?'radiogroup':'group'}" aria-labelledby="qh">${q.opts.map((o,i)=>`<button class="opt ${q.max>1?'chk':''} ${cur.includes(o[0])?'on':''}" data-pk="${q.id}|${o[0]}" ${q.max===1?`role="radio" aria-checked="${cur.includes(o[0])}"`:`aria-pressed="${cur.includes(o[0])}"`}>${o[2]?`<span class="ic" aria-hidden="true">${o[2]}</span>`:''}${esc(kid&&o[4]?o[4]:qtr&&qtr[1]&&qtr[1][i]?qtr[1][i]:o[1])}</button>`).join('')}</div>${nav(cur.length)}`;
+  } else if(st.step===T.length+PV.length+1){
+    body=`<div class="qsec">${ui.last}</div><div class="qhead">${kid&&tr.focusQ?esc(tr.focusQ):tr&&tr.focusQ?esc(tr.focusQ):C.focusQ?esc(C.focusQ):`Which of these are most important for ${C.orgThe?esc(C.orgThe):C.org?'the '+C.org:'the '+esc(C.short)} to focus on? Pick up to three.`}</div>
+    <div class="opts">${T.map(t=>`<button class="opt chk ${st.imp.includes(t.id)?'on':''}" data-imp="${t.id}" aria-pressed="${st.imp.includes(t.id)}">${kid||(tr&&tr.q)?esc(qt(t)):`${esc(t.sec)}: ${esc(t.q.replace(/\?$/,''))}`}</button>`).join('')}</div>${nav(true)}`;
+  } else if(st.step===T.length+PV.length+2){
+    const dl=(tr&&tr.dl)||{}, sd=st.demo||{};
+    body=`<div class="qsec">${ui.about}</div><p class="small mut">${esc((tr&&tr.aboutNote)||(kid?'You can skip any of these.':'Optional. Used only to report groups, never to identify you.'))}</p>
+    ${U&&U.ask?`<label class="fld">${esc((tr&&tr.unitAsk)||U.ask)}<select data-unit="1"><option value="">${ui.choose}</option>${U.list.map((u,i)=>`<option value="${i}" ${st.unit!=null&&st.unit!==''&&+st.unit===i?'selected':''}>${esc(u.name)}${u.sub&&!U.shortSel?' · '+esc(u.sub):''}</option>`).join('')}</select></label>`:''}
+    ${Object.entries(ask).map(([d,allow])=>{const D=C.dims[d],cats=allow===true?D.cats:allow;return `<label class="fld">${esc(dl[d]?dl[d][0]:D.label)}<select data-demo="${d}"><option value="">${ui.choose}</option>${cats.map(c=>`<option value="${esc(c)}" ${sd[d]===c?'selected':''}>${esc(dl[d]&&dl[d][1]?dl[d][1][D.cats.indexOf(c)]||c:c)}</option>`).join('')}</select></label>`}).join('')}
+    ${nav(true,'submit')}`;
+  } else {
+    const me=respondents.find(r=>r.own), T2=Object.assign({thanks:'Thank you.',held:'Your response was received and <b>held back by the quality checks</b>: %f. Real respondents in that situation are reviewed by an analyst, never deleted silently.',
+      ok:'Your response passed every quality check and is now <b>one of %n clean completes</b>.',okW:' It has a weight of <b>%w</b> based on what you picked under "About you".',okNoW:' Opt-in consultation: every answer counts once, and children and adults are reported side by side.',
+      timing:'Demo timing: this preview has short screens, so each second here counts as 30 seconds of the real survey for the speed check.',results:'See it in the results',again:'Start a new response (next person)'},(tr&&tr.done)||{});
+    body=`<div class="qhead">${T2.thanks}</div>${me?(me.flags.length?`<p>${T2.held.replace('%f',me.flags.map(f=>esc((tr&&tr.flags&&tr.flags[f])||FLAGTXT[f])).join('; '))}</p>`:`<p>${T2.ok.replace('%n',clean.length)}${C.noWeight?T2.okNoW:T2.okW.replace('%w',me.w.toFixed(2))}</p>`):''}
+    <p class="small mut">${T2.timing}</p>
+    <button class="btn pri blk" data-go="results">${T2.results}</button><button class="btn ghost blk" data-sv="restart">${T2.again}</button>`;
+  }
+  const vb=C.voteBoard?voteBoard():'';
+  $('#v-survey').innerHTML=`<div class="grid2 sv">
+   <div class="phone ${L==='Large print'?'lp':''}${kid?' kid':''}" aria-label="Survey preview as a ${C.aud1||'resident'} sees it on a phone"><div class="pbar"><span>${esc(C.buyer)}</span><span class="mut">${st.step&&st.step<=n-1?Math.round(st.step/(n-1)*100)+'%':''}</span></div>
+     <div class="pprog"><i style="width:${Math.min(100,st.step/(n-1)*100)}%"></i></div><div class="pbody" ${tr&&tr.rtl?'dir="rtl"':''}>${body}</div></div>
+   <div class="card"><h3>Built for every ${C.everyone||(C.aud1?'family and staff member':'resident')}</h3>
+     <div class="seg" role="tablist" aria-label="Survey version">${C.langs.map((l,i)=>`<button class="${i===S.lang?'on':''}" data-lang="${i}">${esc(l)}</button>`).join('')}</div>
+     <p class="small mut">${C.langs.length>2?(C.fullTr?'Every question, answer, button and the thank-you screen switch language in this demo (the results pages stay in English for the project team); in the live survey each translation is done by a professional translator and checked by a second native speaker before launch. ':'In this demo the welcome page and answer choices switch language; in the live survey every question is translated by a professional translator and checked by a second native speaker before launch. '):''}${C.paper?'The paper version uses the same questions in large print, with a prepaid return envelope. ':''}Works with screen readers and keyboard only; large tap targets; no time limits.</p>
+     ${C.versNote?`<p class="small">${C.versNote}</p>`:''}${C.safeguard?`<h3>${esc(C.safeguard[0])}</h3><ul class="small sg">${C.safeguard[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+     <p class="small mut">${C.dupNote?esc(C.dupNote)+' ':''}"About you" is the last screen of the survey, with nothing pre-filled; "Start a new response" clears everything${C.voteBoard?', including the consent tick':''}. Try it: rush through in a few seconds, or give the same extreme answer to everything, and watch the quality checks catch it.</p>
+   </div></div>${vb}`;
+  if(st.step>0&&!st.t0) st.t0=performance.now();
+}
+function voteBoard(){
+  const B=C.voteBoard, q=P.find(x=>x.id===B.pick), pop=clean.filter(r=>B.modes.includes(r.mode)&&r.pk);
+  const tally=q.opts.map(o=>({o,v:pop.filter(r=>r.pk[q.id].includes(o[0])).length+((S.votes||{})[o[0]]||0)})).sort((a,b)=>b.v-a.v), mx=Math.max(1,...tally.map(x=>x.v));
+  return `<div class="card"><h3>${esc(B.title)}</h3><p class="small mut">${esc(B.note)}</p><div class="grid2 vb">
+   <div class="opts tiles">${q.opts.map(o=>`<button class="opt" data-vote="${o[0]}"><span class="ic" aria-hidden="true">${o[2]||''}</span>${esc(o[4]||o[1])}${(S.votes||{})[o[0]]?` <b>+${S.votes[o[0]]}</b>`:''}</button>`).join('')}</div>
+   <div><p class="small"><b>${3-(S.voteN||0)} sticker${3-(S.voteN||0)===1?'':'s'} left for this child.</b> <button class="btn ghost" data-vote="next">Next child</button></p><h4>Live tally (${pop.length} pop-up visitors so far, plus your stickers)</h4>${tally.map(x=>bar(`${x.o[2]||''} ${esc(x.o[4]||x.o[1])}`,x.v/mx,{label:String(x.v)})).join('')}</div></div></div>`;
+}
+
+const TR={
+ 'العربية':{welcome:'مرحبًا',intro:'تريد المنطقة التعليمية أن تسمع رأيك. يستغرق الاستبيان حوالي 10 دقائق. إجاباتك سرية ولا تُنشر إلا في مجموعات.',start:'ابدأ الاستبيان',sat:['راضٍ جدًا','راضٍ إلى حد ما','غير راضٍ إلى حد ما','غير راضٍ على الإطلاق'],dk:'لا أعرف',rtl:true},
+};
+
+function submitOwn(){
+  const st=S.survey; if(st.secs==null) st.secs=(performance.now()-st.t0)/1000*30; const secs=st.secs; // short demo screens: each second counts as 30 (said on the thank-you screen)
+  const cx=svCtx();
+  let r=respondents.find(x=>x.own);
+  if(!r){r={id:'R'+String(1001+respondents.length),own:true,demo:{},ans:{},flags:[]};respondents.push(r)}
+  DIMS.forEach(d=>{r.demo[d]=(st.demo&&st.demo[d])||null});
+  if(C.dims.lang){const L=cx.L;r.demo.lang=L==='English'?'English':L==='Español'?'Spanish':(L==='Tiếng Việt'&&C.dims.lang.cats.includes('Vietnamese'))?'Vietnamese':'Other'}
+  if(C.langDim&&!r.demo[C.langDim.dim]) r.demo[C.langDim.dim]=C.langDim.map[cx.L]||C.langDim.other;
+  r.slang=cx.L;
+  if(C.kidFill&&cx.kid&&!r.demo[C.kidFill[0]]) r.demo[C.kidFill[0]]=C.kidFill[1];
+  if(U){r.unit=st.unit!=null&&st.unit!==''?+st.unit:null;if(r.unit!=null)Object.assign(r.demo,U.list[r.unit].by||{})}
+  if(P.length){r.pk={};P.forEach(q=>r.pk[q.id]=(st.pk[q.id]||[]).slice())}
+  C.topics.forEach(t=>{r.ans[t.id]=st.ans[t.id]===9?null:st.ans[t.id]});
+  r.imp=st.imp.slice(); r.day=S.day; r.mode=C.ownMode||'Online'; r.secs=Math.round(secs);
+  r.honeypot=!!($('#hpf')&&$('#hpf').value)||!!st.hp;
+  recompute();
+}
+
+function vField(){
+  const all=respondents.filter(r=>r.day<=S.day);
+  const byDay=[...Array(DAYS+1)].map((_,d)=>respondents.filter(r=>r.day===d));
+  let cum=0;const D_=DAYS; const pts=byDay.map((l,d)=>{cum+=l.filter(r=>!r.flags.length).length;return cum});
+  const max=Math.max(C.target,pts[DAYS])*1.08;
+  const W_=620,H_=180;
+  const path=pts.map((v,d)=>`${d?'L':'M'}${(d/D_*W_).toFixed(1)},${(H_-v/max*H_).toFixed(1)}`).join('');
+  const shown=pts.slice(0,S.day+1).map((v,d)=>`${d?'L':'M'}${(d/D_*W_).toFixed(1)},${(H_-v/max*H_).toFixed(1)}`).join('');
+  const modes={};all.filter(r=>!r.flags.length).forEach(r=>modes[r.mode]=(modes[r.mode]||0)+1);
+  const fl={};all.forEach(r=>r.flags.forEach(f=>fl[f]=(fl[f]||0)+1));
+  const flagged=all.filter(r=>r.flags.length);
+  $('#v-field').innerHTML=`<div class="card"><div class="row sb"><h3>Clean completes by day</h3><span class="pill">${C.wave}</span></div>
+   <svg viewBox="-34 -10 ${W_+50} ${H_+34}" class="chart" role="img" aria-label="Clean completes by day">
+    <line x1="0" x2="${W_}" y1="${H_-C.target/max*H_}" y2="${H_-C.target/max*H_}" class="tl"/><text x="${W_}" y="${H_-C.target/max*H_-5}" text-anchor="end" class="tt">target ${C.target}</text>
+    <line x1="${REM/D_*W_}" x2="${REM/D_*W_}" y1="0" y2="${H_}" class="rl"/><text x="${REM/D_*W_+4}" y="12" class="tt">reminder sent</text>
+    <path d="${path}" class="ghostp"/><path d="${shown}" class="mainp"/>
+    <circle cx="${S.day/D_*W_}" cy="${H_-pts[S.day]/max*H_}" r="5" class="dotp"/>
+    ${[0,.25,.5,.75,1].map(f=>Math.round(f*DAYS)).map(d=>`<text x="${d/D_*W_}" y="${H_+18}" text-anchor="${d===0?'start':d===DAYS?'end':'middle'}" class="tt">day ${d}</text>`).join('')}
+    <text x="-8" y="${H_}" text-anchor="end" class="tt">0</text><text x="-8" y="${H_-C.target/max*H_+4}" text-anchor="end" class="tt">${C.target}</text>
+   </svg>
+   <label class="fld row"><span>Fieldwork day <b id="dayv">${S.day}</b> of ${DAYS}</span><input type="range" min="2" max="${DAYS}" value="${S.day}" id="day" aria-label="Fieldwork day"></label>
+   <p class="small mut">Drag to replay the fieldwork. Every view (weighting, results, priorities) recalculates from the responses received by that day.</p></div>
+   <div class="grid2">
+    <div class="card"><h3>By response mode</h3>${Object.entries(modes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>bar(k,v/Math.max(1,clean.length),{})).join('')}
+     <h3 style="margin-top:14px">Quality checks (${flagged.length} of ${all.length} held back)</h3>
+     ${Object.keys(FLAGTXT).map(f=>`<div class="qc"><span class="pill ${fl[f]?'warn':''}">${fl[f]||0}</span><div><b>${f}</b><div class="small mut">${FLAGTXT[f]}${f==='speeder'?` (median ${Math.floor(medianSecs/60)} min ${medianSecs%60}s)`:''}</div></div></div>`).join('')}
+    </div>
+    <div class="card"><h3>Held-back responses, with the reason</h3><div class="tbl"><table class="hb"><thead><tr><th>ID</th><th>Day</th><th class="o">Time</th><th>Reason</th></tr></thead><tbody>
+     ${[...flagged.filter(r=>r.own),...flagged.filter(r=>!r.own)].slice(0,80).map(r=>`<tr class="${r.own?'me':''}"><td>${r.id}${r.own?' (you)':r.mine?' (you, earlier)':''}</td><td>${r.day}</td><td class="o">${Math.floor(r.secs/60)}m ${r.secs%60}s</td><td>${r.flags.join(', ')}${r.flags.includes('duplicate')?` <span class="mut">(same as ${r.dupOf})</span>`:''}</td></tr>`).join('')}</tbody></table></div>
+     <p class="small mut">Held-back responses (including partials) stay in the raw file with their flag, so ${esc(ORG)} can audit every decision.</p></div>
+   </div>`;
+  if(C.contacts)$('#v-field').insertAdjacentHTML('beforeend',contactsCard());
+  $('#day').oninput=e=>{S.day=+e.target.value;recompute();vField();};
+}
+
+function rrOf(list,hh){return hh?Math.min(1,list.length/hh):0}
+function contactsCard(){
+  const K=C.contacts, all=clean, tot=U.list.reduce((a,u)=>a+u.hh,0), heldN=respondents.filter(r=>r.day<=S.day&&r.flags.length).length;
+  const byA=K.steps.map((st,i)=>({st,n:all.filter(r=>r.att===i).length}));
+  const grp=d=>C.dims[d].cats.map(c=>{const us=U.list.filter(u=>u.by[d]===c),hh=us.reduce((a,u)=>a+u.hh,0),n=all.filter(r=>r.unit!=null&&U.list[r.unit].by[d]===c).length;return bar(esc(c),rrOf({length:n},hh),{label:pct(rrOf({length:n},hh))+` <span class="mut">${n}/${hh}</span>`})}).join('');
+  const reached=K.steps.map((st,i)=>st[1]<=S.day);
+  return `<div class="card"><div class="row sb"><h3>${esc(K.title)}</h3><span class="pill">${pct(all.length/tot)} response rate</span></div>
+   <p class="small mut">${all.length} of ${tot.toLocaleString(LOC)} households have given a clean answer by day ${S.day}; ${heldN} more answers were held back by the checks (repeats, bots, speeders) and are not counted as households. ${esc(K.note)}</p>
+   <div class="grid2"><div><h4>Contact attempts</h4><ol class="plan">${byA.map((x,i)=>`<li class="${reached[i]?'':'mut'}"><b>${esc(x.st[0])}</b><span class="small mut">from day ${x.st[1]} · ${esc(x.st[2])} · ${x.n} answered at this step</span></li>`).join('')}</ol>
+   <p class="small"><b>${reached.filter(Boolean).length>=2?'Every household has now been offered at least two chances to take part.':'The second contact goes out on day '+K.steps[1][1]+'.'}</b></p></div>
+   <div><h4>Response rate by ${esc(C.dims[K.by[0]].label.toLowerCase())}</h4>${grp(K.by[0])}<h4>By ${esc(C.dims[K.by[1]].label.toLowerCase())}</h4>${grp(K.by[1])}</div></div></div>`;
+}
+function vWeight(){
+  if(C.noWeight) return vReach();
+  const wd=C.weightBy;const other=DIMS.filter(d=>C.dims[d].target&&!C.weightBy.includes(d));
+  const ws=clean.map(r=>r.w).sort((a,b)=>a-b);
+  $('#v-weight').innerHTML=`<div class="card"><div class="row sb"><h3>Who answered, compared with ${esc(C.short)}</h3>
+   <div class="seg"><button class="${!S.weighted?'on':''}" data-w="0">Before weighting</button><button class="${S.weighted?'on':''}" data-w="1">After weighting</button></div></div>
+   <p class="small mut">The tick on each bar is the ${C.tgtSrc||'Census target (ACS 5-year, rounded; illustrative for this demo)'}. Weighted on ${C.weightBy.map(d=>C.dims[d].label.toLowerCase()).join(', ')} by raking, ${W.iters} passes, weights trimmed to 0.3-3.5.</p>
+   <div class="grid3">${wd.map(d=>`<div><h4>${esc(C.dims[d].label)}</h4>${C.dims[d].cats.map((c,i)=>bar(esc(c),share(clean,r=>r.demo[d]===c,S.weighted),{tgt:C.dims[d].target[i]})).join('')}</div>`).join('')}</div></div>
+   <div class="grid2"><div class="card"><h3>Margin of error</h3>
+     <div class="kpis two"><div class="kpi"><b>±${(moe(clean.length,1)*100).toFixed(1)}%</b><span>simple random sample of ${clean.length}${C.popN?` from ${C.popN.toLocaleString(LOC)} ${esc(C.popUnit||'')} (finite population correction)`:''}</span></div>
+     <div class="kpi"><b>±${(moe(clean.length,W.deff)*100).toFixed(1)}%</b><span>after weighting (design effect ${W.deff.toFixed(2)})</span></div></div>
+     <label class="fld">Plan a sample size <input type="range" id="nplan" min="100" max="${C.popN?Math.min(1200,C.popN-50):1200}" step="25" value="${C.target}"></label>
+     <p id="nplanv" class="small"></p></div>
+    <div class="card"><h3>Weight spread</h3><p class="small mut">Smallest ${ws[0].toFixed(2)}, median ${ws[Math.floor(ws.length/2)].toFixed(2)}, largest ${ws[ws.length-1].toFixed(2)}. Weights above 3.5 are trimmed so no single answer counts too much.</p>${other.length?`<p class="small mut">${other.map(d=>C.dims[d].label).join(', ')}: checked against ${C.tgtShort||'Census'} after weighting and reported, not used as a weighting variable; a large gap triggers extra outreach to that group during fieldwork.</p>`:''}
+     ${hist(ws)}</div></div>`;
+  const upd=()=>{const n=+$('#nplan').value;$('#nplanv').innerHTML=`<b>${n} completes</b> → ±${(moe(n,W.deff)*100).toFixed(1)}% at 95% confidence with this design effect. ${C.moeStd?(moe(n,W.deff)<=C.moeStd?'Meets':'Does not meet')+' '+ORG+'\'s ±'+C.moeStd*100+'% standard.':''}`};
+  $('#nplan').oninput=upd;upd();
+}
+function vReach(){
+  const td=DIMS.filter(d=>C.dims[d].target), g=C.compare.groups.map(([l,cs])=>[l,clean.filter(r=>cs.includes(r.demo[C.compare.dim])).length]);
+  $('#v-weight').innerHTML=`<div class="card"><h3>Who took part</h3><p>${esc(C.reachNote)}</p>
+   <div class="kpis">${g.map(([l,n])=>`<div class="kpi"><b>${n}</b><span>${esc(l)}</span></div>`).join('')}</div></div>
+   <div class="card"><h3>Reach against ${esc(C.tgtShort)}</h3><p class="small mut">Bars: share of answers giving each ${td.map(d=>C.dims[d].lc||C.dims[d].label.toLowerCase()).join(' and ')}. Tick: ${esc(C.tgtSrc)}. No weighting is applied; a group well below its tick gets extra outreach before the window closes.</p>
+   <div class="grid3">${td.map(d=>{const l=clean.filter(r=>r.demo[d]);return `<div><h4>${esc(C.dims[d].label)} <span class="mut small">n=${l.length}</span></h4>${C.dims[d].cats.map((c,i)=>bar(esc(c),share(l,r=>r.demo[d]===c,false),{tgt:C.dims[d].target[i]})).join('')}</div>`}).join('')}</div></div>`;
+}
+function hist(ws){const b=[...Array(14)].map(()=>0);ws.forEach(w=>b[Math.min(13,Math.floor(w/.25))]++);const m=Math.max(...b);
+ return `<svg viewBox="0 0 280 122" class="chart hist" role="img" aria-label="Histogram of weights">${b.map((v,i)=>`<rect x="${i*20+2}" y="${90-v/m*80}" width="16" height="${v/m*80}" class="hb"/>`).join('')}${[0,1,2,3].map(x=>`<text x="${x*80}" y="104" class="tt">${x}</text>`).join('')}<text x="140" y="120" text-anchor="middle" class="tt">weight per response</text></svg>`}
+
+function sig(a,na,b,nb){const p=(a*na+b*nb)/(na+nb);const se=Math.sqrt(p*(1-p)*(1/na+1/nb))*Math.sqrt(W.deff);return se>0&&Math.abs(a-b)/se>1.96}
+function vResults(){
+  const t=C.topics.find(x=>x.id===S.topic), d=S.xdim, D=C.dims[d];
+  const tot=satShare(clean,t.id,true);
+  const groups=D.cats.map(c=>{const l=clean.filter(r=>r.demo[d]===c&&r.ans[t.id]!=null);return{c,n:l.length,v:satShare(l,t.id,true)}});
+  const rest=g=>{const l=clean.filter(r=>r.demo[d]!==g.c&&r.ans[t.id]!=null);return{n:l.length,v:satShare(l,t.id,true)}};
+  const prior=C.prior?Math.max(.05,Math.min(.97,t.base+(((t.id.charCodeAt(0)*13)%9)-4)/100)):null;
+  $('#v-results').innerHTML=`<div class="grid2 res">
+   <div class="card"><h3>All questions · share ${SC.metric}</h3><p class="small mut">${C.noWeight?'All answers':'Weighted'}, n = ${clean.length}. Tap a question to break it down.</p>
+    ${C.topics.map(x=>`<button class="qrow ${x.id===S.topic?'on':''}" data-topic="${x.id}">${bar(esc(x.q),satShare(clean,x.id,true),{moe:moe(clean.filter(r=>r.ans[x.id]!=null).length,W.deff,satShare(clean,x.id,true))})}</button>`).join('')}</div>
+   <div class="card"><h3>${esc(t.q)}</h3><div class="small mut">${esc(t.sec)}</div>
+    <div class="stack">${SC.opts.map((s,i)=>{const v=share(clean.filter(r=>r.ans[t.id]!=null),r=>r.ans[t.id]===i,true);return `<span class="s${i}" style="width:${v*100}%" title="${s}: ${pct(v)}">${v>.07?pct(v):''}</span>`}).join('')}</div>
+    <div class="legend">${SC.opts.map((s,i)=>`<span><i class="s${i}"></i>${s}</span>`).join('')}</div>
+    <div class="row sb" style="margin-top:12px"><h4>Split by</h4><select id="xdim" aria-label="Split by">${DIMS.filter(k=>!C.dims[k].noSplit).map(k=>`<option value="${k}" ${k===d?'selected':''}>${esc(C.dims[k].label)}</option>`).join('')}</select></div>
+    ${groups.map(g=>{const o=rest(g);const s=!C.noMoe&&g.n>=30&&o.n>=30&&sig(g.v,g.n,o.v,o.n);if(g.n<30)return `<div class="br"><div class="bl">${esc(g.c)} <span class="mut">n=${g.n}</span></div><div class="bt"></div><div class="bv mut small">too few to report</div></div>`;return bar(`${esc(g.c)} <span class="mut">n=${g.n}</span>${s?` <span class="pill ${g.v<o.v?'bad':'ok'}" title="Different from everyone else at 95% confidence">${g.v<o.v?'lower':'higher'}</span>`:''}`,g.v,{moe:moe(Math.max(g.n,1),W.deff,g.v)})}).join('')}
+    <p class="small mut">${C.noMoe?'Opt-in consultation: differences between groups are described, not tested for significance. Groups under 30 answers are not reported.</p><p class="small mut" hidden>':''}A tag means the group differs from everyone else at 95% confidence, after allowing for weighting. Groups under 30 answers are not reported; if a key group is that small we add targeted outreach or an oversample before fieldwork closes.</p>
+    ${C.prior?`<h4>Compared with the last wave</h4>${bar(esc(C.priorLabel),prior,{color:'#9aa9b9'})}${bar('This wave',tot,{moe:moe(clean.length,W.deff,tot)})}<p class="small mut">${Math.abs(tot-prior)>moe(clean.length,W.deff,tot)*1.4?`Change of ${((tot-prior)*100).toFixed(0)} points is larger than the combined margin of error.`:'Change is within the margin of error: no real movement.'} Same question wording both waves.</p>`:''}
+   </div></div>${P.length?`<h3 class="sech">Multiple-choice questions</h3><div class="grid2">${P.map(pickCard).join('')}</div>`:''}`;
+}
+
+function pickCard(q){
+  const d=S.xdim, D=C.dims[d], base=clean.filter(r=>r.pk&&r.pk[q.id]);
+  const rows=q.opts.map(o=>{const v=share(base,r=>r.pk[q.id].includes(o[0]),true);return{o,v}}).sort((a,b)=>b.v-a.v);
+  let best=null;
+  D.cats.forEach(c=>{const g=base.filter(r=>r.demo[d]===c),h=base.filter(r=>r.demo[d]!==c);if(g.length<30||h.length<30)return;
+    q.opts.forEach(o=>{if(o[3]==='x')return;const a=share(g,r=>r.pk[q.id].includes(o[0]),true),b=share(h,r=>r.pk[q.id].includes(o[0]),true);
+      if((C.noMoe||sig(a,g.length,b,h.length))&&(!best||Math.abs(a-b)>Math.abs(best.a-best.b)))best={c,o,a,b}})});
+  return `<div class="card"><h3>${esc(q.q)}</h3><p class="small mut">${C.noWeight?'All answers':'Weighted'}, n = ${base.length}.${q.max>1?' Up to '+q.max+' answers each, so shares add to more than 100%.':''}</p>
+   ${rows.map(x=>bar(`${x.o[2]?x.o[2]+' ':''}${esc(x.o[1])}`,x.v,{moe:moe(base.length,W.deff,x.v)})).join('')}
+   <p class="small"><b>Split by ${esc(D.label.toLowerCase())}:</b> ${best?`"${esc(best.o[1])}" is chosen by ${pct(best.a)} of ${esc(best.c)}, against ${pct(best.b)} of everyone else${C.noMoe?' (described, not tested: opt-in sample)':' (significant at 95%)'}.`:'no group differs from the rest at 95% confidence.'}</p></div>`;
+}
+function vPriority(){
+  const pts=C.topics.map(t=>{const imp=share(clean,r=>r.imp.includes(t.id),true);const sat=satShare(clean,t.id,true);return{t,imp,sat,lab:sh(t)}});
+  const mi=pts.reduce((a,p)=>a+p.imp,0)/pts.length, ms=pts.reduce((a,p)=>a+p.sat,0)/pts.length;
+  const W_=560,H_=340;
+  const i0=Math.max(0,Math.min(...pts.map(p=>p.imp))-.05), i1=Math.max(...pts.map(p=>p.imp))+.05;
+  const s0=Math.max(0,Math.min(...pts.map(p=>p.sat))-.08), s1=Math.min(1,Math.max(...pts.map(p=>p.sat))+.08);
+  const X=v=>(v-i0)/(i1-i0)*W_, Y=v=>H_-(v-s0)/(s1-s0)*H_;
+  // label placement: right of the dot unless near the right edge; nudge down while overlapping another label
+  const placed=[];
+  const labs=pts.map(p=>{const x=X(p.imp),y=Y(p.sat),right=x<W_-120,lx=right?x+11:x-11;let ly=y+4;
+    for(let k=0;k<8&&placed.some(q=>Math.abs(q.y-ly)<14&&Math.abs(q.x-lx)<120);k++) ly+=14;
+    placed.push({x:lx,y:ly});return{p,x,y,lx,ly,anchor:right?'start':'end'}});
+  let matrix='';
+  if(C.matrix){
+    const w=S.mw||(S.mw={need:45,gap:35,pri:20});
+    if(!(w.need+w.gap+w.pri)){w.need=1;w.gap=1;w.pri=1}const tw=w.need+w.gap+w.pri;
+    const maxI=Math.max(...pts.map(p=>p.imp))||1;
+    const rows=pts.map(p=>{const need=1-p.sat, gap=p.t.gap, impact=p.imp/maxI;const score=(need*w.need+gap*w.gap+impact*w.pri)/tw;return{...p,need,gap,impact,score}}).sort((a,b)=>b.score-a.score);
+    const budget=150000, tot=rows.reduce((a,r)=>a+r.score,0)||1;
+    const alloc=rows.map(r=>Math.round(budget*r.score/tot/500)*500);alloc[0]+=budget-alloc.reduce((a,b)=>a+b,0);
+    matrix=`<div class="card"><h3>Funding priority matrix (draft for the Human Services Committee)</h3>
+     <p class="small mut">Score = unmet need (share whose need is not mostly or fully met) + service gap (provider capacity review) + resident priority (share naming it top three), each weighted by the Committee. Move a slider and the ranking and dollar split update.</p>
+     <div class="grid3 sliders">${[['need','Unmet need'],['gap','Service gap'],['pri','Resident priority']].map(([k,l])=>`<label class="fld">${l}: <b>${Math.round(w[k]/tw*100)}%</b><input type="range" min="0" max="100" step="5" value="${w[k]}" data-mw="${k}" aria-label="${l} weight"></label>`).join('')}</div>
+     <div class="tbl"><table class="m"><thead><tr><th>#</th><th>Need area</th><th class="o">Unmet need</th><th class="o">Service gap</th><th class="o">Resident priority</th><th>Score</th><th>Share of ${CUR}150K</th></tr></thead><tbody>
+     ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.t.q)}</td><td class="o">${pct(r.need)}</td><td class="o">${pct(r.gap)}</td><td class="o">${pct(r.imp)}</td><td><b>${(r.score*100).toFixed(0)}</b></td><td>${CUR}${alloc[i].toLocaleString(LOC)}</td></tr>`).join('')}</tbody></table></div>
+     <p class="small mut o2">On a phone the table shows score and dollars; open on a computer for each part of the score. Service gap values are placeholders until the provider review is done. The dollar split is a starting point for the Committee's discussion, not a recommendation.</p></div>`;
+  }
+  $('#v-priority').innerHTML=`<div class="card"><h3>What to fix first: priority against ${C.pword||(C.scale?SC.word:'rating')}</h3>
+   <p class="small mut">Across: share of ${C.aud||'residents'} who picked the item as a top-three focus. Up: share ${SC.metric}. Dashed lines are the averages. Bottom-right = many ${C.aud||'residents'} call it a priority and it scores below average: fix these first.</p>
+   <svg viewBox="-44 -14 ${W_+70} ${H_+50}" class="chart quad" role="img" aria-label="Importance vs satisfaction chart">
+    <rect x="0" y="0" width="${X(mi)}" height="${Y(ms)}" class="qz z1"/><rect x="${X(mi)}" y="0" width="${W_-X(mi)}" height="${Y(ms)}" class="qz z2"/>
+    <rect x="0" y="${Y(ms)}" width="${X(mi)}" height="${H_-Y(ms)}" class="qz z3"/><rect x="${X(mi)}" y="${Y(ms)}" width="${W_-X(mi)}" height="${H_-Y(ms)}" class="qz z4"/>
+    <line x1="${X(mi)}" x2="${X(mi)}" y1="0" y2="${H_}" class="rl"/><line x1="0" x2="${W_}" y1="${Y(ms)}" y2="${Y(ms)}" class="rl"/>
+    <text x="${W_-6}" y="${H_-8}" text-anchor="end" class="ql">FIX FIRST</text><text x="${W_-6}" y="16" text-anchor="end" class="ql">KEEP IT UP</text><text x="6" y="16" class="ql">STRENGTHS</text><text x="6" y="${H_-8}" class="ql">WATCH</text>
+    ${labs.map((l,i)=>`<g class="pt"><circle cx="${l.x}" cy="${l.y}" r="11"/><text class="pn" x="${l.x}" y="${l.y+4}" text-anchor="middle">${i+1}</text></g>`).join('')}
+    <text x="${W_/2}" y="${H_+30}" text-anchor="middle" class="tt">more ${C.aud||'residents'} call it a top priority →</text><text x="-30" y="${H_/2}" transform="rotate(-90 -30 ${H_/2})" text-anchor="middle" class="tt">${SC.axis} →</text>
+    <text x="0" y="${H_+14}" class="tt">${pct(i0)}</text><text x="${W_}" y="${H_+14}" text-anchor="end" class="tt">${pct(i1)}</text><text x="-6" y="${H_}" text-anchor="end" class="tt">${pct(s0)}</text><text x="-6" y="8" text-anchor="end" class="tt">${pct(s1)}</text>
+   </svg><ol class="plist">${labs.map((l,i)=>{const fx=l.p.imp>mi&&l.p.sat<ms;return `<li><b>${i+1}</b><span>${esc(l.p.lab)} <span class="mut">${pct(l.p.sat)} ${esc(SC.metric)} · ${pct(l.p.imp)} top three</span></span>${fx?'<em>Fix first</em>':''}</li>`}).join('')}</ol></div>${matrix}`;
+}
+/* rotate quadrant so "fix first" is bottom-right: low satisfaction (bottom) + high importance (right) */
+
+/* ---------- blocks / sites: survey answers + field check -> ranked fixes ---------- */
+function unitStats(){
+  if(!U) return [];
+  const k=U.k||0;
+  return U.list.map((u,ui)=>{
+    const mine=clean.filter(r=>r.unit===ui);
+    const tShare=id=>{const all=satShare(clean,id,true),l=mine.filter(r=>r.ans[id]!=null),sw=l.reduce((a,r)=>a+r.w,0),sp=l.reduce((a,r)=>a+(r.ans[id]<=1?r.w:0),0);return (sp+k*all)/(sw+k||1)};
+    const pShare=(qid,o)=>{const all=share(clean.filter(r=>r.pk),r=>r.pk[qid].includes(o),true),sw=mine.reduce((a,r)=>a+r.w,0),sp=mine.reduce((a,r)=>a+(r.pk[qid].includes(o)?r.w:0),0);return (sp+k*all)/(sw+k||1)};
+    const fixes=U.fixes.map(f=>{const why=[];let tot=0;
+      f.sig.forEach(([kind,ref,scale])=>{let v=0;scale=scale||1;
+        if(kind==='a'){const it=U.audit.find(a=>a[0]===ref);v=u.audit&&u.audit[ref]===false?(U.auditW||1):0;if(v)why.push(`${U.checkName}: ${(it[2]||it[1]+' failed').toLowerCase()}`)}
+        if(kind==='p'){const [qid,o]=ref.split('.'),q=P.find(x=>x.id===qid),opt=q.opts.find(x=>x[0]===o),x=pShare(qid,o);v=Math.min(1,x*scale);if(x>=.2)why.push(`${pct(x)} ${q.whyVerb||'chose'} "${opt[1].toLowerCase()}"`)}
+        if(kind==='t'){const t=C.topics.find(x=>x.id===ref),x=1-tShare(ref);v=Math.min(1,x*scale);if(x>=.35)why.push(`${pct(x)} ${SC.neg||'are not satisfied'}: ${sh(t).toLowerCase()}`)}
+        tot+=v});
+      return{f,score:tot/f.sig.length*(f.w||1),why}}).sort((a,b)=>b.score-a.score);
+    const fails=U.audit.filter(a=>u.audit&&u.audit[a[0]]===false).length;
+    const need=fixes.slice(0,3).reduce((a,x)=>a+x.score,0)/3;
+    const got=mine;
+    return{u,ui,n:mine.length,got,rr:u.hh?rrOf(got,u.hh):null,fixes,fails,need,key:U.keyStat?U.keyStat(mine,pShare,tShare):null};
+  });
+}
+function doorstep(x){
+  const hh=x.u.hh, got=[...x.got].sort((a,b)=>a.day-b.day).slice(0,hh), p2=U.doorstep.p2;
+  const cls=r=>/door/i.test(r.mode)?'dk':/paper/i.test(r.mode)?'pp':'ol';
+  const tiles=[...got.map(r=>`<span class="hht ${cls(r)}" title="${esc(r.id+' · '+r.mode+' · day '+r.day)}">${p2&&r.pk&&r.pk[p2[0]]&&r.pk[p2[0]].includes(p2[1])?'★':''}</span>`),...Array(Math.max(0,hh-got.length)).fill(`<span class="hht no"></span>`)];
+  return `<h4>Doorstep view: ${hh} households · ${pct(x.rr)} have given a clean answer</h4><div class="hhgrid" role="img" aria-label="${got.length} of ${hh} households answered">${tiles.join('')}</div>
+  <div class="legend small"><span><i class="hht ol"></i>online after letter</span><span><i class="hht dk"></i>at the door</span><span><i class="hht pp"></i>paper</span><span><i class="hht no"></i>no answer yet</span>${p2?'<span>★ Phase 2 volunteer</span>':''}</div>`;
+}
+function vUnits(){
+  const st=unitStats(), ranked=[...st].sort((a,b)=>b.need-a.need), cur=st[S.unit]||st[0];
+  const mx=Math.max(...st.map(x=>x.need))||1;
+  $('#v-units').innerHTML=`<div class="card" id="udet"><div class="row sb"><div><div class="eyebrow">${esc(U.one)} ${ranked.indexOf(cur)+1} of ${st.length} by need</div><h3 style="margin:2px 0">${esc(cur.u.name)}</h3><div class="small mut">${esc(cur.u.sub||'')}${cur.u.hh?` · ${cur.u.hh} households`:''} · ${cur.n} clean responses${U.k&&cur.n<30?' (small base: blended with the whole sample, see note)':''}</div></div>${U.hero===cur.ui&&U.heroTag?`<span class="pill">${esc(U.heroTag)}</span>`:''}</div>
+   ${cur.key?`<div class="kpis two">${cur.key.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${esc(l)}</span></div>`).join('')}</div>`:''}
+   ${U.doorstep?doorstep(cur):''}<div class="grid2 ugrid"><div><h4>${esc(U.fixTitle)}</h4><ol class="fixes">${cur.fixes.slice(0,3).map(x=>`<li><b>${esc(x.f.label)}</b>${x.f.tag?` <span class="pill">${esc(x.f.tag)}</span>`:''}${x.f.cost?` <span class="pill">${esc(x.f.cost)}</span>`:''}<div class="small mut">${x.why.length?esc(x.why.join('; ')):'Lower need here than at other '+esc(U.plural)}</div></li>`).join('')}</ol></div>
+   <div><h4>${esc(U.checkName)} <span class="mut small">(${U.audit.length-cur.fails} of ${U.audit.length} pass)</span></h4><ul class="audit">${U.audit.map(a=>{const ok=!(cur.u.audit&&cur.u.audit[a[0]]===false);return `<li class="${ok?'ok':'no'}"><span aria-hidden="true">${ok?'✓':'✗'}</span><div>${esc(a[1])}${!ok&&a[2]?`<div class="small mut">${esc(a[2])}</div>`:''}</div></li>`}).join('')}</ul>
+   <p class="small mut">${esc(U.checkNote)}</p></div></div></div>
+   <div class="card"><h3>${esc(U.listTitle)}</h3><p class="small mut">${esc(U.scoreNote)} Tap a ${esc(U.one.toLowerCase())} to open it.</p>
+   <div class="ulist">${ranked.map((x,i)=>`<button class="urow ${x.ui===cur.ui?'on':''}" data-unit-open="${x.ui}"><span class="ur">${i+1}</span><span class="un"><b>${esc(x.u.name)}</b><span class="small mut">${esc(x.u.sub||'')} · n=${x.n}${x.rr!=null?` · ${pct(x.rr)} response`:''} · ${x.fails} check${x.fails===1?'':'s'} failed</span><span class="small">Top fix: ${esc(x.fixes[0].f.label)}</span></span><span class="ub"><i style="width:${(x.need/mx*100).toFixed(0)}%"></i></span></button>`).join('')}</div>
+   <p class="small mut">${U.k?`Blocks have few households, so each block's survey shares are blended with the whole sample (as if ${U.k} average answers were added) before scoring; the field check is per block. `:''}Sample data; names and field-check results are illustrative.</p></div>`;
+}
+
+function compareData(){
+  const K=C.compare, d=K.dim, groups=K.groups||C.dims[d].cats.map(c=>[c,[c]]), st=U?unitStats():[];
+  return groups.map(([lab,cs])=>{
+    const l=clean.filter(r=>cs.includes(r.demo[d])), all=l;
+    const comps=K.comps.map(([cl,tids,bars])=>{const diff=tids.length?1-tids.reduce((a,id)=>a+satShare(l,id,!C.noWeight),0)/tids.length:0;
+      const bar=bars&&bars.length?share(l.filter(r=>r.pk),r=>bars.some(b=>r.pk[K.pick].includes(b)),!C.noWeight):null;return{cl,diff,bar}});
+    const top=K.top?(()=>{const q=P.find(x=>x.id===K.top);return q.opts.filter(o=>o[3]!=='x').map(o=>({o,v:share(l.filter(r=>r.pk),r=>r.pk[q.id].includes(o[0]),!C.noWeight)})).sort((a,b)=>b.v-a.v)[0]})():null;
+    const part=K.part?share(l.filter(r=>r.pk),r=>K.part[1].some(o=>r.pk[K.part[0]].includes(o)),!C.noWeight):null;
+    const us=st.filter(x=>U&&cs.includes((x.u.by||{})[d])), hh=us.reduce((a,x)=>a+(x.u.hh||0),0);
+    const fixC={};us.forEach(x=>{const f=x.fixes[0].f.label;fixC[f]=(fixC[f]||0)+1});const topFix=Object.entries(fixC).sort((a,b)=>b[1]-a[1])[0];
+    const audit=K.audit&&us.length?us.filter(x=>x.u.audit&&x.u.audit[K.audit[0]]===false).length/us.length:null;
+    const hard=[...comps].sort((a,b)=>b.diff-a.diff)[0];
+    return{lab,n:l.length,rr:hh?rrOf(all,hh):null,comps,top,part,topFix,nb:us.length,audit,hard};
+  });
+}
+function compareRows(){const K=C.compare,D=compareData();return [['group','clean_n',...(D[0].rr!=null?['response_rate']:[]),...(K.part?['participation']:[]),...K.comps.map(c=>c[0]+'_difficulty'),...(K.top?['top_'+K.top]:[]),...(D[0].topFix?['most_common_first_fix']:[])],
+  ...D.map(g=>[g.lab,g.n,...(g.rr!=null?[g.rr.toFixed(3)]:[]),...(K.part?[g.part.toFixed(3)]:[]),...g.comps.map(c=>c.diff.toFixed(3)),...(K.top?[g.top.o[1]]:[]),...(g.topFix?[g.topFix[0]]:[])])]}
+function compareSlide(){const K=C.compare,D=compareData();return `<div class="slide"><div class="sl-h">${esc(K.slide)}</div><ul>${D.map(g=>`<li><b>${esc(g.lab)}</b>: hardest is ${esc(g.hard.cl.toLowerCase())} (${pct(g.hard.diff)} ${esc(SC.neg)})${g.top?`; top ${esc(K.topLab)}: ${esc(g.top.o[1].toLowerCase())}`:''}.</li>`).join('')}</ul></div>`}
+function vCompare(){
+  const K=C.compare, D=compareData(), mx=Math.max(...D.flatMap(g=>g.comps.map(c=>c.diff)));
+  const heat=v=>`background:rgba(214,69,69,${(.08+.62*v/mx).toFixed(2)})`;
+  $('#v-compare').innerHTML=`<div class="card"><h3>${esc(K.title)}</h3><p class="small mut">${esc(K.note)}</p>
+   <div class="heat" style="grid-template-columns:minmax(76px,1.3fr) repeat(${K.comps.length},minmax(0,1fr))"><span></span>${K.comps.map(c=>`<b>${esc(c[0])}</b>`).join('')}
+   ${D.map(g=>`<span class="hl">${esc(g.lab)} <i class="mut">n=${g.n}</i></span>${g.comps.map(c=>`<span class="hc" style="${heat(c.diff)}">${pct(c.diff)}${c.bar!=null?`<i>${pct(c.bar)} cite it</i>`:''}</span>`).join('')}`).join('')}</div>
+   <p class="small mut">Cell: share who ${esc(SC.neg)} on the questions in that column${K.comps.some(c=>c[2]&&c[2].length)?'; "cite it": share naming a barrier of that type':''}. Darker = harder.${D.some(g=>g.n<30)?' Groups under 30 answers: read with care.':''}</p></div>
+   <div class="cmpgrid">${D.map(g=>`<div class="card"><h4>${esc(g.lab)}</h4><ul class="kv">
+     <li><span>Clean answers</span><b>${g.n}</b></li>${g.rr!=null?`<li><span>Response rate</span><b>${pct(g.rr)}</b></li>`:''}${g.part!=null?`<li><span>${esc(K.part[2])}</span><b>${pct(g.part)}</b></li>`:''}
+     <li><span>Hardest area</span><b>${esc(g.hard.cl)}</b></li>${g.top?`<li><span>Top ${esc(K.topLab)}</span><b>${esc(g.top.o[1])} (${pct(g.top.v)})</b></li>`:''}
+     ${g.audit!=null?`<li><span>${esc(K.audit[1])}</span><b>${pct(g.audit)} of ${g.nb} blocks</b></li>`:''}${g.topFix?`<li><span>Most common first fix</span><b>${esc(g.topFix[0])}</b></li>`:''}</ul></div>`).join('')}</div>`;
+}
+function recruitCard(){
+  const K=C.recruit, vol=clean.filter(r=>r.pk&&r.pk[K.pick]&&r.pk[K.pick].includes(K.yes)), rows=C.dims[K.rows].cats;
+  const cell=(c,g)=>vol.filter(r=>r.demo[K.rows]===c&&g[1].some(o=>r.pk[g[0]].includes(o))).length;
+  const other=vol.filter(r=>K.lang&&r.demo[K.lang[0]]===K.lang[1]).length;
+  return `<div class="card"><h3>${esc(K.title)}</h3><p class="small mut">${vol.length} residents said yes to an interview (${pct(vol.length/Math.max(1,clean.length))} of clean answers); ${other} ${esc(K.langTxt)}. Target: ${K.per} per cell, ${K.per*rows.length*K.cols.length} interviews.</p>
+   <div class="heat" style="grid-template-columns:minmax(80px,1.2fr) repeat(${K.cols.length},1fr)"><span></span>${K.cols.map(c=>`<b>${esc(c[0])}</b>`).join('')}
+   ${rows.map(c=>`<span class="hl">${esc(c)}</span>${K.cols.map(g=>{const n=cell(c,g[1]);return `<span class="hc ${n<K.per*2?'thin':''}">${n} <i>for ${K.per}</i></span>`}).join('')}`).join('')}</div>
+   <p class="small mut">${esc(K.note)}</p><h4>Topic guide (COM-B)</h4><ol class="small">${K.guide.map(g=>`<li>${esc(g)}</li>`).join('')}</ol></div>`;
+}
+function vDeliver(){
+  const lowest=[...C.topics].sort((a,b)=>satShare(clean,a.id,true)-satShare(clean,b.id,true));
+  const focus=C.topics.map(t=>({t,v:share(clean,r=>r.imp.includes(t.id),true)})).sort((a,b)=>b.v-a.v).slice(0,3);
+  $('#v-deliver').innerHTML=`${C.recruit?recruitCard():''}<div class="grid2">
+   <div class="card"><h3>Files ${esc(ORG)} owns</h3>
+    <button class="btn blk" data-dl="data">${C.noWeight?'Clean dataset':'Clean weighted dataset'} (CSV, ${clean.length} rows)</button>
+    <button class="btn blk" data-dl="raw">Raw file with quality flags (CSV, ${respondents.filter(r=>r.day<=S.day).length} rows)</button>
+    <button class="btn blk" data-dl="codebook">Codebook and data dictionary (CSV)</button>
+    <button class="btn blk" data-dl="method">Methodology and ${C.noWeight?'reach':'weighting'} note (TXT)</button>${C.compare?`
+    <button class="btn blk" data-dl="compare">${esc(C.compare.tab)} comparison (CSV)</button>`:''}${U?`
+    <button class="btn blk" data-dl="units">${esc(U.dlLabel)} (CSV, ${U.list.length} rows)</button>`:''}
+    <p class="small mut">Sample data in this demo; the real files have the same layout. Also delivered: questionnaire, translated versions, fieldwork report, written report, ${C.board||'Council'} slides and timeline.</p></div>
+   <div class="card"><h3>${C.board||'Council'} slides (preview)</h3>
+    <div class="slide"><div class="sl-h">${esc(C.job)} · key findings</div><ul>
+     <li>${C.noMoe?`${clean.length} answers (${clean.filter(r=>C.childCats.includes(r.demo[C.childDim])).length} from children and young people); opt-in, so shown as shares, not estimates with margins of error.`:`${clean.length} ${C.aud||'residents'}, ±${(moe(clean.length,W.deff)*100).toFixed(1)} points margin of error, weighted to the ${C.tgtShort||'Census profile'}.`}</li>
+     <li>Highest: ${esc(sh(lowest[lowest.length-1]))}, ${pct(satShare(clean,lowest[lowest.length-1].id,true))} ${SC.metric}.</li>
+     <li>Lowest: ${esc(sh(lowest[0]))} (${pct(satShare(clean,lowest[0].id,true))}) and ${esc(sh(lowest[1]))} (${pct(satShare(clean,lowest[1].id,true))}).</li></ul></div>
+    <div class="slide"><div class="sl-h">Where ${C.aud||'residents'} want focus: top-three picks</div>${focus.map(x=>bar(esc(sh(x.t)),x.v,{moe:moe(clean.length,W.deff,x.v)})).join('')}<div class="small mut">Base: ${clean.length} ${C.noWeight?'completes':'weighted completes. ± = margin of error in points'}.</div></div>${C.compare?compareSlide():''}
+    <p class="small mut">Plain charts, large type, one message per slide, ${C.noMoe?'the base on every chart':'base and margin of error on every chart'}.</p></div></div>`;
+}
+function csv(rows){return rows.map(r=>r.map(v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+function download(name,text,type='text/csv'){const b=new Blob(['\ufeff'+text],{type:type+';charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function doDL(k){
+  const head=['resp_id','day','mode',...(C.contacts?['contact_step']:[]),...(C.recordLang?['survey_version']:[]),...(U?['unit']:[]),...DIMS,...C.topics.map(t=>t.id),...P.map(q=>q.id),'top3'];
+  const row=r=>[r.id,r.day,r.mode,...(C.contacts?[r.att!=null?C.contacts.steps[r.att][0]:'']:[]),...(C.recordLang?[r.slang||C.langs[0]]:[]),...(U?[r.unit!=null?U.list[r.unit].name:'']:[]),...DIMS.map(d=>r.demo[d]),...C.topics.map(t=>r.ans[t.id]==null?'':r.ans[t.id]+1),...P.map(q=>(r.pk&&r.pk[q.id]||[]).join(' ')),r.imp.join(' ')];
+  if(k==='compare'){download(KEY+'_sample_'+C.compare.tab.replace(/\W+/g,'_').toLowerCase()+'.csv',csv(compareRows()));return}
+  if(k==='units'){download(KEY+'_sample_'+U.plural.replace(/\W+/g,'_')+'_fixes.csv',csv([['rank',U.one,'detail','clean_responses','checks_failed','need_score','fix_1','fix_2','fix_3','evidence_fix_1'],...unitStats().sort((a,b)=>b.need-a.need).map((x,i)=>[i+1,x.u.name,x.u.sub||'',x.n,x.fails,(x.need*100).toFixed(0),...x.fixes.slice(0,3).map(f=>f.f.label),x.fixes[0].why.join('; ')])]));return}
+  const slug=KEY+'_sample';
+  if(k==='data') download(slug+(C.noWeight?'_clean.csv':'_clean_weighted.csv'),csv(C.noWeight?[head,...clean.map(row)]:[[...head,'weight'],...clean.map(r=>[...row(r),r.w.toFixed(4)])]));
+  if(k==='raw') download(slug+'_raw_flagged.csv',csv([[...head,'duration_sec','qc_flags','duplicate_of'],...respondents.filter(r=>r.day<=S.day).map(r=>[...row(r),r.secs,r.flags.join(' '),r.flags.includes('duplicate')?r.dupOf:''])]));
+  if(k==='codebook') download(slug+'_codebook.csv',csv([['variable','label','values'],['resp_id','Response ID','text'],['day','Fieldwork day (0-'+DAYS+')','number'],['mode','Response mode','Online; Phone; Paper'],...DIMS.map(d=>[d,C.dims[d].label,C.dims[d].cats.join('; ')]),...C.topics.map(t=>[t.id,t.q,SC.opts.map((o,i)=>(i+1)+'='+o).join('; ')+'; blank=Don\'t know']),...P.map(q=>[q.id,q.q,q.opts.map(o=>o[0]+'='+o[1]).join('; ')+(q.max>1?' (space-separated, up to '+q.max+')':'')]),['top3','Top-three focus areas','space-separated variable names'],...(C.noWeight?[]:[['weight','Raking weight, mean 1, trimmed 0.3-3.5','number']]),['duration_sec','Time to complete in seconds','number'],['qc_flags','Quality-check flags',Object.keys(FLAGTXT).join('; ')],['duplicate_of','Earlier response from the same household or device','response ID']]));
+  if(k==='method') download(slug+'_methodology.txt',[`${C.buyer} - ${C.job}`,`Sample data for demonstration.`,``,`Responses received: ${respondents.filter(r=>r.day<=S.day).length}`,`Held back by quality checks (incl. partials): ${respondents.filter(r=>r.day<=S.day&&r.flags.length).length}`,...Object.entries(FLAGTXT).map(([k,v])=>`  ${k}: ${v}`),`Clean completes: ${clean.length}`,``,C.noWeight?`No weighting: ${C.reachNote}`:`Weighting: raking (iterative proportional fitting) on ${C.weightBy.map(d=>C.dims[d].label).join(', ')} to ${C.tgtSrc||'ACS 5-year targets (illustrative values in this demo)'}; ${W.iters} passes; weights trimmed to 0.3-3.5 and re-normalised to mean 1.`,`Design effect: ${W.deff.toFixed(3)}`,C.noMoe?'Margin of error: not quoted (opt-in consultation).':`Margin of error (95%, p=0.5): +/-${(moe(clean.length,W.deff)*100).toFixed(1)} points${C.moeNote?' ('+C.moeNote+')':''}`].join('\r\n'),'text/plain');
+}
+
+/* ---------- shell ---------- */
+const VIEWS={home:vHome,survey:vSurvey,field:vField,weight:vWeight,results:vResults,priority:vPriority,deliver:vDeliver};if(U)VIEWS.units=vUnits;if(C.compare)VIEWS.compare=vCompare;
+function go(v){$$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));VIEWS[v]();window.scrollTo(0,0);$('.views').scrollTop=0;history.replaceState(null,'',(ONLY?location.pathname:'?c='+KEY)+'#'+v)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-go]');if(!b)return;
+  if(b.dataset.tab) go(b.dataset.tab);
+  else if(b.dataset.go) go(b.dataset.go);
+  else if(b.dataset.lang!=null){const was=svCtx().kid;S.lang=+b.dataset.lang;if(svCtx().kid!==was)S.survey={step:0,ans:{},imp:[],pk:{},t0:0,demo:{},unit:null,consent:false};vSurvey()}  // switching between the adult and children's versions starts a fresh, empty response
+  else if(b.dataset.a!=null){const t=C.topics[S.survey.step-1];S.survey.ans[t.id]=+b.dataset.a;vSurvey()}
+  else if(b.dataset.imp){const a=S.survey.imp,i=a.indexOf(b.dataset.imp);if(i>=0)a.splice(i,1);else if(a.length<3)a.push(b.dataset.imp);else toast('Pick up to three');vSurvey()}
+  else if(b.dataset.sv){const st=S.survey,k=b.dataset.sv;
+    if(k==='next'){if(st.step===0){if(svCtx().kid&&svCtx().tr.consent&&!st.consent)return;st.hp=!!($('#hpf')&&$('#hpf').value);st.t0=performance.now()}st.step++}
+    if(k==='back')st.step=Math.max(0,st.step-1);
+    if(k==='submit'){const cx=svCtx();if(cx.kid&&cx.tr.consent&&!st.consent){st.step=0;vSurvey();return}submitOwn();st.step++}
+    if(k==='restart'){const me=respondents.find(r=>r.own);if(me){me.own=false;me.mine=true}S.survey={step:0,ans:{},imp:[],pk:{},t0:0,demo:{},unit:null,consent:false};S.votes={};S.voteN=0}
+    if(k==='back'&&st.step===C.topics.length+1){}
+    vSurvey()}
+  else if(b.dataset.w!=null){S.weighted=b.dataset.w==='1';vWeight()}
+  else if(b.dataset.topic){S.topic=b.dataset.topic;vResults()}
+  else if(b.dataset.dl) doDL(b.dataset.dl);
+  else if(b.dataset.consent){S.survey.consent=!S.survey.consent;vSurvey()}
+  else if(b.dataset.vote){if(b.dataset.vote==='next'){S.voteN=0;S.voteKids=(S.voteKids||0)+1}else if((S.voteN||0)>=3){toast('3 stickers each. Tap "Next child".');return}else{S.votes[b.dataset.vote]=(S.votes[b.dataset.vote]||0)+1;S.voteN=(S.voteN||0)+1}vSurvey()}
+  else if(b.dataset.pk){const [qid,o]=b.dataset.pk.split('|'),q=P.find(x=>x.id===qid),a=S.survey.pk[qid]=S.survey.pk[qid]||[],opt=q.opts.find(x=>x[0]===o),i=a.indexOf(o);
+    if(q.max===1){a.splice(0,a.length,o)}else if(i>=0)a.splice(i,1);else if(opt[3]==='x')a.splice(0,a.length,o);else{const xi=a.findIndex(k=>(q.opts.find(x=>x[0]===k)||[])[3]==='x');if(xi>=0)a.splice(xi,1);if(a.length<q.max)a.push(o);else toast('Pick up to '+q.max)}vSurvey()}
+  else if(b.dataset.unitOpen!=null){S.unit=+b.dataset.unitOpen;vUnits();const d=$('#udet');if(d)d.scrollIntoView({block:'start'})}
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='xdim'){S.xdim=e.target.value;vResults()}
+  if(e.target.dataset.mw){S.mw[e.target.dataset.mw]=+e.target.value;vPriority()}
+  if(e.target.dataset.unit){S.survey.unit=e.target.value===''?null:+e.target.value}
+  if(e.target.dataset.demo){S.survey.demo=S.survey.demo||{};S.survey.demo[e.target.dataset.demo]=e.target.value||null}
+});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
+
+/* ---------- intro story ---------- */
+function intro(){
+  const box=$('#intro'), cap=$('#icap'), cv=$('#icv'), ctx=cv.getContext('2d');
+  // with C.hero.dots the dots are the buyer's real records (one block's households, one site's answers); otherwise a generic illustration
+  const RI=rng(4242), HD=C.hero&&C.hero.dots?C.hero.dots():null, DR=HD&&HD.length<90?2:1;
+  const N=220, dots=HD?HD.map(d=>Object.assign({x:.04+RI()*.92,y:.06+RI()*.88,tx:0,ty:0},d)):[...Array(N)].map((_,i)=>{const g=Math.floor(R()*3);return{x:R(),y:R(),g,bad:R()<.12,ans:R()<.32+g*.08,tx:0,ty:0}});
+  {const P=dots.map((_,i)=>i);for(let i=P.length-1;i>0;i--){const j=Math.floor(RI()*(i+1));[P[i],P[j]]=[P[j],P[i]]}dots.forEach((d,i)=>d.cell=P[i])}
+  {const Hd=dots.find(d=>d.hero);const ord=dots.filter(d=>d!==Hd).sort((a,b)=>a.cell-b.cell);ord.forEach((d,j)=>d.rank=j);if(Hd)Hd.rank=dots.length-1}
+  let tagPos=null,OB=[];
+  let step=-1,t0=0,raf=0;const SCN=C.hero&&C.hero.scene?C.hero.scene[0]:null;const H=C.hero?(dots.find(d=>d.hero)||dots.find(d=>d.g===(C.hero.g||0)&&d.ans&&!d.bad&&d.y>.3&&d.x>.2&&d.x<.8)||null):null;
+  function size(){const r=box.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio}
+  size();addEventListener('resize',size);
+  const COL=['#2a7de1','#11a37f','#e8833a'];
+  function draw(now){
+    let hx=null,hy=0,hr=0;const w=cv.width,h=cv.height,k=Math.min(1,(now-t0)/1600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    ctx.clearRect(0,0,w,h);const s=devicePixelRatio;
+    // drawing area = space between the title and the caption card, so the caption never covers the scene
+    const bb=box.getBoundingClientRect(), tb=$('#ititle').getBoundingClientRect(), cb=$('.icard').getBoundingClientRect();
+    const top=(tb.bottom-bb.top+18)*s, bot=(cb.top-bb.top-34)*s, land=w>h*1.25;
+    const area={x:w*.06,y:top,w:w*.88,h:Math.max(60*s,bot-top)};
+    const port=h>w*1.1;const GL=C.glab?(port?C.glab[0]:C.glab[1]):(port?['younger','middle','older']:['younger residents','middle-aged','older residents']);
+    const font=(px,wt='')=>`${wt} ${Math.max(10,px)*s}px system-ui`;
+    // step chips: what happens in this step, drawn as labelled badges above the dots
+    const chips=C.hero&&C.hero.chips&&C.hero.chips[step]||null;
+    const LB=[],DB=[];const box2=(t,x0,y0,x1,y1)=>LB.push({t,x0:x0/s,y0:y0/s,x1:x1/s,y1:y1/s});
+    OB=[];
+    // chips shrink, then drop, on short screens so the dots keep room (the caption says the same thing)
+    if(chips){let lay=null;for(const [fs,rh,ph] of [[13,32,26],[11.5,26,22]]){ctx.font=font(fs,'600');let cx=area.x,cy=area.y,rows=1;const pos=[];
+        chips.forEach(c=>{const tw=ctx.measureText(c).width+(fs>12?22:16)*s;if(cx+tw>area.x+area.w&&cx>area.x){cx=area.x;cy+=rh*s;rows++}pos.push([c,cx,cy,tw]);cx+=tw+(fs>12?8:6)*s});
+        const band=rows*rh*s+16*s;if(area.h-band>=(fs>12?170:120)*s){lay={fs,rh,ph,pos,cy,band};break}}
+      if(lay){const {fs,ph,pos,cy,band}=lay;ctx.font=font(fs,'600');
+      pos.forEach(([c,x,y,tw])=>{const xx=x+(area.x+area.w-Math.max(...pos.filter(p=>p[2]===y).map(p=>p[1]+p[3])))/2;
+        ctx.globalAlpha=Math.min(1,e*1.4);ctx.fillStyle='#14243a';ctx.beginPath();ctx.roundRect?ctx.roundRect(xx,y,tw,ph*s,ph/2*s):ctx.rect(xx,y,tw,ph*s);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(c,xx+(fs>12?11:8)*s,y+ph*.67*s);box2(c,xx,y,xx+tw,y+ph*s)});
+      ctx.globalAlpha=1;area.y+=band;area.h-=band}}
+    // wrap text to a width by measuring it
+    const wrap=(t,maxW)=>{const ws=t.split(' '),out=[];let cur='';ws.forEach(wd=>{const tt=cur?cur+' '+wd:wd;if(cur&&ctx.measureText(tt).width>maxW){out.push(cur);cur=wd}else cur=tt});if(cur)out.push(cur);return out};
+    // top note: wraps, and the drawing area moves down to make room
+    const noW=!!C.noWeight;let noteT=null;
+    if(step===1&&HD&&C.hero.dotNote) noteT=C.hero.dotNote(dots);
+    if(step===2) noteT='red = taken out by a quality check'+(HD?` (${dots.filter(q=>q.ans&&q.bad).length} here, ${respondents.filter(r=>r.day<=S.day&&r.flags.length).length} in all)`:'');
+    if(step===3) noteT=noW?(C.hero&&C.hero.s3||'each group kept and reported on its own'):HD?(()=>{const W=dots.filter(q=>q.ans&&!q.bad&&q.w!=null).map(q=>q.w);return W.length&&Math.max(...W)/Math.min(...W)<1.05?`every answer here carries the same weight (${W[0].toFixed(2)})`:'bigger dot = answer counts more (its real weight)'})():(port?'bigger dot = answer counts more':'bigger dot = group that answered less, so each answer counts a little more');
+    const NLH=15*s;ctx.font=font(12);const noteL=noteT?wrap(noteT,area.w):[];
+    if(noteL.length>1){const ex=(noteL.length-1)*NLH;area.y+=ex;area.h-=ex}
+    // group labels with real counts; legend wraps onto as many lines as it needs
+    const GLn=HD?GL.map((l,i)=>`${l} ${dots.filter(q=>q.g===i&&q.ans&&(step>=4?!q.bad:true)).length}`):GL;
+    const LH=17*s;ctx.font=font(12.5,'600');
+    const legLines=[];{const ws=GLn.map(l=>ctx.measureText('● '+l).width);let cur=[],cw=0;GLn.forEach((l,i)=>{const need=ws[i]+(cur.length?16*s:0);if(cur.length&&cw+need>area.w){legLines.push({it:cur,w:cw});cur=[];cw=0}cur.push([i,ws[i]]);cw+=cur.length>1?ws[i]+16*s:ws[i]});if(cur.length)legLines.push({it:cur,w:cw})}
+    const legH=step>=4?0:legLines.length*LH+6*s; area.h-=legH;
+    let sc=null, gx0=area.x, colTop=area.y, colBot=area.y+area.h;
+    if(SCN&&step>=4){if(land){const sz=Math.min(area.w*.3,area.h*1.0);sc=[area.x+sz/2+4*s,area.y+area.h/2+14*s,sz];gx0=area.x+sz+18*s}
+      else{const sz=Math.min(area.w*.5,area.h*.48);sc=[area.x+area.w/2,area.y+sz*.42+30*s,sz];colTop=area.y+sz*.92+36*s}}
+    // scattered layout: one jittered grid cell per dot, so no two dots ever overlap
+    // the hero's tag gets its own space: grid cells under it stay empty, so the tag never covers a dot
+    const nD=dots.length, tagT=H&&step>=1?((C.hero.tags||[])[step]||C.hero.name):null;ctx.font=font(13,'700');const tagW=tagT?ctx.measureText(tagT).width+16*s:0,tagH=22*s;
+    let gc=Math.max(1,Math.ceil(Math.sqrt(nD*area.w/area.h))), gr=Math.ceil(nD/gc), cwD, chD, rcap, heroCell=-1, freeC=[];
+    for(let it=0;it<60;it++){cwD=area.w/gc;chD=area.h/gr;rcap=Math.min(cwD,chD)*.46;freeC=[];heroCell=-1;
+      if(tagT&&step<4){const hcx=Math.floor(gc/2),hcy=Math.min(gr-1,Math.max(Math.ceil((tagH+12*s+rcap)/chD-.5),Math.floor(gr*.55)));heroCell=hcy*gc+hcx;
+        const hx0=area.x+(hcx+.5)*cwD,hy0=area.y+(hcy+.5)*chD,bx0=Math.max(area.x,Math.min(hx0-tagW/2,area.x+area.w-tagW))-3*s,bx1=bx0+tagW+6*s,by0=hy0-rcap-8*s-tagH,by1=hy0-1;
+        for(let c=0;c<gc*gr;c++){if(c===heroCell)continue;const x0=area.x+(c%gc)*cwD,y0=area.y+Math.floor(c/gc)*chD;if(x0<bx1&&x0+cwD>bx0&&y0<by1&&y0+chD>by0)continue;freeC.push(c)}
+        if(freeC.length>=nD-1)break}
+      else{for(let c=0;c<gc*gr;c++)freeC.push(c);if(freeC.length>=nD)break}
+      if(cwD>chD*1.1)gc++;else gr++}
+    // payoff layout: groups sized by their dots and measured label, packed left to right and wrapped onto new lines when they do not fit
+    const gCount=[0,1,2].map(g=>dots.filter(q=>q.ans&&!q.bad&&q.g===g).length);ctx.font=font(12.5,'600');const lw=GLn.map(l=>ctx.measureText(l).width);
+    let GLY=null,pitch=11*s*DR;
+    if(step>=4){const Wa=area.x+area.w-gx0,Ht=colBot-colTop-(H?tagH+10*s:0),GG=16*s;
+      for(let tries=0;tries<14&&!GLY;tries++,pitch*=.88){
+        for(let L=1;L<=3&&!GLY;L++)for(const wide of [1.6,1.2,.9,.7,.5,.35,0]){if(GLY)break;const rowsFit=Math.floor((Ht/L-LH-6*s)/pitch);if(rowsFit<1)continue;
+          const per=gCount.map(n=>Math.max(1,Math.min(n,Math.max(Math.ceil(n/rowsFit),wide?Math.ceil(Math.sqrt(n)*wide):1))));const gw=per.map((p,i)=>Math.max(lw[i],p*pitch));if(gw.some(x=>x>Wa))continue;
+          const lines=[[]];let cw=0;[0,1,2].forEach(i=>{const need=gw[i]+(lines[lines.length-1].length?GG:0);if(lines[lines.length-1].length&&cw+need>Wa){lines.push([i]);cw=gw[i]}else{lines[lines.length-1].push(i);cw+=need}});
+          if(lines.length>L)continue;
+          const lh=lines.map(ln=>Math.max(...ln.map(i=>Math.ceil(Math.max(1,gCount[i])/per[i])))*pitch+LH+8*s);let yb=colBot-lh.slice(1).reduce((a,b)=>a+b,0)+0;GLY=[];
+          lines.forEach((ln,j)=>{const tot=ln.reduce((a,i)=>a+gw[i],0)+(ln.length-1)*GG;let x=gx0+(Wa-tot)/2;const lineBot=colTop+lh.slice(0,j+1).reduce((a,b)=>a+b,0)+(Ht-lh.reduce((a,b)=>a+b,0));
+            ln.forEach(i=>{GLY[i]={cx:x+gw[i]/2,dotBot:lineBot-LH-6*s-pitch/2,labY:lineBot-4*s,per:per[i]};x+=gw[i]+GG})})}}
+      if(!GLY){pitch/=.88;GLY=[0,1,2].map(i=>({cx:gx0+Wa*(i+.5)/3,dotBot:colBot-LH,labY:colBot,per:Math.max(1,Math.floor(Wa/3/pitch))}))}}
+    dots.forEach((d,i)=>{
+      const isH=H&&d===H&&heroCell>=0, cell=isH?heroCell:freeC[d.rank!=null?d.rank:i], ccx=cell%gc, ccy=Math.floor(cell/gc);
+      let r=3.2*s*DR,a=SCN&&step<1?.14:.35,c='#8aa0b8';
+      if(step>=1){if(d.ans){a=.95;c=COL[d.g]}else a=step===1?.35*(1-e)+.12:.12}
+      if(step>=2&&d.ans&&d.bad){c='#d64545';if(step>2){a=0}else{a=.95;r=(3.2+2*Math.sin(now/180))*s*DR}}
+      const big=noW?3.2:d.w!=null?3.2*Math.sqrt(d.w):(d.g===0?5:d.g===1?3.4:2.6);
+      if(step>=3&&d.ans&&!d.bad){r=big*s*DR}
+      r=Math.min(r,rcap);const jx=isH?0:(cwD-2*rcap)*(d.x-.5),jy=isH?0:(chD-2*rcap)*(d.y-.5);
+      let x=area.x+(ccx+.5)*cwD+jx,y=area.y+(ccy+.5)*chD+jy;
+      if(step>=4&&!d.ans)a=.12*(1-e);
+      if(step>=4&&d.ans&&!d.bad){const G=GLY[d.g],idx=H&&d===H?gCount[d.g]-1:dots.filter((q,j)=>j<i&&q.ans&&!q.bad&&q.g===d.g&&q!==H).length;const tx=G.cx+((idx%G.per)-(G.per-1)/2)*pitch,ty=G.dotBot-Math.floor(idx/G.per)*pitch;x=x+(tx-x)*e;y=y+(ty-y)*e;r=Math.min(big*s*DR,4.4*s*DR,pitch*.45)}
+      ctx.globalAlpha=Math.max(0,a);ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+      if(a>.05)DB.push({x:x/s,y:y/s,r:r/s,a});
+      if(H&&d===H){hx=x;hy=y;hr=r}
+    });
+    ctx.globalAlpha=1;
+    ctx.font=font(12.5,'600');
+    if(step>=1&&step<4){let y=area.y+area.h+LH;legLines.forEach(ln=>{let x=area.x+Math.max(0,(area.w-ln.w)/2);ln.it.forEach(([i,wd])=>{ctx.fillStyle=COL[i];ctx.fillText('● '+GLn[i],x,y);box2(GLn[i],x,y-12.5*s,x+wd,y+3*s);x+=wd+16*s});y+=LH})}
+    if(step>=4&&GLY){ctx.textAlign='center';GLn.forEach((l,i)=>{const G=GLY[i];ctx.fillStyle=COL[i];ctx.fillText(l,G.cx,G.labY);box2(l,G.cx-lw[i]/2,G.labY-12.5*s,G.cx+lw[i]/2,G.labY+3*s)});ctx.textAlign='start'}
+    const note=t=>{ctx.font=font(12);const L=wrap(t,area.w);ctx.fillStyle=step===2?'#d64545':'#41556b';ctx.textAlign='center';L.forEach((ln,j)=>{const y=area.y-6*s-(L.length-1-j)*NLH,tw=ctx.measureText(ln).width;ctx.fillText(ln,area.x+area.w/2,y);box2(ln,area.x+area.w/2-tw/2,y-12*s,area.x+area.w/2+tw/2,y+3*s)});ctx.textAlign='start'};
+    if(noteT) note(noteT);
+    if(step>=4&&!sc) note(noW?'clean answers, each group reported on its own':port?'clean answers, weighted to '+(C.whole||'the '+(C.org||'city').toLowerCase()):'clean answers by group, each weighted to its true share of '+(C.whole||'the '+(C.org||'city').toLowerCase()));
+    if(SCN&&step<1){const sz=Math.min(area.w*.8,(area.h+legH)*.82);scene(area.x+area.w/2,area.y+area.h*.5+18*s,sz,0,s)}
+    if(sc) scene(sc[0],sc[1],sc[2],e,s);
+    if(H&&hx!=null&&!(SCN&&step<1)){ctx.globalAlpha=1;
+      const tag=tagT||C.hero.name;ctx.font=font(13,'700');const TW=ctx.measureText(tag).width+16*s,TH=tagH,X0=area.x,X1=area.x+area.w-TW,Y0=top-12*s,Y1=bot+30*s-TH;
+      const clampX=x=>Math.max(X0,Math.min(x,X1));let bx=clampX(hx-TW/2),by=hy-hr-8*s-TH;
+      const free=(x,y)=>{if(x<X0-.5||x>X1+.5||y<Y0||y>Y1)return false;const m=2*s;
+        for(const d of DB){const cx=d.x*s,cy=d.y*s,rr=d.r*s+m,nx=Math.max(x,Math.min(cx,x+TW)),ny=Math.max(y,Math.min(cy,y+TH));if((cx-nx)**2+(cy-ny)**2<rr*rr)return false}
+        for(const l of LB.concat(OB)){if(x<l.x1*s+m&&x+TW>l.x0*s-m&&y<l.y1*s+m&&y+TH>l.y0*s-m)return false}
+        // a leader line, when needed, must not cross a dot or a label either
+        const tx=Math.max(x,Math.min(hx,x+TW)),ty=Math.max(y,Math.min(hy,y+TH)),L=Math.hypot(hx-tx,hy-ty);
+        if(L>hr+16*s){const n=Math.ceil(L/(2*s));for(let j=0;j<=n;j++){const px=hx+(tx-hx)*j/n,py=hy+(ty-hy)*j/n;if(Math.hypot(px-hx,py-hy)<hr+6*s)continue;
+          for(const d of DB){if(Math.hypot(d.x*s-px,d.y*s-py)<d.r*s+1.5*s)return false}
+          for(const l of LB.concat(OB)){if(px>l.x0*s-1&&px<l.x1*s+1&&py>l.y0*s-1&&py<l.y1*s+1)return false}}}
+        return true};
+      const key=step+'|'+w+'|'+h+'|'+tag;
+      if(k>=1){if(tagPos&&tagPos.key===key){bx=tagPos.x;by=tagPos.y}
+        else{if(!free(bx,by)){const st=5*s,C2=[];for(let y=Y0;y<=Y1;y+=st)for(let x=X0;x<=X1;x+=st)C2.push([x,y,(x+TW/2-hx)**2+(y+TH/2-hy)**2]);C2.sort((p,q)=>p[2]-q[2]);const f=C2.find(c=>free(c[0],c[1]));if(f){bx=f[0];by=f[1]}}
+          tagPos={key,x:bx,y:by}}}
+      const tcx=Math.max(bx,Math.min(hx,bx+TW)),tcy=Math.max(by,Math.min(hy,by+TH)),dist=Math.hypot(hx-tcx,hy-tcy);
+      if(dist>hr+16*s){ctx.strokeStyle='#14243a';ctx.lineWidth=1.5*s;ctx.beginPath();ctx.moveTo(hx+(tcx-hx)*(hr+6*s)/dist,hy+(tcy-hy)*(hr+6*s)/dist);ctx.lineTo(tcx,tcy);ctx.stroke()}
+      ctx.strokeStyle='#14243a';ctx.lineWidth=2.5*s;ctx.beginPath();ctx.arc(hx,hy,hr+6*s,0,7);ctx.stroke();
+      ctx.fillStyle='#14243a';ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,TW,TH,6*s):ctx.rect(bx,by,TW,TH);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(tag,bx+8*s,by+15.5*s);box2(tag,bx,by,bx+TW,by+TH)}
+    window.__intro={step,k,dots:DB,labels:LB,w:w/s,h:h/s};
+    if(k<1||step===2||step===3) raf=requestAnimationFrame(draw); else if(nav) nav.done();
+  }
+  /* buyer scene for the followed block / play area: before (k=0) and after the fix (k=1) */
+  function scene(cx,cy,S0,k,s){const x0=cx-S0/2,y0=cy-S0*.42,u=S0/100,bad='#d64545',ok='#11a37f',mix=k>=.5;ctx.save();ctx.globalAlpha=1;
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x0-4*u,y0-4*u,108*u,92*u,8*u):ctx.rect(x0-4*u,y0-4*u,108*u,92*u);ctx.fill();
+    ctx.strokeStyle='#c9d4e0';ctx.lineWidth=1*s;ctx.stroke();
+    if(SCN==='flats'){
+      ctx.fillStyle='#c8d5e3';ctx.fillRect(x0+6*u,y0+8*u,40*u,62*u);
+      for(let r=0;r<6;r++)for(let c=0;c<3;c++){ctx.fillStyle=(r*3+c)%5===1?'#ffd27a':'#f4f7fb';ctx.fillRect(x0+(10+c*12.5)*u,y0+(12+r*9.6)*u,7*u,6*u)}
+      ctx.fillStyle='#14243a';ctx.font=`700 ${Math.max(10*s,5.2*u)}px system-ui`;ctx.textAlign='center';ctx.fillText(C.hero.place||'',x0+26*u,y0+79*u);
+      ctx.fillStyle='#9fb0c2';ctx.fillRect(x0+54*u,y0+30*u,42*u,4*u);ctx.fillStyle='#e9eef4';ctx.fillRect(x0+56*u,y0+34*u,38*u,36*u);
+      ctx.fillStyle=mix?'#ffd84d':'#5c6b7b';ctx.beginPath();ctx.arc(x0+75*u,y0+38*u,2.6*u,0,7);ctx.fill();if(mix){ctx.globalAlpha=.25*k;ctx.beginPath();ctx.arc(x0+75*u,y0+40*u,14*u,0,7);ctx.fill();ctx.globalAlpha=1}
+      ctx.fillStyle=mix?ok:bad;ctx.fillRect(x0+62*u,y0+48*u,26*u,22*u);ctx.fillStyle='#fff';ctx.font=`800 ${8*u}px system-ui`;ctx.fillText(mix?'✓':'!',x0+75*u,y0+63*u);
+      if(!mix){['#e8833a','#8aa0b8','#2a7de1'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(x0+(64+i*8)*u,y0+(43-i%2*2)*u,6*u,5*u)})}
+      else{ctx.fillStyle='#2a7de1';ctx.fillRect(x0+57*u,y0+44*u,4*u,14*u);ctx.fillStyle='#fff';ctx.fillRect(x0+58*u,y0+46*u,2*u,2*u)}
+    } else {
+      ctx.strokeStyle='#9fb0c2';ctx.lineWidth=1.2*u;ctx.beginPath();ctx.moveTo(x0+4*u,y0+70*u);ctx.lineTo(x0+98*u,y0+70*u);ctx.stroke();
+      ctx.strokeStyle='#2a7de1';ctx.lineWidth=2*u;ctx.beginPath();ctx.moveTo(x0+48*u,y0+70*u);ctx.lineTo(x0+58*u,y0+20*u);ctx.lineTo(x0+88*u,y0+20*u);ctx.lineTo(x0+96*u,y0+70*u);ctx.stroke();
+      ctx.lineWidth=.8*u;ctx.beginPath();ctx.moveTo(x0+68*u,y0+20*u);ctx.lineTo(x0+66*u,y0+52*u);ctx.moveTo(x0+80*u,y0+20*u);ctx.lineTo(x0+82*u,y0+52*u);ctx.stroke();
+      ctx.fillStyle=mix?ok:'#8aa0b8';ctx.beginPath();ctx.roundRect?ctx.roundRect(x0+63*u,y0+52*u,22*u,7*u,3*u):ctx.rect(x0+63*u,y0+52*u,22*u,7*u);ctx.fill();
+      ctx.strokeStyle=mix?ok:bad;ctx.lineWidth=2.4*u;ctx.beginPath();
+      if(mix){ctx.moveTo(x0+4*u,y0+60*u);ctx.lineTo(x0+44*u,y0+70*u)}else{let px=x0+4*u,py=y0+50*u;ctx.moveTo(px,py);for(let i=0;i<4;i++){px+=10*u;ctx.lineTo(px,py);py+=5*u;ctx.lineTo(px,py)}}
+      ctx.stroke();ctx.font=`${14*u}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#14243a';ctx.fillText('♿',x0+16*u,y0+38*u);
+      if(!mix){ctx.fillStyle=bad;ctx.font=`800 ${10*u}px system-ui`;ctx.fillText('✗',x0+30*u,y0+40*u)}else{ctx.fillStyle=ok;ctx.font=`800 ${10*u}px system-ui`;ctx.fillText('✓',x0+30*u,y0+40*u)}
+      ctx.fillStyle='#14243a';ctx.font=`700 ${Math.max(10*s,5.2*u)}px system-ui`;ctx.fillText(C.hero.place||'',x0+50*u,y0+81*u);
+    }
+    let lab=C.hero.scene[mix?2:1]||'';if(typeof lab==='function')lab=lab(unitStats());ctx.font=`700 ${12.5*s}px system-ui`;ctx.textAlign='center';const tw=ctx.measureText(lab).width;
+    OB.push({t:'scene',x0:Math.min(x0-4*u,cx-tw/2-9*s)/s,y0:(y0-30*s)/s,x1:Math.max(x0+104*u,cx+tw/2+9*s)/s,y1:(y0+88*u)/s});ctx.fillStyle=mix?ok:bad;ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-tw/2-9*s,y0-30*s,tw+18*s,22*s,6*s):ctx.rect(cx-tw/2-9*s,y0-30*s,tw+18*s,22*s);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(lab,cx,y0-14.5*s);
+    ctx.restore();ctx.textAlign='start'}
+  let nav;
+  function play(i){step=i;t0=performance.now();cap.textContent=storyText(i);cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);nav.at(i);if(i===2||i===3)setTimeout(()=>nav.done(),1700)}
+  function close(){cancelAnimationFrame(raf);box.classList.add('off');setTimeout(()=>box.remove(),400);nav&&nav.destroy();go(location.hash.slice(1)in VIEWS?location.hash.slice(1):'home')}
+  nav=StepNav({mount:$('#inav'),count:C.story.length,go:play,finish:close,skip:close,text:i=>storyText(i),skipButton:true,tap:cap,theme:'light',accent:'#2a7de1',lastLabel:'Open demo'});
+  $('#ititle').textContent=`${C.buyer} · ${C.job}`;
+  play(0);
+}
+
+/* ---------- boot ---------- */
+recompute();
+{let k=6;[['compare',C.compare],['units',U]].forEach(([t,c])=>{if(c){const tb=$(`.tabbar button[data-tab=${t}]`);tb.hidden=false;tb.lastChild.textContent=c.tab;tb.firstChild.textContent=k++}});$('.tabbar button[data-tab=deliver] span').textContent=k;
+ Object.entries(C.tabNames||{}).forEach(([t,l])=>{$(`.tabbar button[data-tab=${t}]`).lastChild.textContent=l})}
+$('#bname').textContent=C.buyer;$('#bjob').textContent=C.job;$('#bstudio').textContent=C.aud?'Survey Studio':'Resident Survey Studio';
+const qs=new URLSearchParams(location.search);
+if(qs.has('nointro')||!window.StepNav){$('#intro').remove();go(location.hash.slice(1)in VIEWS?location.hash.slice(1):'home')} else intro();
+window.__demo={C,respondents,get clean(){return clean},W:()=>W,S,recompute,moe};
+})();
+</script>
+</body>
+</html>
