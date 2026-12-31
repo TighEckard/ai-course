@@ -1,0 +1,519 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilotage AMOA IODA · démonstration Kalimba pour l’ANRU</title><meta name="robots" content="noindex"><style>:root{--ink:#0d1b33;--mut:#4a5568;--bg:#f4f6fa;--card:#fff;--pri:#0a4a8f;--pri2:#06356a;--acc:#8a5a1c;--line:#d5dce8;--red:#b3261e;--amb:#b26a00;--grn:#2c7a3f;--fs:16px}
+*{box-sizing:border-box}html,body{margin:0}body{font:var(--fs)/1.5 "Marianne","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--ink);color:#fff;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}.brand svg{width:30px;height:30px}.brand small{display:block;font-weight:500;opacity:.85;font-size:12px}
+.proj{margin-left:auto;font-size:13px;opacity:.9;text-align:right}.proj b{display:block;font-size:14px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 10px;position:sticky;top:0;z-index:5}
+nav.tabs button{border:0;background:none;padding:12px 14px;min-height:48px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--pri);border-bottom-color:var(--pri)}
+nav.tabs button .n{display:inline-block;min-width:20px;font-size:11px;background:#e5eefb;color:var(--pri);border-radius:99px;padding:1px 6px;margin-left:4px}
+main{max-width:1120px;margin:0 auto;padding:16px 16px 70px}
+h1{font-size:1.5em;line-height:1.2;margin:.2em 0 .3em}h2{font-size:1.15em;margin:0 0 .5em}h3{font-size:1em;margin:.9em 0 .3em}
+.lead{color:var(--mut);margin:0 0 12px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.mut{color:var(--mut)}.small{font-size:.86em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--pri);background:var(--pri);color:#fff;border-radius:10px;padding:8px 14px;min-height:44px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--pri2)}.btn.sec{background:#fff;color:var(--pri)}.btn.sec:hover{background:#eaf1fb}.btn.ghost{border-color:transparent;background:transparent;color:var(--pri)}
+.btn.dan{border-color:var(--red);background:#fff;color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+label.f{display:block;font-weight:700;font-size:.88em;margin:10px 0 4px}
+input.t,select.t,textarea.t{width:100%;border:1.5px solid #8b968c;border-radius:8px;padding:8px 10px;min-height:44px;background:#fff}
+textarea.t{min-height:76px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:.9em}th,td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#edf1f8;font-size:.82em;white-space:nowrap}
+.tw{overflow-x:auto}
+.tag{display:inline-block;font-size:.76em;font-weight:800;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.M{background:#fde7e5;color:#8c1d16}.S{background:#fff0d6;color:#7a4700}.C{background:#e4f0e6;color:#1f5a2e}.W{background:#ebedf0;color:#4b5563}
+.ok{background:#e4f0e6;color:#1f5a2e}.ko{background:#fde7e5;color:#8c1d16}.wip{background:#fff0d6;color:#7a4700}.neu{background:#ebedf0;color:#4b5563}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media (max-width:760px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;font-size:1.5em;line-height:1.1}
+.bar{height:10px;background:#e2e8f2;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+.heat{display:grid;grid-template-columns:28px repeat(4,1fr);gap:4px;max-width:420px}
+.heat .c{aspect-ratio:1.4;border-radius:8px;border:2px solid transparent;display:flex;align-items:center;justify-content:center;font-weight:800;cursor:pointer;min-height:44px}
+.heat .c[aria-pressed="true"]{border-color:var(--ink)}
+.heat .ax{font-size:11px;color:var(--mut);display:flex;align-items:center;justify-content:center;text-align:center}
+.h1{background:#e4f0e6}.h2{background:#f6eec6}.h3{background:#fbd9b0}.h4{background:#f5b2ab}
+.map{position:relative;border:1px solid var(--line);border-radius:12px;background:linear-gradient(90deg,transparent 49.8%,var(--line) 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,var(--line) 50%,transparent 50.2%);aspect-ratio:1.6}
+.map .q{position:absolute;font-size:11px;color:var(--mut);font-weight:700;padding:6px}
+.map .p{position:absolute;transform:translate(-50%,-50%);background:var(--pri);color:#fff;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;white-space:nowrap;cursor:grab;touch-action:none;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.raci td.r{text-align:center;padding:4px}.raci button{min-width:44px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:800;cursor:pointer}
+.raci .R{background:#0a4a8f;color:#fff}.raci .A{background:#0d1b33;color:#fff}.raci .Cc{background:#e4f0e6}.raci .I{background:#f1f3f7}
+.ag li{display:flex;gap:8px;align-items:center;padding:8px;border-radius:8px}.ag li.cur{background:#eaf1fb;font-weight:700}.ag li.done{color:var(--mut);text-decoration:line-through}
+ul.ag{list-style:none;padding:0;margin:0}
+.timer{font:800 2em/1 ui-monospace,Consolas,monospace}
+.cap{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}@media (max-width:820px){.cap{grid-template-columns:1fr}}
+.cap ul{margin:6px 0 0;padding-left:18px;font-size:.9em}
+.doc{background:#fff;border:1px solid var(--line);border-radius:6px;padding:28px 32px;max-width:820px;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.06);font-size:.94em}
+.doc h1{font-size:1.35em;border-bottom:3px solid var(--pri);padding-bottom:6px}.doc h2{font-size:1.05em;margin-top:1.1em;color:var(--pri)}
+.meteo{font-size:2em;line-height:1}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:50;max-width:92vw}
+.demo{font-size:11px;background:#e0a800;color:#0d1b33;border-radius:6px;padding:2px 7px;font-weight:800;margin-left:6px}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(640px,94vw);width:100%}dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:18px}
+.hide{display:none!important}
+.score{font-weight:800}.chk{color:var(--grn)}.miss{color:var(--amb)}
+@media (max-width:560px){.top{padding:8px 10px}.proj{margin-left:0;text-align:left}main{padding:12px 10px 60px}.card{padding:12px}.doc{padding:16px}}
+@media print{.top,nav.tabs,.noprint,.toast{display:none!important}body{background:#fff}main{padding:0;max-width:none}.doc{box-shadow:none;border:0;padding:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+td:first-child{white-space:nowrap}
+@media (max-width:600px){.tw table thead{display:none}.tw tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.tw td{display:block;border:0;padding:3px 4px}.tw td:first-child{font-size:1.05em}.raci table thead{display:table-header-group}.raci tr{display:table-row}.raci td{display:table-cell;border-bottom:1px solid var(--line)}}
+@media (max-width:600px){.map .p{font-size:11px;padding:2px 7px}}
+#intro{position:fixed;inset:0;z-index:80;background:#0d1b33;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+#intro .ic{max-width:560px;width:100%;text-align:center}
+#intro .scene{height:min(46vh,340px);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+#intro .scene svg{max-height:100%;width:auto;max-width:100%}
+#intro .icap{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px}
+#intro .icap p{margin:0;font-size:18px;line-height:1.45}#intro .icap small{display:block;opacity:.7;margin-bottom:6px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+#intro .fade{animation:fin .25s ease}@keyframes fin{from{opacity:0}to{opacity:1}}
+#intro .snav{flex-wrap:wrap;row-gap:6px}
+@media (max-width:600px){.map{aspect-ratio:1.05}.map .p{padding:7px 9px}.tw td[data-l]::before{content:attr(data-l) " : ";font-weight:700;color:var(--mut)}}
+.map .p{min-height:32px;display:flex;align-items:center}
+@media (max-height:760px){#intro .scene{height:30vh}#intro .icap p{font-size:16px}#intro{padding:12px}}
+
+nav.tabs button{padding:12px 11px}
+.res{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sim{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.sim .bar2{background:var(--ink);color:#fff;padding:8px 12px;font-weight:700;font-size:.9em}
+.sim .bd{padding:14px}
+.sim .f{border:1.5px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;min-height:44px;width:100%;text-align:left;background:#fff;cursor:pointer}
+.sim .f.hl{border-color:#ef7d00;box-shadow:0 0 0 4px rgba(239,125,0,.3)}
+.sim .f.okk{background:#e4f0e6;border-color:#2c7a3f}
+.hint{background:#fff3e2;border-left:5px solid #ef7d00;border-radius:8px;padding:10px 12px;margin:10px 0}
+input[type=range]{width:100%;min-height:44px}
+.big{font-size:1.8em;font-weight:800;line-height:1.1}
+@media (max-width:600px){.doc{overflow-wrap:anywhere}.doc table{display:block;overflow-x:auto;font-size:.85em}.doc th{white-space:normal}.doc td:first-child{white-space:normal}}
+
+@media (max-width:600px){nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0;position:static;overflow:visible}nav.tabs button{padding:8px 2px;min-height:44px;font-size:12px}nav.tabs button .n{min-width:16px;padding:0 4px;margin-left:2px}
+.raci{overflow-x:visible}.raci table{table-layout:fixed;font-size:10px}.raci thead{display:table-header-group!important}.raci tr{display:table-row!important}.raci td,.raci th{display:table-cell!important;padding:2px!important;white-space:normal!important;overflow-wrap:anywhere;font-size:10px!important}.raci th:first-child,.raci td:first-child{width:30%}.raci button{min-width:0;width:100%}
+.map{aspect-ratio:.95}.map .p{font-size:10.5px;padding:2px 6px}}
+@media (max-height:500px) and (orientation:landscape){#intro{padding:8px}#intro .ic{max-width:100%;display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:center}#intro .scene{height:88vh;margin:0}#intro .scene svg{width:100%;height:100%}#intro .icap p{font-size:14px}}
+
+@media (max-width:600px){.raci th:not(:first-child){writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap!important;overflow-wrap:normal!important;text-align:left;vertical-align:middle;padding:6px 2px!important}.raci td:first-child{overflow-wrap:normal}}
+@media (max-width:1100px){.shgrid{grid-template-columns:1fr}}
+</style></head><body>
+<header class="top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0a4a8f"/><path d="M7 24V13l6-4v15M15 24V8l10 5v11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="23" cy="7" r="3" fill="#ef7d00"/></svg><div>Pilotage AMOA<span class="demo">DÉMO</span><small>Kalimba · outil de pilotage de mission</small></div></div>
+<div class="proj"><b>Évolution IODA « Avenants » (fictive)</b>Données de démonstration · <button class="btn ghost" data-act="reset" style="min-height:44px;padding:0 4px;color:#fff;text-decoration:underline">Réinitialiser</button></div></header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Rubriques"></nav>
+<main id="main"></main>
+<dialog id="needdlg" aria-labelledby="ndt"><form id="needf" method="dialog"><h2 id="ndt">Nouveau besoin</h2>
+<label class="f" for="n_act">Acteur</label><input class="t" id="n_act" placeholder="Ex. : porteur de projet">
+<label class="f" for="n_txt">Besoin (formulé du point de vue de l’utilisateur)</label><textarea class="t" id="n_txt"></textarea>
+<div class="row"><div class="sp"><label class="f" for="n_mos">Priorité</label><select class="t" id="n_mos"><option value="M">Indispensable</option><option value="S" selected>Important</option><option value="C">Souhaitable</option><option value="W">Hors périmètre</option></select></div>
+<div class="sp"><label class="f" for="n_src">Atelier source</label><select class="t" id="n_src"><option>A-01</option><option>A-02</option><option>A-03</option></select></div></div>
+<label class="f" for="n_acc">Critère d’acceptation</label><input class="t" id="n_acc" placeholder="Comment vérifiera-t-on en recette que le besoin est couvert ?">
+<div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn sec" value="cancel" formnovalidate>Annuler</button><button class="btn" value="ok">Ajouter</button></div></form></dialog>
+<script>
+function nbsp(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode&&/^(TEXTAREA|SCRIPT|STYLE|PRE)$/.test(n.parentNode.nodeName))continue;const v=n.data.replace(/ ([?!:;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0");if(v!==n.data)n.data=v}}
+const KEY="amoa-anru-demo-v2";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=new Date();const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const HOL=["01-01","05-01","05-08","07-14","08-15","11-01","11-11","12-25"];
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const mov=y=>{const e=easter(y);return [1,39,50].map(n=>{const d=new Date(e);d.setDate(d.getDate()+n);return iso(d)})};
+const off=d=>d.getDay()%6===0||HOL.includes(iso(d).slice(5))||mov(d.getFullYear()).includes(iso(d));
+const dd=n=>{const d=new Date(today);if(n===0)return iso(d);const s=n>0?1:-1;let k=Math.abs(n);while(k>0){d.setDate(d.getDate()+s);if(!off(d))k--}return iso(d)};
+const fr=iso=>iso?iso.split("-").reverse().join("/"):"";
+const MOS={M:"Indispensable",S:"Important",C:"Souhaitable",W:"Hors périmètre"};
+const STAT={prop:["Proposé","neu"],val:["Validé","ok"],arb:["À arbitrer","wip"],rej:["Écarté","ko"]};
+function seed(){return{
+ tab:"dash",
+ cad:{titre:"AVENANTS : dématérialiser la demande d’avenant dans IODA (projet fictif)",
+  contexte:"Dans ce scénario fictif, les demandes d’avenant aux conventions pluriannuelles se préparent hors de l’outil : pièces échangées par courriel, tableaux de suivi parallèles, allers-retours entre porteur de projet, DDT(M) et siège.",
+  objectifs:"Déposer et instruire une demande d’avenant dans IODA de bout en bout\nDonner au porteur de projet et à la DDT(M) le même état d’avancement\nFiabiliser les données qui alimentent le reporting",
+  inclus:"Dépôt, instruction DDT(M), passage en comité, notification, alertes, restitutions Power BI",
+  exclus:"Paiements dans le SI financier (flux existants), refonte du portail AIDEN",
+  acteurs:"Pôle MOA transformation numérique (besoin métier), DSI (MOE), Direction opérationnelle, DDT(M), porteurs de projet, maîtres d’ouvrage",
+  jalons:"Pièce à casser validée : "+fr(dd(20))+"\nExpression de besoin détaillée : "+fr(dd(35))+"\nRecette métier : "+fr(dd(90))+"\nMise en production : "+fr(dd(115)),
+  budget:"Unités d’œuvre commandées par bons de commande, suivies en comité",
+  gouv:"Comité de suivi IODA toutes les deux semaines ; comité de coordination métier toutes les trois semaines ; comité de pilotage deux fois par an"},
+ needs:[
+  {id:"B-01",act:"Porteur de projet",txt:"Déposer une demande d’avenant avec ses pièces, sans courriel parallèle",mos:"M",src:"A-01",acc:"La demande déposée reçoit un numéro et un accusé daté ; une pièce manquante bloque le dépôt",st:"val"},
+  {id:"B-02",act:"Instructeur DDT(M)",txt:"Voir côte à côte la convention en vigueur et les modifications demandées",mos:"M",src:"A-02",acc:"Chaque montant modifié est surligné avec son ancienne valeur",st:"val"},
+  {id:"B-03",act:"Porteur de projet",txt:"Suivre l’état de sa demande et savoir qui doit agir",mos:"M",src:"A-01",acc:"Statut, responsable et date de la dernière action visibles en une page",st:"val"},
+  {id:"B-04",act:"Chargé de mission territorial",txt:"Être alerté quand une instruction dépasse le délai fixé",mos:"S",src:"A-02",acc:"Alerte à J-5 et à échéance, désactivable par dossier avec motif",st:"arb"},
+  {id:"B-05",act:"Direction opérationnelle",txt:"Suivre les avenants par région dans le reporting Power BI",mos:"S",src:"A-02",acc:"Donnée à J+1, export tableur",st:"prop"},
+  {id:"B-06",act:"DSI",txt:"Ne créer aucun engagement en double dans le SI financier",mos:"M",src:"A-02",acc:"Rejet tracé si un engagement existe déjà pour l’opération",st:"arb"},
+  {id:"B-07",act:"Maître d’ouvrage",txt:"Consulter les montants révisés de ses opérations après notification",mos:"C",src:"A-01",acc:"Lecture seule, limitée à ses opérations",st:"prop"}],
+ ws:[
+  {id:"A-01",titre:"Atelier 1 : dépôt de la demande (pièce à casser)",date:dd(-9),lieu:"Pantin",part:"Pôle MOA transformation numérique, Direction opérationnelle, 2 porteurs de projet, DSI",ag:[["Objectifs et règles existantes",10],["Processus outil proposé",25],["Maquettes écran : dépôt",30],["Règles de gestion et pièces obligatoires",20],["Synthèse et suites",5]],dec:["Le dépôt est bloqué tant qu’une pièce obligatoire manque"],act:[["Fournir la liste des pièces par type d’avenant","Direction opérationnelle",dd(-2),true]],q:["Qui dépose quand le porteur délègue à un maître d’ouvrage ?"],done:true},
+  {id:"A-02",titre:"Atelier 2 : instruction et alertes",date:dd(-4),lieu:"Visioconférence",part:"2 DDT(M), Direction opérationnelle, DAFSIC, DSI",ag:[["Retour sur l’atelier 1",10],["Parcours d’instruction",25],["Comparaison avant / après",25],["Alertes et reporting",20],["Synthèse",10]],dec:["La comparaison avant / après est indispensable à la première version"],act:[["Transmettre un exemple anonymisé d’avenant instruit","DDT(M) pilote",dd(3),false]],q:["Quel délai d’instruction déclenche l’alerte ?"],done:true},
+  {id:"A-03",titre:"Atelier 3 : notification et SI financier",date:dd(2),lieu:"Pantin",part:"DSI, DAFSIC, pôle MOA transformation numérique",ag:[["Flux existants vers le SI financier",20],["Engagements : règles et rejets",30],["Notification et signature électronique",20],["Points ouverts et arbitrages",15],["Suites",5]],dec:[],act:[],q:[],done:false}],
+ risks:[
+  {id:"R-01",txt:"Règles du programme ANRU 3 non stabilisées",p:3,i:4,mit:"Règles paramétrables, hypothèses écrites et datées dans chaque expression de besoin",own:"AMOA",dt:dd(30),st:"Ouvert"},
+  {id:"R-02",txt:"Migration technique de IODA menée en parallèle",p:3,i:3,mit:"Point commun avec la MOE à chaque comité de suivi, gel des règles avant bascule",own:"DSI",dt:dd(14),st:"Ouvert"},
+  {id:"R-03",txt:"Rotation des équipes en DDT(M) et chez les porteurs",p:4,i:3,mit:"Offre de formation socle permanente, pas à pas intégré et kit nouvel arrivant",own:"AMOA",dt:dd(45),st:"Ouvert"},
+  {id:"R-04",txt:"Disponibilité des référents métier pour la recette",p:2,i:3,mit:"Calendrier de recette fixé dès la pièce à casser, scénarios envoyés à l’avance",own:"Pôle MOA",dt:dd(60),st:"Ouvert"},
+  {id:"R-05",txt:"Engagement en double dans le SI financier",p:2,i:4,mit:"Cas de test dédiés et atelier avec la DAFSIC",own:"AMOA",dt:dd(2),st:"Ouvert"}],
+ sh:[{n:"Direction générale",x:54,y:86},{n:"Pôle MOA num.",x:92,y:74},{n:"DSI",x:70,y:64},{n:"Direction opérationnelle",x:94,y:52},{n:"DDT(M)",x:72,y:38},{n:"Porteurs de projet",x:90,y:24},{n:"Maîtres d’ouvrage",x:26,y:20},{n:"Communication",x:20,y:62}],
+ raciT:["Expression de besoin","Ateliers","Recette","Documentation","Formation"],
+ raci:{"Pôle MOA num.":["A","A","A","A","C"],"DSI (MOE)":["C","C","C","C","I"],"AMOA (Kalimba)":["R","R","R","R","R"],"Direction opérationnelle":["C","R","R","C","C"],"DS2A (accompagnement)":["I","C","I","C","A"]},
+ res:{},
+ live:null
+}}
+let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.cad||!Array.isArray(st.needs)||!st.res)st=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let tm=null;
+function toast(t){$$(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.setAttribute("role","status");d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+const lvl=(p,i)=>{const s=p*i;return s>=12?4:s>=8?3:s>=4?2:1};
+const LV=["","Faible","Modéré","Élevé","Critique"];
+function cadScore(){const f=["contexte","objectifs","inclus","exclus","acteurs","jalons","budget","gouv"];return {ok:f.filter(k=>(st.cad[k]||"").trim().length>15).length,n:f.length}}
+
+// ---------- Tableau de bord
+function vDash(){
+ const v=st.needs.filter(n=>n.st==="val").length, arb=st.needs.filter(n=>n.st==="arb").length;
+ const acts=st.ws.flatMap(w=>w.act.map(a=>({w:w.id,t:a[0],o:a[1],d:a[2],done:a[3]})));
+ const late=acts.filter(a=>!a.done&&a.d<dd(0)), open=acts.filter(a=>!a.done);
+ const crit=st.risks.filter(r=>r.st!=="Traité"&&lvl(r.p,r.i)>=3);
+ const cs=cadScore();
+ const met=late.length||crit.some(r=>lvl(r.p,r.i)===4)?["#b26a00","Vigilance"]:["#2c7a3f","Sous contrôle"];
+ const next=st.ws.find(w=>!w.done);
+ return `<h1>Tableau de bord du projet</h1><p class="lead">La vue du responsable du pôle MOA transformation numérique : backlog, ateliers, recette, actions et risques. Toutes les données sont fictives.</p>
+ <div class="kpis">
+  <div class="kpi"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="${met[0]}"/><path d="M8 14.5l4 4 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" ${met[1]==="Vigilance"?"opacity='0'":""}/>${met[1]==="Vigilance"?`<rect x="12.5" y="7" width="3" height="10" rx="1.5" fill="#fff"/><circle cx="14" cy="21" r="1.8" fill="#fff"/>`:""}</svg><b>${met[1]}</b><span class="small mut">météo du projet</span></div>
+  <div class="kpi"><b>${cs.ok}/${cs.n}</b><span class="small mut">rubriques de la note de cadrage complètes</span><div class="bar" style="margin-top:6px"><i style="width:${cs.ok/cs.n*100}%"></i></div></div>
+  <div class="kpi"><b>${v}/${st.needs.length}</b><span class="small mut">besoins validés · ${arb} à arbitrer</span></div>
+  <div class="kpi"><b>${open.length}</b><span class="small mut">${open.length>1?"actions ouvertes":"action ouverte"}${late.length?` · <span class="tag ko">${late.length} en retard</span>`:""}</span></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h2>Prochain atelier</h2>${next?`<p><b>${esc(next.titre)}</b><br><span class="mut small">${fr(next.date)} · ${esc(next.lieu)}</span></p><p class="small">${esc(next.part)}</p><button class="btn" data-go="ws" data-open="${next.id}">Préparer l’atelier</button>`:"<p class='mut'>Aucun atelier planifié.</p>"}</div>
+  <div class="card"><h2>Risques à surveiller</h2>${crit.length?`<ul class="small">${crit.map(r=>`<li><span class="tag ${lvl(r.p,r.i)===4?"ko":"wip"}">${LV[lvl(r.p,r.i)]}</span> ${esc(r.txt)}</li>`).join("")}</ul>`:"<p class='mut'>Aucun risque élevé ouvert.</p>"}<button class="btn sec" data-go="risk">Ouvrir le registre</button></div>
+ </div>
+ <div class="card"><div class="row"><h2 style="margin:0">Rapport hebdomadaire</h2><span class="sp"></span><button class="btn sec noprint" data-act="copyrep">Copier le texte</button></div>
+ <pre id="rep" style="white-space:pre-wrap;font:inherit;font-size:.9em;margin:10px 0 0">${esc(report())}</pre></div>`}
+function report(){
+ const v=st.needs.filter(n=>n.st==="val").length, cs=cadScore();
+ const done=st.ws.filter(w=>w.done), next=st.ws.find(w=>!w.done);
+ const open=st.ws.flatMap(w=>w.act.filter(a=>!a[3]));
+ const crit=st.risks.filter(r=>r.st!=="Traité"&&lvl(r.p,r.i)>=3);
+ return `Projet ${st.cad.titre.split(":")[0].trim()} : point hebdomadaire du ${fr(dd(0))}
+Avancement : note de cadrage ${cs.ok}/${cs.n} rubriques complètes ; ${v} besoins validés sur ${st.needs.length} ; ${pl(done.length,"atelier tenu","ateliers tenus")}.
+Prochaine étape : ${next?next.titre+" le "+fr(next.date):"consolidation de l’expression de besoins"}.
+Recette : ${recStat()}.
+Actions ouvertes (${open.length}) : ${open.map(a=>a[0]+" ("+a[1]+", "+fr(a[2])+")").join(" ; ")||"aucune"}.
+Risques élevés : ${crit.map(r=>r.id+" "+r.txt).join(" ; ")||"aucun"}.
+Arbitrages attendus du comité : ${st.needs.filter(n=>n.st==="arb").map(n=>n.id+" "+n.txt.charAt(0).toLowerCase()+n.txt.slice(1)).join(" ; ")||"aucun"}.`}
+
+// ---------- Cadrage
+const CADF=[["contexte","Contexte et enjeux"],["objectifs","Objectifs (un par ligne)"],["inclus","Dans le périmètre"],["exclus","Hors périmètre"],["acteurs","Acteurs et rôles"],["jalons","Jalons clés"],["budget","Budget et ressources"],["gouv","Gouvernance"]];
+function vCad(){const cs=cadScore();
+ return `<h1>Note de cadrage</h1><p class="lead">Les rubriques se remplissent au fil des entretiens de cadrage. L’indicateur signale ce qui manque avant la validation par le sponsor, et la note se génère en un clic, prête à diffuser.</p>
+ <div class="card"><div class="row"><span class="score">${cs.ok}/${cs.n} rubriques complètes</span><div class="bar sp" style="min-width:120px"><i style="width:${cs.ok/cs.n*100}%"></i></div><button class="btn" data-act="cadoc">Générer la note</button></div>
+ <label class="f" for="c_titre">Intitulé du projet</label><input class="t" id="c_titre" data-cad="titre" value="${esc(st.cad.titre)}">
+ <div class="grid2">${CADF.map(([k,l])=>{const ok=(st.cad[k]||"").trim().length>15;return `<div><label class="f" for="c_${k}">${l} <span class="${ok?"chk":"miss"}" aria-label="${ok?"complet":"à compléter"}">${ok?"✓":"● à compléter"}</span></label><textarea class="t" id="c_${k}" data-cad="${k}">${esc(st.cad[k])}</textarea></div>`}).join("")}</div></div>`}
+function cadDoc(){const c=st.cad;const li=t=>`<ul>${(t||"").split("\n").filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+ return `<div class="row noprint" style="margin-bottom:10px"><button class="btn sec" data-go="cad">← Retour</button><span class="sp"></span><button class="btn" data-act="print">Imprimer / PDF</button></div>
+ <article class="doc"><p class="small mut">ANRU · Transformation numérique · Projet fictif de démonstration · Version 0.3 du ${fr(dd(0))}</p><h1>Note de cadrage : ${esc(c.titre)}</h1>
+ <h2>1. Contexte et enjeux</h2><p>${esc(c.contexte)}</p><h2>2. Objectifs</h2>${li(c.objectifs)}
+ <h2>3. Périmètre</h2><p><b>Inclus :</b> ${esc(c.inclus)}</p><p><b>Exclus :</b> ${esc(c.exclus)}</p>
+ <h2>4. Acteurs</h2><p>${esc(c.acteurs)}</p><h2>5. Jalons</h2>${li(c.jalons)}<h2>6. Budget et ressources</h2><p>${esc(c.budget)}</p><h2>7. Gouvernance</h2><p>${esc(c.gouv)}</p>
+ <h2>8. Besoins identifiés à ce stade</h2><table><tr><th>Id</th><th>Besoin</th><th>Priorité</th><th>Statut</th></tr>${st.needs.map(n=>`<tr><td>${n.id}</td><td>${esc(n.txt)}</td><td>${MOS[n.mos]}</td><td>${STAT[n.st][0]}</td></tr>`).join("")}</table>
+ <h2>9. Principaux risques</h2><table><tr><th>Id</th><th>Risque</th><th>Niveau</th><th>Parade</th></tr>${st.risks.map(r=>`<tr><td>${r.id}</td><td>${esc(r.txt)}</td><td>${LV[lvl(r.p,r.i)]}</td><td>${esc(r.mit)}</td></tr>`).join("")}</table>
+ <h2>10. Validation</h2><p>Circuit : relecture par le chef de projet ANRU sous 5 jours ouvrés, prise en compte des remarques sous 3 jours ouvrés, validation par le sponsor.</p></article>`}
+
+// ---------- Besoins
+let nf={q:"",mos:"",st:""};
+function vNeeds(){
+ const L=st.needs.filter(n=>(!nf.mos||n.mos===nf.mos)&&(!nf.st||n.st===nf.st)&&(!nf.q||(n.txt+n.act+n.id).toLowerCase().includes(nf.q.toLowerCase())));
+ const cnt=k=>st.needs.filter(n=>n.mos===k).length;
+ return `<h1>Expressions de besoin et backlog</h1><p class="lead">Chaque besoin est rattaché à l’atelier où il a été exprimé, priorisé avec la méthode MoSCoW et accompagné d’un critère d’acceptation vérifiable, réutilisé tel quel pour la recette.</p>
+ <div class="card noprint"><div class="row"><input class="t" id="nq" placeholder="Rechercher un besoin" aria-label="Rechercher un besoin" value="${esc(nf.q)}" style="max-width:280px">
+ <select class="t" id="nmos" aria-label="Filtrer par priorité" style="width:auto"><option value="">Toutes priorités</option>${Object.entries(MOS).map(([k,v])=>`<option value="${k}" ${nf.mos===k?"selected":""}>${v} (${cnt(k)})</option>`).join("")}</select>
+ <select class="t" id="nst" aria-label="Filtrer par statut" style="width:auto"><option value="">Tous statuts</option>${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${nf.st===k?"selected":""}>${v[0]}</option>`).join("")}</select>
+ <span class="sp"></span><button class="btn" data-act="addneed">+ Ajouter un besoin</button><button class="btn sec" data-act="csvneeds">Exporter (.csv)</button></div></div>
+ <div class="card tw"><table><thead><tr><th>Id</th><th>Acteur</th><th>Besoin</th><th>Priorité</th><th>Critère d’acceptation</th><th>Source</th><th>Statut</th></tr></thead><tbody>
+ ${L.map(n=>`<tr><td><b>${n.id}</b></td><td>${esc(n.act)}</td><td>${esc(n.txt)}</td><td data-l="Priorité"><select class="t" data-nmos="${n.id}" aria-label="Priorité de ${n.id}" style="min-width:130px;min-height:40px;padding:4px">${Object.entries(MOS).map(([k,v])=>`<option value="${k}" ${n.mos===k?"selected":""}>${v}</option>`).join("")}</select></td><td class="small" data-l="Critère d’acceptation"><textarea class="t" data-nacc="${n.id}" aria-label="Critère d’acceptation de ${n.id}" style="min-height:44px;font-size:.95em;min-width:180px">${esc(n.acc)}</textarea></td><td style="white-space:nowrap"><button class="btn ghost" style="min-height:40px;padding:2px 6px;white-space:nowrap" data-go="ws" data-open="${n.src}">${n.src}</button></td>
+ <td><select class="t" data-nst="${n.id}" aria-label="Statut de ${n.id}" style="min-width:120px;min-height:40px;padding:4px">${Object.entries(STAT).map(([k,v])=>`<option value="${k}" ${n.st===k?"selected":""}>${v[0]}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="7" class="mut">Aucun besoin ne correspond aux filtres.</td></tr>`}
+ </tbody></table></div>`}
+
+// ---------- Ateliers
+let openWs=null;
+function vWs(){
+ if(openWs){const w=st.ws.find(x=>x.id===openWs);if(w)return wsDetail(w)}
+ return `<h1>Animation d’ateliers</h1><p class="lead">Préparation (objectif, participants, ordre du jour minuté), animation en direct avec minuteur et prise de notes structurée, puis compte rendu généré immédiatement : décisions, actions et questions ouvertes.</p>
+ ${st.ws.map(w=>`<div class="card"><div class="row"><div class="sp"><b>${esc(w.titre)}</b><br><span class="small mut">${fr(w.date)} · ${esc(w.lieu)} · ${esc(w.part)}</span></div><span class="tag ${w.done?"ok":st.live&&st.live.id===w.id?"ko":"wip"}">${w.done?"Tenu":st.live&&st.live.id===w.id?"En cours":"À venir"}</span><button class="btn sec" data-open="${w.id}">${w.done?"Voir le compte rendu":st.live&&st.live.id===w.id?"Reprendre l’atelier":"Préparer et animer"}</button></div></div>`).join("")}`}
+function wsDetail(w){
+ const L=st.live&&st.live.id===w.id?st.live:null;const tot=w.ag.reduce((a,x)=>a+x[1],0);
+ return `<div class="row noprint"><button class="btn sec" data-act="wsback">← Tous les ateliers</button><span class="sp"></span>${w.done?`<button class="btn" data-act="crdoc">Compte rendu</button>`:L?"":`<button class="btn" data-act="start">▶ Démarrer l’atelier</button>`}</div>
+ <h1 style="margin-top:12px">${esc(w.titre)}</h1><p class="mut">${fr(w.date)} · ${esc(w.lieu)} · ${esc(w.part)}</p>
+ <div class="grid2"><div class="card"><h2>Ordre du jour (${tot} min)</h2><ul class="ag">${w.ag.map((a,i)=>`<li class="${L?(i<L.i?"done":i===L.i?"cur":""):""}"><span class="tag neu">${a[1]} min</span>${esc(a[0])}</li>`).join("")}</ul></div>
+ <div class="card">${L?`<h2>En cours</h2><div class="timer" id="timer" aria-live="off">--:--</div><p class="small mut" id="tlab"></p><div class="row"><button class="btn" data-act="nextag">${L.i<w.ag.length-1?"Point suivant →":"Clore l’atelier"}</button></div>`:w.done?`<h2>Atelier tenu</h2><p>${pl(w.dec.length,"décision","décisions")}, ${pl(w.act.length,"action","actions")}, ${pl(w.q.length,"question ouverte","questions ouvertes")}.</p>`:`<h2>Prêt à démarrer</h2><p class="small">Le minuteur suit l’ordre du jour et signale les dépassements. Les notes sont classées en décisions, actions et questions pour produire le compte rendu.</p>`}</div></div>
+ <div class="card"><h2>Notes structurées</h2>${w.done&&!L?"":`<form id="capf" class="row noprint"><select class="t" id="ctype" aria-label="Type de note" style="width:auto"><option value="dec">Décision</option><option value="act">Action</option><option value="q">Question ouverte</option><option value="need">Besoin exprimé</option></select><input class="t sp" id="ctxt" placeholder="Saisir la note" aria-label="Note" style="min-width:200px"><input class="t" id="cown" placeholder="Responsable de l’action" aria-label="Responsable de l’action" style="max-width:200px"><select class="t hide" id="cmos" aria-label="Priorité du besoin" style="width:auto"><option value="M">Indispensable</option><option value="S" selected>Important</option><option value="C">Souhaitable</option><option value="W">Hors périmètre</option></select><input class="t hide sp" id="cacc" placeholder="Critère d’acceptation (vérifiable en recette)" aria-label="Critère d’acceptation" style="min-width:220px"><button class="btn" type="submit">Ajouter</button></form>`}
+ <div class="cap" style="margin-top:10px"><div><h3>Décisions</h3><ul>${w.dec.map(x=>`<li>${esc(x)}</li>`).join("")||"<li class='mut'>Aucune pour l’instant</li>"}</ul></div>
+ <div><h3>Actions</h3><ul>${w.act.map((a,i)=>`<li><label><input type="checkbox" data-actdone="${w.id}:${i}" ${a[3]?"checked":""}> ${esc(a[0])}</label> <span class="small mut">(${esc(a[1])}, ${fr(a[2])})</span></li>`).join("")||"<li class='mut'>Aucune pour l’instant</li>"}</ul></div>
+ <div><h3>Questions ouvertes</h3><ul>${w.q.map(x=>`<li>${esc(x)}</li>`).join("")||"<li class='mut'>Aucune pour l’instant</li>"}</ul></div></div>${st.needs.some(n=>n.src===w.id)?`<h3>Besoins rattachés à cet atelier</h3><ul class="small">${st.needs.filter(n=>n.src===w.id).map(n=>`<li>${n.id} : ${esc(n.txt)}</li>`).join("")}</ul>`:""}</div>`}
+function crDoc(w){return `<div class="row noprint" style="margin-bottom:10px"><button class="btn sec" data-act="crback">← Retour à l’atelier</button><span class="sp"></span><button class="btn" data-act="print">Imprimer / PDF</button></div>
+ <article class="doc"><p class="small mut">ANRU · Transformation numérique · Projet fictif de démonstration</p><h1>Compte rendu : ${esc(w.titre)}</h1>
+ <p><b>Date :</b> ${fr(w.date)} · <b>Lieu :</b> ${esc(w.lieu)}<br><b>Participants :</b> ${esc(w.part)}<br><b>Diffusion :</b> participants, chef de projet ANRU · <b>Remarques attendues sous :</b> 5 jours ouvrés</p>
+ <h2>Ordre du jour</h2><ol>${w.ag.map(a=>`<li>${esc(a[0])}</li>`).join("")}</ol>
+ <h2>Décisions</h2><ul>${w.dec.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Aucune</li>"}</ul>
+ <h2>Actions</h2><table><tr><th>Action</th><th>Responsable</th><th>Échéance</th><th>État</th></tr>${w.act.map(a=>`<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td>${fr(a[2])}</td><td>${a[3]?"Fait":"À faire"}</td></tr>`).join("")||"<tr><td colspan=4>Aucune</td></tr>"}</table>
+ <h2>Questions ouvertes</h2><ul>${w.q.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>Aucune</li>"}</ul>
+ <h2>Besoins exprimés pendant l’atelier</h2><ul>${st.needs.filter(n=>n.src===w.id).map(n=>`<li>${n.id} : ${esc(n.txt)} (${MOS[n.mos].toLowerCase()})</li>`).join("")||"<li>Aucun</li>"}</ul></article>`}
+function tick(){const L=st.live;const el=$("#timer");if(!L||!el)return;const w=st.ws.find(x=>x.id===L.id);const a=w.ag[L.i];const left=a[1]*60-Math.floor((Date.now()-L.t)/1000);
+ const m=Math.floor(Math.abs(left)/60),s=Math.abs(left)%60;el.textContent=(left<0?"+":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");el.style.color=left<0?"var(--red)":"";$("#tlab").textContent=(left<0?"Dépassement sur : ":"Temps restant pour : ")+a[0]}
+
+// ---------- Risques
+let rf=null;
+function vRisk(){const L=st.risks.filter(r=>!rf||(r.p===rf[0]&&r.i===rf[1]&&r.st!=="Traité"));
+ return `<h1>Gestion des risques</h1><p class="lead">Registre tenu à chaque comité projet : probabilité et impact notés de 1 à 4, parade, responsable et échéance. Touchez une case de la matrice pour filtrer.</p>
+ <div class="grid2"><div class="card"><h2>Matrice probabilité × impact</h2><div class="heat" role="group" aria-label="Matrice des risques">
+ ${[4,3,2,1].map(p=>`<div class="ax">P${p}</div>`+[1,2,3,4].map(i=>{const n=st.risks.filter(r=>r.p===p&&r.i===i&&r.st!=="Traité").length;return `<button class="c h${lvl(p,i)}" data-cell="${p},${i}" aria-pressed="${rf&&rf[0]===p&&rf[1]===i}" aria-label="Probabilité ${p}, impact ${i} : ${n} risque(s) ouvert(s)">${n||""}</button>`}).join("")).join("")}
+ <div></div>${[1,2,3,4].map(i=>`<div class="ax">I${i}</div>`).join("")}</div><p class="small mut">P = probabilité, I = impact. Les risques traités ne sont pas comptés.</p>${rf?`<button class="btn ghost" data-act="rfclear">Retirer le filtre</button>`:""}</div>
+ <div class="card"><h2>Nouveau risque</h2><form id="riskf"><label class="f" for="rtxt">Description</label><input class="t" id="rtxt" required>
+ <div class="row"><div><label class="f" for="rp">Probabilité</label><select class="t" id="rp">${[1,2,3,4].map(x=>`<option>${x}</option>`).join("")}</select></div><div><label class="f" for="ri">Impact</label><select class="t" id="ri">${[1,2,3,4].map(x=>`<option>${x}</option>`).join("")}</select></div><div class="sp"><label class="f" for="rown">Responsable</label><input class="t" id="rown" value="AMOA"></div></div>
+ <label class="f" for="rmit">Parade</label><input class="t" id="rmit"><div style="margin-top:10px"><button class="btn" type="submit">Ajouter au registre</button></div></form></div></div>
+ <div class="card tw"><table><thead><tr><th>Id</th><th>Risque</th><th>Niveau</th><th>Parade</th><th>Responsable</th><th>Échéance</th><th>État</th></tr></thead><tbody>
+ ${L.map(r=>`<tr><td><b>${r.id}</b></td><td>${esc(r.txt)}</td><td data-l="Niveau"><span class="tag ${["","ok","neu","wip","ko"][lvl(r.p,r.i)]}">${LV[lvl(r.p,r.i)]} (${r.p}×${r.i})</span></td><td class="small" data-l="Parade">${esc(r.mit)}</td><td data-l="Responsable">${esc(r.own)}</td><td data-l="Échéance">${fr(r.dt)}</td>
+ <td><select class="t" data-rst="${r.id}" aria-label="État de ${r.id}" style="min-height:40px;padding:4px;width:auto">${["Ouvert","Traité"].map(x=>`<option ${r.st===x?"selected":""}>${x}</option>`).join("")}</select></td></tr>`).join("")||`<tr><td colspan="7" class="mut">Aucun risque ouvert dans cette case.</td></tr>`}</tbody></table></div>`}
+
+// ---------- Acteurs
+function vSh(){const R=["R","A","C","I"],lab={R:"Réalise",A:"Approuve",C:"Consulté",I:"Informé"};
+ return `<h1>Coordination et accompagnement des acteurs</h1><p class="lead">Carte des parties prenantes (influence et intérêt) pour adapter la communication de chacun, et matrice RACI pour savoir qui réalise, approuve, est consulté ou informé à chaque étape.</p>
+ <div class="grid2 shgrid"><div class="card"><h2>Carte des parties prenantes</h2><p class="small mut">Faites glisser une étiquette pour la repositionner.</p>
+ <div class="map" id="map"><span class="q" style="right:0;top:0">Associer étroitement</span><span class="q" style="left:0;top:0">Satisfaire</span><span class="q" style="right:0;bottom:0">Tenir informé</span><span class="q" style="left:0;bottom:0">Surveiller</span>
+ ${st.sh.map((s,i)=>`<span class="p" data-sh="${i}" style="left:${s.x}%;top:${100-s.y}%;transform:translate(-${s.x}%,-50%)" tabindex="0" role="button" aria-label="${esc(s.n)} : intérêt ${s.x}, influence ${s.y}. Flèches pour déplacer.">${esc(s.n)}</span>`).join("")}</div>
+ <p class="small mut">Horizontal : intérêt pour le projet. Vertical : influence sur les décisions.</p></div>
+ <div class="card"><h2>Plan d’accompagnement</h2><ul class="small">${st.sh.map(s=>{const q=s.y>=50?(s.x>=50?"comité de pilotage, validation des livrables, points réguliers":"note de synthèse avant chaque jalon, consultation sur les arbitrages"):(s.x>=50?"ateliers, utilisateurs pilotes en recette, lettre d’information du projet":"information aux jalons clés");return `<li><b>${esc(s.n)}</b> : ${q}</li>`}).join("")}</ul></div></div>
+ <div class="card tw raci"><h2>Matrice RACI</h2><p class="small mut">Touchez une case pour changer le rôle. Une seule personne approuve (A) par étape.</p><table><thead><tr><th>Acteur</th>${st.raciT.map(t=>`<th>${esc(t)}</th>`).join("")}</tr></thead><tbody>
+ ${Object.entries(st.raci).map(([a,v])=>`<tr><td>${esc(a)}</td>${v.map((x,j)=>`<td class="r"><button class="${x==="C"?"Cc":x}" data-raci="${esc(a)}|${j}" aria-label="${esc(a)}, ${esc(st.raciT[j])} : ${lab[x]}">${x}</button></td>`).join("")}</tr>`).join("")}</tbody></table>
+ <p class="small" id="racichk">${raciCheck()}</p></div>`}
+function raciCheck(){const bad=st.raciT.filter((t,j)=>Object.values(st.raci).filter(v=>v[j]==="A").length!==1);return bad.length?`<span class="tag wip">À corriger</span> Une seule approbation (A) attendue pour : ${bad.map(esc).join(", ")}.`:`<span class="tag ok">Cohérent</span> Chaque étape a une seule approbation.`}
+
+// ---------- Rendu
+const TABS=[["dash","Tableau de bord"],["cad","Cadrage"],["needs","Backlog"],["ws","Ateliers"],["rec","Recette"],["form","Formation"],["risk","Risques"],["sh","Acteurs"]];
+let view=null;
+function render(){
+ $("#tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${st.tab===k}" data-go="${k}">${l}${k==="needs"?`<span class="n">${st.needs.length}</span>`:k==="risk"?`<span class="n">${st.risks.filter(r=>r.st!=="Traité").length}</span>`:""}</button>`).join("");
+ const m=$("#main");
+ m.innerHTML=view==="cadoc"?cadDoc():view==="crdoc"?crDoc(st.ws.find(w=>w.id===openWs)):view==="bilan"?bilanDoc():{dash:vDash,cad:vCad,needs:vNeeds,ws:vWs,rec:vRec,form:vForm,risk:vRisk,sh:vSh}[st.tab]();
+ clearInterval(tm);if(st.live&&$("#timer")){tick();tm=setInterval(tick,1000)}
+ if(typeof nbsp==="function")nbsp(m);
+}
+function go(t,push=true){st.tab=t;view=null;if(t!=="ws")openWs=null;save();if(push)history.pushState({t,o:openWs,v:view},"");render();window.scrollTo(0,0)}
+addEventListener("popstate",e=>{const s=e.state||{t:"dash"};st.tab=s.t;openWs=s.o||null;view=s.v||null;render()});
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-go]");if(!b)return;
+ if(b.dataset.open&&!b.dataset.act){openWs=b.dataset.open;st.tab="ws";view=null;save();history.pushState({t:"ws",o:openWs},"");render();scrollTo(0,0);return}
+ if(b.dataset.go){go(b.dataset.go);return}
+ if(b.dataset.cell){const[p,i]=b.dataset.cell.split(",").map(Number);rf=rf&&rf[0]===p&&rf[1]===i?null:[p,i];render();return}
+ if(b.dataset.raci){const[a,j]=b.dataset.raci.split("|");const o=["R","A","C","I"];const v=st.raci[a];v[j]=o[(o.indexOf(v[j])+1)%4];save();render();return}
+ const a=b.dataset.act;if(!a)return;
+ if(a==="cadoc"){view="cadoc";history.pushState({t:st.tab,v:view},"");render();scrollTo(0,0)}
+ else if(a==="crdoc"){view="crdoc";history.pushState({t:"ws",o:openWs,v:view},"");render();scrollTo(0,0)}
+ else if(a==="crback"){view=null;render()}
+ else if(a==="wsback"){openWs=null;view=null;history.pushState({t:"ws"},"");render()}
+ else if(a==="print")print();
+ else if(a==="rfclear"){rf=null;render()}
+ else if(a==="copyrep"){const t=report();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Rapport copié : collez-le dans un courriel ou un document."),()=>toast("Sélectionnez le texte pour le copier."))}
+ else if(a==="start"){st.live={id:openWs,i:0,t:Date.now()};save();render();toast("Atelier démarré : le minuteur suit l’ordre du jour.")}
+ else if(a==="nextag"){const w=st.ws.find(x=>x.id===st.live.id);if(st.live.i<w.ag.length-1){st.live.i++;st.live.t=Date.now();save();render()}else{w.done=true;w.date=dd(0);st.live=null;save();view="crdoc";render();toast("Atelier clos : compte rendu prêt à diffuser.")}}
+ else if(a==="addneed"){$("#needdlg").showModal();$("#n_txt").focus()}
+ else if(a==="csvneeds"){const rows=[["Id","Acteur","Besoin","Priorité","Critère d'acceptation","Source","Statut"],...st.needs.map(n=>[n.id,n.act,n.txt,MOS[n.mos],n.acc,n.src,STAT[n.st][0]])];
+  const csv="\ufeff"+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\r\n");const u=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const l=document.createElement("a");l.href=u;l.download="backlog-avenants.csv";l.click();toast("Export téléchargé (s’ouvre dans un tableur).")}
+ else if(a==="reset"){if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Confirmer la réinitialisation";setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent="Réinitialiser"}},4000);return}delete b.dataset.arm;b.textContent="Réinitialiser";st=seed();save();view=null;openWs=null;rf=null;render();toast("Données de démonstration réinitialisées.")}
+});
+document.addEventListener("input",e=>{const k=e.target.dataset.cad;if(k){st.cad[k]=e.target.value;save();const cs=cadScore();const s=$(".score");if(s)s.textContent=cs.ok+"/"+cs.n+" rubriques complètes";const bi=$(".card .bar i");if(bi)bi.style.width=cs.ok/cs.n*100+"%";
+ const lab=document.querySelector(`label[for="c_${k}"] span`);if(lab&&k!=="titre"){const ok=e.target.value.trim().length>15;lab.className=ok?"chk":"miss";lab.textContent=ok?"✓":"● à compléter";lab.setAttribute("aria-label",ok?"complet":"à compléter")}}
+ if(e.target.id==="nq"){nf.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#nq");q.focus();q.setSelectionRange(pos,pos)}});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.id==="nmos"){nf.mos=t.value;render()}if(t.id==="nst"){nf.st=t.value;render()}
+ if(t.dataset.nmos){st.needs.find(n=>n.id===t.dataset.nmos).mos=t.value;save();toast("Priorité mise à jour.")}
+ if(t.dataset.nacc){st.needs.find(n=>n.id===t.dataset.nacc).acc=t.value.trim();save();toast("Critère d’acceptation enregistré.")}
+ if(t.id==="ctype")ctypeUI();
+ if(t.dataset.nst){st.needs.find(n=>n.id===t.dataset.nst).st=t.value;save();toast("Statut mis à jour : "+STAT[t.value][0].toLowerCase()+".")}
+ if(t.dataset.rst){st.risks.find(r=>r.id===t.dataset.rst).st=t.value;save();render()}
+ if(t.dataset.actdone){const[w,i]=t.dataset.actdone.split(":");st.ws.find(x=>x.id===w).act[i][3]=t.checked;save()}});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+ if(f.id==="capf"){const w=st.ws.find(x=>x.id===openWs),ty=$("#ctype").value,t=$("#ctxt").value.trim();if(!t){$("#ctxt").focus();return}
+  if(ty==="dec")w.dec.push(t);else if(ty==="q")w.q.push(t);else if(ty==="need"){const acc=$("#cacc").value.trim();if(!acc){$("#cacc").focus();toast("Ajoutez un critère d’acceptation vérifiable.");return}st.needs.push({id:"B-"+String(st.needs.length+1).padStart(2,"0"),act:$("#cown").value.trim()||"À préciser",txt:t,mos:$("#cmos").value,src:w.id,acc,st:"prop"})}else w.act.push([t,$("#cown").value.trim()||"À désigner",dd(7),false]);save();render();$("#ctype").value=ty;ctypeUI();$("#ctxt").focus();toast(ty==="act"?"Action ajoutée, échéance proposée à 7 jours ouvrés.":ty==="need"?"Besoin ajouté au backlog ; son scénario de recette et son pas à pas sont créés.":"Note ajoutée.")}
+ if(f.id==="riskf"){const n="R-"+String(st.risks.length+1).padStart(2,"0");st.risks.push({id:n,txt:$("#rtxt").value.trim(),p:+$("#rp").value,i:+$("#ri").value,mit:$("#rmit").value.trim()||"À définir",own:$("#rown").value.trim()||"AMOA",dt:dd(14),st:"Ouvert"});save();render();toast(n+" ajouté au registre.")}
+ if(f.id==="needf"){if(e.submitter&&e.submitter.value==="cancel"){$("#needdlg").close();return}const t=$("#n_txt").value.trim();if(!t){$("#n_txt").focus();return}
+  const id="B-"+String(st.needs.length+1).padStart(2,"0");st.needs.push({id,act:$("#n_act").value.trim()||"À préciser",txt:t,mos:$("#n_mos").value,src:$("#n_src").value,acc:$("#n_acc").value.trim()||"À définir avec le métier",st:"prop"});
+  save();$("#needdlg").close();f.reset();render();toast(id+" ajouté, statut « proposé ».")}});
+// glisser-déposer carte acteurs
+function ctypeUI(){const n=$("#ctype")&&$("#ctype").value==="need";const o=$("#cown");if(!o)return;o.placeholder=n?"Acteur (ex. : porteur de projet)":"Responsable de l’action";o.setAttribute("aria-label",o.placeholder);$("#cmos").classList.toggle("hide",!n);$("#cacc").classList.toggle("hide",!n)}
+let drag=null;
+document.addEventListener("pointerdown",e=>{const p=e.target.closest("[data-sh]");if(!p)return;drag=+p.dataset.sh;p.setPointerCapture(e.pointerId)});
+document.addEventListener("pointermove",e=>{if(drag===null)return;const m=$("#map").getBoundingClientRect();const x=Math.max(4,Math.min(96,(e.clientX-m.left)/m.width*100)),y=Math.max(4,Math.min(96,100-(e.clientY-m.top)/m.height*100));
+ st.sh[drag].x=Math.round(x);st.sh[drag].y=Math.round(y);const el=document.querySelector(`[data-sh="${drag}"]`);el.style.left=x+"%";el.style.top=(100-y)+"%";el.style.transform=`translate(-${x}%,-50%)`});
+document.addEventListener("pointerup",()=>{if(drag!==null){drag=null;save();render()}});
+document.addEventListener("keydown",e=>{const p=e.target.closest&&e.target.closest("[data-sh]");if(!p)return;const s=st.sh[+p.dataset.sh];const d={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,4],ArrowDown:[0,-4]}[e.key];if(!d)return;e.preventDefault();
+ s.x=Math.max(4,Math.min(96,s.x+d[0]));s.y=Math.max(4,Math.min(96,s.y+d[1]));save();const i=p.dataset.sh;render();document.querySelector(`[data-sh="${i}"]`).focus()});
+// ---------- Recette : les scénarios se calculent à partir du backlog et de ses critères
+const pl=(n,a,b)=>n+" "+(n>1?b:a);
+const DATA={"B-01":"Porteur fictif « Métropole A », convention avec 12 opérations","B-02":"Avenant fictif modifiant 3 montants","B-03":"Demande fictive en cours d’instruction","B-04":"Dossier dont l’échéance d’instruction tombe dans 5 jours","B-05":"Trois avenants fictifs dans deux régions","B-06":"Opération déjà engagée dans le SI financier","B-07":"Compte d’un maître d’ouvrage fictif"};
+const live=()=>st.needs.filter(n=>n.st!=="rej"&&n.mos!=="W");
+function tests(){return live().flatMap(n=>{const c=/^\s*(À définir|$)/.test(n.acc)?[""]:n.acc.split(";").map(x=>x.trim()).filter(Boolean);
+ return c.map((e,k)=>{const id="T-"+n.id.slice(2)+"."+(k+1),r=st.res[id];return{id,need:n.id,t:(k?"Variante : ":"")+n.txt,d:DATA[n.id]||"Jeu de données à préparer avec le métier",e:e?e.charAt(0).toUpperCase()+e.slice(1):"",raw:e,res:r&&r.e===e?r.v:"",g:r&&r.g||"Majeure",stale:!!r&&r.e!==e}})})}
+const anos=()=>tests().filter(t=>t.res==="ko").map(t=>({id:"AN-"+t.id.slice(2),test:t.id,g:t.g,txt:`${t.id} : résultat attendu non obtenu (${t.raw})`}));
+function recStat(){const T=tests(),ok=T.filter(t=>t.res==="ok").length,ko=T.filter(t=>t.res==="ko").length;return `${ok+ko}/${T.length} cas exécutés, ${pl(ok,"conforme","conformes")}, ${pl(ko,"anomalie","anomalies")}`}
+function vRec(){const T=tests(),A=anos(),off=st.needs.filter(n=>!live().includes(n));
+ return `<h1>Recette métier</h1><p class="lead">Les scénarios se calculent à partir du backlog : un cas par clause du critère d’acceptation (séparées par « ; »). Modifiez un critère ou ajoutez un besoin : la recette suit.</p>
+ <div class="card"><div class="row"><b class="sp">${recStat()}</b><button class="btn" data-rec="bilan">Bilan de recette</button></div><div class="bar" style="margin-top:8px"><i style="width:${T.length?T.filter(t=>t.res).length/T.length*100:0}%"></i></div>${off.length?`<p class="small mut">Hors recette (écartés ou hors périmètre) : ${off.map(n=>n.id).join(", ")}.</p>`:""}</div>
+ ${T.map(t=>`<div class="card"><div class="row"><b class="sp">${t.id} · ${esc(t.t)}</b><span class="tag neu">besoin ${t.need}</span><span class="tag ${t.res==="ok"?"ok":t.res==="ko"?"ko":"wip"}">${t.res==="ok"?"Conforme":t.res==="ko"?"Anomalie":t.stale?"Critère modifié, à rejouer":t.raw?"À jouer":"Critère à définir"}</span></div>
+ <p class="small" style="margin:8px 0 0"><b>Jeu de données :</b> ${esc(t.d)}<br><b>Résultat attendu :</b> ${t.raw?esc(t.e):"à définir dans le backlog avant de jouer ce cas"}</p>
+ ${t.raw?`<div class="res"><button class="btn sec" data-rec="ok:${t.id}">Conforme</button><button class="btn dan" data-rec="ko:${t.id}">Non conforme</button></div>`:""}</div>`).join("")}
+ ${A.length?`<div class="card tw"><h2>Fiches d’anomalie</h2><table><thead><tr><th>Fiche</th><th>Constat</th><th>Gravité</th><th>Suite</th></tr></thead><tbody>${A.map(a=>`<tr><td><b>${a.id}</b></td><td>${esc(a.txt)}</td><td><select class="t" data-grav="${a.test}" aria-label="Gravité de ${a.id}" style="width:auto">${["Bloquante","Majeure","Mineure"].map(g=>`<option ${a.g===g?"selected":""}>${g}</option>`).join("")}</select></td><td class="small">Priorisation par le pôle MOA, puis saisie dans l’outil de suivi des recettes</td></tr>`).join("")}</tbody></table></div>`:""}`}
+function bilanDoc(){const T=tests(),A=anos(),run=T.filter(t=>t.res).length,blk=A.filter(a=>a.g==="Bloquante").length;
+ const avis=run<T.length?`Recette en cours : ${pl(T.length-run,"cas reste","cas restent")} à exécuter, pas d’avis à ce stade.`:blk?`Avis défavorable à la mise en production : ${pl(blk,"anomalie bloquante","anomalies bloquantes")}.`:A.length?"Avis favorable sous réserve de la correction des anomalies ouvertes.":"Avis favorable à la mise en production.";
+ return `<div class="row noprint" style="margin-bottom:10px"><button class="btn sec" data-go="rec">← Retour à la recette</button><span class="sp"></span><button class="btn" data-act="print">Imprimer / PDF</button></div>
+ <article class="doc"><p class="small mut">ANRU · Transformation numérique · Projet fictif de démonstration · ${fr(dd(0))}</p><h1>Bilan de recette : avenants IODA</h1>
+ <p><b>Synthèse :</b> ${recStat()}.</p><h2>Cas de test</h2><table><tr><th>Cas</th><th>Besoin</th><th>Résultat</th></tr>${T.map(t=>`<tr><td>${t.id} ${esc(t.t)}</td><td>${t.need}</td><td>${t.res==="ok"?"Conforme":t.res==="ko"?"Non conforme":"Non exécuté"}</td></tr>`).join("")}</table>
+ <h2>Anomalies</h2><ul>${A.map(a=>`<li>${a.id} (${a.g.toLowerCase()}) : ${esc(a.txt)}</li>`).join("")||"<li>Aucune</li>"}</ul>
+ <h2>Avis proposé</h2><p>${avis}</p><p class="small mut">La décision de mise en production revient à l’ANRU.</p></article>`}
+// ---------- Formation
+const PU={p61:1075,p62:1585,p63:482.5,p64:406,p65:641,p66:437,p611:3240,p615:555};
+const eur=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:0}).replace(/\u202f/g,"\u00a0")+"\u00a0€ HT";
+const SIM=[["Depuis l’opération, ouvrez « Nouvelle demande d’avenant ».",0],["Choisissez le type d’avenant : il détermine les pièces exigées.",1],["Joignez la délibération, pièce obligatoire.",2],["Vérifiez, puis déposez la demande.",3]];
+const SIMF=["＋ Nouvelle demande d’avenant","Type d’avenant : modification du plan de financement","Joindre la délibération (PDF)","Déposer la demande"];
+const F={n:300,g:12,pct:40};let sim=0,quiz=null;
+function calc(){const s=Math.ceil(F.n/F.g),dist=Math.round(s*F.pct/100),pres=s-dist,up=s>20?PU.p66:PU.p65;const pilot=PU.p61+PU.p62+PU.p63;return {s,dist,pres,up,pilot,tot:pilot+dist*PU.p64+pres*up,all:pilot+s*up,w:Math.ceil(s/6)}}
+function calcHtml(){const c=calc();return `<div class="kpis"><div class="kpi"><b>${c.s}</b><span class="small mut">demi-journées (${c.pres} en région, ${c.dist} à distance)</span></div><div class="kpi"><b>${c.w}</b><span class="small mut">${c.w>1?"semaines":"semaine"} à 6 sessions par semaine</span></div><div class="kpi"><b>${eur(c.tot)}</b><span class="small mut">pilote compris</span></div><div class="kpi"><b>${Math.round(c.tot/F.n)}\u00a0€</b><span class="small mut">HT par personne formée</span></div></div>`}
+const B01="La demande déposée reçoit un numéro et un accusé daté ; une pièce manquante bloque le dépôt";
+const guideOk=()=>live().some(n=>n.id==="B-01"&&n.acc.trim()===B01);
+function guideList(){const L=live();return `<div class="card tw"><h2>Pas à pas à produire, d’après le backlog</h2><p class="small mut">Un pas à pas par besoin retenu : ${L.length} × ${eur(PU.p615)} = <b>${eur(L.length*PU.p615)}</b> (simulation indicative).</p><table><thead><tr><th>Besoin</th><th>Utilisateur</th><th>Pas à pas</th><th>État</th></tr></thead><tbody>${L.map(n=>`<tr><td><b>${n.id}</b></td><td>${esc(n.act)}</td><td data-l="Pas à pas">${esc(n.txt)}</td><td><span class="tag ${n.id==="B-01"?(guideOk()?"ok":"ko"):"wip"}">${n.id==="B-01"?(guideOk()?"Prêt ci-dessus":"À revoir"):"À produire"}</span></td></tr>`).join("")}</tbody></table></div>`}
+function vForm(){const done=sim>=SIM.length;
+ return `<h1>Formation et accompagnement au changement</h1><p class="lead">Une session pilote, puis le déploiement, et une offre socle permanente pour les nouveaux arrivants. Réglez le dispositif : le coût se calcule avec les prix unitaires de notre offre.</p>
+ <div class="card"><h2>Dimensionner un déploiement</h2><div class="grid3">
+ <div><label class="f" for="fn">Personnes à former : <b id="vn">${F.n}</b></label><input type="range" id="fn" min="40" max="1600" step="20" value="${F.n}"></div>
+ <div><label class="f" for="fg">Stagiaires par session : <b id="vg">${F.g}</b></label><input type="range" id="fg" min="8" max="15" value="${F.g}"></div>
+ <div><label class="f" for="fp">Part à distance : <b id="vp">${F.pct} %</b></label><input type="range" id="fp" min="0" max="100" step="10" value="${F.pct}"></div></div>
+ <div id="calc">${calcHtml()}</div><p class="small mut">Hypothèse : sessions d’une demi-journée. Salles, repas et outils de visioconférence sont pris en charge par l’ANRU (CCTP). Simulation indicative. En région, le prix unitaire change au-delà de 20 demi-journées au total (BPU 6.5 et 6.6).</p></div>
+ ${guideOk()?"":`<div class="hint"><b>Pas à pas et quiz à revoir :</b> le besoin B-01 a changé depuis leur rédaction.</div>`}<div class="grid2"><div class="card"><h2>Pas à pas : déposer un avenant</h2><p class="small mut">Le stagiaire agit dans une maquette guidée, jamais dans la production.</p>
+ <div class="sim"><div class="bar2">IODA · maquette d’entraînement (fictive)</div><div class="bd">${SIMF.slice(0,Math.min(sim+1,4)).map((l,i)=>`<button class="f ${i<sim?"okk":i===sim?"hl":""}" data-sim="${i}">${i<sim?"✓ ":""}${l}</button>`).join("")}</div></div>
+ <div class="hint">${done?"Demande déposée. Numéro AV-0001, accusé daté. Passez au quiz.":`<b>Étape ${sim+1} / 4.</b> ${SIM[sim][0]}`}</div>${sim?`<button class="btn ghost" data-sim="reset">Recommencer</button>`:""}</div>
+ <div class="card"><h2>Quiz d’ancrage</h2><p><b>Une pièce obligatoire manque. Que se passe-t-il ?</b></p>
+ ${["La demande part, la pièce suivra par courriel","Le dépôt est bloqué et la pièce manquante est nommée","La DDT(M) complète à la place du porteur"].map((o,i)=>`<button class="btn sec" style="width:100%;margin:4px 0;justify-content:flex-start;text-align:left" data-quiz="${i}">${o}</button>`).join("")}
+ ${quiz===null?"":`<div class="hint">${quiz===1?"<b>Exact.</b> Règle décidée à l’atelier 1 et testée en recette (T-01.2).":"<b>Pas tout à fait.</b> Le dépôt est bloqué : règle décidée à l’atelier 1."}</div>`}</div></div>
+ ${guideList()}
+ <div class="card tw"><h2>Kit « nouvel arrivant » mis à jour à chaque évolution</h2><table><thead><tr><th>Support</th><th>Source</th><th>Mise à jour</th></tr></thead><tbody>
+ <tr><td>Guide utilisateur</td><td>Expression de besoin détaillée</td><td>À chaque mise en production</td></tr><tr><td>Fiches pratiques</td><td>Questions posées en session</td><td>Après chaque bilan de formation</td></tr><tr><td>Pas à pas (outil de guidage de l’ANRU)</td><td>Scénarios de recette</td><td>Avec chaque évolution d’écran</td></tr><tr><td>E-learning 15 minutes</td><td>Story-board validé par l’ANRU</td><td>Maintenance par lots de 10 interventions</td></tr></tbody></table></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rec],[data-sim],[data-quiz]");if(!b)return;
+ if(b.dataset.quiz){quiz=+b.dataset.quiz;render();return}
+ if(b.dataset.sim){if(b.dataset.sim==="reset"){sim=0}else if(+b.dataset.sim===sim){sim++;if(sim===4)toast("Parcours terminé. Passez au quiz.")}render();return}
+ const[a,id]=b.dataset.rec.split(":");
+ if(a==="bilan"){view="bilan";history.pushState({t:"rec",v:view},"");render();scrollTo(0,0);return}
+ const t=tests().find(x=>x.id===id);st.res[id]={v:a,e:t.raw,g:t.g};
+ toast(a==="ko"?"Fiche AN-"+id.slice(2)+" créée.":id+" conforme.");save();render()});
+document.addEventListener("change",e=>{const g=e.target.dataset.grav;if(g){st.res[g].g=e.target.value;save();toast("Gravité mise à jour.")}});
+document.addEventListener("input",e=>{const k={fn:"n",fg:"g",fp:"pct"}[e.target.id];if(!k)return;F[k]=+e.target.value;$("#vn").textContent=F.n;$("#vg").textContent=F.g;$("#vp").textContent=F.pct+" %";$("#calc").innerHTML=calcHtml()});
+
+history.replaceState({t:st.tab},"");render();
+
+</script><script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Étape précédente">\u2039 Retour</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Étape suivante">Suivant \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Enchaîner les étapes seules, à vitesse de lecture">Lecture auto</button>'+(o.skipButton?'<button type="button" class="sn-sk">Passer</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Commencer')+' \u203a':'Suivant \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Lecture auto activée':'Lecture auto'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>// Présentation en 5 étapes. ?nointro pour l'ouvrir directement.
+(function(){
+const G="#0a4a8f",Y="#ef7d00";
+const bld=(x,y,h,c="#fff")=>`<rect x="${x}" y="${y-h}" width="22" height="${h}" rx="2" fill="${c}"/>${[0,1,2,3].filter(k=>k*14+12<h).map(k=>`<rect x="${x+4}" y="${y-h+7+k*14}" width="5" height="6" fill="${G}"/><rect x="${x+13}" y="${y-h+7+k*14}" width="5" height="6" fill="${G}"/>`).join("")}`;
+const box=(x,y,w,l,c="#fff",f="#0d1b33")=>`<rect x="${x}" y="${y}" width="${w}" height="28" rx="7" fill="${c}"/><text x="${x+w/2}" y="${y+18}" text-anchor="middle" font-size="10" font-weight="800" fill="${f}">${l}</text>`;
+const T=(t,y=160)=>`<text x="120" y="${y}" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">${t}</text>`;
+const steps=[
+ {k:"L’acheteur",t:"L’ANRU finance la transformation des quartiers. Ses programmes vivent dans deux outils : IODA pour le renouvellement urbain, AIDEN pour les subventions d’investissements d’avenir.",
+  s:()=>`<svg viewBox="0 0 240 170">${bld(40,96,60)}${bld(68,96,82)}${bld(96,96,50)}${bld(124,96,72)}${bld(152,96,58)}${bld(180,96,40)}${box(48,112,66,"IODA")}${box(126,112,66,"AIDEN",Y,"#fff")}${T("ANRU · systèmes d’information")}</svg>`},
+ {k:"Ce qui coince",t:"Chaque évolution doit être comprise par le siège, les DDT(M), les porteurs de projet et les maîtres d’ouvrage, alors que les équipes changent souvent. Un besoin mal écrit se paie en recette, puis en formation. Et ANRU 3 arrive.",
+  s:()=>`<svg viewBox="0 0 240 170">${box(14,18,90,"Siège")}${box(136,18,90,"DDT(M)")}${box(14,104,90,"Porteurs")}${box(136,104,90,"Maîtres d’ouvr.")}<path d="M62 48 L112 72 M178 48 L128 72 M62 102 L112 80 M178 102 L128 80" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><circle cx="120" cy="76" r="17" fill="${Y}"/><text x="120" y="83" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">?</text>${T("Quelle règle ? Qui fait quoi ?")}</svg>`},
+ {k:"Ce que nous faisons",t:"Nous relions tout à un même fil : le besoin recueilli en atelier devient un critère vérifiable, puis un scénario de recette, puis un pas à pas pour les utilisateurs.",
+  s:()=>`<svg viewBox="0 0 240 170">${["Besoin en atelier","Critère vérifiable","Scénario de recette","Pas à pas"].map((l,i)=>box(55,6+i*37,130,l,i===3?Y:"#fff",i===3?"#fff":"#0d1b33")+(i<3?`<path d="M120 ${34+i*37} v9" stroke="#fff" stroke-width="3"/>`:"")).join("")}${T("Une seule source, du besoin à la formation",164)}</svg>`},
+ {k:"Un exemple suivi",t:"Projet fictif : déposer un avenant dans IODA. En atelier, on décide que le dépôt est bloqué si une pièce manque. Ce besoin, B-01, devient le cas de test T-01.2, puis l’étape 3 du pas à pas.",
+  s:()=>`<svg viewBox="0 0 240 170">${box(20,14,200,"B-01 · pièce manquante = dépôt bloqué")}<path d="M120 42 v16" stroke="#fff" stroke-width="3"/>${box(20,58,200,"T-01.2 · variante sans la délibération")}<path d="M120 86 v16" stroke="#fff" stroke-width="3"/>${box(20,102,200,"Pas à pas · joindre la délibération",Y,"#fff")}${T("Le même dossier, de bout en bout")}</svg>`},
+ {k:"Essayez",t:"Ouvrez le backlog, animez l’atelier 3, jouez la recette, puis suivez le pas à pas et dimensionnez un déploiement. Données fictives, rien n’est envoyé.",
+  s:()=>`<svg viewBox="0 0 240 170"><rect x="40" y="30" width="160" height="100" rx="12" fill="${G}" stroke="#fff" stroke-width="2"/><path d="M108 58 L138 80 L108 102Z" fill="#fff"/>${T("Évolution IODA « Avenants » (fictive)",152)}</svg>`}
+];
+if(/[?&]nointro/.test(location.search))return;
+const o=document.createElement("div");o.id="intro";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Présentation de l’outil");
+o.innerHTML=`<div class="ic"><div class="scene" id="isc"></div><div class="icap"><small id="ik"></small><p id="it"></p><div id="inav"></div></div></div>`;
+document.body.appendChild(o);
+const close=()=>{nav.destroy&&nav.destroy();o.remove();const c=document.querySelector("nav.tabs button");c&&c.focus()};
+const nav=StepNav({mount:document.getElementById("inav"),count:steps.length,theme:"dark",accent:Y,skipButton:true,lastLabel:"Ouvrir l’outil",text:i=>steps[i].t,go(i){show(i)},finish:close,skip:close});
+function show(i){const s=steps[i];const sc=document.getElementById("isc");sc.innerHTML=s.s();sc.classList.remove("fade");void sc.offsetWidth;sc.classList.add("fade");
+ sc.onclick=i===steps.length-1?close:null;sc.style.cursor=i===steps.length-1?"pointer":"";document.getElementById("ik").textContent=s.k;document.getElementById("it").textContent=s.t;nav.at(i);setTimeout(()=>nav.done(),300)}
+show(0);
+})();
+</script></body></html>
