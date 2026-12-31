@@ -1,0 +1,175 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cinémathèque française · Affichage des expositions</title><style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#f6f4f0;color:#1c1a1a}
+header{background:#141212;color:#fff;padding:10px 16px}header b{font-size:17px}header span{display:block;font-size:12.5px;color:#d9b9a0}
+nav{display:flex;gap:2px;background:#fff;border-bottom:1px solid #ddd;padding:6px 8px;position:sticky;top:0;z-index:5}
+nav button{border:0;background:none;padding:9px 11px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;color:#444;white-space:nowrap}nav button.on{background:#b3261e;color:#fff}
+@media(max-width:460px){nav{justify-content:space-between}nav button{padding:9px 6px;font-size:13px}header span{font-size:11.5px}}
+main{max-width:1100px;margin:0 auto;padding:12px}.v{display:none}.v.on{display:block}h2{font-size:18px;margin:2px 0 8px}h3{font-size:15px;margin:10px 0 6px}
+.card{background:#fff;border:1px solid #e6e0d8;border-radius:12px;padding:12px;margin-bottom:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.grid .card{margin:0}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpis b{display:block;font-size:19px;color:#b3261e}small,.note{color:#6b655f;font-size:12.5px}input[type=range]{width:100%}
+button.a,.st button{background:#b3261e;color:#fff;border:0;border-radius:9px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer;margin:6px 6px 0 0}button.a.g{background:#444}
+.st button{background:#eee8e0;color:#333;font-size:13px;padding:7px 10px}.st button.on{background:#b3261e;color:#fff}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;background:#e5f4ea;color:#17663a}.pill.w{background:#fdebd8;color:#96510f}.pill.r{background:#fbe0de;color:#a01810}
+.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f0ebe4;padding:4px 0}.row b{text-align:right}
+@media(max-width:460px){#bl .row{display:block}#bl .row b{display:block;text-align:left}}
+figure{margin:8px 0 0}figure svg{width:100%;max-width:320px;height:auto;display:block;border-radius:8px}figcaption{font-size:12px;color:#6b655f}
+.hl{outline:4px solid #f3a81d;outline-offset:2px}
+#tour{position:fixed;left:0;right:0;bottom:0;background:#151112;color:#fff;z-index:20;padding:10px 14px 12px;box-shadow:0 -6px 24px #0006;max-height:46vh;overflow:auto}
+#tour .w{color:#f3c86b;font-weight:700;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;text-align:center}#tour p{margin:4px auto;max-width:640px;text-align:center;font-size:15px;line-height:1.4}
+body.touring{padding-bottom:48vh}
+@media(min-width:800px),(orientation:landscape) and (max-height:500px){#tour{left:auto;top:0;width:320px;max-height:none;display:flex;flex-direction:column;justify-content:center}body.touring{padding:0 320px 0 0}#tour .snav{flex-wrap:wrap}}
+</style></head><body>
+<header><b>La Cinémathèque française · Les Dents de la mer</b><span>Affichage de l’exposition (30.03 – 01.08.2027), proposé par Kalimba. Exemple de campagne : tarifs, remises et photos sont illustratifs.</span></header>
+<nav id="nav"></nav><main>
+<section class="v on" id="v-plan"><div class="card"><h2>Plan d’affichage et devis</h2><label>Budget de la campagne, TTC, honoraires compris : <b id="bv"></b><input id="b" type="range" min="8000" max="160000" step="1000" value="90000"></label>
+<div class="kpis"><div><small>Achats nets HT</small><b id="net"></b></div><div><small>Honoraires HT (<span id="rt"></span>)</small><b id="fee"></b></div><div><small>TVA 20 %</small><b id="tva"></b></div></div>
+<p class="note">Formats et vagues repris de votre plan Marilyn Monroe 2026 ; le nombre de faces suit le budget. Brut et remise garantie : valeurs d’exemple, remplacées par les barèmes et engagements des régies. Toutes les remises vous reviennent.</p></div>
+<div id="waves"></div></section>
+<section class="v" id="v-cal"><h2>Calendrier de la campagne</h2><div id="cal"></div></section>
+<section class="v" id="v-suivi"><h2>Suivi de pose et justificatifs</h2><div class="st" id="wv"></div><div class="grid" id="sv" style="margin-top:8px"></div></section>
+<section class="v" id="v-bilan"><h2>Bilan et état financier</h2><div id="bl"></div></section>
+<section class="v" id="v-annul"><h2>Annuler une campagne</h2><div class="card">À quel moment annulez-vous ?<br><button class="a g" data-a="0">Avant le bon de commande</button><button class="a g" data-a="1">Après commande, dans le délai gratuit de la régie</button><button class="a g" data-a="2">Après ce délai</button><div id="an" style="margin-top:10px"></div></div></section>
+</main><div id="tour"><div class="w" id="tw"></div><p id="tc" aria-live="polite"></p><div id="tn"></div></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Étape précédente">\u2039 Retour</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Étape suivante">Suivant \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Enchaîner les étapes seules, à vitesse de lecture">Lecture auto</button>'+(o.skipButton?'<button type="button" class="sn-sk">Passer</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Commencer')+' \u203a':'Suivant \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Lecture auto activée':'Lecture auto'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>
+const $=s=>document.querySelector(s),E=v=>Math.round(v).toLocaleString('fr-FR')+' €';
+const PLAN=[["Vague 1 · lancement (mars)", [["quais", "Métro, quais", 93, 210, 30, "23 mars", "29 mars"], ["mats", "Mâts drapeaux Decaux", 123, 105, 25, "24 mars", "30 mars"], ["insert", "Insert boutiques 40×60", 625, 13, 10, "22 mars", "28 mars"]]], ["Vague 2 · relance (juin-juillet)", [["ratp", "Réseau RATP", 600, 20, 30, "7 juil.", "13 juil."], ["mats", "Mâts drapeaux Decaux", 123, 105, 25, "16 juin", "22 juin"], ["insert", "Insert boutiques 40×60", 625, 13, 10, "21 juin", "25 juin"]]]];
+const rate=b=>b<10000?4.5:b<50000?3.5:b<=100000?2.9:2.5;
+function calc(){const b=+$('#b').value,r=rate(b),net=b/1.2/(1+r/100);
+const base=PLAN.reduce((s,w)=>s+w[1].reduce((t,l)=>t+l[2]*l[3],0),0),k=net/base,n=PLAN.reduce((s,w)=>s+w[1].length,0);let rest=Math.round(net),i=0;
+const W=PLAN.map(w=>({name:w[0],lines:w[1].map(l=>{const v=++i===n?rest:Math.round(net*l[2]*l[3]/base);rest-=v;const g=v/.95;return{key:l[0],name:l[1],faces:Math.max(1,Math.round(l[2]*k)),screens:l[0]==='quais'?Math.max(1,Math.round(8*k)):0,start:l[5],end:l[6],net:v,garanti:Math.round(g),brut:Math.round(g/(1-l[4]/100)),remise:l[4]}})}));
+return{b,r,net,fee:net*r/100,tva:b-b/1.2,W}}
+const faces=l=>l.faces+' faces'+(l.screens?' + '+l.screens+' écran'+(l.screens>1?'s':''):'');
+const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
+function draw(){const c=calc();$('#bv').textContent=E(c.b);$('#net').textContent=E(c.net);$('#fee').textContent=E(c.fee);$('#tva').textContent=E(c.tva);$('#rt').textContent=String(c.r).replace('.',',')+' %';
+$('#waves').innerHTML=c.W.map((w,j)=>`<h3>${w.name} · ${E(w.lines.reduce((s,l)=>s+l.net,0))} net HT</h3><div class="grid">`+w.lines.map(l=>`<div class="card" data-l="${j}-${l.key}"><b>${l.name}</b><br><small>${l.start} – ${l.end} 2027 · ${faces(l)}</small>`+row('Prix brut',E(l.brut))+row('Remise garantie',l.remise+' %')+row('Prix garanti',E(l.garanti))+row('Prix net facturé',E(l.net))+row('Rémunération',E(l.net*c.r/100))+'</div>').join('')+'</div>').join('');
+suivi();bilan()}
+/* suivi */
+const STATES=[['res','Réservé'],['pose','Posé'],['photo','Photo reçue'],['def','Défaut'],['cor','Corrigé']];
+const MOIS={'mars':2,'juin':5,'juil.':6};
+/* dates par format : pose au début d'affichage, photo le lendemain, repose le jour suivant */
+function dates(l){const[j,m]=l.start.split(' ');const f=n=>{const d=new Date(2027,MOIS[m],+j+n);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};return{res:'15/02',pose:f(0),photo:f(1),def:f(1),cor:f(2)}}
+const LOG={res:'Réservation confirmée par la régie',pose:'Pose annoncée par la régie',photo:'Photo de pose reçue et contrôlée',def:'Défaut constaté : affiche déchirée, constat envoyé à la régie',cor:'Repose faite, nouvelle photo reçue'};
+let ms='photo',wave=0;
+function art(kind,torn,date){const poster=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0e3a5c"/><rect x="${x}" y="${y+h*.62}" width="${w}" height="${h*.38}" fill="#1b6c8c"/><path d="M${x+w*.35} ${y+h*.63}q${w*.2} ${-h*.3} ${w*.28} ${-h*.3}q${-w*.03} ${h*.18} ${w*.07} ${h*.3}z" fill="#e9eef2"/><text x="${x+w/2}" y="${y+h*.14}" fill="#fff" font-size="${w*.078}" font-weight="700" text-anchor="middle">LES DENTS DE LA MER</text><text x="${x+w/2}" y="${y+h*.88}" fill="#fff" font-size="${w*.063}" text-anchor="middle">L’exposition · dès le 30 mars</text>`+(torn?`<path d="M${x+w} ${y+h*.2}L${x+w*.55} ${y+h*.38}L${x+w*.75} ${y+h*.45}L${x+w*.5} ${y+h*.7}L${x+w} ${y+h*.8}z" fill="#cfc8bd"/>`:'');
+let s='<rect width="320" height="190" fill="#cfe0ea"/>';
+if(kind==='mats')s+='<rect y="160" width="320" height="30" fill="#8d8a85"/><rect x="96" y="12" width="6" height="160" fill="#333"/><rect x="100" y="16" width="112" height="4" fill="#333"/>'+poster(104,22,100,124);
+else if(kind==='insert')s+='<rect width="320" height="190" fill="#7a5b48"/><rect x="20" y="30" width="280" height="140" fill="#b9d3da"/><rect width="320" height="24" fill="#2f4a3a"/>'+poster(112,44,82,116);
+else s='<rect width="320" height="190" fill="#e8e6e0"/><path d="M0 0h320v40Q160 12 0 40z" fill="#f7f6f2"/><rect y="150" width="320" height="40" fill="#55524e"/>'+poster(82,42,156,100);
+return `<figure><svg viewBox="0 0 320 190" role="img" aria-label="Photo d’exemple de l’affichage en situation">${s}<rect x="6" y="166" width="132" height="18" rx="4" fill="#000a"/><text x="12" y="179" fill="#fff" font-size="11">${date}/2027 · exemple</text></svg><figcaption>Affichage en situation (visuel d’exemple)</figcaption></figure>`}
+function suivi(){const c=calc(),w=c.W[wave];
+$('#wv').innerHTML=c.W.map((x,i)=>`<button data-w="${i}" class="${i===wave?'on':''}">Vague ${i+1}</button>`).join('');
+const order=['mats',...w.lines.map(l=>l.key).filter(k=>k!=='mats')];
+$('#sv').innerHTML=order.map(k=>{const l=w.lines.find(x=>x.key===k),m=k==='mats',s=m?ms:(ms==='res'||ms==='pose')?ms:'photo',d=dates(l),seen=STATES.slice(0,STATES.findIndex(x=>x[0]===s)+1).map(x=>x[0]).filter(x=>s==='cor'||x!=='cor');
+const lab=STATES.find(x=>x[0]===s)[1],cls=s==='def'?'r':(s==='res'||s==='pose')?'w':'';
+return `<div class="card" data-s="${k}"><b>${l.name}</b><br><small>${faces(l)} · ${l.start} – ${l.end}</small><br><span class="pill ${cls}">${lab} · ${d[s]}</span>`+
+(m?`<div class="st">${STATES.map(x=>`<button data-st="${x[0]}" class="${x[0]===s?'on':''}">${x[1]}</button>`).join('')}</div>`:'')+
+(['photo','def','cor'].includes(s)?art(k,s==='def',d[s]):'<p class="note">Photo de pose attendue.</p>')+
+(m?seen.map(x=>`<div class="row"><span>${LOG[x]}</span><b>${d[x]}</b></div>`).join(''):'')+
+(m&&s==='def'?`<p><small>Repose ou compensation demandée. Espace non exécuté : non facturé. CCP art. 9 : pénalité de 10 % du montant HT de l’espace concerné (${E(l.net*.1)}) si le défaut nous est imputable et non corrigé après mise en demeure.</small></p>`:'')+'</div>'}).join('');
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ms=b.dataset.st;suivi();bilan()});
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{wave=+b.dataset.w;suivi();bilan()})}
+function bilan(){const c=calc(),lab=STATES.find(x=>x[0]===ms)[1].toLowerCase();
+$('#bl').innerHTML=`<div class="card">`+[['Bon de commande (TTC)',E(c.b)],['Achats nets facturés prévus HT',E(c.net)],['Honoraires HT',E(c.fee)],['TVA',E(c.tva)],['Mâts drapeaux, vague '+(wave+1),lab+' le '+dates(c.W[wave].lines.find(l=>l.key==='mats'))[ms]],['Photos de pose, vague '+(wave+1),ms==='def'?'2 conformes, 1 défaut ouvert':(ms==='res'||ms==='pose')?'0 sur 3 reçue':'3 sur 3 (exemple)'],['Remise du bilan','10 jours ouvrés après la fin, au plus tard']].map(x=>row(x[0],x[1])).join('')+`<button class="a" id="dl">Télécharger le devis (CSV)</button></div>`;
+$('#dl').onclick=()=>{let s='Vague;Format;Dates;Faces;Brut HT;Remise garantie %;Prix garanti HT;Net HT\n';c.W.forEach(w=>w.lines.forEach(l=>s+=`${w.name};${l.name};${l.start} - ${l.end};${l.faces};${l.brut};${l.remise};${l.garanti};${l.net}\n`));s+=`Honoraires HT;;;;;;;${Math.round(c.fee)}\nTVA;;;;;;;${Math.round(c.tva)}\n`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv'}));a.download='devis_dents_de_la_mer.csv';a.click()}}
+$('#cal').innerHTML=[['Mercredi 3 février 2027 (accord-cadre ouvert le 1er février)','Brief : budget, dates, formats souhaités.'],['Au plus tard le 10 février','Plan d’affichage, alternatives et devis détaillé (brut, prix garanti, net, rémunération).'],['15 février','Votre validation, bon de commande, réservation auprès des régies.'],['5 mars','Visuels livrés aux régies.'],['22 au 30 mars','Vague 1 avant l’ouverture du 30 mars : inserts, quais, mâts ; contrôle de pose et photos.'],['16 juin au 13 juillet','Vague 2 : mâts, inserts, puis RATP.'],['Août','Bilan, factures des supports, récapitulatif définitif.']].map(x=>`<div class="card"><b style="color:#b3261e">${x[0]}</b><br>${x[1]}</div>`).join('');
+const AN=['Aucun frais : ni espace, ni honoraires.','Espace annulé sans frais selon les conditions de la régie ; aucuns honoraires sur l’espace annulé.','Seuls les montants effectivement facturés par la régie vous sont refacturés, à l’euro près ; nos honoraires ne portent que sur ces montants. Nous négocions d’abord un report ou un réemploi de l’espace.'];
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>$('#an').innerHTML='<div class="card">'+AN[b.dataset.a]+'</div>');
+const T=[['plan','Plan et devis'],['cal','Calendrier'],['suivi','Suivi'],['bilan','Bilan'],['annul','Annulation']];
+$('#nav').innerHTML=T.map(t=>`<button data-v="${t[0]}">${t[1]}</button>`).join('');
+function show(v){document.querySelectorAll('.v').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));show('plan');$('#b').oninput=draw;draw();
+/* visite guidée : une campagne, les mâts drapeaux */
+const ST=[['La Cinémathèque française','La Cinémathèque française ouvre « Les Dents de la mer » le 30 mars. Une affiche abîmée ou absente cette semaine-là, ce sont des billets perdus. Suivons vos mâts drapeaux.','plan','photo','[data-l="0-mats"]'],
+['1. La réservation','Les mâts sont chiffrés dans le devis, puis réservés le 15 février. Posés du 24 au 30 mars.','suivi','res','[data-s="mats"] .pill'],
+['2. Le problème','25 mars : la photo de pose montre une affiche déchirée. Défaut signalé, constat envoyé à la régie.','suivi','def','[data-s="mats"] figure'],
+['3. La solution','26 mars : la régie repose l’affiche, la nouvelle photo datée est reçue avant l’ouverture.','suivi','cor','[data-s="mats"] figure'],
+['4. Le résultat','Le bilan garde la trace : mâts corrigés, photos reçues, montants au devis. À vous : changez le budget, le plan se recalcule.','bilan','cor','#bl .row:nth-child(5)']];
+let nav,cur;const unhl=()=>document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));
+const end=()=>{if(!nav)return;nav.destroy();nav=null;unhl();$('#tour').remove();document.body.classList.remove('touring');show('plan')};
+function go(i){const s=ST[i];$('#tw').textContent=s[0];$('#tc').textContent=s[1];ms=s[3];wave=0;suivi();bilan();show(s[2]);unhl();const el=$(innerHeight>600&&s[2]==='suivi'?'[data-s="mats"]':s[4]);el.classList.add('hl');
+const y=el.getBoundingClientRect().top+scrollY-$('#nav').offsetHeight-10;if(i)scrollTo(0,Math.max(0,y));else el.scrollIntoView({block:'center'});nav.at(i);setTimeout(()=>nav&&nav.done(),250)}
+document.body.classList.add('touring');
+nav=StepNav({mount:$('#tn'),count:ST.length,go,finish:end,skip:end,text:i=>ST[i][1],skipButton:true,theme:'dark',accent:'#f3c86b',lastLabel:'Essayer'});go(0);
+</script></body></html>
