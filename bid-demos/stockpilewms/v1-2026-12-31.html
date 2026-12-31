@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stockpile warehouse system concept by Kalimba</title>
+<style>
+:root{--ink:#18232b;--mut:#5b6a74;--line:#dbe2e7;--bg:#f3f5f7;--card:#fff;--a:#0e4a6e;--a2:#1f6f9f;--ok:#1d6b36;--okb:#e4f3e8;--warn:#8a5a00;--warnb:#fbf0d8;--bad:#a1281b;--badb:#fbe5e2;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid #f0b43c;outline-offset:2px}
+.sr{position:absolute;white-space:nowrap;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.cbar{background:#11181d;color:#dfe7ec;font-size:13.5px;padding:7px 18px}.cbar b{color:#fff}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 34px)}
+nav.side{background:var(--a);color:#fff;padding:14px 10px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 14px;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:10px}
+.brand .mk{width:36px;height:36px;border-radius:8px;background:#f0b43c;color:#11181d;display:grid;place-items:center;font-weight:800}
+.brand b{display:block;font-size:15px}.brand small{opacity:.8;font-size:12px}
+nav.side button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:#e8f1f7;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:40px}
+nav.side button[aria-current=page]{background:rgba(255,255,255,.16);color:#fff;font-weight:700}
+nav.side button .n{margin-left:auto;background:#f0b43c;color:#11181d;border-radius:999px;font-size:12px;font-weight:800;padding:0 7px}
+.who{margin-top:14px;padding:10px;border-top:1px solid rgba(255,255,255,.18);font-size:13px}
+.who label{display:block;opacity:.85;margin-bottom:4px}.who select{width:100%;padding:6px;border-radius:6px;border:0}
+main{padding:18px 22px 40px;min-width:0}.app>*{min-width:0}
+h1{font-size:22px;margin:0 0 2px}.lead{color:var(--mut);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.kpi b{display:block;font-size:26px;line-height:1.1;color:var(--a)}.kpi span{font-size:13px;color:var(--mut)}
+.kpi.w b{color:var(--warn)}.kpi.x b{color:var(--bad)}
+.panel{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;overflow-x:auto}
+.panel h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.panel h2 .sp{margin-left:auto}
+.g2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.g2>div{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:#f7f9fa}td.r,th.r{text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.info{background:#e3eef6;color:var(--a)}
+.btn{background:var(--a);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:38px}
+.btn.alt{background:#fff;color:var(--a);border:1.5px solid var(--a)}.btn.sm{padding:5px 10px;min-height:32px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.f,select.f{padding:8px 10px;border:1.5px solid #b6c2ca;border-radius:8px;background:#fff;min-height:38px}
+.alerts li{margin:6px 0}
+.steps{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}.steps span{font-size:12.5px;padding:4px 10px;border-radius:999px;background:#e8edf1;color:var(--mut);font-weight:600}.steps span.on{background:var(--a);color:#fff}.steps span.done{background:var(--okb);color:var(--ok)}
+.drop{border:2px dashed #9fb3c1;border-radius:var(--r);padding:16px;text-align:center;color:var(--mut);background:#f9fbfc}
+pre.file{font:12.5px/1.4 ui-monospace,Consolas,monospace;background:#11181d;color:#cfe0ea;border-radius:8px;padding:10px;overflow:auto;max-height:170px;margin:8px 0 0}
+.doc{border:1px solid #cfd8de;border-radius:6px;padding:16px;background:#fff;font-size:13px;max-width:720px}
+.doc h3{margin:0 0 4px;font-size:16px}.doc .meta{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.label{display:inline-grid;grid-template-columns:1fr auto;gap:6px 14px;border:2px solid #11181d;border-radius:6px;padding:12px 14px;font-size:13px;min-width:320px;background:#fff}
+.bars{font:12px ui-monospace,Consolas,monospace;letter-spacing:-1px;font-size:26px;line-height:1;grid-column:1/-1}
+.toast{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:22px;background:#11181d;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;max-width:90vw}.toast.show{opacity:1}
+.cust{font-size:13px;color:var(--mut)}
+.temp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.temp div{border:1px solid var(--line);border-radius:8px;padding:10px}.temp b{font-size:22px;display:block}
+[hidden]{display:none!important}
+@media (max-width:900px){.app{grid-template-columns:1fr}nav.side{display:flex;flex-wrap:wrap;gap:4px;padding:8px}nav.side button{width:auto}.brand,.who{width:100%}.kpis{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}main{padding:14px 12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.cbar,nav.side,.noprint{display:none!important}.app{display:block}main{padding:0}.panel{border:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="cbar" role="region" aria-label="About this concept"><b>Design concept</b> prepared by Kalimba for Indiana RFP 26-87670. Sample items, lots and orders; not State data.</div>
+<div class="app">
+<nav class="side" aria-label="Main">
+ <div class="brand"><span class="mk" aria-hidden="true">IN</span><span><b>Stockpile WMS</b><small>Concept for IDOH</small></span></div>
+ <button type="button" data-v="dash" aria-current="page">📊 Dashboard <span class="n" id="nA"></span></button>
+ <button type="button" data-v="asn">📥 ASN receiving</button>
+ <button type="button" data-v="inv">📦 Inventory</button>
+ <button type="button" data-v="orders">🧾 Orders and picking <span class="n" id="nO"></span></button>
+ <button type="button" data-v="assets">🏷️ Assets</button>
+ <button type="button" data-v="reg">🔎 Transaction register</button>
+ <button type="button" data-v="portal">🏥 Partner ordering</button>
+ <div class="who"><label for="role">Signed in as (sample)</label><select id="role"><option value="wh">Warehouse lead, IDOH</option><option value="adm">System administrator, IDOH</option><option value="lhd">Local health dept. user</option></select></div>
+</nav>
+<main id="main" tabindex="-1">
+ <section id="v-dash"></section>
+ <section id="v-asn" hidden></section>
+ <section id="v-inv" hidden></section>
+ <section id="v-orders" hidden></section>
+ <section id="v-assets" hidden></section>
+ <section id="v-reg" hidden></section>
+ <section id="v-portal" hidden></section>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY=new Date('2027-03-15T10:00:00');const D=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const days=s=>Math.round((new Date(s)-TODAY)/864e5);
+const fmt=n=>Number(n).toLocaleString('en-US');
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3800)}
+/* ---------- sample data ---------- */
+const ITEMS=[
+ {sku:"N95-1860",name:"N95 respirator, model 1860, regular",ndc:"",uoi:"Case (120)",temp:"Ambient",par:200,doc:"Fit-test guide (PDF)"},
+ {sku:"GLV-NIT-L",name:"Nitrile exam gloves, large",ndc:"",uoi:"Case (1000)",temp:"Ambient",par:150,doc:"Spec sheet"},
+ {sku:"NAL-4MG",name:"Naloxone nasal spray 4 mg",ndc:"69547-353-02",uoi:"Carton (24)",temp:"15-25 °C",par:80,doc:"Package insert"},
+ {sku:"VAX-FLU-25",name:"Influenza vaccine, 0.5 mL PFS",ndc:"49281-425-88",uoi:"Box (10)",temp:"2-8 °C",par:60,doc:"Cold-chain SOP"},
+ {sku:"KI-130",name:"Potassium iodide 130 mg tablets",ndc:"51803-001-01",uoi:"Carton (100)",temp:"Ambient",par:40,doc:"Dosing chart"},
+ {sku:"SAN-HND-8",name:"Hand sanitizer 8 oz",ndc:"",uoi:"Case (48)",temp:"Ambient",par:100,doc:""},
+ {sku:"GWN-ISO-XL",name:"Isolation gown, level 2, XL",ndc:"",uoi:"Case (50)",temp:"Ambient",par:120,doc:"Spec sheet"},
+ {sku:"TST-AG-25",name:"Antigen test kit (25 tests)",ndc:"",uoi:"Kit",temp:"2-30 °C",par:90,doc:"Instructions"}];
+let LOTS=[
+ {sku:"N95-1860",lot:"N95-2408A",exp:D(410),qty:340,loc:"A-01-02"},
+ {sku:"N95-1860",lot:"N95-2311C",exp:D(52),qty:48,loc:"A-01-03"},
+ {sku:"GLV-NIT-L",lot:"GN-77310",exp:D(620),qty:210,loc:"A-04-01"},
+ {sku:"NAL-4MG",lot:"NX2291",exp:D(25),qty:36,loc:"C-02-01"},
+ {sku:"NAL-4MG",lot:"NX2477",exp:D(300),qty:120,loc:"C-02-02"},
+ {sku:"VAX-FLU-25",lot:"UF8841",exp:D(78),qty:44,loc:"COLD-1-03"},
+ {sku:"KI-130",lot:"KI-0925",exp:D(880),qty:62,loc:"B-07-01"},
+ {sku:"SAN-HND-8",lot:"SH-3310",exp:D(140),qty:70,loc:"A-06-02"},
+ {sku:"GWN-ISO-XL",lot:"GW-5520",exp:D(700),qty:95,loc:"A-05-01"},
+ {sku:"TST-AG-25",lot:"AG-12C",exp:D(88),qty:130,loc:"B-02-03"}];
+let ORDERS=[
+ {id:"RR-1042",to:"Marion County Health Dept.",need:D(2),status:"Requested",lines:[{sku:"N95-1860",q:30},{sku:"GLV-NIT-L",q:20}]},
+ {id:"RR-1043",to:"District 6 Healthcare Coalition",need:D(1),status:"Requested",lines:[{sku:"NAL-4MG",q:24},{sku:"TST-AG-25",q:40}]},
+ {id:"RR-1039",to:"Vigo County Health Dept.",need:D(-1),status:"Shipped",lines:[{sku:"VAX-FLU-25",q:10}],track:"1Z 999 AA1 01 2345 6784"}];
+let ASSETS=[
+ {tag:"IDOH-A-00412",name:"Portable ventilator",serial:"PV7-55120",cost:18450,loc:"Cage 2",war:D(210),maint:D(9),cust:[["2026-06-02","Received from ASPR"],["2026-06-03","Stored, Cage 2"],["2026-11-14","Preventive maintenance done"]]},
+ {tag:"IDOH-A-00413",name:"Vaccine freezer, -20 °C",serial:"VF20-00981",cost:6200,loc:"Cold room",war:D(400),maint:D(40),cust:[["2026-04-11","Installed, cold room"],["2026-10-01","Calibration verified"]]},
+ {tag:"IDOH-A-00420",name:"Mobile medical shelter kit",serial:"MS-K-3302",cost:9800,loc:"Bay 4",war:D(-30),maint:D(-3),cust:[["2025-09-18","Received"],["2026-08-22","Deployed to District 6 exercise"],["2026-08-29","Returned, inspected"]]}];
+let REG=[];let seq=5000;
+function log(type,ref,sku,lot,qty,loc,by){REG.unshift({id:++seq,ts:new Date(TODAY.getTime()+REG.length*60000).toISOString().replace('T',' ').slice(0,16),type,ref,sku,lot,qty,loc,by:by||roleName()})}
+[["Receipt","ASN-24-0907","N95-1860","N95-2408A",340,"A-01-02"],["Receipt","ASN-24-0907","NAL-4MG","NX2477",120,"C-02-02"],["Ship","RR-1039","VAX-FLU-25","UF8841",-10,"COLD-1-03"],["Adjust","CC-0311","SAN-HND-8","SH-3310",-2,"A-06-02"]].forEach(r=>log(...r,"Warehouse lead, IDOH"));
+const roleName=()=>$("#role").selectedOptions[0].text;
+const item=s=>ITEMS.find(i=>i.sku===s);
+const onHand=s=>LOTS.filter(l=>l.sku===s).reduce((a,l)=>a+l.qty,0);
+const allocated=s=>ORDERS.filter(o=>o.status==="Picking").flatMap(o=>o.lines).filter(l=>l.sku===s).reduce((a,l)=>a+l.q,0);
+const expPill=e=>{const d=days(e);return d<0?`<span class="pill bad">Expired</span>`:d<=30?`<span class="pill bad">≤30 days</span>`:d<=60?`<span class="pill warn">≤60 days</span>`:d<=90?`<span class="pill warn">≤90 days</span>`:`<span class="pill ok">OK</span>`};
+/* ---------- views ---------- */
+const V={};
+V.dash=()=>{const exp=LOTS.filter(l=>days(l.exp)<=90).sort((a,b)=>days(a.exp)-days(b.exp));const low=ITEMS.filter(i=>onHand(i.sku)<i.par);const open=ORDERS.filter(o=>o.status!=="Shipped");
+ $("#nA").textContent=exp.length+low.length||'';$("#nO").textContent=open.length||'';
+ return `<h1>Dashboard</h1><p class="lead">Monday, March 15, 2027 (sample day). Alerts are also emailed to the warehouse team and can open ServiceNow tickets.</p>
+ <div class="kpis"><div class="kpi"><b>${fmt(LOTS.reduce((a,l)=>a+l.qty,0))}</b><span>units on hand, ${LOTS.length} lots</span></div><div class="kpi w"><b>${exp.length}</b><span>lots expiring within 90 days</span></div><div class="kpi x"><b>${low.length}</b><span>items below par level</span></div><div class="kpi"><b>${open.length}</b><span>open resource requests</span></div></div>
+ <div class="g2"><div class="panel"><h2>Needs attention</h2><ul class="alerts">${exp.map(l=>`<li>${expPill(l.exp)} <b>${esc(item(l.sku).name)}</b>, lot ${esc(l.lot)}: ${l.qty} ${esc(item(l.sku).uoi)} expire ${l.exp} at ${esc(l.loc)}. Ship first (FEFO).</li>`).join('')}${low.map(i=>`<li><span class="pill bad">Below par</span> <b>${esc(i.name)}</b>: ${onHand(i.sku)} on hand, par ${i.par}. <button class="btn sm alt" data-restock="${i.sku}">Draft restock request</button></li>`).join('')}</ul></div>
+ <div><div class="panel"><h2>Cold chain (sample sensors)</h2><div class="temp"><div><span class="cust">Cold room 1</span><b>4.6 °C</b><span class="pill ok">In range 2-8</span></div><div><span class="cust">Freezer F-2</span><b>-19.8 °C</b><span class="pill ok">In range</span></div><div><span class="cust">Cold room 2</span><b id="t3">8.9 °C</b><span class="pill bad">Out of range</span></div></div><p class="cust" style="margin:8px 0 0">Out-of-range readings alert the on-call lead by text and email and are kept with the lots stored there.</p></div>
+ <div class="panel"><h2>Service health</h2><table><tr><td>Uptime this month</td><td class="r"><b>99.98%</b> (target 99.9%)</td></tr><tr><td>Last backup / restore test</td><td class="r">Today 02:00 / Jan 2027 passed</td></tr><tr><td>Failed sign-ins (24 h)</td><td class="r">2</td></tr><tr><td>Patch status</td><td class="r"><span class="pill ok">Current</span></td></tr></table></div></div></div>`};
+let asnStep=0,asnRes=null;
+const ASN=`asn_id,line,ndc_or_sku,description,lot,expiration,qty,uoi,ship_from,bol
+ASN-27-0315,1,N95-1860,N95 respirator 1860,N95-2502B,${D(720)},200,Case (120),SNS Region V,BOL-77120
+ASN-27-0315,2,49281-425-88,Influenza vaccine PFS,UF9012,${D(160)},30,Box (10),SNS Region V,BOL-77120
+ASN-27-0315,3,KI-130,Potassium iodide 130 mg,KI-1102,${D(1000)},40,Carton (100),SNS Region V,BOL-77120
+ASN-27-0315,4,GWN-ISO-XXL,Isolation gown XXL,GW-6001,${D(800)},25,Case (50),SNS Region V,BOL-77120
+ASN-27-0315,5,69547-353-02,Naloxone 4 mg,NX2610,,24,Carton (24),SNS Region V,BOL-77120`;
+V.asn=()=>{const st=["1. Receive file","2. Validate","3. Fix or reject","4. Put away","5. Acknowledge to IMATS"];
+ let body='';
+ if(asnStep===0)body=`<div class="drop"><p style="margin:0 0 8px"><b>ASN files arrive from IMATS through the State's GoAnywhere file transfer</b> (CSV, XML, TXT or XLSX). In this concept, load the sample file:</p><button class="btn" id="loadAsn">Load sample ASN-27-0315</button></div>`;
+ if(asnStep>=1){const rows=ASN.split('\n').slice(1).map(r=>r.split(','));asnRes=asnRes||rows.map(r=>{const key=r[2];const it=ITEMS.find(i=>i.sku===key||i.ndc===key);const errs=[];if(!it)errs.push("Unknown item: not in item master");if(!r[5])errs.push("Missing expiration date");return{r,it,errs,fix:null}});
+  body=`<pre class="file" tabindex="0" aria-label="ASN file contents">${esc(ASN)}</pre>
+  <table style="margin-top:10px"><thead><tr><th>Line</th><th>Item</th><th>Lot</th><th>Exp.</th><th class="r">Qty</th><th>Result</th><th class="noprint">Action</th></tr></thead><tbody>${asnRes.map((x,i)=>`<tr><td>${x.r[1]}</td><td>${esc(x.it?x.it.name:x.r[3])}<div class="cust">${esc(x.r[2])}</div></td><td>${esc(x.r[4])}</td><td>${esc(x.r[5]||x.fix||'none')}</td><td class="r">${x.r[6]}</td><td>${x.errs.length&&!x.fix?`<span class="pill bad">${esc(x.errs[0])}</span>`:x.rej?`<span class="pill warn">Rejected, sent back</span>`:`<span class="pill ok">Accepted</span>`}</td><td class="noprint">${x.errs.length&&!x.fix&&!x.rej?(x.it?`<label class="sr" for="fx${i}">Expiration from label</label><input class="f" id="fx${i}" type="date" style="min-height:32px;padding:3px 6px"> <button class="btn sm" data-fix="${i}">Save</button>`:`<button class="btn sm alt" data-rej="${i}">Reject line</button>`):''}</td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:10px"><button class="btn" id="putaway" ${asnRes.some(x=>x.errs.length&&!x.fix&&!x.rej)||asnStep>=4?'disabled':''}>Receive and put away accepted lines</button>${asnStep>=4?`<button class="btn alt" id="ack">Show IMATS acknowledgment</button>`:''}</div>
+  ${asnStep>=5?`<div class="doc" style="margin-top:12px"><h3>ASN processing report</h3><div class="meta"><span>File: ASN-27-0315.csv</span><span>Processed: 2027-03-15 10:12 ET</span></div><table><tr><td>Lines received</td><td class="r">5</td></tr><tr><td>Accepted</td><td class="r">${asnRes.filter(x=>!x.rej).length}</td></tr><tr><td>Rejected</td><td class="r">${asnRes.filter(x=>x.rej).length} (line ${asnRes.filter(x=>x.rej).map(x=>x.r[1]).join(', ')}: unknown item)</td></tr><tr><td>Corrected before import</td><td class="r">${asnRes.filter(x=>x.fix).length} (expiration entered from label)</td></tr><tr><td>Final status</td><td class="r"><span class="pill ok">Complete</span></td></tr></table><p class="cust" style="margin:8px 0 0">A return file in the State-approved format goes back to IMATS through GoAnywhere, and this report is saved with the receipt.</p></div>`:''}`}
+ return `<h1>ASN receiving</h1><p class="lead">Federal advance shipping notices from the Strategic National Stockpile, checked line by line before anything touches inventory.</p><div class="steps">${st.map((s,i)=>`<span class="${i<asnStep?'done':i===asnStep?'on':''}">${s}</span>`).join('')}</div><div class="panel">${body}</div>`};
+V.inv=()=>{const q=(window._iq||'').toLowerCase();const L=LOTS.filter(l=>!q||(item(l.sku).name+' '+l.sku+' '+l.lot+' '+l.loc+' '+item(l.sku).ndc).toLowerCase().includes(q)).sort((a,b)=>a.sku.localeCompare(b.sku)||a.exp.localeCompare(b.exp));
+ return `<h1>Inventory</h1><p class="lead">Every lot with its location, expiration and storage temperature. Lots ship first-expiring, first-out.</p>
+ <div class="panel"><div class="row" style="margin-bottom:10px"><label class="sr" for="iq">Search inventory</label><input class="f" id="iq" placeholder="Search item, NDC, lot or location" value="${esc(window._iq||'')}" style="flex:1;min-width:220px"><button class="btn alt sm" id="cnt">Print master count sheet</button><button class="btn alt sm" data-csv="inv">Export Excel (CSV)</button></div>
+ <table><thead><tr><th>Item</th><th>NDC</th><th>Lot</th><th>Expires</th><th>Location</th><th>Storage</th><th class="r">On hand</th><th class="r">Allocated</th></tr></thead><tbody>${L.map(l=>{const it=item(l.sku);return `<tr><td><b>${esc(it.name)}</b><div class="cust">${esc(l.sku)} · ${esc(it.uoi)}${it.doc?` · <a href="#" data-doc="${esc(it.doc)}">${esc(it.doc)}</a>`:''}</div></td><td>${esc(it.ndc||'n/a')}</td><td>${esc(l.lot)}</td><td>${l.exp} ${expPill(l.exp)}</td><td>${esc(l.loc)}</td><td>${esc(it.temp)}</td><td class="r"><b>${fmt(l.qty)}</b></td><td class="r">${fmt(Math.min(l.qty,allocated(l.sku)))}</td></tr>`}).join('')||'<tr><td colspan="8">No match.</td></tr>'}</tbody></table></div>`};
+let openPick=null,doc=null;
+function fefo(sku,q){const out=[];let need=q;LOTS.filter(l=>l.sku===sku&&days(l.exp)>=0).sort((a,b)=>a.exp.localeCompare(b.exp)).forEach(l=>{if(need<=0)return;const t=Math.min(need,l.qty);if(t>0){out.push({lot:l.lot,loc:l.loc,exp:l.exp,q:t,picked:t});need-=t}});return{out,short:need}}
+V.orders=()=>{const o=openPick&&ORDERS.find(x=>x.id===openPick);
+ return `<h1>Orders and picking</h1><p class="lead">Resource requests from local health departments and coalitions. Inventory comes off the books when the pick ticket is closed, not before.</p>
+ <div class="panel"><table><thead><tr><th>Request</th><th>Ship to</th><th>Needed by</th><th>Lines</th><th>Status</th><th class="noprint"></th></tr></thead><tbody>${ORDERS.map(x=>`<tr><td><b>${x.id}</b></td><td>${esc(x.to)}</td><td>${x.need}</td><td>${x.lines.map(l=>`${l.q} × ${esc(item(l.sku).name)}`).join('<br>')}</td><td><span class="pill ${x.status==='Shipped'?'ok':x.status==='Picking'?'warn':'info'}">${x.status}</span></td><td class="noprint">${x.status==='Requested'?`<button class="btn sm" data-pick="${x.id}">Create pick ticket</button>`:x.status==='Picking'?`<button class="btn sm alt" data-open="${x.id}">Open pick ticket</button>`:`<button class="btn sm alt" data-label="${x.id}">Label</button>`}</td></tr>`).join('')}</tbody></table></div>
+ ${o&&o.status==='Picking'?`<div class="panel" id="pt"><h2>Pick ticket ${o.id} <span class="sp"></span><button class="btn sm alt noprint" data-docv="pick">Print pick list</button><button class="btn sm alt noprint" data-docv="slip">Packing slip</button></h2>
+  <p class="cust" style="margin:0 0 8px">Lots chosen first-expiring, first-out. Scan or enter the quantity picked; short picks are recorded with a reason.</p>
+  <table><thead><tr><th>Item</th><th>Lot</th><th>Exp.</th><th>Location</th><th class="r">Requested</th><th class="r">Picked</th></tr></thead><tbody>${o.pick.map((p,i)=>`<tr><td>${esc(item(p.sku).name)}</td><td>${esc(p.lot)}</td><td>${p.exp}</td><td>${esc(p.loc)}</td><td class="r">${p.q}</td><td class="r"><label class="sr" for="pq${i}">Picked quantity, ${esc(item(p.sku).name)} lot ${esc(p.lot)}</label><input class="f" id="pq${i}" data-pq="${i}" type="number" min="0" max="${p.q}" value="${p.picked}" style="width:80px;min-height:32px;padding:3px 6px;text-align:right"></td></tr>`).join('')}</tbody></table>
+  <div class="row" style="margin-top:10px"><button class="btn" id="close">Close pick ticket (removes stock)</button><span class="cust">QC check by a second person is required before shipping (role-based).</span></div></div>`:''}
+ ${doc?`<div class="panel">${doc}</div>`:''}`};
+V.assets=()=>`<h1>Assets</h1><p class="lead">Items of $500 or more are assets, tracked by serial number with chain of custody, warranty and maintenance, and reported to PeopleSoft. An item is never both an asset and a supply.</p>
+ <div class="panel"><table><thead><tr><th>Tag</th><th>Asset</th><th>Serial</th><th class="r">Cost</th><th>Location</th><th>Warranty</th><th>Next maintenance</th></tr></thead><tbody>${ASSETS.map((a,i)=>`<tr><td><b>${a.tag}</b></td><td>${esc(a.name)}</td><td>${a.serial}</td><td class="r">$${fmt(a.cost)}</td><td>${esc(a.loc)}</td><td>${a.war} ${days(a.war)<0?'<span class="pill bad">Expired</span>':''}</td><td>${a.maint} ${days(a.maint)<0?'<span class="pill bad">Overdue</span>':days(a.maint)<=14?'<span class="pill warn">Due soon</span>':''}</td></tr><tr><td></td><td colspan="6"><details><summary>Chain of custody (${a.cust.length})</summary><ol class="cust" style="margin:6px 0">${a.cust.map(c=>`<li>${c[0]}: ${esc(c[1])}</li>`).join('')}</ol></details></td></tr>`).join('')}</tbody></table>
+ <p class="cust" style="margin:8px 0 0">Assets over $500 sync to PeopleSoft through the State's MuleSoft API layer (concept; mapping set in discovery).</p></div>`;
+V.reg=()=>{const q=(window._rq||'').toLowerCase();const R=REG.filter(r=>!q||Object.values(r).join(' ').toLowerCase().includes(q));
+ return `<h1>Transaction register</h1><p class="lead">Every receipt, pick, shipment, adjustment and correction, who did it and when. Nothing is edited in place; a correction is its own entry.</p>
+ <div class="panel"><div class="row" style="margin-bottom:10px"><label class="sr" for="rq">Search the register</label><input class="f" id="rq" placeholder="Search by item, lot, order, ASN or user" value="${esc(window._rq||'')}" style="flex:1;min-width:220px"><button class="btn alt sm" data-csv="reg">Export Excel (CSV)</button></div>
+ <table><thead><tr><th>#</th><th>Time</th><th>Type</th><th>Reference</th><th>Item</th><th>Lot</th><th class="r">Qty</th><th>Location</th><th>By</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.id}</td><td>${r.ts}</td><td><span class="pill ${r.qty<0?'warn':'ok'}">${r.type}</span></td><td>${esc(r.ref)}</td><td>${esc(item(r.sku)?item(r.sku).name:r.sku)}</td><td>${esc(r.lot)}</td><td class="r">${r.qty>0?'+':''}${r.qty}</td><td>${esc(r.loc)}</td><td>${esc(r.by)}</td></tr>`).join('')}</tbody></table></div>`};
+let cart={};
+V.portal=()=>`<h1>Partner ordering</h1><p class="lead">Local health departments and healthcare coalitions sign in with Access Indiana and request supplies in real time. They see what they may order, not the whole warehouse.</p>
+ <div class="panel"><h2>New resource request <span class="sp cust">Signed in: Hamilton County Health Dept. (sample)</span></h2>
+ <table><thead><tr><th>Item</th><th>Unit</th><th>Availability</th><th class="r">Quantity</th></tr></thead><tbody>${ITEMS.map((i,n)=>{const a=onHand(i.sku)-allocated(i.sku);return `<tr><td>${esc(i.name)}</td><td>${esc(i.uoi)}</td><td>${a>i.par?'<span class="pill ok">Available</span>':a>0?'<span class="pill warn">Limited</span>':'<span class="pill bad">Out</span>'}</td><td class="r"><label class="sr" for="c${n}">Quantity of ${esc(i.name)}</label><input class="f" id="c${n}" data-c="${i.sku}" type="number" min="0" value="${cart[i.sku]||''}" style="width:90px;min-height:32px;padding:3px 6px;text-align:right"></td></tr>`}).join('')}</tbody></table>
+ <div class="row" style="margin-top:10px"><label for="need">Needed by</label><input class="f" id="need" type="date" value="${D(3)}"><button class="btn" id="submitReq">Submit request</button></div></div>`;
+/* ---------- docs ---------- */
+function pickDoc(o,kind){const rows=o.pick.map(p=>`<tr><td>${esc(p.sku)}</td><td>${esc(item(p.sku).name)}</td><td class="r">${p.q}</td><td class="r">${kind==='pick'?'____':p.picked}</td><td>${esc(p.lot)}</td><td>${p.exp}</td><td>${esc(p.loc)}</td></tr>`).join('');
+ return `<div class="doc"><h3>${kind==='pick'?'Pick list':'Packing slip / QC check sheet'}</h3><div class="meta"><span>${o.id} · Ship to: ${esc(o.to)}</span><span>Needed by ${o.need}</span></div><table><thead><tr><th>Item #</th><th>Description</th><th class="r">Requested</th><th class="r">Picked</th><th>Lot</th><th>Exp.</th><th>Location</th></tr></thead><tbody>${rows}</tbody></table>${kind==='slip'?'<p style="margin:10px 0 0">QC checked by: ________________ Date: ________</p>':''}<p class="cust noprint" style="margin:8px 0 0">Administrators choose the columns and layout; exports to PDF, Word and Excel.</p><div class="row noprint" style="margin-top:8px"><button class="btn sm alt" onclick="window.print()">Print / save as PDF</button></div></div>`}
+/* ---------- render + events ---------- */
+let view="dash";
+function show(v,focus=true){view=v;document.querySelectorAll('nav.side button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);render();if(focus){$("#main").focus({preventScroll:true});window.scrollTo(0,0)}history.replaceState(null,'','#'+v)}
+function render(){const el=$("#v-"+view);el.innerHTML=V[view]();if(view!=='dash')V.dash();bind(el)}
+function csv(rows,name){const b=new Blob([rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+function bind(el){
+ el.querySelectorAll('[data-restock]').forEach(b=>b.onclick=()=>toast(`Restock request drafted for ${item(b.dataset.restock).name}: ${item(b.dataset.restock).par*2-onHand(b.dataset.restock)} units to reach twice par. Sent to the logistics manager for approval.`));
+ const la=$("#loadAsn");if(la)la.onclick=()=>{asnStep=2;render();toast('ASN-27-0315 received: 5 lines, 2 need attention before import.')};
+ el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fix,v=$("#fx"+i).value;if(!v){toast('Enter the expiration date from the case label.');return}asnRes[i].fix=v;asnStep=3;render()});
+ el.querySelectorAll('[data-rej]').forEach(b=>b.onclick=()=>{asnRes[+b.dataset.rej].rej=true;asnStep=3;render();toast('Line rejected. It will be listed in the acknowledgment back to IMATS.')});
+ const pa=$("#putaway");if(pa)pa.onclick=()=>{asnRes.filter(x=>!x.rej&&x.it).forEach((x,k)=>{const loc=x.it.temp.includes('2-8')?'COLD-1-04':'R-0'+(k+1)+'-01';LOTS.push({sku:x.it.sku,lot:x.r[4],exp:x.r[5]||x.fix,qty:+x.r[6],loc});log("Receipt","ASN-27-0315",x.it.sku,x.r[4],+x.r[6],loc)});asnStep=4;render();toast('Accepted lines received and put away. Cold items were directed to the cold room.')};
+ const ak=$("#ack");if(ak)ak.onclick=()=>{asnStep=5;render()};
+ const iq=$("#iq");if(iq){iq.oninput=()=>{window._iq=iq.value;const p=iq.selectionStart;render();const n=$("#iq");n.focus();n.setSelectionRange(p,p)}}
+ const rq=$("#rq");if(rq){rq.oninput=()=>{window._rq=rq.value;const p=rq.selectionStart;render();const n=$("#rq");n.focus();n.setSelectionRange(p,p)}}
+ el.querySelectorAll('[data-doc]').forEach(a=>a.onclick=e=>{e.preventDefault();toast(`Opens "${a.dataset.doc}" linked to this item (stored in the document library).`)});
+ const cn=$("#cnt");if(cn)cn.onclick=()=>toast('Master physical count sheet generated by location, with blank count columns (PDF, Word or Excel).');
+ el.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>{if(b.dataset.csv==='inv')csv([["SKU","Item","NDC","Lot","Expiration","Location","On hand","Unit"],...LOTS.map(l=>[l.sku,item(l.sku).name,item(l.sku).ndc,l.lot,l.exp,l.loc,l.qty,item(l.sku).uoi])],'inventory.csv');else csv([["#","Time","Type","Reference","SKU","Lot","Qty","Location","By"],...REG.map(r=>[r.id,r.ts,r.type,r.ref,r.sku,r.lot,r.qty,r.loc,r.by])],'transaction-register.csv');toast('Exported. Opens in Excel.')});
+ el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const o=ORDERS.find(x=>x.id===b.dataset.pick);o.pick=[];let short=[];o.lines.forEach(l=>{const f=fefo(l.sku,l.q);f.out.forEach(p=>o.pick.push({sku:l.sku,...p}));if(f.short>0)short.push(`${f.short} ${item(l.sku).name}`)});o.status="Picking";openPick=o.id;doc=null;render();toast(short.length?`Pick ticket created. Short: ${short.join(', ')}; backorder suggested.`:'Pick ticket created with first-expiring lots. Stock is reserved, not yet removed.')});
+ el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openPick=b.dataset.open;doc=null;render()});
+ el.querySelectorAll('[data-pq]').forEach(i=>i.onchange=()=>{const o=ORDERS.find(x=>x.id===openPick);o.pick[+i.dataset.pq].picked=Math.max(0,Math.min(+i.value,o.pick[+i.dataset.pq].q))});
+ el.querySelectorAll('[data-docv]').forEach(b=>b.onclick=()=>{doc=pickDoc(ORDERS.find(x=>x.id===openPick),b.dataset.docv);render();$("#v-orders .doc").scrollIntoView({behavior:'instant',block:'nearest'})});
+ const cl=$("#close");if(cl)cl.onclick=()=>{const o=ORDERS.find(x=>x.id===openPick);let n=0;o.pick.forEach(p=>{const l=LOTS.find(x=>x.lot===p.lot);if(l&&p.picked>0){l.qty-=p.picked;n+=p.picked;log("Pick",o.id,p.sku,p.lot,-p.picked,p.loc)}});LOTS=LOTS.filter(l=>l.qty>0);o.status="Shipped";o.track="1Z 999 AA1 01 "+(2345+ORDERS.length)+" 67"+ORDERS.length;doc=labelDoc(o);openPick=null;render();toast(`Pick ticket closed: ${n} units removed from inventory and logged. Shipping label ready.`)};
+ el.querySelectorAll('[data-label]').forEach(b=>b.onclick=()=>{doc=labelDoc(ORDERS.find(x=>x.id===b.dataset.label));render()});
+ el.querySelectorAll('[data-c]').forEach(i=>i.oninput=()=>{cart[i.dataset.c]=+i.value||0});
+ const sr=$("#submitReq");if(sr)sr.onclick=()=>{const lines=Object.entries(cart).filter(([s,q])=>q>0).map(([sku,q])=>({sku,q}));if(!lines.length){toast('Enter a quantity for at least one item.');return}const id="RR-"+(1044+ORDERS.length-3);ORDERS.unshift({id,to:"Hamilton County Health Dept.",need:$("#need").value,status:"Requested",lines});cart={};render();toast(`${id} submitted. The warehouse sees it now in Orders and picking; you get email updates as it ships.`)};
+}
+function labelDoc(o){return `<h2>Shipping label</h2><div class="label" role="img" aria-label="Shipping label for ${o.id} to ${esc(o.to)}"><span><b>FROM</b><br>IDOH Logistics Warehouse<br>Indianapolis, IN</span><span><b>${o.id}</b></span><span><b>TO</b><br>${esc(o.to)}</span><span>${o.lines.length} line(s)</span><div class="bars" aria-hidden="true">║▌│║█║▌║│█│║▌║█│║▌│║█</div><span>Tracking: ${esc(o.track||'')}</span></div><p class="cust">Prints to the warehouse label printer; the bill of lading and packing slip print with it.</p>`}
+document.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$("#role").onchange=()=>{const r=$("#role").value;if(r==='lhd'){show('portal');toast('Partner users only see the ordering page and their own requests.')}else toast(`Role switched: ${roleName()}.`);document.querySelectorAll('nav.side button').forEach(b=>b.hidden=r==='lhd'&&b.dataset.v!=='portal')};
+const h=location.hash.slice(1);show(V[h]?h:'dash',false);
+</script>
+</body>
+</html>

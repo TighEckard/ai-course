@@ -53,16 +53,44 @@ pre.file{font:12.5px/1.4 ui-monospace,Consolas,monospace;background:#11181d;colo
 .temp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.temp div{border:1px solid var(--line);border-radius:8px;padding:10px}.temp b{font-size:22px;display:block}
 [hidden]{display:none!important}
 @media (max-width:900px){.app{grid-template-columns:1fr}nav.side{display:flex;flex-wrap:wrap;gap:4px;padding:8px}nav.side button{width:auto}.brand,.who{width:100%}.kpis{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}main{padding:14px 12px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.mbtn,.storybtn{background:#fff;color:#11181d;border:0;border-radius:8px;padding:6px 12px;min-height:36px;font-weight:700;cursor:pointer}
+.storybtn{float:right;margin:-4px 0 0 10px}.mbtn{display:none}
+dialog.story{border:0;padding:0;width:min(720px,100vw);max-width:100vw;height:min(620px,100dvh);max-height:100dvh;border-radius:14px;background:#0b2233;color:#fff;overflow:hidden}
+dialog.story::backdrop{background:rgba(5,14,22,.85)}
+.stw{display:flex;flex-direction:column;height:100%;padding:14px 16px 16px}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;overflow:auto}
+.stage h2{margin:0;font-size:15px;font-weight:700;color:#f0b43c}
+.big{font-size:54px;font-weight:800;line-height:1}
+.ctns{display:grid;grid-template-columns:repeat(9,28px);gap:6px;justify-content:center}
+.ctns i{height:28px;border-radius:5px;background:#2b5d8a;animation:pop .35s both}
+.ctns i.exp{background:#f0b43c}.ctns i.go{animation:go .9s both;background:#4cc38a}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+@keyframes go{from{background:#f0b43c}40%{transform:translateY(-8px)}to{background:#4cc38a}}
+.card2{background:#fff;color:#18232b;border-radius:12px;padding:14px 18px;font-size:17px;width:min(380px,100%);text-align:left;animation:pop .5s both}
+.card2 b{display:block;font-size:19px}.card2 .pill{margin-top:8px;font-size:13px}
+.cap{margin:8px 0 0;font-size:18px;line-height:1.4;text-align:center;min-height:76px;display:flex;align-items:center;justify-content:center}
+.sttop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;opacity:.9}
+.sttop button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:700}
+@media (max-width:420px){.ctns{grid-template-columns:repeat(9,24px);gap:5px}.ctns i{height:24px}.cap{font-size:17px}}
+@media (max-width:900px){.mbtn{display:inline-block}nav.side{display:block;padding:10px 12px}nav.side .brand{border:0;margin:0;padding:0}nav.side .brand .mbtn{margin-left:auto}nav.side:not(.open)>button,nav.side:not(.open)>.who{display:none}nav.side.open>button{width:100%}}
+@media (max-width:700px){
+ main table,main tbody,main tr,main td{display:block;width:100%}main thead{display:none}
+ main tr{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+ main td,main td.r{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;border:0;padding:4px 0;text-align:right;overflow-wrap:anywhere}
+ main td:empty{display:none}
+ main td[data-l]::before{content:attr(data-l);font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--mut);text-align:left}
+ main td>.cust{width:100%}main td details{width:100%;text-align:left}
+ .label{min-width:0;width:100%}.panel{overflow:visible}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.cbar,nav.side,.noprint{display:none!important}.app{display:block}main{padding:0}.panel{border:0}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="cbar" role="region" aria-label="About this concept"><b>Design concept</b> prepared by Kalimba for Indiana RFP 26-87670. Sample items, lots and orders; not State data.</div>
+<div class="cbar" role="region" aria-label="About this concept"><button type="button" class="storybtn" id="replay">Play the story</button><b>Design concept</b> prepared by Kalimba for Indiana RFP 26-87670. Sample items, lots and orders; not State data.</div>
 <div class="app">
 <nav class="side" aria-label="Main">
- <div class="brand"><span class="mk" aria-hidden="true">IN</span><span><b>Stockpile WMS</b><small>Concept for IDOH</small></span></div>
+ <div class="brand"><span class="mk" aria-hidden="true">IN</span><span><b>Stockpile WMS</b><small>Concept for IDOH</small></span><button type="button" class="mbtn" id="mbtn" aria-expanded="false">Menu</button></div>
  <button type="button" data-v="dash" aria-current="page">📊 Dashboard <span class="n" id="nA"></span></button>
  <button type="button" data-v="asn">📥 ASN receiving</button>
  <button type="button" data-v="inv">📦 Inventory</button>
@@ -82,7 +110,92 @@ pre.file{font:12.5px/1.4 ui-monospace,Consolas,monospace;background:#11181d;colo
  <section id="v-portal" hidden></section>
 </main>
 </div>
+<dialog class="story" id="story" aria-label="How one lot gets shipped before it expires"><div class="stw"><div class="sttop"><span>One real case, sample data</span><button type="button" id="stskip">Skip</button></div><div class="stage" id="stage"></div><p class="cap" id="cap" aria-live="polite"></p><div id="navrow"></div></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TODAY=new Date('2027-03-15T10:00:00');const D=n=>{const d=new Date(TODAY);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
@@ -132,7 +245,7 @@ V.dash=()=>{const exp=LOTS.filter(l=>days(l.exp)<=90).sort((a,b)=>days(a.exp)-da
  $("#nA").textContent=exp.length+low.length||'';$("#nO").textContent=open.length||'';
  return `<h1>Dashboard</h1><p class="lead">Monday, March 15, 2027 (sample day). Alerts are also emailed to the warehouse team and can open ServiceNow tickets.</p>
  <div class="kpis"><div class="kpi"><b>${fmt(LOTS.reduce((a,l)=>a+l.qty,0))}</b><span>units on hand, ${LOTS.length} lots</span></div><div class="kpi w"><b>${exp.length}</b><span>lots expiring within 90 days</span></div><div class="kpi x"><b>${low.length}</b><span>items below par level</span></div><div class="kpi"><b>${open.length}</b><span>open resource requests</span></div></div>
- <div class="g2"><div class="panel"><h2>Needs attention</h2><ul class="alerts">${exp.map(l=>`<li>${expPill(l.exp)} <b>${esc(item(l.sku).name)}</b>, lot ${esc(l.lot)}: ${l.qty} ${esc(item(l.sku).uoi)} expire ${l.exp} at ${esc(l.loc)}. Ship first (FEFO).</li>`).join('')}${low.map(i=>`<li><span class="pill bad">Below par</span> <b>${esc(i.name)}</b>: ${onHand(i.sku)} on hand, par ${i.par}. <button class="btn sm alt" data-restock="${i.sku}">Draft restock request</button></li>`).join('')}</ul></div>
+ <div class="g2"><div class="panel"><h2>Needs attention</h2><ul class="alerts">${exp.map(l=>`<li>${expPill(l.exp)} <b>${esc(item(l.sku).name)}</b>, lot ${esc(l.lot)}: ${l.qty} ${esc(item(l.sku).uoi)} expire ${l.exp} at ${esc(l.loc)}. Ship first (FEFO).</li>`).join('')}${low.map(i=>`<li><span class="pill bad">Below par</span> <b>${esc(i.name)}</b>: ${onHand(i.sku)} on hand, par ${i.par}. ${drafts[i.sku]?`<span class="pill info">Restock draft: ${drafts[i.sku]} units, awaiting approval</span>`:`<button class="btn sm alt" data-restock="${i.sku}">Draft restock request</button>`}</li>`).join('')}</ul></div>
  <div><div class="panel"><h2>Cold chain (sample sensors)</h2><div class="temp"><div><span class="cust">Cold room 1</span><b>4.6 °C</b><span class="pill ok">In range 2-8</span></div><div><span class="cust">Freezer F-2</span><b>-19.8 °C</b><span class="pill ok">In range</span></div><div><span class="cust">Cold room 2</span><b id="t3">8.9 °C</b><span class="pill bad">Out of range</span></div></div><p class="cust" style="margin:8px 0 0">Out-of-range readings alert the on-call lead by text and email and are kept with the lots stored there.</p></div>
  <div class="panel"><h2>Service health</h2><table><tr><td>Uptime this month</td><td class="r"><b>99.98%</b> (target 99.9%)</td></tr><tr><td>Last backup / restore test</td><td class="r">Today 02:00 / Jan 2027 passed</td></tr><tr><td>Failed sign-ins (24 h)</td><td class="r">2</td></tr><tr><td>Patch status</td><td class="r"><span class="pill ok">Current</span></td></tr></table></div></div></div>`};
 let asnStep=0,asnRes=null;
@@ -154,8 +267,9 @@ V.asn=()=>{const st=["1. Receive file","2. Validate","3. Fix or reject","4. Put 
 V.inv=()=>{const q=(window._iq||'').toLowerCase();const L=LOTS.filter(l=>!q||(item(l.sku).name+' '+l.sku+' '+l.lot+' '+l.loc+' '+item(l.sku).ndc).toLowerCase().includes(q)).sort((a,b)=>a.sku.localeCompare(b.sku)||a.exp.localeCompare(b.exp));
  return `<h1>Inventory</h1><p class="lead">Every lot with its location, expiration and storage temperature. Lots ship first-expiring, first-out.</p>
  <div class="panel"><div class="row" style="margin-bottom:10px"><label class="sr" for="iq">Search inventory</label><input class="f" id="iq" placeholder="Search item, NDC, lot or location" value="${esc(window._iq||'')}" style="flex:1;min-width:220px"><button class="btn alt sm" id="cnt">Print master count sheet</button><button class="btn alt sm" data-csv="inv">Export Excel (CSV)</button></div>
- <table><thead><tr><th>Item</th><th>NDC</th><th>Lot</th><th>Expires</th><th>Location</th><th>Storage</th><th class="r">On hand</th><th class="r">Allocated</th></tr></thead><tbody>${L.map(l=>{const it=item(l.sku);return `<tr><td><b>${esc(it.name)}</b><div class="cust">${esc(l.sku)} · ${esc(it.uoi)}${it.doc?` · <a href="#" data-doc="${esc(it.doc)}">${esc(it.doc)}</a>`:''}</div></td><td>${esc(it.ndc||'n/a')}</td><td>${esc(l.lot)}</td><td>${l.exp} ${expPill(l.exp)}</td><td>${esc(l.loc)}</td><td>${esc(it.temp)}</td><td class="r"><b>${fmt(l.qty)}</b></td><td class="r">${fmt(Math.min(l.qty,allocated(l.sku)))}</td></tr>`}).join('')||'<tr><td colspan="8">No match.</td></tr>'}</tbody></table></div>`};
-let openPick=null,doc=null;
+ <table><thead><tr><th>Item</th><th>NDC</th><th>Lot</th><th>Expires</th><th>Location</th><th>Storage</th><th class="r">On hand</th><th class="r">Allocated</th></tr></thead><tbody>${L.map(l=>{const it=item(l.sku);return `<tr><td><b>${esc(it.name)}</b><div class="cust">${esc(l.sku)} · ${esc(it.uoi)}${it.doc?` · <a href="#" data-doc="${esc(it.doc)}" data-sku="${l.sku}">${esc(it.doc)}</a>`:''}</div></td><td>${esc(it.ndc||'n/a')}</td><td>${esc(l.lot)}</td><td>${l.exp} ${expPill(l.exp)}</td><td>${esc(l.loc)}</td><td>${esc(it.temp)}</td><td class="r"><b>${fmt(l.qty)}</b></td><td class="r">${fmt(Math.min(l.qty,allocated(l.sku)))}</td></tr>`}).join('')||'<tr><td colspan="8">No match.</td></tr>'}</tbody></table></div>${doc?`<div class="panel">${doc}</div>`:''}`};
+let openPick=null,doc=null;const drafts={};
+function showDoc(){render();$("#v-"+view+" .doc").scrollIntoView({block:"nearest"})}
 function fefo(sku,q){const out=[];let need=q;LOTS.filter(l=>l.sku===sku&&days(l.exp)>=0).sort((a,b)=>a.exp.localeCompare(b.exp)).forEach(l=>{if(need<=0)return;const t=Math.min(need,l.qty);if(t>0){out.push({lot:l.lot,loc:l.loc,exp:l.exp,q:t,picked:t});need-=t}});return{out,short:need}}
 V.orders=()=>{const o=openPick&&ORDERS.find(x=>x.id===openPick);
  return `<h1>Orders and picking</h1><p class="lead">Resource requests from local health departments and coalitions. Inventory comes off the books when the pick ticket is closed, not before.</p>
@@ -182,11 +296,11 @@ function pickDoc(o,kind){const rows=o.pick.map(p=>`<tr><td>${esc(p.sku)}</td><td
  return `<div class="doc"><h3>${kind==='pick'?'Pick list':'Packing slip / QC check sheet'}</h3><div class="meta"><span>${o.id} · Ship to: ${esc(o.to)}</span><span>Needed by ${o.need}</span></div><table><thead><tr><th>Item #</th><th>Description</th><th class="r">Requested</th><th class="r">Picked</th><th>Lot</th><th>Exp.</th><th>Location</th></tr></thead><tbody>${rows}</tbody></table>${kind==='slip'?'<p style="margin:10px 0 0">QC checked by: ________________ Date: ________</p>':''}<p class="cust noprint" style="margin:8px 0 0">Administrators choose the columns and layout; exports to PDF, Word and Excel.</p><div class="row noprint" style="margin-top:8px"><button class="btn sm alt" onclick="window.print()">Print / save as PDF</button></div></div>`}
 /* ---------- render + events ---------- */
 let view="dash";
-function show(v,focus=true){view=v;document.querySelectorAll('nav.side button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);render();if(focus){$("#main").focus({preventScroll:true});window.scrollTo(0,0)}history.replaceState(null,'','#'+v)}
-function render(){const el=$("#v-"+view);el.innerHTML=V[view]();if(view!=='dash')V.dash();bind(el)}
+function show(v,focus=true){if(v!==view)doc=null;view=v;$("nav.side").classList.remove("open");$("#mbtn").setAttribute("aria-expanded","false");document.querySelectorAll('nav.side button[data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);render();if(focus){$("#main").focus({preventScroll:true});window.scrollTo(0,0)}history.replaceState(null,'','#'+v)}
+function render(){const el=$("#v-"+view);el.innerHTML=V[view]();if(view!=='dash')V.dash();el.querySelectorAll('table').forEach(tb=>{const h=[...tb.querySelectorAll('thead th')].map(x=>x.textContent.trim());tb.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{if(h[i]&&!c.colSpan>1||h[i]&&c.colSpan===1)c.dataset.l=h[i]}))});bind(el)}
 function csv(rows,name){const b=new Blob([rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
 function bind(el){
- el.querySelectorAll('[data-restock]').forEach(b=>b.onclick=()=>toast(`Restock request drafted for ${item(b.dataset.restock).name}: ${item(b.dataset.restock).par*2-onHand(b.dataset.restock)} units to reach twice par. Sent to the logistics manager for approval.`));
+ el.querySelectorAll('[data-restock]').forEach(b=>b.onclick=()=>{const s=b.dataset.restock;drafts[s]=item(s).par*2-onHand(s);render();toast(`Restock draft created for ${item(s).name}: ${drafts[s]} units to reach twice par.`)});
  const la=$("#loadAsn");if(la)la.onclick=()=>{asnStep=2;render();toast('ASN-27-0315 received: 5 lines, 2 need attention before import.')};
  el.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fix,v=$("#fx"+i).value;if(!v){toast('Enter the expiration date from the case label.');return}asnRes[i].fix=v;asnStep=3;render()});
  el.querySelectorAll('[data-rej]').forEach(b=>b.onclick=()=>{asnRes[+b.dataset.rej].rej=true;asnStep=3;render();toast('Line rejected. It will be listed in the acknowledgment back to IMATS.')});
@@ -194,8 +308,8 @@ function bind(el){
  const ak=$("#ack");if(ak)ak.onclick=()=>{asnStep=5;render()};
  const iq=$("#iq");if(iq){iq.oninput=()=>{window._iq=iq.value;const p=iq.selectionStart;render();const n=$("#iq");n.focus();n.setSelectionRange(p,p)}}
  const rq=$("#rq");if(rq){rq.oninput=()=>{window._rq=rq.value;const p=rq.selectionStart;render();const n=$("#rq");n.focus();n.setSelectionRange(p,p)}}
- el.querySelectorAll('[data-doc]').forEach(a=>a.onclick=e=>{e.preventDefault();toast(`Opens "${a.dataset.doc}" linked to this item (stored in the document library).`)});
- const cn=$("#cnt");if(cn)cn.onclick=()=>toast('Master physical count sheet generated by location, with blank count columns (PDF, Word or Excel).');
+ el.querySelectorAll('[data-doc]').forEach(a=>a.onclick=e=>{e.preventDefault();const it=item(a.dataset.sku);doc=`<div class="doc"><h3>${esc(a.dataset.doc)}</h3><p>${esc(it.name)} (${esc(it.sku)})<br>Unit: ${esc(it.uoi)}<br>Storage: ${esc(it.temp)}${it.ndc?'<br>NDC: '+esc(it.ndc):''}</p><p class="cust">Sample document record. The live system opens the file kept with this item.</p></div>`;showDoc()});
+ const cn=$("#cnt");if(cn)cn.onclick=()=>{doc=`<div class="doc"><h3>Master physical count sheet</h3><table><thead><tr><th>Location</th><th>Item</th><th>Lot</th><th>Count</th></tr></thead><tbody>${[...LOTS].sort((a,b)=>a.loc.localeCompare(b.loc)).map(l=>`<tr><td>${esc(l.loc)}</td><td>${esc(item(l.sku).name)}</td><td>${esc(l.lot)}</td><td>______</td></tr>`).join('')}</tbody></table><div class="row noprint" style="margin-top:8px"><button class="btn sm alt" onclick="window.print()">Print / save as PDF</button></div></div>`;showDoc()};
  el.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>{if(b.dataset.csv==='inv')csv([["SKU","Item","NDC","Lot","Expiration","Location","On hand","Unit"],...LOTS.map(l=>[l.sku,item(l.sku).name,item(l.sku).ndc,l.lot,l.exp,l.loc,l.qty,item(l.sku).uoi])],'inventory.csv');else csv([["#","Time","Type","Reference","SKU","Lot","Qty","Location","By"],...REG.map(r=>[r.id,r.ts,r.type,r.ref,r.sku,r.lot,r.qty,r.loc,r.by])],'transaction-register.csv');toast('Exported. Opens in Excel.')});
  el.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{const o=ORDERS.find(x=>x.id===b.dataset.pick);o.pick=[];let short=[];o.lines.forEach(l=>{const f=fefo(l.sku,l.q);f.out.forEach(p=>o.pick.push({sku:l.sku,...p}));if(f.short>0)short.push(`${f.short} ${item(l.sku).name}`)});o.status="Picking";openPick=o.id;doc=null;render();toast(short.length?`Pick ticket created. Short: ${short.join(', ')}; backorder suggested.`:'Pick ticket created with first-expiring lots. Stock is reserved, not yet removed.')});
  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openPick=b.dataset.open;doc=null;render()});
@@ -207,9 +321,26 @@ function bind(el){
  const sr=$("#submitReq");if(sr)sr.onclick=()=>{const lines=Object.entries(cart).filter(([s,q])=>q>0).map(([sku,q])=>({sku,q}));if(!lines.length){toast('Enter a quantity for at least one item.');return}const id="RR-"+(1044+ORDERS.length-3);ORDERS.unshift({id,to:"Hamilton County Health Dept.",need:$("#need").value,status:"Requested",lines});cart={};render();toast(`${id} submitted. The warehouse sees it now in Orders and picking; you get email updates as it ships.`)};
 }
 function labelDoc(o){return `<h2>Shipping label</h2><div class="label" role="img" aria-label="Shipping label for ${o.id} to ${esc(o.to)}"><span><b>FROM</b><br>IDOH Logistics Warehouse<br>Indianapolis, IN</span><span><b>${o.id}</b></span><span><b>TO</b><br>${esc(o.to)}</span><span>${o.lines.length} line(s)</span><div class="bars" aria-hidden="true">║▌│║█║▌║│█│║▌║█│║▌│║█</div><span>Tracking: ${esc(o.track||'')}</span></div><p class="cust">Prints to the warehouse label printer; the bill of lading and packing slip print with it.</p>`}
-document.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$("#role").onchange=()=>{const r=$("#role").value;if(r==='lhd'){show('portal');toast('Partner users only see the ordering page and their own requests.')}else toast(`Role switched: ${roleName()}.`);document.querySelectorAll('nav.side button').forEach(b=>b.hidden=r==='lhd'&&b.dataset.v!=='portal')};
-const h=location.hash.slice(1);show(V[h]?h:'dash',false);
+document.querySelectorAll('nav.side button[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+$("#role").onchange=()=>{const r=$("#role").value;if(r==='lhd'){show('portal');toast('Partner users only see the ordering page and their own requests.')}else toast(`Role switched: ${roleName()}.`);document.querySelectorAll('nav.side button[data-v]').forEach(b=>b.hidden=r==='lhd'&&b.dataset.v!=='portal')};
+const hadHash=location.hash.length>1;const h=location.hash.slice(1);show(V[h]?h:'dash',false);
+/* ---------- guided opening: one lot, problem to fix ---------- */
+$("#mbtn").onclick=()=>{const o=$("nav.side").classList.toggle('open');$("#mbtn").setAttribute('aria-expanded',o)};
+const boxes=(n,cls)=>`<div class="ctns" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i class="${cls(i)}" style="animation-delay:${i*25}ms"></i>`).join('')}</div>`;
+const STEPS=[
+ ["The buyer: Indiana Department of Health","The Indiana Department of Health keeps emergency medical supplies in a warehouse.",()=>`<div style="font-size:72px" aria-hidden="true">🏥 📦</div>`],
+ ["The problem: stock expires","One lot of naloxone, the overdose reversal drug, expires in 25 days. If it sits, it is wasted.",()=>`<div class="big">36 cartons</div>${boxes(36,()=>'exp')}<div>Lot NX2291, expires ${D(25)}</div>`],
+ ["A request arrives","A health coalition asks for 24 cartons, needed tomorrow.",()=>`<div class="card2"><b>Request RR-1043</b>District 6 Healthcare Coalition<br>Naloxone nasal spray: 24 cartons<br><span class="pill info">Needed by ${D(1)}</span></div>`],
+ ["Our software picks the oldest stock","Our software writes the pick ticket from the lot that expires first, not the newer one.",()=>`<div class="card2"><b>Pick NX2291 first ✓</b>24 cartons from shelf C-02-01<br><span class="pill warn">Expires ${D(25)}</span></div><div class="card2" style="opacity:.55">Lot NX2477 stays on the shelf<br><span class="pill ok">Expires ${D(300)}</span></div>`],
+ ["Staff confirm, the record updates","Staff close the ticket. The stock comes off the books and the record shows who did it.",()=>`${boxes(36,i=>i<24?'go':'exp')}<div class="card2"><b>Pick ticket closed</b>Lot NX2291: −24 cartons<br>Warehouse lead, IDOH</div>`],
+ ["The result","24 cartons ship before they expire. The other 12 stay flagged so they go out next.",()=>`<div class="big" style="color:#4cc38a">24 shipped</div>${boxes(36,i=>i<24?'go':'exp')}<div><span class="pill warn">12 still flagged</span></div>`]];
+let nav=null;const dlg=$("#story");
+function play(i){const s=STEPS[i];$("#stage").innerHTML=`<h2>${s[0]}</h2>${s[2]()}`;$("#cap").textContent=s[1];nav.at(i);clearTimeout(play.t);play.t=setTimeout(()=>nav&&nav.done(),1400)}
+function closeStory(){if(nav){nav.destroy();nav=null}clearTimeout(play.t);if(dlg.open)dlg.close()}
+function openStory(){closeStory();dlg.showModal();nav=StepNav({mount:$("#navrow"),count:STEPS.length,go:play,finish:()=>{closeStory();show('orders')},skip:closeStory,text:i=>STEPS[i][1],lastLabel:'Open the app'});play(0);nav.el.querySelector('.sn-nx').focus()}
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeStory()});
+$("#stskip").onclick=closeStory;$("#replay").onclick=openStory;
+if(!hadHash)openStory();
 </script>
 </body>
 </html>
