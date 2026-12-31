@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Interopérabilité SI européens – démonstrateur Kalimba</title>
+<style>
+:root{--ink:#14213d;--ink2:#3d4a66;--mut:#6b7590;--line:#dfe3ec;--bg:#f4f6fa;--card:#fff;--pri:#1f4e9c;--pri2:#e8eefb;--ok:#137a4b;--okb:#e3f5ec;--warn:#9a5b00;--warnb:#fff3df;--bad:#b3261e;--badb:#fde8e6;--r:10px}
+*{box-sizing:border-box}html,body{margin:0}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#0f2a5c,#1f4e9c 70%,#2c64c2);color:#fff;padding:18px 24px 0}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:1220px;margin:0 auto}
+.logo{width:40px;height:40px;border-radius:10px;background:#fff;color:#1f4e9c;display:grid;place-items:center;font-weight:800;font-size:20px}
+h1{font-size:20px;margin:0}.sub{opacity:.85;font-size:13px}
+.badge{margin-left:auto;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 10px;border-radius:99px;font-size:12px}
+nav{max-width:1220px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto}
+nav button{background:transparent;color:#dce6fb;border:0;padding:11px 16px;font:600 14px system-ui;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+main{max-width:1220px;margin:0 auto;padding:20px 24px 40px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:16px;display:flex;gap:14px;align-items:flex-start}
+.intro b{color:var(--pri)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1.6fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}main{padding:14px 12px 30px}header{padding:14px 12px 0}.badge{margin-left:0}}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0;overflow-x:auto}
+.card h2{font-size:16px;margin:0 0 10px}.card h3{font-size:14px;margin:14px 0 6px;color:var(--ink2)}
+label{font-size:13px;color:var(--ink2);font-weight:600;display:block;margin:8px 0 4px}
+select,input,textarea{font:inherit;border:1px solid #c6ccda;border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);width:100%}
+input[type=number]{width:70px;text-align:right}
+textarea{font:12.5px/1.4 ui-monospace,Consolas,monospace;min-height:120px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}
+.btn.sec{background:#fff;color:var(--pri);border:1px solid #b9c7e6}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);background:#fafbfd}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.n{white-space:nowrap}
+tr.err td{background:var(--badb)}
+.ph{display:none;font-size:11px;color:var(--mut)}.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.p-ok{background:var(--okb);color:var(--ok)}.p-warn{background:var(--warnb);color:var(--warn)}.p-bad{background:var(--badb);color:var(--bad)}.p-info{background:var(--pri2);color:var(--pri)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}.kpi .v{font-size:24px;font-weight:800}.kpi .l{font-size:12.5px;color:var(--mut)}
+.msg{padding:8px 10px;border-radius:8px;font-size:13px;margin-top:8px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.steps span{font-size:12px;padding:4px 10px;border-radius:99px;background:#eef1f6;color:var(--mut);font-weight:600}
+.steps span.on{background:var(--pri);color:#fff}.steps span.done{background:var(--okb);color:var(--ok)}
+pre{background:#0f1b33;color:#d7e3ff;border-radius:8px;padding:12px;font-size:12px;overflow:auto;max-height:300px;margin:0}
+.bar{height:10px;background:#eef1f6;border-radius:99px;overflow:hidden;position:relative}.bar i{display:block;height:100%;border-radius:99px}
+.bar b{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
+.small{font-size:12.5px;color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px}.cal div{font-size:12.5px;text-align:center;padding:14px 0;border-radius:6px;background:#eef1f6;color:var(--mut)}
+.cal div span{display:block;font-size:11px}.cal div small{display:block;font-size:10px;line-height:1.2;min-height:24px;padding:0 3px}.cal div.vg{background:var(--warnb);color:var(--warn)}.cal div.fz{background:var(--badb);color:var(--bad);font-weight:700}.cal div.rel{background:var(--okb);color:var(--ok);font-weight:700}
+.clock{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+footer{max-width:1220px;margin:0 auto;padding:0 24px 30px;color:var(--mut);font-size:12.5px}
+[hidden]{display:none!important}
+@media(max-width:700px){.hm{display:none}#effTab .small{display:none}input[type=number]{width:40px;padding:6px 2px;font-size:13px}.hm2{display:none}.ph{display:block!important}.lg{display:none}#anoTab .btn{padding:6px 8px;font-size:12px}#effTab th{font-size:9.5px}.card{padding:12px 10px}th{font-size:10.5px;letter-spacing:0}td,th{padding:6px 4px}.clock{flex:1 1 100%!important}.row>.btn{flex:1 1 100%!important}h1{font-size:17px}nav button{padding:10px 10px;font-size:13px}}
+#tour{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));background:#0f2a5c;color:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px 16px;z-index:50}
+#tour .tt{font-weight:800;font-size:15px;margin-bottom:4px}#tour p{margin:0 0 10px;font-size:14px;line-height:1.45}
+#tour .tb{display:flex;gap:8px;align-items:center}#tour .tb .sp{flex:1;font-size:12px;opacity:.8}
+#tour button{border:0;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer}#tour .nx{background:#f5b400;color:#14213d}#tour .bk,#tour .sk{background:rgba(255,255,255,.14);color:#fff}
+.hl{outline:4px solid #f5b400!important;outline-offset:4px;border-radius:8px;transition:outline-color .3s}
+body.touring main{padding-bottom:190px}
+.tot{font-size:26px;font-weight:800;color:var(--pri)}
+.sr{position:absolute;left:-9999px}
+.ph{display:none}@media(max-width:900px){.ph{display:inline}#anoTab .hm2{display:none}}@media(max-width:700px){nav[role=tablist]{flex-wrap:wrap}}.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rec{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:13.5px}.rec b{display:block}.diff{background:var(--warnb);border-radius:4px;padding:0 3px}.log{font-size:12.5px;max-height:180px;overflow:auto;padding-left:18px}@media(max-width:700px){.vs{grid-template-columns:1fr}}header h1{overflow-wrap:anywhere}table{max-width:100%}td,th{overflow-wrap:break-word}@media(max-width:700px){#anoTab th,#anoTab td{padding:5px 3px;font-size:12px}#anoTab .pill{padding:2px 5px;font-size:11px}#anoTab button{padding:5px 6px;font-size:12px}}</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="logo" aria-hidden="true">K</div>
+  <div><h1>Interopérabilité SI européens · démonstrateur</h1><div class="sub">Proposition de Kalimba au ministère de l’Intérieur (BAN) – consultation AOO SIE – maquette sur données fictives</div></div>
+  <button class="btn sec" id="tourAgain" style="flex:0 0 auto">▶ Visite guidée</button>
+  <span class="badge">Données fictives · rien n’est envoyé</span>
+ </div>
+ <nav role="tablist" aria-label="Sections du démonstrateur">
+  <button role="tab" id="t-mid" aria-controls="v-mid" aria-selected="true">1 · Liens MID</button>
+  <button role="tab" id="t-sej" aria-controls="v-sej" aria-selected="false">2 · Durée de séjour (CDSIE)</button>
+  <button role="tab" id="t-tma" aria-controls="v-tma" aria-selected="false">3 · Maintenance et délais</button>
+  <button role="tab" id="t-uo" aria-controls="v-uo" aria-selected="false">4 · Commande en UO</button>
+ </nav>
+</header>
+<main>
+<div class="card" id="story" style="margin-bottom:16px;border-left:5px solid var(--pri)">
+ <div class="row" style="align-items:center"><h2 style="font-size:18px;margin:0">En 2 minutes : ce que Kalimba apporte à l’interopérabilité européenne</h2><button class="btn" id="tourBtn" style="flex:0 0 auto">▶ Visite guidée (1 min)</button></div>
+ <p style="margin:0 0 8px">Les services des forces de sécurité intérieure doivent alimenter et interroger les systèmes européens. Les calendriers européens bougent, les applications sont liées entre elles, et une évolution du socle touche tout le monde à la fois. Kalimba propose de les construire et de les maintenir d’un seul tenant :</p>
+ <div class="grid g2">
+  <button class="btn sec" data-go="t-mid" style="text-align:left;padding:12px"><b>1. Liens MID : décider sans erreur</b><br><span class="small">Lien jaune, proposition, double validation, journal.</span></button>
+  <button class="btn sec" data-go="t-sej" style="text-align:left;padding:12px"><b>2. Séjour : la règle 90/180</b><br><span class="small">Durée restante calculée, jour par jour, et expliquée.</span></button>
+  <button class="btn sec" data-go="t-tma" style="text-align:left;padding:12px"><b>3. Les délais du CCTP tenus</b><br><span class="small">Échéances en jours ouvrés français, retards visibles.</span></button>
+  <button class="btn sec" data-go="t-uo" style="text-align:left;padding:12px"><b>4. Un prix lisible</b><br><span class="small">Chaque commande chiffrée avec notre annexe financière.</span></button>
+ </div>
+</div>
+
+<section id="v-mid" role="tabpanel" aria-labelledby="t-mid">
+ <div class="intro"><div><b>Détecteur d’identités multiples.</b> Quand la biométrie et les données d’identité ne concordent pas, un « lien jaune » doit être vérifié manuellement. Un agent propose une couleur avec son motif, un second valide. Vert : deux personnes différentes. Blanc : identités multiples justifiées. Rouge : identité multiple illicite. Aucune biométrie n’est affichée ici.</div></div>
+ <div class="grid g2">
+  <div class="card">
+   <div class="row"><div><label for="dos">Lien à vérifier</label><select id="dos"></select></div></div>
+   <div class="steps" id="wf" aria-label="Étapes"></div>
+   <div class="vs" id="recs"></div>
+   <p class="small" id="bio"></p>
+   <div class="row">
+    <div><label for="col">Qualification proposée</label><select id="col"><option value="">Choisir…</option><option>Vert</option><option>Blanc</option><option>Rouge</option></select></div>
+    <div style="flex:2"><label for="mot">Motif (obligatoire)</label><input id="mot" placeholder="Ex. : changement de nom, justificatif vu"></div>
+   </div>
+   <div class="row" style="margin-top:8px">
+    <button class="btn" id="bProp">Proposer (agent 1)</button>
+    <button class="btn ok" id="bVal">Valider (agent 2)</button>
+    <button class="btn sec" id="bRej">Renvoyer</button>
+    <button class="btn sec" id="bRz" style="flex:0 0 auto">Recommencer</button>
+   </div>
+   <div id="midMsg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="card"><h2>Journal de traçabilité</h2><p class="small" style="margin-top:0">Qui a fait quoi, quand, avec quel motif. Rien ne s’efface.</p><ol class="log" id="log"></ol></div>
+ </div>
+</section>
+
+<section id="v-sej" role="tabpanel" aria-labelledby="t-sej" hidden>
+ <div class="intro"><div><b>Court séjour Schengen.</b> Au plus 90 jours sur toute période de 180 jours ; le jour d’entrée et le jour de sortie comptent. Saisissez les passages d’un voyageur fictif et la date du contrôle : le calcul se refait et montre quels séjours comptent.</div></div>
+ <div class="grid g2">
+  <div class="card">
+   <label for="stays">Séjours (entrée ; sortie, un par ligne ; sortie vide = encore sur le territoire)</label>
+   <textarea id="stays" spellcheck="false" style="min-height:110px"></textarea>
+   <div class="row" style="margin-top:8px"><div><label for="ctl">Date du contrôle</label><input type="date" id="ctl" value="2027-05-12"></div><button class="btn" id="bCalc">Calculer</button><button class="btn sec" id="bOver">Exemple en dépassement</button></div>
+   <div id="sMsg" role="status" aria-live="polite"></div>
+  </div>
+  <div class="card"><div class="grid g2" id="sk"></div><table aria-label="Séjours pris en compte" style="margin-top:10px"><thead><tr><th>Entrée</th><th>Sortie</th><th class="n">Jours comptés</th></tr></thead><tbody id="stb"></tbody></table><p class="small">Calcul de démonstration ; dans l’application, les passages viennent du système d’entrée/sortie (EES) et les exceptions au régime court séjour sont traitées selon les spécifications.</p></div>
+ </div>
+</section>
+
+<section id="v-tma" role="tabpanel" aria-labelledby="t-tma" hidden>
+ <div class="intro"><div><b>Délais du CCTP, en jours ouvrés.</b> Bloquante : diagnostic 1 jour, contournement 2, correction 4. Majeure : 2, 5 et 10. Mineure : diagnostic 20 jours, correction en version suivante (1 an au plus). Avancez l’horloge.</div></div>
+ <div class="grid g4" id="kpis"></div>
+ <div class="card" style="margin-top:16px">
+  <div class="row" style="align-items:center"><h2 style="margin:0">Anomalies</h2>
+   <div class="clock" style="flex:0 0 auto"><span class="small">Aujourd’hui (simulé) :</span> <b id="today"></b><button class="btn sec" id="cm" aria-label="Reculer d’un jour">−1 j</button><button class="btn sec" id="cp" aria-label="Avancer d’un jour">+1 j</button></div></div>
+  <table id="anoTab" aria-label="Anomalies" style="margin-top:8px"><thead><tr><th>N°</th><th>Titre</th><th>Gravité</th><th class="hm">Application</th><th class="hm2">Échéance de correction</th><th>Reste</th><th></th></tr></thead><tbody></tbody></table>
+  <h3>Déclarer une anomalie</h3>
+  <div class="row">
+   <div style="flex:2"><label for="aT">Titre</label><input id="aT" placeholder="Ex. : recherche ESP sans réponse"></div>
+   <div><label for="aG">Gravité</label><select id="aG"><option>Bloquante</option><option selected>Majeure</option><option>Mineure</option></select></div>
+   <div><label for="aE">Application</label><select id="aE"><option>SI PAC</option><option>CDSIE</option><option>LSE</option><option>Liens MID</option></select></div>
+   <button class="btn" id="aAdd" style="flex:0 0 auto">Déclarer</button>
+  </div>
+  <div id="aMsg" role="status" aria-live="polite"></div>
+ </div>
+</section>
+
+<section id="v-uo" role="tabpanel" aria-labelledby="t-uo" hidden>
+ <div class="intro"><div><b>Prix de notre annexe financière, en € HT.</b> Composez un bon de commande : chaque ligne reprend une unité d’œuvre et son niveau de complexité.</div></div>
+ <div class="grid g2">
+  <div class="card">
+   <div class="row"><div style="flex:2"><label for="uo">Unité d’œuvre</label><select id="uo"></select></div><div><label for="lvl">Niveau</label><select id="lvl"></select></div><div style="flex:0 0 auto"><label for="qty">Quantité</label><input id="qty" type="number" min="1" max="99" value="1"></div><button class="btn" id="uAdd" style="flex:0 0 auto">Ajouter</button></div>
+   <div id="uMsg" role="status" aria-live="polite"></div>
+   <table id="cmd" style="margin-top:12px" aria-label="Lignes de commande"><thead><tr><th>Unité d’œuvre</th><th>Niveau</th><th class="n">Qté</th><th class="n">Total HT</th><th></th></tr></thead><tbody></tbody></table>
+   <div class="row" style="margin-top:12px;align-items:center"><div><span class="small">Total de la commande</span><div class="tot" id="tot">0 €</div></div><button class="btn sec" id="uEx" style="flex:0 0 auto">Exemple : écran de vérification</button><button class="btn sec" id="uClr" style="flex:0 0 auto">Vider</button></div>
+  </div>
+  <div class="card"><h2>Sur 4 ans</h2><p>Simulation financière de la consultation, avec nos prix :</p><div class="tot" id="sim"></div><p class="small">Quantités de l’annexe VII du règlement, sans valeur contractuelle.</p></div>
+ </div>
+</section>
+</main>
+<div id="tour" role="dialog" aria-modal="false" aria-labelledby="tourT" hidden><div class="tt" id="tourT"></div><p id="tourP"></p><div class="tb"><span class="sp" id="tourN"></span><button class="sk" id="tourSk">Passer</button><button class="bk" id="tourBk">Précédent</button><button class="nx" id="tourNx">Suivant</button></div></div>
+<footer>Démonstrateur réalisé par Kalimba pour la consultation « interopérabilité des systèmes d’information européens ». Personnes, anomalies et passages entièrement fictifs.</footer>
+
+<script>
+const $=s=>document.querySelector(s), eur=n=>n.toLocaleString("fr-FR",{maximumFractionDigits:2})+" €";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function msg(el,t,cls){el.innerHTML=`<div class="msg ${cls}">${t}</div>`}
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(t){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#'+b.getAttribute('aria-controls')).hidden=!on});history.replaceState(null,'','#'+t.id.slice(2))}
+tabs.forEach((b,i)=>{b.tabIndex=i?-1:0;b.onclick=()=>pick(b);b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();pick(n)}}});
+function pick(t){$('#story').hidden=true;show(t);window.scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.go);show(t);$('#story').hidden=true;t.focus();window.scrollTo(0,0)});
+const h0=location.hash.slice(1);if(h0)$('#story').hidden=true;
+
+/* 1. Liens MID */
+const DOS=[
+ {id:"LIEN-0417",bio:"Empreintes : concordance entre les deux dossiers (résultat fictif du service biométrique).",a:{src:"EES",nom:"MARTINEAU",prenom:"Ilona",naissance:"14/03/1991",nat:"Pays A",doc:"X1234567"},b:{src:"VIS",nom:"DELCOURT",prenom:"Ilona",naissance:"14/03/1991",nat:"Pays A",doc:"Y7654321"}},
+ {id:"LIEN-0418",bio:"Empreintes : aucune concordance, données d’identité très proches.",a:{src:"ETIAS",nom:"SOREL",prenom:"Marek",naissance:"02/11/1984",nat:"Pays B",doc:"P0001122"},b:{src:"EES",nom:"SOREL",prenom:"Marek",naissance:"02/11/1984",nat:"Pays C",doc:"R9988776"}},
+ {id:"LIEN-0419",bio:"Empreintes : concordance, dates de naissance différentes.",a:{src:"Eurodac",nom:"VASSELIN",prenom:"Noor",naissance:"21/07/1998",nat:"Pays D",doc:"—"},b:{src:"VIS",nom:"VASSELIN",prenom:"Noor",naissance:"21/07/1993",nat:"Pays D",doc:"K5550101"}}];
+DOS.forEach(d=>$('#dos').add(new Option(d.id+" · "+d.a.src+" / "+d.b.src,d.id)));
+const LBL={src:"Source",nom:"Nom",prenom:"Prénom",naissance:"Naissance",nat:"Nationalité",doc:"Document"};
+const ST={};let LOG=[];const cur=()=>DOS.find(d=>d.id===$('#dos').value);
+const st=()=>ST[cur().id]||(ST[cur().id]={s:0,col:"",mot:""});
+function add(t){LOG.push(`${new Date().toLocaleTimeString("fr-FR")} · ${cur().id} · ${t}`)}
+function renderMid(){const d=cur(),x=st();
+ $('#recs').innerHTML=[d.a,d.b].map((r,i)=>{const o=i?d.a:d.b;return `<div class="rec"><b>Dossier ${i+1}</b>`+Object.keys(LBL).map(k=>`${LBL[k]} : <span class="${k!=='src'&&r[k]!==o[k]?'diff':''}">${esc(r[k])}</span><br>`).join("")+`</div>`}).join("");
+ $('#bio').textContent=d.bio+" Les écarts sont surlignés.";
+ $('#wf').innerHTML=["Lien jaune","Proposé","Validé"].map((s,i)=>`<span class="${i<x.s?'done':i===x.s?'on':''}">${i+1}. ${s}${i===2&&x.s===2?' : '+x.col:''}</span>`).join("");
+ $('#col').value=x.col;$('#mot').value=x.mot;$('#col').disabled=$('#mot').disabled=x.s>0;
+ $('#bProp').disabled=x.s!==0;$('#bVal').disabled=$('#bRej').disabled=x.s!==1;
+ $('#log').innerHTML=LOG.length?LOG.map(l=>`<li>${esc(l)}</li>`).join(""):"<li>Aucune action pour l’instant.</li>"}
+$('#bProp').onclick=()=>{const c=$('#col').value,m=$('#mot').value.trim();if(!c||m.length<8){msg($('#midMsg'),"Choisissez une couleur et écrivez un motif d’au moins 8 caractères.","p-bad");return}Object.assign(st(),{s:1,col:c,mot:m});add(`Agent 1 propose « ${c} » : ${m}`);renderMid();msg($('#midMsg'),"Proposition enregistrée. Elle attend un second agent.","p-info")};
+$('#bVal').onclick=()=>{const x=st();x.s=2;add(`Agent 2 valide « ${x.col} »`);renderMid();msg($('#midMsg'),`Lien qualifié « ${x.col} ». Dans l’application, la décision est transmise au détecteur central.`,"p-ok")};
+$('#bRej').onclick=()=>{add("Agent 2 renvoie pour complément");Object.assign(st(),{s:0});renderMid();msg($('#midMsg'),"Renvoyé à l’agent 1.","p-warn")};
+$('#bRz').onclick=()=>{ST[cur().id]={s:0,col:"",mot:""};add("Démonstration réinitialisée");renderMid();$('#midMsg').innerHTML=""};
+$('#dos').onchange=()=>{$('#midMsg').innerHTML="";renderMid()};renderMid();
+
+/* 2. 90/180 */
+const DAY=864e5,iso=d=>new Date(d).toISOString().slice(0,10),fr=t=>new Date(t).toLocaleDateString("fr-FR",{timeZone:"UTC"});
+const EX="2026-12-20 ; 2027-01-18\n2027-02-03 ; 2027-02-24\n2027-04-28 ; ";
+function calc(){const c=Date.parse($('#ctl').value);const out=$('#stb');out.innerHTML="";$('#sk').innerHTML="";
+ if(isNaN(c)){msg($('#sMsg'),"Date de contrôle invalide.","p-bad");return}
+ const rows=[];const lines=$('#stays').value.split("\n").map(s=>s.trim()).filter(Boolean);
+ for(const [i,l] of lines.entries()){const m=l.match(/^(\d{4}-\d\d-\d\d)\s*;\s*(\d{4}-\d\d-\d\d)?$/);const a=m&&Date.parse(m[1]),b=m&&(m[2]?Date.parse(m[2]):c);
+  if(!m||isNaN(a)||isNaN(b)||iso(a)!==m[1]||(m[2]&&iso(b)!==m[2])){msg($('#sMsg'),`Ligne ${i+1} illisible. Format : AAAA-MM-JJ ; AAAA-MM-JJ`,"p-bad");return}
+  if(m[2]&&b<a){msg($('#sMsg'),`Ligne ${i+1} : sortie avant l’entrée.`,"p-bad");return}
+  rows.push({a,b,open:!m[2]})}
+ const from=c-179*DAY,set=new Set();
+ rows.forEach(r=>{let n=0;for(let t=Math.max(r.a,from);t<=Math.min(r.b,c);t+=DAY){if(!set.has(t)){set.add(t);n++}}
+  out.insertAdjacentHTML('beforeend',`<tr><td>${fr(r.a)}</td><td>${r.open?"en cours":fr(r.b)}</td><td class="n">${n}</td></tr>`)});
+ const used=set.size,left=90-used;
+ $('#sk').innerHTML=`<div class="kpi"><div class="v">${used} j</div><div class="l">utilisés depuis le ${fr(from)}</div></div><div class="kpi"><div class="v" style="color:${left<0?'var(--bad)':'var(--ok)'}">${left<0?'+'+(-left):left} j</div><div class="l">${left<0?'de dépassement':'restants'}</div></div>`;
+ msg($('#sMsg'),left<0?`Dépassement de ${-left} jour(s) à la date du contrôle.`:`Séjour régulier à la date du contrôle : ${left} jour(s) restants sur 90.`,left<0?"p-bad":"p-ok")}
+$('#stays').value=EX;$('#bCalc').onclick=calc;$('#ctl').onchange=calc;
+$('#bOver').onclick=()=>{$('#stays').value="2027-01-02 ; 2027-02-28\n2027-03-20 ; ";$('#ctl').value="2027-05-12";calc()};calc();
+
+/* 3. TMA */
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return Date.UTC(y,mo-1,da)}
+const HC={};function hol(y){if(HC[y])return HC[y];const e=easter(y);return HC[y]=new Set([`${y}-01-01`,`${y}-05-01`,`${y}-05-08`,`${y}-07-14`,`${y}-08-15`,`${y}-11-01`,`${y}-11-11`,`${y}-12-25`,iso(e+DAY),iso(e+39*DAY),iso(e+50*DAY)])}
+const work=t=>{const w=new Date(t).getUTCDay();return w&&w!==6&&!hol(new Date(t).getUTCFullYear()).has(iso(t))};
+function plus(t,n){let c=0;while(c<n){t+=DAY;if(work(t))c++}return t}
+function left(a,b){if(a===b)return 0;const s=a<b?1:-1;let c=0;while(a!==b){a+=s*DAY;if(work(a))c+=s}return c}
+const FIX={Bloquante:4,Majeure:10};
+let today=Date.parse("2027-05-12");
+let anos=[{id:"ANO-101",t:"SI PAC : droits non appliqués à la validation d’une demande",g:"Majeure",e:"SI PAC",d:"2027-04-28"},
+{id:"ANO-102",t:"CDSIE : durée restante fausse d’un jour après un changement d’heure",g:"Bloquante",e:"CDSIE",d:"2027-05-10"},
+{id:"ANO-103",t:"Liens MID : tri de la file incorrect",g:"Mineure",e:"Liens MID",d:"2027-05-03"},
+{id:"ANO-104",t:"LSE : message d’erreur peu explicite à l’envoi d’un signalement",g:"Majeure",e:"LSE",d:"2027-05-11"}];
+const DQ={Bloquante:[1,2],Majeure:[2,5],Mineure:[20]};
+const early=a=>{const t=Date.parse(a.d),q=DQ[a.g];return `Diagnostic ${fr(plus(t,q[0]))}`+(q[1]?` · Contournement ${fr(plus(t,q[1]))}`:"")};
+const dlOf=a=>a.g==="Mineure"?Date.UTC(new Date(Date.parse(a.d)).getUTCFullYear()+1,new Date(Date.parse(a.d)).getUTCMonth(),new Date(Date.parse(a.d)).getUTCDate()):plus(Date.parse(a.d),FIX[a.g]);
+function renderTma(){$('#today').textContent=new Date(today).toLocaleDateString("fr-FR",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const tb=$('#anoTab tbody');tb.innerHTML="";let late=0,open=0,done=0,ok=0;
+ anos.forEach((a,i)=>{const dl=dlOf(a),n=left(today,dl);if(a.l){done++;if(a.l<=dl)ok++}else{open++;if(n<0)late++}
+  const p=a.l?`<span class="pill ${a.l<=dl?'p-ok':'p-bad'}">livrée le ${fr(a.l)}</span>`:a.g==="Mineure"?`<span class="pill p-info">version suivante</span>`:n<0?`<span class="pill p-bad">${-n} j de retard</span>`:n===0?`<span class="pill p-warn">aujourd’hui</span>`:`<span class="pill ${n<=1?'p-warn':'p-info'}">${n} j ouvré${n>1?'s':''}</span>`;
+  tb.insertAdjacentHTML('beforeend',`<tr><td>${a.id}</td><td>${esc(a.t)}<div class="small">${early(a)}<span class="ph"> · Correction ${a.g==="Mineure"?"au plus tard ":""}${fr(dlOf(a))}</span></div></td><td><span class="pill ${a.g==='Bloquante'?'p-bad':a.g==='Majeure'?'p-warn':'p-info'}">${a.g}</span></td><td class="hm">${a.e}</td><td class="hm2">${fr(dl)}</td><td>${p}</td><td>${a.l?"":`<button class="btn sec" data-i="${i}" aria-label="Marquer ${a.id} livrée">Livrer</button>`}</td></tr>`)});
+ tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{anos[+b.dataset.i].l=today;renderTma()});
+ $('#kpis').innerHTML=[[open,"anomalies ouvertes"],[late,"hors délai",late?'var(--bad)':'var(--ok)'],[done?Math.round(ok/done*100)+" %":"–","livrées dans le délai"],["4 / 10 j","correction bloquante / majeure"]].map(([v,l,c])=>`<div class="kpi"><div class="v" style="color:${c||'var(--ink)'}">${v}</div><div class="l">${l}</div></div>`).join("")}
+$('#cm').onclick=()=>{today-=DAY;renderTma()};$('#cp').onclick=()=>{today+=DAY;renderTma()};
+$('#aAdd').onclick=()=>{const t=$('#aT').value.trim();if(!t){msg($('#aMsg'),"Indiquez un titre.","p-bad");$('#aT').focus();return}const a={id:"ANO-"+(101+anos.length),t,g:$('#aG').value,e:$('#aE').value,d:iso(today)};anos.unshift(a);$('#aT').value="";msg($('#aMsg'),`${a.id} enregistrée. ${early(a)}. Correction au plus tard le ${fr(dlOf(a))}.`,"p-info");renderTma()};
+renderTma();
+
+/* 4. UO */
+const UO=[["Cadrage", "Simple", 2460], ["Cadrage", "Moyenne", 4228], ["Cadrage", "Complexe", 8520], ["Conception", "Simple", 1288], ["Conception", "Moyenne", 2700], ["Conception", "Complexe", 4160], ["Développement – Tres petite adaptation", "Unitaire", 180], ["Développement – Creation de composant pour une IHM (interface homme-machine)", "Simple", 360], ["Développement – Creation de composant pour une IHM (interface homme-machine)", "Moyenne", 1160], ["Développement – Creation de composant pour une IHM (interface homme-machine)", "Complexe", 2080], ["Développement – Modification de composant pour une IHM (interface homme-machine)", "Simple", 252], ["Développement – Modification de composant pour une IHM (interface homme-machine)", "Moyenne", 768], ["Développement – Modification de composant pour une IHM (interface homme-machine)", "Complexe", 1372], ["Développement – Création de composant pour un traitement métier", "Simple", 360], ["Développement – Création de composant pour un traitement métier", "Moyenne", 1160], ["Développement – Création de composant pour un traitement métier", "Complexe", 2080], ["Développement – Modification  de composant pour un traitement métier", "Simple", 252], ["Développement – Modification  de composant pour un traitement métier", "Moyenne", 768], ["Développement – Modification  de composant pour un traitement métier", "Complexe", 1372], ["Développement – Création  de composant pour une interface externe", "Simple", 360], ["Développement – Création  de composant pour une interface externe", "Moyenne", 1160], ["Développement – Création  de composant pour une interface externe", "Complexe", 2080], ["Développement – Modification de composant pour une interface externe", "Simple", 252], ["Développement – Modification de composant pour une interface externe", "Moyenne", 768], ["Développement – Modification de composant pour une interface externe", "Complexe", 1372], ["Développement – Création de composant pour un élément de gestion des données", "Simple", 360], ["Développement – Création de composant pour un élément de gestion des données", "Moyenne", 1160], ["Développement – Création de composant pour un élément de gestion des données", "Complexe", 2080], ["Développement – Modification de composant pour un élément de gestion des données", "Simple", 252], ["Développement – Modification de composant pour un élément de gestion des données", "Moyenne", 768], ["Développement – Modification de composant pour un élément de gestion des données", "Complexe", 1372], ["Maintenance évolutive – Tres petite adaptation", "Unitaire", 180], ["Maintenance évolutive – Creation de composant pour une IHM (interface homme-machine)", "Simple", 360], ["Maintenance évolutive – Creation de composant pour une IHM (interface homme-machine)", "Moyenne", 1160], ["Maintenance évolutive – Creation de composant pour une IHM (interface homme-machine)", "Complexe", 2080], ["Maintenance évolutive – Modification de composant pour une IHM (interface homme-machine)", "Simple", 252], ["Maintenance évolutive – Modification de composant pour une IHM (interface homme-machine)", "Moyenne", 768], ["Maintenance évolutive – Modification de composant pour une IHM (interface homme-machine)", "Complexe", 1372], ["Maintenance évolutive – Création de composant pour un traitement métier", "Simple", 360], ["Maintenance évolutive – Création de composant pour un traitement métier", "Moyenne", 1160], ["Maintenance évolutive – Création de composant pour un traitement métier", "Complexe", 2080], ["Maintenance évolutive – Modification  de composant pour un traitement métier", "Simple", 252], ["Maintenance évolutive – Modification  de composant pour un traitement métier", "Moyenne", 768], ["Maintenance évolutive – Modification  de composant pour un traitement métier", "Complexe", 1372], ["Maintenance évolutive – Création  de composant pour une interface externe", "Simple", 360], ["Maintenance évolutive – Création  de composant pour une interface externe", "Moyenne", 1160], ["Maintenance évolutive – Création  de composant pour une interface externe", "Complexe", 2080], ["Maintenance évolutive – Modification de composant pour une interface externe", "Simple", 252], ["Maintenance évolutive – Modification de composant pour une interface externe", "Moyenne", 768], ["Maintenance évolutive – Modification de composant pour une interface externe", "Complexe", 1372], ["Maintenance évolutive – Création de composant pour un élément de gestion des données", "Simple", 360], ["Maintenance évolutive – Création de composant pour un élément de gestion des données", "Moyenne", 1160], ["Maintenance évolutive – Création de composant pour un élément de gestion des données", "Complexe", 2080], ["Maintenance évolutive – Modification de composant pour un élément de gestion des données", "Simple", 252], ["Maintenance évolutive – Modification de composant pour un élément de gestion des données", "Moyenne", 768], ["Maintenance évolutive – Modification de composant pour un élément de gestion des données", "Complexe", 1372], ["Expertise – une architecture technique", "Simple", 1280], ["Expertise – une architecture technique", "Moyenne", 2560], ["Expertise – une architecture technique", "Complexe", 5120], ["Expertise – une architecture logicielle", "Simple", 1280], ["Expertise – une architecture logicielle", "Moyenne", 2560], ["Expertise – une architecture logicielle", "Complexe", 5120], ["Expertise – des éléments fonctionnels", "Simple", 1040], ["Expertise – des éléments fonctionnels", "Moyenne", 2080], ["Expertise – des éléments fonctionnels", "Complexe", 3640], ["Expertise – la reprise de données.", "Simple", 1660], ["Expertise – la reprise de données.", "Moyenne", 3320], ["Expertise – la reprise de données.", "Complexe", 6640]];
+const names=[...new Set(UO.map(u=>u[0]))];names.forEach(n=>$('#uo').add(new Option(n,n)));
+function lv(){$('#lvl').innerHTML="";UO.filter(u=>u[0]===$('#uo').value).forEach(u=>$('#lvl').add(new Option(u[1],u[1])))}
+$('#uo').onchange=lv;lv();let cmd=[];
+const price=(n,l)=>UO.find(u=>u[0]===n&&u[1]===l)[2];
+function renderCmd(){const tb=$('#cmd tbody');tb.innerHTML="";let t=0;
+ cmd.forEach((c,i)=>{const v=price(c.n,c.l)*c.q;t+=v;tb.insertAdjacentHTML('beforeend',`<tr><td>${esc(c.n)}</td><td>${c.l}</td><td class="n">${c.q}</td><td class="n"><b>${eur(v)}</b></td><td><button class="btn sec" data-i="${i}" aria-label="Retirer la ligne">✕</button></td></tr>`)});
+ if(!cmd.length)tb.innerHTML='<tr><td colspan="5" class="small">Aucune ligne. Ajoutez une unité d’œuvre ou chargez l’exemple.</td></tr>';
+ tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{cmd.splice(+b.dataset.i,1);renderCmd()});$('#tot').textContent=eur(t)}
+$('#uAdd').onclick=()=>{const q=+$('#qty').value;if(!(Number.isInteger(q)&&q>=1&&q<=99)){msg($('#uMsg'),"Quantité : un nombre entier de 1 à 99.","p-bad");return}$('#uMsg').innerHTML="";cmd.push({n:$('#uo').value,l:$('#lvl').value,q});renderCmd()};
+$('#uClr').onclick=()=>{cmd=[];renderCmd()};
+$('#uEx').onclick=()=>{const pick=(re,q)=>{const n=names.find(x=>re.test(x));const ls=UO.filter(u=>u[0]===n);return{n,l:ls[Math.min(1,ls.length-1)][1],q}};cmd=[pick(/^Cadrage/,1),pick(/^Conception/,1),pick(/^Développement – Creation de composant pour une IHM/,2),pick(/^Développement – Création de composant pour un traitement/,1),pick(/^Développement – Création\s+de composant pour une interface/,1)];renderCmd()};
+renderCmd();$('#sim').textContent=eur(4649584)+" HT";
+if(h0){const t=$('#t-'+h0);if(t)show(t)}
+
+const T=[
+ {t:"Le contexte",p:"Les forces de sécurité intérieure doivent alimenter et interroger les systèmes européens. Quatre applications liées, un calendrier qui bouge. Voici en une minute ce que Kalimba apporte.",tab:"t-mid",el:"#story"},
+ {t:"1. Un lien jaune à vérifier",p:"Deux dossiers, les écarts surlignés. L’agent ne cherche pas la différence : elle est devant lui.",tab:"t-mid",el:"#recs",go:()=>{$('#dos').value="LIEN-0417";renderMid()}},
+ {t:"Deux agents, un journal",p:"Le premier propose une couleur et son motif, le second valide. Chaque geste est journalisé.",tab:"t-mid",el:"#log",go:()=>{$('#dos').value="LIEN-0417";ST["LIEN-0417"]={s:0,col:"",mot:""};renderMid();$('#col').value="Blanc";$('#mot').value="Changement de nom, justificatif vu";$('#bProp').click();$('#bVal').click()}},
+ {t:"2. La règle 90/180, expliquée",p:"Durée restante calculée jour par jour sur la fenêtre de 180 jours, avec le détail par séjour.",tab:"t-sej",el:"#sk",go:()=>{$('#stays').value=EX;$('#ctl').value="2027-05-12";calc()}},
+ {t:"3. Les délais du CCTP",p:"Avançons d’une semaine : les échéances en retard apparaissent aussitôt, jours fériés français pris en compte.",tab:"t-tma",el:"#kpis",go:()=>{today=Date.parse("2027-05-19");renderTma()}},
+ {t:"4. Un prix lisible",p:"Une commande type pour un écran de vérification, chiffrée avec les prix de notre annexe financière.",tab:"t-uo",el:"#tot",go:()=>{today=Date.parse("2027-05-12");renderTma();$('#uEx').click()}},
+ {t:"À vous",p:"Tout est modifiable : qualifiez un lien, changez les dates d’un voyageur, déclarez une anomalie, composez une commande.",tab:"t-mid",el:null}
+];
+
+/* visite guidée */
+let ti=-1;
+function tourShow(i){document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));ti=i;const st=T[i];
+ $('#story').hidden=i>0;show($('#'+st.tab));if(st.go)st.go();
+ $('#tour').hidden=false;document.body.classList.add('touring');$('#tourT').textContent=st.t;$('#tourP').textContent=st.p;$('#tourN').textContent=(i+1)+" / "+T.length;
+ $('#tourBk').disabled=i===0;$('#tourNx').textContent=i===T.length-1?"Terminer":"Suivant";
+ if(st.el){const e=$(st.el);e.classList.add('hl');const r=e.getBoundingClientRect();window.scrollTo({top:Math.max(0,window.scrollY+r.top-90),behavior:'smooth'})}else window.scrollTo({top:0,behavior:'smooth'});
+ $('#tourNx').focus()}
+function tourEnd(){document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));$('#tour').hidden=true;document.body.classList.remove('touring');ti=-1;try{localStorage.setItem('sie-tour','1')}catch(_){};$('#story').hidden=true;window.scrollTo(0,0)}
+$('#tourNx').onclick=()=>ti<T.length-1?tourShow(ti+1):tourEnd();$('#tourBk').onclick=()=>ti>0&&tourShow(ti-1);$('#tourSk').onclick=tourEnd;
+$('#tourBtn').onclick=$('#tourAgain').onclick=()=>tourShow(0);
+document.addEventListener('keydown',e=>{if(ti>=0&&e.key==='Escape')tourEnd()});
+let seenTour=false;try{seenTour=localStorage.getItem('sie-tour')==='1'}catch(_){}
+if(!/notour/.test(location.search)&&!seenTour&&!location.hash) setTimeout(()=>tourShow(0),400);
+
+</script>
+</body>
+</html>
