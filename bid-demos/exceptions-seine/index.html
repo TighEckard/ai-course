@@ -1,0 +1,96 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exceptions naturelles · Seine-Normandie · Kalimba</title><style>#fiche{scroll-margin-top:60px}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,Segoe UI,Arial;background:#f3f6f7;color:#13262f}header{background:#0b4a5e;color:#fff;padding:10px 16px}header b{display:block}header small{opacity:.85}
+nav{display:flex;gap:4px;background:#0b4a5e;padding:0 10px;position:sticky;top:0;z-index:2;overflow-x:auto}nav button{border:0;background:none;color:#cfe4ea;padding:10px 12px;font:inherit;border-bottom:3px solid transparent;white-space:nowrap}nav button.on{color:#fff;border-color:#7fd1c1}
+main{max-width:1180px;margin:auto;padding:12px 12px 300px}.g{display:grid;grid-template-columns:330px 1fr;gap:12px}@media(max-width:760px){.g{grid-template-columns:1fr}}
+.c{background:#fff;border:1px solid #d5e0e4;border-radius:8px;padding:12px;margin-bottom:12px}h2{font-size:17px;margin:0 0 8px}
+.st{display:block;width:100%;text-align:left;border:1px solid #d5e0e4;background:#fff;border-radius:6px;padding:8px;margin:5px 0;font:inherit;color:inherit}.st.on{border:2px solid #0b4a5e;background:#eef7f8}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:13px;font-weight:600}.ok{background:#e3efe4;color:#1e5b2c}.cand{background:#d6f0ea;color:#0a5b4a}.exp{background:#fff0cc;color:#6b4a00}.no{background:#fbe0dc;color:#8a2416}.na{background:#e7e9ec;color:#444}
+.p{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.p>div{border:1px solid #d5e0e4;border-radius:6px;padding:7px;font-size:14px}.p strong{display:block;font-size:20px}.p .bad{background:#fdeeea;border-color:#e3a99f}
+ol{padding-left:20px}li{transition:color .25s}li.pass{color:#0a5b4a}li.stop{color:#8a2416;font-weight:600}li.skip{color:#8a979d}
+.btn{border:0;background:#0b4a5e;color:#fff;border-radius:6px;padding:9px 14px;font:inherit;margin:3px 3px 3px 0}.btn.l{background:#e4edf0;color:#13262f}
+label{display:block;font-size:14px;margin:6px 0}input[type=number]{width:90px;font:inherit}.ctx label{display:flex;justify-content:space-between;align-items:center;gap:8px}.small{font-size:13px;color:#4d5f66}
+.hl{position:relative;z-index:8;box-shadow:0 0 0 4px #f5b700,0 0 0 100vmax rgba(8,47,60,.58);border-radius:8px}
+#intro{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(560px,calc(100% - 20px));z-index:9}#intro .c{margin:0;box-shadow:0 6px 24px #0005}#intro .n{font-size:13px;color:#4d5f66;float:right}
+#intro.full{top:0;bottom:0;left:0;transform:none;width:100%;background:#082f3cee;display:flex;align-items:center;justify-content:center;padding:14px}#intro.full .c{max-width:520px}
+</style></head><body>
+<header><b>Agence de l'eau Seine-Normandie · Exceptions typologiques et locales</b><small>Outil de démonstration Kalimba · données d'exemple fictives</small></header>
+<nav></nav><main></main>
+<div id="intro" class="full"><div class="c"><span class="n" id="cnt"></span><h2></h2><p></p><button class="btn l" id="bk">Retour</button><button class="btn" id="nx">Suivant</button><button class="btn l" id="sk">Passer</button></div></div>
+<script>
+const P={1841:["COD","mg C/L",90,"cod"],1311:["O₂ dissous","mg O₂/L",10,"o2"],1312:["Saturation O₂","%",10,"sat"],1335:["Ammonium","mg NH₄⁺/L",90,"nh4"],1350:["Phosphore total","mg P/L",90,"pt"]};
+const T={cod:7,o2:6,sat:70,nh4:.5,pt:.2,n:10,nat:70,km:5};
+// ctx : part d'occupation du sol naturelle à l'amont (forêt + zones humides + tourbières, %), distance au rejet ponctuel le plus proche (STEU ou industrie, km ; null = aucun connu)
+function mk(id,name,me,nat,rej,v,n=18,orig="ajoutée à l'usage"){const S={id,name,me,nat,rej:rej==null?"none":rej,orig,demo:1,per:"2022-2024",s:{}};["1841","1311","1312","1335","1350"].forEach((k,j)=>{const b=v[j];if(b==null)return;S.s[k]=[...Array(n)].map((_,i)=>+(b*(1+.16*Math.sin(i*2.1+j))).toFixed(3))});return S}
+const SAMPLE=()=>[mk("EX-01","Ru de tête de bassin","ME-EX-A",86,null,[10.5,7.4,72,.06,.04],18,"liste 2018"),
+mk("EX-02","Ruisseau de vallée","ME-EX-B",35,0.8,[9.6,5.1,55,1.4,.45]),
+mk("EX-03","Rivière lente de plateau","ME-EX-C",48,12,[8.3,6.9,76,.18,.11]),
+mk("EX-04","Ruisseau de plateau humide","ME-EX-D",91,null,[13,6.3,63,.09,.05],18,"liste 2018"),
+mk("EX-05","Affluent peu suivi","ME-EX-E",74,null,[9.1,7,78,.1,.07],5),
+mk("EX-06","Rivière de plaine","ME-EX-F",30,6,[4.2,8.4,88,.08,.09]),
+mk("EX-07","Ruisseau forestier","ME-EX-G",82,null,[9.4,7.1,77,null,null]),
+mk("EX-08","Rivière de bocage","ME-EX-H",58,2.5,[9.8,6.6,68,.12,.08])];
+let ST=SAMPLE(),imported=0,cur="EX-01",tab="s";
+const pct=(a,q)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.max(0,Math.ceil(q/100*s.length)-1)]};
+const fr=x=>String(+(+x).toFixed(2)).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const names={cod:"COD",o2:"O₂ dissous",sat:"saturation en O₂"};
+const known=S=>S.nat!=null&&S.rej!=null;
+function ctxOk(S){return known(S)&&S.nat>=T.nat&&(S.rej==="none"||S.rej>=T.km)}
+function ev(S){const v={},n={};for(const[k,p]of Object.entries(P)){const a=S.s[k]||[];n[p[3]]=a.length;if(a.length)v[p[3]]=pct(a,p[2])}
+const bad=[];if(v.cod>T.cod)bad.push("cod");if(v.o2<T.o2)bad.push("o2");if(v.sat<T.sat)bad.push("sat");
+const enough=["cod","o2","sat"].every(k=>n[k]>=T.n);
+const Q=[["Un paramètre (COD, O₂, saturation) sort du bon état ?",bad.length>0,"ok","Non concernée"],
+["Au moins "+T.n+" mesures de COD, O₂ et saturation ?",enough,"na","Données insuffisantes"],
+["Ammonium et phosphore total suffisamment mesurés ?",n.nh4>=T.n&&n.pt>=T.n,"na","À instruire : nutriments manquants"],
+["Nutriments sous les seuils (pas de signal de pression) ?",v.nh4<=T.nh4&&v.pt<=T.pt,"no","Pression probable : pas d'exception"],
+["Amont naturel : ≥ "+T.nat+" % de forêt et zones humides, aucun rejet à moins de "+T.km+" km ?",ctxOk(S),"exp",!known(S)?"À instruire : contexte amont à renseigner":"À expertiser : cause naturelle non démontrée"]];
+if(!(n.cod||n.o2||n.sat))return{v,n,bad,Q,stop:0,ans:"aucune mesure",c:"na",r:"Données insuffisantes"};
+let stop=Q.findIndex(q=>!q[1]);
+// bon état apparent sur une chronique trop courte : on ne conclut pas
+if(stop===0&&!enough)return{v,n,bad,Q,stop:0,ans:"non (chronique courte)",c:"na",r:"Chronique insuffisante pour conclure"};
+return{v,n,bad,Q,stop,ans:stop==4&&!known(S)?"non renseigné":"non",c:stop<0?"cand":Q[stop][2],r:stop<0?"Candidate à l'exception locale":Q[stop][3]}}
+function arg(S,e){const m=e.bad.map(k=>names[k]+" : "+fr(e.v[k])+" "+P[{cod:1841,o2:1311,sat:1312}[k]][1]+" (seuil "+fr(T[k])+")").join(" ; ")||"Aucun paramètre déclassant";
+const c=!known(S)?"Contexte amont à documenter. ":"Amont : "+S.nat+" % de forêt et zones humides, "+(S.rej==="none"?"aucun rejet ponctuel dans l'inventaire":"rejet ponctuel à "+fr(S.rej)+" km")+". ";
+const prop=e.c=="cand"?"exception locale sur "+e.bad.map(k=>names[k]).join(" et "):e.r.toLowerCase();
+return"Station "+S.id+" ("+S.me+"), "+S.per+". "+m+". "+(e.n.nh4&&e.n.pt?"Ammonium P90 "+fr(e.v.nh4)+" mg NH₄⁺/L, phosphore total P90 "+fr(e.v.pt)+" mg P/L. ":"")+c+"Proposition : "+prop+". À valider par l'expertise locale et le comité de pilotage."}
+function dl(name,txt){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+txt],{type:"text/csv"}));a.download=name;a.click()}
+function csv(){const q=s=>'"'+String(s).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"';dl(imported?"synthese_exceptions.csv":"synthese_exceptions_DEMO_donnees_fictives.csv",["source;station;origine;masse_eau;periode;COD_P90;O2_P10;saturation_P10;NH4_P90;Ptot_P90;amont_naturel_pct;rejet_km;seuils_utilises;proposition;argumentaire",...ST.map(S=>{const e=ev(S);return[S.demo?"Données d'exemple fictives – démonstration Kalimba":"Fichier importé par l'utilisateur",S.id,S.orig||"importée",S.me,S.per,...["cod","o2","sat","nh4","pt"].map(k=>e.n[k]?fr(e.v[k]):""),S.nat??"non renseigné",S.rej==null?"non renseigné":S.rej==="none"?"aucun":fr(S.rej),"COD "+fr(T.cod)+" / O2 "+fr(T.o2)+" / sat "+fr(T.sat)+" / NH4 "+fr(T.nh4)+" / Ptot "+fr(T.pt)+" / n "+T.n+" / amont "+T.nat+" % / rejet "+fr(T.km)+" km",e.r,arg(S,e)].map(q).join(";")})].join("\n"))}
+function load(text){const L=text.replace(/^\ufeff/,"").split(/\r?\n/).filter(x=>x.trim());const sep=[";","\t",","].sort((a,b)=>L[0].split(b).length-L[0].split(a).length)[0];
+const cut=l=>l.split(sep).map(x=>x.replace(/^"|"$/g,"").trim());const H=cut(L[0]).map(h=>h.toLowerCase());const col=(...n)=>H.findIndex(h=>n.includes(h));
+const is=col("code_station","cdstationmesureeauxsurface"),ip=col("code_parametre","cdparametre"),ir=col("resultat","rsana");
+if(is<0||ip<0||ir<0)throw Error("Colonnes attendues : code_station, code_parametre, resultat (ou CdStationMesureEauxSurface, CdParametre, RsAna).");
+const M={};for(const l of L.slice(1)){const c=cut(l),r=c[ir]?+c[ir].replace(",","."):NaN;if(!P[c[ip]]||!isFinite(r)||!c[is])continue;const id=c[is];M[id]=M[id]||{id,name:"Station importée",me:"non renseignée",per:"période du fichier",nat:null,rej:null,orig:"",s:{}};(M[id].s[c[ip]]=M[id].s[c[ip]]||[]).push(r)}
+const a=Object.values(M);if(!a.length)throw Error("Aucune mesure exploitable dans ce fichier.");ST=a.slice(0,500);imported=a.length;cur=ST[0].id;return a.length}
+function render(){const nav=document.querySelector("nav"),m=document.querySelector("main");
+nav.innerHTML=[["s","Stations"],["r","Seuils"],["e","Exigences"]].map(([k,l])=>`<button data-t="${k}" class="${tab==k?'on':''}">${l}</button>`).join("");
+if(tab=="s"){const S=ST.find(x=>x.id==cur),e=ev(S);
+m.innerHTML=`<div class="g"><div class="c" id="list"><h2>${ST.length} stations${imported?` importées${imported>500?` (500 premières sur ${imported})`:""}`:" d'exemple"}</h2>${ST.map(x=>{const y=ev(x);return`<button class="st ${x.id==cur?'on':''}" data-s="${esc(x.id)}"><b>${esc(x.id)}</b> ${esc(x.name)}<br><span class="tag ${y.c}">${y.r}</span></button>`}).join("")}<button class="btn" id="exp">Exporter la synthèse (CSV)</button>${imported?'<button class="btn l" id="back">Revenir aux stations d\'exemple</button>':""}</div>
+<div id="fiche"><div class="c" id="mes"><h2>${esc(S.id)} · ${esc(S.name)}</h2><span class="tag ${e.c}">${e.r}</span> <span class="tag na">${esc(S.orig||"station importée")}</span><p class="small">${esc(S.per)}${S.demo?" · valeurs fictives":""} · P90 (ou P10 pour l'oxygène) des mesures</p><div class="p">${[1841,1311,1312,1335,1350].map(c=>P[c]).map(p=>{const k=p[3],b=e.n[k]&&(k=="o2"||k=="sat"?e.v[k]<T[k]:e.v[k]>T[k]);return`<div id="m-${k}" class="${b?'bad':''}">${p[0]} (P${p[2]})<strong>${e.n[k]?fr(e.v[k])+" "+p[1]:"—"}</strong>seuil ${fr(T[k])} · ${e.n[k]} mesure${e.n[k]>1?"s":""}</div>`}).join("")}</div></div>
+<div class="c ctx" id="ctx"><h2>Contexte amont</h2><p class="small">${S.demo?"Valeurs illustratives (type Corine Land Cover et état des lieux 2025). ":"À renseigner pour cette station. "}Modifiables : l'arbre est recalculé aussitôt.</p>
+<label>Forêt + zones humides + tourbières à l'amont (%) <input type="number" min="0" max="100" data-c="nat" value="${S.nat??""}" placeholder="?"></label>
+<label>Rejet ponctuel le plus proche, STEU ou industrie (km) <input type="number" min="0" step="any" data-c="rej" value="${typeof S.rej=="number"?S.rej:""}" placeholder="?" ${S.rej==="none"?"disabled":""}></label><label><span>Aucun rejet dans l'inventaire à l'amont</span><input type="checkbox" data-c="none" ${S.rej==="none"?"checked":""}></label>
+<p class="small">Règle : amont naturel si ≥ ${T.nat} % de surfaces naturelles et aucun rejet à moins de ${T.km} km. Un champ vide n'est jamais compté comme une preuve. Seuils modifiables dans « Seuils ».</p></div>
+<div class="c" id="arbre"><h2>Arbre de décision</h2><ol>${e.Q.map((q,i)=>`<li class="${e.stop<0||i<e.stop?'pass':i==e.stop?'stop':'skip'}">${q[0]} ${e.stop<0||i<e.stop?'oui':i==e.stop?e.ans+' → '+e.r:''}</li>`).join("")}</ol><p class="small">Une donnée absente ne vaut jamais preuve : il faut assez de mesures et un contexte amont renseigné.</p></div>
+<div class="c" id="argu"><h2>Argumentaire proposé</h2><p>${esc(arg(S,e))}</p></div></div></div>`}
+else if(tab=="r")m.innerHTML=`<div class="c"><h2>Seuils de l'arbre (modifiables)</h2>${[["cod","COD max (mg C/L)"],["o2","O₂ dissous min (mg O₂/L)"],["sat","Saturation min (%)"],["nh4","Ammonium max (mg NH₄⁺/L)"],["pt","Phosphore total max (mg P/L)"],["n","Nombre minimal de mesures"],["nat","Amont naturel min (%)"],["km","Distance minimale au rejet (km)"]].map(([k,l])=>`<label>${l} <input type="number" step="any" data-k="${k}" value="${T[k]}"></label>`).join("")}<p>Les propositions sont recalculées immédiatement.</p></div>
+<div class="c"><h2>Essayer avec vos mesures</h2><p>Fichier CSV d'analyses (Naïades ou Hub'Eau) avec station, code paramètre SANDRE (1841, 1311, 1312, 1335, 1350) et résultat. Le fichier reste sur votre poste. Le contexte amont se renseigne ensuite station par station.</p><p class="small">Dans la démonstration, les codes remarque (valeurs sous la limite de quantification) ne sont pas traités ; ils le sont dans l'étude. Au-delà de 500 stations, seules les 500 premières sont affichées.</p><input type="file" id="f" accept=".csv,.txt"><p id="msg"></p></div>`;
+else m.innerHTML=`<div class="c"><h2>Ce que la démonstration montre, et la suite pendant l'étude</h2>${[["Bilan de la méthode 2017 (phase 1)","Étude : reproduction de ses résultats, sensibilité, effets de l'arrêté du 25 janvier 2010 modifié (tableau 39 sur le COD supprimé) et du guide de décembre 2023."],["Écarts liste 2018 / liste d'usage (phase 1)","Ici : chaque station porte son origine (liste 2018 ou ajoutée à l'usage) et repasse dans l'arbre. Étude : classement conforme, non conforme ou critère manquant."],["Entretiens et autres bassins (phase 1)","Étude : deux à trois chargés d'études des directions territoriales ; démarche Adour-Garonne comparée sur une grille commune."],["Arbre décisionnel hiérarchisé (phase 2)","Ici : onglet Stations. Étude : critères validés avec l'Agence en phase 1."],["Argumentation par exception","Ici : texte proposé par station. Étude : complété par l'expertise locale."],["Cause anthropique significative","Ici : traceurs ammonium et phosphore, plus occupation du sol et rejets ponctuels à l'amont (valeurs illustratives). Étude : nitrites ajoutés, pressions réelles de l'état des lieux 2025 et occupation du sol du bassin versant."],["Synthèse .xlsx station et masse d'eau","Ici : export CSV par station, avec son origine. Étude : classeur station et masse d'eau, paramètre par paramètre."],["Couches SIG Lambert 93 (shp ou gpkg)","Étude : livrées en fin de phase 2, bassin et commissions territoriales."],["Exceptions typologiques","Étude : analyse par hydro-écorégion et type de masse d'eau."]].map(x=>`<p><b>${x[0]}</b><br>${x[1]}</p>`).join("")}</div>`}
+
+document.addEventListener("click",x=>{const b=x.target.closest("button");if(!b||b.closest("#intro"))return;if(b.dataset.t){tab=b.dataset.t;render();scrollTo(0,0)}else if(b.dataset.s){cur=b.dataset.s;render();if(innerWidth<761)document.querySelector("#fiche").scrollIntoView()}else if(b.id=="exp")csv();else if(b.id=="back"){ST=SAMPLE();imported=0;cur="EX-01";render()}});
+document.addEventListener("change",x=>{const t=x.target;if(t.dataset.k){const v=parseFloat(t.value);if(v>=0&&!(t.dataset.k=="n"&&v<1))T[t.dataset.k]=v;setTimeout(render)}else if(t.dataset.c){const S=ST.find(s=>s.id==cur),v=t.value===""?null:parseFloat(t.value);if(t.dataset.c=="none")S.rej=t.checked?"none":null;else if(v==null||v>=0)S[t.dataset.c]=t.dataset.c=="nat"&&v!=null?Math.min(100,v):v;setTimeout(()=>{render();if(innerWidth<761)document.querySelector("#ctx").scrollIntoView()})}else if(t.id=="f"&&t.files[0])t.files[0].text().then(s=>{const m=document.querySelector("#msg");try{load(s);tab="s";render()}catch(e){m.textContent=e.message}})});
+// Visite guidée : une station suivie de bout en bout
+const I=[["Agence de l'eau Seine-Normandie","Votre liste des exceptions naturelles date de 2018. Des stations ont été ajoutées depuis, sans argumentaire écrit. Voici comment nous écrivons et justifions chaque exception.",null],
+["Suivons une station : EX-01","Un petit ru de tête de bassin, inscrit sur la liste 2018. Il est régulièrement déclassé. Pollution, ou cause naturelle ?","[data-s='EX-01']"],
+["Le déclassement","COD (carbone organique dissous) : 11,9 mg C/L au P90, pour un seuil de 7. Saturation en oxygène sous 70 %. La station sort du bon état.","#mes"],
+["Pas de signal de pollution","Ammonium et phosphore total restent très bas. Une pollution domestique ou agricole les ferait monter.","#m-nh4,#m-pt"],
+["Un amont naturel","86 % de forêt et zones humides, aucun rejet de station d'épuration ou d'industrie connu. Les zones humides libèrent naturellement du carbone organique.","#ctx"],
+["Une règle écrite, vérifiée ligne par ligne","L'arbre de décision teste chaque critère. Les cinq sont remplis : EX-01 est candidate à l'exception locale.","#arbre"],
+["La preuve, prête à valider","L'argumentaire est rédigé, paramètre par paramètre, et s'exporte dans la synthèse. Changez un seuil ou le contexte amont : tout se recalcule. À vous.","#argu"]];
+let i=0;const intro=document.querySelector("#intro"),bk=document.querySelector("#bk"),nx=document.querySelector("#nx"),sk=document.querySelector("#sk");
+function clearHl(){document.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"))}
+function si(){clearHl();tab="s";cur="EX-01";render();const s=I[i];intro.classList.toggle("full",!s[2]);intro.querySelector("h2").textContent=s[0];intro.querySelector("p").textContent=s[1];document.querySelector("#cnt").textContent=(i+1)+" / "+I.length;bk.style.display=i?"":"none";nx.textContent=i<I.length-1?"Suivant":"Explorer";
+if(s[2]){const els=[...document.querySelectorAll(s[2])];els.forEach(x=>x.classList.add("hl"));const r=document.querySelector(s[2].split(",")[0]).getBoundingClientRect();scrollTo({top:Math.max(0,scrollY+r.top-60),behavior:"auto"});
+if(s[2]=="#arbre"){const li=[...document.querySelectorAll("#arbre li")];li.forEach(l=>{l.dataset.c=l.className;l.dataset.t=l.innerHTML;l.className="skip";l.innerHTML=l.innerHTML.replace(/ oui$/,"")});li.forEach((l,j)=>setTimeout(()=>{l.className=l.dataset.c;l.innerHTML=l.dataset.t},300+j*350))}}else scrollTo(0,0)}
+function end(){clearHl();intro.remove();tab="s";cur="EX-01";render();if(innerWidth<761)document.querySelector("#fiche").scrollIntoView();else scrollTo(0,0)}
+bk.onclick=()=>{i--;si()};nx.onclick=()=>{if(i<I.length-1){i++;si()}else end()};sk.onclick=end;si();
+</script></body></html>
