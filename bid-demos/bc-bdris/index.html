@@ -284,7 +284,7 @@ const mine=()=>S.apps.filter(a=>a.owner===S.user);
 const app=()=>S.apps.find(a=>a.id===cur);
 const ST={draft:['stDraft',''],queued:['stQueued','warn'],review:['stReview',''],returned:['stReturn','warn'],approved:['stApproved','ok']};
 const tag=s=>`<span class="tag ${ST[s][1]}">${t(ST[s][0])}</span>`;
-const person=a=>(L()?a.d.nameBn||a.d.nameEn:a.d.nameEn||a.d.nameBn)||'—';
+const person=a=>(L()?a.d.nameBn||a.d.nameEn:a.d.nameEn||a.d.nameBn)||'Not given';
 function msg(owner,en,bn){S.msgs.unshift({owner,en,bn})}
 /* ---------- places ---------- */
 const CITY={Barisal:['Barishal City Corporation','বরিশাল সিটি কর্পোরেশন'],Chattogram:['Chattogram City Corporation','চট্টগ্রাম সিটি কর্পোরেশন'],Comilla:['Cumilla City Corporation','কুমিল্লা সিটি কর্পোরেশন'],Dhaka:['Dhaka North City Corporation','ঢাকা উত্তর সিটি কর্পোরেশন'],Gazipur:['Gazipur City Corporation','গাজীপুর সিটি কর্পোরেশন'],Khulna:['Khulna City Corporation','খুলনা সিটি কর্পোরেশন'],Mymensingh:['Mymensingh City Corporation','ময়মনসিংহ সিটি কর্পোরেশন'],Narayanganj:['Narayanganj City Corporation','নারায়ণগঞ্জ সিটি কর্পোরেশন'],Rajshahi:['Rajshahi City Corporation','রাজশাহী সিটি কর্পোরেশন'],Rangpur:['Rangpur City Corporation','রংপুর সিটি কর্পোরেশন'],Sylhet:['Sylhet City Corporation','সিলেট সিটি কর্পোরেশন']};
@@ -387,7 +387,7 @@ ${errs.conn?`<p class="err">${t('needConn')}</p>`:''}
 function vList(){const l=mine(),m=S.msgs.filter(x=>x.owner===S.user).slice(0,4);return `<h1 tabindex="-1" id="h">${t('aTrack')}</h1><div class="card">${l.length?l.slice().reverse().map(a=>`<div class="app"><div><b>${t(a.type)}: ${esc(person(a))}</b><br><small>${a.no?num(a.no)+' · ':''}${tag(a.status)}</small></div><span><button type="button" class="btn sm ${a.status==='draft'?'':'alt'}" data-open="${a.id}">${a.status==='draft'?t('cont'):t('open')}</button>${a.status==='draft'?` <button type="button" class="btn sm alt" data-del="${a.id}">${t('del')}</button>`:''}</span></div>`).join(''):`<p style="margin:0">${t('none')}</p>`}</div>
 <div class="row" style="margin:0 0 10px"><button type="button" class="btn" data-go="birth">${t('aBirth')}</button><button type="button" class="btn alt" data-go="death">${t('aDeath')}</button></div>
 ${m.length?`<div class="card"><h2>${t('msgs')}</h2>${m.map(x=>`<p style="margin:0 0 6px">${esc(L()?x.bn:x.en)}</p>`).join('')}</div>`:''}`}
-function rows(x){return `<dl>${x.filter(r=>r[1]!==null).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1]||'—')}</dd>`).join('')}</dl>`}
+function rows(x){return `<dl>${x.filter(r=>r[1]!==null).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1]||'Not given')}</dd>`).join('')}</dl>`}
 function summary(a){const d=a.d,b=a.type==='birth',pl=distByName(b?d.pob:d.pod);
 return rows([[t('nameBn'),d.nameBn],[t('nameEn'),d.nameEn],[t('sex'),d.sex?t(d.sex):''],[t('dob'),fmtDate(d.dob)],[t('dod'),b?null:fmtDate(d.dod)],[t('regNo'),b?null:num(digits(d.brn||''))],[t(b?'pob':'pod'),pl?pl[L()]:''],
 [t('father'),b?d.father:null],[t('fatherId'),b?num(digits(d.fatherId||'')):null],[t('mother'),b?d.mother:null],[t('motherId'),b?num(digits(d.motherId||'')):null],[t('informant'),b?null:d.informant],[t('relation'),b?null:d.relation?t(d.relation):''],
@@ -474,7 +474,7 @@ const ref='DOC-'+(++S.seq);S.files[ref]=url;return{name,kind:'image/jpeg',kb,fro
 /* a sample vaccination card drawn at phone-camera size, with grain, then shrunk for real */
 function sampleCard(a){const c=document.createElement('canvas');c.width=1800;c.height=2400;const x=c.getContext('2d');x.fillStyle='#8d8578';x.fillRect(0,0,1800,2400);x.fillStyle='#fdfcf4';x.fillRect(90,110,1620,2180);
 x.fillStyle='#0b5d4f';x.fillRect(90,110,1620,230);x.fillStyle='#fff';x.font='bold 84px sans-serif';x.fillText('VACCINATION CARD (SAMPLE)',170,215);x.font='60px sans-serif';x.fillText('টিকা কার্ড (নমুনা) · for the prototype only',170,300);
-const b=a.type==='birth';x.fillStyle='#122';x.font='66px sans-serif';[[b?'Name':'Deceased',a.d.nameEn||'—'],['নাম',a.d.nameBn||'—'],['Date of birth',a.d.dob?a.d.dob.split('-').reverse().join('/'):'—'],['Mother',a.d.mother||'—'],['Father',a.d.father||'—']].forEach((r,i)=>{x.fillStyle='#566';x.fillText(r[0],170,480+i*130);x.fillStyle='#122';x.fillText(r[1],720,480+i*130)});
+const b=a.type==='birth';x.fillStyle='#122';x.font='66px sans-serif';[[b?'Name':'Deceased',a.d.nameEn||'Not given'],['নাম',a.d.nameBn||'Not given'],['Date of birth',a.d.dob?a.d.dob.split('-').reverse().join('/'):'Not given'],['Mother',a.d.mother||'Not given'],['Father',a.d.father||'Not given']].forEach((r,i)=>{x.fillStyle='#566';x.fillText(r[0],170,480+i*130);x.fillStyle='#122';x.fillText(r[1],720,480+i*130)});
 x.strokeStyle='#789';x.lineWidth=4;for(let i=0;i<8;i++){x.strokeRect(170,1200+i*120,1460,120);x.fillStyle='#243';x.fillText(['BCG','Penta 1','OPV 1','PCV 1','Penta 2','OPV 2','Penta 3','MR 1'][i],200,1280+i*120);if(i<4){x.fillStyle='#2a4a9a';x.fillText('✓  sample',900,1280+i*120)}}
 const g=x.getImageData(0,0,1800,2400),p=g.data;let s=7;for(let i=0;i<p.length;i+=4){s=(s*16807)%2147483647;const n=(s%23)-11;p[i]+=n;p[i+1]+=n;p[i+2]+=n}x.putImageData(g,0,0);
 const orig=Math.round((c.toDataURL('image/jpeg',.95).length-23)*.75/1024);return shrink(c,1800,2400,'vaccination-card.jpg',orig)}
