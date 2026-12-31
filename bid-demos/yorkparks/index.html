@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>York County Parks Master Plan | Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(180deg,#fff,#f8fafc);overflow:hidden}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+/* survey phone */
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:start;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+.neg{color:#c0392b;font-style:normal;font-weight:600}tr.muted td{opacity:.62}table.cip select{max-width:200px;font-size:13px;padding:4px}.kpi .bt{margin-top:6px;height:8px}#v-plan .tbl{max-height:none}.chk1{display:flex;gap:8px;align-items:center;font-size:14px;align-self:center}.chk1 input{width:18px;height:18px}#v-plan .bv{white-space:normal}.phc{border:1px solid var(--line);border-radius:10px;padding:10px}.phc b{font-size:20px}.phc ul{margin:6px 0 0;padding-left:16px;font-size:13px}.fcap .fr{display:grid;grid-template-columns:110px 1fr 230px;gap:12px;align-items:center;margin:6px 0;font-size:14px}.fcap em{font-style:normal}@media(max-width:640px){.fcap .fr{grid-template-columns:1fr;gap:2px}}input[type=range]{min-height:28px}table.pir td,table.pir th{white-space:nowrap}@media(max-width:640px){table.cip thead{display:none}table.cip tr{display:block;padding:10px 4px;border-bottom:1px solid var(--line)}table.cip td{display:block;border:0;padding:2px 6px}table.cip td.o{display:none}table.cip td:nth-child(1){display:none}table.cip td:nth-child(3)::before{content:"Score: ";color:var(--mut)}table.cip td:nth-child(4)::before{content:"Cost: ";color:var(--mut)}table.cip td:nth-child(5)::before{content:"Yearly running cost: ";color:var(--mut)}table.cip td:nth-child(6)::before{content:"New staff: ";color:var(--mut)}table.cip select{max-width:100%;width:100%}}
+#intro{overflow:auto}#ititle{margin-top:12px;flex:none}
+#iscene{flex:1 1 0;min-height:250px;width:100%;max-width:720px;margin:6px auto;padding:0 8px}#iscene svg{display:block;width:100%;height:100%}
+#intro .icard{margin:0 auto 12px;flex:none;padding:12px 14px}#icap{min-height:4.4em}
+#iscene text{font-size:13px;fill:#16202c}#iscene text.b{font-size:16px;font-weight:700}#iscene text.n{font-size:14px;font-weight:600}#iscene text.s{font-size:12.5px;fill:#5c6b7b}
+#iscene text.mid{text-anchor:middle}#iscene text.end{text-anchor:end}#iscene text.white{fill:#fff}#iscene text.orange{fill:#b35a12}
+#iscene .in{animation:sIn .45s both}#iscene .drop{animation:sDrop .8s cubic-bezier(.3,1.3,.6,1) both}#iscene .draw{animation:sDraw 1.8s both}
+#iscene .grow{transform-origin:15px 0;animation:sGrow .9s both}#iscene .blink{animation:sBlink 1.2s 3s 3}
+@keyframes sIn{from{opacity:0;transform:translateY(8px)}}@keyframes sDrop{from{opacity:0;transform:translateY(-60px)}}@keyframes sDraw{from{stroke-dasharray:0 200}}@keyframes sGrow{from{transform:scaleX(0)}}@keyframes sBlink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#iscene *{animation:none!important}}
+.br{grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 122px}.br>*{min-width:0}.bv{white-space:normal}
+.br.hot{background:#fff4cf;outline:2px solid #e0a400;border-radius:8px;padding-left:6px;padding-right:6px}.br .bt i{position:absolute;top:0;height:12px;background:repeating-linear-gradient(45deg,#e0a400 0 4px,#ffe08a 4px 8px)}
+.follow{border:2px solid #e0a400;background:#fff9e3;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px}
+.lnk{border:0;background:none;padding:6px 0;min-height:32px;color:#1c63bd;font-weight:700;text-decoration:underline;cursor:pointer}
+.scored{background:#eef5fe;border-radius:9px;padding:8px 12px;margin:8px 0}.scored .lnk{margin-left:6px}
+.rules{margin:8px 0;font-size:14px}.rules summary{cursor:pointer;font-weight:700;color:#1c63bd;min-height:32px}.rules ul{padding-left:18px}.rules li{margin-bottom:4px}
+details.qc{display:block}details.qc summary{display:flex;gap:10px;align-items:flex-start;cursor:pointer;list-style:none}details.qc summary::-webkit-details-marker{display:none}details.qc summary>span:last-child{min-width:0}details.qc summary .small,details.qc summary b{display:block}
+.whyl{color:#1c63bd;text-decoration:underline}details.qc.hot{background:#fff4cf;outline:2px solid #e0a400;border-radius:8px;padding:6px;margin:4px 0}
+table.why,table.inv{min-width:0}table.why{max-width:560px;margin:6px 0}table.why td{vertical-align:top}table.why td:last-child{text-align:right;white-space:nowrap}
+table.inv{table-layout:fixed;margin-bottom:8px}table.inv th:last-child{width:132px}table.inv th{position:static}table.inv td,table.inv th{padding:7px 4px}table.inv select{width:100%;min-height:40px}
+.fbtn{text-align:center;border-color:#e0a400;background:#fff9e3}
+@media(max-width:560px){.br{grid-template-columns:minmax(0,1.2fr) minmax(40px,.7fr) 96px}}.fld input{max-width:100%}
+.now{position:sticky;bottom:6px;z-index:5;background:#eef5fe;border:2px solid #2a7de1;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(16,24,40,.18)}.now ol{margin:2px 0 4px;padding-left:18px}.now .mv{font-weight:700;border-top:1px solid #c5dbf6;padding-top:4px}
+#intro.last .sn-sk{display:none}
+@media(max-height:640px){#intro #ititle{display:none}#intro .icard{margin-bottom:6px;padding:8px 10px}#intro #icap{font-size:14.5px;min-height:4.3em;line-height:1.4}#intro .snav{flex-wrap:nowrap;margin-top:6px;gap:4px}#intro .snav button{padding:0 8px}#intro .snav .sn-nx{min-width:70px}#intro .snav .sn-ct{min-width:30px}}
+@media(max-width:340px){#intro .snav .sn-au{display:none}}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Introduction"><div id="ititle"></div><div id="iscene"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div><div class="brand"><b>York County, SC</b><small>Parks Master Plan · by Kalimba</small></div><div class="sp"></div><span class="sample">Sample data</span></header>
+<nav class="tabbar" aria-label="Sections"><button data-tab="home" class="on">Overview</button><button data-tab="inv"><span>1</span>Inventory</button><button data-tab="gap"><span>2</span>Gaps</button><button data-tab="cip"><span>3</span>Capital plan</button><button data-tab="work"><span>4</span>Schedule</button></nav>
+<main class="views"><section class="view on" id="v-home"></section><section class="view" id="v-inv"></section><section class="view" id="v-gap"></section><section class="view" id="v-cip"></section><section class="view" id="v-work"></section></main></div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>/* York County, SC parks master plan demo. Adapted from the Milton parks planning demo (shell, styling, guided story, scoring and capital plan).
+   Park names are from the County's Q&A for RFP 3064. All other figures are sample values the user can change. */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+Math.round(v/1000)+'k';
+const P=[['Allison Creek Park',1,'Fair'],['Ebenezer Park',1,'Fair'],['Catawba Bend Preserve',1,'Good'],["Nanny's Mountain Park",1,'Fair'],['Field Day Park',1,'Poor'],['Woodend Park',1,'Not yet rated'],['Veterans Park',1,'Good'],['Worth Mountain Park',1,'Fair'],['Thistle Park',0,'Undeveloped'],['Goat Farm',0,'Undeveloped']];
+const S={cond:P.map(p=>p[2]),year:2037,growth:1.8,bud:[900000,1200000,1800000],w:[5,5,3],follow:true,open:{},
+ /* id, label, sample supply, sample target per 1,000 residents, unit */
+ lv:[['trail','Trail miles',42,.25,'miles'],['field','Athletic fields',14,.08,'fields'],['acre','Developed park land',1150,6,'acres'],['boat','Boat ramp lanes',5,.025,'lanes'],['indoor','Community center space',12000,100,'sq ft']]};
+/* Repair projects fix condition at an open park: they add no miles, acres or floor space.
+   New projects add capacity toward one service level. All names, costs and miles are sample values. */
+const fix=(s,n,park,cost,yrs)=>({s,n,park,cost,yrs,need:null});
+const add=(s,n,need,cost,yrs,miles)=>({s,n,need,cost,yrs,miles:miles||0,park:-1});
+const J=[fix('Field Day repairs','Field Day Park repairs and community center refresh',4,850000,2),fix('Woodend repairs','Woodend Park condition repairs',5,450000,1),fix('Allison Creek repairs','Allison Creek Park repairs',0,300000,1),fix('Ebenezer repairs','Ebenezer Park repairs',1,350000,1),fix('Catawba Bend repairs','Catawba Bend Preserve repairs',2,250000,1),fix("Nanny's Mountain repairs","Nanny's Mountain Park repairs",3,300000,1),fix('Veterans repairs','Veterans Park repairs',6,200000,1),fix('Worth Mountain repairs','Worth Mountain Park repairs',7,250000,1),
+ add('Trail connections','Trail connections between parks','trail',2400000,4,14),add('Fields at Field Day','Athletic fields at Field Day Park','field',1600000,3),add('Thistle Park phase 1','Thistle Park first phase','acre',2100000,4),add('Goat Farm phase 1','Goat Farm master design and first phase','acre',2800000,6),add('Lake Wylie boat ramp','Boat ramp and parking upgrade, Lake Wylie','boat',700000,2),add('Indoor rec space','Indoor recreation space, growth area','indoor',6500000,7),add('Long greenway','Greenway trail, long segment','trail',5200000,8,18)];
+const BANDS=['Years 1-5','Years 6-10','Years 11-20'];
+const pop=y=>311000*Math.pow(1+S.growth/100,y-2026);
+function gaps(){return S.lv.map(l=>{const need=l[3]*pop(S.year)/1000;return{id:l[0],n:l[1],have:l[2],need,gap:Math.max(0,need-l[2]),share:Math.max(0,need-l[2])/need,u:l[4],t:l[3]}})}
+/* fail-safe: a park with no rating is scored as the worst condition. Good = no repair project. */
+const URG={Good:0,Fair:.55,Poor:1,'Not yet rated':1};
+const num=n=>Math.round(n).toLocaleString('en-US');
+function plan(){const g=gaps(),gr=Math.min(1,S.growth/3),sw=Math.max(1,S.w[0]+S.w[1]+S.w[2]);
+ const L=[],none=[];
+ J.forEach((j,id)=>{const rep=!j.need,rating=rep?S.cond[j.park]:null;
+  if(rep&&rating==='Good'){none.push(P[j.park][0]);return}
+  const lv=rep?null:g.find(x=>x.id===j.need),half=rep||j.need==='field'||j.need==='boat';
+  const v=[rep?0:lv.share,rep?URG[rating]:0,half?gr/2:gr],pts=v.map((x,i)=>100*S.w[i]*x/sw);
+  /* an unrated park is never given a named repair: assess it first, with a placeholder cost */
+  const tbd=rep&&rating==='Not yet rated';
+  L.push({id,tbd,n:tbd?P[j.park][0]+': assess first':j.n,s:tbd?P[j.park][0].replace(/ (Park|Preserve)$/,'')+': assess first':j.s,rep,rating,park:j.park,half,v,pts,lv,miles:j.miles||0,cost:j.cost,yrs:j.yrs,need:rep?'Condition':lv.n,score:Math.round(pts[0]+pts[1]+pts[2])})});
+ /* ties: the cheaper project goes first */
+ L.sort((a,b)=>b.score-a.score||a.cost-b.cost);
+ const left=[S.bud[0]*5,S.bud[1]*5,S.bud[2]*10];
+ L.forEach(p=>{p.band=-1;p.had=left.slice();for(let i=0;i<3;i++){if(left[i]>=p.cost){p.band=i;left[i]-=p.cost;break}}});
+ return{L,left,none}}
+/* what the funded trail projects do to the trail shortfall */
+function trails(){const {L}=plan(),gap=Math.ceil(gaps()[0].gap),f=L.filter(p=>p.miles&&p.band>=0),added=f.reduce((a,p)=>a+p.miles,0);
+ return{gap,added,closed:Math.min(added,gap),left:Math.max(0,gap-added),by:BANDS.map((n,i)=>[n,f.filter(p=>p.band===i).reduce((a,p)=>a+p.miles,0)]).filter(x=>x[1]).map(x=>x[1]+' miles in '+x[0]).join(', ')}}
+function trailNote(){if(!S.follow)return '';const t=trails();return `<div class="follow"><b>Following trails</b><div>${t.gap?`${num(t.gap)} miles short in ${S.year} (sample). Funded trail projects add ${t.added} miles${t.by?' ('+t.by+')':''}: <b>${t.closed} of ${t.gap} miles closed, ${t.left} still short</b>.`:`No trail shortfall in ${S.year} at this growth rate.`}</div><button class="lnk" data-follow="0">Stop following</button></div>`}
+const table=(h,rows,cls)=>`<div class="tbl"><table class="${cls||''}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+const next=(t,l)=>`<button class="btn pri blk" data-go="${t}">${l}</button>`;
+const V={
+home(){return `<div class="card"><div class="eyebrow">York County, SC · RFP 3064</div><h2>A parks plan that ends in a funded project list, not a shelf report</h2>
+<p>York County has passed 311,000 residents. Its parks department, set up in 2022, has ten park properties, two of them still undeveloped, and needs to decide what to fix, build or buy first.</p>
+<p>The 2024 Clemson study already asked residents. What comes next is turning facts on the ground into priorities the County Council can fund.</p></div>
+<div class="card"><h3>Follow one item: trails</h3><ol class="steps"><li><b>Problem:</b> ${S.growth?'the County grows, so it needs more miles of trail':'the County is short of miles of trail'}.</li><li><b>Fix:</b> count what exists, set a service level per 1,000 residents, measure the gap.</li><li><b>Payoff:</b> the gap becomes priced projects with a place in the 5, 10 or 20 year capital plan.</li></ol><button class="btn blk fbtn" data-follow="1" data-go="gap">Follow trails: highlight them on Gaps and Capital plan</button>${next('inv','Start with the inventory')}<button class="btn blk" id="replay">Replay the opening</button></div>
+<div class="card small mut">Park names come from the County's answers on RFP 3064. Conditions, supply, targets, growth rate, projects, miles, costs and budgets are sample values to show the method. None is a County figure or an assessment.</div>`},
+inv(){const {L}=plan();return `<div class="card"><h2>Inventory and condition</h2><p class="mut">Change a rating and that park's repair project is re-scored in the capital plan. Good means no repair project. A park with no rating is listed as assess first, scored as urgent, with a placeholder cost until someone has looked at it.</p>
+<table class="inv"><thead><tr><th>Park property and its repair project</th><th>Condition (sample)</th></tr></thead><tbody>${P.map((p,i)=>`<tr><td><b>${p[0]}</b><div class="small mut" data-r="${i}">${repairLine(L,i)}</div></td><td>${p[1]?`<select data-c="${i}" aria-label="Condition of ${p[0]}">${['Good','Fair','Poor','Not yet rated'].map(o=>`<option ${S.cond[i]===o?'selected':''}>${o}</option>`).join('')}</select>`:'Not built'}</td></tr>`).join('')}</tbody></table>
+${next('gap','Next: service levels and gaps')}</div>`},
+gap(){const g=gaps();return `<div class="card"><h2>Service levels and gaps</h2><p class="mut">Supply and targets are samples. In the plan they come from the County inventory and agreed benchmarks.</p>
+<label class="fld">Plan year: <b id="oy">${S.year}</b><input type="range" min="2027" max="2046" value="${S.year}" data-s="year"></label>
+<label class="fld">Yearly population growth: <b id="og">${S.growth.toFixed(1)}%</b><input type="range" min="0" max="3.5" step="0.1" value="${S.growth}" data-s="growth"></label>
+<p class="scored">These two sliders also re-score the capital plan.</p>
+<div id="gapout">${gapOut(g)}</div>${next('cip','Next: the capital plan')}</div>`},
+cip(){return `<div class="card"><h2>Capital plan, 20 years</h2><p class="scored">Scored for <b>${S.year}</b> at <b>${S.growth.toFixed(1)}%</b> yearly growth. <button class="lnk" data-go="gap">Change on Gaps</button></p>
+<p class="mut">Each project is scored, ranked, then placed in the first period that can still pay for it. Tap a project to see why. Costs are samples.</p>
+<details class="rules" data-k="rules" ${S.open.rules?'open':''}><summary>How the score works</summary><ul>
+<li>Score out of 100 = (gap weight x gap + condition weight x condition + growth weight x growth) ÷ all three weights.</li>
+<li><b>Gap</b>: for a new project, the share of its service level that is missing in the plan year. Repairs add no miles, acres or space, so they get 0.</li>
+<li><b>Condition</b>: for a repair, Poor or Not yet rated = 1, Fair = 0.55, Good = no project. New projects fix nothing, so they get 0. An unrated park is listed as assess first, and its cost is a placeholder until it is assessed.</li>
+<li><b>Growth</b>: yearly growth ÷ 3%, never above 1. Trails, park land and indoor space count it in full; fields, boat ramps and repairs count half.</li>
+<li>Equal scores: the cheaper project goes first. These rules are a starting point to agree with staff and Council.</li></ul></details>
+<div class="adj"><div class="grid3">${['Gap closed','Condition urgency','Growth'].map((n,i)=>`<label class="fld">${n} weight: <b id="ow${i}">${S.w[i]}</b><input type="range" min="0" max="10" value="${S.w[i]}" data-w="${i}"></label>`).join('')}</div>
+<div class="grid3">${BANDS.map((n,i)=>`<label class="fld">${n}, per year: <b id="ob${i}">${money(S.bud[i])}</b><input type="range" min="0" max="3000000" step="100000" value="${S.bud[i]}" data-b="${i}"></label>`).join('')}</div>
+<div class="now" id="now" role="status">${nowBox()}</div></div>
+<div id="cipout">${cipOut()}</div><button class="btn" id="csv">Download this plan (CSV)</button>${next('work','Next: how we get there')}</div>`},
+work(){const M=['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'],F=['March','April','May','June','July','August','September','October','November'];
+/* start and due month of each deliverable, from the proposal's task chart (tasks A to I) */
+const D=[['1. Project charter and schedule',0,0],['2. Existing conditions and growth report',0,2],['3. Stakeholder input report',2,3],['4. Needs assessment report',3,4],['5. Vision, capital framework, implementation',4,6],['6. Final plan and presentations',7,8]];
+return `<div class="card"><h2>Six deliverables, March to November 2027</h2>${D.map(d=>`<div style="margin:10px 0"><div class="small">${d[0]} <span class="mut">(${d[1]===d[2]?F[d[1]]:M[d[1]]+' to '+M[d[2]]}, due ${d[0][0]==='6'?'November 15':F[d[2]]})</span></div><div class="bt"><b style="margin-left:${d[1]/9*100}%;width:${(d[2]-d[1]+1)/9*100}%"></b></div></div>`).join('')}
+<p>Preliminary findings go to Council by October 15, 2027. The final document is complete by November 15, 2027.</p><h3>What we ask of the County</h3><p>GIS layers for parks, trails and parcels, the 2024 study materials it can share, park staff time for site visits, and help scheduling municipal and Council sessions.</p></div>`}
+};
+function repairLine(L,i){if(!P[i][1])return 'Not built yet: nothing to repair';const p=L.find(x=>x.rep&&x.park===i);
+ return p?`${p.tbd?'Assess first':'Repair project'}: score ${p.score}, ${p.band<0?'not funded':'in '+BANDS[p.band]}${p.tbd?' (cost is a placeholder)':''}`:'Rated Good: no repair project'}
+function gapOut(g){const t=trails();return `<p><b>${num(pop(S.year))}</b> residents in ${S.year} at this growth rate.</p>`+trailNote()+g.map(x=>`<div class="br${S.follow&&x.id==='trail'?' hot':''}"><div class="bl">${x.n}<div class="small mut">${x.t} ${x.u} per 1,000</div></div><div class="bt"><b style="width:${Math.min(100,x.have/x.need*100)}%"></b>${S.follow&&x.id==='trail'&&x.gap?`<i style="left:${Math.min(100,x.have/x.need*100)}%;width:${Math.min(t.added,x.gap)/x.need*100}%"></i>`:''}</div><div class="bv">${x.gap?'<span class="neg">short '+num(Math.ceil(x.gap))+' '+x.u+'</span>':'met'}<div class="small mut">${num(x.have)} of ${num(Math.ceil(x.need))}</div></div></div>`).join('')+(S.follow&&t.gap?'<p class="small mut">Striped: miles the funded trail projects would add.</p>':'')}
+const f1=x=>(Math.round(x*10)/10).toFixed(1);
+function why(p){const two=x=>x.toFixed(2);
+ const gap=p.rep?'repairs add no new capacity':`${p.lv.n}: ${Math.round(p.lv.share*100)}% short in ${S.year}`;
+ const con=p.tbd?`${P[p.park][0]} is not yet rated, so it is assessed first`:p.rep?`${P[p.park][0]} is rated ${p.rating}`:'new project, nothing to repair';
+ const grow=`${S.growth.toFixed(1)}% a year ÷ 3%${p.half?', counted half':''}`;
+ return `<table class="why"><tbody>${[['Gap',gap],['Condition',con],['Growth',grow]].map((r,i)=>`<tr><td><b>${r[0]}</b><div class="small mut">${r[1]}</div></td><td>${two(p.v[i])} x ${S.w[i]}<div><b>${f1(p.pts[i])}</b></div></td></tr>`).join('')}<tr><td><b>Score</b><div class="small mut">points above, rounded (weights add to ${S.w[0]+S.w[1]+S.w[2]})</div></td><td><b>${p.score}</b></td></tr></tbody></table>${waits(p)}${p.rep?`<button class="lnk" data-go="inv">Change this rating</button>`:''}${p.miles?`<div class="small">Adds ${p.miles} miles of trail (sample).</div>`:''}`}
+/* why a project is not in the first period: what each earlier period had left when its turn came */
+function waits(p){if(p.band===0)return '';const n=p.band<0?3:p.band,had=BANDS.slice(0,n).map((b,i)=>`${b} had ${money(p.had[i])} left`).join(', ');
+ return `<p class="small"><b>${p.band<0?'Why unfunded':'Why '+BANDS[p.band]}:</b> it costs ${money(p.cost)}. After higher-ranked projects took their share, ${had}.</p>`}
+function proj(p){const hot=S.follow&&p.miles;
+ return `<details class="qc${hot?' hot':''}" data-k="p${p.id}" ${S.open['p'+p.id]?'open':''}><summary><span class="pill ${p.band<0?'warn':'ok'}">${p.score}</span><span><b>${p.n}</b><span class="small mut">${money(p.cost)}${p.tbd?' placeholder, pending assessment':''} · ${p.rep?`condition: ${p.rating.toLowerCase()}`:`adds: ${p.miles?p.miles+' miles of trail':p.need.toLowerCase()}`}${p.yrs>5?' · runs past five years, needs a hurdle check':''}</span><span class="small whyl">Why this score?</span></span></summary>${why(p)}</details>`}
+function cipOut(){const {L,none}=plan();return trailNote()+BANDS.concat('Unfunded: needs grants, bonds or partners').map((n,i)=>{const b=i<3?i:-1,l=L.filter(p=>p.band===b);
+  if(b<0&&!l.length)return '<p class="small mut"><b>Everything fits at these budgets.</b> Nothing is unfunded.</p>';
+  const ph=l.filter(p=>p.tbd).reduce((a,p)=>a+p.cost,0);
+  return `<h4>${n} · ${money(l.reduce((a,p)=>a+p.cost,0))}${ph?` <span class="small mut">(includes ${money(ph)} placeholder)</span>`:''}</h4>`+(l.map(proj).join('')||'<p class="small mut">No projects in this period.</p>')}).join('')+(none.length?`<p class="small mut">No repair needed (rated Good): ${none.join(', ')}.</p>`:'')}
+/* live "Top 3 now" line by the sliders. base = order and periods when the current slider move began. */
+let base=null,moved='Move a slider to see what changes.';
+const snap=()=>{const o={};plan().L.forEach((p,i)=>o[p.id]={r:i+1,b:p.band});return o};
+const ord=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
+const per=b=>b<0?'unfunded':BANDS[b];
+function whatMoved(old){const c=plan().L.map((p,i)=>({p,r:i+1,o:old[p.id]})).filter(x=>x.o&&(x.o.r!==x.r||x.o.b!==x.p.band));
+ if(!c.length)return 'No change in order or period.';
+ /* lead with a project that entered or left the top 3, then one that changed period, then the biggest climb */
+ const key=x=>((x.r<=3)!==(x.o.r<=3)&&x.r<=3?1000:0)+(x.o.b!==x.p.band?100:0)+x.o.r-x.r;
+ c.sort((a,b)=>key(b)-key(a));const x=c[0],bits=[];
+ if(x.o.r!==x.r)bits.push(ord(x.o.r)+' to '+ord(x.r));
+ bits.push(x.o.b!==x.p.band?per(x.o.b)+' to '+per(x.p.band):'still '+per(x.p.band));
+ return `${x.p.s}: ${bits.join(', ')}.${c.length>1?` ${c.length-1} more changed.`:''}`}
+function nowBox(){return `<b>Top 3 now</b><ol>${plan().L.slice(0,3).map(p=>`<li>${p.s} <span class="mut">· ${p.score} · ${per(p.band)}</span></li>`).join('')}</ol><div class="mv">${moved}</div>`}
+function csv(){const {L}=plan(),q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+ const t=[['Sample data, not County figures'],['Plan year',S.year],['Yearly growth %',S.growth.toFixed(1)],['Weights: gap, condition, growth'].concat(S.w),['Budget per year: '+BANDS.join(', ')].concat(S.bud),[],['Project','Type','Condition rating','Gap points','Condition points','Growth points','Score','Trail miles added','Sample cost','Cost note','Period']].concat(L.map(p=>[p.n,p.tbd?'Assess first':p.rep?'Repair':'New: '+p.need,p.rating||'',f1(p.pts[0]),f1(p.pts[1]),f1(p.pts[2]),p.score,p.miles||'',p.cost,p.tbd?'Placeholder pending assessment':'',p.band<0?'Unfunded':BANDS[p.band]])).map(r=>r.map(q).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='york-county-capital-plan-sample.csv';a.click()}
+function go(t){if(!V[t])t='home';base=null;moved='Move a slider to see what changes.';$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));$$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$('#v-'+t).innerHTML=V[t]();history.replaceState(null,'','#'+t);window.scrollTo(0,0);const b=$('.tabbar button.on');b.parentNode.scrollLeft=b.offsetLeft-60}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-follow]');if(f){S.follow=f.dataset.follow==='1';if(!f.dataset.go){const y=window.scrollY,t=$('.view.on').id.slice(2);$('#v-'+t).innerHTML=V[t]();window.scrollTo(0,y);return}}
+ const b=e.target.closest('[data-tab],[data-go]');if(b)go(b.dataset.tab||b.dataset.go);if(e.target.id==='csv')csv();if(e.target.id==='replay'){const u=location.href.split(/[?#]/)[0];history.replaceState(null,'',u);intro()}});
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)S.open[k]=e.target.open},true);
+document.addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;
+ if(d.c!==undefined){S.cond[+d.c]=v;const {L}=plan();$$('[data-r]').forEach(n=>n.textContent=repairLine(L,+n.dataset.r))}
+ else if(d.s){S[d.s]=+v;$('#oy').textContent=S.year;$('#og').textContent=S.growth.toFixed(1)+'%';$('#gapout').innerHTML=gapOut(gaps())}
+ else if(d.w!==undefined||d.b!==undefined){base=base||snap();
+  if(d.w!==undefined){S.w[+d.w]=+v;$('#ow'+d.w).textContent=v}else{S.bud[+d.b]=+v;$('#ob'+d.b).textContent=money(+v)}
+  moved=whatMoved(base);$('#now').innerHTML=nowBox();$('#cipout').innerHTML=cipOut()}});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.w!==undefined||d.b!==undefined)base=null});
+
+/* ---- opening: one drawn scene per step, all figures taken from the model above ---- */
+const tx=(x,y,t,c,extra)=>`<text x="${x}" y="${y}" class="${c||''}" ${extra||''}>${t}</text>`;
+const pop_=(d,inner)=>`<g class="in" style="animation-delay:${d}s">${inner}</g>`;
+const tree=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k||1})"><rect x="-1.5" y="4" width="3" height="7" fill="#8a6a45"/><path d="M0 -12L9 6H-9Z" fill="#2f8f5b"/></g>`;
+const person=(x,y,c)=>`<g fill="${c}"><circle cx="${x}" cy="${y}" r="5"/><path d="M${x-7} ${y+18}q0-12 7-12t7 12z"/></g>`;
+const svg=(label,body)=>`<svg viewBox="0 0 360 400" role="img" aria-label="${label}">${body}<text x="180" y="394" class="s mid">Drawing, not a map. Sample figures.</text></svg>`;
+function scenes(){const g=gaps()[0],need=Math.ceil(g.need),gap=need-g.have,{L}=plan(),tr=L.find(p=>p.n==='Trail connections between parks'),gw=L.find(p=>p.n==='Greenway trail, long segment');
+ const names=['Allison Creek','Ebenezer','Catawba Bend',"Nanny's Mountain",'Field Day','Woodend','Veterans','Worth Mountain','Thistle Park','Goat Farm'];
+ const s1=names.map((n,i)=>{const x=6+(i%2)*178,y=36+Math.floor(i/2)*68,open=P[i][1];
+  return pop_(.15+i*.18,`<rect x="${x}" y="${y}" width="170" height="60" rx="10" fill="${open?'#dff1e4':'#fff'}" stroke="${open?'#8cc8a2':'#8a96a3'}" ${open?'':'stroke-dasharray="6 4"'}/>`+(open?tree(x+22,y+21)+tree(x+40,y+24,.8)+`<path d="M${x+56} ${y+30}q25-24 50-8t52-8" fill="none" stroke="#c9a46b" stroke-width="4" stroke-linecap="round"/>`:tx(x+85,y+26,'not built yet','s mid'))+tx(x+85,y+50,n,'n mid'))}).join('');
+ const path='M20 318C90 232 130 352 190 278S262 190 344 224';
+ const s2=tx(12,24,'Residents','b')+Array.from({length:14},(_,i)=>{const x=20+(i%7)*24,y=42+Math.floor(i/7)*32,nw=S.growth>0&&i>=11;return pop_(nw?1+(i-11)*.35:.1+i*.05,person(x,y,nw?'#e8833a':'#5c6b7b'))}).join('')
+  +pop_(.6,tx(188,56,'2026: 311,000','n'))+pop_(2,tx(188,84,`${S.year}: about ${num(Math.round(pop(S.year)/1000)*1000)}`,S.growth?'b orange':'b'))+pop_(2,tx(188,104,'if growth is '+S.growth+'% a year','s'))
+  +tx(12,150,`Trail miles needed by ${S.year}: ${need}`,'b')
+  +[[40,250],[62,362],[150,236],[232,330],[280,300],[318,362],[112,346]].map((t,i)=>tree(t[0],t[1],1.3)).join('')
+  +`<path d="${path}" pathLength="${need}" fill="none" stroke="#2f8f5b" stroke-width="13" stroke-linecap="butt" class="draw" style="stroke-dasharray:${g.have} ${need};--len:${g.have}"/>`
+  +`<g class="in" style="animation-delay:2.6s"><path class="blink" d="${path}" pathLength="${need}" fill="none" stroke="#d64545" stroke-width="13" style="stroke-dasharray:0 ${g.have} ${gap} 0"/></g>`
+  +pop_(1.8,`<rect x="12" y="166" width="126" height="28" rx="8" fill="#2f8f5b"/>`+tx(75,185,g.have+' miles exist','n mid white'))
+  +pop_(3,`<rect x="202" y="166" width="146" height="28" rx="8" fill="#d64545"/>`+tx(275,185,gap+' miles missing','n mid white'));
+ const w=330*g.have/need;
+ const s3=tx(12,26,'1. Count what exists','b')+`<rect x="15" y="38" width="330" height="26" rx="6" fill="#e7ebf0"/><rect x="15" y="38" width="${w}" height="26" rx="6" fill="#2f8f5b" class="grow"/>`+tx(15+w/2,56,g.have+' miles','n mid white')
+  +pop_(1,tx(12,96,'2. Compare with the target','b')+`<rect x="${15+w}" y="38" width="${330-w}" height="26" fill="#d64545" opacity=".9"/>`+tx(15+w+(330-w)/2,56,gap+' short','n mid white')+tx(15,116,`Target: ${need} miles (${g.t} per 1,000 residents)`,'n'))
+  +pop_(2,`<path d="M180 130v26m-10-10l10 12 10-12" fill="none" stroke="#2a7de1" stroke-width="4"/>`)
+  +`<g class="drop" style="animation-delay:2.4s">`+tx(12,184,'3. Turn the gap into a project','b')+`<rect x="12" y="196" width="336" height="178" rx="14" fill="#fff" stroke="#2a7de1" stroke-width="3"/>`
+  +tx(28,224,tr.n,'b')+tx(28,248,`Cost ${money(tr.cost)} · adds ${tr.miles} of the ${gap} miles`,'n')
+  +['Gap','Condition','Growth'].map((n,i)=>{const y=270+i*24;return tx(28,y+10,n,'n')+`<rect x="112" y="${y}" width="180" height="12" rx="6" fill="#eef1f5"/><rect x="112" y="${y}" width="${tr.pts[i]*3}" height="12" rx="6" fill="#2a7de1"/>`+tx(332,y+11,Math.round(tr.pts[i]),'n end')}).join('')
+  +tx(332,358,'Score '+tr.score+' of 100','b end')+`</g>`;
+ const col=i=>8+i*118;
+ const s4=BANDS.map((n,i)=>`<rect x="${col(i)}" y="96" width="108" height="240" rx="12" fill="${i===tr.band?'#e8f1fd':'#f4f6f9'}" stroke="#c5cfda"/>`+tx(col(i)+54,120,n,'b mid')+tx(col(i)+54,140,money(S.bud[i])+' a year','s mid')).join('')
+  +BANDS.map((n,i)=>L.filter(p=>p.band===i&&!p.miles).slice(0,tr.band===gw.band&&i===tr.band?3:5).map((p,k)=>pop_(.3+k*.2,`<rect x="${col(i)+10}" y="${304-k*28}" width="88" height="22" rx="5" fill="#cfd8e2"/>`+tx(col(i)+54,319-k*28,p.rep?'repair':'project','s mid'))).join('')).join('')
+  +[[tr,1,'Trail links',156],[gw,2.6,'Greenway',gw.band===tr.band?212:156]].map(([p,d,label,y])=>p.band<0?'':`<g class="drop" style="animation-delay:${d}s"><rect x="${col(p.band)+6}" y="${y}" width="96" height="52" rx="9" fill="#2a7de1"/>`+tx(col(p.band)+54,y+22,label,'b mid white')+tx(col(p.band)+54,y+42,p.miles+' miles','n mid white')+`</g>`).join('')
+  +tx(180,28,'4. Fund it: the capital plan','b mid')+tx(180,52,'Highest scores get budget first','n mid')+tx(180,76,'Grey: other projects','s mid')
+  +pop_(3.4,tx(180,366,'A dated, priced list for County Council','b mid'));
+ return [
+  {t:'York County, South Carolina has ten park properties, two not built yet. Its parks team must choose what to fix or build first.',h:svg('Ten York County park properties, eight open and two not built',tx(180,22,'York County parks','b mid')+s1),ms:2400},
+  {t:`The problem: ${S.growth?'more people, ':''}not enough trail. In this sample the County is ${gap} miles short by ${S.year}.`,h:svg(`${g.have} trail miles exist and ${gap} are missing`,s2),ms:3800},
+  {t:'Our planning tool counts what exists, measures the gap, and turns it into a priced project with a score you can check.',h:svg('The missing miles become a priced, scored project',s3),ms:3400},
+  {t:`The trail project lands in ${BANDS[tr.band]||'the unfunded list'}. A new rating or weight re-ranks the list; a new budget moves projects between periods.`,h:svg('Projects placed into three budget periods',s4),ms:3800}]}
+let inIntro=false;
+function intro(){if(inIntro)return;inIntro=true;const tpl=window.__intro;if(!$('#intro'))document.body.insertAdjacentHTML('afterbegin',tpl);
+ const el=$('#intro'),cap=$('#icap'),sc=$('#iscene'),SC=scenes();$('#ititle').textContent='York County Parks and Recreation Master Plan';let nav,timer;
+ const close=()=>{clearTimeout(timer);nav&&nav.destroy();el.remove();inIntro=false;go('home')};
+ function play(i){clearTimeout(timer);cap.textContent=SC[i].t;el.classList.toggle('last',i===SC.length-1);sc.innerHTML=SC[i].h;nav.at(i);timer=setTimeout(()=>nav.done(),matchMedia('(prefers-reduced-motion:reduce)').matches?0:SC[i].ms)}
+ nav=StepNav({mount:$('#inav'),count:SC.length,go:play,finish:close,skip:close,text:i=>SC[i].t,skipButton:true,tap:cap,theme:'light',accent:'#2a7de1',lastLabel:'Open demo'});play(0)}
+window.__intro=$('#intro').outerHTML;
+if(new URLSearchParams(location.search).has('nointro')||!window.StepNav){$('#intro').remove();go(location.hash.slice(1))}else intro();
+})();
+</script>
+</body>
+</html>
