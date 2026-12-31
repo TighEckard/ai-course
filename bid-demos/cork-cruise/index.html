@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cork Cruise Desk · prototype by Kalimba</title><meta name="robots" content="noindex">
+<style>:root{--ink:#16231d;--mut:#5a6862;--line:#dde5e0;--bg:#f4f7f5;--acc:#1f7a4d;--c1:#1f7a4d;--c2:#4f9bd9;--c3:#e3a83b;--neg:#c0533b}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}.top b{font-size:17px}.sub{display:block;color:var(--mut);font-size:12.5px}.topr{display:flex;gap:8px;align-items:center}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f0d58a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ghost{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--ink)}.ghost.sm{padding:5px 9px;font-size:12.5px}
+.tabs{display:flex;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mut);font-weight:600;white-space:nowrap}.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+main{padding:14px;max-width:1320px;margin:0 auto}.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;align-items:start}.main{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:sticky;top:52px;max-height:calc(100vh - 64px);overflow:auto;scroll-margin-top:60px}
+.panel h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}.panel h3:first-child{margin-top:0}
+.panel label{display:block;font-size:13.5px;margin:0 0 9px}.panel select{width:100%;margin-top:3px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff}.panel input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:flex!important;gap:7px;align-items:flex-start}.chk input{margin-top:3px;accent-color:var(--acc)}
+.mx{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}.mx.on{border-color:var(--acc);background:#f1f8f4}.mx .h{display:flex;gap:7px;align-items:flex-start}.mx .h input{margin-top:3px;accent-color:var(--acc)}
+.mx .q{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:22px;color:var(--mut);font-size:12.5px}.mx .q input{width:90px;padding:4px;border:1px solid var(--line);border-radius:6px}
+.tab{display:none}.tab.on{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:15.5px}.card h3 small{font-weight:400;color:var(--mut);font-size:12.5px}
+.muted{color:var(--mut)}.sm{font-size:12.5px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:700;line-height:1.15}.kpi .s{font-size:12px;color:var(--mut)}.kpi.hl{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.plain{background:#f1f8f4;border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0 0}
+.bar{display:grid;grid-template-columns:minmax(120px,34%) 1fr 128px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.trk{position:relative;height:18px;background:#eef3f0;border-radius:4px}.trk i{position:absolute;top:0;bottom:0;border-radius:4px}.trk .rg{position:absolute;top:7px;height:4px;background:rgba(0,0,0,.45);border-radius:2px}
+.bar .n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.trk .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:#8a9a92}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:5px 6px}td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+.st{display:inline-block;width:22px;text-align:center;border-radius:5px;font-weight:700;font-size:12px}.st.A{background:#dff3e6;color:#17663a}.st.B{background:#e5eefb;color:#2c5aa0}.st.C{background:#fdebd8;color:#9a4d12}
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;margin:6px 0 12px}.ch div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;position:relative;background:#fbfdfc}.ch div b{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.ch div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:#8a9a92;font-weight:700}.chh{font-weight:700;margin:10px 0 2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.req{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:4px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:10px;border-radius:2px;display:inline-block}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px 14px 28px}.phone-only{display:none}.setl{background:var(--acc);color:#fff;text-decoration:none;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-weight:600;text-align:center}
+.mini{display:none}
+/* intro */
+.intro{position:fixed;inset:0;z-index:50;background:#0f1c16;color:#fff;display:flex;flex-direction:column}.in-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}.brand{font-weight:700}
+.ghost.dk{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.cap{max-width:760px;margin:0 auto 22px;padding:14px 18px;background:rgba(15,28,22,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;width:calc(100% - 24px)}.cap p{margin:0;font-size:18px;text-align:center}.kick{text-align:center;font-size:12px;color:#9fc9b2;margin-bottom:4px;letter-spacing:.05em;text-transform:uppercase}
+.node{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;text-align:center;font-size:14px;transition:all .8s;min-width:120px;background:#1a2b23;z-index:2}.node b{display:block;font-size:19px;color:#ffd27a}.node.dim{opacity:.25}
+.node.pay{border-color:#ffb08a}.node.nat{border-color:#7fe0a8;background:#1d3a2b}
+svg.flows{position:absolute;inset:0;width:100%;height:100%}svg.flows path{fill:none;stroke-linecap:round;transition:stroke-width .8s,opacity .8s}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.panel{position:static;max-height:none}.grid .main{order:-1}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.ch{grid-template-columns:1fr 1fr}.ch div:not(:last-child)::after{display:none}
+ .phone-only{display:block}.sub{display:none}.top{flex-wrap:wrap}main{padding:10px}.cap p{font-size:16px}.bar{grid-template-columns:104px 1fr 96px;font-size:12.5px}
+ body.on-sum .mini{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#16231d;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}footer{padding-bottom:70px}.node{min-width:0;max-width:44%;font-size:12px;padding:6px 8px}.node b{font-size:15px}}
+@media (max-width:520px){.kpi .v{font-size:20px}.badge{font-size:11px}}
+
+.cards{display:none}.evc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;display:grid;gap:3px}.capn{color:var(--neg);font-size:12px}
+.mini.hide{opacity:0;pointer-events:none}.mini{transition:opacity .2s}
+.oc{display:grid;grid-template-columns:minmax(150px,30%) 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13.5px}.oc b{font-size:14px}
+@media (max-width:900px){#evtab table{display:none}.cards{display:block}#evtab.tw{overflow:visible}.oc{grid-template-columns:1fr}}
+
+.stage.tiny .node{font-size:11px;padding:3px 8px;min-width:0}.stage.tiny .node b{font-size:13px}
+:root{--acc:#0b6e74}
+.grid{grid-template-columns:320px minmax(0,1fr)}
+.plain,.mx.on{background:#eef7f8}
+.tab>.card{margin-bottom:14px}
+.kpis.k2{grid-template-columns:1fr 1fr;margin:8px 0 0}
+.pri{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700}
+#sv label{display:block;margin:0 0 9px;font-size:13.5px}#sv select,#sv textarea,#f-har,#place,#xplace{width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff;font:inherit}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 18px;font-size:13.5px}.wgrid input{width:100%;accent-color:var(--acc)}
+table.sc td button{width:34px;height:30px;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:700}
+.band{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}.b1{background:#dff3e6;color:#17663a}.b2{background:#fff0d2;color:#7a5200}.b3{background:#e8ecf3;color:#43516b}
+.rk{display:grid;grid-template-columns:22px minmax(0,1fr) 44px;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.rk .trk{height:8px;margin-top:3px}.rk .trk i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:4px}
+#map svg{width:100%;height:auto;display:block}
+.xc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:8px 0}.xc.no{opacity:.55}.xc small{color:var(--mut);display:block}
+.gt{display:grid;grid-template-columns:240px repeat(17,minmax(20px,1fr));gap:2px;min-width:660px;font-size:12.5px;align-items:center}.gt .h{color:var(--mut);font-size:11px;text-align:center}.gt i{height:16px;background:var(--acc);border-radius:3px;display:block}.gt i.m{background:#e3a83b}.gt i.e{background:#eef3f0}
+blockquote{margin:8px 0 0;padding:6px 10px;border-left:3px solid var(--line);font-size:13px;color:var(--mut)}
+.node small{display:block;color:#cfe3e6;font-size:11.5px}
+.row label{min-width:220px;flex:1}.row input[type=range]{width:100%}
+@media (max-width:900px){.wgrid{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.tab .two{grid-template-columns:1fr}}
+@media (max-width:520px){.wgrid{grid-template-columns:1fr}.node{max-width:46%}}
+.fx{opacity:0;animation:fx .7s forwards}@keyframes fx{to{opacity:1}}.grow{transform:scaleY(0);animation:gy 1s forwards}@keyframes gy{to{transform:scaleY(1)}}.grow2{transform:scaleX(0);animation:gx .8s forwards}@keyframes gx{to{transform:scaleX(1)}}
+.draw{stroke-dasharray:140;stroke-dashoffset:140;animation:dr .8s forwards}@keyframes dr{to{stroke-dashoffset:0}}.wave{animation:wv 6s linear infinite}@keyframes wv{to{transform:translateX(40px)}}
+.ride{animation:ride 4s ease-in-out infinite alternate}@keyframes ride{to{transform:translateX(190px)}}.ride.p{animation-name:ridep}@keyframes ridep{to{transform:translateX(70px)}}
+@media (prefers-reduced-motion:reduce){.fx,.grow,.grow2,.draw,.wave,.ride{animation-duration:.01s;animation-iteration-count:1;animation-delay:0s!important}}
+
+.src{font-size:12px;color:var(--mut);margin:-4px 0 9px}.src.in{margin:-2px 0 8px;text-align:right}
+.suit{border-radius:10px;padding:9px 12px;margin-bottom:12px;border:1px solid;font-size:13.5px}.suit b{display:block}.suit.s1{background:#eaf6ee;border-color:#9ccfae}.suit.s2{background:#fff5dc;border-color:#e6c56b}.suit.s0{background:#fdece8;border-color:#e0968a}
+.band.b4{background:#fde3dd;color:#8f2d1c}.band{white-space:normal}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.seg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font-weight:600}.seg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rk{grid-template-columns:minmax(0,1fr) 34px}.rk b{text-align:right}.rk small.src{margin:0}
+#evid{margin-top:10px;font-size:13.5px}details summary{cursor:pointer;margin-top:8px;font-weight:600;font-size:13.5px}
+.xc .r{text-align:right}
+.gt{grid-template-columns:250px repeat(17,minmax(0,1fr));min-width:0}
+@media (max-width:900px){.tabs{flex-wrap:wrap;overflow:visible;position:static;padding:0 6px}.tabs button{padding:9px 8px;font-size:13.5px}
+ .gt{grid-template-columns:repeat(17,minmax(0,1fr))}.gt .nm{grid-column:1/-1;margin-top:6px}.gt span.nm:first-child{display:none}.gt .h{font-size:10px}
+ table.stack thead{display:none}table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:auto}table.stack tr{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px}
+ table.stack td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:3px 0;text-align:right}table.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}table.stack td.nm::before{content:none}}
+@media (orientation:landscape) and (max-height:520px){.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.in-top{grid-column:1/-1;padding:6px 12px}.stage{grid-column:1}.cap{grid-column:2;align-self:center;margin:0 10px;width:auto;padding:10px 12px}.cap p{font-size:15px}}
+</style></head><body class="on-val">
+<div id="intro" class="intro" role="dialog" aria-label="Introduction">
+ <div class="in-top"><span class="brand">For Cork County Council: cruise tourism, harbour by harbour</span><button id="skip" class="ghost dk">Skip intro</button></div>
+ <div class="stage" id="stage" aria-hidden="true"></div>
+ <div class="cap"><div class="kick" id="kick"></div><p id="captxt"></p><div id="navmount"></div></div>
+</div>
+<header class="top"><div><b>Cork Cruise Desk</b><span class="sub">Prototype by Kalimba for Cork County Council's Cruise Tourism Strategy</span></div>
+ <div class="topr"><span class="badge">Illustrative figures, not findings</span><button id="replay" class="ghost sm">Replay intro</button></div></header>
+<nav class="tabs" id="tabs" role="tablist">
+ <button role="tab" data-t="val" aria-selected="true">Value of a season</button><button role="tab" data-t="har">Compare harbours</button><button role="tab" data-t="exc">Excursions and dispersal</button><button role="tab" data-t="voi">Stakeholder survey</button><button role="tab" data-t="act">Programme and actions</button><button role="tab" data-t="req">RFQ checklist</button></nav>
+<main>
+ <section id="t-val" class="tab on"><div class="grid">
+  <aside class="panel" id="ctl">
+   <h3>Where the ship calls</h3>
+   <label>Harbour or gateway<select id="place"></select></label>
+   <p class="muted sm" id="placenote"></p>
+   <h3>One season</h3>
+   <label>Calls in the season: <b id="v-calls"></b><input type="range" id="calls" min="1" max="100" step="1"></label><p class="src" id="callsrc"></p>
+   <label>Passengers per call: <b id="v-pax"></b><input type="range" id="pax" min="50" max="3000" step="10"></label>
+   <label>Crew per call: <b id="v-crew"></b><input type="range" id="crew" min="30" max="1200" step="10"></label>
+   <h3>What happens ashore</h3>
+   <label>Passengers who come ashore: <b id="v-ashore"></b><input type="range" id="ashore" min="30" max="100" step="5"></label>
+   <label>Of those, on an organised excursion: <b id="v-exc"></b><input type="range" id="exc" min="0" max="80" step="5"></label>
+   <label>Spend per passenger ashore: <b id="v-spend"></b><input type="range" id="spend" min="20" max="160" step="1"></label>
+   <label>Spend per crew member ashore: <b id="v-cspend"></b><input type="range" id="cspend" min="0" max="80" step="1"></label>
+   <label>Crew who come ashore: <b id="v-cashore"></b><input type="range" id="cashore" min="0" max="80" step="5"></label>
+   <label>Excursions that leave the landing town: <b id="v-beyond"></b><input type="range" id="beyond" min="0" max="100" step="5"></label>
+   <label>Excursion price per person: <b id="v-price"></b><input type="range" id="price" min="20" max="200" step="5"></label>
+   <label>Share of excursion price kept in County Cork: <b id="v-keep"></b><input type="range" id="keep" min="20" max="100" step="5"></label>
+   <button class="ghost sm" id="reset">Reset this harbour</button>
+  </aside>
+  <div class="main">
+   <a href="#ctl" class="phone-only setl">Change harbour and assumptions ↓</a>
+   <div id="suit" role="status"></div>
+   <div class="kpis" id="kpis" aria-live="polite"></div>
+   <div class="card"><h3>Where the money lands <small>one season, illustrative</small></h3><div id="landbars"></div><p class="plain" id="plain"></p></div>
+   <div class="two"><div class="card"><h3>Does more excursion uptake add money? <small>net change against no excursions</small></h3><div id="upbars"></div></div>
+   <div class="card"><h3>Anchored in published figures</h3><div id="anchors"></div></div></div>
+   <div class="row"><button class="ghost" id="dl">Download this scenario (CSV)</button></div>
+  </div></div></section>
+ <section id="t-har" class="tab">
+  <div class="card"><h3>One set of criteria, three possible outcomes</h3>
+   <div class="seg" role="group" aria-label="What to show"><button id="m-ex" aria-pressed="true">Worked example (unnamed harbours)</button><button id="m-real" aria-pressed="false">Score the seven areas yourself</button></div>
+   <p class="muted sm" id="modenote"></p>
+   <div id="weights" class="wgrid"></div></div>
+  <div class="two"><div class="card" id="rankcard"><h3>Outcome</h3><div id="rank"></div><p class="muted sm">Cruise-ready: 3.5 or more. Requiring further development: 2.5 to 3.4. Not currently appropriate or viable: below 2.5, or a score of 1 for tender landing or for environment and community, whatever the total.</p></div>
+   <div class="card"><h3>Coast view <small>schematic, not to scale</small></h3><div id="map"></div><p class="muted sm">Squares: established gateways. Bere Island and other locations go through the high-level screening.</p></div></div>
+  <div class="card"><h3>Score sheet <small>tap a score to change it, 1 to 5</small></h3><div id="scores"></div><div id="evid" class="plain" role="status">Tap a score to see what it means and the evidence behind it.</div>
+   <details><summary>What the scores mean</summary><div id="rubric"></div></details></div></section>
+ <section id="t-exc" class="tab">
+  <div class="card"><h3>Which experiences fit inside a call?</h3>
+   <div class="row"><label>Landing at <select id="xplace"></select></label><label>Hours ashore: <b id="v-hours"></b><input type="range" id="hours" min="3" max="12" step="0.5" value="6"></label></div>
+   <p class="muted sm">Travel times and group limits are approximate placeholders, to be tested on the ground. The rule: an hour for tender transfers, plus there and back, plus the visit, plus 45 minutes safety margin. Group limit is compared with the guests expected on excursions in the current scenario.</p>
+   <div id="xlist"></div></div></section>
+ <section id="t-voi" class="tab"><div class="two">
+  <div class="card"><h3>Survey tool <small>try it: your answer is added to the sample</small></h3>
+   <form id="sv">
+    <label>I am<select id="s-who"></select></label>
+    <label>Nearest harbour<select id="s-har"></select></label>
+    <label>More cruise calls would be good for my area<select id="s-sup"><option value="5">Strongly agree</option><option value="4" selected>Agree</option><option value="3">Not sure</option><option value="2">Disagree</option><option value="1">Strongly disagree</option></select></label>
+    <label>Biggest opportunity<select id="s-opp"></select></label>
+    <label>Biggest concern<select id="s-con"></select></label>
+    <label>Anything else (optional)<textarea id="s-txt" rows="2" maxlength="300"></textarea></label>
+    <button type="submit" class="pri">Add my answer</button> <span id="s-ok" class="muted sm" role="status"></span>
+    <p class="muted sm">Prototype: answers stay in this browser only and nothing is sent. Do not enter personal details.</p>
+   </form></div>
+  <div>
+   <div class="card"><h3>Sample results <small id="nresp"></small></h3><p class="src">Invented sample data to show how the tool reports. No real consultation has taken place.</p><label class="sm">Show<select id="f-har"></select></label><div class="kpis k2" id="vk"></div></div>
+   <div class="card"><h3>Support by group</h3><div id="g-bars"></div></div>
+   <div class="card"><h3>Opportunities named most</h3><div id="o-bars"></div></div>
+   <div class="card"><h3>Concerns named most</h3><div id="c-bars"></div><div id="quotes"></div></div>
+  </div></div></section>
+ <section id="t-act" class="tab">
+  <div class="card"><h3>Programme: 8 March to 30 June 2027 <small>week numbers</small></h3><div id="gantt" class="tw"></div></div>
+  <div class="card"><h3>Shape of the prioritised Action Plan <small>example rows, to be replaced by the commission's findings</small></h3><div class="tw" id="actions"></div></div></section>
+ <section id="t-req" class="tab"><div class="card"><h3>What the RFQ asks for, and where to see it</h3><div id="reqs"></div></div></section>
+</main>
+<footer>Prototype by Kalimba LLC for Cork County Council's request for quotation (closing 1 February 2027). Example scores, planning limits, travel times and survey answers are invented placeholders, not findings. Published figures are named where used.</footer>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>'use strict';
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const eur=v=>v>=1e6?'€'+(v/1e6).toFixed(2)+'m':v>=1e4?'€'+Math.round(v/1e3)+'k':'€'+Math.round(v).toLocaleString('en-IE');
+const num=v=>Math.round(v).toLocaleString('en-IE');
+/* Example call patterns per place. Placeholders for the demonstration only. */
+const R26='Council release, 2026 season',EX='Example figure, not a record';
+/* lim = placeholder planning limit (guests) for an anchor-and-tender call; to be set with harbour masters and operators */
+const P=[
+ {id:'you',n:'Youghal',x:-7.85,y:51.95,calls:1,pax:200,crew:120,lim:250,src:R26,note:'Anchor and tender. First cruise call in 2025 (Ponant, Le Bellot).'},
+ {id:'bal',n:'Ballycotton',x:-7.99,y:51.83,calls:1,pax:150,crew:100,lim:200,src:EX,note:'Anchor and tender. A first call was announced for August 2025.'},
+ {id:'kin',n:'Kinsale',x:-8.51,y:51.70,calls:6,pax:200,crew:130,lim:450,src:R26,note:'Anchor and tender. The established small-ship call among Council harbours.'},
+ {id:'uni',n:'Union Hall / Glandore',x:-9.13,y:51.55,calls:1,pax:100,crew:80,lim:120,src:EX,note:'Very small expedition ships only, to be confirmed.'},
+ {id:'bmo',n:'Baltimore',x:-9.37,y:51.48,calls:2,pax:150,crew:110,lim:300,src:EX,note:'Anchor and tender. Gateway to Sherkin and Cape Clear.'},
+ {id:'sch',n:'Schull',x:-9.54,y:51.52,calls:1,pax:100,crew:80,lim:200,src:EX,note:'Anchor and tender. Noble Caledonia called in June 2025.'},
+ {id:'gle',n:'Glengarriff',x:-9.55,y:51.75,calls:2,pax:150,crew:110,lim:300,src:EX,note:'Sheltered anchorage in Bantry Bay, by Garinish Island.'},
+ {id:'ber',n:'Bere Island (screening)',x:-9.87,y:51.63,calls:1,pax:110,crew:80,lim:150,src:R26,screen:1,note:'Outside the seven principal areas; a call was scheduled for 2026, so it is screened.'},
+ {id:'cob',n:'Cobh (gateway)',x:-8.30,y:51.85,calls:76,pax:2000,crew:800,lim:6000,gate:1,src:'Echo Live, 20 October 2026',note:'Established deep-water gateway, not a Council harbour.'},
+ {id:'ban',n:'Bantry (gateway)',x:-9.46,y:51.68,calls:9,pax:700,crew:350,lim:2500,gate:1,src:'Echo Live, 20 October 2026',note:'Established West Cork gateway, not a Council harbour.'}];
+const D={ashore:80,exc:35,spend:81,cspend:29,cashore:30,price:75,keep:70,beyond:60};
+const st=Object.assign({place:'kin',hours:6},D);
+const pl=id=>P.find(p=>p.id===id);
+function setPlace(id){const p=pl(id);st.place=id;Object.assign(st,D,{calls:p.calls,pax:p.pax,crew:p.crew});syncCtl();renderVal()}
+const KEYS=['calls','pax','crew','ashore','exc','spend','cspend','cashore','price','keep','beyond'];
+const fmtK={ashore:v=>v+'%',exc:v=>v+'%',cashore:v=>v+'%',keep:v=>v+'%',beyond:v=>v+'%',spend:v=>'€'+v,cspend:v=>'€'+v,price:v=>'€'+v,calls:v=>v,pax:v=>num(v),crew:v=>num(v)};
+function syncCtl(){$('#place').value=st.place;for(const k of KEYS){$('#'+k).value=st[k];$('#v-'+k).textContent=fmtK[k](st[k])}const q=pl(st.place);$('#placenote').textContent=q.note;$('#callsrc').textContent=(st.calls===q.calls?q.src:'Your figure')+'. Ship size is an example.'}
+function calc(s){const vis=s.calls*s.pax*s.ashore/100,onx=vis*s.exc/100,indep=vis-onx,crewA=s.calls*s.crew*s.cashore/100;
+ const exKept=onx*s.price*s.keep/100,town=indep*s.spend+onx*s.spend*0.4+exKept*(1-s.beyond/100),county=exKept*s.beyond/100,crewS=crewA*s.cspend;
+ return {vis,onx,crewA,town,county,crewS,total:town+county+crewS,paxTot:s.calls*s.pax}}
+/* suitability: can this ship use this landing at all? Tender time assumes two 80-seat boats and a 25 minute round trip. */
+function suit(p,pax,ashore){if(p.gate)return pax>p.lim?{ok:0,t:`Above the example limit of ${num(p.lim)} guests for ${p.n}. Confirm with the port company.`}:{ok:1,t:'Berthed or port-managed gateway: no anchor-and-tender limit applied.'};
+ const mins=Math.ceil(pax*ashore/100/160)*25;
+ if(pax>p.lim)return {ok:0,mins,t:`Not suitable: ${num(pax)} guests is above the planning limit of ${p.lim} for a tender call at ${p.n.replace(' (screening)','')}. Ships this size belong at an established gateway.`};
+ if(mins>75)return {ok:2,mins,t:`Check first: about ${mins} minutes to land everyone by tender, which shortens the day ashore.`};
+ return {ok:1,mins,t:`Within the planning limit of ${p.lim} guests. About ${mins} minutes to land everyone by tender.`}}
+function bar(l,v,max,col,f){return `<div class="bar"><span>${l}</span><div class="trk"><i style="left:0;width:${max?Math.min(100,Math.abs(v)/max*100):0}%;background:${col}"></i></div><span class="n">${f?f(v):eur(v)}</span></div>`}
+function renderVal(){const r=calc(st),p=pl(st.place),u=suit(p,st.pax,st.ashore),no=u.ok===0;
+ $('#suit').innerHTML=`<div class="suit s${u.ok}"><b>Suitability: ${['not suitable','suitable','check first'][u.ok]}</b><span>${u.t}${p.gate?'':' Limits are placeholders until agreed with harbour masters and operators.'}</span></div>`;
+ $('#kpis').innerHTML=[['Value to County Cork',no?'n/a':eur(r.total),no?'ship too large for this landing':'one season, '+st.calls+' call'+(st.calls>1?'s':''),1],['Visitors ashore',no?'n/a':num(r.vis),'of '+num(r.paxTot)+' passengers'],['On excursions',no?'n/a':num(r.onx),'over the season'],['Per call',no?'n/a':eur(r.total/st.calls),'average']].map(k=>`<div class="kpi${k[3]?' hl':''}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+ const m=Math.max(r.town,r.county,r.crewS,1),nm=p.n.replace(' (gateway)','').replace(' (screening)','');
+ $('#landbars').innerHTML=no?'<p class="muted">No value is shown for a call the landing cannot take.</p>':bar('Landing town: passengers',r.town,m,'#0b6e74')+bar('Beyond the town: excursions',r.county,m,'#e3a83b')+bar('Crew spending',r.crewS,m,'#4f9bd9');
+ $('#plain').hidden=no;$('#plain').textContent=`In this scenario County Cork sees ${eur(r.total)} from calls at ${nm}, of which ${Math.round(r.county/(r.total||1)*100)}% is earned beyond the landing town.`;
+ const base=calc(Object.assign({},st,{exc:0})),ups=[15,30,45,60].map(e=>{const c=calc(Object.assign({},st,{exc:e}));return [e,c.total-base.total,c.town-base.town,c.county]}),um=Math.max(1,...ups.map(x=>Math.abs(x[1])));
+ const sign=v=>(v>=0.5?'+':v<=-0.5?'−':'')+eur(Math.abs(v));
+ $('#upbars').innerHTML=no?'<p class="muted">Not applicable.</p>':ups.map(x=>bar(x[0]+'% on excursions',x[1],um,x[1]>=0?'#1f7a4d':'#c0533b',sign)+`<p class="src in">Beyond the town ${sign(x[3])}; landing town ${sign(x[2])}</p>`).join('')+`<p class="muted sm">Excursion takers are assumed to spend 40% of the usual amount in the landing town. At a low excursion price the county total can fall: the desk shows it.</p>`;
+}
+$('#anchors').innerHTML=`<p class="sm"><b>€81 per passenger, €29 per crew member</b> ashore, and about <b>€17m a year</b> for the Cork region. Source: Irish Examiner, 2025 and 2026. Confidence: medium.</p><p class="sm">Cork 2026: <b>95 calls</b>, over <b>160,000 passenger visits</b>; Bantry a further <b>9 calls</b>. Source: Echo Live, 20 October 2026. Confidence: medium.</p><p class="sm"><b>2026 Council harbours:</b> calls scheduled at Kinsale, Youghal and Bere Island. Source: Cork County Council release.</p><p class="muted sm">The commission checks each figure with the port companies and operators before it enters the Strategy.</p>`;
+const LBL={calls:['Calls in the season','calls'],pax:['Passengers per call','people'],crew:['Crew per call','people'],ashore:['Passengers who come ashore','%'],exc:['Of those, on an excursion','%'],spend:['Spend per passenger ashore','EUR'],cspend:['Spend per crew member ashore','EUR'],cashore:['Crew who come ashore','%'],price:['Excursion price per person','EUR'],keep:['Share of excursion price kept in County Cork','%'],beyond:['Excursions that leave the landing town','%']};
+function csv(){const r=calc(st),p=pl(st.place),u=suit(p,st.pax,st.ashore);const rows=[['Cork Cruise Desk scenario (illustrative)','Value','Unit'],['Harbour',p.n,''],['Suitability',u.t,'']].concat(KEYS.map(k=>[LBL[k][0],st[k],LBL[k][1]]));
+ if(u.ok)rows.push(['Visitors ashore',Math.round(r.vis),'people'],['On excursions',Math.round(r.onx),'people'],['Landing town spend',Math.round(r.town),'EUR'],['Excursion value beyond the landing town',Math.round(r.county),'EUR'],['Crew spend',Math.round(r.crewS),'EUR'],['Total to County Cork',Math.round(r.total),'EUR']);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}));a.download='cork-cruise-scenario.csv';document.body.appendChild(a);a.click();a.remove()}
+/* harbour comparison */
+const CRIT=[['dem','Market demand',25,['No operator interest found','One-off interest','Some operators would consider it','Repeat calls likely','Repeat calls booked']],
+ ['land','Tender landing',20,['No safe landing for tenders','Landing only in ideal conditions','Usable with limits','Good landing, minor works','Good at all states of tide']],
+ ['shore','Welcome capacity ashore',15,['No toilets, shelter or transport','Very limited','Adequate for a small ship','Good','Well set up for groups']],
+ ['reach','Excursion reach',15,['Nothing sellable in time','One thin option','A half day','Several options','Strong, varied programme']],
+ ['fit','Fit with fishing and harbour use',15,['Serious conflict','Frequent clashes','Manageable with rules','Minor clashes','No conflict']],
+ ['env','Environment and community',10,['Unacceptable impact','Significant concerns','Manageable with limits','Low impact, support','Strong support, low impact']]];
+const W=Object.fromEntries(CRIT.map(c=>[c[0],c[2]]));
+/* worked example: invented harbours and invented evidence */
+const EXH=[{id:'a',n:'Harbour A',s:[5,4,4,4,3,4]},{id:'b',n:'Harbour B',s:[4,3,4,4,4,3]},{id:'c',n:'Harbour C',s:[3,3,2,4,3,3]},{id:'d',n:'Harbour D',s:[3,2,3,3,2,4]},{id:'e',n:'Harbour E',s:[4,1,3,4,3,3]},{id:'f',n:'Harbour F',s:[2,3,2,2,3,3]},{id:'g',n:'Harbour G',s:[4,4,3,3,4,1]}];
+const EVT=[['operator interviews','published itineraries'],['tender master’s view','harbour master’s note'],['site visit','facilities checklist'],['timed route test','operator feedback'],['fishing co-op session','harbour-user interview'],['environmental screening','community session']];
+const H=P.filter(p=>!p.gate&&!p.screen);
+const REAL=Object.fromEntries(H.map(h=>[h.id,[0,0,0,0,0,0]]));
+let mode='ex';
+const rows=()=>mode==='ex'?EXH:H.map(h=>({id:h.id,n:h.n,s:REAL[h.id]}));
+function judge(sc){const tw=Object.values(W).reduce((a,b)=>a+b,0);if(!tw)return {k:'none',t:'Set at least one weight',c:'b3',v:null};
+ if(sc.some(x=>!x))return {k:'open',t:'Not yet assessed',c:'b3',v:null};
+ const v=CRIT.reduce((a,c,i)=>a+sc[i]*W[c[0]],0)/tw;
+ if(sc[1]===1)return {k:'no',t:'Not currently appropriate or viable',c:'b4',v,why:'no safe tender landing'};
+ if(sc[5]===1)return {k:'no',t:'Not currently appropriate or viable',c:'b4',v,why:'unacceptable environmental or community impact'};
+ if(v>=3.5)return {k:'ready',t:'Cruise-ready',c:'b1',v};
+ if(v>=2.5)return {k:'dev',t:'Requiring further development',c:'b2',v};
+ return {k:'no',t:'Not currently appropriate or viable',c:'b4',v,why:'overall score below 2.5'}}
+function renderHar(){const R=rows().map(h=>[h,judge(h.s)]).sort((a,b)=>(b[1].v||0)-(a[1].v||0));
+ $('#modenote').textContent=mode==='ex'?'Seven invented harbours with invented scores, to show how the method reaches each of the three outcomes. No judgement about any real place.':'The seven principal areas start blank: nothing is presumed. Your scores stay on this device.';
+ $('#rank').innerHTML=R.map(x=>`<div class="rk"><div>${x[0].n}<br><span class="band ${x[1].c}">${x[1].t}</span>${x[1].why?`<small class="src"> ${x[1].why}</small>`:''}</div><b>${x[1].v==null?'·':x[1].v.toFixed(1)}</b></div>`).join('');
+ $('#scores').innerHTML='<table class="sc stack"><thead><tr><th>Area</th>'+CRIT.map(c=>`<th>${c[1]}</th>`).join('')+'</tr></thead><tbody>'+rows().map(h=>`<tr><td class="nm"><b>${h.n}</b></td>`+CRIT.map((c,i)=>`<td data-l="${c[1]}"><button data-h="${h.id}" data-i="${i}" aria-label="${h.n}, ${c[1]}: ${h.s[i]||'not scored'}">${h.s[i]||'–'}</button></td>`).join('')+'</tr>').join('')+'</tbody></table>';
+ drawMap(mode==='real'?Object.fromEntries(R.map(x=>[x[0].id,x[1].c])):{})}
+function explain(id,i){const h=rows().find(r=>r.id===id),v=h.s[i],c=CRIT[i];
+ $('#evid').innerHTML=`<b>${h.n}, ${c[1].toLowerCase()}: ${v} · ${c[3][v-1]}.</b><br>`+(mode==='ex'?`Evidence (invented example): ${EVT[i][v%2]}. Confidence: ${['low','medium','high'][(v+i)%3]}.`:'Your entry. In the commission each score carries its source and a confidence rating.')}
+$('#rubric').innerHTML=CRIT.map(c=>`<p class="sm"><b>${c[1]}</b><br>${c[3].map((t,i)=>(i+1)+' '+t).join(' · ')}</p>`).join('');
+function drawMap(b){const X=x=>(x+10.25)/2.65*600,Y=y=>(52.1-y)/0.76*310;
+ const coast=[[-7.6,51.97],[-7.84,51.96],[-7.9,51.92],[-7.99,51.83],[-8.06,51.82],[-8.18,51.8],[-8.26,51.79],[-8.25,51.84],[-8.2,51.88],[-8.34,51.87],[-8.3,51.8],[-8.33,51.75],[-8.45,51.72],[-8.5,51.71],[-8.5,51.67],[-8.53,51.6],[-8.57,51.65],[-8.68,51.65],[-8.72,51.61],[-8.83,51.6],[-8.86,51.57],[-8.95,51.53],[-9.04,51.54],[-9.12,51.56],[-9.19,51.52],[-9.3,51.49],[-9.38,51.48],[-9.43,51.5],[-9.47,51.53],[-9.54,51.52],[-9.66,51.51],[-9.82,51.45],[-9.76,51.52],[-9.64,51.55],[-9.54,51.6],[-9.7,51.58],[-9.85,51.55],[-9.68,51.62],[-9.52,51.66],[-9.45,51.69],[-9.48,51.73],[-9.55,51.76],[-9.64,51.72],[-9.75,51.66],[-9.9,51.65],[-10.03,51.62],[-10.16,51.6],[-10.05,51.66],[-9.9,51.73],[-9.78,51.79],[-9.9,51.85],[-10.3,51.87]];
+ const COL={b1:'#1f7a4d',b2:'#d08a00',b4:'#c0533b',b3:'#6b7a99'};
+ const OFF={you:[-8,-10,'end'],bal:[4,20,'middle'],kin:[10,6,'start'],uni:[4,22,'middle'],bmo:[14,18,'start'],sch:[-4,-12,'middle'],gle:[0,-12,'middle'],ber:[0,30,'middle'],cob:[-4,-14,'middle'],ban:[12,6,'start']};
+ const isle=(x,y,rx,ry)=>`<ellipse cx="${X(x)}" cy="${Y(y)}" rx="${rx}" ry="${ry}" fill="#e7eedd" stroke="#8fa37a"/>`;
+ $('#map').innerHTML=`<svg viewBox="0 0 600 330" role="img" aria-label="Schematic map of the Cork coast with harbours"><rect width="600" height="330" fill="#dceef4" rx="8"/><path d="M0 0 L600 0 ${coast.map(c=>'L'+X(c[0]).toFixed(0)+' '+Y(c[1]).toFixed(0)).join(' ')} Z" fill="#e7eedd" stroke="#8fa37a"/>`+isle(-9.87,51.625,20,5)+isle(-9.49,51.44,11,5)+isle(-9.41,51.465,5,6)+
+ P.map(p=>{const o=OFF[p.id],c=p.gate?'#16231d':COL[b[p.id]||'b3'];return (p.gate?`<rect x="${X(p.x)-6}" y="${Y(p.y)-6}" width="12" height="12" fill="${c}"/>`:`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="6" fill="${c}" stroke="#fff" stroke-width="2"/>`)+`<text x="${X(p.x)+o[0]}" y="${Y(p.y)+o[1]}" text-anchor="${o[2]}" font-size="15" font-weight="600" fill="#16231d">${p.n.replace(/ \(.*\)/,'').replace(' / Glandore','')}</text>`}).join('')+'</svg>'}
+/* excursions: [name, type, {landing:one-way minutes}, visit minutes, group limit per call, note] */
+const X=[
+ ['Youghal walled town and Clock Gate','Heritage walk',{you:5},120,200,'On foot from the quay'],
+ ['Midleton distillery experience','Food and drink',{you:35,bal:25,cob:25,kin:55},150,120,'Booked slots'],
+ ['Ballymaloe food and gardens','Food and drink',{bal:15,you:40,cob:40,kin:70},180,50,'Small group, premium'],
+ ['Ballycotton cliff walk and village','Walking',{bal:5,you:40},120,60,'Weather dependent'],
+ ['Fota house, gardens and wildlife','Gardens',{cob:15,you:45,kin:55},150,300,'Coach park on site'],
+ ['Charles Fort and Kinsale old town','Heritage',{kin:10},150,200,'Short shuttle or walk'],
+ ['Kinsale harbour food walk','Food and drink',{kin:5},120,40,'Guides limit numbers'],
+ ['Timoleague Abbey and Clonakilty','Heritage and town',{kin:45,uni:35},150,90,'Small coaches'],
+ ['Blarney Castle and gardens','Icon',{kin:55,cob:35,you:65,bal:55,bmo:105,sch:115,uni:80,gle:110,ban:100},150,250,'Busy in season'],
+ ['Cork city and the English Market','City and food',{cob:25,kin:45,you:55,bal:50,bmo:100,sch:110,gle:105,ban:95},150,200,'Coach timing matters'],
+ ['Drombeg stone circle and Glandore','Archaeology',{uni:20,bmo:40,sch:55},90,30,'Small vehicles only'],
+ ['Skibbereen heritage and famine story','Heritage',{bmo:20,uni:30,sch:30},90,60,'Small centre'],
+ ['Sherkin Island by ferry','Island',{bmo:15},150,60,'Ferry capacity to confirm'],
+ ['Cape Clear Island by ferry','Island',{bmo:55,sch:55},210,50,'Sailing times decide'],
+ ['Mizen Head signal station','Coastal scenery',{sch:45,bmo:70,ban:70},90,60,'Narrow roads, small coaches'],
+ ['Garinish Island gardens by boat','Island and garden',{gle:20,ban:40},150,100,'Boat slots to reserve'],
+ ['Bantry House and gardens','Heritage',{ban:5,gle:20,sch:60},90,120,'Close to the Bantry landing'],
+ ['Glengarriff woods nature reserve','Walking and nature',{gle:15,ban:25},120,40,'Guided, small group'],
+ ['Bere Island military heritage and coast','Island heritage',{ber:15},180,40,'Limited island transport']];
+const need=(e,id)=>60+2*e[2][id]+e[3]+45;
+function renderExc(){const id=$('#xplace').value,h=st.hours,pax=st.place===id?st.pax:pl(id).pax,group=Math.round(pax*st.ashore/100*st.exc/100);$('#v-hours').textContent=h+' h';
+ const l=X.filter(e=>e[2][id]!=null).map(e=>({e,need:need(e,id)})).sort((a,b)=>a.need-b.need);
+ $('#xlist').innerHTML=l.map(o=>{const fit=o.need<=h*60,cap=o.e[4]>=group,v=o.e[3];return `<div class="xc${fit?'':' no'}"><div><b>${o.e[0]}</b><small>${o.e[1]} · about ${o.e[2][id]} min each way · ${Math.floor(v/60)} h ${v%60?v%60+' min ':''}visit · ${o.e[5]}</small></div><div class="r"><span class="band ${!fit?'b4':cap?'b1':'b2'}">${!fit?'Too long':cap?'Fits':'Fits, part group'}</span><small>needs ${(o.need/60).toFixed(1)} h${fit&&!cap?', takes '+o.e[4]:''}</small></div></div>`}).join('')+`<p class="plain">${l.filter(o=>o.need<=h*60).length} of ${l.length} example experiences fit ${h} hours at this landing. About ${group} guests expected on excursions.</p>`}
+/* survey */
+const WHO=['Tourism business','Attraction or heritage site','Harbour user (fishing, marine)','Resident or community group','Cruise or excursion operator'];
+const OPP=['Food and drink experiences','Heritage and walking tours','Island trips','Trade for town shops','Jobs for local guides','Longer season'];
+const CON=['Crowding on the quay','Fishing and harbour access','Transport and coaches','Environment and wildlife','Calls cancelled by weather','Little local spend'];
+const rnd=(s=>()=>{s=(s*16807)%2147483647;return (s-1)/2147483646})(68);
+const pick=(a,w)=>{let t=rnd()*w.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){t-=w[i];if(t<=0)return a[i]}return a[a.length-1]};
+const SAMPLE=Array.from({length:120},()=>{const who=pick(WHO,[30,14,14,34,8]),har=pick(H.map(h=>h.id),[18,10,30,8,14,10,10]);
+ const base={'Tourism business':4.3,'Attraction or heritage site':4.2,'Harbour user (fishing, marine)':2.9,'Resident or community group':3.4,'Cruise or excursion operator':4.0}[who];
+ return {who,har,sup:Math.max(1,Math.min(5,Math.round(base+(rnd()-.5)*2.2))),opp:pick(OPP,[24,22,16,18,10,10]),con:pick(CON,who.startsWith('Harbour')?[10,45,8,15,12,10]:[24,10,24,18,10,14])}});
+let MINE=[];try{MINE=JSON.parse(localStorage.getItem('corkcruise')||'[]').filter(r=>WHO.includes(r.who)&&OPP.includes(r.opp)&&CON.includes(r.con)&&H.some(h=>h.id===r.har)&&r.sup>=1&&r.sup<=5)}catch(e){}
+const count=(rows,k)=>{const m={};rows.forEach(r=>m[r[k]]=(m[r[k]]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function renderVoi(){const f=$('#f-har').value,rows=SAMPLE.concat(MINE).filter(r=>!f||r.har===f),n=rows.length;
+ $('#nresp').textContent=n+' answers ('+MINE.filter(r=>!f||r.har===f).length+' yours, rest invented)';
+ const sup=n?rows.filter(r=>r.sup>=4).length/n*100:0,opp=n?rows.filter(r=>r.sup<=2).length/n*100:0;
+ $('#vk').innerHTML=`<div class="kpi hl"><div class="l">Support more calls</div><div class="v">${Math.round(sup)}%</div></div><div class="kpi"><div class="l">Against</div><div class="v">${Math.round(opp)}%</div></div>`;
+ $('#g-bars').innerHTML=WHO.map(w=>{const g=rows.filter(r=>r.who===w);return bar(w,g.length?g.filter(r=>r.sup>=4).length/g.length*100:0,100,'#0b6e74',v=>g.length?Math.round(v)+'% of '+g.length:'none yet')}).join('');
+ const top=(el,k,col)=>{const c=count(rows,k).slice(0,4);$(el).innerHTML=c.map(x=>bar(x[0],x[1],c[0][1],col,v=>v)).join('')||'<p class="muted">No answers yet.</p>'};
+ top('#o-bars','opp','#1f7a4d');top('#c-bars','con','#d08a00');
+ $('#quotes').innerHTML=MINE.filter(r=>r.txt&&(!f||r.har===f)).slice(-3).map(r=>`<blockquote>${esc(r.txt)}</blockquote>`).join('')}
+/* programme */
+const G=[['Inception meeting and Inception Report',1,2,[1]],['Market and strategic review, benchmarking',2,7],['Harbour visits and scoring (Strand One)',3,8],['Shore excursion and dispersal work (Strand Two)',3,8],['Cruise lines, planners and operators: interviews',2,7],['Three in-person stakeholder sessions',7,9],['Opportunity Assessment, review meeting',8,10,[10]],['Draft Strategy and Action Plan',10,13],['Steering Committee presentation',14,14,[14]],['Council comments, final Strategy and presentation',15,17],['Online project reviews',0,0,[4,12]]];
+$('#gantt').innerHTML='<div class="gt"><span class="nm"></span>'+Array.from({length:17},(_,i)=>`<span class="h">${i+1}</span>`).join('')+G.map(g=>`<span class="nm">${g[0]}</span>`+Array.from({length:17},(_,i)=>{const w=i+1,m=(g[3]||[]).includes(w),on=m||(w>=g[1]&&w<=g[2]);return `<i class="${on?(m?'m':''):'e'}"></i>`}).join('')).join('')+'</div><p class="muted sm">Week 1 is 8 March, week 4 is 29 March, week 10 is 10 May, week 14 is 7 June, week 17 ends 30 June. Gold: meetings. Assumes award on 1 March as the notice indicates.</p>';
+const A=[['1','Single point of contact and welcome protocol for Council-harbour calls','0 to 6 months','Council Tourism, harbour staff','Staff time','Calls handled to protocol'],['2','Operator information pack: landing, tender and excursion facts per harbour','0 to 6 months','Council, Cruise Ireland','Low','Itinerary planners supplied'],['3','Bookable excursion set for each priority harbour','6 to 18 months','Tourism businesses, Visit Cork, Fáilte Ireland','Medium; grant search','Excursions offered; spend per visitor'],['4','Harbour-use code agreed with fishing and marine users','6 to 12 months','Harbour users, Council','Staff time','Conflicts logged and closed'],['5','Dispersal trail linking gateway calls to towns beyond Cobh','12 to 24 months','Attractions, coach operators','Medium','Visitors reaching named towns']];
+const HD=['#','Action','When','Lead and partners','Resource','Measure'];
+$('#actions').innerHTML='<table class="stack"><thead><tr>'+HD.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+A.map(a=>'<tr>'+a.map((c,i)=>`<td data-l="${HD[i]}">${c}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+const REQ=[['Market and strategic review, published anchors','Value of a season','val'],['Seven principal areas compared against consistent criteria','Compare harbours','har'],['Cruise-ready, further development, or not currently appropriate','Compare harbours','har'],['Ship size against harbour and tender limits','Suitability check in Value of a season','val'],['High-level screening of other locations (approach)','Compare harbours, coast view','har'],['Compatibility with fishing and harbour activities','Compare harbours and survey','har'],['Shore excursions and visitor dispersal, travel time and suitability','Excursions and dispersal','exc'],['Island experiences','Excursions and dispersal (Baltimore, Schull, Glengarriff)','exc'],['Established cruise gateways serving the region','Cobh and Bantry in Value of a season','val'],['Stakeholder and industry engagement, three in-person sessions','Stakeholder survey; programme','voi'],['Prioritised action plan with resources, partners and measures','Programme and actions','act'],['Programme with milestones to end June 2027','Programme and actions','act'],['Editable outputs','Download on Value of a season','val']];
+$('#reqs').innerHTML=REQ.map(r=>`<div class="req"><span>${r[0]}</span><button class="ghost sm" data-go="${r[2]}">${r[1]}</button></div>`).join('');
+/* tabs and controls */
+function tab(t){if(t==='exc')renderExc();$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));window.scrollTo({top:0})}
+const opts=a=>a.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');
+$('#place').innerHTML=opts(P);$('#xplace').innerHTML=opts(P);$('#xplace').value='bmo';
+$('#s-har').innerHTML=opts(H);$('#f-har').innerHTML='<option value="">All harbours</option>'+opts(H);
+[['#s-who',WHO],['#s-opp',OPP],['#s-con',CON]].forEach(([e,a])=>$(e).innerHTML=a.map(x=>`<option>${x}</option>`).join(''));
+$('#weights').innerHTML=CRIT.map(c=>`<label>${c[1]}: <b id="wv-${c[0]}">${c[2]}</b><input type="range" min="0" max="40" step="5" value="${c[2]}" data-w="${c[0]}"></label>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.t)});
+$('#reqs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tab(b.dataset.go)});
+$('#place').addEventListener('change',e=>setPlace(e.target.value));
+KEYS.forEach(k=>$('#'+k).addEventListener('input',e=>{st[k]=+e.target.value;$('#v-'+k).textContent=fmtK[k](st[k]);renderVal()}));
+$('#reset').onclick=()=>setPlace(st.place);$('#dl').onclick=csv;
+$('#weights').addEventListener('input',e=>{const k=e.target.dataset.w;W[k]=+e.target.value;$('#wv-'+k).textContent=W[k];renderHar()});
+$('#scores').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.h,i=+b.dataset.i,sc=mode==='ex'?EXH.find(h=>h.id===id).s:REAL[id];sc[i]=sc[i]%5+1;renderHar();explain(id,i)});
+const setMode=m=>{mode=m;$('#m-ex').setAttribute('aria-pressed',m==='ex');$('#m-real').setAttribute('aria-pressed',m==='real');$('#evid').textContent='Tap a score to see what it means and the evidence behind it.';renderHar()};
+$('#m-ex').onclick=()=>setMode('ex');$('#m-real').onclick=()=>setMode('real');
+$('#xplace').onchange=renderExc;$('#hours').oninput=e=>{st.hours=+e.target.value;renderExc()};
+$('#f-har').onchange=renderVoi;
+$('#sv').addEventListener('submit',e=>{e.preventDefault();MINE.push({who:$('#s-who').value,har:$('#s-har').value,sup:+$('#s-sup').value,opp:$('#s-opp').value,con:$('#s-con').value,txt:$('#s-txt').value.trim()});try{localStorage.setItem('corkcruise',JSON.stringify(MINE))}catch(x){}$('#s-txt').value='';$('#s-ok').textContent='Added to the sample results in this browser.';renderVoi()});
+setPlace('kin');renderHar();renderExc();renderVoi();
+/* intro: one example call followed through the desk */
+const CALL={p:pl('kin'),pax:200,crew:130,hours:6};
+const one=calc(Object.assign({},D,{calls:1,pax:CALL.pax,crew:CALL.crew}));
+const uu=suit(CALL.p,CALL.pax,D.ashore),xs=X.filter(e=>['Charles Fort and Kinsale old town','Midleton distillery experience','Blarney Castle and gardens'].includes(e[0])).map(e=>[e[0].split(' and ')[0].replace(' experience',''),need(e,'kin')]);
+const CAPS=['Follow one call. A small cruise ship anchors off Kinsale, and passengers come ashore by small boat.',
+ 'First the desk asks: can this harbour take this ship? Guest numbers are checked against a planning limit and the time to land everyone.',
+ 'Then: where can guests go and still be back aboard? Anything that does not fit the hours is ruled out.',
+ 'Next: what does the call leave in County Cork, and what do harbour users and businesses say about it?',
+ 'The answers become actions with owners, dates and measures. That is the Strategy the Council receives. Try the desk.'];
+const KICK=['One call','Can the harbour take it?','Where can visitors go?','What stays, and who says what','What the Council gets'];
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||18}" font-weight="${o.w||600}" fill="${o.f||'#e8f4f2'}">${t}</text>`;
+const G0=(d,inner)=>`<g class="fx" style="animation-delay:${d}s">${inner}</g>`;
+const box=(y,h,fill)=>`<rect x="12" y="${y}" width="376" height="${h}" rx="12" fill="${fill||'#17332d'}" stroke="#3d6a60"/>`;
+const ship=`<g><path d="M-60 0 L60 0 L48 20 L-46 20 Z" fill="#f4f7f7"/><path d="M-44 0 L-38 -14 L34 -14 L42 0 Z" fill="#dfe9ea"/><rect x="-6" y="-30" width="12" height="16" fill="#e3a83b"/><path d="M-46 15 L48 15" stroke="#0b6e74" stroke-width="4"/></g>`;
+function art(i){let s='';
+ if(i===0){s=`<rect y="150" width="400" height="190" fill="#123f4a"/>`+[0,1,2,3].map(r=>`<path class="wave" d="M-60 ${178+r*36} ${'q20 -7 40 0 t40 0 '.repeat(7)}" fill="none" stroke="#2d6c78" stroke-width="2"/>`).join('')+
+  `<path d="M230 150 Q300 60 400 80 L400 150 Z" fill="#2c5a42"/>`+[[282,'#f2c6b4'],[310,'#cfe3f2'],[338,'#f7e2a8'],[366,'#d8ecd2']].map(h=>`<rect x="${h[0]}" y="122" width="22" height="24" fill="${h[1]}"/><path d="M${h[0]-3} 122 L${h[0]+11} 108 L${h[0]+25} 122 Z" fill="#8a4b3a"/>`).join('')+
+  `<rect x="236" y="148" width="60" height="8" fill="#a9b7b2"/><g transform="translate(88 214)">${ship}</g><g class="ride"><g transform="translate(160 214)"><path d="M-18 0 L18 0 L12 10 L-14 10 Z" fill="#ffd27a"/><rect x="-8" y="-8" width="16" height="8" fill="#fff"/></g></g>`+
+  T(320,92,'Kinsale')+T(92,265,CALL.pax+' guests aboard')+T(200,305,'Example call, not a real booking',{s:15,w:500,f:'#a9d4cf'})}
+ if(i===1){s=box(30,280)+T(200,66,'Suitability check',{f:'#ffd27a',s:22,w:800})+[['Guests aboard',CALL.pax],['Planning limit',CALL.p.lim],['Time to land all','about '+uu.mins+' min']].map((r,j)=>G0(.2+j*.35,T(36,116+j*44,r[0],{a:'start',w:500})+T(364,116+j*44,r[1],{a:'end',w:800}))).join('')+G0(1.3,`<rect x="90" y="240" width="220" height="46" rx="23" fill="#1f7a4d"/>`+T(200,270,'Suitable',{s:22,w:800}))+T(200,335,'Limit is a placeholder to agree with the harbour master',{s:13,w:500,f:'#a9d4cf'})}
+ if(i===2){s=T(200,32,CALL.hours+' hours at anchor in Kinsale',{f:'#ffd27a',s:20,w:800})+xs.map((x,j)=>{const ok=x[1]<=CALL.hours*60,y=52+j*92;return G0(.2+j*.45,box(y,78,ok?'#17332d':'#3a2420')+T(30,y+31,x[0],{a:'start',w:700})+T(30,y+58,'needs '+(x[1]/60).toFixed(1)+' hours',{a:'start',w:500,s:16,f:'#a9d4cf'})+T(370,y+47,ok?'Fits ✓':'Too long ✕',{a:'end',w:800,f:ok?'#7fe0a8':'#ffb08a'}))}).join('')}
+ if(i===3){s=box(14,150)+T(200,46,'Left in County Cork by this call',{w:500,s:17})+G0(.3,T(200,98,'about '+eur(Math.round(one.total/100)*100),{s:40,w:800,f:'#ffd27a'}))+T(200,126,'illustrative, at €'+D.spend+' spend per passenger',{s:14,w:500,f:'#a9d4cf'})+T(200,149,'town, excursions and crew',{s:14,w:500,f:'#a9d4cf'})+
+  T(200,197,'Voices (invented examples)',{s:16,f:'#ffd27a'})+['Fishers: keep our quay clear','Cafés: more weekday trade','Residents: manage the coaches'].map((q,j)=>G0(.8+j*.35,`<rect x="30" y="${212+j*42}" width="340" height="34" rx="17" fill="#fff"/>`+T(48,234+j*42,q,{a:'start',s:16,f:'#13312c'}))).join('')}
+ if(i===4){s=box(10,320)+T(200,44,'Action Plan (example rows)',{f:'#ffd27a',s:20,w:800})+[['Welcome protocol at the quay','Council · 0–6 months'],['Operator pack for the harbour','Cruise Ireland · 0–6 months'],['Bookable excursions','Local firms · 6–18 months'],['Harbour-use code','Harbour users · 6–12 months']].map((r,j)=>{const y=80+j*62;return G0(.2+j*.3,`<circle cx="42" cy="${y+8}" r="15" fill="#4cc3b4"/>`+T(42,y+14,j+1,{f:'#0f1c16',w:800})+T(68,y+8,r[0],{a:'start',s:18})+T(68,y+32,r[1],{a:'start',s:15,w:500,f:'#a9d4cf'}))}).join('')}
+ return `<svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">${s}</svg>`}
+let nav,cur=0;
+function scene(i){cur=i;$('#stage').innerHTML=art(i);$('#kick').textContent=KICK[i];$('#captxt').textContent=CAPS[i];nav.at(i);setTimeout(()=>{if(nav&&cur===i)nav.done()},1800)}
+function close(){$('#intro').hidden=true;document.body.style.overflow='';if(nav){nav.destroy();nav=null}}
+function open(){$('#intro').hidden=false;document.body.style.overflow='hidden';$('#navmount').innerHTML='';nav=StepNav({mount:$('#navmount'),count:5,go:scene,finish:close,skip:close,text:i=>CAPS[i],lastLabel:'Open the desk'});scene(0)}
+$('#skip').onclick=close;$('#replay').onclick=open;
+if(/[?&](nointro|tab)\b/.test(location.search))close();else open();
+const q=new URLSearchParams(location.search).get('tab');if(q&&$('#t-'+q))tab(q);
+</script>
+</body></html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier D6 · Intégrité des fonds marins · prototype Kalimba</title><meta name="robots" content="noindex"><link rel="icon" href="data:,"><style>:root{--ink:#161616;--mut:#4e5560;--bg:#f4f6f8;--card:#fff;--pri:#1f5f8b;--pri2:#164766;--line:#d5dbe2;--red:#b3261e;--amb:#8a5300;--grn:#1d6b37;--sea:#e8f1f8}
+*{box-sizing:border-box}html,body{margin:0}body{font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:99;background:#fff;padding:8px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#12344d;color:#fff;padding:10px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}.brand svg{width:32px;height:32px;flex-shrink:0}.brand small{display:block;font-weight:500;opacity:.85;font-size:12px}
+.demo{font-size:10px;background:#f2b632;color:#161616;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.proj{margin-left:auto;font-size:13px;text-align:right;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.top .mut{color:#c9d6e2}.top .ok{color:#8fe0a8}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 10px;position:sticky;top:0;z-index:20}
+nav.tabs button{border:0;background:none;padding:12px 14px;min-height:48px;font-weight:700;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--pri);border-bottom-color:var(--pri)}
+main{max-width:1280px;margin:0 auto;padding:12px 14px 90px}
+h1{font-size:1.4em;line-height:1.2;margin:.2em 0 .3em}h2{font-size:1.1em;margin:0 0 .5em}h3{font-size:1em;margin:1em 0 .3em}
+.lead{color:var(--mut);margin:0 0 10px;max-width:920px}.mut{color:var(--mut)}.small{font-size:.86em}.big{font-size:1.5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.card.flat{background:#f7f9fb;margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--pri);background:var(--pri);color:#fff;border-radius:8px;padding:6px 12px;min-height:44px;font-weight:700;cursor:pointer;text-align:center}
+.btn:hover{background:var(--pri2)}.btn.sec{background:#fff;color:var(--pri)}.btn.sec:hover{background:var(--sea)}.btn.ghost{border-color:transparent;background:transparent;color:var(--pri)}
+.btn.danger{background:var(--red);border-color:var(--red)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+input.t,select.t{width:100%;border:1.5px solid #858d97;border-radius:8px;padding:8px 10px;min-height:44px;background:#fff}
+label.f{display:block;font-weight:700;font-size:.85em;margin:8px 0 3px}
+.tag{display:inline-block;font-size:.74em;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.g-b{background:#fde7e5;color:#8c1d16}.g-m{background:#fff1d6;color:#7a4a00}.g-mi{background:#e3eefb;color:#164766}.g-f{background:#ebedf0;color:#3c4450}
+.ok{color:var(--grn);font-weight:800}.ko{color:var(--red);font-weight:800}.warn{color:var(--amb);font-weight:800}.pause{color:#5b3e9a;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:.9em;background:#fff}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eef2f6;font-size:.82em}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.lnk{border:0;background:none;padding:0;text-align:left;color:var(--pri);cursor:pointer;min-height:32px}.lnk:hover{text-decoration:underline}
+tr.seln td{background:#f2f7fc}tr.det td{background:#f7f9fb}
+.sla span{display:block}.sla i{display:block;height:6px;border-radius:3px;background:#e3e8ee;margin-top:4px;position:relative;overflow:hidden;max-width:160px}
+.sla i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:var(--grn)}.sla i.a::after{background:#d08a00}.sla i.r::after{background:var(--red)}
+.kpis>div:not(.sp){min-width:110px}.kpis b{display:block;font-size:1.5em;line-height:1.1}.kpis span{font-size:.82em;color:var(--mut)}
+.dgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid var(--line)}.tl li{margin:0 0 10px;position:relative}
+.tl li::before{content:"";position:absolute;left:-21px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--pri);border:2px solid #fff}
+.tl li.e-contourne_tard::before{background:var(--red)}.tl li.e-info::before,.tl li.e-livre::before{background:#5b3e9a}.tl li.e-resolu::before{background:var(--grn)}.tl li.e-rejet::before{background:var(--red)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bar{height:14px;border-radius:7px;background:#e3e8ee;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;background:var(--pri)}.bar.sm{height:8px}
+.alert{background:#fff4e0;border:1px solid #f0c674;border-left:5px solid #d08a00;border-radius:8px;padding:10px 12px;margin:8px 0}
+.okb{background:#e7f4ea;border:1px solid #a9d3b4;border-radius:8px;padding:10px 12px;margin-top:8px}
+.pk{padding:8px 0;border-bottom:1px solid var(--line)}.pk:last-child{border:0}
+.chart{width:100%;height:auto}
+.ans{list-style:none;margin:0;padding:0}.ans li{padding:7px 0;border-bottom:1px solid var(--line);font-size:.92em}.ans li div{color:#2c333b}
+.ans li.inj div{color:var(--red);font-weight:700}mark{background:#fff1c2;border-radius:3px;padding:0 2px;font-weight:700}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.flow span{background:var(--sea);border:1px solid #b9d3ea;border-radius:99px;padding:3px 10px}
+.flow span:not(:last-child)::after{content:" →";color:var(--pri)}
+.aiout{margin-top:8px}.aib{display:inline-flex;align-items:center;gap:6px;background:#efe8fb;color:#4b2d86;font-weight:800;border-radius:8px;padding:4px 10px;font-size:.88em}
+.vg{border:1px solid var(--line);border-left:5px solid #7a56c2;border-radius:8px;padding:8px 12px;margin:8px 0}.vg p{margin:4px 0}.vg.rej{opacity:.55;text-decoration:line-through}
+.vg label{display:inline-flex;align-items:center;gap:6px;min-height:40px}.vg input{width:20px;height:20px}
+.rep h3{border-bottom:1px solid var(--line);padding-bottom:3px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(120px);background:#12344d;color:#fff;padding:10px 16px;border-radius:10px;max-width:92vw;transition:transform .25s;z-index:60;font-weight:600}
+#toast.on{transform:translateX(-50%) translateY(0)}
+/* intro */
+#intro{position:fixed;inset:0;background:#0b1c2b;z-index:90;display:flex;align-items:center;justify-content:center;padding:14px}
+#intro .ic{width:min(560px,100%);color:#fff}#intro .scene{background:#163e5c;border-radius:14px;aspect-ratio:13/9;overflow:hidden}#intro .scene svg{width:100%;height:100%;display:block}
+#intro .scene.fade{animation:fi .45s ease}@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#intro .icap{padding:12px 4px 0}#intro small{color:#f2b632;font-weight:800;letter-spacing:.04em;text-transform:uppercase}#intro p{margin:4px 0 0;font-size:1.02em;min-height:4.5em}
+@media (max-width:860px){.g2,.dgrid{grid-template-columns:1fr}.g3{grid-template-columns:1fr}
+ table.stk thead{display:none}table.stk tr{display:block;border-bottom:1px solid var(--line);padding:6px 4px}table.stk td{display:grid;grid-template-columns:108px minmax(0,1fr);column-gap:10px;border:0;padding:4px 6px}table.stk td>*{grid-column:2;justify-self:start;max-width:100%}
+ table.stk td::before{content:attr(data-l);grid-column:1;grid-row:1 / span 4;font-size:.78em;font-weight:800;color:var(--mut);padding-top:2px}table.stk td>*{min-width:0}
+ table.stk,table.stk tbody{display:block;width:100%}table.stk tr.det td{display:block;max-width:100%;overflow-wrap:anywhere}.dgrid>*{min-width:0}table.stk tr.det td::before{content:none}.tw{border:0;background:transparent}.top{padding:8px 12px}.proj{margin-left:0;text-align:left;justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){#intro .scene.fade{animation:none}#toast{transition:none}}
+@media print{.top,nav.tabs,.row .btn,#toast,.skip{display:none!important}body{background:#fff}main{padding:0}.card{border:0}}
+@media (min-width:861px){td .mut.small{white-space:nowrap}}
+
+.mapg{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}
+#map{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
+.chk{display:flex;align-items:center;gap:8px;min-height:34px;font-size:.92em;cursor:pointer}.chk input{width:18px;height:18px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;flex-shrink:0}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{border:1.5px solid var(--pri);background:#fff;color:var(--pri);border-radius:8px;min-height:44px;padding:4px 10px;font-weight:700;cursor:pointer}.seg button[aria-pressed="true"]{background:var(--pri);color:#fff}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+pre{background:#10202e;color:#dbe8f2;border-radius:10px;padding:12px;overflow:auto;font-size:12.5px;line-height:1.45}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:.85em;margin:6px 0}.leg span{display:inline-flex;align-items:center;gap:5px}
+.wf{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.9em}.wf b{width:230px;flex-shrink:0}.wf div{flex:1;height:18px;background:#eef2f6;border-radius:4px;position:relative}.wf i{position:absolute;top:0;bottom:0;border-radius:4px}.wf em{width:110px;text-align:right;font-style:normal;font-weight:800}
+.gt{display:grid;grid-template-columns:230px repeat(11,1fr);gap:2px;font-size:.8em;min-width:680px}.gt div{padding:4px 3px;background:#fff}.gt .h{background:#eef2f6;font-weight:800;text-align:center}.gt .on{background:var(--pri)}.gt .op{background:#9bc0dd}.gt .m{background:#f2b632;text-align:center;font-weight:800}
+@media (max-width:900px){.mapg{grid-template-columns:1fr}.wf{flex-wrap:wrap}.wf b{width:100%}}
+@media (max-width:860px){.tw table:not(.stk){min-width:560px}.tw{border:1px solid var(--line);background:#fff}}
+#toast{overflow-wrap:anywhere}
+
+@media (max-width:860px){table.stk td>span,table.stk td>b,table.stk td>select{grid-column:2;text-align:left}table.stk td.num{text-align:left}table.stk tr.seln td{background:#f2f7fc}.gt{min-width:0;grid-template-columns:104px repeat(11,minmax(0,1fr));gap:1px;font-size:.68em}.gt div{padding:3px 1px;overflow:hidden}}
+/* intro : un cas suivi dans le logiciel */
+#intro{overflow:auto;align-items:flex-start;padding:10px}
+#intro .ic{width:min(1100px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:center;color:#fff}
+#icv{width:100%;height:auto;max-height:calc(100vh - 20px);object-fit:contain;display:block;border-radius:12px;background:#cfe4f4}
+#intro .icap{padding:0}#intro p{min-height:0;margin:4px 0 8px;font-size:1.02em}
+#ilive{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}#ilive div{background:#163e5c;border-radius:8px;padding:6px 9px;font-size:.78em;line-height:1.3}#ilive b{display:block;font-size:1.35em;color:#f2b632;overflow-wrap:anywhere}
+#intro .snav{justify-content:flex-start;flex-wrap:wrap}
+@media (orientation:portrait),(max-width:640px){#intro .ic{grid-template-columns:minmax(0,1fr);gap:8px;width:min(620px,100%)}}
+@media (max-height:520px) and (orientation:landscape){#intro p{font-size:.86em;line-height:1.35}#ilive{margin-bottom:4px}#ilive div{padding:3px 7px;font-size:.7em}#intro .snav button{min-height:36px;padding:0 9px}#intro .snav{gap:5px;margin-top:4px}}
+</style></head><body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f5f8b"/><path d="M4 11c4-3 8 3 12 0s8 3 12 0" fill="none" stroke="#cfe3f3" stroke-width="2.5"/><path d="M3 26l7-8 5 4 6-7 8 11z" fill="#f2b632"/></svg><div>Atelier D6 · fonds marins<span class="demo">PROTOTYPE</span><small>Kalimba · pour l’OFB · évaluation DCSMM cycle 4 (D6C1, D6C2, D6C3)</small></div></div>
+<div class="proj"><b>Zone d’essai Manche Est · données simulées</b><button class="btn ghost" data-act="reset" style="min-height:44px;padding:0 4px;color:#fff;text-decoration:underline">Réinitialiser</button></div></header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Rubriques"></nav>
+<main id="main" role="tabpanel"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const COAST=[[[1.8,50.8],[1.8,49.1],[-1.4,49.1],[-1.4,49.7123],[-1.3914,49.7123],[-1.2726,49.6988],[-1.2618,49.6954],[-1.2582,49.6886],[-1.2546,49.6717],[-1.233,49.6414],[-1.2294,49.6245],[-1.2546,49.6126],[-1.2582,49.6025],[-1.2582,49.5941],[-1.2654,49.589],[-1.287,49.589],[-1.2942,49.5873],[-1.3014,49.5823],[-1.305,49.5586],[-1.2942,49.5383],[-1.2762,49.5215],[-1.2618,49.4928],[-1.1862,49.4303],[-1.1754,49.4151],[-1.1718,49.3931],[-1.1754,49.383],[-1.179,49.3746],[-1.1826,49.3695],[-1.1862,49.3661],[-1.1826,49.356],[-1.1754,49.3577],[-1.1646,49.361],[-1.1502,49.3627],[-1.1394,49.356],[-1.1322,49.3492],[-1.1214,49.3459],[-1.1034,49.3492],[-1.1034,49.356],[-1.1142,49.3661],[-1.107,49.3796],[-1.089,49.3914],[-1.071,49.3965],[-0.9414,49.3914],[-0.8226,49.3627],[-0.6498,49.356],[-0.6066,49.3475],[-0.585,49.3459],[-0.5454,49.3594],[-0.5238,49.356],[-0.4806,49.3425],[-0.4122,49.3425],[-0.3942,49.3374],[-0.3618,49.3256],[-0.3114,49.3171],[-0.2178,49.28],[-0.1926,49.2952],[-0.0342,49.3205],[-0.0018,49.3307],[0.0126,49.334],[0.0414,49.3509],[0.063,49.3543],[0.0702,49.3594],[0.0954,49.383],[0.1638,49.4151],[0.2862,49.4337],[0.4122,49.4522],[0.459,49.4674],[0.477,49.4792],[0.4914,49.4928],[0.423,49.4641],[0.3402,49.4573],[0.2574,49.4641],[0.1854,49.4792],[0.1638,49.4792],[0.1458,49.4809],[0.1242,49.486],[0.1062,49.4928],[0.0954,49.5029],[0.0918,49.5096],[0.0774,49.5147],[0.0738,49.5248],[0.0774,49.535],[0.081,49.5417],[0.1314,49.6042],[0.171,49.692],[0.1854,49.7038],[0.2358,49.7292],[0.2466,49.7292],[0.2574,49.7359],[0.387,49.7747],[0.3978,49.7849],[0.5238,49.8322],[0.5562,49.8406],[0.5958,49.8575],[0.675,49.8761],[0.7614,49.8744],[1.1718,49.9605],[1.197,49.974],[1.2222,49.9791],[1.2618,50.0078],[1.3914,50.0753],[1.4454,50.1175],[1.4562,50.1243],[1.4634,50.1327],[1.4886,50.1851],[1.521,50.2155],[1.557,50.2172],[1.6542,50.1868],[1.665,50.1868],[1.6722,50.1918],[1.6722,50.1986],[1.6614,50.1986],[1.6542,50.2003],[1.6506,50.2053],[1.6434,50.2121],[1.665,50.2121],[1.665,50.2205],[1.647,50.2205],[1.6254,50.2239],[1.611,50.2324],[1.6038,50.2442],[1.593,50.256],[1.5498,50.2695],[1.5426,50.2779],[1.5426,50.31],[1.5498,50.3489],[1.5714,50.3759],[1.5966,50.3725],[1.611,50.3708],[1.611,50.3776],[1.5534,50.4046],[1.5534,50.4113],[1.575,50.4451],[1.575,50.4924],[1.5786,50.5329],[1.611,50.5481],[1.5822,50.5751],[1.5786,50.5886],[1.575,50.6359],[1.5642,50.6781],[1.5642,50.6984],[1.5678,50.717],[1.5894,50.7558],[1.6002,50.771],[1.6074,50.7896],[1.6042,50.8]],[[-1.4,50.8],[0.3441,50.8],[0.3438,50.7997],[0.3438,50.7946],[0.3078,50.7811],[0.2718,50.7474],[0.2322,50.7474],[0.2142,50.7491],[0.1674,50.7592],[0.1566,50.7609],[0.1206,50.7609],[0.1134,50.7643],[0.0954,50.7744],[0.0774,50.7795],[0.0342,50.7811],[0.0162,50.7845],[-0.0511,50.8],[-0.5773,50.8],[-0.7326,50.7676],[-0.7398,50.7693],[-0.7506,50.7744],[-0.7578,50.7778],[-0.7686,50.7744],[-0.7722,50.7659],[-0.765,50.7474],[-0.7722,50.7372],[-0.7902,50.7305],[-0.8118,50.7355],[-0.9054,50.7727],[-0.9126,50.7778],[-0.9054,50.7879],[-0.891,50.7946],[-0.8682,50.8],[-1.0433,50.8],[-1.0566,50.7828],[-1.0818,50.7811],[-1.1034,50.7946],[-1.1003,50.8],[-1.1215,50.8],[-1.1214,50.7997],[-1.125,50.7879],[-1.1394,50.7811],[-1.1502,50.7811],[-1.1682,50.7862],[-1.1862,50.793],[-1.1934,50.798],[-1.1948,50.8],[-1.3158,50.8],[-1.3158,50.7997],[-1.341,50.7946],[-1.4,50.7914]],[[-1.0818,50.7136],[-1.0638,50.6933],[-1.0638,50.6849],[-1.0674,50.6849],[-1.071,50.6832],[-1.071,50.6815],[-1.0746,50.6781],[-1.1142,50.6714],[-1.1286,50.6663],[-1.1574,50.6511],[-1.161,50.6461],[-1.1646,50.641],[-1.1646,50.619],[-1.1646,50.6089],[-1.1682,50.6038],[-1.2798,50.5819],[-1.3158,50.5886],[-1.4,50.627],[-1.4,50.7231],[-1.377,50.7339],[-1.3446,50.7609],[-1.3194,50.7727],[-1.2942,50.7727],[-1.143,50.7339],[-1.1178,50.7339],[-1.1106,50.7322],[-1.0962,50.7271],[-1.0962,50.7237],[-1.0962,50.7153],[-1.0962,50.7136],[-1.0926,50.7119],[-1.0854,50.7136],[-1.0818,50.7136]],[[-0.9579,50.8],[-0.9558,50.798],[-0.945,50.7913],[-0.9378,50.7879],[-0.9378,50.7811],[-1.0206,50.7879],[-1.0206,50.7946],[-1.0035,50.8]]];
+"use strict";
+/* Atelier D6 : calcul réel, dans le navigateur, sur des emprises simulées. Grille 1' x 1' (CCTP, annexe 7), sous-mailles 4 x 4. */
+const LON0=-1.35,LON1=1.65,LAT0=49.2,LAT1=50.75,K=4;
+const NC=Math.round((LON1-LON0)*60),NR=Math.round((LAT1-LAT0)*60),W=NC*K,H=NR*K,N=W*H,D=1/(60*K);
+const lonS=i=>LON0+(i+.5)*D, latS=j=>LAT1-(j+.5)*D;
+const areaRow=new Float64Array(H);for(let j=0;j<H;j++)areaRow[j]=D*111.32*Math.cos(latS(j)*Math.PI/180)*D*111.2;
+const EEZ=[[-1.35,50.12],[-.5,50.22],[.2,50.40],[.9,50.62],[1.2,50.75]];
+function eezLat(x){if(x>=1.2)return 99;for(let k=1;k<EEZ.length;k++){const a=EEZ[k-1],b=EEZ[k];if(x<=b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return 99}
+
+/* --- terre, mer, distance à la côte --- */
+const land=new Uint8Array(N);
+function fillPoly(pts,fn){let y0=90,y1=-90;for(const p of pts){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+ const j0=Math.max(0,Math.floor((LAT1-y1)/D)),j1=Math.min(H-1,Math.ceil((LAT1-y0)/D));
+ for(let j=j0;j<=j1;j++){const y=latS(j),xs=[];for(let k=0,m=pts.length-1;k<pts.length;m=k++){const a=pts[k],b=pts[m];if((a[1]>y)!==(b[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))}
+  xs.sort((a,b)=>a-b);for(let s=0;s+1<xs.length;s+=2){const i0=Math.max(0,Math.ceil((xs[s]-LON0)/D-.5)),i1=Math.min(W-1,Math.floor((xs[s+1]-LON0)/D-.5));for(let i=i0;i<=i1;i++)fn(j*W+i)}}}
+COAST.forEach(r=>fillPoly(r,q=>land[q]=1));
+const sea=new Uint8Array(N);let seaA=0;
+for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=j*W+i;if(!land[q]&&latS(j)<eezLat(lonS(i))&&latS(j)<50.75){sea[q]=1;seaA+=areaRow[j]}}
+/* distance (km) à la côte française : propagation depuis les sous-mailles de terre au sud de la limite */
+const dist=new Float32Array(N).fill(999);
+(function(){for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=j*W+i;if(land[q]&&latS(j)<eezLat(lonS(i)))dist[q]=0}
+ const dy=D*111.2,dx=D*111.32*Math.cos(50*Math.PI/180),dd=Math.hypot(dx,dy);
+ const sw=(rows,cols,s)=>{for(const j of rows)for(const i of cols){const q=j*W+i;let v=dist[q];const a=j-s,b=i-s;if(a>=0&&a<H){v=Math.min(v,dist[a*W+i]+dy);if(i>0)v=Math.min(v,dist[a*W+i-1]+dd);if(i<W-1)v=Math.min(v,dist[a*W+i+1]+dd)}if(b>=0&&b<W)v=Math.min(v,dist[j*W+b]+dx);dist[q]=v}};
+ const R=[...Array(H).keys()],C=[...Array(W).keys()];for(let p=0;p<2;p++){sw(R,C,1);sw([...R].reverse(),[...C].reverse(),-1)}})();
+const COTE_KM=3.5;
+const uge=q=>dist[q]<=COTE_KM?0:1;
+const UGE=["Côte","Large"];
+const ugeA=[0,0];for(let q=0;q<N;q++)if(sea[q])ugeA[uge(q)]+=areaRow[q/W|0];
+
+/* --- activités (emprises simulées, positions indicatives) --- */
+const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
+function circle(lon,lat,km){const p=[];for(let k=0;k<28;k++){const t=k/28*2*Math.PI;p.push([lon+km*Math.cos(t)/(111.32*Math.cos(lat*Math.PI/180)),lat+km*Math.sin(t)/111.2])}return p}
+function park(lon,lat,nx,ny){const o=[];for(let a=0;a<nx;a++)for(let b=0;b<ny;b++)o.push(circle(lon+a*.022+b*.006,lat+b*.012,.25));return o}
+function snap(lon,lat){let best=null,bd=1e9;for(const r of COAST)for(let k=0;k<r.length;k++){const a=r[k],b=r[(k+1)%r.length];const ux=b[0]-a[0],uy=b[1]-a[1],t=Math.max(0,Math.min(1,((lon-a[0])*ux+(lat-a[1])*uy)/(ux*ux+uy*uy||1)));const x=a[0]+t*ux,y=a[1]+t*uy,d=Math.hypot((x-lon)*.65,y-lat);if(d<bd){bd=d;best=[x,y]}}return best}
+const atCoast=(lon,lat,km)=>{const s=snap(lon,lat);return circle(s[0],s[1],km)};
+const ACT=[
+ {id:"ouv",n:"Ouvrages et aménagements littoraux",c1:1,c2:0,col:"#4a3f35",rule:"Emprise surfacique des ouvrages (polylignes + largeur théorique)",p:[[.1,49.485],[1.082,49.932],[1.58,50.728],[-.25,49.285],[.155,49.66]].map(x=>atCoast(x[0],x[1],1.4))},
+ {id:"eol",n:"Éoliennes en mer",c1:1,c2:1,col:"#0f766e",rule:"D6C1 : fondations, anti-affouillement, câbles protégés, station. D6C2 : anti-affouillement, câbles ensouillés, barge à l’installation, station",p:null},
+ {id:"gra",n:"Extraction de granulats marins",c1:1,c2:1,col:"#b45309",rule:"D6C1 : surfaces autorisées 2021-2026 et résultats cycle 3. D6C2 : ajoute les surfaces autorisées en 2020",p:[rect(-.09,49.62,.03,49.665),rect(.72,50.07,.86,50.125),rect(.36,49.99,.43,50.03)]},
+ {id:"dra",n:"Dragages",c1:1,c2:1,col:"#7c3aed",rule:"Polygones à dire d’expert. D6C1 : toutes les zones. D6C2 : zones actives depuis 2015",p:[[[-.09,49.462],[.08,49.478],[.08,49.492],[-.09,49.474]],rect(.14,49.432,.36,49.446),rect(1.065,49.935,1.09,49.955)]},
+ {id:"imm",n:"Immersion de matériaux de dragage",c1:1,c2:1,col:"#dc2626",rule:"Cercle de 1 km autour du point réglementaire",p:[[-.04,49.44],[.01,49.53],[1.04,49.97],[1.5,50.71]].map(x=>circle(x[0],x[1],1))},
+ {id:"aqu",n:"Aquaculture (bouchots)",c1:1,c2:1,col:"#15803d",rule:"D6C1 : emprise réelle des bouchots. D6C2 : toute la surface concédée",p:[[[-1.2,49.39],[-1.14,49.39],[-1.14,49.43],[-1.2,49.43]],rect(-1.13,49.37,-1.04,49.40),rect(-.55,49.34,-.47,49.352),rect(-.45,49.338,-.38,49.35)]},
+ {id:"rec",n:"Rechargements de plage",c1:0,c2:1,col:"#ca8a04",rule:"Cercle de 1 km autour du point, zones actives depuis 2014",p:[[-.11,49.29],[1.31,50.035],[-.36,49.33]].map(x=>atCoast(x[0],x[1],1))},
+ {id:"mou",n:"Mouillages",c1:0,c2:1,col:"#1d4ed8",rule:"Surfaces autorisées (AOT, ZMEL, zones d’attente)",p:[rect(-.17,49.505,.02,49.565),rect(-.77,49.35,-.72,49.37),rect(1.45,50.70,1.53,50.74)]},
+ {id:"pec",n:"Pêche aux arts traînants de fond",c1:0,c2:1,col:"#0b4f8a",rule:"SAR moyen 2021-2026 par maille 1′ : min(SAR, 1) × aire de la maille",p:[]}];
+const userPts=[];
+/* emprises D6C2 quand l’annexe 5 les distingue de celles du D6C1 */
+function seg(a,b,hw){const kx=111.32*Math.cos(a[1]*Math.PI/180),ky=111.2,dx=(b[0]-a[0])*kx,dy=(b[1]-a[1])*ky,L=Math.hypot(dx,dy)||1,ox=-dy/L*hw/kx,oy=dx/L*hw/ky;return [[a[0]+ox,a[1]+oy],[b[0]+ox,b[1]+oy],[b[0]-ox,b[1]-oy],[a[0]-ox,a[1]-oy]]}
+const PARKS=[[.19,49.89,.2,49.76],[-.56,49.46,-.4,49.33],[1.0,50.12,1.08,49.94]];
+const EOL1=PARKS.flatMap(([x,y])=>[...park(x,y,6,3),seg([x+.05,y+.012],[x+.07,y-.02],.25),circle(x+.05,y+.012,.5)]);
+const EOL2=PARKS.flatMap(([x,y,cx,cy])=>{const o=[...park(x,y,6,3),circle(x+.05,y+.012,.6),seg([x+.07,y-.02],[cx,cy],.25)];for(let b=0;b<3;b++)o.push(seg([x+b*.006,y+b*.012],[x+.11+b*.006,y+b*.012],.22));for(let a=0;a<6;a+=2)o.push(circle(x+a*.022+.008,y-.006,.4));return o});
+
+(function(){const A=Object.fromEntries(ACT.map(a=>[a.id,a]));
+ A.eol.p=EOL1;A.eol.p2=EOL2;
+ A.gra.p2=[...A.gra.p,rect(.55,50.0,.6,50.025)];
+ A.dra.p2=A.dra.p;A.dra.p=[...A.dra.p,rect(1.55,50.70,1.575,50.715)];
+ A.aqu.p2=A.aqu.p;A.aqu.p=A.aqu.p2.map(p=>{const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=(y0+y1)/2;return rect(x0+.004,m-.003,x1-.004,m+.003)});
+})();
+
+/* --- champs simulés : abrasion (SAR) et habitats --- */
+const noise=(x,y,s)=>{const f=(a,b)=>{const v=Math.sin(a*127.1+b*311.7+s*74.7)*43758.5453;return v-Math.floor(v)};const xi=Math.floor(x),yi=Math.floor(y),u=x-xi,v=y-yi,su=u*u*(3-2*u),sv=v*v*(3-2*v);return (f(xi,yi)*(1-su)+f(xi+1,yi)*su)*(1-sv)+(f(xi,yi+1)*(1-su)+f(xi+1,yi+1)*su)*sv};
+const cellDist=new Float32Array(NC*NR),cellSea=new Float32Array(NC*NR);
+for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){let n=0,s=0;for(let a=0;a<K;a++)for(let b=0;b<K;b++){const q=(r*K+a)*W+c*K+b;if(sea[q]){n++;s+=dist[q]}}cellSea[r*NC+c]=n/(K*K);cellDist[r*NC+c]=n?s/n:0}
+function sarField(period){const f=new Float32Array(NC*NR);for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const k=r*NC+c;if(!cellSea[k])continue;const d=cellDist[k];let v=noise(c/17,r/13,3)*noise(c/41,r/29,9)*6.2-1.05;v*=Math.min(1,Math.max(0,(d-2)/9));if(period)v=v*1.13+(noise(c/23,r/19,21)-.5)*.9;f[k]=Math.max(0,v)}return f}
+const SAR4=sarField(0),SAR3=sarField(1);
+const HAB=[
+ {n:"Sables infralittoraux",col:"#f3dfa2"},
+ {n:"Sédiments grossiers infralittoraux",col:"#d9b36c"},
+ {n:"Vases circalittorales côtières",col:"#a9b39a"},
+ {n:"Sables circalittoraux côtiers",col:"#f6e9c4"},
+ {n:"Sédiments grossiers circalittoraux côtiers",col:"#c9a27e"},
+ {n:"Sédiments hétérogènes circalittoraux du large",col:"#b9a7c9"},
+ {n:"Roches et récifs biogènes circalittoraux côtiers",col:"#8d8f98"}];
+function habField(m){const f=new Int8Array(NC*NR).fill(-1);for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const k=r*NC+c;if(!cellSea[k])continue;const lon=LON0+(c+.5)/60,lat=LAT1-(r+.5)/60;
+  const d=cellDist[k]+(noise(c/11,r/9,5+m*.13)-.5)*(7+m*3);let h;
+  if(d<6)h=noise(c/14,r/10,8+m*.2)>.55?1:0;else if(lon<.25&&lat<49.62&&d<22)h=noise(c/15,r/12,12+m*.3)>.4?2:3;else if(d<20)h=noise(c/19,r/14,15+m*.2)>.52?4:3;else h=noise(c/21,r/15,17+m*.2)>.45?5:4;
+  if(noise(c/7,r/6,30+m*.1)>.82&&d>3&&d<30)h=6;f[k]=h}return f}
+const MAP3=habField(1),MAP4=habField(0);
+const RES=["Aucune","Faible","Modérée","Haute"],RATE=[75,50,12.5,null];
+const TPS=[["plus de 25 ans",9],["10 à 25 ans",9],["2 à 10 ans",6],["1 à 2 ans",2],["moins de 1 an",1]];
+/* valeurs d'illustration, modifiables : la matrice en vigueur (annexe 4 du CCTP) les remplace à l'exécution */
+const SENS3=[[2,3],[2,2],[1,2],[1,2],[2,2],[1,2],[0,1]], SENS4=[[2,2],[2,2],[1,2],[2,2],[1,2],[1,2],[0,0]];
+
+/* --- état --- */
+const S0=()=>({tab:"carte",on:Object.fromEntries(ACT.map(a=>[a.id,true])),view:"d6c2",imm:1,rech:1,comb:"ind",sens:SENS4.map(x=>x.slice()),log:[]});
+let S=S0(),RESU=null,mask=null;
+let mask2=null;
+function buildMask(){mask=new Uint16Array(N);mask2=new Uint16Array(N);ACT.forEach((a,bit)=>{if(a.id==="pec"||!S.on[a.id])return;
+ let p1=a.p,p2=a.p2||a.p;
+ if(a.id==="imm")p1=p2=[[-.04,49.44],[.01,49.53],[1.04,49.97],[1.5,50.71],...userPts].map(x=>circle(x[0],x[1],S.imm));
+ if(a.id==="rec")p1=p2=[[-.11,49.29],[1.31,50.035],[-.36,49.33]].map(x=>atCoast(x[0],x[1],S.rech));
+ const put=(m,polys)=>polys.forEach(p=>fillPoly(p,q=>{if(sea[q]||a.id==="ouv"&&dist[q]<=1.2)m[q]|=1<<bit}));
+ if(a.c1)put(mask,p1);if(a.c2)put(mask2,p2)})}
+const comb=(p,f)=>S.comb==="ind"?p+(1-p)*f:S.comb==="max"?Math.max(p,f):Math.min(1,p+f);
+function compute(){buildMask();
+ const by=ACT.map(()=>({c1:[0,0],c2:[0,0]}));const u1=[0,0],u2p=[0,0],brut1=[0,0],brut2=[0,0],u2=[0,0];
+ /* par maille et par UGE : surface en mer et surface déjà perturbée par les autres activités */
+ const aS=new Float64Array(NC*NR*2),aP=new Float64Array(NC*NR*2),cellC=new Float32Array(NC*NR);
+ for(let j=0;j<H;j++){const A=areaRow[j],r=j/K|0;for(let i=0;i<W;i++){const q=j*W+i,m1=mask[q],m2=mask2[q];if(!sea[q]&&!m1&&!m2)continue;const g=uge(q),k=r*NC+(i/K|0);
+  for(let b=0;b<8;b++){if(m1>>b&1){by[b].c1[g]+=A;brut1[g]+=A}if(m2>>b&1){by[b].c2[g]+=A;brut2[g]+=A}}
+  if(m1)u1[g]+=A;if(m2){u2p[g]+=A}
+  if(sea[q]){aS[2*k+g]+=A;if(m2)aP[2*k+g]+=A}
+  else if(m2)u2[g]+=A}}
+ const fish=S.on.pec;
+ for(let k=0;k<NC*NR;k++){const f=fish?Math.min(1,SAR4[k]):0;let t=0,a=0;
+  for(let g=0;g<2;g++){const As=aS[2*k+g];if(!As)continue;const tot=comb(Math.min(1,aP[2*k+g]/As),f);u2[g]+=As*tot;if(f){by[8].c2[g]+=As*f;brut2[g]+=As*f}t+=As*tot;a+=As}
+  if(a)cellC[k]=Math.min(1,t/a)}
+ RESU={by,u1,u2,u2p,brut1,brut2,cellC,d3:d6c3(SAR4,MAP4,S.sens)};}
+const cellArea=r=>{let a=0;for(let j=r*K;j<r*K+K;j++)a+=areaRow[j]*K;return a};
+function risk(sar,h,sens){const [res,tp]=sens[h];if(!(sar>0.01))return 0;if(RATE[res]===null)return 4;const loss=RATE[res]*sar*TPS[tp][1];return loss>50?3:loss>=25?2:1}
+function d6c3(sar,map,sens){const hab=HAB.map(()=>[[0,0,0,0,0],[0,0,0,0,0]]);const cell=new Int8Array(NC*NR);
+ for(let j=0;j<H;j++){const A=areaRow[j],r=j/K|0;for(let i=0;i<W;i++){const q=j*W+i;if(!sea[q])continue;const k=r*NC+(i/K|0),h=map[k];if(h<0)continue;const g=uge(q),lv=S.on.pec?risk(sar[k],h,sens):0;hab[h][g][lv]+=A;cell[k]=lv}}
+ let risk_=0,tot=0,ind=0;hab.forEach(x=>x.forEach(v=>{risk_+=v[1]+v[2]+v[3];ind+=v[4];tot+=v[0]+v[1]+v[2]+v[3]+v[4]}));return {hab,cell,risk:risk_,tot,ind}}
+
+/* --- affichage --- */
+const $=s=>document.querySelector(s);
+const nf=(v,d=0)=>v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const km=v=>nf(v,v<100?1:0);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+function logIt(m){S.log.unshift(m);S.log=S.log.slice(0,30)}
+const RISKC=[null,"#f6d55c","#f08a24","#c62828","#8a8f98"],RISKN=["non pêché","faible","moyen","fort","indéterminé"];
+const TABS=[["carte","Carte et calcul"],["res","Résultats par UGE"],["d3","D6C3 habitats"],["cyc","Cycle 3 → cycle 4"],["qua","Livrables et contrôle"],["cal","Calendrier"]];
+function tabs(){$("#tabs").innerHTML=TABS.map(([id,l])=>`<button role="tab" id="tab-${id}" data-tab="${id}" aria-selected="${S.tab===id}">${l}</button>`).join("")}
+
+const MW=1080,MH=Math.round(MW*(LAT1-LAT0)/((LON1-LON0)*Math.cos(50*Math.PI/180)));
+const X=l=>(l-LON0)/(LON1-LON0)*MW,Y=l=>(LAT1-l)/(LAT1-LAT0)*MH;
+function path(g,p){g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.closePath()}
+function drawMap(cv=$("#map"),o={}){if(!cv)return;const g=cv.getContext("2d");g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,MW,MH);g.fillStyle="#cfe4f4";g.fillRect(0,0,MW,MH);
+ const cw=MW/NC,ch=MH/NR,v=o.view||S.view,z=o.zoom||1,fs=Math.max(1,MW/(cv.clientWidth||MW)*.68);
+ if(z>1){g.fillStyle="#cfe4f4";g.fillRect(0,0,MW,MH);g.setTransform(z,0,0,z,MW/2-X(o.center[0])*z,MH/2-Y(o.center[1])*z)}
+ for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const k=r*NC+c;if(!cellSea[k])continue;let col=null,al=1;
+  if(v==="hab")col=HAB[MAP4[k]].col;else if(v==="d6c3")col=RISKC[RESU.d3.cell[k]];else if(v==="d6c2"){if(RESU.cellC[k]>.005){col="#c2410c";al=.12+.78*RESU.cellC[k]}}else if(v==="sar"){if(S.on.pec&&SAR4[k]>0){col="#0b4f8a";al=Math.min(1,.1+SAR4[k]/5)}}
+  if(col){g.globalAlpha=al;g.fillStyle=col;g.fillRect(c*cw,r*ch,cw+.6,ch+.6)}}
+ g.globalAlpha=1;
+ g.fillStyle="#e9e2cf";g.strokeStyle="#6b5f47";g.lineWidth=1.2;COAST.forEach(p=>{path(g,p);g.fill();g.stroke()});
+ g.setLineDash([9,6]);g.strokeStyle="#12344d";g.lineWidth=2;g.beginPath();EEZ.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke();g.setLineDash([]);
+ g.fillStyle="rgba(255,255,255,.6)";g.beginPath();g.moveTo(0,0);g.lineTo(X(1.2),0);[...EEZ].reverse().forEach(p=>g.lineTo(X(p[0]),Y(p[1])));g.closePath();g.fill();
+ ACT.forEach((a,bit)=>{if(a.id==="pec"||!S.on[a.id])return;g.fillStyle=a.col;for(let j=0;j<H;j++)for(let i=0;i<W;i++){const q=j*W+i,m=v==="d6c1"?mask[q]:v==="d6c2"?mask2[q]:mask[q]|mask2[q];if(m>>bit&1)g.fillRect(i*cw/K,j*ch/K,cw/K+.4,ch/K+.4)}});
+ if(z===1){g.font=`bold ${Math.round(17*fs)}px system-ui,sans-serif`;g.textAlign="center";const small=fs>1.5;
+ [["Cherbourg ←",-1.16,49.66],["Baie de Seine",-.55,49.47],["Le Havre",.24,49.53],["Fécamp",.42,49.74],["Dieppe",1.12,49.86],["Boulogne",1.45,50.6],["Caen",-.33,49.235]].forEach(([t,x,y])=>{if(small&&["Cherbourg ←","Baie de Seine","Fécamp"].includes(t))return;g.fillStyle="rgba(255,255,255,.85)";const w=g.measureText(t).width;g.fillRect(X(x)-w/2-4,Y(y)-15*fs,w+8,21*fs);g.fillStyle="#12344d";g.fillText(t,X(x),Y(y))});
+ g.textAlign="left";g.font=`${Math.round(15*fs)}px system-ui,sans-serif`;g.fillStyle="#12344d";if(!small)g.fillText("limite de la ZEE (tracé approché)",X(-1.3),Y(50.15));
+ g.fillRect(MW-190,MH-22,20/(111.32*Math.cos(50*Math.PI/180))/(LON1-LON0)*MW,4);g.fillText("20 km",MW-190,MH-28);g.fillText("N ↑",22,MH-22)}
+ if(o.outline){g.setLineDash([7/z*1.5,5/z*1.5]);g.lineWidth=3.5/z;g.strokeStyle="#7f0d0d";path(g,circle(o.outline[0],o.outline[1],S.imm));g.stroke();g.setLineDash([])}
+ if(o.mark){const x=X(o.mark[0]),y=Y(o.mark[1]);g.lineWidth=3/z*1.6;g.strokeStyle="#12344d";g.beginPath();g.arc(x,y,(o.ring||22)/z,0,7);g.stroke();g.strokeStyle="#fff";g.lineWidth=1.6/z;g.beginPath();g.arc(x,y,((o.ring||22)+4)/z,0,7);g.stroke()}
+ g.setTransform(1,0,0,1,0,0)}
+
+function kpis(){const R=RESU,c1=R.u1[0]+R.u1[1],c2=R.u2[0]+R.u2[1],ov=R.brut2[0]+R.brut2[1]-c2,sa=ugeA[0]+ugeA[1];
+ return `<div class="row kpis card" style="gap:22px"><div><b id="k1">${km(c1)} km²</b><span>D6C1 · perte physique potentielle</span></div><div><b id="k2">${km(c2)} km²</b><span>D6C2 · perturbation (${nf(100*c2/sa,1)} % de la zone)</span></div><div><b id="k3">${R.d3.ind>.5?(R.d3.risk>.5?"≥ "+nf(100*R.d3.risk/R.d3.tot,1)+" %":"indéterminé"):nf(100*R.d3.risk/R.d3.tot,1)+" %"}</b><span>D6C3 · habitats à risque, faible à fort (${km(R.d3.risk)} km²)${R.d3.ind>.5?` · indéterminé : ${km(R.d3.ind)} km²`:""}</span></div><div><b id="k4">${km(ov)} km²</b><span>recouvrements D6C2 comptés une seule fois</span></div></div>`}
+
+const VIEWS=[["d6c1","D6C1 pertes"],["d6c2","D6C2 perturbations"],["d6c3","D6C3 risque"],["hab","Habitats"],["sar","Pêche (SAR)"]];
+function vCarte(){return `<h1>Des activités en mer au bon état écologique, en un calcul reproductible</h1>
+<p class="lead">Cochez les activités, changez une hypothèse, ou <b>touchez la mer pour autoriser un nouveau point d’immersion</b> : les trois critères se recalculent sur la grille 1′ × 1′, sans double compte.</p>
+<div id="kp">${kpis()}</div><div class="mapg"><div><div class="seg" role="group" aria-label="Couche affichée">${VIEWS.map(([id,l])=>`<button data-view="${id}" aria-pressed="${S.view===id}">${l}</button>`).join("")}</div>
+<p style="margin:8px 0 0"><canvas id="map" width="${MW}" height="${MH}" aria-label="Carte de la zone d’essai Manche Est"></canvas></p><div class="leg" id="leg">${legend()}</div></div>
+<div><div class="card" style="margin-top:0"><h2>Activités</h2>${ACT.map(a=>`<label class="chk"><input type="checkbox" data-act-on="${a.id}" ${S.on[a.id]?"checked":""}><span class="sw" style="background:${a.col}"></span><span>${a.n} <span class="mut small">${a.c1?"C1":""}${a.c1&&a.c2?" · ":""}${a.c2?"C2":""}</span></span></label>`).join("")}</div>
+<div class="card"><h2>Hypothèses de calcul</h2><label class="f" for="h-imm">Rayon autour d’un point d’immersion (CCTP : 1 km)</label><select class="t" id="h-imm">${[.5,1,1.5,2].map(v=>`<option value="${v}" ${S.imm==v?"selected":""}>${nf(v,1)} km</option>`).join("")}</select>
+<label class="f" for="h-rec">Rayon d’une zone de rechargement (CCTP : 1 km)</label><select class="t" id="h-rec">${[.5,1,1.5,2].map(v=>`<option value="${v}" ${S.rech==v?"selected":""}>${nf(v,1)} km</option>`).join("")}</select>
+<label class="f" for="h-comb">Pêche et autres activités dans une même maille</label><select class="t" id="h-comb"><option value="ind" ${S.comb==="ind"?"selected":""}>Positions indépendantes (proposé)</option><option value="max" ${S.comb==="max"?"selected":""}>Recouvrement maximal (borne basse)</option><option value="sum" ${S.comb==="sum"?"selected":""}>Aucun recouvrement (borne haute)</option></select>
+<p class="small mut">Le SAR ne dit pas où, dans la maille, le chalut est passé : la règle est à valider en comité de pilotage.</p></div></div></div>
+<div class="card flat"><h2>Règle appliquée à chaque activité</h2><div class="tw"><table class="stk"><thead><tr><th>Activité</th><th>Règle de surface de pression</th></tr></thead><tbody>${ACT.map(a=>`<tr><td data-l="Activité"><span>${a.n}</span></td><td data-l="Règle"><span>${a.rule}</span></td></tr>`).join("")}</tbody></table></div></div>`}
+function legend(){const v=S.view;if(v==="d6c3")return [1,2,3,4].map(i=>`<span><span class="sw" style="background:${RISKC[i]}"></span>risque ${RISKN[i]}</span>`).join("");if(v==="hab")return HAB.map(h=>`<span><span class="sw" style="background:${h.col}"></span>${h.n}</span>`).join("");if(v==="d6c2")return `<span><span class="sw" style="background:#c2410c;opacity:.3"></span>peu perturbé</span><span><span class="sw" style="background:#c2410c"></span>maille entièrement perturbée</span>`;if(v==="sar")return `<span><span class="sw" style="background:#0b4f8a"></span>abrasion : plus foncé = plus de passages par an</span>`;return `<span>Couleurs des emprises : voir la liste des activités. Trop petites pour être vues ? Le calcul les compte, voir « Résultats par UGE ».</span>`}
+
+function vRes(){const R=RESU;const tb=(cr,u,br)=>{const rows=ACT.map((a,b)=>({a,b})).filter(x=>x.a[cr]&&S.on[x.a.id]); const tr=(l,c,g,um,cls="")=>`<tr class="${cls}"><td data-l="Activité"><span>${l}</span></td><td class="num" data-l="Côte"><span>${c}</span></td><td class="num" data-l="Large"><span>${g}</span></td><td class="num" data-l="UMR"><span>${um}</span></td></tr>`;
+ return `<div class="tw"><table class="stk"><thead><tr><th>Activité</th><th class="num">Côte (km²)</th><th class="num">Large (km²)</th><th class="num">UMR (km²)</th></tr></thead><tbody>${rows.map(({a,b})=>tr(a.n,km(R.by[b][cr][0]),km(R.by[b][cr][1]),km(R.by[b][cr][0]+R.by[b][cr][1]))).join("")}
+${tr("Somme brute des activités",km(br[0]),km(br[1]),km(br[0]+br[1]),"mut")}
+${tr("<b>Résultat intégré (recouvrements comptés une fois)</b>","<b>"+km(u[0])+"</b>","<b>"+km(u[1])+"</b>","<b>"+km(u[0]+u[1])+"</b>","seln")}
+${tr("Part de l’unité",nf(100*u[0]/ugeA[0],2)+" %",nf(100*u[1]/ugeA[1],2)+" %",nf(100*(u[0]+u[1])/(ugeA[0]+ugeA[1]),2)+" %")}</tbody></table></div>`};
+ return `<h1>Résultats par activité, par UGE et pour l’UMR</h1><p class="lead">Unités d’essai : bande côtière approchée (${nf(COTE_KM,1)} km, ${km(ugeA[0])} km²) et large (${km(ugeA[1])} km²). Données simulées.</p>
+<h2>D6C1 · pertes physiques potentielles</h2>${tb("c1",R.u1,R.brut1)}<h2>D6C2 · perturbations physiques potentielles</h2>${tb("c2",R.u2,R.brut2)}
+<div class="row"><button class="btn" data-exp="csv">Télécharger le tableau (CSV)</button><button class="btn sec" data-exp="geo">Télécharger la couche D6C2 (GeoJSON)</button></div>`}
+
+function vD3(){const h=RESU.d3.hab;return `<h1>D6C3 · chaque grand type d’habitat face à l’abrasion</h1>
+<p class="lead">Méthode du rapport cycle 3 (§ 3.4.3) : l’abrasion s’additionne sur le temps de récupération de l’habitat ; la perte de biodiversité attendue classe le risque : faible sous 25 %, moyen de 25 à 50 %, fort au-delà. <b>Changez une sensibilité : tout se recalcule.</b></p>
+<div class="alert">Sensibilités d’illustration. À l’exécution, la matrice PatriNat 2023 (annexe 4 du CCTP) est chargée telle quelle.</div>
+<div class="tw"><table class="stk"><thead><tr><th>Grand type d’habitat</th><th>Résistance</th><th>Récupération</th><th class="num">Cumul du SAR</th><th class="num">Surface (km²)</th><th class="num">Faible</th><th class="num">Moyen</th><th class="num">Fort</th><th class="num">À risque</th></tr></thead><tbody>
+${HAB.map((x,i)=>{const s=[0,1,2,3,4].map(l=>h[i][0][l]+h[i][1][l]),t=s.reduce((a,b)=>a+b,0);return `<tr><td data-l="Habitat"><span><span class="sw" style="background:${x.col}"></span> ${x.n}</span></td><td data-l="Résistance"><select class="t" data-res="${i}" aria-label="Résistance, ${x.n}" style="min-width:110px">${RES.map((r,k)=>`<option value="${k}" ${S.sens[i][0]==k?"selected":""}>${r}</option>`).join("")}</select></td><td data-l="Récupération"><select class="t" data-tps="${i}" aria-label="Récupération, ${x.n}" style="min-width:140px">${TPS.map((r,k)=>`<option value="${k}" ${S.sens[i][1]==k?"selected":""}>${r[0]}</option>`).join("")}</select></td><td class="num" data-l="Cumul"><span>SAR moyen × ${TPS[S.sens[i][1]][1]} an${TPS[S.sens[i][1]][1]>1?"s":""}</span></td><td class="num" data-l="Surface km²"><span>${km(t)}</span></td><td class="num" data-l="Faible km²"><span>${km(s[1])}</span></td><td class="num" data-l="Moyen km²"><span>${km(s[2])}</span></td><td class="num" data-l="Fort km²"><span>${km(s[3])}</span></td><td class="num" data-l="À risque"><b>${s[4]?"indéterminé":nf(100*(s[1]+s[2]+s[3])/(t||1),1)+" %"}</b></td></tr>`}).join("")}</tbody></table></div>
+<p class="small mut">Résultats rapportés par habitat et par unité, sans agrégation entre habitats (CCTP, annexe 5 § 10.2).</p>`}
+
+const PUB=[["Manche – mer du Nord",70.73,82.6],["Mers celtiques",57.62,80.1],["Golfe de Gascogne nord",39.27,43.5],["Golfe de Gascogne sud",37.06,41.6],["Méditerranée occidentale",11.65,11.1]];
+function vCyc(){const out=S.sens.map(x=>RATE[x[0]]===null);const mf=(...x)=>d6c3(...x).hab.reduce((t,h,i)=>out[i]?t:t+h[0][2]+h[0][3]+h[1][2]+h[1][3],0);const nOut=out.filter(Boolean).length;const A=mf(SAR3,MAP3,SENS3),B=mf(SAR4,MAP3,SENS3),C=mf(SAR4,MAP4,SENS3),E=mf(SAR4,MAP4,S.sens);
+ const mx=Math.max(A,B,C,E)*1.08,bar=(a,b,col)=>`<div><i style="left:${100*Math.min(a,b)/mx}%;width:${Math.max(.4,100*Math.abs(b-a)/mx)}%;background:${col}"></i></div>`;
+ const row=(l,a,b)=>`<div class="wf"><b>${l}</b>${bar(a,b,b>=a?"#c62828":"#1d6b37")}<em>${b>=a?"+":"−"}${km(Math.abs(b-a))} km²</em></div>`;
+ return `<h1>Ce qui a changé en mer, et ce qui vient de la méthode</h1>
+<p class="lead">Entre les cycles 3 et 4, trois choses bougent à la fois : la pêche, la carte des habitats et la matrice de sensibilité. Nous les séparons, une par une, pour que la tendance annoncée soit défendable.</p>
+<div class="card"><h2>Habitats à risque moyen ou fort (D6C3), zone d’essai simulée</h2>${nOut?`<div class="alert">${nOut} habitat${nOut>1?"s":""} à sensibilité indéterminée (résistance « Haute ») : exclu${nOut>1?"s":""} de toutes les barres, pour ne pas faire passer une inconnue pour une amélioration.</div>`:""}
+<div class="wf"><b>Cycle 3 (méthode et données 3)</b>${bar(0,A,"#8aa9c2")}<em>${km(A)} km²</em></div>
+${row("Effet de la pêche (SAR 2021-2026)",A,B)}${row("Effet de la nouvelle carte des habitats",B,C)}${row("Effet de la nouvelle matrice de sensibilité",C,E)}
+<div class="wf"><b>Cycle 4</b>${bar(0,E,"#1f5f8b")}<em>${km(E)} km²</em></div></div>
+<div class="card"><h2>Repères publiés au cycle 3</h2><p class="small mut">Valeurs réelles du rapport BRGM/RP-72319-FR (2024), servant de base de comparaison.</p><div class="tw"><table class="stk"><thead><tr><th>Unité marine de rapportage</th><th class="num">D6C2 : surface perturbée</th><th class="num">D6C3 : habitats à risque (hors intertidal)</th></tr></thead><tbody>${PUB.map(p=>`<tr><td data-l="UMR"><span>${p[0]}</span></td><td class="num" data-l="D6C2"><span>${nf(p[1],1)} %</span></td><td class="num" data-l="D6C3 à risque"><span>${nf(p[2],1)} %</span></td></tr>`).join("")}</tbody></table></div></div>`}
+
+const fname=(cr,ug,geo,pr)=>`us_memn_mmn_${ug}_${cr}_bee_2030dcsmm_d6_kalimba_ofb_${geo}_${pr}`;
+function script(){return `# Extrait du traitement D6C2, paramètres de cette session
+import geopandas as gpd, pandas as pd
+from shapely.ops import unary_union
+CRS = 3035                      # ETRS89 / LAEA Europe : calcul des surfaces
+RAYON_IMMERSION_M = ${S.imm*1000}
+RAYON_RECHARGEMENT_M = ${S.rech*1000}
+RECOUVREMENT_PECHE = "${S.comb==="ind"?"independant":S.comb==="max"?"maximal":"aucun"}"   # décision du comité de pilotage
+ACTIVITES = [${ACT.filter(a=>a.c2&&S.on[a.id]&&a.id!=="pec").map(a=>'"'+a.id+'"').join(", ")}]
+
+couches = {a: gpd.read_file("pretraite.gpkg", layer=a).to_crs(CRS) for a in ACTIVITES}
+emprise = unary_union([g.geometry.union_all() for g in couches.values()])  # sans double compte
+grille = gpd.read_file("ref.gpkg", layer="carroyage_1min").to_crs(CRS)
+grille["p"] = grille.intersection(emprise).area / grille.area
+grille["f"] = ${S.on.pec?"grille.sar_moyen_2021_2026.clip(upper=1)":"0"}
+grille["d6c2"] = ${S.comb==="ind"?"grille.p + (1 - grille.p) * grille.f":S.comb==="max"?"grille[['p', 'f']].max(axis=1)":"(grille.p + grille.f).clip(upper=1)"}
+grille["surface_km2"] = grille.d6c2 * grille.area / 1e6`}
+function vQua(){const files=[fname("d6c1","cote","pol","3035")+".gpkg",fname("d6c1","large","pol","3035")+".gpkg",fname("d6c2","cote","pol","3035")+".gpkg",fname("d6c2","large","pol","3035")+".gpkg",fname("d6c3","large","tab","3035")+".csv"];
+ return `<h1>Livrables prêts à contrôler, traitements rejouables</h1>
+<div class="g2"><div class="card"><h2>Nommage (annexe géomatique § 5)</h2><ul>${files.map(f=>`<li style="word-break:break-all"><code>${f}</code></li>`).join("")}</ul><p class="small mut">Couches en EPSG:3035 (surfaces), résultats affichés en 3857. Avec chaque couche : dictionnaire d’attributs CSV, style .qml, fiche de métadonnées.</p></div>
+<div class="card"><h2>Contrôles avant chaque remise</h2><ul><li>Aucun chevauchement ni auto-intersection</li><li>Aucun polygone de moins de 25 m²</li><li>Géométries en morceaux uniques, valides</li><li>Champs surface_km2, UGE, UMR, façade, activité présents</li><li>Somme des UGE égale au total de l’UMR</li><li>Résultat rejoué à l’identique depuis les sources</li></ul><button class="btn" data-act="check">Contrôler les résultats affichés</button><div id="chk" role="status"></div></div></div>
+<div class="card"><h2>Script annoté, mis à jour avec vos choix</h2><pre>${esc(script())}</pre></div>
+<div class="card"><h2>Journal des décisions de la session</h2>${S.log.length?`<ul>${S.log.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:`<p class="mut">Aucun changement pour l’instant. Chaque hypothèse modifiée s’inscrit ici, puis dans le rapport scientifique.</p>`}</div>`}
+
+function vCal(){const P=[["Lancement (présentiel)",[1],[]],["Collecte et prétraitement",[1,2,3,4],[2]],["Validation de phase 1",[],[4]],["Calcul D6C1, D6C2, D6C3",[4,5,6],[5]],["Validation de phase 2",[],[6]],["Rapport scientifique",[6,7,8,9],[]],["Synthèses par façade (4)",[7,8,9],[]],["Fiches indicateurs (tranche optionnelle)",[7,8,9],[]],["Livraison intermédiaire des données",[],[7]],["Clôture et remise finale",[10],[10]],["Marge et vérifications OFB",[11],[]]];
+ return `<h1>11 mois, deux validations, aucune surprise</h1><p class="lead">Point d’avancement chaque mois, en visioconférence. Lancement en présentiel.</p><div class="tw"><div class="gt"><div class="h">Tâche</div>${[...Array(11)].map((_,i)=>`<div class="h">M${i+1}</div>`).join("")}${P.map(([l,a,m])=>`<div>${l}</div>`+[...Array(11)].map((_,i)=>m.includes(i+1)?`<div class="m">◆</div>`:`<div class="${a.includes(i+1)?"on":""}"></div>`).join("")).join("")}</div></div>`}
+
+const VIEW={carte:vCarte,res:vRes,d3:vD3,cyc:vCyc,qua:vQua,cal:vCal};
+function render(){tabs();$("#main").innerHTML=VIEW[S.tab]();if(S.tab==="carte")bindMap()}
+function refresh(){compute();if(S.tab==="carte"){$("#kp").innerHTML=kpis();drawMap();$("#leg").innerHTML=legend()}else render()}
+function bindMap(){drawMap();$("#map").addEventListener("click",e=>{const b=e.target.getBoundingClientRect(),lon=LON0+(e.clientX-b.left)/b.width*(LON1-LON0),lat=LAT1-(e.clientY-b.top)/b.height*(LAT1-LAT0);
+ const i=Math.floor((lon-LON0)/D),j=Math.floor((LAT1-lat)/D);if(i<0||j<0||i>=W||j>=H||!sea[j*W+i]){toast("Choisissez un point en mer, dans la ZEE française.");return}
+ if(!S.on.imm){S.on.imm=true;const c=document.querySelector('[data-act-on="imm"]');if(c)c.checked=true}
+ const a=RESU.u2[0]+RESU.u2[1],a1=RESU.u1[0]+RESU.u1[1];userPts.push([lon,lat]);refresh();const d=RESU.u2[0]+RESU.u2[1]-a,d1=RESU.u1[0]+RESU.u1[1]-a1;
+ logIt(`Point d’immersion ajouté (${nf(lat,3)} N ; ${nf(lon,3)} E), rayon ${nf(S.imm,1)} km : D6C1 +${nf(d1,2)} km², D6C2 +${nf(d,2)} km²`);toast(`Point d’immersion ajouté : D6C1 +${nf(d1,1)} km², D6C2 +${nf(d,1)} km²`)})}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Fichier téléchargé : "+name)}
+function exportCsv(){const rows=[["critere","activite","uge","umr","facade","surface_km2"]];["c1","c2"].forEach(cr=>{ACT.forEach((a,b)=>{if(a[cr]&&S.on[a.id])[0,1].forEach(g=>rows.push(["d6"+cr,a.n,UGE[g],"MMN","MEMN",RESU.by[b][cr][g].toFixed(3).replace(".",",")]))});[0,1].forEach(g=>rows.push(["d6"+cr,"integre",UGE[g],"MMN","MEMN",(cr==="c1"?RESU.u1:RESU.u2)[g].toFixed(3).replace(".",",")]))});
+ download(fname("d6c1c2","cote-large","tab","3035")+".csv","\ufeff"+rows.map(r=>r.join(";")).join("\n"),"text/csv")}
+function exportGeo(){const f=[];for(let r=0;r<NR;r++)for(let c=0;c<NC;c++){const k=r*NC+c;if(!(RESU.cellC[k]>.005))continue;const x0=LON0+c/60,y1=LAT1-r/60,x1=x0+1/60,y0=y1-1/60,q=v=>+v.toFixed(5);f.push({type:"Feature",properties:{critere:"d6c2",umr:"MMN",facade:"MEMN",part_perturbee:+RESU.cellC[k].toFixed(3),surface_km2:+(RESU.cellC[k]*cellSea[k]*cellArea(r)).toFixed(4),donnees:"simulees"},geometry:{type:"Polygon",coordinates:[[[q(x0),q(y0)],[q(x1),q(y0)],[q(x1),q(y1)],[q(x0),q(y1)],[q(x0),q(y0)]]]}})}
+ download(fname("d6c2","cote-large","pol","4326")+".geojson",JSON.stringify({type:"FeatureCollection",features:f}),"application/geo+json")}
+function check(){const R=RESU;const L=[["Résultat intégré ≤ somme brute (aucun double compte)",[0,1].every(g=>R.u1[g]<=R.brut1[g]+1e-6&&R.u2[g]<=R.brut2[g]+1e-6)],["Aucune surface supérieure à l’unité d’évaluation",[0,1].every(g=>R.u2[g]<=ugeA[g]+1e-6)],["Côte + large = surface de la zone",Math.abs(ugeA[0]+ugeA[1]-seaA)<.01],["Mailles : part perturbée entre 0 et 1",R.cellC.every(v=>v>=0&&v<=1.000001)],["D6C3 : habitats classés = surface de la zone",Math.abs(R.d3.tot-seaA)<.01]];
+ $("#chk").innerHTML=`<div class="okb">${L.map(([l,ok])=>`<div class="${ok?"ok":"ko"}">${ok?"✓":"✗"} ${l}</div>`).join("")}</div>`}
+addEventListener("resize",()=>{if(S.tab==="carte")drawMap()});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||t.closest("#intro"))return;
+ if(t.dataset.tab){S.tab=t.dataset.tab;render();scrollTo(0,0)}
+ else if(t.dataset.view){S.view=t.dataset.view;document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===S.view));drawMap();$("#leg").innerHTML=legend()}
+ else if(t.dataset.exp){t.dataset.exp==="csv"?exportCsv():exportGeo()}
+ else if(t.dataset.act==="reset"){S=S0();userPts.length=0;compute();render();toast("Démonstration réinitialisée.")}
+ else if(t.dataset.act==="check")check()});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.actOn){S.on[t.dataset.actOn]=t.checked;logIt(`${ACT.find(a=>a.id===t.dataset.actOn).n} : ${t.checked?"prise en compte":"retirée"}`)}
+ else if(t.id==="h-imm"){S.imm=+t.value;logIt(`Rayon d’immersion : ${nf(S.imm,1)} km`)}
+ else if(t.id==="h-rec"){S.rech=+t.value;logIt(`Rayon de rechargement : ${nf(S.rech,1)} km`)}
+ else if(t.id==="h-comb"){S.comb=t.value;logIt(`Règle de recouvrement pêche : ${t.options[t.selectedIndex].text}`)}
+ else if(t.dataset.res!==undefined){S.sens[+t.dataset.res][0]=+t.value;logIt(`${HAB[t.dataset.res].n} : résistance ${RES[t.value]}`)}
+ else if(t.dataset.tps!==undefined){S.sens[+t.dataset.tps][1]=+t.value;logIt(`${HAB[t.dataset.tps].n} : récupération ${TPS[t.value][0]}`)}
+ else return;refresh()});
+compute();render();
+
+</script><script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Étape précédente">\u2039 Retour</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Étape suivante">Suivant \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Enchaîner les étapes seules, à vitesse de lecture">Lecture auto</button>'+(o.skipButton?'<button type="button" class="sn-sk">Passer</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Commencer')+' \u203a':'Suivant \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Lecture auto activée':'Lecture auto'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>/* Intro : un seul cas (un nouveau point d'immersion) suivi dans le logiciel, avec ses vrais calculs. */
+(function(){
+if(/[?&]nointro/.test(location.search))return;
+/* point en bordure d'une zone pêchée, hors des autres emprises : choisi par calcul */
+const cellOf=(x,y)=>Math.floor((LAT1-y)*60)*NC+Math.floor((x-LON0)*60);
+let P=null,best=9;
+for(let y=49.78;y<50.06;y+=.008)for(let x=.3;x<1.0;x+=.008){const k=cellOf(x,y),q=Math.floor((LAT1-y)/D)*W+Math.floor((x-LON0)/D);if(!cellSea[k]||cellSea[k]<1)continue;
+ let free=true;for(let dj=-5;dj<=5&&free;dj++)for(let di=-7;di<=7;di++)if(mask[q+dj*W+di]||mask2[q+dj*W+di]||!sea[q+dj*W+di]){free=false;break}if(!free)continue;
+ const e=Math.abs(SAR4[k]-.5);if(e<best){best=e;P=[x,y]}}
+P=P||[.55,49.9];
+const base={u1:RESU.u1[0]+RESU.u1[1],u2:RESU.u2[0]+RESU.u2[1]};
+userPts.push(P);compute();
+const after={u1:RESU.u1[0]+RESU.u1[1],u2:RESU.u2[0]+RESU.u2[1],cell:RESU.d3.cell,imm:RESU.by[4]};
+const k=cellOf(P[0],P[1]),hab=HAB[MAP4[k]].n,lvl=RISKN[after.cell[k]],d1=after.u1-base.u1,d2=after.u2-base.u2,already=Math.max(0,d1-d2);
+userPts.pop();compute();
+const pos=`${nf(P[1],3)} N ; ${nf(P[0],3)} E`;
+const file=fname("d6c1c2","cote-large","tab","3035")+".csv";
+const steps=[
+ {k:"Qui, et le problème",t:"L’Office français de la biodiversité doit dire, pour le cycle 4, combien de fond marin est perdu, perturbé ou abîmé. Neuf activités, des sources disparates, des surfaces qui se chevauchent. Suivons un cas dans notre logiciel.",
+  map:{view:"d6c2"},live:[["D6C1 aujourd’hui",km(base.u1)+" km²"],["D6C2 aujourd’hui",km(base.u2)+" km²"]]},
+ {k:"Le cas",t:"Un nouveau point d’immersion de matériaux de dragage est autorisé au large (cas simulé). On le saisit d’un toucher sur la carte.",
+  map:{view:"d6c2",mark:P,ring:26},live:[["Point autorisé",pos],["Activité","Immersion"]]},
+ {k:"La règle du CCTP",t:"Le logiciel trace le cercle de 1 km demandé par l’annexe 5 et l’ajoute aux pertes (D6C1) et aux perturbations (D6C2).",added:true,
+  map:{view:"d6c1",zoom:9,center:P,outline:P},live:[["Ajout à D6C1","+"+nf(d1,2)+" km²"],["Rayon appliqué","1 km"]]},
+ {k:"Sans double compte",t:"Ce cercle est en partie sur une zone déjà chalutée. La part déjà perturbée n’est pas recomptée au D6C2 : seul le reste s’ajoute.",added:true,
+  map:{view:"d6c2",zoom:9,center:P,outline:P},live:[["Cercle",nf(d1,2)+" km²"],["Déjà perturbé par la pêche",nf(already,2)+" km²"],["Ajout réel à D6C2","+"+nf(d2,2)+" km²"],["D6C2 total",km(after.u2)+" km²"]]},
+ {k:"L’habitat touché",t:"Sous ce point, le logiciel lit le grand type d’habitat. Le D6C3 ne retient que l’abrasion de la pêche (sensibilité d’illustration).",added:true,
+  map:{view:"d6c3",zoom:9,center:P,outline:P},live:[["Habitat",hab],["Risque D6C3 de la maille",lvl]]},
+ {k:"Dans les livrables",t:"La ligne « Immersion » du tableau par UGE est à jour, la décision est journalisée et le fichier sort au nom exigé par l’annexe géomatique.",added:true,
+  map:{view:"d6c2",mark:P,ring:26},live:[["Immersion, D6C1 côte",km(after.imm.c1[0])+" km²"],["Immersion, D6C1 large",km(after.imm.c1[1])+" km²"],["Fichier",`<span style="font-size:.6em">${file}</span>`]]},
+ {k:"À vous",t:"Ajoutez vos points, retirez une activité, changez une sensibilité : tout se recalcule. Données simulées sur un trait de côte réel.",added:true,
+  map:{view:"d6c2",mark:P,ring:26},live:[["Dans l’atelier","Carte, UGE, D6C3, cycles, livrables"],["Ce cas","y reste inscrit"]]}];
+const o=document.createElement("div");o.id="intro";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Un cas suivi dans l’atelier D6");
+o.innerHTML=`<div class="ic"><canvas id="icv" width="${MW}" height="${MH}"></canvas><div class="icap"><small id="ik"></small><p id="it"></p><div id="ilive"></div><div id="inav"></div></div></div>`;document.body.appendChild(o);
+let added=false,done=false;
+function setCase(on){if(on===added)return;added=on;if(on)userPts.push(P);else userPts.pop();compute()}
+function close(){if(done)return;done=true;const keep=added;nav.destroy&&nav.destroy();o.remove();if(keep)logIt(`Point d’immersion ajouté (${pos}), rayon 1,0 km : D6C1 +${nf(d1,2)} km², D6C2 +${nf(d2,2)} km²`);render()}
+const nav=StepNav({mount:document.getElementById("inav"),count:steps.length,theme:"dark",accent:"#f2b632",skipButton:true,lastLabel:"Ouvrir",text:i=>steps[i].t,go(i){show(i)},finish:close,skip:()=>{setCase(false);close()}});
+function show(i){const s=steps[i];setCase(!!s.added);drawMap(document.getElementById("icv"),s.map);document.getElementById("ik").textContent=s.k;document.getElementById("it").textContent=s.t;
+ document.getElementById("ilive").innerHTML=s.live.map(([l,v])=>`<div>${l}<b>${v}</b></div>`).join("");o.scrollTop=0;nav.at(i);setTimeout(()=>nav.done(),300)}
+show(0)})();
+</script></body></html>

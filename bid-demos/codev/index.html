@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Compagnon de co-développement | Arts et Métiers | prototype Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(180deg,#fff,#f8fafc);overflow:hidden}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+
+:root{--acc:#6d2650;--acc2:#1c8a7a}
+.tabbar button.on{background:#f6e9f1}
+.btn.pri{color:#fff}
+#stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden;padding:8px 12px}
+#stage svg{position:absolute;left:12px;top:8px;width:calc(100% - 24px);height:calc(100% - 16px)}
+#stage .fade{animation:fi .5s}
+#ititle{flex:none}.icard{flex:none;margin:0 auto 16px!important}
+#intro{overflow:hidden}
+@media (orientation:landscape) and (max-height:560px){
+ #intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #ititle{grid-column:1/-1;margin-top:8px}
+ #stage{grid-column:1;grid-row:2}
+ .icard{grid-column:2;grid-row:2;align-self:center;width:calc(100% - 16px);margin:0 8px!important;padding:10px 12px;max-height:100%;overflow:auto}
+ #icap{font-size:14.5px!important;min-height:0}
+}
+.hero h2{font-size:28px}
+.ring{width:100%;height:auto;max-width:420px;display:block;margin:0 auto}
+.stepbar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0 12px}
+.stepbar button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 4px;cursor:pointer;font-size:12.5px;line-height:1.25;min-height:54px}
+.stepbar button b{display:block;font-size:15px;color:var(--acc)}
+.stepbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.stepbar button.on b{color:#fff}
+.stepbar button.done{border-color:var(--acc2);background:#eaf6f3}
+.timer{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+.timer.low{color:var(--bad)}
+.tbar{height:8px;background:#eef1f5;border-radius:5px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--acc2)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.role{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;background:#fafbfd}.role b{display:block;color:var(--acc);margin-bottom:3px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.pp{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 4px;cursor:pointer;text-align:center;font-size:13px;min-height:58px;font-weight:600}
+.pp small{display:block;font-weight:400;color:var(--mut)}.pp.zero{border-color:#e8a33a;background:#fff8ec}.pp.client{border-color:var(--acc);background:#f6e9f1;cursor:default}
+.note{border-left:4px solid var(--acc2);background:#f7fbfa;border-radius:0 8px 8px 0;padding:7px 10px;margin:6px 0;font-size:14px;display:flex;gap:8px;justify-content:space-between}
+.note button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px;min-width:32px}
+.inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+textarea.inp{min-height:70px;resize:vertical;font-family:inherit}
+.addrow{display:flex;gap:8px;align-items:stretch;margin-top:8px}.addrow .btn{margin-top:0;white-space:nowrap}
+.verdict{border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14.5px}.verdict.g{background:#e3f6ef}.verdict.m{background:#fff4e2}.verdict.b{background:#fde8e8}
+.agenda{display:grid;grid-template-columns:104px minmax(0,1fr) 92px;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:start}
+.agenda time{font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.agenda em{font-style:normal;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 8px;text-align:center;background:#eef1f5;color:#344;justify-self:end}
+.agenda em.p{background:#e3f6ef;color:#0b7a5d}.agenda em.a{background:#f6e9f1;color:#6d2650}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#6d2650;flex:none;margin-top:1px}
+.obj{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(80px,1fr) 70px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.dbar{position:relative;height:14px;background:#eef1f5;border-radius:7px}.dbar i{position:absolute;left:0;top:0;height:100%;border-radius:7px}
+.dbar .av1{background:#c9b7c3}.dbar .ap{background:#6d2650;height:7px;top:7px;border-radius:0 0 7px 7px}
+.req{grid-template-columns:28px minmax(0,1fr) auto}
+.att{border:2px solid #6d2650;border-radius:14px;padding:22px;background:#fff;text-align:center}
+.att h3{font-size:20px;margin:6px 0}
+.gbar{display:grid;grid-template-columns:repeat(14,1fr);gap:2px;margin:6px 0}.gbar span{height:12px;border-radius:3px;background:#eef1f5}
+@media (max-width:860px){.roles{grid-template-columns:1fr}.stepbar{grid-template-columns:repeat(3,1fr)}.hero h2{font-size:22px}}
+@media (max-width:520px){.agenda{grid-template-columns:88px minmax(0,1fr)}.agenda em{grid-column:2;justify-self:start}.req{grid-template-columns:26px minmax(0,1fr)}.obj{grid-template-columns:minmax(0,1fr) 80px 52px;font-size:12.5px}.addrow{flex-direction:column}}
+#printroot{display:none}
+@media print{body>*:not(#printroot){display:none!important}#printroot{display:block}.att{break-inside:avoid;padding:14px}body{background:#fff}}
+@media (max-width:520px){#v-cohorte .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+.ch{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;margin:7px 0;cursor:pointer;font-size:14.5px;min-height:46px}.ch:hover{border-color:var(--acc)}.ch:disabled{cursor:default;color:var(--ink)}
+.req{display:grid;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.req .n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12.5px}
+.req button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 14px;font-weight:600;cursor:pointer;min-height:36px}
+@media (max-width:520px){.req button{grid-column:2;justify-self:start}}
+.chk input{width:24px;height:24px}
+#stage svg{max-width:900px;margin:0 auto;right:12px}
+
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Présentation"><div id="ititle">Arts et Métiers · DG26.66 · Co-développement professionnel</div><div id="stage" aria-hidden="true"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="2"/><circle cx="19" cy="16" r="2"/><circle cx="5" cy="16" r="2"/></svg></div>
+  <div class="brand"><b>Compagnon Codev · Arts et Métiers</b><small>ENSAM · DG26.66 · prototype proposé par Kalimba</small></div><div class="sp"></div>
+  <span class="sample" title="Situations, participants et résultats fictifs, créés pour la démonstration">Données fictives</span></header>
+ <nav class="tabbar" aria-label="Rubriques">
+  <button data-tab="home" class="on">Accueil</button>
+  <button data-tab="prep"><span>1</span>Préparer les 2 jours</button>
+  <button data-tab="seance"><span>2</span>Vivre une séance</button>
+  <button data-tab="questions"><span>3</span>Questionner sans conseiller</button>
+  <button data-tab="cohorte"><span>4</span>Suivi des groupes</button>
+  <button data-tab="suite"><span>5</span>Lancer un groupe</button>
+  <button data-tab="exig">Exigences du CCTP</button>
+ </nav>
+ <main class="views">
+  <section class="view on" id="v-home"></section><section class="view" id="v-prep"></section><section class="view" id="v-seance"></section>
+  <section class="view" id="v-questions"></section><section class="view" id="v-cohorte"></section><section class="view" id="v-suite"></section><section class="view" id="v-exig"></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Étape précédente">\u2039 Retour</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Étape suivante">Suivant \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Enchaîner les étapes seules, à vitesse de lecture">Lecture auto</button>'+(o.skipButton?'<button type="button" class="sn-sk">Passer</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Commencer')+' \u203a':'Suivant \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Lecture auto activée':'Lecture auto'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+
+/* ---------- Données de démonstration (fictives) ---------- */
+const NAMES=['Camille','Julien','Nadia','Thomas','Sophie','Mehdi','Claire','Hugo','Élise','Marc'];
+const CASES=[
+ {id:'a',t:'Fusionner l’accueil de deux campus',client:0,
+  sit:'Je dois réunir l’accueil étudiant de deux campus dans une seule équipe, à distance. Une partie de l’équipe pense que l’un des deux sites va « avaler » l’autre.',
+  ask:'Comment construire un fonctionnement commun sans perdre la confiance de l’équipe qui se sent menacée ?',
+  q:['Qu’est-ce qui, concrètement, change pour chaque personne ?','Qu’avez-vous déjà tenté, et avec quel effet ?','Que signifie « réussir » pour vous dans six mois ?'],
+  c:'Aidez-moi à trouver des façons d’associer l’équipe à la nouvelle organisation.',
+  s:['Faire décrire par chaque site ce qu’il veut absolument garder.','Confier à un binôme mixte la carte des demandes étudiantes.','Fixer un premier essai de six semaines, puis ajuster ensemble.'],
+  p:'Atelier « ce que nous gardons » avec les deux sites avant le 15 ; binôme mixte nommé ; point à six semaines.',
+  l:'Je voulais décider vite. Les questions m’ont montré que personne ne savait encore ce qui changeait pour lui.'},
+ {id:'b',t:'Un collègue qui ne tient pas ses échéances',client:4,
+  sit:'Sur un projet de plateforme technique, un ingénieur expérimenté rend ses livrables en retard. L’équipe compense et commence à râler. Je n’ose pas aborder le sujet frontalement.',
+  ask:'Comment ouvrir la conversation sans casser la relation ni laisser l’équipe compenser ?',
+  q:['Depuis quand les retards sont-ils visibles ?','Que sait-il de l’effet de ses retards sur les autres ?','Qu’est-ce qui vous retient d’en parler ?'],
+  c:'Aidez-moi à préparer l’entretien et la suite.',
+  s:['Partir de deux faits datés, pas d’un jugement.','Demander ce qui le bloque avant de proposer quoi que ce soit.','Convenir ensemble de jalons courts et visibles de tous.'],
+  p:'Entretien en tête-à-tête cette semaine, deux faits datés ; jalons de deux semaines ; point le mois prochain.',
+  l:'Je protégeais la relation en évitant le sujet. C’est l’évitement qui l’abîme.'},
+ {id:'c',t:'Faire adopter un nouvel outil de gestion des services',client:2,
+  sit:'Un nouvel outil de saisie des services d’enseignement arrive à la rentrée. Plusieurs enseignants-chercheurs de mon département disent qu’ils continueront avec leur tableur.',
+  ask:'Comment obtenir l’adhésion sans passer en force ?',
+  q:['Qu’est-ce que le tableur leur permet que l’outil ne permet pas ?','Qui, dans le département, est déjà curieux de l’outil ?','Quelle est votre marge de manœuvre sur le calendrier ?'],
+  c:'Aidez-moi à identifier des leviers d’adhésion.',
+  s:['Faire tester l’outil par deux volontaires et les laisser raconter.','Lister les irritants et les remonter avant la rentrée.','Offrir une permanence d’aide les deux premières semaines.'],
+  p:'Deux volontaires pilotes avant juin ; liste des irritants transmise ; permanence à la rentrée.',
+  l:'Je prenais la résistance pour de la mauvaise volonté. Elle porte aussi des besoins réels.'}];
+
+const STEPS=[
+ {n:'Exposé',full:'Exposé de la situation',min:10,c:'Raconte sa situation, les faits, ce qui le préoccupe, ce qu’il a déjà tenté. N’est pas interrompu.',co:'Écoutent sans intervenir. Notent leurs questions.',f:'Rappelle le cadre : confidentialité, non-jugement, parler en « je ».',key:'sit'},
+ {n:'Clarification',full:'Questions de clarification',min:20,c:'Répond brièvement, peut dire « je ne sais pas » ou « je préfère ne pas répondre ».',co:'Une question à la fois, pour comprendre. Aucun conseil, même sous forme de question.',f:'Veille à ce que chacun parle, arrête les conseils déguisés.',key:'q'},
+ {n:'Contrat',full:'Contrat de consultation',min:5,c:'Formule précisément l’aide attendue : « Aidez-moi à… ».',co:'Reformulent le contrat pour vérifier qu’ils l’ont compris.',f:'Écrit le contrat au tableau collectif.',key:'c'},
+ {n:'Consultation',full:'Réactions et suggestions',min:30,c:'Écoute, prend des notes, ne se justifie pas, ne discute pas les idées.',co:'Partagent réactions, expériences et idées, au service du contrat.',f:'Fait tourner la parole, ramène au contrat.',key:'s'},
+ {n:'Synthèse',full:'Synthèse et plan d’action',min:10,c:'Choisit ce qu’il retient et annonce ses premières actions, avec une date.',co:'Écoutent. Aucune nouvelle suggestion.',f:'Fait préciser la première action et son échéance.',key:'p'},
+ {n:'Apprentissages',full:'Apprentissages et régulation',min:15,c:'Dit ce qu’il a appris sur la situation et sur lui-même.',co:'Chacun nomme un apprentissage transférable à son propre métier.',f:'Fait le point sur la méthode et sur le fonctionnement du groupe.',key:'l'}];
+
+const state={draft:'',caseI:0,step:0,left:600,run:false,fast:false,size:9,notes:{},turns:{},done:new Set()};
+function seedNotes(){state.notes={};const k=CASES[state.caseI];STEPS.forEach((s,i)=>{state.notes[i]=[];});}
+seedNotes();
+
+/* ---------- Repérage des noms (aide, pas une garantie) ---------- */
+const PRENOMS=('adrien,agathe,alain,alexandre,alexis,alice,amandine,amélie,anaïs,andré,anne,antoine,arnaud,aurélie,aurélien,axel,baptiste,béatrice,benjamin,benoît,bernard,brigitte,bruno,camille,carole,caroline,catherine,cécile,cédric,céline,chantal,charlotte,christelle,christian,christine,christophe,claire,claude,clément,corinne,cyril,damien,daniel,david,delphine,denis,didier,dominique,élise,élodie,emilie,émilie,emma,emmanuel,emmanuelle,éric,estelle,étienne,eva,fabien,fabrice,fanny,fatima,florence,florent,florian,francis,françois,françoise,franck,frédéric,gabriel,gaël,gaëlle,gérard,gilles,grégory,guillaume,guy,hélène,hervé,hugo,inès,isabelle,jacques,jean,jeanne,jérémy,jérôme,joël,jonathan,joseph,julie,julien,juliette,karim,karine,kevin,laetitia,laura,laure,laurence,laurent,léa,léo,lionel,loïc,louis,louise,luc,lucas,lucie,ludovic,maëlle,manon,marc,margaux,marie,marine,marion,martine,mathieu,matthieu,maxime,mehdi,mélanie,michel,michèle,mickaël,mohamed,monique,morgane,muriel,nadia,nadine,nathalie,nathan,nicolas,noémie,odile,olivier,ophélie,pascal,pascale,patrice,patricia,patrick,paul,pauline,philippe,pierre,quentin,rachid,raphaël,rémi,richard,robert,romain,sabine,samir,samuel,sandra,sandrine,sarah,sébastien,serge,simon,sonia,sophie,stéphane,stéphanie,sylvain,sylvie,thibault,thierry,thomas,tom,valérie,vanessa,véronique,vincent,virginie,xavier,yann,yannick,yasmine,yves,youssef,martin,dubois,durand,leroy,moreau,lefebvre,dupont,fournier,girard').split(',');
+const PAS_UN_NOM=/^(ENSAM|Arts|Métiers|RH|DRH|DSI|Paris|Lille|Metz|Angers|Bordeaux|Cluny|Aix|Chalon|Châlons|Chambéry|Laval|Rabat|France|Europe|Teams|Zoom|Excel|Word|Outlook|Aidez|Comment|Je|J|Nous|Il|Elle|Ils|Elles|On|Un|Une|Le|La|Les|Mon|Ma|Mes|Notre|Nos|Depuis|Dans|Pour|Avec|Quand|Que|Qui|Qu|Quel|Quelle|Ce|Cette|Cela|Ça|Et|Mais|Ou|Au|En|Chaque|Plusieurs|Certains|Deux|Trois|Lundi|Mardi|Mercredi|Jeudi|Vendredi|Janvier|Février|Mars|Avril|Mai|Juin|Juillet|Août|Septembre|Octobre|Novembre|Décembre)$/i;
+function noms(t){const out=[];
+ (t.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)||[]).forEach(x=>out.push(x));
+ (t.match(/(?:\+33|\b0)[1-9](?:[ .-]?\d{2}){4}\b/g)||[]).forEach(x=>out.push(x));
+ const re=/[\p{L}]+(?:-[\p{L}]+)*/gu;let m,titre=false;
+ while((m=re.exec(t))){const w=m[0],av=t.slice(0,m.index).replace(/\s+$/,''),debut=!av||/[.!?:«\n•-]$/.test(av),cap=/^\p{Lu}\p{Ll}/u.test(w)||/^\p{Lu}{3,}$/u.test(w);
+  const connu=w.toLowerCase().split('-').some(p=>PRENOMS.includes(p));
+  if(titre&&cap){out.push(w)}
+  else if(connu&&(cap||!/^(pierre|claude|martin|marine|serge|guy|tom|eva|simon|laure)$/.test(w.toLowerCase())))out.push(w);
+  else if(cap&&!debut&&!PAS_UN_NOM.test(w)&&!(w===w.toUpperCase()))out.push(w);
+  titre=/^(M|Mme|Mlle|Monsieur|Madame|Dr|Pr)$/.test(w);}
+ return [...new Set(out)];}
+function masque(t){noms(t).sort((a,b)=>b.length-a.length).forEach(n=>{t=t.replace(new RegExp('(?<![\\p{L}])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','gu'),'[nom masqué]')});return t}
+
+/* ---------- Onglets ---------- */
+function go(t){$$('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
+ const b=$('.tabbar button.on');b&&b.scrollIntoView&&b.scrollIntoView({inline:'center',block:'nearest'});window.scrollTo(0,0);if(render[t])render[t]();}
+$$('.tabbar button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+const render={};
+
+/* ---------- Accueil ---------- */
+function ringSVG(active,size){const n=size,cx=200,cy=170,r=125;let s='<svg class="ring" viewBox="0 0 400 340" role="img" aria-label="Groupe de co-développement en cercle"><circle cx="200" cy="170" r="125" fill="none" stroke="#e1e6ec" stroke-width="2"/>';
+ for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),on=i===active;s+=`<g><circle cx="${x}" cy="${y}" r="${on?28:23}" fill="${on?'#6d2650':'#fff'}" stroke="#6d2650" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${on?15:14}" font-weight="700" fill="${on?'#fff':'#6d2650'}">${NAMES[i][0]}</text></g>`;}
+ s+=`<text x="200" y="162" text-anchor="middle" font-size="15" font-weight="800" fill="#16202c">${NAMES[active]} expose</text><text x="200" y="184" text-anchor="middle" font-size="13" fill="#5c6b7b">${n-1} consultants, 1 facilitateur</text></svg>`;return s;}
+render.home=()=>{$('#v-home').innerHTML=`
+ <div class="card hero"><div><div class="eyebrow">Formation à distance · 2 jours · 14 heures · 8 à 10 personnes</div>
+  <h2>Aider vos managers à résoudre ensemble leurs situations réelles</h2>
+  <p>Ce compagnon de séance accompagne la formation : préparation de chacun, conduite des six étapes, parole équilibrée, engagements suivis. Le facilitateur anime ; l’outil tient le cadre.</p>
+  <button class="btn pri" data-go="seance">Vivre une séance maintenant</button> <button class="btn" data-go="prep">Voir le programme des 14 h</button></div>
+  <div>${ringSVG(CASES[state.caseI].client,state.size)}</div></div>
+ <div class="grid3">
+  <div class="card"><div class="eyebrow">Avant</div><h3>Chacun arrive prêt</h3><p class="small">Fiche « ma situation » en quelques lignes, test de connexion, charte de confidentialité.</p><button class="btn" data-go="prep">Préparer</button></div>
+  <div class="card"><div class="eyebrow">Pendant</div><h3>La méthode est tenue</h3><p class="small">Six étapes chronométrées, rôles affichés, tableau collectif, alerte quand quelqu’un n’a pas encore parlé.</p><button class="btn" data-go="seance">Animer</button></div>
+  <div class="card"><div class="eyebrow">Après</div><h3>Les engagements vivent</h3><p class="small">Positionnement avant/après, plans d’action, attestations, conditions pour lancer un groupe dans son service.</p><button class="btn" data-go="cohorte">Suivre</button></div>
+ </div>
+ <div class="card"><h3>Confidentialité</h3><p class="small">Dans ce prototype, ce que vous saisissez reste dans votre navigateur : rien n’est envoyé à un serveur, et tout disparaît à la fermeture de l’onglet. La synthèse de consultation désigne les personnes par leur rôle et masque les noms qu’elle repère : relisez-la avant de la partager. L’attestation, elle, est nominative.</p></div>`;bind();};
+function bind(){$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));}
+
+/* ---------- Préparer ---------- */
+const AGENDA={1:[
+ ['09:00–09:45','Accueil, attentes, cadre de confiance et confidentialité','a','Collectif'],
+ ['09:45–10:30','Principes, bénéfices, situations qui s’y prêtent (et celles qui ne s’y prêtent pas)','a','Apport court'],
+ ['10:45–12:15','Écoute active et questionnement : mini-consultations en trios, chacun est client une fois','p','Sous-groupes'],
+ ['13:15–14:45','Première consultation complète en six étapes, commentée par le facilitateur','p','Collectif'],
+ ['15:00–16:30','Deuxième consultation ; les participants tiennent le temps et la parole','p','Collectif'],
+ ['16:45–17:45','Débriefing, journal d’apprentissage individuel','a','Individuel']],
+2:[
+ ['09:00–10:30','Deux sous-groupes en parallèle : une consultation chacun, un participant facilite','p','Sous-groupes'],
+ ['10:45–12:15','Nouvelle consultation par sous-groupe, autre participant facilitateur','p','Sous-groupes'],
+ ['13:15–14:45','Retours croisés : journal, ce que la facilitation a appris, exercice « question ou conseil »','p','Collectif'],
+ ['15:00–16:30','Conditions pour créer un groupe de co-développement dans son environnement','a','Atelier'],
+ ['16:45–17:45','Plan d’action à 30 jours, évaluation à chaud, positionnement après, clôture','a','Collectif']]};
+let day=1,prep={conn:false,charte:false,fiche:false};
+const fiche={s:'',q:'',a:[false,false,false,false],html:''};
+const AUTO=['C’est une situation que je vis moi-même','Elle est en cours : rien n’est encore joué','Je peux agir dessus','Je n’y cite aucune personne nommément'];
+const OUTILS=new Set(('je,j,me,m,mon,ma,mes,nous,notre,nos,le,la,les,l,un,une,des,de,du,d,et,que,qu,qui,ne,n,pas,plus,depuis,avec,pour,dans,sur,en,au,aux,à,se,s,ce,cette,ces,est,sont,mais,ou,il,elle,ils,elles,on,leur,son,sa,ses').split(','));
+function controleFiche(s,q){const m=[],w=(s.toLowerCase().match(/\p{L}+/gu)||[]);
+ const distincts=new Set(w).size,outils=w.filter(x=>OUTILS.has(x)).length,moi=w.some(x=>/^(je|j|mon|ma|mes|nous|notre|nos|me|m)$/.test(x));
+ if(w.length<15)m.push('La situation est trop courte : au moins 15 mots (qui est concerné, par fonction ; ce qui se passe ; depuis quand).');
+ else if(distincts/w.length<0.55||outils/w.length<0.2||w.filter(x=>x.length>2&&!/[aeiouyàâéèêëîïôöùûü]/.test(x)).length>1)m.push('Ce texte ne ressemble pas à une description rédigée : écrivez deux ou trois phrases complètes.');
+ else if(!moi)m.push('Parlez de vous : « je », « mon équipe ». Le co-développement part d’une situation vécue.');
+ const mq=(q.match(/\p{L}+/gu)||[]);
+ if(mq.length<5||new Set(mq.map(x=>x.toLowerCase())).size<4)m.push('Précisez ce que vous attendez du groupe, en une phrase.');
+ else if(!/^\s*(aidez[- ]moi|comment|j’aimerais|j'aimerais|je voudrais|je souhaite|je cherche)/i.test(q))m.push('Commencez par « Aidez-moi à… », « Comment… » ou « J’aimerais… ».');
+ const n=noms(s+'. '+q);if(n.length)m.push('Un nom ou une coordonnée semble apparaître : « '+n.map(esc).join(' », « ')+' ». Remplacez par la fonction (« un ingénieur de mon équipe »).');
+ return m;}
+render.prep=()=>{const n=state.size,half=Math.ceil(n/2);
+ $('#v-prep').innerHTML=`<div class="card"><h2>Préparer les 2 jours</h2>
+ <div class="row sb"><div class="seg" role="group" aria-label="Jour"><button data-day="1" class="${day===1?'on':''}">Jour 1</button><button data-day="2" class="${day===2?'on':''}">Jour 2</button></div>
+ <label class="small">Taille du groupe : <b id="szv">${n}</b><br><input type="range" id="sz" min="8" max="10" value="${n}" aria-label="Taille du groupe" style="width:160px"></label></div>
+ <p class="small mut">${n} participants : ${Math.floor(n/3)} trios${n%3===1?' (dont un à quatre)':n%3===2?' et un binôme avec le facilitateur':''} le matin du jour 1 ; 2 sous-groupes de ${half} et ${n-half} le jour 2. Six consultations complètes sur les deux jours, et chaque participant est client au moins une fois. 7 h de formation par jour ; une pause ou le déjeuner au plus toutes les 90 minutes.</p>
+ ${AGENDA[day].map(a=>`<div class="agenda"><time>${a[0]}</time><div>${a[1]}</div><em class="${a[2]}">${a[3]}</em></div>`).join('')}</div>
+ <div class="grid2"><div class="card"><h3>Ma situation (fiche envoyée 10 jours avant)</h3>
+  <label class="fld">La situation en trois phrases<textarea class="inp" id="f1" placeholder="Les faits, sans nom de personne">${esc(fiche.s)}</textarea></label>
+  <label class="fld">Ce que j’aimerais obtenir<input class="inp" id="f2" placeholder="Aidez-moi à…" value="${esc(fiche.q)}"></label>
+  ${AUTO.map((t,i)=>`<label class="chk"><input type="checkbox" data-a="${i}" ${fiche.a[i]?'checked':''}><span>${t}</span></label>`).join('')}
+  <button class="btn pri" id="fiche">Vérifier ma fiche</button><div id="ficheR">${fiche.html}</div>
+  <p class="small mut">L’outil vérifie la forme (longueur, rédaction, noms repérables). Le fond se regarde avec le facilitateur.</p></div>
+ <div class="card"><h3>Avant la première journée</h3>
+  <label class="chk"><input type="checkbox" data-p="conn" ${prep.conn?'checked':''}><span>Test de connexion fait (visio, son, caméra, salle de sous-groupe, tableau). Assistance par courriel et téléphone en cas de difficulté.</span></label>
+  <label class="chk"><input type="checkbox" data-p="charte" ${prep.charte?'checked':''}><span>Charte lue : ce qui est dit dans le groupe reste dans le groupe ; participation volontaire ; pas de lien hiérarchique direct entre membres.</span></label>
+  <label class="chk"><input type="checkbox" data-p="fiche" ${prep.fiche?'checked':''}><span>Fiche « ma situation » prête (ou à préparer avec l’aide du facilitateur).</span></label>
+  <p class="small" id="prepn">${Object.values(prep).filter(Boolean).length} sur 3 prêts</p>
+  <h4>Prérequis technique</h4><p class="small">Un ordinateur, une connexion stable, une caméra et un micro. Navigateur à jour, rien à installer.</p></div></div>`;
+ $$('[data-day]').forEach(b=>b.onclick=()=>{day=+b.dataset.day;render.prep()});
+ $('#sz').onchange=e=>{state.size=+e.target.value;render.prep()};$('#sz').oninput=e=>$('#szv').textContent=e.target.value;
+ $$('[data-p]').forEach(c=>c.onchange=()=>{prep[c.dataset.p]=c.checked;$('#prepn').textContent=Object.values(prep).filter(Boolean).length+' sur 3 prêts'});
+ const perime=()=>{fiche.html='';$('#ficheR').innerHTML='';prep.fiche=false;$('[data-p=fiche]').checked=false;compte()};
+ const compte=()=>{$('#prepn').textContent=Object.values(prep).filter(Boolean).length+' sur 3 prêts'};
+ $('#f1').oninput=e=>{fiche.s=e.target.value;perime()};$('#f2').oninput=e=>{fiche.q=e.target.value;perime()};
+ $$('[data-a]').forEach(c=>c.onchange=()=>{fiche.a[+c.dataset.a]=c.checked;perime()});
+ $('#fiche').onclick=()=>{const m=controleFiche(fiche.s.trim(),fiche.q.trim());
+  const reste=AUTO.filter((t,i)=>!fiche.a[i]);if(reste.length)m.push('Confirmez : '+reste.join(' ; ')+'.');
+  fiche.html=m.length?`<div class="verdict m"><b>À compléter</b><br>${m.join('<br>')}</div>`:'<div class="verdict g"><b>Fiche complète sur la forme.</b> Le facilitateur la relit avec vous si vous le souhaitez.</div>';
+  $('#ficheR').innerHTML=fiche.html;prep.fiche=!m.length;$('[data-p=fiche]').checked=prep.fiche;compte()};
+};
+
+/* ---------- Séance ---------- */
+let tick=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function setStep(i){state.draft='';state.step=i;state.left=STEPS[i].min*60;stop();render.seance();}
+function stop(){state.run=false;clearInterval(tick);tick=null;}
+function paintTime(){const t=$('#tm');if(!t)return;t.textContent=fmt(state.left);t.classList.toggle('low',state.left<=60);$('#tbar').style.width=(100*state.left/(STEPS[state.step].min*60))+'%';$('#run').textContent=state.run?'Pause':'Démarrer';}
+function start(){if(state.run){stop();paintTime();return}if(state.left<=0)state.left=STEPS[state.step].min*60;state.run=true;
+ tick=setInterval(()=>{state.left=Math.max(0,state.left-(state.fast?30:1));if(state.left===0){stop();toast('Temps écoulé : '+STEPS[state.step].full)}paintTime()},1000);paintTime();}
+render.seance=()=>{const k=CASES[state.caseI],i=state.step,s=STEPS[i];
+ const sug=k[s.key],items=Array.isArray(sug)?sug:[sug];
+ const t=state.turns,silent=NAMES.slice(0,state.size).filter((n,j)=>j!==k.client&&!t[j]).length;
+ $('#v-seance').innerHTML=`<div class="card"><h2>Vivre une séance : les six étapes</h2>
+ <label class="fld">Situation travaillée (exemple fictif)<select id="cs">${CASES.map((c,j)=>`<option value="${j}" ${j===state.caseI?'selected':''}>${esc(c.t)} (client : ${NAMES[c.client]})</option>`).join('')}</select></label>
+ <div class="stepbar">${STEPS.map((x,j)=>`<button data-s="${j}" class="${j===i?'on':state.done.has(j)?'done':''}"><b>${j+1}</b>${x.n}</button>`).join('')}</div>
+ <div class="row sb"><div><div class="eyebrow">Étape ${i+1} sur 6 · ${s.min} minutes</div><h3 style="margin:2px 0">${s.full}</h3></div><div class="timer" id="tm">${fmt(state.left)}</div></div>
+ <div class="tbar"><i id="tbar"></i></div>
+ <button class="btn pri" id="run">Démarrer</button> <button class="btn" id="fast" aria-pressed="${state.fast}">${state.fast?'Vitesse réelle':'Accélérer (démo)'}</button> <button class="btn" id="nx">${i<5?'Étape suivante':'Terminer la consultation'}</button>
+ <div class="roles"><div class="role"><b>Le client (${NAMES[k.client]})</b>${s.c}</div><div class="role"><b>Les consultants</b>${s.co}</div><div class="role"><b>Le facilitateur</b>${s.f}</div></div></div>
+ <div class="grid2"><div class="card"><h3>Tableau collectif</h3>
+  <div class="small mut">Ce que ${NAMES[k.client]} a écrit, et les notes du groupe. Aperçu sur un seul poste : en formation, les notes sont prises dans le tableau partagé de la classe virtuelle.</div>${i===1?'<p class="small"><b>Avant d’ajouter une question :</b> contient-elle une solution ? un reproche ? Si oui, gardez-la pour l’étape 4 ou reformulez.</p>':''}
+  ${items.map(x=>`<div class="note"><span>${esc(x)}</span></div>`).join('')}
+  <div id="notes">${state.notes[i].map((x,j)=>`<div class="note"><span>${esc(x)}</span><button data-del="${j}" aria-label="Retirer la note">×</button></div>`).join('')}</div>
+  <div class="addrow"><input class="inp" id="nt" maxlength="240" value="${esc(state.draft)}" placeholder="${i===1?'Ajouter une question':i===3?'Ajouter une suggestion':'Ajouter une note'}"><button class="btn" id="add">Ajouter</button></div></div>
+ <div class="card"><h3>Parole équilibrée</h3><p class="small">Touchez un prénom à chaque prise de parole. <b id="sil">${silent}</b> consultant(s) n’ont pas encore parlé.</p>
+  <div class="people">${NAMES.slice(0,state.size).map((n,j)=>j===k.client?`<div class="pp client">${n}<small>client</small></div>`:`<button class="pp ${t[j]?'':'zero'}" data-pp="${j}">${n}<small>${t[j]||0} fois</small></button>`).join('')}</div>
+  <button class="btn" id="rz">Remettre à zéro</button></div></div>
+ <div class="card"><h3>Synthèse de la consultation</h3><p class="small">La situation est désignée par son thème, les personnes par leur rôle ; les noms repérés dans les notes sont masqués. Relisez avant de partager : la synthèse appartient au client.</p><button class="btn" id="exp">Télécharger la synthèse (.txt)</button></div>`;
+ paintTime();
+ $('#cs').onchange=e=>{state.caseI=+e.target.value;state.turns={};state.done=new Set();seedNotes();setStep(0)};
+ $$('[data-s]').forEach(b=>b.onclick=()=>setStep(+b.dataset.s));
+ $('#run').onclick=start;$('#fast').onclick=()=>{state.fast=!state.fast;$('#fast').textContent=state.fast?'Vitesse réelle':'Accélérer (démo)';if(state.fast&&!state.run)start()};
+ $('#nx').onclick=()=>{state.done.add(i);if(i<5)setStep(i+1);else{stop();toast('Consultation terminée. La synthèse est prête ci-dessous.')}};
+ const add=()=>{const v=$('#nt').value.trim();if(!v){toast('Écrivez une note d’abord');return}
+  if(i===4&&!/\d|avant|d’ici|semaine|mois|demain/i.test(v))toast('Pensez à dater l’action');
+  state.notes[i].push(v);state.draft='';render.seance();$('#nt').focus()};
+ $('#add').onclick=add;$('#nt').oninput=e=>{state.draft=e.target.value};$('#nt').onkeydown=e=>{if(e.key==='Enter')add()};
+ $$('[data-del]').forEach(b=>b.onclick=()=>{state.notes[i].splice(+b.dataset.del,1);render.seance()});
+ $$('[data-pp]').forEach(b=>b.onclick=()=>{const j=+b.dataset.pp;t[j]=(t[j]||0)+1;render.seance()});
+ $('#rz').onclick=()=>{state.turns={};render.seance()};
+ $('#exp').onclick=()=>{let out='SYNTHÈSE DE CONSULTATION (exemple fictif)\nThème : '+k.t+'\n';STEPS.forEach((x,j)=>{const v=k[x.key];out+='\n'+(j+1)+'. '+x.full+'\n'+(Array.isArray(v)?v:[v]).concat(state.notes[j]).map(y=>'- '+y).join('\n')+'\n'});download('synthese_codev.txt',masque2(out))};
+};
+
+const masque2=t=>t.split('\n').map(l=>l.startsWith('- ')?'- '+masque(l.slice(2)):l).join('\n');
+
+/* ---------- Questionner ---------- */
+const CAT={o:'Question ouverte',f:'Question fermée',c:'Conseil déguisé',j:'Jugement'};
+const EX=[
+ ['Depuis quand observez-vous ces retards ?','o','Elle fait préciser un fait, sans orienter.',''],
+ ['Que dirais-tu de faire une réunion chaque lundi ?','c','La forme est interrogative, le contenu est une solution.','Qu’avez-vous déjà mis en place pour suivre le travail ?'],
+ ['En avez-vous déjà parlé avec lui ?','f','On répond par oui ou non. Elle peut aussi souffler la démarche.','Que sait-il de ce que vous observez ?'],
+ ['Qu’est-ce que tu attends pour le recadrer ?','j','Sous la question, un reproche : « tu aurais déjà dû ».','Qu’est-ce qui rend cette conversation difficile pour vous ?'],
+ ['Parlez-nous de votre équipe.','o','Une invitation à décrire : elle ouvre, même sans point d’interrogation.',''],
+ ['Je te conseille de noter chaque retard.','c','Un conseil annoncé. Il a sa place à l’étape 4.','Sur quels faits pouvez-vous vous appuyer aujourd’hui ?'],
+ ['À quel moment cela a-t-il commencé ?','o','Elle situe les faits dans le temps.',''],
+ ['Est-ce que cela vous inquiète ?','f','Oui ou non : le client n’a rien à décrire.','Qu’est-ce qui vous préoccupe le plus ?'],
+ ['Qu’est-ce qui vous empêche de simplement lui envoyer un courriel ?','c','« Simplement » désigne la solution jugée évidente.','Quels moyens de le joindre avez-vous envisagés, et qu’en pensez-vous ?'],
+ ['Comment comptez-vous enfin prendre vos responsabilités ?','j','« Enfin » et « vos responsabilités » jugent la personne.','Qu’attend-on de vous dans cette situation ?'],
+ ['Selon vous, qu’est-ce qui bloque ?','o','Elle demande au client sa propre lecture.',''],
+ ['Vous ne croyez pas qu’il faudrait en parler à la direction ?','c','La réponse est dans la question.','Qui d’autre est concerné par cette situation ?']];
+const GRILLE=[
+ ['La phrase propose-t-elle, même à demi-mot, quelque chose à faire ?','oui','C’est un conseil : notez-le pour l’étape 4.'],
+ ['Laisse-t-elle entendre que le client a eu tort ?','oui','C’est un jugement : retirez le reproche.'],
+ ['Peut-on y répondre par « oui » ou « non » ?','oui','Elle est fermée : essayez « Comment », « Qu’est-ce qui », « Depuis quand ».'],
+ ['La réponse aidera-t-elle à mieux comprendre la situation du client ?','non','Demandez-vous ce que vous cherchez à comprendre.']];
+const ex={i:0,rep:{},g:[null,null,null,null],q:''};
+render.questions=()=>{const e=EX[ex.i],r=ex.rep[ex.i],n=Object.keys(ex.rep).length,ok=Object.entries(ex.rep).filter(([i,v])=>EX[i][1]===v).length;
+ const manque=ex.g.filter(v=>v===null).length,avis=GRILLE.filter((g,i)=>ex.g[i]===g[1]).map(g=>g[2]);
+ $('#v-questions').innerHTML=`<div class="card"><h2>Questionner sans conseiller</h2>
+ <p>C’est le geste le plus difficile de l’étape 2. Entraînez-vous sur douze phrases, puis passez la vôtre à la grille.</p>
+ <div class="eyebrow">Phrase ${ex.i+1} sur ${EX.length} · ${ok} juste(s) sur ${n} répondue(s)</div>
+ <h3 style="font-size:19px">« ${e[0]} »</h3>
+ <div class="grid2" style="grid-template-columns:1fr 1fr;gap:8px;margin:0">${Object.entries(CAT).map(([k,v])=>`<button class="ch" data-c="${k}" style="margin:0" ${r?'disabled':''}>${v}</button>`).join('')}</div>
+ <div aria-live="polite">${r?`<div class="verdict ${r===e[1]?'g':'m'}"><b>${r===e[1]?'Juste.':'Plutôt : '+CAT[e[1]]+'.'}</b> ${e[2]}${e[3]?`<br><span class="mut">Reformulation :</span> « ${e[3]} »`:''}</div>`:''}</div>
+ <button class="btn" id="prev">Précédente</button> <button class="btn pri" id="next">Phrase suivante</button></div>
+ <div class="card"><h3>Votre question à la grille</h3><p class="small">L’outil ne juge pas le sens de votre phrase : vous répondez aux quatre questions, et le facilitateur tranche en cas de doute.</p>
+ <input class="inp" id="q" placeholder="Écrivez la question que vous poseriez" aria-label="Votre question" value="${esc(ex.q)}">
+ ${GRILLE.map((g,i)=>`<div class="row sb" style="border-top:1px solid var(--line);padding:6px 0;margin-top:6px"><span class="small" style="flex:1;min-width:200px">${g[0]}</span><span>${['oui','non'].map(v=>`<button class="btn ${ex.g[i]===v?'pri':''}" style="margin:0 0 0 4px" data-g="${i}" data-v="${v}" aria-pressed="${ex.g[i]===v}">${v}</button>`).join('')}</span></div>`).join('')}
+ <div aria-live="polite">${manque?`<p class="small mut">Encore ${manque} réponse(s).</p>`:avis.length?`<div class="verdict m"><b>D’après vos réponses, à retravailler.</b><br>${avis.join('<br>')}</div>`:'<div class="verdict g"><b>D’après vos réponses, vous pouvez la poser.</b></div>'}</div>
+ <button class="btn" id="vide">Nouvelle question</button></div>`;
+ $$('[data-c]').forEach(b=>b.onclick=()=>{ex.rep[ex.i]=b.dataset.c;render.questions()});
+ $('#prev').onclick=()=>{ex.i=(ex.i+EX.length-1)%EX.length;render.questions()};$('#next').onclick=()=>{ex.i=(ex.i+1)%EX.length;render.questions()};
+ $('#q').oninput=v=>{ex.q=v.target.value};
+ $$('[data-g]').forEach(b=>b.onclick=()=>{if(!ex.q.trim()){toast('Écrivez d’abord votre question');return}ex.g[+b.dataset.g]=b.dataset.v;render.questions()});
+ $('#vide').onclick=()=>{ex.q='';ex.g=[null,null,null,null];render.questions()};
+};
+
+/* ---------- Suivi ---------- */
+const OBJ=['Comprendre principes, objectifs et bénéfices','Identifier les situations adaptées','S’approprier les six étapes','Écoute active, questionnement, non-jugement','Partager une problématique et recevoir le regard des pairs','Contribuer à la réflexion collective','Formuler des pistes et des actions concrètes','Identifier les conditions de mise en place d’un groupe'];
+const COH=[{n:'Groupe 1',d:'mars',av:[2.1,2.4,1.4,2.8,2.5,3.0,2.7,1.5],ap:[4.3,4.0,4.2,4.1,4.4,4.3,4.0,3.7],pres:36,part:9,act:[9,6,2]},
+ {n:'Groupe 2',d:'mai',av:[2.4,2.2,1.6,3.0,2.3,2.9,2.8,1.7],ap:[4.4,4.1,4.3,4.2,4.2,4.4,4.1,3.9],pres:39,part:10,act:[10,7,2]},
+ {n:'Groupe 3',d:'octobre',av:[1.9,2.3,1.3,2.7,2.6,3.1,2.6,1.4],ap:null,pres:0,part:8,act:[0,0,0]},
+ {n:'Groupe 4',d:'novembre',av:null,ap:null,pres:0,part:0,act:[0,0,0]}];
+let coh=0;
+render.cohorte=()=>{const c=COH[coh];
+ $('#v-cohorte').innerHTML=`<div class="card"><h2>Suivi des groupes</h2><p class="small mut">Année type : 4 sessions (quantité estimative du DQE). Résultats fictifs.</p>
+ <div class="seg">${COH.map((x,i)=>`<button data-c="${i}" class="${i===coh?'on':''}">${x.n} · ${x.d}</button>`).join('')}</div>
+ ${c.ap?`<div class="kpis k4" style="display:grid"><div class="kpi"><b>${c.part}</b><span>participants</span></div><div class="kpi"><b>${Math.round(100*c.pres/(c.part*4))} %</b><span>présence (${c.pres} demi-journées sur ${c.part*4})</span></div><div class="kpi"><b>${c.act[0]}</b><span>plans d’action écrits</span></div><div class="kpi"><b>${c.act[1]} / ${c.act[0]}</b><span>actions engagées à 30 jours</span></div></div>
+ <h4>Auto-positionnement avant (clair) et après (foncé), sur 5</h4>${OBJ.map((o,i)=>`<div class="obj"><div>${o}</div><div class="dbar"><i class="av1" style="width:${c.av[i]*20}%"></i><i class="ap" style="width:${c.ap[i]*20}%"></i></div><div>${String(c.av[i]).replace('.',',')} → <b>${String(c.ap[i]).replace('.',',')}</b></div></div>`).join('')}
+ <button class="btn" id="bil">Télécharger le bilan anonyme (.csv)</button>`
+ :c.av?`<div class="verdict m"><b>Session à venir.</b> ${c.part} inscrits ; positionnement de départ reçu. Le bilan apparaît après la session.</div>${OBJ.map((o,i)=>`<div class="obj"><div>${o}</div><div class="dbar"><i class="av1" style="width:${c.av[i]*20}%"></i></div><div>${String(c.av[i]).replace('.',',')}</div></div>`).join('')}`
+ :'<div class="verdict m"><b>Session à planifier</b> sur bon de commande. Trois dates sont proposées sous 5 jours ouvrés.</div>'}</div>
+ <div class="grid2"><div class="card"><h3>Attestation de formation</h3><label class="fld">Participant<input class="inp" id="an" value="Participant exemple"></label><button class="btn pri" id="am">Préparer l’attestation</button></div>
+ <div class="card"><div id="attz"><p class="small mut">L’attestation reprend l’intitulé, la durée de 14 h, les dates et les objectifs. Elle est remise à chaque participant présent.</p></div></div></div>`;
+ $$('[data-c]').forEach(b=>b.onclick=()=>{coh=+b.dataset.c;render.cohorte()});
+ if($('#bil'))$('#bil').onclick=()=>download('bilan_'+c.n.replace(' ','_')+'.csv','Objectif;Avant;Après\n'+OBJ.map((o,i)=>`${o};${String(c.av[i]).replace('.',',')};${String(c.ap[i]).replace('.',',')}`).join('\n'));
+ $('#am').onclick=()=>{const n=$('#an').value.trim()||'Participant';$('#attz').innerHTML=`<div class="att" id="att"><div class="eyebrow">Spécimen</div><h3>Attestation de formation</h3><p><b>${esc(n)}</b><br>a suivi la formation « Co-développement professionnel »<br>à distance, en classe virtuelle synchrone, 2 jours soit 14 heures.</p><p class="small" style="margin-bottom:2px"><b>Objectifs de la formation</b></p><ul class="small" style="text-align:left;margin:0 auto;max-width:430px">${OBJ.map(o=>`<li>${o}</li>`).join('')}</ul><p class="small">Dates : ........................ · Facilitateur : ........................<br>Organisme : Kalimba LLC · Client : ENSAM</p><p class="small" style="text-align:right;margin-top:22px">Signature : ................................</p></div><button class="btn" id="pr">Imprimer</button>`;
+  $('#pr').onclick=()=>{const r=document.createElement('div');r.id='printroot';r.innerHTML=$('#att').outerHTML;document.body.appendChild(r);window.print();r.remove()}};
+};
+
+/* ---------- Lancer un groupe ---------- */
+const COND=['Des volontaires : 5 à 8 pairs qui ont envie d’essayer','Aucun lien hiérarchique direct entre les membres','Un accord de la direction sur le temps : une demi-journée toutes les 4 à 6 semaines','Un facilitateur identifié (externe au départ, puis interne formé)','Une charte de confidentialité signée par chacun','Un calendrier posé pour 6 séances','Des outils : visio avec sous-groupes, tableau partagé','Un bilan prévu à mi-parcours et à la fin'];
+let cond=[true,true,false,false,true,false,true,false];
+render.suite=()=>{const n=cond.filter(Boolean).length,miss=COND.filter((c,i)=>!cond[i]);
+ $('#v-suite').innerHTML=`<div class="card"><h2>Lancer un groupe dans son service</h2><p>Huit conditions à vérifier avant de démarrer. Cochez ce qui est en place.</p>
+ ${COND.map((c,i)=>`<label class="chk"><input type="checkbox" data-k="${i}" ${cond[i]?'checked':''}><span>${c}</span></label>`).join('')}
+ <div class="verdict ${n>=7?'g':n>=5?'m':'b'}" id="cv"><b>${n} sur 8. ${n>=7?'Vous pouvez lancer le groupe.':n>=5?'Presque prêt.':'Préparez le terrain avant de lancer.'}</b>${miss.length?'<br>À régler : '+miss.slice(0,3).join(' ; ')+(miss.length>3?'…':''):''}</div></div>`;
+ $$('[data-k]').forEach(b=>b.onchange=()=>{cond[+b.dataset.k]=b.checked;render.suite()});
+};
+
+/* ---------- Exigences ---------- */
+const REQ=[['2 jours, 14 h, 100 % à distance, synchrone','prep'],['Chefs de service, responsables d’équipe, coordinateurs de projets','home'],['Les 8 objectifs pédagogiques, mesurés avant et après','cohorte'],['Étapes de la méthode maîtrisées et pratiquées','seance'],['Écoute active, questionnement, non-jugement','questions'],['Mises en situation réelles, ateliers en sous-groupes, débriefing','prep'],['Participation équilibrée de tous les stagiaires','seance'],['Climat de confiance et confidentialité','prep'],['Tableau collaboratif et prise de notes collective','seance'],['Groupe de 8 à 10 participants','prep'],['Préparation, connexion, prérequis, documents en amont, aide technique','prep'],['Conditions de mise en place de groupes dans son environnement','suite']];
+render.exig=()=>{$('#v-exig').innerHTML=`<div class="card"><h2>Exigences du CCTP, une par une</h2>${REQ.map((r,i)=>`<div class="req"><span class="n">${i+1}</span><div>${r[0]}</div><button data-go="${r[1]}">Voir</button></div>`).join('')}</div>`;bind();};
+
+/* ---------- Ouverture ---------- */
+const esp=(on,quiet)=>{let s='';for(let i=0;i<9;i++){const x=32+i*42,hot=on.includes(i);s+=`<circle cx="${x}" cy="30" r="${hot?19:16}" fill="${hot?'#6d2650':quiet?'#dfe4ea':'#fff'}" stroke="${quiet&&!hot?'#c3ccd6':'#6d2650'}" stroke-width="2"/><text x="${x}" y="35" text-anchor="middle" font-size="13" font-weight="700" fill="${hot?'#fff':quiet?'#8b97a5':'#6d2650'}">${NAMES[i][0]}</text>`}return s};
+const carte=(y,h,titre,lignes,col)=>`<rect x="10" y="${y}" width="380" height="${h}" rx="12" fill="#fff" stroke="${col||'#6d2650'}" stroke-width="2"/><text x="24" y="${y+23}" font-size="13" font-weight="800" fill="${col||'#6d2650'}">${titre}</text>${lignes.map((l,i)=>`<text x="24" y="${y+46+i*21}" font-size="15" fill="#16202c">${l}</text>`).join('')}`;
+const INTRO=[
+ {t:'<b>Arts et Métiers</b> forme ses responsables au co-développement. Voici <b>Camille</b>, responsable de service (cas fictif), qui doit réunir l’accueil de deux campus.',
+  s:()=>esp([0])+carte(68,92,'La situation de Camille',['Deux équipes, deux sites, un seul accueil.','L’une craint d’être « avalée » par l’autre.'])+`<g font-size="14" font-weight="700" fill="#6d2650" text-anchor="middle"><rect x="40" y="185" width="110" height="56" rx="10" fill="#fff" stroke="#6d2650" stroke-width="2"/><text x="95" y="218">Campus A</text><rect x="250" y="185" width="110" height="56" rx="10" fill="#fff" stroke="#6d2650" stroke-width="2"/><text x="305" y="218">Campus B</text><path d="M158 213H242" stroke="#6d2650" stroke-width="3" stroke-dasharray="7 6"/></g>`},
+ {t:'<b>Le problème :</b> Camille porte la question sans personne avec qui la travailler. Et en visio, deux voix parlent pendant que les autres se taisent.',
+  s:()=>esp([1,5],true)+carte(68,92,'Une réunion à distance ordinaire',['2 personnes parlent, donnent des avis,','7 se taisent. Camille repart sans plan.'],'#b35a12')},
+ {t:'<b>Notre réponse, étapes 1 et 2 :</b> Camille expose sans être interrompu·e, puis le groupe questionne. Aucun conseil à ce stade.',
+  s:()=>esp([0])+carte(68,74,'1 · Exposé (10 min)',['« Je dois décider et je crains de braquer. »'])+carte(154,116,'2 · Clarification (20 min)',['« Qu’est-ce qui change pour chacun ? »','« Qu’avez-vous déjà tenté ? »','« Que voudrait dire réussir ? »'])},
+ {t:'<b>Étapes 3 et 4 :</b> Camille dit l’aide attendue ; chacun, à tour de rôle, apporte une expérience ou une idée.',
+  s:()=>esp([2,4,7])+carte(68,74,'3 · Contrat (5 min)',['« Aidez-moi à associer l’équipe. »'])+carte(154,116,'4 · Consultation (30 min)',['Demander à chaque site ce qu’il veut garder.','Confier la carte des demandes à un binôme mixte.','Tester six semaines, puis ajuster.'])},
+ {t:'<b>Étapes 5 et 6 :</b> Camille choisit et date ses actions ; chacun repart avec un apprentissage pour son propre service.',
+  s:()=>esp([0])+carte(68,116,'5 · Plan d’action (10 min)',['Atelier avec les deux sites avant le 15.','Binôme mixte nommé.','Point à six semaines.'],'#0b7a5d')+carte(196,74,'6 · Apprentissages (15 min)',['« Personne ne savait encore ce qui changeait. »'])},
+ {t:'<b>Ce compagnon de séance</b> tient le temps et la parole, garde les notes et suit les engagements. Reprenez le cas de Camille.',
+  s:()=>esp([0,1,2,3,4,5,6,7,8])+carte(68,160,'Essayez',['Six étapes chronométrées','Qui n’a pas encore parlé','S’entraîner à questionner sans conseiller','Positionnement avant et après','Attestation et plan à 30 jours'],'#1c8a7a')}];
+const svg=i=>`<svg class="fade" viewBox="0 0 400 ${280}" preserveAspectRatio="xMidYMid meet">${INTRO[i].s()}</svg>`;
+(function intro(){const box=$('#intro');if(/[?&]nointro/.test(location.search)){box.remove();return}
+ const close=()=>{nav.destroy&&nav.destroy();box.classList.add('off');setTimeout(()=>box.remove(),450)};
+ const show=i=>{$('#stage').innerHTML=svg(i);$('#icap').innerHTML=INTRO[i].t;nav.at(i);setTimeout(()=>nav.done(),300)};
+ const nav=StepNav({mount:$('#inav'),count:INTRO.length,theme:'light',accent:'#6d2650',skipButton:true,lastLabel:'Ouvrir le compagnon',text:i=>INTRO[i].t,go:show,finish:close,skip:close});
+ $('#icap').onclick=()=>{const b=$('#inav .sn-nx');b&&b.click()};
+ show(0);
+})();
+const t=(location.search.match(/[?&]tab=(\w+)/)||[])[1];
+render.home();if(t&&render[t])go(t);
+})();
+</script>
+</body>
+</html>

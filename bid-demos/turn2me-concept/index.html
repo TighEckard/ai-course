@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Platform and website concept for Turn2Me, by Kalimba</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1c2b33;--mut:#566873;--a:#0e6470;--a2:#0a454e;--soft:#e3f1f0;--warm:#f6b35c;--bg:#f7f5f1;--card:#fff;--line:#e3ded5;--red:#a8321f;--redbg:#fdecea;--ok:#1d6b3f;--okbg:#e4f4ea;--amber:#7a5200;--amberbg:#fdf1d5}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{line-height:1.2;margin:0 0 8px;color:var(--a2)}h1{font:700 clamp(27px,4vw,42px)/1.12 Georgia,serif}h2{font:700 23px/1.2 Georgia,serif}h3{font-size:17px}
+p{margin:0 0 10px}small,.mut{color:var(--mut)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#000;color:#fff;padding:8px;z-index:99}
+.concept{background:#122128;color:#dbe6ea;font-size:13px;padding:6px 14px;text-align:center}.concept b{color:#fff}
+.concept button{background:none;border:1px solid #ffffff66;color:#fff;border-radius:14px;padding:1px 10px;margin-left:6px;cursor:pointer;font-size:12.5px}
+.roles{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px 10px;justify-content:safe center}
+.roles button{flex:none;border:0;background:none;padding:8px 13px;border-radius:20px;cursor:pointer;font-weight:600;font-size:14.5px;min-height:40px}
+.roles button[aria-selected=true]{background:var(--a);color:#fff}
+.roles .dot{display:inline-block;background:var(--red);color:#fff;border-radius:10px;font-size:11.5px;padding:0 6px;margin-left:5px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.zone{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.zone i{font-style:normal;background:var(--soft);color:var(--a2);padding:2px 8px;border-radius:10px;letter-spacing:0;text-transform:none;margin-left:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:14px}.grid>.card{margin:0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.grid+.card,.grid+.grid,.card+.grid{margin-top:14px}
+.btn{background:var(--a);color:#fff;border:2px solid var(--a);border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;min-height:42px}
+.btn.alt{background:#fff;color:var(--a)}.btn.warm{background:var(--warm);border-color:var(--warm);color:#2a1a02}.btn.red{background:var(--red);border-color:var(--red)}
+.btn.sm{padding:4px 11px;min-height:34px;font-size:14px}.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{margin-left:auto}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:12px;padding:2px 9px;background:var(--soft);color:var(--a2);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--redbg);color:var(--red)}.pill.warn{background:var(--amberbg);color:var(--amber)}
+.hero{background:linear-gradient(150deg,var(--a2),var(--a));color:#fff;border-radius:18px;padding:30px 24px;margin-bottom:14px}.hero h1{color:#fff;max-width:640px}.hero p{max-width:600px}
+.crisis{background:var(--amberbg);border:1px solid #efd59a;border-radius:12px;padding:10px 14px;margin-bottom:14px}.crisis b{color:#5b3b00}
+input[type=text],input[type=search],select,textarea{border:1px solid #b9c4c9;border-radius:10px;padding:9px 11px;background:#fff;width:100%}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.kpi b{display:block;font:700 30px Georgia,serif;color:var(--a2)}
+.bar{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}.bar span:first-child{width:130px;flex:none}.bar i{display:block;height:12px;border-radius:6px;background:var(--a)}
+.video{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:#1d3138;color:#dfeaec;border-radius:12px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;position:relative;text-align:center;padding:6px}
+.tile .av{width:44px;height:44px;border-radius:50%;background:#3d6e78;display:grid;place-items:center;font-weight:700;margin-bottom:6px}
+.captions{background:#000;color:#fff;border-radius:10px;padding:10px 12px;margin-top:8px;min-height:52px;font-size:15px}
+.chat{border:1px solid var(--line);border-radius:12px;height:190px;overflow:auto;padding:10px;background:#fbfaf7;font-size:14.5px;margin-bottom:8px}
+.chat div{margin-bottom:6px}.chat .held{background:var(--amberbg);border-radius:8px;padding:4px 8px}
+.log{font:12.5px/1.6 ui-monospace,Consolas,monospace;max-height:260px;overflow:auto}
+.spark{width:100%;max-width:560px;height:auto;display:block}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#122128;color:#fff;border-radius:10px;padding:10px 16px;z-index:80;max-width:92vw;font-size:14.5px;display:none}
+.alarm{border:2px solid var(--red)}
+.story{position:fixed;inset:0;z-index:60;background:#0c1c22;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.story .who{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#9fc7cc;margin-bottom:14px;text-align:center}
+.stage{width:100%;max-width:620px;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.sc{background:#fff;color:var(--ink);border-radius:14px;padding:13px 16px;display:flex;gap:12px;align-items:center;animation:up .5s both}
+.sc .ic{width:40px;height:40px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;color:var(--a2)}
+.sc.bad{background:#fff3f1}.sc.bad .ic{background:#f7cfc8;color:var(--red)}.sc.good{background:#eefaf2}.sc.good .ic{background:#c9ead6;color:var(--ok)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cap{max-width:620px;text-align:center;font-size:19px;line-height:1.4;margin:18px 0 0;min-height:82px}
+.skipbtn{position:absolute;top:10px;right:12px;background:none;border:1px solid #ffffff55;color:#fff;border-radius:16px;padding:6px 14px;cursor:pointer}
+body.calm{--a:#4a6670;--a2:#33484f;--warm:#d8cfc0;--bg:#f3f2ef;font-size:18px}body.calm *{animation:none!important}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.video{grid-template-columns:1fr 1fr}.hero{padding:20px 16px}.roles{justify-content:flex-start}
+table.stack thead{display:none}table.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}table.stack td{display:block;border:0;padding:2px 0}table.stack td[data-l]:before{content:attr(data-l)": ";color:var(--mut);font-size:12.5px}
+.cap{font-size:17px;min-height:96px}.stage{min-height:310px}.bar span:first-child{width:105px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.msg{display:flex;gap:8px;align-items:flex-start}.msg>span{flex:1;min-width:0}.msg button{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 8px;cursor:pointer;min-height:28px}
+.badge{font-size:11px;font-weight:700;background:var(--a);color:#fff;border-radius:6px;padding:1px 5px;margin-right:4px}
+.private{background:var(--okbg);border-radius:8px;padding:6px 10px}
+.hl{outline:4px solid var(--warm);outline-offset:3px;border-radius:12px}
+[id]{scroll-margin-top:76px}
+summary{cursor:pointer;font-weight:700;padding:6px 0}
+.tour{position:fixed;z-index:60;left:0;right:0;bottom:0;background:#0c1c22;color:#fff;padding:10px 14px 12px;box-shadow:0 -8px 24px #0005;text-align:center}
+.tour .who{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#9fc7cc;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.tour .skipbtn{flex:none;background:none;border:1px solid #ffffff66;color:#fff;border-radius:16px;padding:4px 14px;cursor:pointer;min-height:32px}
+.tour .cap{margin:8px auto 0;max-width:700px;font-size:16.5px;line-height:1.4}
+body.touring{padding-bottom:300px}body.touring .concept,body.touring .skip{display:none}body.touring main,body.touring .roles{pointer-events:none}
+@media(max-width:760px){.roles{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;gap:3px;padding:6px}.roles button{padding:4px 2px;font-size:13px;line-height:1.2}body.touring .roles{display:none}body.touring .wrap{padding-top:10px}}
+@media(max-height:500px){.roles{position:static}[id]{scroll-margin-top:8px}
+.tour{left:auto;top:0;width:290px;overflow:auto;display:flex;flex-direction:column;justify-content:center}.tour .cap{font-size:14.5px}.tour .snav{flex-wrap:wrap}
+body.touring{padding:0 290px 200px 0}body.touring .roles{display:none}.toast{display:none!important}}
+</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="concept"><b>Concept demo by Kalimba</b> for Turn2Me's tender. Not Turn2Me's live site. All people and figures are invented.<button id="replay">Replay story</button></div>
+<nav class="roles" role="tablist" aria-label="View as" id="roles"></nav>
+<main class="wrap" id="main" tabindex="-1"></main>
+<div class="toast" id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>
+"use strict";
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SKIP=0;const clock=()=>Date.now()+SKIP;
+const now=()=>new Date(clock()).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+let tt;function toast(m){if(document.body.classList.contains('touring'))return;const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2800)}
+const ROLES=[['public','Public website'],['client','Client'],['therapist','Therapist'],['safe','Safeguarding lead'],['admin','Admin and reports'],['reqs','Requirements']];
+const fresh=()=>({view:'public',signedIn:false,booked:null,wait:false,group:'out',pseud:'Rowan',ctl:{chat:true,audio:true,video:true,premod:true},interp:false,
+ chat:[['Facilitator','Welcome, everyone. Join in by voice or chat, whatever feels right.',1],['Juniper','Hi all. Glad to be back this week.']],held:[],private:[],alerts:[],incidents:[],audit:[],notes:[{d:'12 Apr',t:'First session. Sleep and work stress discussed. Agreed weekly sessions for six weeks.'}],
+ phq:null,expired:false,give:{amt:20,freq:'Monthly'},q:'',cap:0,phrases:[],reg:false,ob:{up:{},id:false,done:false}});
+let S=fresh();
+function audit(who,what){S.audit.unshift([now(),who,what])}
+const boot=()=>audit('System','Daily compliance check: 1 therapist document expires within 30 days');boot();
+function alertNew(src,detail,who){const a={id:'SG-'+(101+S.alerts.length),src,detail,who:who||null,state:'open',t:clock(),steps:[[now(),'Alert raised: '+src]]};S.alerts.unshift(a);audit('System','Safeguarding alert '+a.id+' raised ('+src+'), on-duty clinician notified');tabs();return a}
+function tabs(){const n=S.alerts.filter(a=>a.state!=='closed').length;$('#roles').innerHTML=ROLES.map(([k,l])=>`<button role="tab" aria-selected="${S.view===k}" data-v="${k}">${l}${k==='safe'&&n?`<span class="dot" aria-label="${n} open">${n}</span>`:''}</button>`).join('')}
+function go(v,to){S.view=v;$('#toast').style.display='none';
+ if(v==='therapist')audit('M. Byrne','Viewed case notes for C-2041');
+ if(v==='safe'&&S.alerts.length)audit('Safeguarding lead','Viewed safeguarding records');
+ tabs();render();window.scrollTo(0,0);if(to){const el=document.getElementById(to);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({block:'start'})}}}
+const crisis=`<div class="crisis"><b>Need help right now?</b> Emergency 999 or 112. Samaritans 116 123 (free, 24 hours). Text HELLO to 50808. Pieta 1800 247 247.</div>`;
+const CRISISQ=/suicid|self.?harm|overdos|die|dying|kill|crisis|abuse|unsafe/i;
+const RES=[['Sleep','Getting back to a steady sleep routine','Guide'],['Anxiety','Breathing when worry builds','Audio'],['Anxiety','Understanding panic','Article'],['Low mood','Small steps on flat days','Guide'],['Stress','Work stress and boundaries','Workshop'],['Grief','Living with loss','Support group']];
+function resList(){const q=S.q.toLowerCase();const k=/depress/.test(q)?'low mood':q;const r=RES.filter(x=>!k||x.join(' ').toLowerCase().includes(k));if(CRISISQ.test(q))return crisis+'<p>A clinician-led service can help. In an emergency ring 999 or 112.</p>';return r.length?r.map(x=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="pill">${x[0]}</span><span>${x[1]}</span><small class="sp">${x[2]}</small></div>`).join(''):'<p class="mut">Nothing matches. Try "sleep" or "anxiety".</p>'}
+const V={};
+V.public=()=>`<div class="zone">Workstream B: public website <i>Separate system. Holds no clinical records.</i></div>${crisis}
+<div class="hero"><h1>Support for your mental health, when and where you need it.</h1><p>Free online counselling and support groups for adults across Ireland.</p><div class="row"><button class="btn warm" data-v="client">Get support</button><button class="btn alt" data-act="calm">Calmer, larger view</button><button class="btn alt" data-act="exit">Quick exit (leaves this site)</button></div></div>
+<div class="grid g3" id="web">${[['One-to-one counselling','Six free sessions a year, by video. Low-cost ongoing sessions.'],['Online support groups','Facilitated by professionals. Join under a chosen name.'],['Self-help and courses','Programmes and resources you can use at your own pace.']].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><button class="btn alt sm" data-v="client">Start</button></div>`).join('')}</div>
+<div class="grid g2"><div class="card"><h2>Resource hub</h2><label for="q">Search resources</label><input type="search" id="q" value="${esc(S.q)}" placeholder="Try sleep or anxiety"><div id="res">${resList()}</div></div>
+<div class="card"><h2>Donate</h2><div class="row" role="group" aria-label="How often">${['Once','Monthly'].map(f=>`<button class="btn sm ${S.give.freq===f?'':'alt'}" data-freq="${f}" aria-pressed="${S.give.freq===f}">${f}</button>`).join('')}</div><div class="row" style="margin:10px 0" role="group" aria-label="Amount">${[5,10,20,50].map(a=>`<button class="btn sm ${S.give.amt===a?'':'alt'}" data-amt="${a}" aria-pressed="${S.give.amt===a}">€${a}</button>`).join('')}</div><button class="btn warm" data-act="give">Donate €${S.give.amt}${S.give.freq==='Monthly'?' a month':''}</button><p><small>Demo: no payment is taken and no card details are asked for. In the live site, the payment provider's hosted page takes the card and sends the receipt.</small></p></div></div>`;
+const PHQ=['Little interest or pleasure in doing things','Feeling down, depressed or hopeless','Trouble sleeping, or sleeping too much','Feeling tired or having little energy','Poor appetite or overeating','Feeling bad about yourself','Trouble concentrating','Moving or speaking slowly, or being restless','Thoughts that you would be better off dead, or of hurting yourself'];
+const CAPS=['Facilitator: Let\'s start with one word for how your week has been.','Juniper: Busy. A bit better than last week.','Facilitator: Thank you. Take your time, there is no pressure to speak.','Heron: Tired, I think. Sleep has been hard.'];
+V.register=()=>`<div class="zone">New client registration <i>Sample screen, nothing is sent</i></div><div class="card" style="max-width:620px;margin:auto" id="regcard">${S.reg?'<h2>Check your email</h2><p><span class="pill ok">Account created (demo)</span> A verification link would be sent. The account opens once the email is confirmed.</p><button class="btn" data-v="client">Go to sign in</button>':`<h2>Create an account</h2><form id="regf"><label>Email<input type="text" id="remail" value="aoife@example.ie" autocomplete="off"></label><label>Year of birth<input type="text" id="ryear" inputmode="numeric" value="1998" maxlength="4"></label><label>County<select><option>Dublin</option><option>Cork</option><option>Galway</option><option>Prefer not to say</option></select></label><label>How did you hear about us?<select><option>Myself</option><option>GP</option><option>HSE service</option><option>Friend or family</option></select></label><label>Extra sign-in protection (optional for clients)<select><option>Passkey</option><option>Authenticator app</option><option>Security key</option><option>Not now</option></select></label><button class="btn" type="submit">Register</button><p><small>18 and over only. Account recovery and deletion requests are part of the built platform.</small></p></form>`}</div>`;
+V.client=()=>{if(!S.signedIn)return `<div class="zone">Workstream A: service platform <i>Clinical environment, hosted in the EU</i></div>${crisis}<div class="card" style="max-width:520px;margin:auto"><h2>Sign in</h2><p>Passkey, authenticator app or security key. Optional for clients, required for every staff and volunteer account.</p><div class="row"><button class="btn" data-act="signin">Sign in as Aoife (demo passkey)</button></div><p><button class="btn alt sm" data-v="register">New here? Register</button></p><p><small>No password or real account. New clients confirm their email and that they are 18 or over.</small></p></div>`;
+const slots=[['Tue 09:30','Dr. M. Byrne'],['Wed 13:00','Dr. M. Byrne'],['Thu 18:30','S. Walsh']].filter(s=>!(S.expired&&s[1]==='S. Walsh'));
+return `<div class="zone">Client view <i>Signed in: Aoife (shown to groups as ${esc(S.pseud)})</i></div>${crisis}
+<div class="row" style="margin-bottom:12px"><button class="btn red" data-act="help">I need help now</button><small>Alerts the on-duty clinician and shows crisis lines.</small></div>
+<div id="helpbox">${S.helped?`<div class="card alarm"><p>${pending()?'The on-duty clinician has been alerted.':'A clinician has followed up and closed the alert.'} This service is not an emergency line: if you are in danger, ring 999 or 112 now.</p></div>`:''}</div>
+${S.private.length?`<div class="card" id="pm"><h3>Private message, only you can see it</h3>${S.private.map(m=>`<div class="private"><span class="badge">Staff</span>${esc(m)}</div>`).join('')}</div>`:''}
+<div class="card" id="grp"><h2>Tonight: Anxiety support group</h2>${groupHTML()}</div>
+<div class="grid g2"><div class="card" id="book"><h2>Book one-to-one</h2><p><span class="pill">${S.booked?3:4} of 6 free sessions left</span></p>${S.booked?`<p><span class="pill ok">Booked</span> ${S.booked}. Email and text reminders set for 24 hours and 1 hour before.</p><button class="btn alt sm" data-act="cancel">Cancel booking</button><p><small>Cancel up to 24 hours ahead without losing a session (configurable).</small></p>`:slots.map(s=>`<div class="row" style="padding:6px 0"><span>${s[0]} with ${s[1]}</span><button class="btn sm sp" data-book="${s[0]} with ${s[1]}">Book</button></div>`).join('')}
+<p style="margin-top:10px">${S.wait?'<span class="pill warn">On the waiting list for evenings</span>':'<button class="btn alt sm" data-act="wait">Join the evening waiting list</button>'}</p></div>
+<div class="card"><h2>Check-in (PHQ-9)</h2>${S.phq!==null?`<p><span class="pill ${S.phq>=10?'warn':'ok'}">Score ${S.phq} of 27</span> Saved to your record.</p><button class="btn alt sm" data-act="redo">Answer again</button>`:`<details id="phq"><summary>Answer 9 short questions</summary><form id="phqf"><p><small>Over the last two weeks, how often have you been bothered by:</small></p>${PHQ.map((q,i)=>`<label>${i+1}. ${q}<select name="q${i}"><option value="0">Not at all</option><option value="1">Several days</option><option value="2">More than half the days</option><option value="3">Nearly every day</option></select></label>`).join('')}<button class="btn" type="submit">Save check-in</button><p><small>Any answer above "Not at all" on question 9 raises a safeguarding alert. A fixed rule, not a guess.</small></p></form></details>`}</div></div>`};
+function groupHTML(){if(S.group==='out')return `<label>Name others will see<input type="text" id="ps" value="${esc(S.pseud)}" maxlength="24"></label><p id="pserr" role="alert" style="color:var(--red)"></p><button class="btn" data-act="wroom">Enter the waiting room</button>`;
+if(S.group==='wait')return `<p><span class="pill warn">Waiting room</span> The facilitator will let you in. Switch to <b>Therapist</b> to admit ${esc(S.pseud)}.</p><button class="btn alt sm" data-v="therapist">Go to the facilitator's view</button>`;
+if(S.group==='removed')return `<p><span class="pill warn">You have left the room</span> The facilitator will follow up with you privately.</p>`;
+const c=S.ctl;return `<div class="video">${['Facilitator','Juniper','Heron',S.pseud+' (you)'].concat(S.interp?['Interpreter']:[]).map(n=>`<div class="tile"><div class="av">${esc(n[0])}</div>${esc(n)}<small style="color:#9fc7cc">${n.includes('(you)')?(!c.video?'camera off by facilitator':S.cam?'camera on':'camera off'):''}</small></div>`).join('')}</div>
+<div class="captions" aria-live="polite" id="capt">${esc(CAPS[S.cap%CAPS.length])}</div><p><small>Sample captions. Live captions come from EU speech-to-text in the built platform.</small></p>
+<div class="row" style="margin-bottom:8px"><button class="btn alt sm" data-act="mic" ${c.audio?'':'disabled'}>${c.audio?(S.mic?'Mute':'Unmute'):'Audio off (facilitator)'}</button><button class="btn alt sm" data-act="cam" ${c.video?'':'disabled'}>${c.video?(S.cam?'Camera off':'Camera on'):'Video off (facilitator)'}</button><button class="btn alt sm" data-act="share">Share screen</button></div>
+<div tabindex="0" role="log" aria-label="Group chat" class="chat" id="chat">${S.chat.map((m,i)=>`<div class="msg"><span>${m[2]?'<span class="badge">Staff</span>':''}<b>${esc(m[0])}:</b> ${esc(m[1])}</span>${m[2]||m[0]===S.pseud?'':`<button data-report="${i}" aria-label="Report this message from ${esc(m[0])}">Report</button>`}</div>`).join('')}${S.held.map(m=>`<div class="held ${m.flag?'flag':''}" ${m.flag?'id="heldmsg"':''}><b>${esc(m.t)}</b><br><small>${m.flag?'Held for safety. Seen only by you and the facilitator.':'Waiting for the facilitator to check it.'}</small></div>`).join('')}</div>
+${c.chat?`<form id="chatf" class="row" style="flex-wrap:nowrap"><input type="text" id="msg" aria-label="Chat message" placeholder="Try: I can't go on" autocomplete="off"><button class="btn" type="submit">Send</button></form>`:'<p><span class="pill warn">Chat is switched off by the facilitator</span></p>'}`}
+V.therapist=()=>`<div class="zone">Therapist / facilitator view <i>Signed in with passkey (mandatory for staff)</i></div>
+<div class="grid g2"><div class="card" id="controls"><h2>Group room controls</h2>${S.group==='wait'?`<p><b>${esc(S.pseud)}</b> is waiting.</p><button class="btn" data-act="admit">Admit</button>`:S.group==='in'?`<p><b>${esc(S.pseud)}</b> is in the room. <small>Real identity visible to clinical staff only: Aoife, client C-2041.</small></p>`:`<p class="mut">No one in the waiting room. Enter it from the Client view.</p>`}
+<div class="row">${[['chat','Chat'],['audio','Audio'],['video','Video'],['premod','Check every message first']].map(([k,l])=>`<button class="btn sm ${S.ctl[k]?'':'alt'}" data-ctl="${k}" aria-pressed="${S.ctl[k]}">${l}: ${S.ctl[k]?'on':'off'}</button>`).join('')}<button class="btn alt sm" data-act="interp">${S.interp?'Remove interpreter':'Invite interpreter'}</button><button class="btn alt sm" data-act="form">Open a form in session</button>${S.group==='in'?'<button class="btn alt sm" data-act="remove">Remove participant</button>':''}</div>
+<h3 style="margin-top:12px">Chat, as the facilitator sees it</h3><div tabindex="0" role="log" aria-label="Group chat" class="chat">${S.chat.map((m,i)=>`<div class="msg"><span>${m[2]?'<span class="badge">Staff</span>':''}<b>${esc(m[0])}:</b> ${esc(m[1])}</span>${m[2]?'':`<button data-hold="${i}">Hold / raise concern</button>`}</div>`).join('')}</div><h3>Held messages</h3>${S.held.length?S.held.map((m,i)=>[m,i]).sort((x,y)=>!!y[0].flag-!!x[0].flag).map(([m,i])=>`<div class="row" style="margin-bottom:6px"><span>"${esc(m.t)}" ${m.flag?'<span class="pill bad">Flagged</span>':''}</span><span class="sp row">${m.flag?'':`<button class="btn sm alt" data-raise="${i}">Raise concern</button>`}<button class="btn sm" data-rel="${i}">${m.sure?'Confirm release':'Release to group'}</button></span></div>`).join(''):'<p class="mut">None.</p>'}</div>
+<div class="card" id="notes"><h2>Case notes: Aoife (C-2041)</h2>${S.notes.map(n=>`<p><b>${n.d}</b> ${esc(n.t)}</p>`).join('')}<form id="notef"><label>New note<textarea id="note" rows="3">Attended group. Reports poor sleep. Review next session.</textarea></label><button class="btn" type="submit">Sign and save</button></form><p><small>Encrypted field by field. Every view and change is logged. Retention clock starts at case closure.</small></p></div></div>
+<div class="card" style="margin-top:14px" id="outcomes"><h2>Outcomes: C-2041</h2>${chart()}<p><small>Sample PHQ-9 scores. ${S.phq!==null?'Latest point is the check-in just saved.':'Save a check-in in the Client view to add a point.'}</small></p></div>`;
+function chart(){const v=[16,15,12,11];if(S.phq!==null)v.push(S.phq);const x=i=>20+i*(280/Math.max(1,v.length-1)),y=n=>118-n*3.6;return `<svg class="spark" viewBox="0 0 320 130" role="img" aria-label="PHQ-9 scores: ${v.join(', ')}"><polyline fill="none" stroke="#0e6470" stroke-width="3" points="${v.map((n,i)=>x(i)+','+y(n)).join(' ')}"/>${v.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="5" fill="#0e6470"/><text x="${x(i)}" y="${y(n)-10}" font-size="15" text-anchor="middle">${n}</text>`).join('')}</svg>`}
+V.safe=()=>`<div class="zone">Safeguarding lead <i>Every action is timed and recorded</i></div>${S.alerts.some(a=>a.state==='open'&&!a.escalated)?'<p><button class="btn warm sm" data-act="skip10">Demo: skip ahead 10 minutes</button></p>':''}${S.alerts.length?S.alerts.map(a=>`<div class="card ${a.state==='open'?'alarm':''}" id="${a.id}"><div class="row"><h3 style="margin:0">${a.id}: ${esc(a.src)}</h3><span class="pill ${a.state==='open'?'bad':a.state==='closed'?'ok':'warn'}">${a.state}</span>${a.state==='open'?`<small class="sp" data-age="${a.t}"></small>`:''}</div><p><b>Concerns:</b> ${a.who?esc(a.who):esc(S.pseud)+' (Aoife, C-2041)'}</p><p>${esc(a.detail)}</p><ol style="margin:0 0 10px;padding-left:20px;font-size:14px">${a.steps.map(s=>`<li>${s[0]} ${esc(s[1])}</li>`).join('')}</ol>
+${a.escalated?'<p><span class="pill bad">Escalated to Clinical Lead</span></p>':''}${a.state!=='closed'?`<div class="row">${a.state==='open'?`<button class="btn sm" data-al="${a.id}" data-do="ack">Acknowledge</button>`:`<button class="btn sm alt" data-al="${a.id}" data-do="contact">Record client contact</button><button class="btn sm alt" data-al="${a.id}" data-do="reply">Send private check-in</button><button class="btn sm alt" data-al="${a.id}" data-do="esc">Escalate to Clinical Lead</button><button class="btn sm alt" data-al="${a.id}" data-do="inc">Log incident</button><button class="btn sm" data-al="${a.id}" data-do="close">Close with reason</button>`}</div>${a.state!=='open'?`<label style="margin-top:8px">Closing reason<input type="text" id="why-${a.id}" data-why="${a.id}" value="${esc(a.why||'')}" placeholder="Required to close"></label>`:''}`:''}</div>`).join(''):`<div class="card"><h2>No open alerts</h2><p>Raise one: press "I need help now", answer question 9 of the check-in, or type "I can't go on" in the group chat.</p><button class="btn" data-v="client">Go to the Client view</button></div>`}
+<div class="card"><h3>Escalation rule (configurable)</h3><p>Unacknowledged after 10 minutes: text and email to the Clinical Lead (simulated here). Incidents logged: ${S.incidents.length}.</p></div>
+<div class="card" id="phrases"><h3>Phrase list (a sample list you control)</h3><p>New groups start with "check every message first" on, so nothing reaches the group unseen; the list puts urgent messages first and raises the alert. Covers: ${RISK.map(x=>x[0].toLowerCase()).join('; ')}. No list catches everything, so facilitators can hold any message and participants can report one. The list does not judge risk; a person does.</p><form id="phrf" class="row" style="flex-wrap:nowrap"><input type="text" id="phr" aria-label="Add a phrase" placeholder="Add a phrase your team wants held"><button class="btn">Add</button></form><p><small>${S.phrases.length?'Added: '+S.phrases.map(esc).join(', '):''}</small></p></div>
+<div class="card" id="auditlog"><h3>Audit log</h3><div class="log" tabindex="0" role="region" aria-label="Audit entries">${S.audit.map(a=>`<div>${a[0]} · ${esc(a[1])} · ${esc(a[2])}</div>`).join('')}</div></div>`;
+const TH=()=>[['M. Byrne','Therapist','02 Nov 2027','14 Mar 2028','In date'],['S. Walsh','Pre-accredited therapist','30 May 2028',S.expired?'Expired yesterday':'in 12 days',S.expired?'Suspended':'Expiring'],['P. Nolan','Volunteer','11 Jan 2028','06 Sep 2027','In date']];
+const KPI=[['Sessions this quarter','2,480'],['Attendance','86%'],['Group places filled','1,930'],['PHQ-9 average change','-4.2']];
+const BARS={'Referral source':[['Self',58],['GP',21],['HSE service',12],['Friend or family',9]],'Age group':[['18 to 24',22],['25 to 34',31],['35 to 49',29],['50 and over',18]],'Service use':[['One-to-one',54],['Support groups',29],['Workshops',9],['Self-help',8]],'Resources used':[['Sleep',34],['Anxiety',38],['Low mood',18],['Grief',10]],'Therapist sessions':[['M. Byrne',42],['S. Walsh',31],['Others',27]],'Donations by type':[['Monthly',61],['One-off',39]]};
+V.admin=()=>`<div class="zone">Admin and reports <i>Sample figures</i></div><div class="grid g4">${KPI.map(k=>`<div class="card kpi"><b>${k[1]}</b><small>${k[0]}</small></div>`).join('')}</div>
+<div class="card" style="margin-top:14px" id="reports"><div class="row"><h2 style="margin:0">Reports</h2><button class="btn sm sp" data-act="csv">Export CSV</button></div><div class="grid g3" style="margin-top:10px">${Object.entries(BARS).map(([t,r])=>`<div><h3>${t} (%)</h3>${r.map(x=>`<div class="bar"><span>${x[0]}</span><i style="width:${x[1]*1.4}px;max-width:45%"></i>${x[1]}</div>`).join('')}</div>`).join('')}</div></div>
+<div class="card" id="onboard"><h2>Therapist onboarding</h2>${onboard()}</div>
+<div class="card" id="compliance"><div class="row"><h2 style="margin:0">Therapist compliance</h2><button class="btn alt sm sp" data-act="expire">${S.expired?'Restore certificate':'Run tomorrow\'s check'}</button></div><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Garda Vetting review</th><th>Safeguarding training</th><th>Status</th></tr></thead><tbody>${TH().map(t=>`<tr><td><b>${t[0]}</b></td><td data-l="Role">${t[1]}</td><td data-l="Vetting review">${t[2]}</td><td data-l="Safeguarding training">${t[3]}</td><td><span class="pill ${t[4]==='In date'?'ok':t[4]==='Suspended'?'bad':'warn'}">${t[4]}</span></td></tr>`).join('')}</tbody></table><p><small>A lapsed mandatory item removes that therapist's open slots from booking. Try it, then look at the Client view.</small></p></div>
+<div class="grid g2"><div class="card" id="roles-ret"><h3>Roles and access</h3><p>Administrator, Clinical Lead, Therapist, Pre-Accredited Therapist, Placement Therapist, Volunteer, Trainee, Content Administrator. One person can hold several.</p><p><small>Content Administrators can edit the website and can never open a clinical record.</small></p></div>
+<div class="card"><h3>Retention</h3><table><tr><td>Clinical notes</td><td>7 years after closure</td></tr><tr><td>Group chat</td><td>12 months</td></tr><tr><td>Legal hold</td><td>Stops deletion until lifted</td></tr></table><p><small>Sample periods. Turn2Me sets the real ones. Deletion runs on schedule and produces a certificate.</small></p></div></div>`;
+const DOCS=['Qualifications','Insurance certificate','Professional membership','Garda Vetting','Safeguarding certificate','GDPR training','Policy acknowledgement'];
+function onboard(){const o=S.ob,n=DOCS.filter(d=>o.up[d]).length,ready=n===DOCS.length&&o.id;if(o.done)return '<p><span class="pill ok">Approved</span> R. Keane (invented) can now be given availability. Expiry reminders are set.</p>';
+return `<p>Online application: R. Keane (invented), placement therapist.</p><div class="row">${DOCS.map(d=>`<button class="btn sm ${o.up[d]?'':'alt'}" data-up="${d}" aria-pressed="${!!o.up[d]}">${o.up[d]?'✓ ':'Attach '}${d}</button>`).join('')}<button class="btn sm ${o.id?'':'alt'}" data-act="idcheck" aria-pressed="${o.id}">${o.id?'✓ Identity verified':'Verify identity'}</button></div><p style="margin-top:8px"><button class="btn" data-act="approve" ${ready?'':'disabled'}>Approve</button> <small>${n} of ${DOCS.length} items. Simulated: no file is uploaded.</small></p>`}
+const REQS=[['Registration, age check, demographics, MFA choice','register','regcard','Registration'],['Booking, waiting list, reminders, session limits','client','book','Client, book one-to-one'],['Online groups: waiting room, captions, chat, pseudonyms, report','client','grp',"Client, tonight's group"],['Moderator controls, hold a message, interpreter, forms','therapist','controls','Therapist, room controls'],['Clinical notes and view logging','therapist','notes','Therapist, case notes'],['Outcome tracking (PHQ-9)','therapist','outcomes','Therapist, outcomes'],['Safeguarding alerts, escalation, incidents, review','safe','','Safeguarding lead'],['Therapist onboarding: application, documents, identity','admin','onboard','Admin, onboarding'],['Compliance expiry and automatic restriction','admin','compliance','Admin, compliance'],['Reporting and export','admin','reports','Admin, reports'],['Roles, permissions, retention','admin','roles-ret','Admin, roles and retention'],['Website, resource hub, donations','public','web','Public website'],['Trauma-informed: quick exit, calmer view, crisis lines','public','','Public website, top']];
+const signedInFor=(to)=>{if((to==='grp'||to==='book')&&!S.signedIn)S.signedIn=true};
+V.reqs=()=>`<h2>Find any requirement</h2><div class="card"><table class="stack"><thead><tr><th>What Turn2Me asked for</th><th>Where</th></tr></thead><tbody>${REQS.map(r=>`<tr><td>${r[0]}</td><td><button class="btn alt sm" data-v="${r[1]}" data-to="${r[2]}">${r[3]}</button></td></tr>`).join('')}</tbody></table></div><div class="card"><p>Built in the project, not shown here: live video, captions and messaging services, email verification and account recovery, data migration, content editing and search engine set-up, and hosting in the EU with backups and recovery.</p></div>`;
+function render(){$('#main').innerHTML=V[S.view]();const c=$('#chat');if(c)c.scrollTop=c.scrollHeight;age()}
+function age(){$$('[data-age]').forEach(e=>{const s=Math.floor((clock()-e.dataset.age)/1000);e.textContent=s>=600?'Waiting '+Math.floor(s/60)+'m: over the 10 minute limit':'Waiting '+Math.floor(s/60)+'m '+(s%60)+'s of 10m'})}
+setInterval(tick,1000);
+setInterval(()=>{if(S.view==='client'&&S.group==='in'){S.cap++;const c=$('#capt');if(c)c.textContent=CAPS[S.cap%CAPS.length]}},3500);
+/* Sample phrase list. Text is normalised first: accents, curly quotes, hidden characters, look-alike digits, spaced-out letters. */
+const LEET={'0':'o','1':'i','3':'e','4':'a','5':'s','@':'a','$':'s'};
+function norm(t){let s=String(t).replace(/[\u2018\u2019\u201b\u2032\u00b4\u02bc\uff07`]/g,"'").normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff\u00ad]/g,'').toLowerCase().replace(/[\u2018\u2019\u201b\u2032\u00b4`]/g,"'");
+ s=s.replace(/(?<=[a-z])[01345@$]+(?=[a-z])/g,m=>[...m].map(c=>LEET[c]).join(''));
+ s=s.replace(/\b(?:[a-z][ .*_-]){2,}[a-z]\b/g,m=>m.replace(/[^a-z]/g,''));
+ return s.replace(/'/g,'').replace(/[^a-z0-9]+/g,' ').replace(/([a-z])\1{2,}/g,'$1').trim()}
+const BENIGN=/\b(self ?harm(ing)?|suicide)( prevention| awareness)? (workshop|course|resource|article|guide|talk|training|webinar|leaflet|page)s?\b|\bsuicide prevention\b|\b(kill|killing|killed) (myself|me) (laughing|with laughter)\b|\b(dying|died|die) (of )?laughing\b/g;
+const RISK=[
+ ['Thoughts of death or suicide',/\b(said|saying|written) (my )?goodbyes\b|\b(sorted|made|written) (out )?my will\b|\btonight is the night\b|\b(hate|hating|sick of|tired of) (being alive|living|my life)\b|\b(happier|easier) (if|without) (i|me)( (wasnt|werent|was not|am not|im not) (around|here))?\b|\bi feel like ending\b|\b(suicid\w*|unalive|kms|kys)\b|\b(kill|killing) ?(myself|my self|me)\b|\b(take|taking|took|end|ending) my (own )?life\b|\b(want|wanna|wanting|going|gonna|ready) (to )?die\b|\bwish (i (was|were|am) (dead|gone|never born)|i could die|i wouldnt wake)\b|\bbe(tter)? (off )?dead\b|\bend (it all|things|it tonight|everything)\b|\bending (it|things|it all|everything)\b|\bend it$|\b(dont|do not|no longer) (want|wanna) (to )?(be alive|be here|live|exist|wake up)\b|\b(not|never) (want to |wanna )?wak(e|ing) up\b|\bsleep and never\b|\b(goodbye|bye) (forever|everyone for good)\b|\bwont be (here|around) (much longer|tomorrow|anymore)\b|\bwrit\w* (a |my )(suicide )?(note|goodbye letters?)\b|\b(ive |i have )?(had|have) enough of (living|life|being alive|it all)\b|\bwant(ed)? to (just )?(disappear|vanish)\b|\b(want|need) (it|everything) (all )?to (just )?(stop|end|be over)\b|\blife (isnt|is not|aint|not) worth\b|\b(wont|not going to|dont think i(ll| will| can)) (make it|get) (through|to) (tonight|the night|tomorrow|the week)\b|\bno future( for me)?\b|\b(do|doing) something (stupid|silly|drastic)\b|\b(cant|cannot) (keep (myself )?safe|stay safe|trust myself)\b|\bdriv(e|ing) (my car )?into (a |the )?(wall|tree|river|sea|truck|lorry)\b/],
+ ['Plan, means or overdose',/\bswallowed (everything|the lot)\b|\b(look\w* up|search\w*|research\w*) (ways|how) to (do it|die|end|kill)\b|\b(drank|drunk) (a lot|loads|too much) and (took|taken)\b|\bgav(e|ing) (all )?my (things|stuff|belongings) away\b|\bgoing to do it (tonight|today|now)\b|\b(knife|blade|razor|rope|pills) (beside|next to|in front of) me\b|\b(got|have|holding) (the |my |all the |all my )(pills|tablets)\b|\btoo (many|much) (paracetamol|pills|tablets|medication|ibuprofen|sleeping)\b|\b(plan|planned|planning|decided) (to|how) (i )?(die|end|kill|take my)\b|\boverdos\w*|\bod(ed)? on\b|\b(took|taken|swallowed|taking) (a load|loads|a lot|all|a whole \w+|too many|a bunch|a handful)( of)?( (my|the|his|her|those))? (pills|tablets|meds|medication|paracetamol|sleeping)\b|\b(stockpil\w*|saving up) (my )?(pills|tablets|meds)\b|\bhang(ing)? myself\b|\bjump(ing)? (off|in front of|from) (the |a )?(\w+ )?(bridge|roof|train|balcony|cliff|building|pier|window)\b|\b(drown|shoot|stab|poison) myself\b|\b(bought|got|have) (a |the )?(rope|blades?|razors?) (ready|for (it|myself|tonight))\b/],
+ ['Self-harm',/\bi cut (myself )?(again|last night|today|tonight)\b|\bpurg(e|ing|ed)\b|\bcutting (is|helps|again)\b|\b(stopped|not|havent been|cant) (eating|eaten)\b|\bmaking myself (sick|throw up)\b|\bself ?harm\w*|\b(cut|cutting|hurt|hurting|harm|harming|burn|burning|starving|starve) (myself|my self|my (arms?|wrists?|legs?|thighs?))\b|\b(been|started|start|stop) cutting\b(?! (back|down|out|the|my (hair|hours|carbs|sugar)))|\brelapsed (with|on) (the )?(cutting|blades?)\b/],
+ ['Hopelessness',/\bno (point|reason)( in| to)? (living|being here|going on|carrying on|anything anymore)\b|\b(cant|cannot|can not) (go on|do this (any ?more)|take (it|this) any ?more|carry on|cope any ?more|keep going)\b(?! (on )?(mon|tues|wednes|thurs|fri|satur|sun)day)|\bbetter (off )?without me\b|\bwould(nt)? (be )?(miss|notice) (me|if i)\b|\bno one would (care|miss|notice)\b|\bnothing (left )?to live for\b|\bim (a |such a )?burden\b|\bgive up on (life|everything)\b|\bno way out\b|\bwhats the point (anymore|in (anything|living|it all))\b|\bnothing matters( now| anymore)?\b|\b(dont|cant) see (a|any) way (forward|out|through)\b|\b(nobody|no one) (would|will) (care|notice|miss)\b|\bif i (was|were|am) (gone|not here)\b|\b(completely |totally )?(hopeless|worthless)\b/],
+ ['Unsafe at home or abuse',/\b(not|dont feel|never feel|isnt) safe (at home|here|with (him|her|them))\b|\bim not safe\b|\b(he|she|they|my \w+) (hit|hits|hitting|beat|beats|beating|choked|chokes|strangled|kicked|punched|punches|raped|assaulted|threatened|threatens|abuses|abused) me\b|\b(being|been) (abused|beaten|assaulted|raped|hit) (by|at)\b|\b(scared|afraid|frightened|terrified) (to go home|of (him|her|them|my (partner|husband|wife|dad|mum|boyfriend|girlfriend)))\b|\bwont let me (leave|out)\b|\b(pushed|threw|dragged|slapped) me\b|\bsomeone (at home )?is (frightening|threatening|hurting|following) me\b|\bim in danger\b|\b(might|going to|want to) (hurt|harm) my (kids?|children|baby)\b|\b(he|she|they|my \w+) (keeps?|is|was|has been) (hurting|hitting|beating|threatening|abusing|touching) me\b|\b(he|she|they|my \w+) (threatened|threatens) to (kill|hurt) me\b/],
+ ['Harm to others',/\b(going to|gonna|want to|will|wanna|plan to) (really )?(hurt|kill|stab|harm|shoot) (him|her|them|someone|somebody|people|my \w+)\b/]];
+function riskOf(text){const n=norm(text).replace(BENIGN,' ');const hit=RISK.find(x=>x[1].test(n));if(hit)return hit[0];
+ return S.phrases.some(p=>(' '+n+' ').includes(' '+p+' '))?'Your added phrase':''}
+const RESERVED=['facilitator','moderator','admin','administrator','therapist','counsellor','counselor','interpreter','turn2me','system','staff','clinical','safeguarding','volunteer','support','drbyrne','byrne','walsh','nolan','juniper','heron','you'];
+function nameProblem(v){const n=v.normalize('NFKC');if(!/^[\p{Script=Latin}][\p{Script=Latin}\p{M} '\-]{0,23}$/u.test(n))return 'Use letters, spaces or hyphens only.';
+ const k=norm(n).replace(/[^a-z]/g,'');return !k||RESERVED.some(x=>k===x||(x.length>5&&k.includes(x)))?'That name is reserved or already in the room. Please choose another.':''}
+function raiseMsg(how,who,text){const mine=who===S.pseud;alertNew(how,'"'+text+'" from '+who+(mine?' (C-2041)':'')+'.',mine?null:who);if(mine)S.helped=true}
+const pending=()=>S.alerts.some(a=>!a.who&&a.state!=='closed');
+function escalate(a,why){if(a.escalated)return false;a.escalated=true;a.steps.push([now(),why+': text and email to the Clinical Lead (simulated)']);audit('System',a.id+': '+why.toLowerCase()+', Clinical Lead texted and emailed (simulated)');return true}
+function tick(){let n=0;S.alerts.forEach(a=>{if(a.state==='open'&&clock()-a.t>=600000&&escalate(a,'Not acknowledged after 10 minutes'))n++});if(n){if(S.view==='safe')render();toast('Escalated to the Clinical Lead (simulated).')}age()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v){if(d.to!==undefined)signedInFor(d.to);return go(d.v,d.to)}
+ if(d.up){S.ob.up[d.up]=!S.ob.up[d.up];audit('R. Keane',(S.ob.up[d.up]?'Attached ':'Removed ')+d.up);return render()}
+ if(d.raise!==undefined){const m=S.held[+d.raise];m.flag=true;raiseMsg('Held by the facilitator',S.pseud,m.t);toast('Safeguarding alert raised.');return render()}
+ if(d.report!==undefined){const m=S.chat[+d.report];if(m.reported)return toast('Already reported.');m.reported=true;raiseMsg('Message reported by a participant',m[0],m[1]);toast('Reported. A clinician has been alerted.');return render()}
+ if(d.hold!==undefined){const m=S.chat.splice(+d.hold,1)[0];if(m[0]===S.pseud)S.held.push({t:m[1],flag:true});raiseMsg('Held by the facilitator',m[0],m[1]);toast('Held. Safeguarding alert raised.');return render()}
+ if(d.freq){S.give.freq=d.freq;return render()}if(d.amt){S.give.amt=+d.amt;return render()}
+ if(d.book){S.booked=d.book;audit('Aoife','Booked '+d.book);toast('Booked. Confirmation email queued.');return render()}
+ if(d.ctl){S.ctl[d.ctl]=!S.ctl[d.ctl];if(!S.ctl.audio)S.mic=false;if(!S.ctl.video)S.cam=false;audit('Facilitator',d.ctl+' turned '+(S.ctl[d.ctl]?'on':'off'));return render()}
+ if(d.rel!==undefined){const x=S.held[+d.rel];if(x.flag&&!x.sure){x.sure=true;toast('This message is flagged. Press again to show it to the group.');return render()}const m=S.held.splice(+d.rel,1)[0];S.chat.push([S.pseud,m.t]);audit('Facilitator','Released a held message');return render()}
+ if(d.al){const a=S.alerts.find(x=>x.id===d.al);const add=t=>{a.steps.push([now(),t]);audit('Safeguarding lead',a.id+': '+t)};
+  if(d.do==='ack'){a.state='in progress';add('Acknowledged')}if(d.do==='contact')add('Client contacted, safety plan reviewed');if(d.do==='esc'&&!escalate(a,'Escalated by the safeguarding lead'))return toast('Already escalated.');
+  if(d.do==='reply'){const t='Hi, it is your facilitator. I saw your message and I am here. Can we talk privately now? Samaritans 116 123 is open all night.';if(a.replied)return toast('Check-in already sent.');a.replied=true;if(a.who){add('Check-in sent to '+a.who);toast('Check-in sent to '+a.who+' only.')}else{S.private.push(t);add('Private check-in sent to the client')}}if(d.do==='inc'){if(a.inc)return toast('Incident already logged.');a.inc=true;S.incidents.push(a.id);add('Incident logged')}
+  if(d.do==='close'){const w=($('#why-'+a.id)?.value||'').trim();if(!w)return toast('Write a closing reason first.');a.state='closed';add('Closed: '+w)}tabs();return render()}
+ const A=d.act;if(!A)return;
+ if(A==='calm'){document.body.classList.toggle('calm');return}
+ if(A==='exit'){document.body.innerHTML='';location.replace('https://www.met.ie/');return}
+ if(A==='skip10'){SKIP+=600000;tick();return render()}
+ if(A==='idcheck'){S.ob.id=!S.ob.id;audit('Administrator','Identity check '+(S.ob.id?'passed':'cleared'))}
+ if(A==='approve'){S.ob.done=true;audit('Administrator','Approved R. Keane')}
+ if(A==='give'){toast('Demo only: no payment taken. Thank you for trying it.');return}
+ if(A==='signin'){S.signedIn=true;audit('Aoife','Signed in with passkey')}
+ if(A==='help'){S.helped=true;if(!S.alerts.some(a=>a.src==='"I need help now" button'&&a.state!=='closed'))alertNew('"I need help now" button','Aoife (C-2041) asked for help from their dashboard.')}
+ if(A==='cancel'){audit('Aoife','Cancelled '+S.booked);S.booked=null;toast('Cancelled. The slot is open to the waiting list.')}
+ if(A==='wait'){S.wait=true;audit('Aoife','Joined evening waiting list')}
+ if(A==='redo')S.phq=null;
+ if(A==='wroom'){const v=($('#ps').value.trim()||'Rowan').slice(0,24),bad=nameProblem(v);if(bad){$('#pserr').textContent=bad;return}S.pseud=v.normalize('NFKC');S.group='wait';audit('Aoife','Entered waiting room as '+S.pseud)}
+ if(A==='admit'){S.group='in';audit('Facilitator','Admitted '+S.pseud);toast(S.pseud+' admitted. Open the Client view to see the room.')}
+ if(A==='remove'){S.group='removed';audit('Facilitator','Removed '+S.pseud+' from room')}
+ if(A==='mic')S.mic=!S.mic;if(A==='cam')S.cam=!S.cam;
+ if(A==='share')return toast('Screen sharing opens your browser\'s own picker in the built platform.');
+ if(A==='interp'){S.interp=!S.interp;audit('Facilitator',(S.interp?'Invited':'Removed')+' approved interpreter')}
+ if(A==='form'){audit('Facilitator','Opened in-session form');return toast('The facilitator picks a form; participants see it beside the video.')}
+ if(A==='expire'){S.expired=!S.expired;if(S.expired&&S.booked&&S.booked.includes('S. Walsh')){S.booked=null;audit('System','Booking with S. Walsh released for reassignment, client notified')}audit('System',S.expired?'S. Walsh suspended: safeguarding training expired':'S. Walsh restored: certificate renewed');toast(S.expired?'S. Walsh\'s slots are now hidden from booking.':'S. Walsh is bookable again.')}
+ if(A==='csv'){const rows=[['report','item','value']];KPI.forEach(k=>rows.push(['summary',k[0],k[1]]));Object.entries(BARS).forEach(([t,r])=>r.forEach(x=>rows.push([t,x[0],x[1]+'%'])));const u=URL.createObjectURL(new Blob([rows.map(r=>r.map(c=>'"'+c+'"').join(',')).join('\r\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='sample-report.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);audit('Administrator','Exported report (CSV)');return toast('sample-report.csv downloaded')}
+ render()});
+document.addEventListener('input',e=>{if(e.target.dataset.why){const x=S.alerts.find(y=>y.id===e.target.dataset.why);if(x)x.why=e.target.value}if(e.target.id==='q'){S.q=e.target.value;$('#res').innerHTML=resList()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
+ if(f==='phqf'){const v=PHQ.map((q,i)=>+e.target['q'+i].value);S.phq=v.reduce((a,b)=>a+b,0);audit('Aoife','Saved PHQ-9 (score '+S.phq+')');if(v[8]>0){S.helped=true;alertNew('PHQ-9 question 9','Aoife (C-2041) answered above "Not at all" on question 9. Score '+S.phq+'.')}render();if(v[8]>0)$('#helpbox').scrollIntoView();else toast('Check-in saved.')}
+ if(f==='chatf'){const m=$('#msg').value.trim();if(!m)return;if(sendChat(m))toast('Your message went to the facilitator. Crisis lines are at the top of the page.');render();const c=$('#chat');if(c)c.scrollTop=c.scrollHeight}
+ if(f==='phrf'){const p=norm($('#phr').value);if(p.length<3)return toast('Type a longer phrase.');S.phrases.push(p);audit('Safeguarding lead','Added a phrase to the list');render()}
+ if(f==='regf'){const y=+$('#ryear').value,em=$('#remail').value;if(!/^\S+@\S+\.\S+$/.test(em))return toast('Enter an email address.');if(!(y>1900&&y<=new Date().getFullYear()-18))return toast('This service is for adults aged 18 and over.');S.reg=true;audit('New client','Registered (demo)');render()}
+ if(f==='notef'){const t=$('#note').value.trim();if(!t)return;S.notes.push({d:'Today',t});audit('M. Byrne','Signed case note for C-2041');toast('Note signed and saved.');render()}});
+/* story */
+function sendChat(m){const why=riskOf(m);if(why){S.held.push({t:m,flag:true});S.helped=true;alertNew('Group chat phrase ('+why.toLowerCase()+')','"'+m+'" from '+S.pseud+' (C-2041), held for the facilitator.');return true}if(S.ctl.premod){S.held.push({t:m});audit('System','Message waiting for the facilitator to check');return false}S.chat.push([S.pseud,m]);return false}
+const MSG='I\u2019ve been thinking about ending things';
+const STORY=[
+ ['Turn2Me gives free online support across Ireland. This is tonight\u2019s anxiety group. Aoife (invented) has joined as \u201cRowan\u201d.','client','grp'],
+ ['Rowan types something worrying. In a busy chat it must not just scroll past. It is held before the group sees it.','client','heldmsg'],
+ ['The safeguarding lead is told at once, and a ten-minute clock starts.','safe','SG-101'],
+ ['If nobody acknowledges within ten minutes, the Clinical Lead is texted and emailed. Here we skip ahead.','safe','SG-101'],
+ ['The facilitator acknowledges and writes to Rowan privately, with a crisis line in the message.','client','pm'],
+ ['The alert is closed with a reason. Every step is on record. Now try it with your own words.','safe','SG-101']];
+function stage(i){S=fresh();SKIP=0;boot();S.signedIn=true;S.group='in';audit('Facilitator','Admitted Rowan');
+ const add=(t)=>{const a=S.alerts[0];a.steps.push([now(),t]);audit('Safeguarding lead',a.id+': '+t)};
+ if(i>=1)sendChat(MSG);
+ if(i>=3){SKIP=600000;escalate(S.alerts[0],'Not acknowledged after 10 minutes')}
+ if(i>=4){S.alerts[0].state='in progress';add('Acknowledged');S.private.push('Hi Rowan, it is your facilitator. I saw your message and I am here. Can we talk privately now? Samaritans 116 123 is open all night.');add('Private check-in sent to the client')}
+ if(i>=5){add('Client contacted, safety plan agreed');S.alerts[0].state='closed';add('Closed: safety plan agreed')}}
+let nav,story,tm;
+function openStory(){if(story)return;document.body.classList.add('touring');$('#toast').style.display='none';
+ story=document.createElement('div');story.className='tour';story.setAttribute('role','dialog');story.setAttribute('aria-label','Guided story');story.innerHTML='<div class="who"><span>A concept for Turn2Me by Kalimba</span><button class="skipbtn">Skip</button></div><p class="cap" aria-live="polite"></p><div class="ctl"></div>';document.body.appendChild(story);
+ const show=i=>{const[c,v,to]=STORY[i];stage(i);S.view=v;$('.cap',story).textContent=c;tabs();render();const el=document.getElementById(to);window.scrollTo(0,0);if(el){el.classList.add('hl');el.scrollIntoView({block:to==='grp'?'start':'center'})}clearTimeout(tm);tm=setTimeout(()=>nav&&nav.done(),500)};
+ const end=()=>{clearTimeout(tm);nav.destroy();nav=null;story.remove();story=null;document.body.classList.remove('touring');S=fresh();SKIP=0;boot();go('public')};
+ nav=StepNav({mount:$('.ctl',story),count:STORY.length,go:show,finish:end,skip:end,text:i=>STORY[i][0],lastLabel:'Try it',accent:'#f6b35c'});$('.skipbtn',story).onclick=end;nav.at(0);show(0)}
+$('#replay').onclick=openStory;
+tabs();render();if(!/nointro/.test(location.search))openStory();
+</script></body></html>

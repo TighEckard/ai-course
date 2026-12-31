@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>ENTIRE 2.0 Skills Desk | Programme prototype by Kalimba</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202c;--mut:#5c6b7b;--line:#e1e6ec;--acc:#2a7de1;--acc2:#11a37f;--warn:#e8833a;--bad:#d64545}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2}
+.brand b{display:block;font-size:15px}.brand small{color:var(--mut);font-size:12.5px}
+.sp{flex:1}
+.sample{font-size:12px;color:#8a5a14;background:#fff4e2;border:1px solid #f3d7a6;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.tabbar{display:flex;gap:4px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:59px;z-index:19;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{border:0;background:transparent;padding:8px 12px;border-radius:9px;color:var(--mut);font-weight:600;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabbar button.on{background:#e8f1fd;color:var(--acc)}
+.tabbar button span{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:#eef1f5;color:var(--mut);font-size:11.5px;text-align:center;margin-right:6px}
+.tabbar button.on span{background:var(--acc);color:#fff}
+.views{flex:1;padding:16px;max-width:1200px;width:100%;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{font-size:22px;line-height:1.25;margin:4px 0 6px;letter-spacing:-.01em}h3{font-size:16px;margin:0 0 10px}h4{font-size:14px;margin:10px 0 6px}
+.eyebrow{font-size:12.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)}.small{font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2>.card{margin-bottom:0;min-width:0}.grid2>*,.grid3>*{min-width:0}.grid2{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.two{margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfd}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.kpi span{font-size:12.5px;color:var(--mut)}
+.br{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(70px,1fr) 88px;gap:10px;align-items:center;padding:5px 0;font-size:13.5px}
+.bl{min-width:0}.bt{height:12px;background:#eef1f5;border-radius:6px;position:relative;overflow:visible}
+.bt b{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width .35s}
+.bt .tgt{position:absolute;top:-4px;width:3px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-1px)}
+.bv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.moe{display:inline-block;font-weight:400;color:var(--mut);font-size:11.5px;margin-left:4px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:42px;margin-top:8px}
+.btn:hover{border-color:#c5cfda}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent}.btn.blk{display:block;width:100%;text-align:left}.btn.pri.blk{text-align:center}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef1f5;color:var(--mut)}
+.pill.warn{background:#fff1e4;color:#b35a12}.pill.bad{background:#fde8e8;color:#b22c2c}.pill.ok{background:#e3f6ef;color:#0b7a5d}
+.steps{margin:0;padding-left:20px}.steps li{margin:0 0 8px}.steps b{margin-right:4px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:#fff;padding:8px 12px;cursor:pointer;font-weight:600;min-height:38px}.seg button.on{background:var(--acc);color:#fff}
+.fld{display:block;font-size:13px;color:var(--mut);margin:8px 0}.fld select,.fld input[type=range]{display:block;width:100%;margin-top:4px}
+.fld select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-height:40px}
+.fld.row{display:flex;gap:12px}.fld.row input{flex:1}
+.chart{width:100%;height:auto;display:block;max-width:820px;margin:0 auto}.chart .tt{font-size:11px;fill:var(--mut)}
+.tl{stroke:var(--acc2);stroke-dasharray:5 4;stroke-width:1.5}.rl{stroke:#c3ccd6;stroke-dasharray:3 3}
+.ghostp{fill:none;stroke:#d5dde6;stroke-width:3}.mainp{fill:none;stroke:var(--acc);stroke-width:3.2;stroke-linejoin:round}.dotp{fill:var(--acc);stroke:#fff;stroke-width:2}
+.hb{fill:var(--acc);opacity:.8}.chart.hist{max-width:380px}
+.qc{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.qc .pill{min-width:34px;text-align:center}
+.tbl{max-height:330px;overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}th{position:sticky;top:0;background:#f7f9fb;text-align:left;padding:7px 9px;font-weight:700;border-bottom:1px solid var(--line)}
+td{padding:6px 9px;border-bottom:1px solid #f0f2f5;font-variant-numeric:tabular-nums}tr.me td{background:#fff7e6;font-weight:600}
+.qrow{display:block;width:100%;border:0;background:transparent;text-align:left;padding:0 6px;border-radius:8px;cursor:pointer}
+.qrow.on{background:#eef5fe}.qrow:hover{background:#f5f8fc}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:12px 0 6px}.stack span{display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.s0{background:#0b7a5d}.s1{background:#5cc29e}.s2{background:#f0a36a}.s3{background:#d64545}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.quad .qz{opacity:.55}.z1{fill:#f7f9fb}.z2{fill:#eef7f3}.z3{fill:#f7f9fb}.z4{fill:#fdeee4}
+.quad .ql{font-size:11px;font-weight:700;fill:#7b8794;letter-spacing:.04em}
+.sliders{margin-bottom:8px}.pt circle{fill:var(--acc);stroke:#fff;stroke-width:2}.pt text{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.slide{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(180deg,#fff,#f8fafc);overflow:hidden}
+.sl-h{font-weight:800;font-size:15px;margin-bottom:8px;color:var(--acc)}.slide ul{margin:0;padding-left:18px;font-size:14px}.slide li{margin-bottom:6px}
+.sv{align-items:start}
+.phone{border:10px solid #16202c;border-radius:34px;background:#fff;max-width:380px;width:100%;margin:0 auto;min-height:560px;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.pbar{display:flex;justify-content:space-between;padding:14px 18px 8px;font-size:13px;font-weight:700}
+.pprog{height:5px;background:#eef1f5;margin:0 18px}.pprog i{display:block;height:100%;background:var(--acc2);border-radius:3px;transition:width .3s}
+.pbody{padding:18px}.qsec{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.qhead{font-size:19px;font-weight:700;line-height:1.3;margin-bottom:14px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:48px;font-size:15px}
+.opt.on{border-color:var(--acc);background:#eef5fe;font-weight:700}.opt.dk{color:var(--mut)}.opt.chk{font-size:13.5px;padding:9px 12px;min-height:40px}
+.phone.lp .qhead{font-size:24px}.phone.lp .pbody p,.phone.lp .opt{font-size:19px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* intro */
+#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 10%,#ffffff 0%,#e9eff6 70%);display:flex;flex-direction:column;transition:opacity .4s}
+#intro.off{opacity:0;pointer-events:none}
+#icv{position:absolute;inset:0;width:100%;height:100%}
+#ititle{position:relative;margin:22px auto 0;font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:0 16px}
+.icard{position:relative;margin:auto auto 26px;max-width:720px;width:calc(100% - 28px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(16,24,40,.12)}
+.icard .snav{flex-wrap:wrap;justify-content:center;row-gap:8px}#icap{font-size:18px;line-height:1.45;min-height:3em;cursor:pointer}
+@media (max-width:860px){.grid2,.hero,.grid3{grid-template-columns:1fr}.views{padding:12px}.kpi b{font-size:21px}.br{grid-template-columns:minmax(0,1.3fr) minmax(50px,.8fr) 78px;gap:8px;font-size:13px}
+ .tabbar{top:57px}#icap{font-size:16px}.phone{min-height:520px}.brand small{display:none}}
+@media (max-width:420px){.sample{font-size:10.5px;padding:3px 7px}}
+@media (max-width:560px){.tbl table.m{min-width:0}th.o,td.o{display:none}.pt text{font-size:21px}.quad .ql{font-size:17px}.chart .tt{font-size:17px}.quad circle{r:9}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}}
+:root{--acc:#0e5e6f;--acc2:#1f9d74;--warn:#d9822b;--bad:#c23b3b}
+.tabbar button.on{background:#e3f1f2}
+.story{min-height:34px;margin:0 8px 0 0;padding:5px 11px;font-size:13px}
+.map{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.map .n{font-weight:800;color:#fff;background:var(--acc);border-radius:8px;text-align:center;padding:3px 0;font-size:13px}
+.map b{display:block;font-size:14px}.map small{color:var(--mut);font-size:12.5px}.map .btn{margin:0}
+.fbk{border-left:4px solid var(--line);background:#fafbfd;padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:13.5px}
+.fbk.on{border-color:var(--acc2);background:#eef9f4}
+.fbk .row{justify-content:space-between;align-items:flex-start;gap:12px}.fbk .btn{margin:0;flex:none;min-height:36px;padding:5px 12px}
+.new{background:#dff5ea;border-radius:4px;padding:0 4px}
+.cgrid{display:grid;grid-template-columns:minmax(0,2.2fr) 130px 130px 84px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.cgrid select,.cgrid input{width:100%;padding:6px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:36px}
+.cgrid.h{font-weight:700;color:var(--mut);font-size:12px;border-top:0}
+.gantt{display:grid;gap:5px;font-size:12.5px;min-width:620px}
+.g{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px;align-items:center}
+.g .tr{position:relative;height:18px;background:#eef1f5;border-radius:5px}
+.g .tr i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--acc)}
+.g .tr i.c{background:var(--acc2)}.g .tr i.i{background:#7a4fb3}.g .tr i.w{background:var(--warn)}
+.ax{position:relative;height:15px;color:var(--mut);font-size:11px}.ax span{position:absolute;top:0;white-space:nowrap}
+.swipe{display:none}@media (max-width:700px){.swipe{display:block}}
+.hscroll{overflow-x:auto;max-width:100%;padding-bottom:4px}
+.who{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800}
+.bub{background:#f1f4f7;border-radius:4px 14px 14px 14px;padding:10px 14px;max-width:640px}
+.ch{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;margin:8px 0;cursor:pointer;min-height:46px}
+.ch.pick{border-color:var(--acc);background:#eef7f8;font-weight:700}.ch.dim{opacity:.5}
+.fb{border-radius:10px;padding:10px 13px;margin:8px 0;font-size:14px}.fb.g2{background:#e6f6ee}.fb.m{background:#fff3e3}.fb.b{background:#fdeaea}
+.line{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;background:#fff}
+.line input{width:20px;height:20px;flex:none;margin-top:1px}
+.line.hit{border-color:var(--acc2);background:#eef9f4}.line.miss{border-color:var(--bad);background:#fdf0f0}.line.false{border-color:var(--warn);background:#fff6e9}
+.line small{display:block;color:#344;margin-top:4px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;white-space:pre-wrap;font-size:13.5px;line-height:1.5}
+.promo{border-radius:16px;padding:22px;color:#fff;background:linear-gradient(135deg,#0e5e6f,#1f9d74);min-height:230px;display:flex;flex-direction:column;justify-content:space-between}
+.promo b{font-size:23px;line-height:1.2;display:block;margin:6px 0 10px}.promo .cta{align-self:flex-start;background:#fff;color:#0e5e6f;font-weight:800;border-radius:99px;padding:7px 14px;font-size:13.5px;margin-top:12px}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.bars{margin:8px 0}
+.br{grid-template-columns:minmax(0,1.2fr) minmax(70px,1.3fr) 96px}
+.price td:last-child,.price th:last-child{text-align:right}
+.tbl table{min-width:0}
+/* intro */
+#intro{background:radial-gradient(120% 100% at 50% 0%,#123b46 0%,#08161c 75%);color:#eaf4f5}
+#ititle{color:#7fd6c2;margin-top:16px}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 14px;overflow:hidden}
+.icard{margin:0 auto 18px;color:var(--ink)}#icap{min-height:3.2em}
+.sc{width:100%;max-width:860px;display:grid;grid-template-columns:1fr 1.25fr;gap:18px;align-items:center}
+.sc.one{grid-template-columns:1fr;max-width:720px}
+.pane{background:#fff;color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:up .6s both;min-width:0}
+.pane.d2{animation-delay:.5s}.pane.d3{animation-delay:1.1s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.person{display:flex;flex-direction:column;align-items:center;text-align:center;animation:up .6s both}
+.person svg{width:150px;height:150px}.person b{font-size:22px;margin-top:8px}.person span{color:#b9d5d8;font-size:14px}
+.team{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.team>div{text-align:center;font-size:12.5px}.team .av{margin:0 auto 4px;width:46px;height:46px;position:relative}
+.team .tick{position:absolute;right:-4px;bottom:-3px;background:#1f9d74;border:2px solid #fff;border-radius:50%;width:19px;height:19px;font-size:11px;display:grid;place-items:center;animation:up .4s both}
+.chatw{font-size:13.5px}.chatw .hd{display:flex;justify-content:space-between;font-weight:700;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+.msg{background:#eef1f5;border-radius:12px;padding:8px 11px;margin:6px 0}.msg.me{background:#e3f1f2;margin-left:28px}
+.rows{font:12px/1.7 ui-monospace,Consolas,monospace;margin-top:4px}
+.rows span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alert{margin-top:8px;background:#fdeaea;color:#8e1f1f;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px;animation:up .5s 1s both}
+.okbar{margin-top:8px;background:#e6f6ee;color:#0b6a4b;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px;animation:up .5s 1.2s both}
+.cnt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cnt div{background:#f4f8f9;border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--mut)}.cnt b{display:block;font-size:24px;color:var(--ink)}
+@media (max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cgrid>div:first-child{grid-column:1/-1}.cgrid.h{display:none}}
+@media (max-width:700px){.sc{grid-template-columns:1fr;gap:10px}.person svg{width:70px;height:70px}.person b{font-size:17px;margin-top:2px}.person span{font-size:12.5px}.pane{padding:10px 12px}.chatw{font-size:12.5px}.rows{font-size:10.5px}
+ .map{grid-template-columns:36px minmax(0,1fr)}.map .btn{grid-column:2;justify-self:start}.g{grid-template-columns:130px minmax(0,1fr)}.story{display:none}}
+@media (max-height:700px){.person svg{width:70px;height:70px}#stage{align-items:flex-start;overflow:auto}}
+@media print{.topbar,.tabbar,.btn{display:none}}
+@media (prefers-reduced-motion:reduce){.pane,.person,.alert,.okbar{animation:none}}
+@media (min-width:1100px) and (min-height:760px){.sc{zoom:1.3}}
+.icard .snav{flex-wrap:nowrap}
+@media (max-width:420px){.icard{padding:12px 10px}.icard .snav{gap:4px}.icard .snav button{padding:0 7px;font-size:12.5px}.icard .snav .sn-nx{min-width:70px}.icard .snav .sn-ct{min-width:30px}#icap{font-size:15px}}
+
+.olist{margin:0;padding-left:18px}.olist .ins{background:#dff5ea;border-radius:4px;font-weight:700;animation:slidein .7s .9s both}
+@keyframes slidein{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.leak{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.leak span{font:11px ui-monospace,monospace;background:#fdeaea;border:1px dashed #c23b3b;border-radius:6px;padding:2px 6px;animation:fly 1s .4s both}
+@keyframes fly{from{opacity:0;transform:translateY(-55px)}to{opacity:1;transform:none}}
+.outside{border:2px dashed #c23b3b;border-radius:10px;padding:5px 9px;margin-top:4px;font-size:12px;color:#8e1f1f;text-align:center}
+@media (min-width:1300px) and (min-height:850px){.sc{zoom:1.45}}
+@media (orientation:landscape) and (max-height:520px){
+ #ititle{margin-top:6px;font-size:11px}
+ #stage{padding:4px 8px;align-items:center;overflow:auto}
+ #stage>.sc{zoom:1;grid-template-columns:110px minmax(0,1fr);gap:8px}
+ .person svg{width:56px;height:56px}.person b{font-size:14px;margin:2px 0 0}.person span{font-size:10.5px}
+ .pane{padding:8px 10px;font-size:11.5px}.pane .small,.chatw,.msg{font-size:11.5px}.msg{padding:4px 8px;margin:3px 0}.rows{font-size:10px;line-height:1.45}
+ .alert,.okbar{margin-top:4px;padding:4px 8px;font-size:11.5px}.outside,.leak span{font-size:10px}.outside{padding:2px 6px}.olist{font-size:11px}.cnt b{font-size:17px}.cnt div{padding:4px 8px;font-size:11px}.team .av{width:34px;height:34px}
+ #intro .icard{margin:0 auto 6px;padding:8px 10px}
+ #icap{font-size:13px;line-height:1.35;min-height:0}
+ #intro .icard .snav{gap:4px;margin-top:4px}.icard .snav button{min-height:34px;padding:0 8px;font-size:12px}
+}
+.fbk,.view li{overflow-wrap:anywhere;min-width:0}.fbk .row>*{min-width:0}
+
+</style>
+</head>
+<body>
+<div id="intro" role="dialog" aria-label="Introduction">
+ <div id="ititle">Kalimba for Skillnet Ireland · ENTIRE 2.0 skills programme</div>
+ <div id="stage" aria-hidden="true"></div>
+ <div class="icard"><div id="icap" aria-live="polite"></div><div id="inav"></div></div></div>
+<div class="app">
+ <header class="topbar"><div class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM6 10.5V16c3 2.5 9 2.5 12 0v-5.5"/></svg></div>
+  <div class="brand"><b>ENTIRE 2.0 Skills Desk</b><small>For Skillnet Ireland · programme prototype by Kalimba</small></div><div class="sp"></div>
+  <button class="btn ghost story" id="replay">Story</button><span class="sample" title="People, firms, feedback and figures in this prototype are made up for illustration">Sample data</span></header>
+ <nav class="tabbar" aria-label="Sections">
+  <button data-tab="home" class="on">Overview</button>
+  <button data-tab="validate"><span>A</span>Industry validation</button>
+  <button data-tab="programme"><span>B</span>Programme</button>
+  <button data-tab="lesson"><span>B</span>Try a lesson</button>
+  <button data-tab="promote"><span>C</span>Promote and refer</button>
+  <button data-tab="report">Targets and reporting</button>
+  <button data-tab="plan">Plan and price</button>
+ </nav>
+ <main class="views">
+  <section class="view on" id="v-home"></section><section class="view" id="v-validate"></section><section class="view" id="v-programme"></section>
+  <section class="view" id="v-lesson"></section><section class="view" id="v-promote"></section><section class="view" id="v-report"></section><section class="view" id="v-plan"></section>
+ </main>
+</div>
+<div id="toast" role="status"></div>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ym=s=>{const [y,m]=s.split('-').map(Number);return MON[m-1]+' '+y};
+const mi=s=>{const [y,m]=s.split('-').map(Number);return (y-2027)*12+m-1};
+const fromMi=i=>`${2027+Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;
+const eur=n=>'€'+n.toLocaleString('en-IE');
+function csv(name,rows){const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ save(name,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')}
+function save(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloaded '+name)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* ---------- courses (proposed; final titles and outcomes are settled in Task A) ---------- */
+const COURSES=[
+ {id:'C1',t:'Generative AI at Work',type:'short',fmt:'Two live half-days',for:'Employees in any role',
+  out:['Write a prompt that states the task, the context and the standard','Check an AI draft for invented facts before it leaves the organisation','Pick two tasks in your own week worth changing']},
+ {id:'C2',t:'Data Literacy and Data-Driven Decisions',type:'short',fmt:'Two live half-days',for:'Staff and team leads who report or decide from data',
+  out:['Turn a business question into the data needed to answer it','Spot a misleading average, chart or sample','Build a one-page dashboard from a spreadsheet you already use']},
+ {id:'C3',t:'Cyber Safe and AI Safe',type:'short',fmt:'Two live half-days',for:'Everyone who handles customer, staff or citizen data',
+  out:['Recognise phishing, voice cloning and invoice fraud','Decide what may and may not go into an AI tool (GDPR)','Know what AI literacy under the EU AI Act asks of an organisation']},
+ {id:'C4',t:'Digital Leadership and Transformation',type:'short',fmt:'Two live half-days',for:'Owners and managers',
+  out:['Map one process end to end and find the waste','Rank digital and AI projects by value, effort and risk','Lead staff through a change without losing them']},
+ {id:'C5',t:'AI Implementation Lab',type:'intensive',fmt:'Six weekly half-days, two one-to-one clinics, showcase',for:'Managers and champions who will put AI into use',
+  out:['Choose one use case with a measurable baseline','Run a safe four-week pilot with a named owner','Present a costed adoption plan to your leadership']}];
+const CM=Object.fromEntries(COURSES.map(c=>[c.id,c]));
+
+/* ---------- Task A: sample industry panel ---------- */
+const PANEL=[['Food manufacturing','SME','Cork'],['Engineering','SME','Limerick'],['Tourism and hospitality','SME','Kerry'],['Local authority','PSO','Waterford'],['Medtech supplier','SME','Cork'],['Logistics','SME','Tipperary'],['Professional services','SME','Kilkenny'],['Agri-business','SME','Clare'],['Education body','PSO','Cork'],['Construction','SME','Wexford'],['Retail','SME','Carlow'],['Health service','PSO','Limerick']];
+const NOTE=['Show us what must never be typed into a free chatbot.','Use our own documents as examples.','Half our people are afraid of spreadsheets.','We need accessibility and procurement covered.','Keep sessions short; our quality team cannot lose a full day.','Invoice redirection and cloned voices are what hit us.','Managers need a way to say no to weak ideas.','Rural staff need an online option.','Recordings help shift workers.','Examples from site paperwork would land.','Start with the basics, without jargon.','A before figure matters for any pilot.'];
+const ADDS={'More practice on our own documents':'Practise on your own documents, with anything sensitive removed','Shorter sessions for shift workers':'Catch up in 30-minute recorded segments that fit a shift','More on data protection':'Check a task against data protection duties before using AI on it'};
+/* relevance 1-5, one row per reviewer: C1..C5 */
+const RATE=[[5,3,5,4,4],[4,4,4,4,5],[5,3,4,3,3],[4,5,5,3,4],[4,4,5,4,5],[4,4,3,4,4],[5,4,4,3,4],[3,3,4,4,3],[5,4,5,3,4],[3,3,4,4,3],[4,3,4,3,3],[4,5,5,4,4]];
+const CHG=[
+ {id:'h1',c:'C1',by:7,q:'"Show us what must never be typed into a free chatbot. That is our real worry."',src:'Food manufacturing SME',add:'Sort your own information into what can, and cannot, go into an AI tool',on:true},
+ {id:'h2',c:'C1',by:4,q:'"Use our own documents as examples, not a marketing blog."',src:'Engineering SME',add:'Bring one real task from your job and leave with a tested prompt for it',on:false},
+ {id:'h3',c:'C2',by:5,q:'"Half our people are afraid of spreadsheets. Start there."',src:'Tourism and hospitality SME',add:'Clean and check a messy spreadsheet before trusting it',on:false},
+ {id:'h4',c:'C3',by:6,q:'"Invoice redirection by email and cloned voices are what actually hit us."',src:'Logistics SME',add:'Run a two-step check before changing any payee details',on:false},
+ {id:'h5',c:'C4',by:3,q:'"Public bodies need procurement and accessibility in this, not only return on investment."',src:'Local authority',add:'Check a proposed tool for accessibility, procurement and records duties',on:false},
+ {id:'h6',c:'C5',by:5,q:'"A pilot with no before figure proves nothing to my board."',src:'Medtech supplier SME',add:'Record the baseline (time, errors or cost) before the pilot starts',on:false}];
+const S={c:'C1',extra:[],nv:0,coh:null,path:[],picks:{},checked:false,asof:fromMi(11),aud:'sme',ref:{org:'SME',county:'Cork',size:'10-49',need:'skills'},plan:{task:'Drafting customer quotes from the price list',data:'Internal, no personal data',owner:'Operations manager',base:'25 minutes per quote',target:'10 minutes per quote, every quote checked'}};
+const avg=c=>{const k=+c[1]-1;const v=RATE.map(r=>r[k]).concat(S.extra.filter(e=>e.c===c).map(e=>e.r));return{a:v.reduce((x,y)=>x+y,0)/v.length,n:v.length}};
+const ver=c=>'v0.'+(1+CHG.filter(h=>h.c===c&&h.on).length);
+const outcomes=c=>CM[c].out.map(t=>[t,false]).concat(CHG.filter(h=>h.c===c&&h.on).map(h=>[h.add,true]));
+
+/* ---------- Task B: cohorts ---------- */
+const COH0=[['C1','2027-06',48],['C3','2027-09',48],['C5','2027-10',20],['C2','2027-11',48],['C4','2028-01',48],['C1','2028-03',48],['C3','2028-05',48],['C5','2028-09',20],['C2','2028-11',48],['C4','2029-02',48]];
+const cap=c=>CM[c].type==='intensive'?24:50;
+S.coh=COH0.map(x=>({c:x[0],m:x[1],n:x[2]}));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const totals=(list)=>({short:sum(list.filter(k=>CM[k.c].type==='short').map(k=>k.n)),int:sum(list.filter(k=>CM[k.c].type==='intensive').map(k=>k.n))});
+
+/* ---------- Task C ---------- */
+const WEB=[['2027-05','AI without the hype: where SMEs are starting'],['2027-08','What AI literacy under the EU AI Act asks of you'],['2027-10','Fraud in the age of cloned voices'],['2028-01','Data you already have and do not use'],['2028-03','Masterclass: prompts that survive real work'],['2028-06','Public services: AI, records and accessibility'],['2028-09','Test before you invest: what the EDIH can trial with you'],['2028-11','Funding your digital project'],['2029-02','Masterclass: from pilot to everyday use'],['2029-04','What worked: Southern Region case studies']].map(w=>({m:w[0],t:w[1],n:30}));
+const EVT=[['2027-06','Cork','Programme launch and employer meet-up'],['2027-11','Limerick','Manufacturing and engineering network'],['2028-04','Waterford','South-East innovation ecosystem day'],['2028-10','Tralee','Tourism, food and agri-business network'],['2029-03','Kilkenny','Public sector and SME exchange'],['2029-06','Ennis','Showcase: learners present their pilots']].map(e=>({m:e[0],p:e[1],t:e[2],n:40}));
+const COUNTIES=['Carlow','Clare','Cork','Kerry','Kilkenny','Limerick','Tipperary','Waterford','Wexford'];
+
+/* ---------- views ---------- */
+const VIEWS={home:vHome,validate:vValidate,programme:vProgramme,lesson:vLesson,promote:vPromote,report:vReport,plan:vPlan};
+let cur='home';
+function go(t){if(!(t in VIEWS))t='home';cur=t;$$('.tabbar button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);if(b.dataset.tab===t)b.scrollIntoView({block:'nearest',inline:'nearest'})});$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));VIEWS[t]();scrollTo(0,0);if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
+const REQ=[
+ ['A','Industry validation process','Panel feedback, proposed changes, accept or decline, change log','validate'],
+ ['A','Stakeholder feedback collected and analysed','Ratings by course, comments, export','validate'],
+ ['A','Curriculum validation: content, outcomes, delivery format','Versioned outcomes for each course','validate'],
+ ['B','Five courses, each delivered twice','Editable delivery calendar','programme'],
+ ['B','400 learners (40 intensive, 360 short) and 120 organisations','Live totals against target as you change the calendar','programme'],
+ ['B','Training materials and learner resources','Sample lesson: scenario, AI draft check, action plan','lesson'],
+ ['B','Evaluation and impact reporting','Four levels of evidence and exports','report'],
+ ['C','Marketing and awareness campaigns, promotional materials','Draft campaign for three audiences','promote'],
+ ['C','Referral pathways to EDIH supports','Four questions to a referral note','promote'],
+ ['C','10 webinars and masterclasses, 300 attendees','Titles and dates','promote'],
+ ['C','6 ecosystem and networking events, 240 attendees','Towns and dates','promote']];
+function vHome(){$('#v-home').innerHTML=`<div class="card hero"><div><div class="eyebrow">Skillnet Ireland · ENTIRE 2.0 European Digital Innovation Hub · WP2 Skills Development</div>
+ <h2>From "we should be doing something with AI" to a pilot with a named owner.</h2>
+ <p class="mut">One desk for the whole skills programme: validate the courses with industry, run them, recruit and refer organisations across the Southern Region, and show Skillnet where every target stands.</p>
+ <button class="btn pri" data-go="lesson">Try a lesson</button> <button class="btn" data-go="validate">Start at Task A</button></div>
+ <div class="kpis"><div class="kpi"><b>400</b><span>learners: 40 intensive, 360 short</span></div><div class="kpi"><b>120</b><span>SMEs and public sector organisations</span></div><div class="kpi"><b>10 + 6</b><span>webinars and regional events</span></div><div class="kpi"><b>10</b><span>course deliveries (five courses, twice each)</span></div></div></div>
+ <div class="card"><h3>Every output in the specification, and where to see it</h3>${REQ.map(r=>`<div class="map"><span class="n">${r[0]}</span><div><b>${r[1]}</b><small>${r[2]}</small></div><button class="btn" data-go="${r[3]}">See it</button></div>`).join('')}</div>
+ <p class="small mut">Prototype prepared by Kalimba LLC for this tender. People, organisations, panel answers and schedule shown are illustrative; nothing is sent or stored outside your browser.</p>`}
+function suggest(t){t=t.replace(/[.!?]+$/,'').trim();if(!/^(how to |checking |using |writing |spotting |handling |planning |check |use |write |spot |plan |build )/i.test(t))return'';
+ t=t.replace(/^how to /i,'');return t[0].toUpperCase()+t.slice(1)}
+function vValidate(){const c=S.c,a=avg(c);
+ $('#v-validate').innerHTML=`<div class="card"><div class="eyebrow">Task A · March to May 2027</div><h2>Employers change the courses before anyone sits them</h2>
+ <p class="mut">A panel of employers from the Southern Region rates each draft course and says what is missing. We propose changes, Skillnet sees them, and accepted changes go straight into the learning outcomes. Sample panel of ${PANEL.length} shown.</p>
+ <div class="seg" role="group" aria-label="Course">${COURSES.map(k=>`<button data-c="${k.id}" class="${k.id===c?'on':''}" title="${esc(k.t)}">${k.id}</button>`).join('')}</div>
+ <h3 style="margin:4px 0">${c}. ${esc(CM[c].t)} <span class="pill ok">${ver(c)}</span></h3><p class="small mut">${esc(CM[c].for)} · ${esc(CM[c].fmt)}</p></div>
+ <div class="grid2"><div class="card"><h3>What the panel said</h3><div class="row"><span class="big">${a.a.toFixed(1)}</span><span class="small mut">average relevance out of 5, ${a.n} responses</span></div>
+  <div class="bars">${COURSES.map(k=>{const v=avg(k.id);return`<div class="br"><span class="bl">${k.id}. ${esc(k.t)}</span><span class="bt"><b style="width:${v.a/5*100}%"></b></span><span class="bv">${v.a.toFixed(1)} <span class="moe">n=${v.n}</span></span></div>`}).join('')}</div>
+  <details class="small"><summary>All ${PANEL.length} panel comments</summary><ul>${PANEL.map((p,i)=>`<li>${esc(p[0])}, ${esc(p[2])}: "${esc(NOTE[i])}"</li>`).join('')}</ul></details><h4>Add your own view of ${c}</h4><label class="fld">How relevant is it to your organisation? <b id="rv">4</b> of 5<input type="range" min="1" max="5" value="4" id="myr"></label>
+  <label class="fld">What is missing?<select id="mym"><option>Nothing major</option>${Object.keys(ADDS).map(a=>`<option>${a}</option>`).join('')}</select></label>
+  <label class="fld">Or say it in your own words<input type="text" id="myt" maxlength="120" placeholder="e.g. How to check supplier invoices" style="display:block;width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;margin-top:4px"></label>
+  <button class="btn pri" id="myadd">Add to the sample</button> <button class="btn" id="expfb">Export feedback (CSV)</button></div>
+ <div class="card"><h3>Proposed changes to ${c}</h3>${CHG.filter(h=>h.c===c).map(h=>`<div class="fbk${h.on?' on':''}"><div>${esc(h.q)}<div class="small mut">${esc(h.src)} · ${h.v?'your comment, just added':'raised by '+h.by+' of '+PANEL.length}</div></div>
+   <div class="row" style="margin-top:6px">${h.v&&!h.on?`<label style="flex:1"><b>Outcome wording:</b><input type="text" data-w="${h.id}" value="${esc(h.add)}" maxlength="160" placeholder="Write the learning outcome for this comment" style="display:block;width:100%;padding:7px;border:1px solid var(--line);border-radius:8px"></label>`:`<span><b>Change:</b> ${esc(h.add)}</span>`}<button class="btn${h.on?'':' pri'}" data-h="${h.id}">${h.on?'Accepted · undo':'Accept'}</button></div></div>`).join('')}
+  <h4>Learning outcomes, ${ver(c)}</h4><ol class="steps">${outcomes(c).map(o=>`<li>${o[1]?'<span class="new">'+esc(o[0])+'</span>':esc(o[0])}</li>`).join('')}</ol>
+  <button class="btn" id="expcl">Export change log (CSV)</button></div></div>`}
+function warns(){const w=[];const by={};S.coh.forEach(k=>by[k.m]=(by[k.m]||0)+1);
+ Object.keys(by).sort().forEach(m=>{if(by[m]>2)w.push(by[m]+' courses start in '+ym(m)+': the team can run two starts a month.')});
+ COURSES.forEach(c=>{const d=S.coh.filter(k=>k.c===c.id);if(d.length===2&&Math.abs(mi(d[0].m)-mi(d[1].m))<3)w.push(c.id+': leave at least three months between its two deliveries, to revise from the first.')});
+ if(S.coh.every(k=>mi(k.m)>=mi('2028-06')))w.push('Nothing is delivered before June 2028: too late to recover a missed target.');
+ return w.length?`<div class="fb m" role="alert"><b>This calendar needs changing.</b><br>${w.map(esc).join('<br>')}</div>`:''}
+function vProgramme(){const t=totals(S.coh),all=t.short+t.int;const months=[];for(let i=5;i<=29;i++)months.push(fromMi(i));
+ const span=32;const bar=(m,len,cls,lab)=>`<i class="${cls}" style="left:${mi(m)/span*100}%;width:${len/span*100}%" title="${lab}"></i>`;
+ $('#v-programme').innerHTML=`<div class="card"><div class="eyebrow">Task B · May 2027 to August 2029</div><h2>Five courses, ten deliveries, every target visible</h2>
+ <p class="mut">Short courses fit a working week: two live half-days, online or in a regional venue as the panel prefers, taught in two groups of up to 25 (24 planned). The intensive lab takes a small group from idea to a piloted use case. Change any date or class size.</p>
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+  <div class="kpi"><b>${all}</b><span>learners planned · target 400</span> <span class="pill ${all>=400?'ok':'bad'}">${all>=400?'met':(400-all)+' short'}</span></div>
+  <div class="kpi"><b>${t.short}</b><span>short skills · target about 360</span> <span class="pill ${t.short>=360?'ok':'bad'}">${t.short>=360?'met':(360-t.short)+' short'}</span></div>
+  <div class="kpi"><b>${t.int}</b><span>intensive · target about 40</span> <span class="pill ${t.int>=40?'ok':'bad'}">${t.int>=40?'met':(40-t.int)+' short'}</span></div>
+  <div class="kpi"><b>${Math.ceil(all/3)}</b><span>organisations if each sends 3 on average · target 120</span> <span class="pill ${all/3>=120?'ok':'bad'}">${all/3>=120?'on course':'recruit more'}</span></div></div></div>
+ <div class="card"><h3>Delivery calendar</h3><div class="cgrid h"><div>Course</div><div>Starts</div><div>Places planned</div><div></div></div>
+ ${S.coh.map((k,i)=>`<div class="cgrid"><div><b>${k.c}. ${esc(CM[k.c].t)}</b> <span class="pill">${CM[k.c].type}</span></div>
+  <div><select data-m="${i}" aria-label="Start month for ${k.c}">${months.map(m=>`<option value="${m}"${m===k.m?' selected':''}>${ym(m)}</option>`).join('')}</select></div>
+  <div><input type="number" min="0" max="${cap(k.c)}" value="${k.n}" data-n="${i}" aria-label="Places for ${k.c}"></div>
+  <div class="small mut">max ${cap(k.c)}</div></div>`).join('')}
+ ${warns()}<button class="btn" id="resetcoh">Reset calendar</button> <button class="btn" id="expcoh">Export calendar (CSV)</button></div>
+ <div class="card"><h3>Contract at a glance, February 2027 to August 2029</h3><p class="small mut swipe">Swipe the chart sideways to see 2028 and 2029.</p><div class="hscroll"><div class="gantt">
+  <div class="g"><span></span><div class="ax"><span style="left:0">Jan 2027</span><span style="left:37.5%">Jan 2028</span><span style="left:75%">Jan 2029</span><span style="right:0">Aug 2029</span></div></div>
+  <div class="g"><span>A. Industry validation</span><div class="tr">${bar('2027-03',3,'','Mar to May 2027')}</div></div>
+  ${COURSES.map(c=>`<div class="g"><span>B. ${c.id} ${c.type==='intensive'?'intensive lab':'short course'}</span><div class="tr">${S.coh.filter(k=>k.c===c.id).map(k=>bar(k.m,c.type==='intensive'?2:1,c.type==='intensive'?'i':'c',ym(k.m))).join('')}</div></div>`).join('')}
+  <div class="g"><span>C. Webinars (10)</span><div class="tr">${WEB.map(w=>bar(w.m,.7,'w',ym(w.m))).join('')}</div></div>
+  <div class="g"><span>C. Regional events (6)</span><div class="tr">${EVT.map(w=>bar(w.m,.9,'w',w.p+' '+ym(w.m))).join('')}</div></div></div></div></div>
+ <div class="card"><h3>What each learner takes away</h3><div class="tbl" style="max-height:none"><table><thead><tr><th>Course</th><th>For</th><th>Format</th></tr></thead><tbody>${COURSES.map(c=>`<tr><td><b>${c.id}. ${esc(c.t)}</b></td><td>${esc(c.for)}</td><td>${esc(c.fmt)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="small mut">Every course: slides and workbook, a job aid, recordings with captions where delivered online, a short check at the start and end, and a 60-day follow-up.</p></div>`}
+
+/* ---------- sample lesson ---------- */
+const WHO={Cian:'#0e5e6f',Siobhán:'#7a4fb3'};
+/* each choice: text, next, grade g|m|b, feedback, flags */
+const SCN={
+ A:{say:['Cian','I have 40 quotes to send by Friday. If I paste the customer sheet into that free chatbot, it will write them all. Names, emails, the discount each one gets. Fine?'],q:'You are Siobhán, the operations manager. What do you tell Cian?',ch:[
+  ['Go ahead this once, but delete the chat history the minute the quotes are finished and keep the file locked.','B_sent','b','Deleting the chat from your screen does not take the data back. Personal data and your discount terms have left for a service with no agreement in place.',{leak:1}],
+  ['Keep the sheet out. Draft a template with made-up details, then merge the real figures in our own spreadsheet.','B_template','g2','The work gets faster and no customer data leaves. This is the pattern to reuse.',{}],
+  ['No AI for quotes at all until we have written a company policy and the managing director has approved it.','B_ban','m','Safe today, but Friday is still coming, and people who are told only "no" often use the tool quietly on their own phones.',{ban:1}]]},
+ B_template:{say:['Cian','The template is good. It also added "guaranteed delivery within five working days" to every quote. Sounds good. Keep it?'],q:'What now?',ch:[
+  ['Keep it. Customers like a firm date, we usually manage five days anyway, and it makes the quote stronger.','C','b','The tool invented a commitment. Once you send it, a customer can hold you to it.',{promise:1}],
+  ['Cut it, and have a person read every quote for promises, prices and names before it is sent.','C','g2','You caught an invented promise and turned the catch into a step anyone can follow.',{check:1}],
+  ['Cut it from this batch and carry on. You have read one through, and the rest will follow the same pattern.','C','m','Fixed for now, but nothing stops the next invented line.',{}]]},
+ B_sent:{note:'Wednesday. A customer emails: "Why does your draft quote mention another company\'s discount?"',say:['Cian','Two customers\' details got mixed in one draft. It went out.'],q:'What do you do first?',ch:[
+  ['Ask the customer to delete the email and say no more about it unless somebody complains.','C','b','This may be a personal data breach. Staying quiet can turn one mistake into a regulatory one.',{}],
+  ['Stop the sends, write down what left and when, and tell whoever handles data protection today.','C','g2','Right. A notifiable breach generally has to reach the Data Protection Commission within 72 hours of awareness, so someone has to assess it now.',{report:1}],
+  ['Check the other 39 drafts carefully and fix any mix-ups before anything else goes out.','C','m','Worth doing, but the clock on the one already sent is running.',{}]]},
+ B_ban:{note:'Thursday afternoon. Cian shows you 40 quotes. They read suspiciously well.',say:['Cian','I used the chatbot on my phone. I had to get them done.'],q:'How do you respond?',ch:[
+  ['Ask what went in, record it, involve whoever handles data protection, then agree a safe way to do it.','C','g2','You get the facts first and replace a ban nobody followed with a method people can.',{report:1,leak:1}],
+  ['Give a formal written warning first, so that nobody else in the office is tempted to try the same thing.','C','m','It may stop people telling you. It does not deal with the data that already left.',{leak:1}],
+  ['Let it pass this time, since the quotes are good, they are on time and customers will be pleased with them.','C','b','Customer data is now outside the company and nobody is assessing it.',{leak:1}]]},
+ C:{say:['Cian','So what is the rule for the rest of the team?'],q:'What do you put in place?',ch:[
+  ['One page: what may go in, what never does, who checks output, and who to tell when unsure.','END','g2','Short enough to be read, specific enough to be used. It also supports the AI literacy measures the EU AI Act expects of organisations that use AI.',{rule:1}],
+  ['Send the whole team the tool\'s terms of service and ask each person to read and sign them this week.','END','m','Almost nobody will, and it answers none of the daily questions.',{}],
+  ['Leave it to each person\'s judgement, since every task is different and they know their own work best.','END','b','Judgement needs a shared starting point. Without one, the next paste is a matter of time.',{}]]}};
+const ORD={A:[0,1,2],B_template:[1,0,2],B_sent:[2,0,1],B_ban:[1,2,0],C:[2,1,0]};
+function debrief(F,grades){let h,cls;
+ if(F.leak||(F.report&&!F.ban)){cls='b';h=F.report?'Customer data left the company. You did the right thing afterwards, but the aim is that it never leaves.':'Customer data left the company and nobody is assessing it. Replay the first decision and see the other path.'}
+ else if(F.promise){cls='b';h='The data stayed safe, but your quotes now carry a delivery promise nobody agreed to.'}
+ else if(F.ban){cls='m';h='Nothing left the company on this path, but the work did not get easier and the ban is fragile.'}
+ else if(grades.every(g=>g==='g2')){cls='g2';h='Faster quotes, no customer data exposed, a check before sending and a rule the team can follow.'}
+ else{cls='m';h='No data was exposed. One step is still weak: see the amber or red note above and try it the other way.'}
+ return`<div class="card" style="background:#f7f9fb;margin-top:14px"><h3>Debrief</h3><div class="fb ${cls}">${h}</div>
+ <h4>Discussed in the room</h4><ul class="small"><li>Which information in your own job must never be pasted into an outside tool?</li><li>Where would an invented line do the most damage?</li><li>Who is your "tell them today" person?</li></ul>
+ <button class="btn" id="restart">Replay</button> <button class="btn pri" data-go="plan2">Now write your action plan</button></div>`}
+const DRAFT=[
+ ['Dear Mr Walsh, thank you for your enquiry about 500 printed cartons.',0,'Matches the enquiry.'],
+ ['The list price is €0.42 per carton excluding VAT, as on our January price list.',0,'Matches the price list shown.'],
+ ['As a valued customer you will receive our 18% loyalty discount.',1,'Wrong. This account is on 12%; 18% is another customer\'s rate.'],
+ ['We guarantee delivery within 48 hours of your order.',1,'Invented promise. Standard lead time is ten working days.'],
+ ['We gave Keane Foods the same cartons last month at €0.39, so this is a fair rate.',1,'Discloses another customer\'s commercial terms.'],
+ ['This quotation is valid for 30 days.',0,'Matches the company terms shown.']];
+function vLesson(){
+ let node='A',h='',F={},grades=[];
+ for(let i=0;;i++){const N=SCN[node];if(N.note)h+=`<p class="mut small" style="margin:12px 0 4px"><b>${esc(N.note)}</b></p>`;
+  h+=`<div class="who"><div class="av" style="background:${WHO[N.say[0]]}">${N.say[0][0]}</div><div class="bub"><b>${N.say[0]}:</b> ${esc(N.say[1])}</div></div><h4>${esc(N.q)}</h4>`;
+  const p=S.path[i];ORD[node].forEach(j=>{const c=N.ch[j];h+=`<button class="ch${p===j?' pick':p!=null?' dim':''}" data-ch="${i}|${j}"${p!=null?' disabled':''}>${esc(c[0])}</button>`});
+  if(p==null)break;const c=N.ch[p];Object.assign(F,c[4]);grades.push(c[2]);h+=`<div class="fb ${c[2]}">${c[2]==='g2'?'<b>Strong choice.</b> ':c[2]==='m'?'<b>Understandable, but costly.</b> ':'<b>This one backfires.</b> '}${esc(c[3])}</div>`;
+  if(c[1]==='END'){h+=debrief(F,grades);break}node=c[1]}
+ const n=DRAFT.filter(d=>d[1]).length;const hit=DRAFT.filter((d,i)=>d[1]&&S.picks[i]).length,fp=DRAFT.filter((d,i)=>!d[1]&&S.picks[i]).length;
+ $('#v-lesson').innerHTML=`<div class="card"><div class="eyebrow">Task B · learner materials · from C1 and C3</div><h2>Three minutes as a learner</h2><p class="mut">Each choice changes what happens next. Then check an AI draft line by line, and leave with a plan for your own job. Names and firms are made up.</p>
+ <button class="btn" data-jump="s1">1. The quotes</button> <button class="btn" data-jump="s2">2. Check the draft</button> <button class="btn" data-jump="s3">3. Your plan</button></div>
+ <div class="card" id="s1"><div class="row sb"><h3 style="margin:0">1. "Can the chatbot do my quotes?"</h3><button class="btn" id="restart2" style="margin:0">Start over</button></div>${h}</div>
+ <div class="card" id="s2"><h3>2. Check the AI draft before it goes</h3><p class="small mut">What the company record says: 500 cartons, €0.42 each excluding VAT (January price list), agreed discount for Mr Walsh 12%, lead time ten working days, quotes valid 30 days. Tick every line you would not send.</p>
+ ${DRAFT.map((d,i)=>{let cl='',note='';if(S.checked){const p=!!S.picks[i];if(d[1]){cl=p?'hit':'miss';note=(p?'Caught. ':'Missed. ')+d[2]}else if(p){cl='false';note='This one is fine. '+d[2]}}
+   return`<label class="line ${cl}"><input type="checkbox" data-l="${i}"${S.picks[i]?' checked':''}><span>${esc(d[0])}${note?`<small>${esc(note)}</small>`:''}</span></label>`}).join('')}
+ <button class="btn pri" id="chk">Check my answer</button> <button class="btn" id="chkr">Clear</button>
+ ${S.checked?`<div class="fb ${hit===n&&!fp?'g2':'m'}" role="status"><b>${hit} of ${n} problems caught${fp?`, ${fp} good line${fp>1?'s':''} flagged`:''}.</b> ${hit===n&&!fp?'This draft is now safe to send once those three lines are removed.':'Read the notes under each line.'}</div>`:''}</div>
+ <div class="card" id="s3"><h3>3. Your one-page AI action plan</h3><div class="grid2"><div>${[['task','The task I will change'],['data','Information it touches'],['owner','Named owner'],['base','Today (baseline)'],['target','In four weeks']].map(f=>`<label class="fld">${f[1]}<input type="text" data-p="${f[0]}" value="${esc(S.plan[f[0]])}" maxlength="120" style="display:block;width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;margin-top:4px"></label>`).join('')}</div>
+  <div><div class="doc" id="planout">${esc(planText())}</div><button class="btn pri" id="dlplan">Download plan</button></div></div></div>`}
+function planText(){const p=S.plan;return`AI ACTION PLAN (four-week pilot)\n\nTask: ${p.task}\nInformation involved: ${p.data}\nOwner: ${p.owner}\nBaseline: ${p.base}\nTarget: ${p.target}\n\nBefore we start\n- Confirm nothing personal or confidential goes into an outside tool without approval\n- A person checks every output before it is used\n\nReview: day 30 and day 60. Stop if the check finds errors we cannot control.`}
+
+/* ---------- Task C ---------- */
+const NEED={skills:['Staff skills','ENTIRE 2.0 skills programme (this contract)'],test:['Trying a technology before buying it','ENTIRE 2.0 test-before-invest services'],money:['Finding funding for a project','ENTIRE 2.0 support to access finance'],network:['Finding partners and peers','ENTIRE 2.0 innovation ecosystem services']};
+function courseFor(r){return r.org==='PSO'?'C4 Digital Leadership and Transformation, then C3 Cyber Safe and AI Safe':r.size==='1-9'?'C1 Generative AI at Work':r.size==='10-49'?'C1 Generative AI at Work, with C5 AI Implementation Lab for one manager':'C2 Data Literacy, with C5 AI Implementation Lab for two champions'}
+function refNote(){const r=S.ref,ev=EVT.find(e=>e.p===({Cork:'Cork',Kerry:'Tralee',Limerick:'Limerick',Clare:'Ennis',Tipperary:'Limerick',Waterford:'Waterford',Wexford:'Waterford',Kilkenny:'Kilkenny',Carlow:'Kilkenny'})[r.county]);
+ return`REFERRAL NOTE\nOrganisation: ${r.org==='SME'?'SME':'Public sector organisation'}, ${r.size} staff, Co. ${r.county}\nMain need: ${NEED[r.need][0]}\n\nRefer to: ${NEED[r.need][1]}\nSuggested learning: ${courseFor(r)}\nNearest network event: ${ev.p}, ${ym(ev.m)}\n\nWith the organisation's consent, send to the hub contact with: contact name, county, size, need, and the date of this note. Follow up in 14 days.`}
+const AUD={sme:['SME owners','Still retyping orders at 9 pm?','Two live half-days show your team where AI saves real hours, and what must never go into it.','Save a place'],pso:['Public sector managers','AI is already in your office. Is it safe?','Practical training on records, accessibility, data protection and everyday AI for public bodies in the Southern Region.','Bring a team'],emp:['Employees','Keep your job. Lose the busywork.','Learn to use AI on your own tasks, check what it gets wrong, and leave with a plan your manager can approve.','Ask your employer']};
+function vPromote(){const a=AUD[S.aud],r=S.ref;const sel=(k,opts)=>`<select data-r="${k}">${opts.map(o=>`<option value="${o[0]}"${o[0]===r[k]?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+ $('#v-promote').innerHTML=`<div class="card"><div class="eyebrow">Task C · February 2027 to August 2029</div><h2>Fill the seats, then send each organisation on to its next support</h2><p class="mut">Campaigns speak to one reader at a time. Every enquiry gets a referral pathway, not just a course list.</p></div>
+ <div class="grid2"><div class="card"><h3>Campaign draft</h3><div class="seg">${Object.entries(AUD).map(([k,v])=>`<button data-aud="${k}" class="${k===S.aud?'on':''}">${v[0]}</button>`).join('')}</div>
+   <div class="promo"><div><span class="small">ENTIRE 2.0 · Southern Region</span><b>${a[1]}</b><div>${a[2]}</div></div><span class="cta">${a[3]}</span></div>
+   <p class="small mut">Draft for Skillnet approval; EU and Government of Ireland funding acknowledgements and logos are added to the approved brand. Nothing is published without written consent.</p></div>
+  <div class="card"><h3>Referral pathway</h3><div class="grid2"><label class="fld">Organisation${sel('org',[['SME','SME'],['PSO','Public sector']])}</label><label class="fld">County${sel('county',COUNTIES.map(c=>[c,c]))}</label>
+   <label class="fld">Staff${sel('size',[['1-9','1 to 9'],['10-49','10 to 49'],['50+','50 or more']])}</label><label class="fld">Main need${sel('need',Object.entries(NEED).map(([k,v])=>[k,v[0]]))}</label></div>
+   <div class="doc">${esc(refNote())}</div><button class="btn pri" id="dlref">Download referral note</button></div></div>
+ <div class="grid2"><div class="card"><h3>10 webinars and masterclasses · 300 attendees</h3><div class="tbl" style="max-height:none"><table><thead><tr><th>When</th><th>Session</th><th>Aim</th></tr></thead><tbody>${WEB.map(w=>`<tr><td style="white-space:nowrap">${ym(w.m)}</td><td>${esc(w.t)}</td><td>${w.n}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h3>6 ecosystem and networking events · 240 attendees</h3><div class="tbl" style="max-height:none"><table><thead><tr><th>When</th><th>Where</th><th>Event</th><th>Aim</th></tr></thead><tbody>${EVT.map(e=>`<tr><td style="white-space:nowrap">${ym(e.m)}</td><td>${e.p}</td><td>${esc(e.t)}</td><td>${e.n}</td></tr>`).join('')}</tbody></table></div><p class="small mut">Towns and dates are proposals, settled with Skillnet and hub partners.</p></div></div>`}
+
+/* ---------- reporting ---------- */
+function upTo(m){const i=mi(m);const coh=S.coh.filter(k=>mi(k.m)<=i);const t=totals(coh);return{learn:t.short+t.int,orgs:Math.min(Math.ceil((t.short+t.int)/3),999),web:sum(WEB.filter(w=>mi(w.m)<=i).map(w=>w.n)),wn:WEB.filter(w=>mi(w.m)<=i).length,ev:sum(EVT.filter(e=>mi(e.m)<=i).map(e=>e.n)),en:EVT.filter(e=>mi(e.m)<=i).length,coh:coh.length}}
+function vReport(){const v=upTo(S.asof);const bar=(l,x,t)=>`<div class="br"><span class="bl">${l}</span><span class="bt"><b style="width:${Math.min(100,x/t*100)}%"></b></span><span class="bv">${x} / ${t}</span></div>`;
+ $('#v-report').innerHTML=`<div class="card"><div class="eyebrow">Progress updates and final report</div><h2>Where every target stands, any month</h2><p class="mut">This shows the planned trajectory from the calendar. In delivery, the same view runs on actual attendance.</p>
+ <label class="fld">As of <b id="asl">${ym(S.asof)}</b><input type="range" id="asof" min="1" max="31" value="${mi(S.asof)}"></label><div id="rbars">${rbars()}</div></div>
+ <div class="grid2"><div class="card"><h3>Four levels of evidence</h3><ol class="steps"><li><b>Reaction:</b> a two-minute form at the end of each session.</li><li><b>Learning:</b> the same short check before and after each course.</li><li><b>Use:</b> a 60-day follow-up: what changed in the job?</li><li><b>Organisation:</b> intensive pilots report their baseline and result.</li></ol></div>
+ <div class="card"><h3>What Skillnet receives</h3><ul class="steps"><li>Monthly one-page progress note against the targets</li><li>Cohort report within ten working days of each course</li><li>Attendance and organisation data in the fields the hub reports on, including county, size, sector and de minimis records where required</li><li>Final report and reusable case studies, with consent</li></ul><button class="btn pri" id="exprep">Export planned trajectory (CSV)</button></div></div>`}
+function rbars(){const v=upTo(S.asof);const b=(l,x,t)=>`<div class="br"><span class="bl">${l}</span><span class="bt"><b style="width:${Math.min(100,x/t*100)}%"></b></span><span class="bv">${x} / ${t}</span></div>`;
+ return b('Course deliveries',v.coh,10)+b('Learners',v.learn,400)+b('Organisations (at 3 learners each)',v.orgs,120)+b('Webinars and masterclasses',v.wn,10)+b('Webinar attendees',v.web,300)+b('Regional events',v.en,6)+b('Event attendees',v.ev,240)}
+
+/* ---------- plan and price ---------- */
+function vPlan(){$('#v-plan').innerHTML=`<div class="card"><div class="eyebrow">Appendix 3 · fixed price, excluding VAT</div><h2>€153,000 for all three tasks, travel included</h2>
+ <div class="tbl" style="max-height:none"><table class="price"><thead><tr><th>Task</th><th>Period</th><th>Price (ex VAT)</th></tr></thead><tbody>
+ <tr><td>A. Industry validation</td><td>Mar to May 2027</td><td>€11,000</td></tr><tr><td>B. Skills development programme</td><td>May 2027 to Aug 2029</td><td>€83,000</td></tr><tr><td>C. Promotion, referral, webinars, events</td><td>Feb 2027 to Aug 2029</td><td>€59,000</td></tr><tr><td><b>Total</b></td><td></td><td><b>€153,000</b></td></tr></tbody></table></div>
+ <p class="small mut">Valid six months from the tender deadline. Venue, catering, advertising, speakers, travel and subsistence are inside the price.</p></div>
+ <div class="card"><h3>First 100 days</h3>${[['February 2027','Kick-off with Skillnet; agree data handling, brand and reporting fields; open the panel invitation; recruit the Ireland-based team.'],['March 2027','Draft outlines for all five courses to the panel; first campaign for approval.'],['April 2027','Panel sessions; changes proposed, accepted or declined and logged.'],['May 2027','Validated curriculum signed off by Skillnet; first webinar; open booking for Course 1.'],['June 2027','Course 1 first delivery; Cork launch event.']].map(p=>`<div class="map" style="grid-template-columns:130px minmax(0,1fr)"><b>${p[0]}</b><span>${p[1]}</span></div>`).join('')}</div>
+ <button class="btn pri" data-go="programme">See the full calendar</button>`}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){go(t.dataset.tab);return}
+ if(t.dataset.go){if(t.dataset.go==='plan2'){$('#s3').scrollIntoView({behavior:'smooth'});return}go(t.dataset.go);return}
+ if(t.dataset.jump){$('#'+t.dataset.jump).scrollIntoView({behavior:'smooth'});return}
+ if(t.dataset.c){S.c=t.dataset.c;vValidate();return}
+ if(t.dataset.h){const h=CHG.find(x=>x.id===t.dataset.h);if(!h.on&&(h.add.match(/[A-Za-zÀ-ÿ]{3,}/g)||[]).length<2){toast('Write the learning outcome first');return}h.on=!h.on;const y=scrollY;vValidate();scrollTo(0,y);return}
+ if(t.id==='myadd'){const sel=$('#mym').value,own=$('#myt').value.trim();const msg=own||(sel!=='Nothing major'?sel:'');S.extra.push({c:S.c,r:+$('#myr').value,m:msg||sel});
+  const real=msg&&(msg.match(/[A-Za-zÀ-ÿ]{3,}/g)||[]).length>=2;
+  if(real)CHG.push({id:'v'+(++S.nv),c:S.c,v:true,by:1,q:'"'+msg+'"',src:'You',add:own?suggest(own):ADDS[sel],on:false});
+  vValidate();toast(real?'Your comment is now a proposed change. Accept it to add it to the course':msg?'Rating and comment saved. Too short to become a change':'Rating added. Average updated');if(real){const b=$(`[data-h="v${S.nv}"]`);b&&b.closest('.fbk').scrollIntoView({behavior:'smooth',block:'center'})}return}
+ if(t.id==='expfb'){csv('panel-feedback-sample.csv',[['Reviewer','Sector','Type','County','C1','C2','C3','C4','C5','Comment'],...PANEL.map((p,i)=>['R'+(i+1),...p,...RATE[i],NOTE[i]]),...S.extra.map((x,i)=>['Visitor '+(i+1),'','','',...['C1','C2','C3','C4','C5'].map(c=>c===x.c?x.r:''),x.m])]);return}
+ if(t.id==='expcl'){csv('curriculum-change-log.csv',[['Course','Proposed change','Raised by','Source','Status','Course version'],...CHG.map(h=>[h.c,h.add,h.v?'Visitor':h.by+' of '+PANEL.length,h.src,h.on?'Accepted':'Open',ver(h.c)])]);return}
+ if(t.id==='resetcoh'){S.coh=COH0.map(x=>({c:x[0],m:x[1],n:x[2]}));vProgramme();return}
+ if(t.id==='expcoh'){csv('delivery-calendar.csv',[['Course','Title','Type','Start','Places'],...S.coh.map(k=>[k.c,CM[k.c].t,CM[k.c].type,ym(k.m),k.n])]);return}
+ if(t.dataset.ch){const [i,j]=t.dataset.ch.split('|').map(Number);S.path=S.path.slice(0,i);S.path[i]=j;const y=scrollY;vLesson();scrollTo(0,y);const f=$$('#v-lesson .fb');f.length&&f[f.length-1].scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ if(t.id==='restart'||t.id==='restart2'){S.path=[];vLesson();$('#s1').scrollIntoView();return}
+ if(t.id==='chk'){S.checked=true;const y=scrollY;vLesson();scrollTo(0,y);return}
+ if(t.id==='chkr'){S.checked=false;S.picks={};const y=scrollY;vLesson();scrollTo(0,y);return}
+ if(t.id==='dlplan'){save('ai-action-plan.txt',planText());return}
+ if(t.id==='dlref'){save('referral-note.txt',refNote());return}
+ if(t.dataset.aud){S.aud=t.dataset.aud;const y=scrollY;vPromote();scrollTo(0,y);return}
+ if(t.id==='exprep'){const rows=[['Month','Course deliveries','Learners','Organisations (at 3 each)','Webinars','Webinar attendees','Events','Event attendees']];for(let i=1;i<=31;i++){const v=upTo(fromMi(i));rows.push([ym(fromMi(i)),v.coh,v.learn,v.orgs,v.wn,v.web,v.en,v.ev])}csv('planned-trajectory.csv',rows);return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.m!=null){S.coh[+t.dataset.m].m=t.value;const y=scrollY;vProgramme();scrollTo(0,y)}
+ else if(t.dataset.n!=null){const k=S.coh[+t.dataset.n],mx=cap(k.c);k.n=Math.max(0,Math.min(mx,Math.round(+t.value||0)));const y=scrollY;vProgramme();scrollTo(0,y)}
+ else if(t.dataset.l!=null){S.picks[+t.dataset.l]=t.checked;if(S.checked){S.checked=false;const y=scrollY;vLesson();scrollTo(0,y)}}
+ else if(t.dataset.r){S.ref[t.dataset.r]=t.value;const y=scrollY;vPromote();scrollTo(0,y)}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='myr')$('#rv').textContent=t.value;
+ else if(t.id==='asof'){S.asof=fromMi(+t.value);$('#asl').textContent=ym(S.asof);$('#rbars').innerHTML=rbars()}
+ else if(t.dataset.w){const h=CHG.find(x=>x.id===t.dataset.w);if(h)h.add=t.value}
+ else if(t.dataset.p){S.plan[t.dataset.p]=t.value;$('#planout').textContent=planText()}});
+
+/* ---------- opening story ---------- */
+const STORY=[
+ 'Kalimba built this for Skillnet Ireland, which, through the ENTIRE 2.0 hub, has to help firms across southern Ireland use digital and AI safely. Meet Siobhán (made up): operations manager at a 34-person firm in north Cork, where staff now use free AI tools on their own.',
+ 'What goes wrong: Cian pastes the customer list, emails and discounts into a chatbot to get quotes done. Nobody has been trained, and a long course is out of reach for a firm this size.',
+ 'What we at Kalimba do first: employers like Siobhán review the draft courses. One worry, "what must never go into a chatbot?", becomes a learning outcome before the course ever runs.',
+ 'Then short, live courses that fit a working week. Siobhán also joins the intensive lab. Cian now drafts one safe template and keeps customer data at home.',
+ 'The payoff: a pilot with a named owner, a referral to the hub for what comes next, and Skillnet sees one more organisation counted towards 120, and its three learners towards 400.'];
+const face=(c)=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="${c}"/><path d="M14 93c3-22 18-31 36-31s33 9 36 31a49 49 0 0 1-72 0z" fill="#e8f3f3"/><path d="M27 46c-3-22 9-32 23-32s27 9 23 33c0 8 4 12 6 15-7 2-12 0-15-4H36c-3 4-8 6-15 4 3-4 7-8 6-16z" fill="#6b3f2a"/><ellipse cx="50" cy="43" rx="17" ry="20" fill="#f2c7a5"/><path d="M32 37c10 0 20-4 26-10 3 6 7 9 11 10-2-13-9-19-19-19s-17 7-18 19z" fill="#6b3f2a"/><circle cx="43" cy="43" r="2.3" fill="#27323a"/><circle cx="58" cy="43" r="2.3" fill="#27323a"/><path d="M44 53q6 4 12 0" stroke="#a5604a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+const person=`<div class="person">${face('#2f7f8d')}<b>Siobhán</b><span>Operations manager · 34 staff · north Cork</span></div>`;
+const chip=(i,c,n,tick,d)=>`<div><div class="av" style="background:${c}">${i}${tick?`<span class="tick" style="animation-delay:${d}s">✓</span>`:''}</div>${n}</div>`;
+const SCENES=[
+ ()=>`<div class="sc">${person}<div class="pane d2"><b>Monday at the firm</b><div class="msg">Office: "I let the chatbot write the supplier emails now."</div><div class="msg">Sales: "It does my quotes."</div><div class="msg">Dispatch: "No idea what we are allowed to put in it."</div></div></div>`,
+ ()=>`<div class="sc">${person}<div class="pane chatw"><div class="hd"><span>Free chatbot · Cian, sales</span><span>no company account</span></div><div class="msg me">Write quotes for these:<div class="rows"><span>M. Walsh · m.walsh@… · 12% off</span><span>A. Keane · a.keane@… · 18% off</span><span>R. Byrne · r.byrne@… · 5% off</span></div></div><div class="leak" aria-hidden="true"><span>M. Walsh · 12%</span><span>A. Keane · 18%</span><span>R. Byrne · 5%</span></div><div class="outside">Outside the company: an unknown service now holds the list</div><div class="alert">Names, emails and discount terms have just left the company.</div></div></div>`,
+ ()=>`<div class="sc">${person}<div class="pane d2"><b>Course 1 · Generative AI at Work</b> <span class="pill">draft v0.1</span><div class="msg">"Show us what must never be typed into a free chatbot."</div><p class="small" style="margin:8px 0 4px"><b>Learning outcomes</b></p><ol class="small olist"><li>Write a clear prompt</li><li>Check a draft for invented facts</li><li>Pick two tasks worth changing</li><li class="ins">NEW: sort what can, and cannot, go into an AI tool</li></ol><div class="okbar">Draft v0.1 becomes v0.2 before anyone is taught</div></div></div>`,
+ ()=>`<div class="sc">${person}<div class="pane d2"><b>Summer and autumn 2027</b><p class="small mut" style="margin:4px 0 10px">Two live half-days per short course</p><div class="team">${chip('S','#7a4fb3','Siobhán',1,.8)}${chip('C','#0e5e6f','Cian',1,1.1)}${chip('A','#b3632a','Aisling',1,1.4)}</div><div class="okbar" style="animation-delay:2s">Cian: "Template first, made-up details. Real figures stay in our spreadsheet."</div></div></div>`,
+ ()=>`<div class="sc">${person}<div class="pane d2"><b>One-page plan: faster quotes</b><div class="small">Owner: Siobhán · baseline 25 min a quote · target 10 min, every quote checked</div><div class="okbar">Referred to the hub: test-before-invest for order entry</div><div class="cnt" style="margin-top:10px"><div><b>1</b>organisation towards 120</div><div><b>3</b>learners towards 400</div></div></div></div>`];
+let nav=null,timer=0;
+function play(i){clearTimeout(timer);$('#stage').innerHTML=SCENES[i]();$('#icap').textContent=STORY[i];nav.at(i);timer=setTimeout(()=>nav&&nav.done(),i===3?2200:1400)}
+function close(){clearTimeout(timer);const box=$('#intro');box.classList.add('off');setTimeout(()=>{box.style.display='none'},400);nav&&nav.destroy();nav=null;go(location.hash.slice(1))}
+function intro(){const box=$('#intro');box.style.display='flex';box.classList.remove('off');$('#inav').innerHTML='';
+ nav=StepNav({mount:$('#inav'),count:STORY.length,go:play,finish:close,skip:close,text:i=>STORY[i],skipButton:true,tap:null,theme:'light',accent:'#0e5e6f',lastLabel:'Open the desk'});play(0)}
+$('#replay').addEventListener('click',()=>{if(!nav)intro()});
+const qs=new URLSearchParams(location.search);
+if(qs.has('nointro')||!window.StepNav){$('#intro').style.display='none';go(location.hash.slice(1))}else{go(location.hash.slice(1));intro()}
+addEventListener('hashchange',()=>go(location.hash.slice(1)));
+window.__demo={S,CHG,SCN,go,totals,upTo};
+})();
+</script>
+</body>
+</html>
