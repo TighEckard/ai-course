@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRASP2030 income options model · Kalimba</title><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<style>:root{--ink:#16231d;--mut:#5a6862;--line:#dde5e0;--bg:#f4f7f5;--acc:#1f7a4d;--c1:#1f7a4d;--c2:#4f9bd9;--c3:#e3a83b;--neg:#c0533b}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}.top b{font-size:17px}.sub{display:block;color:var(--mut);font-size:12.5px}.topr{display:flex;gap:8px;align-items:center}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f0d58a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ghost{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--ink)}.ghost.sm{padding:5px 9px;font-size:12.5px}
+.tabs{display:flex;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mut);font-weight:600;white-space:nowrap}.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+main{padding:14px;max-width:1320px;margin:0 auto}.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;align-items:start}.main{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:sticky;top:52px;max-height:calc(100vh - 64px);overflow:auto;scroll-margin-top:60px}
+.panel h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}.panel h3:first-child{margin-top:0}
+.panel label{display:block;font-size:13.5px;margin:0 0 9px}.panel select{width:100%;margin-top:3px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff}.panel input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:flex!important;gap:7px;align-items:flex-start}.chk input{margin-top:3px;accent-color:var(--acc)}
+.mx{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}.mx.on{border-color:var(--acc);background:#f1f8f4}.mx .h{display:flex;gap:7px;align-items:flex-start}.mx .h input{margin-top:3px;accent-color:var(--acc)}
+.mx .q{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:22px;color:var(--mut);font-size:12.5px}.mx .q input{width:90px;padding:4px;border:1px solid var(--line);border-radius:6px}
+.tab{display:none}.tab.on{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:15.5px}.card h3 small{font-weight:400;color:var(--mut);font-size:12.5px}
+.muted{color:var(--mut)}.sm{font-size:12.5px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:700;line-height:1.15}.kpi .s{font-size:12px;color:var(--mut)}.kpi.hl{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.plain{background:#f1f8f4;border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0 0}
+.bar{display:grid;grid-template-columns:minmax(120px,34%) 1fr 128px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.trk{position:relative;height:18px;background:#eef3f0;border-radius:4px}.trk i{position:absolute;top:0;bottom:0;border-radius:4px}.trk .rg{position:absolute;top:7px;height:4px;background:rgba(0,0,0,.45);border-radius:2px}
+.bar .n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.trk .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:#8a9a92}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:5px 6px}td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+.st{display:inline-block;width:22px;text-align:center;border-radius:5px;font-weight:700;font-size:12px}.st.A{background:#dff3e6;color:#17663a}.st.B{background:#e5eefb;color:#2c5aa0}.st.C{background:#fdebd8;color:#9a4d12}
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;margin:6px 0 12px}.ch div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;position:relative;background:#fbfdfc}.ch div b{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.ch div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:#8a9a92;font-weight:700}.chh{font-weight:700;margin:10px 0 2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.req{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:4px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:10px;border-radius:2px;display:inline-block}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px 14px 28px}.phone-only{display:none}.setl{background:var(--acc);color:#fff;text-decoration:none;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-weight:600;text-align:center}
+.mini{display:none}
+/* intro */
+.intro{position:fixed;inset:0;z-index:50;background:#0f1c16;color:#fff;display:flex;flex-direction:column}.in-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}.brand{font-weight:700}
+.ghost.dk{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.cap{max-width:760px;margin:0 auto 22px;padding:14px 18px;background:rgba(15,28,22,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;width:calc(100% - 24px)}.cap p{margin:0;font-size:18px;text-align:center}.kick{text-align:center;font-size:12px;color:#9fc9b2;margin-bottom:4px;letter-spacing:.05em;text-transform:uppercase}
+.node{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;text-align:center;font-size:14px;transition:all .8s;min-width:120px;background:#1a2b23;z-index:2}.node b{display:block;font-size:19px;color:#ffd27a}.node.dim{opacity:.25}
+.node.pay{border-color:#ffb08a}.node.nat{border-color:#7fe0a8;background:#1d3a2b}
+svg.flows{position:absolute;inset:0;width:100%;height:100%}svg.flows path{fill:none;stroke-linecap:round;transition:stroke-width .8s,opacity .8s}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.panel{position:static;max-height:none}.grid .main{order:-1}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.ch{grid-template-columns:1fr 1fr}.ch div:not(:last-child)::after{display:none}
+ .phone-only{display:block}.sub{display:none}.top{flex-wrap:wrap}main{padding:10px}.cap p{font-size:16px}.bar{grid-template-columns:104px 1fr 96px;font-size:12.5px}
+ body.on-sum .mini{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#16231d;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}footer{padding-bottom:70px}.node{min-width:0;max-width:44%;font-size:12px;padding:6px 8px}.node b{font-size:15px}}
+@media (max-width:520px){.kpi .v{font-size:20px}.badge{font-size:11px}}
+
+.cards{display:none}.evc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;display:grid;gap:3px}.capn{color:var(--neg);font-size:12px}
+.mini.hide{opacity:0;pointer-events:none}.mini{transition:opacity .2s}
+.oc{display:grid;grid-template-columns:minmax(150px,30%) 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13.5px}.oc b{font-size:14px}
+@media (max-width:900px){#evtab table{display:none}.cards{display:block}#evtab.tw{overflow:visible}.oc{grid-template-columns:1fr}}
+
+.stage.tiny .node{font-size:11px;padding:3px 8px;min-width:0}.stage.tiny .node b{font-size:13px}
+:root{--acc:#1d6b47}
+.hdr-sel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.hdr-sel button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hdr-sel .lab{color:var(--mut);font-size:13px;font-weight:600}
+.grid2{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;align-items:start}.panel{top:52px}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.oc{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px}.oc.off{opacity:.62}
+.oc h4{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center}.oc h4 input{accent-color:var(--acc);width:18px;height:18px}
+.oc label,.panel label{display:block;font-size:13.5px;margin:6px 0}.oc input[type=range]{width:100%;accent-color:var(--acc);display:block}
+.oc .res{background:#f1f8f4;border-radius:6px;padding:5px 8px;font-size:13px;margin-top:6px}
+.chip{font-size:12px;border-radius:10px;padding:2px 9px;font-weight:700;white-space:nowrap}.chip.ok{background:#e6f2ec;color:#17603a}.chip.mid{background:#fff4d6;color:#7a5600}.chip.no{background:#fbeee9;color:#8c3b25}
+.yrs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end;height:240px;margin:8px 0 0;position:relative}
+.yr{height:100%;display:flex;justify-content:center;align-items:flex-end;gap:4px}.yr .stk{width:42%;display:flex;flex-direction:column-reverse;justify-content:flex-start}.yr .stk i{display:block;width:100%}.yr .cst{width:22%;background:#b9c4bf;border-radius:3px 3px 0 0}
+.ylab{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center;font-size:12.5px;color:var(--mut);margin-top:4px}.ylab b{display:block;color:var(--ink);font-size:13px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+.rk{border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin:0 0 8px}.rk .h{display:flex;justify-content:space-between;gap:8px;align-items:center}.rk p{margin:4px 0 0;font-size:13.5px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.flow div{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px;background:#fbfdfc}.flow b{display:block;color:var(--acc);margin-bottom:3px}
+.stp{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}.stp b{display:block}
+footer{max-width:1320px;margin:0 auto;padding:6px 16px 24px;font-size:12px;color:var(--mut)}
+.intro{position:fixed;inset:0;z-index:50;background:#0f2a1f;color:#fff;display:flex;flex-direction:column}
+.in-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;font-weight:700}.ghost.dk{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 16px}
+.cap{padding:14px 16px 20px;background:#0a1d15;text-align:center}.cap p{margin:4px auto 0;max-width:760px;font-size:17px;line-height:1.4}.kick{font-size:12px;color:#9fd8bc;font-weight:700}
+.sc1{width:min(780px,100%);display:grid;gap:12px}
+.bx{border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.07);font-size:15px}.bx b{font-size:17px;display:block}.bx.hi{border-color:#7fe0a8;box-shadow:0 0 0 3px rgba(127,224,168,.3)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mtr{display:grid;grid-template-columns:120px 1fr 110px;gap:10px;align-items:center;font-size:14px}.mtr .t{height:22px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden}.mtr .t i{display:block;height:100%;background:#7fe0a8;width:0;transition:width 1s ease}.mtr .t i.cst{background:#c9d3ce}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}.flow{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media (max-width:600px){.row3{grid-template-columns:1fr;gap:8px}.mtr{grid-template-columns:78px 1fr 96px;font-size:13px}.cap p{font-size:16px}.bx{padding:9px 12px}.yrs{gap:5px;height:190px}.ylab{gap:5px;font-size:11px}.ylab b{font-size:11.5px}.badge{white-space:normal;font-size:11px}.top{flex-wrap:wrap;padding:8px 12px}.sub{font-size:11.5px}main{padding:10px}.kpi .v{font-size:20px}}
+@media (max-width:600px){#ytab table{font-size:11px}#ytab th,#ytab td{padding:4px 2px}}
+#navmount .snav{flex-wrap:wrap}
+
+.plot{display:flex;gap:6px}.plot>div:last-child{flex:1;min-width:0}.ax{display:flex;flex-direction:column;justify-content:space-between;height:240px;margin-top:8px;font-size:11px;color:var(--mut);text-align:right;white-space:nowrap}
+.curf{background:repeating-linear-gradient(45deg,#cfd8d3,#cfd8d3 4px,#8fa89b 4px,#8fa89b 7px)!important}.yr.cliff{border-left:2px dashed #c0533b;margin-left:-6px;padding-left:4px}
+.axl{display:flex;justify-content:space-between}.chg{color:#24382e}.oc select{width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff;margin-top:3px}
+.curg{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;margin-left:10px}
+.sc1{font-size:16px}.h2i{font-size:18px;font-weight:700;text-align:center}.big{font-size:30px;font-weight:700;text-align:center;color:#7fe0a8;margin-top:8px}
+.dots39{display:grid;grid-template-columns:repeat(13,1fr);gap:7px;max-width:520px;margin:0 auto;width:100%}.dots39 i{aspect-ratio:1;border-radius:50%;background:#7fe0a8;transition:background .6s,opacity .6s;font-style:normal;color:#06140d;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}.dots39 i.me{background:#ffd27a}.dots39 i.pulse{box-shadow:0 0 0 5px rgba(255,210,122,.45)}.dots39 i.gone{background:#c0533b;opacity:.55}
+.who{display:flex;gap:12px;align-items:center;justify-content:center;font-size:14.5px}.av{width:46px;height:46px;border-radius:50%;background:#ffd27a;color:#06140d;font-weight:800;font-size:21px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.bub{max-width:560px;border-radius:16px;padding:12px 16px;font-size:19px;font-weight:600;opacity:0;transform:translateY(8px);transition:.3s}.bub.on{opacity:1;transform:none}.bub small,.ans small{display:block;font-size:13.5px;font-weight:400;opacity:.8}.bub.q{background:#fff;color:#10261b}.bub.a{background:#ffd27a;color:#10261b;align-self:flex-end;margin-left:auto}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ans span{border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:10px 6px;text-align:center;font-weight:700;transition:.3s}.ans span.on{background:#7fe0a8;color:#06140d;border-color:#7fe0a8}
+.ladder{display:flex;flex-direction:column-reverse;gap:7px}.ladder div{border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:11px 14px;transition:.3s;display:flex;gap:12px;align-items:center}.ladder div.on{background:#7fe0a8;color:#06140d}.ladder em{margin-left:auto;font-weight:800;font-style:normal;text-transform:uppercase;font-size:12px}
+.gap{text-align:center;font-size:17px}.gap b{display:block;font-size:26px}
+.verd{display:grid;gap:8px;text-align:center}.verd>div[id]{opacity:0;transition:.3s;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:12px}.verd>div.on{opacity:1}.verd .chip{font-size:24px;padding:4px 18px;display:inline-block;margin-top:5px}.arr{opacity:0;font-size:24px}.arr.on{opacity:1}
+#v3{opacity:0;transition:.3s;text-align:center}#v3.on{opacity:1}
+@media (max-width:600px){.tabs{flex-wrap:wrap;overflow:visible;position:static;padding:0 4px}.tabs button{padding:10px 8px;font-size:13.5px}input[type=range]{height:36px}.hdr-sel button{min-height:40px}.curg{margin-left:0}.dots39{gap:5px}.dots39 i{font-size:11px}.ax{height:190px;font-size:9.5px}.bub{font-size:17px}.sc1{gap:9px}}
+@media (max-width:600px) and (max-height:700px){.sc1{font-size:14px;gap:6px}.bub{font-size:15px;padding:8px 12px}.cap p{font-size:14px}.ladder div{padding:6px 10px}.av{width:32px;height:32px;font-size:16px}.big{font-size:22px}.dots39{max-width:300px}}
+.stage{overflow:auto}.sc1{margin:auto 0}
+.oc{min-width:0}.opt{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.opt>*{min-width:0}
+@media (max-width:600px) and (max-height:700px){.verd{gap:3px}.verd>div[id]{padding:6px}.verd .chip{font-size:18px;margin-top:2px}.arr{font-size:14px;line-height:1}.h2i{font-size:15px}.verd small{font-size:12px}#v3.bx{padding:5px 8px;font-size:13px}.in-top{padding:6px 10px;font-size:13px}.cap{padding:8px 10px 10px}}
+.sc1{grid-template-columns:minmax(0,1fr)}.verd small{display:block}
+.oc .chip{white-space:normal;display:inline-block}
+.avg{text-align:center;font-size:13px;opacity:.75}
+</style></head><body>
+<div id="intro" class="intro" role="dialog" aria-label="Introduction">
+ <div class="in-top"><span>GRASP2030 income options · for WRAP</span><button id="skip" class="ghost dk">Skip intro</button></div>
+ <div class="stage" id="stage"></div>
+ <div class="cap"><div class="kick" id="kick"></div><p id="captxt"></p><div id="navmount"></div></div>
+</div>
+<header class="top"><div><b>GRASP2030 income options model</b><span class="sub">Built by Kalimba for WRAP's feasibility assessment of commercial income options, with IBCSD as the receiving body</span></div>
+ <div class="topr"><span class="badge">Illustrative figures, not GRASP2030 data</span><button id="replay" class="ghost sm">Replay intro</button></div></header>
+<nav class="tabs" id="tabs" role="tablist">
+ <button data-t="view" aria-selected="true">Five-year view</button><button data-t="opt">Income options</button><button data-t="wtp">Willingness to pay</button><button data-t="rec">Recommendation</button><button data-t="ibc">Receiving the money</button><button data-t="study">The study</button></nav>
+<main>
+<div class="hdr-sel"><span class="lab">Scenario</span><span id="scen"></span><span class="curg"><span class="lab">Currency</span> <button class="ghost sm" id="cur">Show in £</button></span></div>
+<section id="t-view" class="tab on"><div class="kpis" id="kpis"></div>
+ <div class="grid2"><aside class="panel" id="ctl"></aside>
+ <div><div class="card"><h3>Income by source against total cost <small>grey bar is cost</small></h3><div id="chart"></div><p class="plain" id="reading"></p></div>
+ <div class="card"><h3>Year by year</h3><div id="ytab" class="tw"></div><div style="margin-top:8px"><button class="ghost" id="dl">Download the model (CSV)</button></div></div></div></div></section>
+<section id="t-opt" class="tab"><div class="opt" id="opts"></div></section>
+<section id="t-wtp" class="tab"><div class="card"><h3>Signatory fee against willingness to pay <small>move a fee and see who stays</small></h3><div id="tiers" class="opt"></div><p class="plain" id="wtptxt"></p></div>
+ <div class="card"><h3>What the market sounding will put in place of these curves</h3><ul class="sm" id="sound"></ul></div></section>
+<section id="t-rec" class="tab"><div class="card"><h3>Each option on the same test <small>five years, current settings</small></h3><p class="plain" id="headline" style="margin:0 0 8px"></p><p class="sm muted"><b>Rule.</b> <span id="rule"></span></p><div id="rank"></div></div></section>
+<section id="t-ibc" class="tab"><div class="card"><h3>How IBCSD would receive and manage the income <small>proposed controls, to be confirmed with IBCSD finance and a local tax adviser</small></h3><div class="flow" id="flow"></div></div>
+ <div class="card"><h3>Questions to settle for each option</h3><div id="legal"></div></div></section>
+<section id="t-study" class="tab"><div class="card"><h3>What the assessment answers, and where this model holds it</h3><div id="ans"></div></div><div class="card"><h3>Evidence behind each input</h3><div id="ev"></div></div></section>
+</main>
+<footer>Prototype by Kalimba LLC for WRAP procurement PRC885 (Find a Tender 114738-2026). Every fee, count, price, cost and probability is an illustrative placeholder that shows the method. The study replaces them with evidence from IBCSD, WRAP, signatories and desk research. Not a statement about any GRASP2030 signatory.</footer>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>(function(){
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// money is held in Rp million
+let gbp=false;const FX=22000;
+const fm=v=>{const s=v<-0.5?'−':'',a=Math.abs(v);if(gbp){const p=a*1e6/FX;return s+(p>=1e6?'£'+(p/1e6).toFixed(2)+'m':p>=1000?'£'+Math.round(p/1000)+'k':'£'+Math.round(p))}return s+(a>=1000?'Rp '+(a/1000).toFixed(2)+'bn':'Rp '+Math.round(a)+'m')};
+const pct=x=>Math.round(x*100)+'%';
+const SCEN={cautious:{n:'Cautious',wtp:0.7,dem:0.6,grant:0.25,grow:2},central:{n:'Central',wtp:1,dem:1,grant:0.4,grow:4},ambitious:{n:'Ambitious',wtp:1.2,dem:1.3,grant:0.55,grow:7}};
+const st={sc:'central',wtp:1,dem:1,grant:0.4,grow:4,infl:4,core:1160,oh:20,ramp:2,cliff:0,floor:25,
+ evid:{fee:1,spon:0,train:1,meas:0,grant:1,epr:0},
+ on:{fee:true,spon:true,train:true,meas:true,grant:true,epr:false},
+ fee:[60,25,6,4],spon:{head:250,ev:60,nev:3},train:{seats:100,price:3},meas:{n:10,price:50},gr:{ask:1200},epr:{n:3,price:80}};
+const TIER=[{n:'Core: large companies',d:'food businesses, largest by turnover',base:8,mid:80,sp:20,max:150,step:5},{n:'Core: medium companies',d:'national brands, hotel and retail groups',base:10,mid:35,sp:10,max:70,step:1},{n:'Core: small firms and start-ups',d:'smaller food businesses',base:10,mid:10,sp:4,max:30,step:1},{n:'Associate signatories',d:'organisations that support the mission',base:11,mid:8,sp:3,max:25,step:1}];
+const NSIG=TIER.reduce((t,x)=>t+x.base,0);
+// one decimal, rounded up, so a figure shown as within a limit really is within it
+const d1=x=>(Math.ceil(x*10-1e-7)/10).toFixed(1);
+// round to the unit shown, so cards add up to the total
+const ru=v=>gbp?Math.round(v*1e6/FX/1000)*1000*FX/1e6:Math.round(v);
+const EVID=['None yet','Published practice only','Firm: priced answers in writing'];
+// opt: setup Rp m, fte, direct cost share, evidence rating (before the study)
+const OPTS=[
+ {k:'fee',n:'Signatory fees',c:'#1d6b47',setup:60,fte:0.3,sal:220,dc:0.05,risk:'Signatories who joined free may leave'},
+ {k:'spon',n:'Sponsorship',c:'#4f9bd9',setup:40,fte:0.4,sal:220,dc:0.25,risk:'Income swings year to year; sponsor independence rules needed'},
+ {k:'train',n:'Paid training',c:'#e3a83b',setup:90,fte:0.5,sal:220,dc:0.45,risk:'Seats unsold if free training is offered elsewhere'},
+ {k:'meas',n:'Measurement and reporting support',c:'#b06ab3',setup:150,fte:0.8,sal:280,dc:0.4,risk:'Needs skilled staff; secretariat must not audit its own advice'},
+ {k:'grant',n:'Grants',c:'#7a8f86',setup:30,fte:0.3,sal:220,dc:0,risk:'Time limited and restricted to funded work'},
+ {k:'epr',n:'EPR-linked services',c:'#c0533b',setup:200,fte:0.8,sal:280,dc:0.65,risk:'Outside the pact\'s purpose; may compete with packaging bodies'}];
+const accept=(i,fee)=>{if(fee<=0)return 1;const t=TIER[i],m=t.mid*st.wtp,s=t.sp*st.wtp;return (1/(1+Math.exp((fee-m)/s)))/(1/(1+Math.exp(-m/s)))};
+// share of today's signatories who would leave at the current fees
+const leaveN=()=>TIER.reduce((t,x,i)=>t+x.base*(1-accept(i,st.fee[i])),0),leaveShare=()=>leaveN()/NSIG;
+const RAMP=y=>st.ramp<=1?1:Math.min(1,(y+1)/(st.ramp+1));
+function paying(i,y){const a=accept(i,st.fee[i]);return TIER[i].base*a+st.grow*y*TIER[i].base/NSIG*a*a}
+function gross(k,y){const r=RAMP(y),p=Math.pow(1+st.infl/100,y);
+ if(k==='fee')return TIER.reduce((t,_,i)=>t+paying(i,y)*st.fee[i],0)*r*p;
+ if(k==='spon')return (st.spon.head+st.spon.ev*st.spon.nev)*st.dem*r*p;
+ if(k==='train')return st.train.seats*st.dem*st.train.price*r*p*(st.train.price>0?Math.min(1.2,Math.exp(-(st.train.price-3)/4)):1);
+ if(k==='meas')return st.meas.n*st.dem*st.meas.price*r*p*Math.min(1.2,Math.exp(-(st.meas.price-50)/60));
+ if(k==='grant')return st.gr.ask*st.grant*r*p;
+ if(k==='epr')return st.epr.n*st.dem*st.epr.price*r*p*Math.min(1.2,Math.exp(-(st.epr.price-80)/100));}
+function line(o,y,k){k=k===undefined?1:k;const keep={wtp:st.wtp,dem:st.dem,grant:st.grant};
+ if(o.k==='fee')st.wtp*=k;else if(o.k==='grant')st.grant=Math.min(1,st.grant*k);else st.dem*=k;
+ const inc=k===0?0:gross(o.k,y),p=Math.pow(1+st.infl/100,y);Object.assign(st,keep);
+ const direct=o.k==='grant'?inc*(1-st.oh/100):inc*o.dc,staff=o.fte*o.sal*p,setup=y===0?o.setup:0;return {inc,direct,staff,setup,net:inc-direct-staff-setup}}
+function model(){return [0,1,2,3,4].map(y=>{const core=st.core*Math.pow(1+st.infl/100,y),by={};let inc=0,cost=core;OPTS.forEach(o=>{if(!st.on[o.k])return;const l=line(o,y);by[o.k]=l;inc+=l.inc;cost+=l.direct+l.staff+l.setup});
+ const cur=y<st.cliff?Math.min(core,Math.max(0,cost-inc)):0;return {y,core,by,inc,cur,cost,net:inc-cost,after:inc+cur-cost}})}
+function money(o,k){let cum=0,inc=0,back=0;for(let y=0;y<5;y++){const l=line(o,y,k);cum+=l.net;inc+=l.inc;if(!back&&cum>=0&&l.net>=0)back=y+1;if(cum<0)back=0}return {cum,inc,back}}
+// The decision rule. The proposal quotes it word for word.
+const ruleText=()=>`Do not pursue: the option costs more than it earns over five years or, for fees, more than ${2*st.floor}% of today's signatories would leave. Pursue: it earns more than it costs, repays set-up by year 3, rests on firm evidence (priced answers in writing) and, for fees, no more than ${st.floor}% of today's signatories would leave. Test first: everything else.`;
+function appraise(o){const m=money(o),L=o.k==='fee'?leaveShare()*100:0,firm=st.evid[o.k]===2;
+ const v=(m.cum<=0||L>2*st.floor)?'no':(m.back&&m.back<=3&&firm&&L<=st.floor?'yes':'test');return {o,...m,v,leave:L,firm}}
+const LEVER={fee:'willingness to pay',spon:'sponsor demand',train:'training demand',meas:'demand for support',grant:'the grant success rate',epr:'client demand'};
+// the option with its lever scaled by k
+function probe(o,k){const m=money(o,k);let L=0;if(o.k==='fee'){const w=st.wtp;st.wtp=w*k;L=leaveShare()*100;st.wtp=w}return {...m,L}}
+// the same with every fee scaled by f
+function atFees(f,fn){const keep=st.fee;st.fee=keep.map(x=>x*f);const v=fn();st.fee=keep;return v}
+const okMoney=m=>m.cum>0,okPay=m=>m.back&&m.back<=3;
+function change(a){const o=a.o;
+ if(a.v==='yes'){for(let d=1;d<=100;d++){const m=probe(o,1-d/100),why=!okMoney(m)?'it would cost more than it earns':!okPay(m)?'set-up would not be repaid by year 3':m.L>st.floor?`more than ${st.floor}% of signatories would leave`:'';
+   if(why)return `It stops being Pursue if ${LEVER[o.k]} is about ${d}% lower, because ${why}; or if the written answers do not hold up.`}return 'It stops being Pursue if the written answers do not hold up.'}
+ const no=a.v==='no',limit=no?2*st.floor:st.floor,head=no?'To move off Do not pursue: ':'To become Pursue: ',w=[];
+ const good=m=>no?okMoney(m):okMoney(m)&&okPay(m),aim=no?'it earns more than it costs':(okMoney(a)?'set-up is repaid by year 3':'it earns more than it costs and repays set-up by year 3');
+ if(o.k==='fee'){
+  if(st.fee.every(f=>f===0))return head+'set a fee above zero; no fee is being charged.';
+  if(a.leave>limit){for(let c=1;c<=100;c++){const t=atFees(1-c/100,()=>({...money(o),L:leaveShare()*100}));if(t.L<=limit){w.push(`fees about ${c}% lower, so that no more than ${limit}% of signatories leave${good(t)?'':', and a cheaper way to run it'}`);break}}}
+  else if(!good(a)){let found=false;for(let c=1;c<=400&&!found;c++){const t=atFees(1+c/100,()=>({...money(o),L:leaveShare()*100}));if(t.L>limit)break;if(good(t)){w.push(`fees about ${c}% higher, so that ${aim}`);found=true}}if(!found)w.push('higher willingness to pay or a much cheaper way to run it')}
+ } else if(!good(a)){let n=null;for(let c=1;c<=300;c++){if(good(money(o,1+c/100))){n=c;break}}
+  if(n===null||(o.k==='grant'&&st.grant*(1+n/100)>1))w.push('a much cheaper way to run it');
+  else if(o.k==='grant')w.push(st.grant===0?'a grant success rate above zero':`a grant success rate of about ${Math.ceil(st.grant*(100+n)-1e-9)}% (now ${Math.round(st.grant*100)}%), so that ${aim}`);
+  else if(st.dem===0)w.push('some demand; it is set to zero');
+  else w.push(`${LEVER[o.k]} about ${n}% higher, so that ${aim}`)}
+ if(!no&&!a.firm)w.push('priced answers in writing from signatories or funders (firm evidence)');
+ return head+w.join('; and ')+'.'}
+function summary(M){const cum=M.reduce((t,r)=>t+r.net,0);let need=0,run=0;M.forEach(r=>{run+=r.after;need=Math.max(need,-run)});
+ const y5=M[4];const earned=Object.entries(y5.by).filter(([k])=>k!=='grant').reduce((t,[k,l])=>t+l.inc-l.direct-l.staff,0);
+ let be=0;for(let i=0;i<5;i++)if(M.slice(i).every(r=>r.inc-(r.cost)>=0)){be=i+1;break}
+ return {cum,need,be,cover:Math.max(0,earned/y5.core),earned}}
+function kpi(l,v,s,hl){return `<div class="kpi${hl?' hl':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`}
+function renderView(){const M=model(),S=summary(M),y5=M[4];
+ $('#kpis').innerHTML=kpi('Core cost paid by earned income, year 5',pct(S.cover),'fees, sponsors and services after their own costs; grants excluded',true)+kpi('Year 5 surplus or gap',fm(y5.net),(y5.net>=0?'option income exceeds cost':'option income short of cost')+(y5.cur>0?'; assumed outside support fills '+fm(y5.cur):''))+kpi('Bridge funding needed',fm(S.need),S.need>0?st.cliff>0?'deepest cumulative shortfall after assumed outside support':'deepest cumulative shortfall in five years':'no shortfall in any year')+kpi('Covers its costs from',S.be?'Year '+S.be:'Not in 5 years',S.be?'and in every year after':'at these settings');
+ const max=Math.max(...M.map(r=>Math.max(r.inc+r.cur,r.cost)),1);
+ $('#chart').innerHTML=`<div class="plot"><div class="ax"><span>${fm(max)}</span><span>${fm(max/2)}</span><span>0</span></div><div><div class="yrs">${M.map(r=>`<div class="yr${st.cliff>0&&r.y===st.cliff?' cliff':''}" title="Year ${r.y+1}: income ${fm(r.inc)}, cost ${fm(r.cost)}"><div class="stk" style="height:100%">${OPTS.filter(o=>st.on[o.k]).map(o=>`<i style="height:${r.by[o.k].inc/max*100}%;background:${o.c}"></i>`).join('')}${r.cur>0?`<i class="curf" style="height:${r.cur/max*100}%"></i>`:''}</div><div class="cst" style="height:${r.cost/max*100}%"></div></div>`).join('')}</div>
+ <div class="ylab">${M.map(r=>`<span>Year ${r.y+1}<b>${fm(r.net)}</b></span>`).join('')}</div></div></div><div class="leg">${OPTS.filter(o=>st.on[o.k]).map(o=>`<span><i style="background:${o.c}"></i>${o.n}</span>`).join('')}${st.cliff>0?'<span><i class="curf"></i>What-if: outside support for core cost</span>':''}<span><i style="background:#b9c4bf"></i>Total cost</span></div>${st.cliff>0&&st.cliff<5?`<p class="muted sm">Dashed line: in this what-if, outside support ends after year ${st.cliff}. No published source says any funding pays the secretariat; the study confirms the position.</p>`:''}`;
+ const on=OPTS.filter(o=>st.on[o.k]);
+ let txt;if(!on.length)txt=`With no income option switched on, the secretariat's core cost of ${fm(st.core)} a year has nothing to pay it.`;else{const top=on.slice().sort((a,b)=>(y5.by[b.k].inc-y5.by[b.k].direct-y5.by[b.k].staff)-(y5.by[a.k].inc-y5.by[a.k].direct-y5.by[a.k].staff))[0],t=y5.by[top.k],tn=t.inc-t.direct-t.staff;
+  txt=(tn>0?`The largest contributor in year 5 is ${top.n.toLowerCase().replace('epr','EPR')}: ${fm(tn)} after its own costs. `:'No option switched on covers its own costs in year 5. ')+(y5.net>=0?`The mix pays its way in year 5${S.need>0?`, but needs ${fm(S.need)} of bridge funding first`:''}.`:`The mix is still ${fm(-y5.net)} short in year 5, so it cannot stand on these sources alone.`)}
+ $('#reading').textContent=txt;
+ $('#ytab').innerHTML='<table><tr><th></th>'+M.map(r=>`<th class="n">Y${r.y+1}</th>`).join('')+'</tr>'+[['Income from options',r=>r.inc],['What-if outside support',r=>r.cur],['Core secretariat',r=>r.core],['Cost of earning it',r=>r.cost-r.core],['Gap or surplus from options alone',r=>r.net]].map(([l,f])=>`<tr><td>${l}</td>${M.map(r=>`<td class="n">${fm(f(r)).replace('Rp ','').replace(/(\d+\.\d\d)bn/,(m,n)=>innerWidth<600?(+n).toFixed(1)+'bn':m)}</td>`).join('')}</tr>`).join('')+'</table>'+(gbp?'':'<p class="muted sm">Rupiah; m = million, bn = billion.</p>')+'<p class="muted sm">How it works: gaps and surpluses are shown from option income alone. A what-if slider lets outside support fill the gap for a number of years; it is off unless you set it. New signatories join more slowly as fees rise. Set-up cost falls in year 1, posts are paid from year 1, income builds up over the uptake period, prices and costs rise with inflation, and demand for training, support and EPR services falls as their price rises. Exchange rate used for £: Rp '+FX.toLocaleString('en-GB')+' (illustrative).</p>'}
+function slider(l,path,min,max,step,fmt){const v=get(path);return `<label>${l}: <b data-o="${path}">${fmt(v)}</b><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-p="${path}" aria-label="${l}"></label>`}
+const get=p=>p.split('.').reduce((o,k)=>o[k],st);const set=(p,v)=>{const a=p.split('.'),l=a.pop();a.reduce((o,k)=>o[k],st)[l]=v};
+const FMT={wtp:v=>pct(v)+' of central',dem:v=>pct(v)+' of central',grant:v=>pct(v),grow:v=>v+' a year',core:v=>fm(v)+' a year',infl:v=>v+'%',oh:v=>v+'%',cliff:v=>v+(v===1?' year':' years'),floor:v=>v+'%',ramp:v=>v+' years','spon.head':v=>fm(v),'spon.ev':v=>fm(v),'spon.nev':v=>String(v),'train.seats':v=>String(v),'train.price':v=>fm(v).replace(/^£0k/,'£'+Math.round(v*1e6/FX)),'meas.n':v=>String(v),'meas.price':v=>fm(v),'gr.ask':v=>fm(v),'epr.n':v=>String(v),'epr.price':v=>fm(v),'fee.0':v=>fm(v),'fee.3':v=>fm(v),'fee.1':v=>fm(v),'fee.2':v=>gbp?'£'+Math.round(v*1e6/FX):fm(v)};
+FMT['train.price']=v=>gbp?'£'+Math.round(v*1e6/FX):fm(v);
+const S_=(l,p,a,b,c)=>slider(l,p,a,b,c,FMT[p]);
+function renderCtl(){const op=$('#adj')?$('#adj').open:innerWidth>900;$('#ctl').innerHTML='<details id="adj" '+(op?'open':'')+'><summary><b>Adjust the assumptions</b></summary>'+S_('Willingness to pay fees','wtp',0.5,1.5,0.05)+S_('Demand for sponsorship and services','dem',0,1.6,0.05)+S_('Grant success rate','grant',0,0.8,0.05)+S_('New signatories','grow',0,10,1)+S_('Core secretariat cost','core',700,2000,20)+S_('Grant share kept for core overhead','oh',0,30,1)+S_('Years to reach full uptake','ramp',1,4,1)+S_('Cost and price inflation','infl',0,8,1)+S_('What-if: years of outside support for core cost','cliff',0,5,1)+S_('Most signatories you will lose to fees','floor',5,45,5)+'</details>'}
+const RES=o=>{const a=appraise(o),l=line(o,4);return `Year 5: brings in <b>${fm(l.inc)}</b>, costs ${fm(l.direct+l.staff)} to run. Set-up ${fm(o.setup)}, ${o.fte} posts.`};
+const CTL={fee:()=>'<p class="sm muted" style="margin:4px 0">Fee levels are set on the Willingness to pay tab.</p>',spon:()=>S_('Headline sponsor, per year','spon.head',0,600,10)+S_('Event sponsor package','spon.ev',0,200,5)+S_('Event packages sold','spon.nev',0,8,1),train:()=>S_('Training seats a year','train.seats',0,300,10)+S_('Price per seat','train.price',0.5,10,0.5),meas:()=>S_('Companies buying support','meas.n',0,25,1)+S_('Price per company','meas.price',10,120,5),grant:()=>S_('Grant applications a year, value','gr.ask',0,3000,50),epr:()=>S_('Clients a year','epr.n',0,10,1)+S_('Price per client','epr.price',20,200,5)};
+function renderOpts(){$('#opts').innerHTML=OPTS.map(o=>`<div class="oc${st.on[o.k]?'':' off'}" data-k="${o.k}"><h4><input type="checkbox" data-on="${o.k}" ${st.on[o.k]?'checked':''} aria-label="Include ${esc(o.n)}"><span>${esc(o.n)}</span></h4>${st.on[o.k]?'':'<div class="chip mid">Switched off: not in the five-year view or the recommendation</div>'}${CTL[o.k]()}<div class="res" data-res="${o.k}">${RES(o)}</div><label class="sm"><b>Evidence behind it</b><select data-ev="${o.k}">${EVID.map((e,i)=>`<option value="${i}"${st.evid[o.k]===i?' selected':''}>${e}</option>`).join('')}</select></label><div class="sm muted" style="margin-top:6px"><b>Main risk:</b> ${esc(o.risk)}</div></div>`).join('')}
+const tierInc=i=>TIER[i].base*accept(i,st.fee[i])*st.fee[i];
+const tierRes=i=>{const a=accept(i,st.fee[i]),b=TIER[i].base;return `${(a*100).toFixed(1)}% would stay: <b>about ${Math.round(b*a)} of the illustrative ${b}</b>, raising <b>${fm(ru(tierInc(i)))}</b> a year at full uptake`};
+function curve(i){const t=TIER[i],W=260,H=90,pts=[];let mx=0;for(let k=0;k<=40;k++){const f=t.max*k/40,r=f*accept(i,f)*t.base;pts.push([f,r,accept(i,f)]);mx=Math.max(mx,r)}
+ const P=(f,v)=>`${(f/t.max*W).toFixed(1)},${(H-v*(H-6)).toFixed(1)}`,x=st.fee[i]/t.max*W;
+ return `<div class="sm muted axl"><span>100% stay</span><span>peak income ${fm(mx)}</span></div><svg viewBox="0 0 ${W} ${H+2}" width="100%" role="img" aria-label="Share who stay and income, by fee"><polyline fill="none" stroke="#4f9bd9" stroke-width="2.5" points="${pts.map(p=>P(p[0],p[2])).join(' ')}"/><polyline fill="none" stroke="#1d6b47" stroke-width="2.5" points="${pts.map(p=>P(p[0],p[1]/mx)).join(' ')}"/><line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="#23302a" stroke-dasharray="4 3"/><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#8a9a92"/></svg><div class="sm muted axl"><span>Fee ${fm(0)}</span><span>${fm(t.max/2)}</span><span>${fm(t.max)}</span></div>`}
+const best=i=>{const t=TIER[i];let b=0,f=0;for(let x=t.step;x<=t.max;x+=t.step){const r=x*accept(i,x);if(r>b){b=r;f=x}}return f};
+function renderTiers(){$('#tiers').innerHTML=TIER.map((t,i)=>`<div class="oc"><h4>${t.n}</h4><div class="sm muted">Illustrative ${t.base}: ${t.d}</div>${S_('Annual fee','fee.'+i,0,t.max,t.step)}<div data-curve="${i}">${curve(i)}</div><div class="leg"><span><i style="background:#4f9bd9"></i>share who stay</span><span><i style="background:#1d6b47"></i>fee income</span></div><div class="res" data-tier="${i}">${tierRes(i)}</div></div>`).join('');wtpText()}
+function wtpText(){const inc=TIER.reduce((s,t,i)=>s+ru(tierInc(i)),0),n=leaveN();
+ $('#wtptxt').textContent=`At these fees about ${Math.round(n)} of the ${NSIG} signatories would leave (${d1(leaveShare()*100)}%; your limit is ${st.floor}%), and the rest pay ${fm(inc)} a year. GRASP2030 reported 39 members in August 2025; the split into types and sizes here is illustrative.`}
+function renderRec(){const L={yes:['Pursue','ok'],test:['Test first','mid'],no:['Do not pursue','no']},A=OPTS.filter(o=>st.on[o.k]).map(appraise).sort((a,b)=>b.cum-a.cum),off=OPTS.filter(o=>!st.on[o.k]);
+ $('#rule').textContent=ruleText();
+ const g=v=>A.filter(a=>a.v===v).map(a=>a.o.n.toLowerCase().replace('epr','EPR')),J=x=>x.length?(x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0]):'nothing';
+ $('#headline').textContent=A.length?'At these settings: '+[['yes','pursue'],['test','test first'],['no','do not pursue']].filter(([v])=>g(v).length).map(([v,w])=>w+' '+J(g(v))).join('; ')+(g('yes').length?'':'; nothing yet meets every test for Pursue')+'.':'Every option is switched off, so there is nothing to recommend.';
+ $('#rank').innerHTML=A.map(a=>`<div class="rk"><div class="h"><b>${esc(a.o.n)}</b><span class="chip ${L[a.v][1]}">${L[a.v][0]}</span></div><p>Five-year income ${fm(a.inc)}; after set-up and running costs ${a.cum>=0?'it adds '+fm(a.cum):'it loses '+fm(-a.cum)}. ${a.cum>0?(a.back?'Set-up repaid by year '+a.back+'. ':'Set-up not repaid within five years. '):''}${a.o.k==='grant'?'Only the overhead share of a grant pays core cost. ':''}${a.o.k==='fee'?'About '+Math.round(leaveN())+' of '+NSIG+' signatories ('+d1(a.leave)+'%) would leave. ':''}Evidence: ${EVID[st.evid[a.o.k]].toLowerCase()}.</p><p class="chg"><b>What would change this:</b> ${esc(change(a))}</p></div>`).join('')+(off.length?`<p class="muted sm">Switched off and left out: ${esc(off.map(o=>o.n).join(', '))}.</p>`:'')}
+function renderStatic(){
+ $('#flow').innerHTML=[['1. Agree','Fee schedule, sponsorship terms and service price list approved by IBCSD and the pact\'s steering group. Independence rule: no payer influences reported results.'],['2. Invoice','IBCSD invoices in rupiah under its own legal name. Tax treatment (VAT, withholding) confirmed for each income type before the first invoice.'],['3. Hold','Separate GRASP2030 cost centre. Grants held as restricted funds; fees, sponsorship and service income as designated pact funds.'],['4. Report','Quarterly statement to the steering group: income by source, cost by option, reserve position against a target of months of core cost.']].map(f=>`<div><b>${f[0]}</b>${esc(f[1])}</div>`).join('');
+ $('#legal').innerHTML=[['Signatory fees','Can IBCSD charge a fee under the current signatory agreement, or must it be amended? What happens to a signatory that does not pay?'],['Sponsorship','Is it a gift, a taxable service or an advertising sale? Which sponsors are excluded?'],['Paid training and support','May IBCSD sell services under its legal form, and at what margin? Who carries liability for advice?'],['Grants','Which funders accept IBCSD directly, what overhead do they allow, and what audit do they require?'],['EPR-linked services','Does any packaging producer responsibility duty touch the pact\'s scope, and is there a conflict with existing packaging bodies?']].map(r=>`<div class="stp"><b>${r[0]}</b>${esc(r[1])}</div>`).join('');
+ $('#sound').innerHTML=['Interviews with signatories of every size, and with companies that have not joined, in Bahasa Indonesia or English.','A short priced-choice survey: at each fee level, would you pay, pay for less, or leave?','Sponsor and funder conversations on package, price and conditions.','Fee structures published by other pacts, adjusted for Indonesian company size and purchasing power, not copied.'].map(x=>`<li>${x}</li>`).join('');
+ $('#ans').innerHTML=[['Is there demand and willingness to pay?','Willingness to pay tab'],['What income could each option bring, against set-up and ongoing cost?','Five-year view and Income options tabs'],['What staff and operations does each option need?','Posts and set-up cost on each option card'],['Which options should GRASP2030 pursue?','Recommendation tab'],['How could IBCSD receive and manage the income?','Receiving the money tab']].map(r=>`<div class="stp"><b>${r[0]}</b><span class="muted">${r[1]}</span></div>`).join('');
+ $('#ev').innerHTML=[['Signatory counts and size bands','IBCSD signatory records'],['Fee acceptance curves','Interviews and priced-choice survey'],['Signatory numbers','39 members reported by GRASP2030, August 2025; split by type and size illustrative'],['Whether any secretariat cost depends on current funding','WRAP and IBCSD at inception'],['Service demand and prices','Survey, interviews, comparable Indonesian training and advisory prices'],['Sponsorship packages','Sponsor conversations'],['Grant value and success rate','Funder mapping and IBCSD application history'],['Core and running costs','IBCSD budget and staffing'],['Benchmarks','Published material from other food waste and plastics pacts, plus calls with their secretariats where they agree']].map(r=>`<div class="stp"><b>${r[0]}</b><span class="muted">${r[1]}</span></div>`).join('')}
+function renderScen(){const cur=Object.keys(SCEN).find(k=>['wtp','dem','grant','grow'].every(f=>Math.abs(SCEN[k][f]-st[f])<1e-9));
+ $('#scen').innerHTML=Object.entries(SCEN).map(([k,s])=>`<button class="ghost sm${cur===k?' on':''}" data-sc="${k}" aria-pressed="${cur===k}">${s.n}</button>`).join(' ')+(cur?'':' <span class="chip mid">Custom</span>');
+ $$('[data-sc]').forEach(b=>b.onclick=()=>{const s=SCEN[b.dataset.sc];['wtp','dem','grant','grow'].forEach(f=>st[f]=s[f]);render()})}
+function render(){renderScen();renderCtl();renderView();renderOpts();renderTiers();renderRec()}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.p){set(t.dataset.p,+t.value);$$(`[data-o="${t.dataset.p}"]`).forEach(x=>x.textContent=FMT[t.dataset.p](+t.value));renderScen();renderView();renderRec();
+ OPTS.forEach(o=>{const d=$(`[data-res="${o.k}"]`);if(d)d.innerHTML=RES(o)});TIER.forEach((_,i)=>{$(`[data-curve="${i}"]`).innerHTML=curve(i);$(`[data-tier="${i}"]`).innerHTML=tierRes(i)});wtpText()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.on;if(k){st.on[k]=e.target.checked;renderOpts();renderView();renderRec()}const v=e.target.dataset.ev;if(v){st.evid[v]=+e.target.value;renderRec()}});
+$('#cur').onclick=()=>{gbp=!gbp;$('#cur').textContent=gbp?'Show in rupiah':'Show in £';render()};
+$('#dl').onclick=()=>{const M=model(),q=v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},c=v=>Math.round(gbp?v*1e6/FX:v),unit=gbp?'pounds sterling at Rp '+FX+' to £1':'Rp million';
+ const L=[['GRASP2030 income options model. Illustrative figures, not GRASP2030 data. Money in '+unit+'.'],[],['Line','Year 1','Year 2','Year 3','Year 4','Year 5']];
+ OPTS.filter(o=>st.on[o.k]).forEach(o=>{[['income','inc'],['direct cost','direct'],['staff cost','staff'],['set-up cost','setup']].forEach(([n,f])=>L.push([o.n+': '+n,...M.map(r=>c(r.by[o.k][f]))]))});
+ [['Core secretariat cost','core'],['What-if outside support','cur'],['Total income from options','inc'],['Total cost','cost'],['Gap or surplus from options alone','net']].forEach(([n,f])=>L.push([n,...M.map(r=>c(r[f]))]));
+ L.push([],['Inputs'],['Willingness to pay (share of central)',st.wtp],['Demand (share of central)',st.dem],['Grant success rate',st.grant],['New signatories a year',st.grow],['Overhead share of grants %',st.oh],['Inflation %',st.infl],['Years to full uptake',st.ramp],['Core secretariat cost',c(st.core)],['What-if years of outside support',st.cliff],['Signatory loss limit %',st.floor],['Headline sponsor',c(st.spon.head)],['Event package',c(st.spon.ev)],['Event packages sold',st.spon.nev],['Training seats',st.train.seats],['Price per seat',c(st.train.price)],['Support clients',st.meas.n],['Price per support client',c(st.meas.price)],['Grant applications a year',c(st.gr.ask)],['EPR clients',st.epr.n],['Price per EPR client',c(st.epr.price)]);
+ L.push([],['Signatory group','Number','Fee','Mid willingness to pay (central)','Spread']);TIER.forEach((t,i)=>L.push([t.n,t.base,c(st.fee[i]),c(t.mid),c(t.sp)]));
+ L.push([],['Option','Included','Set-up','Posts','Cost per post a year','Direct cost share of income','Evidence','Verdict']);OPTS.forEach(o=>L.push([o.n,st.on[o.k]?'yes':'no',c(o.setup),o.fte,c(o.sal),o.k==='grant'?1-st.oh/100:o.dc,EVID[st.evid[o.k]],st.on[o.k]?{yes:'Pursue',test:'Test first',no:'Do not pursue'}[appraise(o).v]:'switched off']));
+ L.push([],['Formulas'],['Uptake in year n = min(1, n / (years to full uptake + 1)); 1 if years to full uptake is 1'],['Price index in year n = (1 + inflation) ^ (n - 1)'],['Share who stay at fee f = logistic((m - f) / s) / logistic(m / s), m = mid willingness to pay x willingness setting, s = spread x willingness setting'],['Paying signatories per group = number x share who stay + new signatories a year x (n - 1) x number / total x share who stay squared'],['Fee income = sum of paying x fee x uptake x price index'],['Sponsorship = (headline + package x packages) x demand x uptake x index'],['Training = seats x demand x price x uptake x index x min(1.2, exp(-(price - 3) / 4)), price in Rp million'],['Support = clients x demand x price x uptake x index x min(1.2, exp(-(price - 50) / 60))'],['EPR = clients x demand x price x uptake x index x min(1.2, exp(-(price - 80) / 100))'],['Grants = applications x success rate x uptake x index'],['Staff cost = posts x cost per post x price index; set-up in year 1; outside support (what-if) = min(core, gap) for the years set'],['Decision rule: '+ruleText()]);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='grasp2030-income-options.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+function tab(t){$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));scrollTo({top:0})}
+$$('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+// ---------- intro: follow one illustrative signatory from fee question to verdict ----------
+const CAPS=['GRASP2030 is Indonesia\'s food loss and waste pact, run by IBCSD. It reported 39 members in 2025. The question: how the secretariat is paid for in the years ahead. Meet one illustrative member: Company A.',
+'So we ask. In Bahasa Indonesia: would you pay Rp 45 million a year? Pay, pay less, or leave? Company A says: pay less, Rp 25 million.',
+'We grade how firm that is. A kind word counts for little. A written, non-binding figure counts as firm.',
+'Every answer goes into one model. With all fees set high, too many members leave. With all fees lower, most stay.',
+'Then one decision rule. Before the answers: test first. With firm answers and most members staying: pursue. Figures are illustrative.'];
+const HI=[100,45,11,7],LO=[60,25,6,4];
+let nav=null,timer=[];
+const later=(f,ms)=>timer.push(setTimeout(f,ms));
+function at(fee,ev,f){const k=st.fee,e=st.evid.fee;st.fee=fee;st.evid.fee=ev;const x=f();st.fee=k;st.evid.fee=e;return x}
+const V={yes:['Pursue','ok'],test:['Test first','mid'],no:['Do not pursue','no']};
+const dots=(n,fee)=>{const out=fee?at(fee,1,leaveN):0,left=Math.round(out);return `<div class="dots39">${Array.from({length:NSIG},(_,i)=>`<i class="${i===0?'me':''}${left&&i>=NSIG-left?' gone':''}">${i===0?'A':''}</i>`).join('')}</div>${n?`<div class="big">about ${NSIG-left} of ${NSIG} stay</div>`:''}`};
+const who='<div class="who"><span class="av">A</span><span><b>Company A</b> (illustrative)<br>medium-size food business, Core signatory</span></div>';
+function scene(i){let h='';
+ if(i===0)h=`<div class="h2i">GRASP2030 members</div>${dots()}${who}<div class="bx">Who pays for the secretariat over the next five years?</div>`;
+ if(i===1)h=`${who}<div class="bub q">Apakah perusahaan Anda bersedia membayar Rp 45 juta per tahun?<small>Would your company pay Rp 45 million a year?</small></div><div class="ans"><span>Bayar<small>Pay</small></span><span id="pick">Bayar lebih kecil<small>Pay less</small></span><span>Keluar<small>Leave</small></span></div><div class="bub a" id="reply">Rp 25 juta.<small>Rp 25 million.</small></div>`;
+ if(i===2)h=`${who}<div class="bub a on">Rp 25 million a year</div><div class="ladder">${['General interest','Qualified interest','Indicative budget','Written, non-binding intent'].map((x,k)=>`<div data-r="${k}"><b>${k+1}</b>${x}${k===3?'<em>firm</em>':''}</div>`).join('')}</div>`;
+ if(i===3)h=`<div class="h2i" id="fl">All fees raised (medium companies: Rp 45m)</div><div id="dw">${dots(1,HI)}</div><div class="gap" id="gp"></div>`;
+ if(i===4)h=`${who}<div class="h2i">Signatory fees</div><div class="verd"><div id="v1"><small>Today: published practice only</small><span class="chip ${V[at(LO,1,()=>appraise(OPTS[0]).v)][1]}">${V[at(LO,1,()=>appraise(OPTS[0]).v)][0]}</span></div><div class="arr">↓</div><div id="v2"><small>After written answers, all fees lower (medium: Rp 25m)</small><span class="chip ${V[at(LO,2,()=>appraise(OPTS[0]).v)][1]}">${V[at(LO,2,()=>appraise(OPTS[0]).v)][0]}</span></div></div><div class="bx" id="v3">About ${Math.round(at(LO,2,leaveN))} of ${NSIG} would leave (${d1(at(LO,2,leaveShare)*100)}%), within the ${st.floor}% limit. Set-up repaid by year ${at(LO,2,()=>appraise(OPTS[0]).back)}.</div>`;
+ $('#stage').innerHTML=`<div class="sc1">${h}</div>`;
+ const on=(s,c)=>{const e=$(s);e&&e.classList.add(c||'on')};
+ const gapTxt=fee=>{const x=at(fee,1,()=>money(OPTS[0]));return `Fee income over five years, after its costs: <b>${fm(x.cum)}</b>`};
+ if(i===0){later(()=>on('.dots39 .me','pulse'),300)}
+ if(i===1){later(()=>on('.bub.q'),200);later(()=>on('#pick'),1100);later(()=>on('#reply'),1600)}
+ if(i===2)[0,1,2,3].forEach(k=>later(()=>{$$('.ladder div').forEach((e,j)=>e.classList.toggle('on',j===k))},300+k*450));
+ if(i===3){$('#gp').innerHTML=gapTxt(HI);later(()=>{$('#fl').textContent='All fees lower (medium companies: Rp 25m)';$('#dw').innerHTML=dots(1,LO);$('#gp').innerHTML=gapTxt(LO)},1700)}
+ if(i===4){later(()=>on('#v1'),200);later(()=>{on('.arr');on('#v2')},1200);later(()=>on('#v3'),1900)}}
+const DUR=[900,1900,2200,2000,2200];
+function goStep(i){timer.forEach(clearTimeout);timer=[];$('#kick').textContent=`${i+1} of ${CAPS.length} · illustrative example`;$('#captxt').textContent=CAPS[i];scene(i);nav.at(i);later(()=>nav&&nav.done(),DUR[i])}
+function openIntro(){$('#intro').hidden=false;document.body.style.overflow='hidden';if(nav)nav.destroy();nav=window.StepNav({mount:$('#navmount'),count:CAPS.length,go:goStep,finish:closeIntro,skip:closeIntro,text:i=>CAPS[i],theme:'dark',accent:'#7fe0a8',lastLabel:'Open the model',tap:$('#captxt')});goStep(0)}
+function closeIntro(){timer.forEach(clearTimeout);$('#intro').hidden=true;document.body.style.overflow='';if(nav){nav.destroy();nav=null}}
+$('#skip').onclick=closeIntro;$('#replay').onclick=openIntro;
+window.__m={model,summary,appraise,money,change,probe,leaveN,accept,TIER,ruleText,leaveShare,OPTS,st,render};
+renderStatic();render();
+if(/[?&]nointro/.test(location.search))closeIntro();else openIntro();
+})();
+</script>
+</body></html>

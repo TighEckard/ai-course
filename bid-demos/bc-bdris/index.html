@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Birth and death registration citizen portal: prototype by Kalimba</title>
+<style>
+:root{--ink:#14232b;--mut:#4f6068;--line:#d6e0e2;--bg:#e9eeee;--card:#fff;--a:#0b5d4f;--a2:#084438;--t:#e4f1ee;--warn:#7a4d00;--warnb:#fdf1d8;--ok:#14663a;--okb:#e2f3e8;--bad:#a12118;--badb:#fdecea;--focus:#f0a500;--r:12px;--reg:#1d2f63;--regt:#e8ecf7}
+*{box-sizing:border-box}
+html{font-size:100%}
+html.big{font-size:118%}
+body{margin:0;font-family:"Noto Sans Bengali","Segoe UI",system-ui,-apple-system,Roboto,"Nirmala UI","Kohinoor Bangla",Arial,sans-serif;font-size:.95rem;line-height:1.5;color:var(--ink);background:var(--bg)}
+html.hc{--ink:#000;--mut:#111;--line:#000;--bg:#fff;--a:#003b30;--a2:#000;--t:#fff;--reg:#000;--regt:#fff}
+html.hc .card,html.hc button,html.hc input,html.hc select{border-color:#000!important}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{line-height:1.3;margin:0 0 .45rem}
+h1{font-size:1.28rem;color:var(--a2)}h2{font-size:1.02rem}h3{font-size:.95rem}
+h1:focus{outline:none}
+p{margin:0 0 .6rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-9999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px 12px;z-index:30}
+.proto{background:#161f22;color:#eef4f3;font-size:.78rem;text-align:center;padding:5px 12px}
+.tabs{display:none}
+.panes{display:grid;grid-template-columns:minmax(0,430px) minmax(0,330px) minmax(0,1fr);gap:14px;max-width:1400px;margin:0 auto;padding:12px 14px 20px;align-items:start}
+.pane{background:#f5f7f7;border:1px solid #bfcdd0;border-radius:16px;overflow:hidden;min-width:0}
+.phead{color:#fff;padding:9px 12px;background:var(--a)}
+.phead .url{font:12px/1.4 ui-monospace,Consolas,monospace;background:rgba(0,0,0,.25);border-radius:7px;padding:2px 8px;margin-bottom:7px;display:inline-block}
+.brand{display:flex;gap:9px;align-items:center;background:none;border:0;color:#fff;text-align:left;cursor:pointer;padding:0}
+.mk{width:36px;height:36px;border-radius:9px;background:#fff;color:var(--a);display:grid;place-items:center;font-weight:800;flex:none;font-size:.85rem}
+.brand b,.rbrand b{display:block;font-size:.98rem;line-height:1.3}.brand small,.rbrand small{display:block;font-size:.76rem;opacity:.9}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tools button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:9px;padding:4px 11px;min-height:34px;cursor:pointer}
+.tools button[aria-pressed=true]{background:#fff;color:var(--a2);font-weight:700}
+.reg .phead{background:var(--reg)}
+.reg h1,.reg h2{color:var(--reg)}
+.rbrand{display:flex;gap:9px;align-items:center}.rbrand .mk{color:var(--reg)}
+.api .phead{background:#26363b}
+.body{padding:12px}
+.off{background:var(--warnb);color:var(--warn);font-weight:700;text-align:center;padding:5px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.act{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:12px;text-align:left;cursor:pointer;min-height:84px;width:100%}
+.act:hover{border-color:var(--a)}
+.act b{display:block;color:var(--a2)}.act span{font-size:.82rem;color:var(--mut)}
+.btn{background:var(--a);color:#fff;border:1.5px solid var(--a);border-radius:10px;padding:8px 15px;min-height:42px;font-weight:700;cursor:pointer}
+.btn.alt{background:#fff;color:var(--a2)}
+.reg .btn{background:var(--reg);border-color:var(--reg)}.reg .btn.alt{background:#fff;color:var(--reg)}
+.btn.sm{min-height:36px;padding:4px 11px;font-size:.86rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+label.f,legend{display:block;font-weight:700;font-size:.87rem;margin:10px 0 3px;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.in{width:100%;min-height:42px;border:1.5px solid #9fb0b4;border-radius:9px;background:#fff;padding:6px 9px}
+.in[aria-invalid=true]{border-color:var(--bad);background:#fffafa}
+.dsel{display:grid;grid-template-columns:1fr 1.2fr 1.4fr;gap:6px}
+.hint{font-size:.79rem;color:var(--mut);margin:3px 0 0}
+.err{font-size:.83rem;color:var(--bad);font-weight:700;margin:3px 0 0}
+.steps{display:flex;gap:4px;margin:0 0 5px;padding:0;list-style:none}
+.steps li{flex:1;height:6px;border-radius:3px;background:#cfdcda}.steps li.on{background:var(--a)}
+.saved{font-size:.79rem;color:var(--ok);min-height:1.4em;margin-top:6px}
+.tag{display:inline-block;font-size:.76rem;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--t);color:var(--a2)}
+.tag.warn{background:var(--warnb);color:var(--warn)}.tag.ok{background:var(--okb);color:var(--ok)}
+.app{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:9px 0}
+.app:first-of-type{border-top:0}.app>div{min-width:0;flex:1 1 180px}
+.tl{list-style:none;margin:6px 0 0;padding:0}
+.tl li{position:relative;padding:0 0 9px 26px;color:var(--mut)}
+.tl li:before{content:"";position:absolute;left:3px;top:4px;width:11px;height:11px;border-radius:50%;border:2px solid #9fb0b4;background:#fff}
+.tl li:after{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:#cfdcda}
+.tl li:last-child:after{display:none}
+.tl li.done{color:var(--ink)}.tl li.done:before{background:var(--a);border-color:var(--a)}
+.tl li.now:before{border-color:var(--focus);background:var(--focus)}
+.tl li.bad:before{border-color:var(--bad);background:var(--bad)}
+.box{border-radius:10px;padding:8px 11px;margin:8px 0}
+.box.ok{background:var(--okb);color:#0d4a2a}.box.warn{background:var(--warnb);color:var(--warn)}.box.bad{background:var(--badb);color:var(--bad)}.box.info{background:var(--t)}
+dl{margin:0;display:grid;grid-template-columns:minmax(95px,38%) 1fr;gap:3px 10px}dt{color:var(--mut)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.doc{display:flex;gap:10px;align-items:center;border:1px dashed #9fb0b4;border-radius:10px;padding:8px;margin-top:8px}
+.doc img{width:52px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:none}
+.doc div{min-width:0;overflow-wrap:anywhere}
+.viewer{margin:8px 0 0;border:2px solid var(--reg);border-radius:10px;overflow:hidden;background:#fff}
+.viewer img{display:block;width:100%;max-height:250px;object-fit:contain;background:#777}
+.viewer p{margin:0;padding:5px 9px;font-size:.78rem;background:var(--regt)}
+.msg{border-radius:10px;border:1.5px solid var(--line);background:#fff;padding:7px 9px;margin-bottom:7px;font-size:.82rem}
+.msg.out{border-left:5px solid var(--a)}.msg.in{border-left:5px solid var(--reg)}
+.msg b{display:block}.msg code{font-size:11px;overflow-wrap:anywhere}
+.msg.new{animation:arrive .9s ease-out}
+.msg.out.new{animation-name:fromL}.msg.in.new{animation-name:fromR}
+@keyframes fromL{from{transform:translateX(-110%);background:#fff3c4}to{transform:none}}
+@keyframes fromR{from{transform:translateX(110%);background:#fff3c4}to{transform:none}}
+@keyframes arrive{from{opacity:0}to{opacity:1}}
+details summary{cursor:pointer;color:var(--a2);font-weight:700;font-size:.8rem}
+pre{font:11.5px/1.5 "Noto Sans Bengali",ui-monospace,Consolas,monospace;background:#161f22;color:#d7e6e3;border-radius:8px;padding:8px;overflow:auto;max-height:230px;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.log{list-style:none;margin:5px 0 0;padding:0;max-height:120px;overflow:auto;font-size:.78rem}
+.log li{border-top:1px solid var(--line);padding:4px 0}
+.sw{display:flex;gap:8px;align-items:center;font-weight:700;min-height:36px;cursor:pointer}
+.sw input{width:19px;height:19px;flex:none}
+.foot{font-size:.76rem;color:var(--mut)}
+[hidden]{display:none!important}
+.flash{outline:3px solid var(--focus);outline-offset:2px}
+#tour{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#161f22;color:#fff;padding:9px 0 11px;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+#tour .in2{max-width:1000px;margin:0 auto;padding:0 14px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+#tour p{margin:0;font-size:.98rem}#tour .tb{display:flex;gap:8px;flex:none}#tour .btn.sm{background:#ffd36b;border-color:#ffd36b;color:#14232b}#tour .btn.sm.alt{background:none;color:#fff;border-color:#8fa0a4}
+@media (min-width:1061px){body.touring .panes{height:calc(100vh - 100px);grid-template-rows:minmax(0,1fr);align-items:stretch;padding-bottom:8px;overflow:hidden}body.touring .pane{overflow:auto}}
+@media (max-width:1060px){
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);position:sticky;top:0;z-index:10;background:#161f22;gap:4px;padding:5px 6px}
+.tabs button{background:none;border:1px solid #6b7c80;color:#fff;border-radius:9px;min-height:40px;padding:2px 4px;font-size:.8rem;line-height:1.25;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#ffd36b;border-color:#ffd36b;color:#14232b;font-weight:700}
+.panes{display:block;padding:0 0 20px}
+.pane{display:none;border:0;border-radius:0;max-width:680px;margin:0 auto}.pane.on{display:block}
+.proto{font-size:.7rem;padding:3px 8px}
+#tour .in2{display:block}#tour p{margin-bottom:7px;font-size:.93rem}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="proto" id="protoText"></header>
+<nav class="tabs" id="tabs" aria-label="Views"></nav>
+<main class="panes" id="content">
+<h1 class="sr">Birth and death registration: citizen portal and registrar prototype</h1>
+<div class="pane cit on" id="pCit" tabindex="0" role="group" aria-label="Citizen portal">
+<div class="phead"><span class="url" id="urlC"></span><br>
+<button type="button" class="brand" id="home"><span class="mk" aria-hidden="true">BD</span><span><b id="brandT"></b><small id="brandS"></small></span></button>
+<div class="tools">
+<button type="button" id="bEn" lang="en">English</button><button type="button" id="bBn" lang="bn">বাংলা</button><button type="button" id="bBig">A+</button><button type="button" id="bHc">◐</button>
+</div></div>
+<div class="off" id="off" role="status" hidden></div>
+<div class="body" id="main"></div>
+</div>
+<div class="pane api" id="pApi" tabindex="0" role="group" aria-label="Private API"><div class="phead" id="apiHead"></div><div class="body" id="api"></div></div>
+<div class="pane reg" id="pReg" tabindex="0" role="group" aria-label="BDRIS registrar"><div class="phead" id="regHead"></div><div class="body" id="reg"></div></div>
+</main>
+<script>
+'use strict';
+const GEO={"div":[["Barisal","বরিশাল"],["Chattogram","চট্টগ্রাম"],["Dhaka","ঢাকা"],["Khulna","খুলনা"],["Mymensingh","ময়মনসিংহ"],["Rajshahi","রাজশাহী"],["Rangpur","রংপুর"],["Sylhet","সিলেট"]],"dist":[["Bagerhat","বাগেরহাট",3,[["Bagerhat Sadar","বাগেরহাট সদর"],["Chitalmari","চিতলমারী"],["Fakirhat","ফকিরহাট"],["Kachua","কচুয়া"],["Mollahat","মোল্লাহাট"],["Mongla","মোংলা"],["Morrelganj","মোরেলগঞ্জ"],["Rampal","রামপাল"],["Sarankhola","শরণখোলা"]]],["Bandarban","বান্দরবান",1,[["Bandarban Sadar","বান্দরবান সদর"],["Thanchi","থানচি"],["Lama","লামা"],["Naikhongchhari","নাইক্ষ্যংছড়ি"],["Ali kadam","আলীকদম"],["Rowangchhari","রোয়াংছড়ি"],["Ruma","রুমা"]]],["Barguna","বরগুনা",0,[["Amtali","আমতলী"],["Bamna","বামনা"],["Barguna Sadar","বরগুনা সদর"],["Betagi","বেতাগী"],["Patharghata","পাথরঘাটা"],["Taltali","তালতলী"]]],["Barisal","বরিশাল",0,[["Muladi","মুলাদী"],["Babuganj","বাবুগঞ্জ"],["Agailjhara","আগৈলঝাড়া"],["Barisal Sadar","বরিশাল সদর"],["Bakerganj","বাকেরগঞ্জ"],["Banaripara","বানারীপাড়া"],["Gaurnadi","গৌরনদী"],["Hizla","হিজলা"],["Mehendiganj","মেহেন্দিগঞ্জ"],["Wazirpur","উজিরপুর"]]],["Bhola","ভোলা",0,[["Bhola Sadar","ভোলা সদর"],["Burhanuddin","বোরহানউদ্দিন"],["Char Fasson","চরফ্যাশন"],["Daulatkhan","দৌলতখান"],["Lalmohan","লালমোহন"],["Manpura","মনপুরা"],["Tazumuddin","তজুমদ্দিন"]]],["Bogra","বগুড়া",5,[["Adamdighi","আদমদীঘি"],["Bogra Sadar","বগুড়া সদর"],["Sherpur","শেরপুর"],["Dhunat","ধুনট"],["Dhupchanchia","দুপচাঁচিয়া"],["Gabtali","গাবতলী"],["Kahaloo","কাহালু"],["Nandigram","নন্দীগ্রাম"],["Sahajanpur","শাজাহানপুর"],["Sariakandi","সারিয়াকান্দি"],["Shibganj","শিবগঞ্জ"],["Sonatala","সোনাতলা"],["Mokamtola","মোকামতলা"]]],["Brahmanbaria","ব্রাহ্মণবাড়িয়া",1,[["Brahmanbaria Sadar","ব্রাহ্মণবাড়িয়া সদর"],["Ashuganj","আশুগঞ্জ"],["Nasirnagar","নাসিরনগর"],["Nabinagar","নবীনগর"],["Sarail","সরাইল"],["Kasba","কসবা"],["Akhaura","আখাউড়া"],["Bancharampur","বাঞ্ছারামপুর"],["Bijoynagar","বিজয়নগর"]]],["Chandpur","চাঁদপুর",1,[["Chandpur Sadar","চাঁদপুর সদর"],["Faridganj","ফরিদগঞ্জ"],["Haimchar","হাইমচর"],["Haziganj","হাজীগঞ্জ"],["Kachua","কচুয়া"],["Matlab Uttar","মতলব উত্তর"],["Matlab Dakkhin","মতলব দক্ষিণ"],["Shahrasti","শাহরাস্তি"]]],["Chapainawabganj","চাঁপাইনবাবগঞ্জ",5,[["Bholahat","ভোলাহাট"],["Gomastapur","গোমস্তাপুর"],["Nachole","নাচোল"],["Chapainawabganj Sadar","চাঁপাইনবাবগঞ্জ সদর"],["Shibganj","শিবগঞ্জ"]]],["Chattogram","চট্টগ্রাম",1,[["Anwara","আনোয়ারা"],["Banshkhali","বাঁশখালী"],["Boalkhali","বোয়ালখালী"],["Chandanaish","চন্দনাইশ"],["Fatikchhari","ফটিকছড়ি"],["Hathazari","হাটহাজারী"],["Lohagara","লোহাগাড়া"],["Mirsharai","মীরসরাই"],["Patiya","পটিয়া"],["Rangunia","রাঙ্গুনিয়া"],["Raozan","রাউজান"],["Sandwip","সন্দ্বীপ"],["Satkania","সাতকানিয়া"],["Sitakunda","সীতাকুন্ড"],["Karnaphuli","কর্ণফুলী"]]],["Chuadanga","চুয়াডাঙ্গা",3,[["Damurhuda","দামুড়হুদা"],["Chuadanga Sadar","চুয়াডাঙ্গা সদর"],["Jibannagar","জীবননগর"],["Alamdanga","আলমডাঙ্গা"]]],["Comilla","কুমিল্লা",1,[["Barura","বরুড়া"],["Brahmanpara","ব্রাহ্মণপাড়া"],["Burichong","বুড়িচং"],["Chandina","চান্দিনা"],["Chauddagram","চৌদ্দগ্রাম"],["Daudkandi","দাউদকান্দি"],["Debidwar","দেবিদ্বার"],["Homna","হোমনা"],["Comilla Sadar","আদর্শ সদর"],["Laksam","লাকসাম"],["Monohorgonj","মনোহরগঞ্জ"],["Meghna","মেঘনা"],["Muradnagar","মুরাদনগর"],["Nangalkot","নাঙ্গলকোট"],["Comilla Sadar South","সদর দক্ষিণ"],["Titas","তিতাস"],["Lalmai","লালমাই"]]],["Cox's Bazar","কক্সবাজার",1,[["Chakaria","চকরিয়া"],["Cox's Bazar Sadar","কক্সবাজার সদর"],["Kutubdia","কুতুবদিয়া"],["Maheshkhali","মহেশখালী"],["Ramu","রামু"],["Teknaf","টেকনাফ"],["Ukhia","উখিয়া"],["Pekua","পেকুয়া"],["Eidgaon","ঈদগাঁও"]]],["Dhaka","ঢাকা",2,[["Dhamrai","ধামরাই"],["Dohar","দোহার"],["Keraniganj","কেরাণীগঞ্জ"],["Nawabganj","নবাবগঞ্জ"],["Savar","সাভার"]]],["Dinajpur","দিনাজপুর",6,[["Birampur","বিরামপুর"],["Birganj","বীরগঞ্জ"],["Biral","বিরল"],["Bochaganj","বোচাগঞ্জ"],["Chirirbandar","চিরিরবন্দর"],["Phulbari","ফুলবাড়ী"],["Ghoraghat","ঘোড়াঘাট"],["Hakimpur","হাকিমপুর"],["Kaharole","কাহারোল"],["Khansama","খানসামা"],["Dinajpur Sadar","দিনাজপুর সদর"],["Nawabganj","নবাবগঞ্জ"],["Parbatipur","পার্বতীপুর"]]],["Faridpur","ফরিদপুর",2,[["Faridpur Sadar","ফরিদপুর সদর"],["Boalmari","বোয়ালমারী"],["Alfadanga","আলফাডাঙ্গা"],["Madhukhali","মধুখালী"],["Bhanga","ভাঙ্গা"],["Nagarkanda","নগরকান্দা"],["Charbhadrasan","চরভদ্রাসন"],["Sadarpur","সদরপুর"],["Shaltha","সালথা"]]],["Feni","ফেনী",1,[["Feni Sadar","ফেনী সদর"],["Chagalnaiya","ছাগলনাইয়া"],["Daganbhyan","দাগনভূঞা"],["Parshuram","পরশুরাম"],["Fhulgazi","ফুলগাজী"],["Sonagazi","সোনাগাজী"]]],["Gaibandha","গাইবান্ধা",6,[["Fulchhari","ফুলছড়ি"],["Gaibandha Sadar","গাইবান্ধা সদর"],["Gobindaganj","গোবিন্দগঞ্জ"],["Palashbari","পলাশবাড়ী"],["Sadullapur","সাদুল্লাপুর"],["Saghata","সাঘাটা"],["Sundarganj","সুন্দরগঞ্জ"]]],["Gazipur","গাজীপুর",2,[["Gazipur Sadar-Joydebpur","গাজীপুর সদর"],["Kaliakior","কালিয়াকৈর"],["Kapasia","কাপাসিয়া"],["Sripur","শ্রীপুর"],["Kaliganj","কালীগঞ্জ"]]],["Gopalganj","গোপালগঞ্জ",2,[["Gopalganj Sadar","গোপালগঞ্জ সদর"],["Kashiani","কাশিয়ানী"],["Kotalipara","কোটালীপাড়া"],["Muksudpur","মুকসুদপুর"],["Tungipara","টুঙ্গিপাড়া"]]],["Habiganj","হবিগঞ্জ",7,[["Ajmiriganj","আজমিরীগঞ্জ"],["Baniachang","বানিয়াচং"],["Bahubal","বাহুবল"],["Chunarughat","চুনারুঘাট"],["Habiganj Sadar","হবিগঞ্জ সদর"],["Lakhai","লাখাই"],["Madhabpur","মাধবপুর"],["Nabiganj","নবীগঞ্জ"],["Shaistagonj","শায়েস্তাগঞ্জ"]]],["Jamalpur","জামালপুর",4,[["Dewanganj","দেওয়ানগঞ্জ"],["Baksiganj","বকশীগঞ্জ"],["Islampur","ইসলামপুর"],["Jamalpur Sadar","জামালপুর সদর"],["Madarganj","মাদারগঞ্জ"],["Melandaha","মেলান্দহ"],["Sarishabari","সরিষাবাড়ী"]]],["Jessore","যশোর",3,[["Abhaynagar","অভয়নগর"],["Keshabpur","কেশবপুর"],["Bagherpara","বাঘারপাড়া"],["Jessore Sadar","যশোর সদর"],["Chaugachha","চৌগাছা"],["Manirampur","মণিরামপুর"],["Jhikargachha","ঝিকরগাছা"],["Sharsha","শার্শা"]]],["Jhalokati","ঝালকাঠি",0,[["Jhalokati Sadar","ঝালকাঠি সদর"],["Kathalia","কাঁঠালিয়া"],["Nalchity","নলছিটি"],["Rajapur","রাজাপুর"]]],["Jhenaidah","ঝিনাইদহ",3,[["Jhenaidah Sadar","ঝিনাইদহ সদর"],["Maheshpur","মহেশপুর"],["Kaliganj","কালীগঞ্জ"],["Kotchandpur","কোটচাঁদপুর"],["Shailkupa","শৈলকুপা"],["Harinakunda","হরিণাকুন্ডু"]]],["Joypurhat","জয়পুরহাট",5,[["Joypurhat Sadar","জয়পুরহাট সদর"],["Akkelpur","আক্কেলপুর"],["Kalai","কালাই"],["Khetlal","ক্ষেতলাল"],["Panchbibi","পাঁচবিবি"]]],["Khagrachari","খাগড়াছড়ি",1,[["Dighinala","দীঘিনালা"],["Khagrachhari","খাগড়াছড়ি সদর"],["Lakshmichhari","লক্ষীছড়ি"],["Mahalchhari","মহালছড়ি"],["Manikchhari","মানিকছড়ি"],["Matiranga","মাটিরাঙ্গা"],["Panchhari","পানছড়ি"],["Ramgarh","রামগড়"],["Guimara","গুইমারা"]]],["Khulna","খুলনা",3,[["Terokhada","তেরখাদা"],["Batiaghata","বটিয়াঘাটা"],["Dacope","দাকোপ"],["Dumuria","ডুমুরিয়া"],["Dighalia","দিঘলিয়া"],["Koyra","কয়রা"],["Paikgachha","পাইকগাছা"],["Phultala","ফুলতলা"],["Rupsa","রূপসা"]]],["Kishoreganj","কিশোরগঞ্জ",2,[["Astagram","অষ্টগ্রাম"],["Bajitpur","বাজিতপুর"],["Bhairab","ভৈরব"],["Hossainpur","হোসেনপুর"],["Itna","ইটনা"],["Karimganj","করিমগঞ্জ"],["Katiadi","কটিয়াদী"],["Kishoreganj Sadar","কিশোরগঞ্জ সদর"],["Kuliarchar","কুলিয়ারচর"],["Mithamain","মিঠামইন"],["Nikli","নিকলী"],["Pakundia","পাকুন্দিয়া"],["Tarail","তাড়াইল"]]],["Kurigram","কুড়িগ্রাম",6,[["Kurigram Sadar","কুড়িগ্রাম সদর"],["Nageshwari","নাগেশ্বরী"],["Bhurungamari","ভূরুঙ্গামারী"],["Phulbari","ফুলবাড়ী"],["Rajarhat","রাজারহাট"],["Ulipur","উলিপুর"],["Chilmari","চিলমারী"],["Rowmari","রৌমারী"],["Char Rajibpur","চর রাজিবপুর"]]],["Kushtia","কুষ্টিয়া",3,[["Kushtia Sadar","কুষ্টিয়া সদর"],["Kumarkhali","কুমারখালী"],["Daulatpur","দৌলতপুর"],["Mirpur","মিরপুর"],["Bheramara","ভেড়ামারা"],["Khoksa","খোকসা"]]],["Lakshmipur","লক্ষ্মীপুর",1,[["Lakshmipur Sadar","লক্ষ্মীপুর সদর"],["Raipur","রায়পুর"],["Ramganj","রামগঞ্জ"],["Ramgati","রামগতি"],["Komol Nagar","কমলনগর"]]],["Lalmonirhat","লালমনিরহাট",6,[["Lalmonirhat Sadar","লালমনিরহাট সদর"],["Aditmari","আদিতমারী"],["Kaliganj","কালীগঞ্জ"],["Hatibandha","হাতীবান্ধা"],["Patgram","পাটগ্রাম"]]],["Madaripur","মাদারীপুর",2,[["Madaripur Sadar","মাদারীপুর সদর"],["Kalkini","কালকিনি"],["Rajoir","রাজৈর"],["Shibchar","শিবচর"],["Dasar","ডাসার"]]],["Magura","মাগুরা",3,[["Magura Sadar","মাগুরা সদর"],["Mohammadpur","মহম্মদপুর"],["Shalikha","শালিখা"],["Sreepur","শ্রীপুর"]]],["Manikganj","মানিকগঞ্জ",2,[["Manikganj Sadar","মানিকগঞ্জ সদর"],["Singair","সিংগাইর"],["Shibalaya","শিবালয়"],["Saturia","সাটুরিয়া"],["Harirampur","হরিরামপুর"],["Ghior","ঘিওর"],["Daulatpur","দৌলতপুর"]]],["Meherpur","মেহেরপুর",3,[["Gangni","গাংনী"],["Mujibnagar","মুজিবনগর"],["Meherpur Sadar","মেহেরপুর সদর"]]],["Moulvibazar","মৌলভীবাজার",7,[["Moulvibazar Sadar","মৌলভীবাজার সদর"],["Barlekha","বড়লেখা"],["Juri","জুড়ী"],["Kamalganj","কমলগঞ্জ"],["Kulaura","কুলাউড়া"],["Rajnagar","রাজনগর"],["Sreemangal","শ্রীমঙ্গল"]]],["Munshiganj","মুন্সীগঞ্জ",2,[["Lohajang","লৌহজং"],["Sreenagar","শ্রীনগর"],["Munshiganj Sadar","মুন্সীগঞ্জ সদর"],["Sirajdikhan","সিরাজদিখান"],["Tongibari","টংগিবাড়ী"],["Gazaria","গজারিয়া"]]],["Mymensingh","ময়মনসিংহ",4,[["Bhaluka","ভালুকা"],["Trishal","ত্রিশাল"],["Haluaghat","হালুয়াঘাট"],["Muktagachha","মুক্তাগাছা"],["Dhobaura","ধোবাউড়া"],["Fulbaria","ফুলবাড়ীয়া"],["Gaffargaon","গফরগাঁও"],["Gauripur","গৌরীপুর"],["Ishwarganj","ঈশ্বরগঞ্জ"],["Mymensingh Sadar","ময়মনসিংহ সদর"],["Nandail","নান্দাইল"],["Phulpur","ফুলপুর"],["Tarakanda","তারাকান্দা"]]],["Naogaon","নওগাঁ",5,[["Naogaon Sadar","নওগাঁ সদর"],["Mohadevpur","মহাদেবপুর"],["Manda","মান্দা"],["Niamatpur","নিয়ামতপুর"],["Atrai","আত্রাই"],["Raninagar","রাণীনগর"],["Patnitala","পত্নীতলা"],["Dhamoirhat","ধামইরহাট"],["Sapahar","সাপাহার"],["Porsha","পোরশা"],["Badalgachhi","বদলগাছী"]]],["Narail","নড়াইল",3,[["Narail Sadar","নড়াইল সদর"],["Lohagara","লোহাগড়া"],["Kalia","কালিয়া"]]],["Narayanganj","নারায়ণগঞ্জ",2,[["Araihazar","আড়াইহাজার"],["Sonargaon","সোনারগাঁ"],["Bandar","বন্দর"],["Narayanganj Sadar","নারায়ণগঞ্জ সদর"],["Rupganj","রূপগঞ্জ"]]],["Narsingdi","নরসিংদী",2,[["Belabo","বেলাবো"],["Monohardi","মনোহরদী"],["Narsingdi Sadar","নরসিংদী সদর"],["Palash","পলাশ"],["Raipura","রায়পুরা"],["Shibpur","শিবপুর"]]],["Natore","নাটোর",5,[["Natore Sadar","নাটোর সদর"],["Baraigram","বড়াইগ্রাম"],["Bagatipara","বাগাতিপাড়া"],["Lalpur","লালপুর"],["Gurudaspur","গুরুদাসপুর"],["Singra","সিংড়া"],["Naldanga","নলডাঙ্গা"]]],["Netrokona","নেত্রকোণা",4,[["Kendua","কেন্দুয়া"],["Atpara","আটপাড়া"],["Barhatta","বারহাট্টা"],["Durgapur","দুর্গাপুর"],["Kalmakanda","কলমাকান্দা"],["Madan","মদন"],["Mohanganj","মোহনগঞ্জ"],["Netrokona Sadar","নেত্রকোণা সদর"],["Purbadhala","পূর্বধলা"],["Khaliajuri","খালিয়াজুরী"]]],["Nilphamari","নীলফামারী",6,[["Nilphamari Sadar","নীলফামারী সদর"],["Saidpur","সৈয়দপুর"],["Jaldhaka","জলঢাকা"],["Kishoreganj","কিশোরগঞ্জ"],["Domar","ডোমার"],["Dimla","ডিমলা"]]],["Noakhali","নোয়াখালী",1,[["Noakhali Sadar","নোয়াখালী সদর"],["Begumganj","বেগমগঞ্জ"],["Chatkhil","চাটখিল"],["Companyganj","কোম্পানীগঞ্জ"],["Shenbag","সেনবাগ"],["Hatia","হাতিয়া"],["Kobirhat","কবিরহাট"],["Sonaimuri","সোনাইমুড়ী"],["Suborno Char","সুবর্ণচর"]]],["Pabna","পাবনা",5,[["Atgharia","আটঘরিয়া"],["Bera","বেড়া"],["Bhangura","ভাঙ্গুড়া"],["Chatmohar","চাটমোহর"],["Faridpur","ফরিদপুর"],["Ishwardi","ঈশ্বরদী"],["Pabna Sadar","পাবনা সদর"],["Santhia","সাঁথিয়া"],["Sujanagar","সুজানগর"]]],["Panchagarh","পঞ্চগড়",6,[["Panchagarh Sadar","পঞ্চগড় সদর"],["Debiganj","দেবীগঞ্জ"],["Boda","বোদা"],["Atwari","আটোয়ারী"],["Tetulia","তেঁতুলিয়া"]]],["Patuakhali","পটুয়াখালী",0,[["Bauphal","বাউফল"],["Dashmina","দশমিনা"],["Galachipa","গলাচিপা"],["Kalapara","কলাপাড়া"],["Mirzaganj","মির্জাগঞ্জ"],["Patuakhali Sadar","পটুয়াখালী সদর"],["Dumki","দুমকি"],["Rangabali","রাঙ্গাবালী"]]],["Pirojpur","পিরোজপুর",0,[["Bhandaria","ভান্ডারিয়া"],["Kaukhali","কাউখালী"],["Mathbaria","মঠবাড়িয়া"],["Nazirpur","নাজিরপুর"],["Nesarabad","নেছারাবাদ"],["Pirojpur Sadar","পিরোজপুর সদর"],["Zianagar","জিয়ানগর"]]],["Rajbari","রাজবাড়ী",2,[["Baliakandi","বালিয়াকান্দি"],["Goalandaghat","গোয়ালন্দ"],["Pangsha","পাংশা"],["Kalukhali","কালুখালী"],["Rajbari Sadar","রাজবাড়ী সদর"]]],["Rajshahi","রাজশাহী",5,[["Bagha","বাঘা"],["Bagmara","বাগমারা"],["Charghat","চারঘাট"],["Durgapur","দুর্গাপুর"],["Godagari","গোদাগাড়ী"],["Mohanpur","মোহনপুর"],["Paba","পবা"],["Puthia","পুঠিয়া"],["Tanore","তানোর"]]],["Rangamati","রাঙ্গামাটি",1,[["Rangamati Sadar","রাঙ্গামাটি সদর"],["Belaichhari","বিলাইছড়ি"],["Bagaichhari","বাঘাইছড়ি"],["Barkal","বরকল"],["Juraichhari","জুরাছড়ি"],["Rajasthali","রাজস্থলী"],["Kaptai","কাপ্তাই"],["Langadu","লংগদু"],["Nannerchar","নানিয়ারচর"],["Kaukhali","কাউখালী"]]],["Rangpur","রংপুর",6,[["Badarganj","বদরগঞ্জ"],["Mithapukur","মিঠাপুকুর"],["Gangachara","গংগাচড়া"],["Kaunia","কাউনিয়া"],["Rangpur Sadar","রংপুর সদর"],["Pirgachha","পীরগাছা"],["Pirganj","পীরগঞ্জ"],["Taraganj","তারাগঞ্জ"]]],["Satkhira","সাতক্ষীরা",3,[["Satkhira Sadar","সাতক্ষীরা সদর"],["Assasuni","আশাশুনি"],["Debhata","দেবহাটা"],["Tala","তালা"],["Kalaroa","কলারোয়া"],["Kaliganj","কালিগঞ্জ"],["Shyamnagar","শ্যামনগর"]]],["Shariatpur","শরীয়তপুর",2,[["Shariatpur Sadar","শরীয়তপুর সদর"],["Damudya","ডামুড্যা"],["Naria","নড়িয়া"],["Jajira","জাজিরা"],["Bhedarganj","ভেদরগঞ্জ"],["Gosairhat","গোসাইরহাট"]]],["Sherpur","শেরপুর",4,[["Jhenaigati","ঝিনাইগাতী"],["Nakla","নকলা"],["Nalitabari","নালিতাবাড়ী"],["Sherpur Sadar","শেরপুর সদর"],["Sreebardi","শ্রীবরদী"]]],["Sirajganj","সিরাজগঞ্জ",5,[["Sirajganj Sadar","সিরাজগঞ্জ সদর"],["Belkuchi","বেলকুচি"],["Chauhali","চৌহালী"],["Kamarkhanda","কামারখন্দ"],["Kazipur","কাজিপুর"],["Raiganj","রায়গঞ্জ"],["Shahjadpur","শাহজাদপুর"],["Tarash","তাড়াশ"],["Ullahpara","উল্লাপাড়া"]]],["Sunamganj","সুনামগঞ্জ",7,[["Bishwamvarpur","বিশ্বম্ভরপুর"],["Chhatak","ছাতক"],["Derai","দিরাই"],["Dharampasha","ধর্মপাশা"],["Dowarabazar","দোয়ারাবাজার"],["Jagannathpur","জগন্নাথপুর"],["Jamalganj","জামালগঞ্জ"],["Sulla","শাল্লা"],["Sunamganj Sadar","সুনামগঞ্জ সদর"],["Shanthiganj","শান্তিগঞ্জ"],["Tahirpur","তাহিরপুর"],["Madhyanagar","মধ্যনগর"]]],["Sylhet","সিলেট",7,[["Sylhet Sadar","সিলেট সদর"],["Beanibazar","বিয়ানীবাজার"],["Bishwanath","বিশ্বনাথ"],["Dakshin Surma","দক্ষিণ সুরমা"],["Balaganj","বালাগঞ্জ"],["Companiganj","কোম্পানীগঞ্জ"],["Fenchuganj","ফেঞ্চুগঞ্জ"],["Golapganj","গোলাপগঞ্জ"],["Gowainghat","গোয়াইনঘাট"],["Jaintiapur","জৈন্তাপুর"],["Kanaighat","কানাইঘাট"],["Zakiganj","জকিগঞ্জ"],["Osmaninagar","ওসমানীনগর"]]],["Tangail","টাঙ্গাইল",2,[["Tangail Sadar","টাঙ্গাইল সদর"],["Sakhipur","সখিপুর"],["Basail","বাসাইল"],["Madhupur","মধুপুর"],["Ghatail","ঘাটাইল"],["Kalihati","কালিহাতী"],["Nagarpur","নাগরপুর"],["Mirzapur","মির্জাপুর"],["Gopalpur","গোপালপুর"],["Delduar","দেলদুয়ার"],["Bhuapur","ভূঞাপুর"],["Dhanbari","ধনবাড়ী"]]],["Thakurgaon","ঠাকুরগাঁও",6,[["Thakurgaon Sadar","ঠাকুরগাঁও সদর"],["Pirganj","পীরগঞ্জ"],["Baliadangi","বালিয়াডাঙ্গী"],["Haripur","হরিপুর"],["Ranisankail","রাণীশংকৈল"]]]],"un":{"Savar":[["Savar","সাভার"],["Birulia","বিরুলিয়া"],["Dhamsona","ধামসোনা"],["Shimulia","শিমুলিয়া"],["Ashulia","আশুলিয়া"],["Yearpur","ইয়ারপুর"],["Vakurta","ভাকুর্তা"],["Pathalia","পাথালিয়া"],["Bongaon","বনগাঁও"],["Kaundia","কাউন্দিয়া"],["Tetuljhora","তেঁতুলঝোড়া"],["Aminbazar","আমিনবাজার"],["Savar Paurashava","সাভার পৌরসভা"]],"Dhamrai":[["Chauhat","চৌহাট"],["Amta","আমতা"],["Balia","বালিয়া"],["Jadabpur","যাদবপুর"],["Baisakanda","বাইশাকান্দা"],["Kushura","কুশুরা"],["Gangutia","গাংগুটিয়া"],["Sanora","সানোড়া"],["Sutipara","সূতিপাড়া"],["Sombhag","সোমভাগ"],["Vararia","ভাড়ারিয়া"],["Dhamrai","ধামরাই"],["Kulla","কুল্লা"],["Rowail","রোয়াইল"],["Suapur","সুয়াপুর"],["Nannar","নান্নার"],["Dhamrai Paurashava","ধামরাই পৌরসভা"]],"Keraniganj":[["Hazratpur","হযরতপুর"],["Kalatia","কলাতিয়া"],["Taranagar","তারানগর"],["Sakta","শাক্তা"],["Ruhitpur","রোহিতপুর"],["Basta","বাস্তা"],["Kalindi","কালিন্দি"],["Zinzira","জিনজিরা"],["Suvadda","শুভাঢ্যা"],["Taghoria","তেঘরিয়া"],["Konda","কোন্ডা"],["Aganagar","আগানগর"]],"Nawabganj":[["Shikaripara","শিকারীপাড়া"],["Joykrishnapur","জয়কৃষ্ণপুর"],["Baruakhali","বারুয়াখালী"],["Nayansree","নয়নশ্রী"],["Sholla","শোল্লা"],["Jantrail","যন্ত্রাইল"],["Bandura","বান্দুরা"],["Kalakopa","কলাকোপা"],["Bakshanagar","বক্সনগর"],["Barrah","বাহ্রা"],["Kailail","কৈলাইল"],["Agla","আগলা"],["Galimpur","গালিমপুর"],["Churain","চুড়াইন"]],"Dohar":[["Nayabari","নয়াবাড়ী"],["Kusumhathi","কুসুমহাটি"],["Raipara","রাইপাড়া"],["Sutarpara","সুতারপাড়া"],["Narisha","নারিশা"],["Muksudpur","মুকসুদপুর"],["Mahmudpur","মাহমুদপুর"],["Bilaspur","বিলাসপুর"],["Dohar Paurashava","দোহার পৌরসভা"]]}};
+/* ---------- words: [English, Bangla] ---------- */
+const W={
+urlC:['citizen portal · own address · own database','নাগরিক পোর্টাল · আলাদা ঠিকানা · আলাদা ডেটাবেজ'],urlR:['BDRIS · separate address · separate database','বিডিআরআইএস · আলাদা ঠিকানা · আলাদা ডেটাবেজ'],
+paidAlready:['Already paid','ইতিমধ্যে পরিশোধিত'],moreDue:['Still to pay','আরও দিতে হবে'],refund:['Extra amount, flagged for refund','অতিরিক্ত টাকা, ফেরতের জন্য চিহ্নিত'],
+sexMismatch:['This does not match the sex on the birth record.','জন্ম রেকর্ডের লিঙ্গের সাথে মিলছে না।'],beforeBirth:['The date of death cannot be before the date of birth.','মৃত্যুর তারিখ জন্ম তারিখের আগে হতে পারে না।'],sameId:["The mother's number is the same as the father's.",'মাতার নম্বর পিতার নম্বরের সাথে মিলে গেছে।'],
+planT:['What will cross this link','এই পথে যা যাবে'],plan1:['Signed application, portal to BDRIS','স্বাক্ষরিত আবেদন, পোর্টাল থেকে বিডিআরআইএস'],plan2:['Document fetch, when a registrar opens it','নিবন্ধক খুললে কাগজ আনা'],plan3:['Status, reason or number, back to the portal','অবস্থা, কারণ বা নম্বর পোর্টালে ফেরত'],plan4:['Birth record match, for a death','মৃত্যু নিবন্ধনের জন্য জন্ম রেকর্ড মিলানো'],
+held:['Records BDRIS already holds (sample)','বিডিআরআইএস-এ থাকা রেকর্ড (নমুনা)'],
+g7r:['It was returned, so her mother sends it again. ','আবেদনটি ফেরত আসায় মা আবার পাঠান। '],
+proto:['Prototype by Kalimba for the British Council. Sample data only. Not the official BDRIS.','কালিম্বার তৈরি প্রোটোটাইপ। সব তথ্য নমুনা। এটি সরকারি বিডিআরআইএস নয়।'],
+tabC:['Parent’s phone','অভিভাবকের ফোন'],tabA:['Private API','প্রাইভেট এপিআই'],tabR:['BDRIS registrar','বিডিআরআইএস নিবন্ধক'],
+brandT:['Birth and Death Registration','জন্ম ও মৃত্যু নিবন্ধন'],brandS:['Citizen portal · Bangladesh','নাগরিক পোর্টাল · বাংলাদেশ'],
+regT:['BDRIS · Registrar office','বিডিআরআইএস · নিবন্ধকের কার্যালয়'],regS:['Separate system (simulated). Holds records and numbers.','আলাদা ব্যবস্থা (অনুকরণ)। রেকর্ড ও নম্বর এখানেই থাকে।'],
+apiT:['Private API','প্রাইভেট এপিআই'],apiS:['The only route between the two systems','দুই ব্যবস্থার মধ্যে একমাত্র পথ'],
+big:['Larger text','বড় লেখা'],hc:['High contrast','উচ্চ কনট্রাস্ট'],
+welcome:['What do you want to do?','আপনি কী করতে চান?'],
+aBirth:['Register a birth','জন্ম নিবন্ধন'],aBirthS:['New application','নতুন আবেদন'],
+aDeath:['Register a death','মৃত্যু নিবন্ধন'],aDeathS:['New application','নতুন আবেদন'],
+aTrack:['My applications','আমার আবেদন'],aTrackS:['Drafts and status','খসড়া ও অবস্থা'],
+aVer:['Verify a certificate','সনদ যাচাই'],aVerS:['Check a number','নম্বর যাচাই করুন'],
+watch:['Watch one application','একটি আবেদন দেখুন'],
+need:['What you need','যা যা লাগবে'],
+needT:['A mobile phone, details of the child or the person who died, parents’ numbers and address, and a photo of the supporting paper. You can save and finish later.','মোবাইল ফোন, শিশু বা মৃত ব্যক্তির তথ্য, পিতা-মাতার নম্বর ও ঠিকানা এবং প্রমাণপত্রের ছবি। আবেদন সংরক্ষণ করে পরে শেষ করতে পারবেন।'],
+signin:['Sign in','লগইন'],signout:['Sign out','লগ আউট'],signinT:['Sign in or create an account with your mobile number.','মোবাইল নম্বর দিয়ে লগইন করুন বা অ্যাকাউন্ট খুলুন।'],
+mobile:['Mobile number','মোবাইল নম্বর'],mobileH:['11 digits, starting 01','১১ সংখ্যা, ০১ দিয়ে শুরু'],
+sendCode:['Send code','কোড পাঠান'],code:['6-digit code','৬ সংখ্যার কোড'],verifyCode:['Confirm code','কোড যাচাই করুন'],
+demoCode:['Prototype: no SMS is sent. Your code is','প্রোটোটাইপ: কোনো এসএমএস যায় না। আপনার কোড'],
+badMobile:['Enter an 11-digit mobile number starting 01.','০১ দিয়ে শুরু ১১ সংখ্যার মোবাইল নম্বর লিখুন।'],
+badCode:['That code is not correct.','কোডটি সঠিক নয়।'],
+signedAs:['Signed in','লগইন করা আছে'],
+none:['You have no applications yet.','আপনার কোনো আবেদন নেই।'],
+birth:['Birth registration','জন্ম নিবন্ধন'],death:['Death registration','মৃত্যু নিবন্ধন'],
+stDraft:['Draft','খসড়া'],stQueued:['Waiting for connection','সংযোগের অপেক্ষায়'],stReview:['Under review','যাচাই চলছে'],stReturn:['Correction needed','সংশোধন প্রয়োজন'],stApproved:['Approved','অনুমোদিত'],
+open:['Open','খুলুন'],cont:['Continue','চালিয়ে যান'],del:['Delete draft','খসড়া মুছুন'],
+s1:['Child','শিশু'],s1d:['Person who died','মৃত ব্যক্তি'],s2:['Parents and address','পিতা-মাতা ও ঠিকানা'],s2d:['Informant and address','আবেদনকারী ও ঠিকানা'],s3:['Documents','কাগজপত্র'],s4:['Fee','ফি'],s5:['Check and submit','যাচাই করে জমা দিন'],
+step:['Step','ধাপ'],of:['of','/'],
+nameBn:['Name in Bangla','নাম (বাংলায়)'],nameEn:['Name in English','নাম (ইংরেজিতে)'],
+dob:['Date of birth','জন্ম তারিখ'],dod:['Date of death','মৃত্যুর তারিখ'],
+dd:['Day','দিন'],mm:['Month','মাস'],yy:['Year','বছর'],dmy:['Day / month / year','দিন / মাস / বছর'],
+sex:['Sex','লিঙ্গ'],male:['Male','পুরুষ'],female:['Female','নারী'],other:['Other','অন্যান্য'],choose:['Choose','বাছাই করুন'],
+pob:['Place of birth (district)','জন্মস্থান (জেলা)'],pod:['Place of death (district)','মৃত্যুর স্থান (জেলা)'],
+brn:['Birth registration number of the person who died','মৃত ব্যক্তির জন্ম নিবন্ধন নম্বর'],brnH:['17 digits','১৭ সংখ্যা'],
+brnWhy:['A birth must be registered before the death. We check the number and date of birth with BDRIS.','মৃত্যু নিবন্ধনের আগে জন্ম নিবন্ধন থাকতে হয়। নম্বর ও জন্ম তারিখ বিডিআরআইএস-এ মিলিয়ে দেখা হয়।'],
+find:['Find the birth record','জন্ম রেকর্ড খুঁজুন'],found:['Birth record found','জন্ম রেকর্ড পাওয়া গেছে'],
+noBirth:['No birth record matches. Register the birth first, or check the number and date.','কোনো জন্ম রেকর্ড মেলেনি। আগে জন্ম নিবন্ধন করুন, অথবা নম্বর ও তারিখ দেখে নিন।'],
+needFind:['Find the birth record first.','আগে জন্ম রেকর্ড খুঁজুন।'],
+useSampleB:['Use a sample birth record','নমুনা জন্ম রেকর্ড ব্যবহার করুন'],
+father:["Father's name",'পিতার নাম'],mother:["Mother's name",'মাতার নাম'],
+fatherId:["Father's birth registration or NID number",'পিতার জন্ম নিবন্ধন বা এনআইডি নম্বর'],motherId:["Mother's birth registration or NID number",'মাতার জন্ম নিবন্ধন বা এনআইডি নম্বর'],
+idH:['17-digit registration number, or 10, 13 or 17-digit NID. Needed here for children born from 2014; the live rule is confirmed at inception.','১৭ সংখ্যার নিবন্ধন নম্বর, অথবা ১০, ১৩ বা ১৭ সংখ্যার এনআইডি। ২০১৪ সাল থেকে জন্ম নেওয়া শিশুর জন্য প্রয়োজন; চূড়ান্ত নিয়ম প্রকল্পের শুরুতে নিশ্চিত করা হবে।'],
+badId:['Use 10, 13 or 17 digits.','১০, ১৩ অথবা ১৭ সংখ্যা দিন।'],
+perm:['Permanent address','স্থায়ী ঠিকানা'],pres:['Present address','বর্তমান ঠিকানা'],same:['Present address is the same','বর্তমান ঠিকানা একই'],addr:['Address','ঠিকানা'],
+division:['Division','বিভাগ'],district:['District','জেলা'],upazila:['Upazila or city corporation','উপজেলা বা সিটি কর্পোরেশন'],union:['Union, paurashava or ward','ইউনিয়ন, পৌরসভা বা ওয়ার্ড'],village:['Village or road and house','গ্রাম বা রাস্তা ও বাড়ি'],
+unionH:['This prototype lists unions for Dhaka district. Elsewhere, type the name.','এই প্রোটোটাইপে ঢাকা জেলার ইউনিয়নের তালিকা আছে। অন্যত্র নামটি লিখুন।'],
+office:['Registrar office for this address','এই ঠিকানার নিবন্ধন কার্যালয়'],
+informant:['Your name','আপনার নাম'],relation:['Your relation to the person','ব্যক্তির সাথে আপনার সম্পর্ক'],
+relSpouse:['Husband or wife','স্বামী বা স্ত্রী'],relChild:['Son or daughter','ছেলে বা মেয়ে'],relParent:['Father or mother','বাবা বা মা'],relOther:['Other relative','অন্য আত্মীয়'],
+docsBirth:['Add a photo of the vaccination card or hospital birth record.','টিকা কার্ড বা হাসপাতালের জন্ম সনদের ছবি দিন।'],
+docsDeath:['Add a photo of the doctor’s or local representative’s death statement.','চিকিৎসক বা স্থানীয় জনপ্রতিনিধির মৃত্যু প্রত্যয়নপত্রের ছবি দিন।'],
+docsH:['Photos are made smaller on your phone before upload, to save mobile data.','মোবাইল ডেটা বাঁচাতে আপলোডের আগে ছবি ছোট করা হয়।'],
+pick:['Choose photo or PDF','ছবি বা পিডিএফ বাছাই করুন'],sampleDoc:['Use a sample document','নমুনা কাগজ ব্যবহার করুন'],remove:['Remove','সরান'],
+needDoc:['Add at least one document.','অন্তত একটি কাগজ যোগ করুন।'],
+badFile:['Use a photo (JPG or PNG) or a real PDF under 500 KB in this prototype.','এই প্রোটোটাইপে ছবি (JPG বা PNG) অথবা ৫০০ কেবি-র কম আসল পিডিএফ দিন।'],
+fee:['Fee','ফি'],free:['No fee is due.','কোনো ফি লাগবে না।'],
+feeH:['Published tiers: free within 45 days, Tk 25 up to 5 years, Tk 50 after. Confirmed with the programme at inception.','প্রকাশিত হার: ৪৫ দিনের মধ্যে বিনামূল্যে, ৫ বছর পর্যন্ত ২৫ টাকা, এরপর ৫০ টাকা। প্রকল্পের শুরুতে নিশ্চিত করা হবে।'],
+taka:['Tk','টাকা'],payBy:['Pay by','পরিশোধের মাধ্যম'],mfs:['Mobile banking','মোবাইল ব্যাংকিং'],card:['Card','কার্ড'],
+pay:['Pay (no money is taken)','পরিশোধ করুন (কোনো টাকা কাটা হবে না)'],paid:['Paid','পরিশোধিত'],payFirst:['Pay the fee to continue.','এগিয়ে যেতে ফি পরিশোধ করুন।'],
+payOff:['Payment needs a connection. Your draft is saved.','পরিশোধের জন্য সংযোগ লাগবে। আপনার খসড়া সংরক্ষিত আছে।'],
+declare:['I confirm these details are correct.','আমি নিশ্চিত করছি যে তথ্যগুলো সঠিক।'],
+declareB:['I am a parent or guardian. I agree to this information being used for the registration, and it is correct.','আমি অভিভাবক। নিবন্ধনের জন্য এই তথ্য ব্যবহারে আমি সম্মতি দিচ্ছি, এবং তথ্যগুলো সঠিক।'],
+needDeclare:['Tick the box to confirm.','নিশ্চিত করতে টিক দিন।'],
+submit:['Submit application','আবেদন জমা দিন'],resubmit:['Send corrected application','সংশোধিত আবেদন পাঠান'],
+next:['Next','পরবর্তী'],back:['Back','পেছনে'],saveExit:['Save and finish later','সংরক্ষণ করে পরে শেষ করুন'],
+saved:['Draft saved on this device','খসড়া এই ডিভাইসে সংরক্ষিত'],
+required:['This is needed.','এই ঘরটি পূরণ করুন।'],
+onlyBn:['Write the name in Bangla letters.','বাংলা অক্ষরে নামটি লিখুন।'],onlyEn:['Write the name in English letters.','ইংরেজি অক্ষরে নামটি লিখুন।'],
+badName:['Write a name, without numbers or symbols.','সংখ্যা বা চিহ্ন ছাড়া নাম লিখুন।'],
+future:['The date cannot be in the future.','ভবিষ্যতের তারিখ দেওয়া যাবে না।'],oldDate:['Check the year.','সালটি দেখে নিন।'],badDate:['That date does not exist.','এমন কোনো তারিখ নেই।'],
+badBrn:['The number must have 17 digits.','নম্বরটি ১৭ সংখ্যার হতে হবে।'],
+dup:['You have already sent an application for this person:','আপনি এই ব্যক্তির জন্য আগেই আবেদন পাঠিয়েছেন:'],
+dupOther:['An application for this person may already exist. Please contact the registrar office.','এই ব্যক্তির জন্য আগে থেকেই আবেদন থাকতে পারে। নিবন্ধন কার্যালয়ে যোগাযোগ করুন।'],
+appNo:['Application number','আবেদন নম্বর'],regNo:['Registration number','নিবন্ধন নম্বর'],
+status:['Application status','আবেদনের অবস্থা'],
+tSaved:['Application filled in','আবেদন পূরণ হয়েছে'],tFee:['Fee settled','ফি নিষ্পন্ন'],tSent:['Sent to BDRIS','বিডিআরআইএস-এ পাঠানো হয়েছে'],tReview:['Registrar review','নিবন্ধকের যাচাই'],tDone:['Approved and registered','অনুমোদিত ও নিবন্ধিত'],
+queued:['No connection. The application is kept on this phone and is sent when the connection returns.','সংযোগ নেই। আবেদনটি এই ফোনে রাখা আছে, সংযোগ ফিরলে পাঠানো হবে।'],
+sentOk:['Your application has been submitted.','আপনার আবেদন জমা হয়েছে।'],
+certReady:['Approved. The registrar office issues the certificate.','অনুমোদিত। নিবন্ধন কার্যালয় সনদ দেবে।'],
+fix:['Correct and resend','সংশোধন করে আবার পাঠান'],reason:['Registrar’s reason','নিবন্ধকের কারণ'],
+msgs:['Messages','বার্তা'],
+verT:['Enter the registration number and the date of birth (or of death) on the certificate.','সনদে থাকা নিবন্ধন নম্বর এবং জন্ম (বা মৃত্যু) তারিখ লিখুন।'],
+date:['Date on the certificate','সনদের তারিখ'],check:['Verify','যাচাই করুন'],useSample:['Fill a sample certificate','নমুনা সনদ পূরণ করুন'],
+valid:['This certificate is valid.','সনদটি বৈধ।'],notFound:['No record matches this number and date.','এই নম্বর ও তারিখের কোনো রেকর্ড পাওয়া যায়নি।'],
+locked:['Too many tries. Wait one minute.','অনেকবার চেষ্টা হয়েছে। এক মিনিট অপেক্ষা করুন।'],
+name:['Name','নাম'],type:['Type','ধরন'],
+noConn:['No connection on this phone. You can still fill in and save.','এই ফোনে সংযোগ নেই। আপনি পূরণ ও সংরক্ষণ করতে পারবেন।'],
+needConn:['This needs a connection.','এর জন্য সংযোগ প্রয়োজন।'],
+sim:['Weak signal test: cut this phone’s connection','দুর্বল সংযোগ পরীক্ষা: এই ফোনের সংযোগ বন্ধ করুন'],
+weight:['Whole prototype: one file, about {KB} KB, no outside images, fonts or scripts.','পুরো প্রোটোটাইপ: একটি ফাইল, প্রায় {KB} কেবি, বাইরের কোনো ছবি, ফন্ট বা স্ক্রিপ্ট নেই।'],
+reset:['Reset the prototype','প্রোটোটাইপ নতুন করে শুরু করুন'],
+foot:['Sign-in, payment, messages and BDRIS are simulated in your browser. Nothing you type is sent to a server.','লগইন, পরিশোধ, বার্তা ও বিডিআরআইএস আপনার ব্রাউজারেই অনুকরণ করা হয়েছে। আপনার লেখা কোনো সার্ভারে যায় না।'],
+queue:['Application queue','আবেদনের তালিকা'],
+rNone:['No applications have arrived yet.','এখনো কোনো আবেদন আসেনি।'],
+officer:['Signed in: sample registrar','লগইন: নমুনা নিবন্ধক'],
+openDoc:['Open document','কাগজটি খুলুন'],fetched:['Fetched from the portal file store through the private API.','প্রাইভেট এপিআই দিয়ে পোর্টালের ফাইল ভাণ্ডার থেকে আনা হয়েছে।'],
+approve:['Approve and issue number','অনুমোদন করে নম্বর দিন'],ret:['Return for correction','সংশোধনের জন্য ফেরত'],retWhy:['Reason for return','ফেরতের কারণ'],
+r1:['Document photo is not readable','কাগজের ছবি পড়া যাচ্ছে না'],r2:['Name does not match the document','নামের সাথে কাগজের মিল নেই'],r3:['Date does not match the document','তারিখের সাথে কাগজের মিল নেই'],
+wNone:['Nothing sent yet. Each request and reply shows here.','এখনো কিছু পাঠানো হয়নি। প্রতিটি অনুরোধ ও উত্তর এখানে দেখা যাবে।'],
+wSubmit:['Portal → BDRIS: application','পোর্টাল → বিডিআরআইএস: আবেদন'],wCreated:['BDRIS → Portal: received, in review','বিডিআরআইএস → পোর্টাল: পাওয়া গেছে, যাচাই চলছে'],
+wDup:['BDRIS → Portal: already received, no new record','বিডিআরআইএস → পোর্টাল: আগেই পাওয়া গেছে, নতুন রেকর্ড হয়নি'],
+wDocReq:['BDRIS → Portal: asks for the document','বিডিআরআইএস → পোর্টাল: কাগজটি চায়'],wDocRes:['Portal → BDRIS: sends the file','পোর্টাল → বিডিআরআইএস: ফাইল পাঠায়'],
+wOk:['BDRIS → Portal: approved, with number','বিডিআরআইএস → পোর্টাল: অনুমোদিত, নম্বরসহ'],wRet:['BDRIS → Portal: returned, with reason','বিডিআরআইএস → পোর্টাল: কারণসহ ফেরত'],
+wLookup:['Portal → BDRIS: birth record lookup','পোর্টাল → বিডিআরআইএস: জন্ম রেকর্ড অনুসন্ধান'],
+full:['Show the message','বার্তাটি দেখুন'],again:['Send the same request again','একই অনুরোধ আবার পাঠান'],signed:['Signed (HMAC-SHA256, demo key)','স্বাক্ষরিত (HMAC-SHA256, ডেমো কি)'],
+tourL:['Guided walk-through','ধাপে ধাপে পরিচিতি'],skipT:['Skip','বাদ দিন'],tryT:['Try it yourself','নিজে চেষ্টা করুন'],
+g0:['A baby is born in Savar. Today the public applies inside the same system the registrars work in. The British Council wants a separate citizen portal. Follow this one application.','সাভারে একটি শিশুর জন্ম হলো। এখন জনগণ সেই ব্যবস্থার ভেতরেই আবেদন করে যেখানে নিবন্ধকেরা কাজ করেন। ব্রিটিশ কাউন্সিল আলাদা নাগরিক পোর্টাল চায়। এই একটি আবেদন অনুসরণ করুন।'],
+g1:['Her mother signs in with her mobile number and types the baby’s details. Each entry is saved on the phone.','মা মোবাইল নম্বর দিয়ে লগইন করে শিশুর তথ্য লেখেন। প্রতিটি লেখা ফোনে সংরক্ষিত হয়।'],
+g2:['She adds both parents’ numbers and the address. The address picks the registrar office.','তিনি পিতা-মাতার নম্বর ও ঠিকানা দেন। ঠিকানা থেকেই নিবন্ধন কার্যালয় ঠিক হয়।'],
+g3:['She photographs the vaccination card. The phone shrinks the photo before upload.','তিনি টিকা কার্ডের ছবি তোলেন। আপলোডের আগে ফোন ছবিটি ছোট করে।'],
+g4:['The baby is over 45 days old, so she pays the small fee (simulated).','শিশুর বয়স ৪৫ দিনের বেশি, তাই তিনি অল্প ফি দেন (অনুকরণ)।'],
+g5:['She submits. A signed request crosses the private API into BDRIS.','তিনি জমা দেন। স্বাক্ষরিত অনুরোধ প্রাইভেট এপিআই দিয়ে বিডিআরআইএস-এ যায়।'],
+g6:['At the registrar office, the registrar opens the case. BDRIS fetches the photo from the portal to check it.','নিবন্ধন কার্যালয়ে নিবন্ধক আবেদনটি খোলেন। যাচাইয়ের জন্য বিডিআরআইএস পোর্টাল থেকে ছবিটি আনে।'],
+g7:['The registrar approves. BDRIS issues the number and calls the portal back. Her phone updates.','নিবন্ধক অনুমোদন করেন। বিডিআরআইএস নম্বর দিয়ে পোর্টালকে জানায়। মায়ের ফোনে তা দেখা যায়।'],
+g8:['She, or a school, can check the certificate with the number and date. Now try it yourself.','তিনি বা কোনো স্কুল নম্বর ও তারিখ দিয়ে সনদ যাচাই করতে পারেন। এবার নিজে চেষ্টা করুন।']
+};
+/* ---------- state ---------- */
+const KEY='bdris-proto-v3';
+const SAMPLE_ADULT='19501234567000015',SAMPLE_CHILD='20241234567000018';
+const fresh=()=>({lang:'en',big:false,hc:false,user:null,apps:[],files:{},msgs:[],wire:[],seq:100,fails:0,lockUntil:0,
+ reg:{cases:[],records:[{no:SAMPLE_CHILD,date:'2024-03-12',type:'birth',sex:'female',nameEn:'Sample Child One',nameBn:'নমুনা শিশু এক',office:['Savar Upazila, Ashulia Union Parishad','সাভার উপজেলা, আশুলিয়া ইউনিয়ন পরিষদ'],dob:'2024-03-12'},
+  {no:SAMPLE_ADULT,date:'1950-03-12',type:'birth',sex:'male',nameEn:'Sample Elder Two',nameBn:'নমুনা প্রবীণ দুই',office:['Savar Upazila, Birulia Union Parishad','সাভার উপজেলা, বিরুলিয়া ইউনিয়ন পরিষদ'],dob:'1950-03-12'}]}});
+let S=fresh();
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.reg)S=Object.assign(fresh(),v)}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+let screen='home',cur=null,step=1,errs={},simOff=false,after=null,pendingCode=null,pendingMobile='',ver={no:'',date:{},res:null},formMsg='',pane='C',regOpen=null,docOpen=null,newWire=0,tour=-1,tourPrior=null,timers=[];
+const online=()=>!simOff&&navigator.onLine!==false;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=()=>S.lang==='bn'?1:0;
+const t=k=>W[k][L()];
+const bnD=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const num=s=>L()?bnD(s):String(s);
+const latin=s=>String(s==null?'':s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const digits=s=>latin(s).replace(/[\s-]/g,'');
+const pad2=n=>String(n).padStart(2,'0');
+const fmtDate=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return num(dd+'/'+m+'/'+y)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const MONTHS=[['January','জানুয়ারি'],['February','ফেব্রুয়ারি'],['March','মার্চ'],['April','এপ্রিল'],['May','মে'],['June','জুন'],['July','জুলাই'],['August','আগস্ট'],['September','সেপ্টেম্বর'],['October','অক্টোবর'],['November','নভেম্বর'],['December','ডিসেম্বর']];
+const mine=()=>S.apps.filter(a=>a.owner===S.user);
+const app=()=>S.apps.find(a=>a.id===cur);
+const ST={draft:['stDraft',''],queued:['stQueued','warn'],review:['stReview',''],returned:['stReturn','warn'],approved:['stApproved','ok']};
+const tag=s=>`<span class="tag ${ST[s][1]}">${t(ST[s][0])}</span>`;
+const person=a=>(L()?a.d.nameBn||a.d.nameEn:a.d.nameEn||a.d.nameBn)||'—';
+function msg(owner,en,bn){S.msgs.unshift({owner,en,bn})}
+/* ---------- places ---------- */
+const CITY={Barisal:['Barishal City Corporation','বরিশাল সিটি কর্পোরেশন'],Chattogram:['Chattogram City Corporation','চট্টগ্রাম সিটি কর্পোরেশন'],Comilla:['Cumilla City Corporation','কুমিল্লা সিটি কর্পোরেশন'],Dhaka:['Dhaka North City Corporation','ঢাকা উত্তর সিটি কর্পোরেশন'],Gazipur:['Gazipur City Corporation','গাজীপুর সিটি কর্পোরেশন'],Khulna:['Khulna City Corporation','খুলনা সিটি কর্পোরেশন'],Mymensingh:['Mymensingh City Corporation','ময়মনসিংহ সিটি কর্পোরেশন'],Narayanganj:['Narayanganj City Corporation','নারায়ণগঞ্জ সিটি কর্পোরেশন'],Rajshahi:['Rajshahi City Corporation','রাজশাহী সিটি কর্পোরেশন'],Rangpur:['Rangpur City Corporation','রংপুর সিটি কর্পোরেশন'],Sylhet:['Sylhet City Corporation','সিলেট সিটি কর্পোরেশন']};
+const distByName=n=>GEO.dist.find(d=>d[0]===n);
+function upList(dn){const d=distByName(dn);if(!d)return[];const l=d[3].slice();if(CITY[dn])l.push(CITY[dn]);if(dn==='Dhaka')l.push(['Dhaka South City Corporation','ঢাকা দক্ষিণ সিটি কর্পোরেশন']);return l}
+const distOpt=sel=>GEO.div.map((v,i)=>`<optgroup label="${v[L()]}">${GEO.dist.filter(d=>d[2]===i).map(d=>`<option value="${d[0]}" ${sel===d[0]?'selected':''}>${d[L()]}</option>`).join('')}</optgroup>`).join('');
+const nm=(list,en)=>{const x=list.find(y=>y[0]===en);return x?x[L()]:en};
+const unionNm=(up,u,l)=>{const x=(GEO.un[up]||[]).find(y=>y[0]===u);return x?x[l]:u};
+function office(p,l){if(!p||!p.up||!p.un)return'';const d=distByName(p.dist);if(!d)return'';const x=upList(p.dist).find(y=>y[0]===p.up);if(!x)return'';
+ if(/City Corporation/.test(p.up))return x[l]+', '+(l?'ওয়ার্ড/অঞ্চল ':'ward or zone ')+unionNm(p.up,p.un,l);
+ const u=unionNm(p.up,p.un,l),paur=/Paurashava|পৌরসভা/.test(u);
+ return x[l]+(l?' উপজেলা, ':' Upazila, ')+u+(paur?'':(l?' ইউনিয়ন পরিষদ':' Union Parishad'))}
+function addrText(p){if(!p||!p.dist)return'';const d=distByName(p.dist);return[p.vill,p.un&&unionNm(p.up,p.un,L()),p.up&&nm(upList(p.dist),p.up),d[L()],GEO.div[d[2]][L()]].filter(Boolean).join(', ')}
+/* ---------- fee (published tiers) ---------- */
+function feeOf(a){const d=a.type==='birth'?a.d.dob:a.d.dod;if(!d)return 0;const ev=new Date(d+'T00:00:00');if(Math.floor((Date.now()-ev)/864e5)<=45)return 0;ev.setFullYear(ev.getFullYear()+5);return new Date()<=ev?25:50}
+const paidOf=a=>a.pay?a.pay.amount:0;
+const settled=a=>paidOf(a)>=feeOf(a);
+const feeText=a=>{const f=feeOf(a),p=paidOf(a),x=num(f)+' '+t('taka');return p?x+' · '+t('paid')+': '+num(p)+' '+t('taka')+(p>f?' · '+t('refund')+': '+num(p-f)+' '+t('taka'):''):f?x:t('free')}
+/* ---------- validation ---------- */
+const isName=v=>/^[\p{L}\p{M} .'\-\u200C\u200D]+$/u.test(v)&&(v.match(/\p{L}/gu)||[]).length>=2;
+const isId=v=>/^(\d{10}|\d{13}|\d{17})$/.test(digits(v));
+function dateErr(a,k,e){const v=a.d[k],p=a.d[k+'_p'];if(!v){e[k]=p&&p.d&&p.m&&p.y?'badDate':'required';return}if(v>today())e[k]='future';else if(v<'1900-01-01')e[k]='oldDate'}
+function addrErr(p,key,e){if(!p||!p.div||!p.dist||!p.up||!(p.un||'').trim()||!(p.vill||'').trim())e[key]='required'}
+function validate(a,n){const e={},d=a.d,b=a.type==='birth',req=k=>{if(!String(d[k]||'').trim())e[k]='required'};
+if(n===1){if(!b){if(!d.found)e.brn='needFind'}
+ ['nameBn','nameEn'].forEach(req);['sex',b?'pob':'pod'].forEach(req);
+ if(d.nameBn&&!(/^[\u0980-\u09E3\u09F0-\u09F1\u200C\u200D .:\-]+$/.test(d.nameBn.trim())&&(d.nameBn.match(/[\u0985-\u09B9\u09DC-\u09DF]/g)||[]).length>=2))e.nameBn='onlyBn';
+ if(d.nameEn&&!(/^[A-Za-z .'\-]+$/.test(d.nameEn.trim())&&(d.nameEn.match(/[A-Za-z]/g)||[]).length>=2))e.nameEn='onlyEn';
+ dateErr(a,'dob',e);if(!b){dateErr(a,'dod',e);if(!e.dod&&d.dob&&d.dod<d.dob)e.dod='beforeBirth';if(d.sex&&d.recSex&&d.sex!==d.recSex)e.sex='sexMismatch'}}
+if(n===2){const need=b&&d.dob>='2014-01-01';
+ (b?['father','mother']:['informant']).forEach(k=>{req(k);if(d[k]&&!isName(d[k].trim()))e[k]='badName'});
+ if(b)['fatherId','motherId'].forEach(k=>{if(need)req(k);if(d[k]&&!isId(d[k]))e[k]='badId'});
+ else req('relation');
+ if(b&&d.fatherId&&d.motherId&&digits(d.fatherId)===digits(d.motherId))e.motherId='sameId';
+ addrErr(d.p,'p',e);if(b&&!d.same)addrErr(d.q,'q',e)}
+if(n===3){if(!a.docs.length)e.docs='needDoc'}
+if(n===4){if(!settled(a))e.pay='payFirst'}
+return e}
+function duplicate(a){const k=x=>[x.type,(x.d.nameEn||'').trim().toLowerCase().replace(/\s+/g,' '),x.type==='birth'?x.d.dob:x.d.dod,x.type==='birth'?(x.d.mother||'').trim().toLowerCase():x.d.brn].join('|');const m=S.apps.filter(o=>o.id!==a.id&&['queued','review','returned','approved'].includes(o.status)&&k(o)===k(a));return m.find(o=>o.owner===a.owner)||m[0]}
+/* ---------- private API (simulated) ---------- */
+function payload(a){const d=a.d,b=a.type==='birth';const person={nameBn:d.nameBn,nameEn:d.nameEn,sex:d.sex,dateOfBirth:d.dob};
+if(b){person.placeOfBirth=d.pob;person.father={name:d.father,id:digits(d.fatherId||'')};person.mother={name:d.mother,id:digits(d.motherId||'')}}
+else{person.birthRegistrationNo=digits(d.brn);person.dateOfDeath=d.dod;person.placeOfDeath=d.pod;person.informant={name:d.informant,relation:d.relation}}
+const ad=p=>({division:p.div,district:p.dist,upazila:p.up,union:p.un,village:p.vill});
+if(b){person.permanentAddress=ad(d.p);person.presentAddress=ad(d.same?d.p:d.q)}else person.address=ad(d.p);
+return{applicationNo:a.no,type:a.type,registrarOffice:office(d.p,0),person,fee:{dueBDT:feeOf(a),paidBDT:paidOf(a),reference:a.pay?a.pay.ref:null},documents:a.docs.map(x=>({ref:x.ref,kind:x.kind,sizeKB:x.kb})),applicantAccount:'acct-'+a.owner.slice(-4)}}
+function wire(dir,key,head,body){const m={id:++S.seq,dir,key,head,body};S.wire.unshift(m);S.wire=S.wire.slice(0,12);newWire++;sign(m);return m}
+function sign(m){if(!(window.crypto&&crypto.subtle))return;const enc=new TextEncoder();crypto.subtle.importKey('raw',enc.encode('demo-key'),{name:'HMAC',hash:'SHA-256'},false,['sign']).then(k=>crypto.subtle.sign('HMAC',k,enc.encode(JSON.stringify(m.body)))).then(s=>{m.sig=[...new Uint8Array(s)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,24);persist();document.querySelectorAll(`[data-sig="${m.id}"]`).forEach(e=>e.textContent=m.sig+'…')})}
+/* BDRIS side: owns its own copy of each case */
+function bdrisReceive(body){const c=S.reg.cases.find(x=>x.no===body.applicationNo);
+ if(c&&c.status!=='returned'){wire('in','wDup','200 OK',{applicationNo:body.applicationNo,result:'already-received',newRecord:false});return}
+ if(c){c.body=body;c.status='review';c.reason=null}else{S.reg.cases.push({no:body.applicationNo,body,status:'review',regNo:null,reason:null});const o=S.reg.cases.find(x=>x.no===regOpen);if(!o||o.status!=='review'){regOpen=body.applicationNo;docOpen=null}}
+ wire('in','wCreated','201 Created',{applicationNo:body.applicationNo,status:'IN_REVIEW'})}
+function send(a){a.status='review';a.reason=null;const body=payload(a);wire('out','wSubmit','POST /bdris/private/applications',body);bdrisReceive(JSON.parse(JSON.stringify(body)));
+msg(a.owner,'Application '+a.no+' received. It is under review.','আবেদন '+bnD(a.no)+' পাওয়া গেছে। যাচাই চলছে।');persist()}
+/* portal side: applies callbacks from BDRIS */
+function portalCallback(cb){const a=S.apps.find(x=>x.no===cb.applicationNo);if(!a)return;a.inbox=cb;deliver()}
+function deliver(){if(!online())return;S.apps.forEach(a=>{const cb=a.inbox;if(!cb)return;a.inbox=null;
+ if(cb.status==='APPROVED'){a.status='approved';a.regNo=cb.registrationNo;msg(a.owner,'Application '+a.no+' approved. Registration number '+a.regNo+'.','আবেদন '+bnD(a.no)+' অনুমোদিত। নিবন্ধন নম্বর '+bnD(a.regNo)+'।')}
+ else{a.status='returned';a.reason=cb.reasonCode;msg(a.owner,'Application '+a.no+' needs a correction: '+W['r'+a.reason][0]+'.','আবেদন '+bnD(a.no)+' সংশোধন প্রয়োজন: '+W['r'+a.reason][1]+'।')}})}
+function approve(no){const c=S.reg.cases.find(x=>x.no===no);if(!c||c.status!=='review')return;const p=c.body.person,b=c.body.type==='birth';
+const date=b?p.dateOfBirth:p.dateOfDeath;c.regNo=no.endsWith('-000103')?date.slice(0,4)+'0000000000103':date.slice(0,4)+'000'+String(++S.seq).padStart(10,'0');c.status='approved';
+const ad=b?p.permanentAddress:p.address;const o={div:ad.division,dist:ad.district,up:ad.upazila,un:ad.union};
+S.reg.records.push({no:c.regNo,date,type:c.body.type,sex:p.sex,nameEn:p.nameEn,nameBn:p.nameBn,office:[office(o,0),office(o,1)],dob:p.dateOfBirth});
+const cb={applicationNo:no,status:'APPROVED',registrationNo:c.regNo};wire('in','wOk','POST /portal/callbacks/status',cb);portalCallback(cb);persist()}
+function sendBack(no,why){const c=S.reg.cases.find(x=>x.no===no);if(!c||c.status!=='review')return;c.status='returned';c.reason=why;
+const cb={applicationNo:no,status:'RETURNED',reasonCode:why};wire('in','wRet','POST /portal/callbacks/status',cb);portalCallback(cb);persist()}
+function openDoc(no){const c=S.reg.cases.find(x=>x.no===no);if(!c)return;const ref=c.body.documents[0].ref;docOpen=ref;
+wire('in','wDocReq','GET /portal/private/documents/'+ref,{ref,requestedBy:'registrar office',applicationNo:no});
+wire('out','wDocRes','200 OK',{ref,sizeKB:c.body.documents[0].sizeKB,linkExpiresInSeconds:60});persist()}
+function flush(){if(!online())return;S.apps.filter(a=>a.status==='queued').forEach(send);deliver()}
+/* ---------- citizen screens ---------- */
+const inval=k=>errs[k]?'aria-invalid="true"':'';
+const errP=k=>errs[k]?`<p class="err" id="e_${k}">${t(errs[k])}</p>`:'';
+function field(a,k,label,type,opts,hint){const v=a.d[k]==null?'':a.d[k];const desc=[errs[k]?'e_'+k:'',hint?'h_'+k:''].join(' ').trim();
+const at=`id="f_${k}" data-k="${k}" class="in" ${inval(k)} ${desc?`aria-describedby="${desc}"`:''}`;
+const c=type==='select'?`<select ${at}><option value="">${t('choose')}</option>${typeof opts==='string'?opts:opts.map(([val,txt])=>`<option value="${val}" ${String(v)===String(val)?'selected':''}>${esc(txt)}</option>`).join('')}</select>`
+:`<input ${at} type="text" value="${esc(v)}" ${k==='nameBn'?'lang="bn"':''} ${/Id$|brn/.test(k)?'inputmode="numeric"':''} autocomplete="off">`;
+return `<div><label class="f" for="f_${k}">${label}</label>${c}${hint?`<p class="hint" id="h_${k}">${hint}</p>`:''}${errP(k)}</div>`}
+/* date picker: day / month / year, in the page language */
+function dateSel(id,label,val,p,invalid){const [y,m,d]=val?val.split('-').map(Number):[p&&p.y||'',p&&p.m||'',p&&p.d||''];
+const o=(sel,from,to,fn)=>{let h='';for(let i=from;from<=to?i<=to:i>=to;i+=from<=to?1:-1)h+=`<option value="${i}" ${+sel===i?'selected':''}>${fn(i)}</option>`;return h};
+const s=(part,txt,body)=>`<select class="in" data-date="${id}" data-part="${part}" aria-label="${label}: ${txt}" ${invalid?'aria-invalid="true"':''}><option value="">${txt}</option>${body}</select>`;
+return `<fieldset id="f_${id}"><legend>${label}</legend><div class="dsel">${s('d',t('dd'),o(d,1,31,i=>num(pad2(i))))}${s('m',t('mm'),o(m,1,12,i=>num(pad2(i))+' '+MONTHS[i-1][L()]))}${s('y',t('yy'),o(y,new Date().getFullYear(),1900,i=>num(i)))}</div></fieldset>`}
+function joinDate(p){if(!(p.d&&p.m&&p.y))return'';const x=new Date(p.y,p.m-1,p.d);return x.getDate()===+p.d?p.y+'-'+pad2(p.m)+'-'+pad2(p.d):''}
+function addrBlock(a,key,title){const p=a.d[key]||{};const sel=(part,label,opts)=>`<div><label class="f" for="a_${key}_${part}">${label}</label><select class="in" id="a_${key}_${part}" data-addr="${key}" data-part="${part}" ${errs[key]&&!p[part]?'aria-invalid="true"':''}><option value="">${t('choose')}</option>${opts}</select></div>`;
+const opt=(list,v)=>list.map(x=>`<option value="${esc(x[0])}" ${v===x[0]?'selected':''}>${esc(x[L()])}</option>`).join('');
+const di=GEO.div.findIndex(v=>v[0]===p.div),uns=GEO.un[p.up];
+const txt=(part,label)=>`<div><label class="f" for="a_${key}_${part}">${label}</label><input class="in" id="a_${key}_${part}" data-addr="${key}" data-part="${part}" value="${esc(p[part]||'')}" ${errs[key]&&!p[part]?'aria-invalid="true"':''} autocomplete="off"></div>`;
+return `<fieldset id="f_${key}"><legend>${title}</legend>${sel('div',t('division'),opt(GEO.div,p.div))}${sel('dist',t('district'),opt(GEO.dist.filter(d=>d[2]===di),p.dist))}${sel('up',t('upazila'),opt(upList(p.dist),p.up))}${uns?sel('un',t('union'),opt(uns,p.un)):txt('un',t('union'))}${uns?'':`<p class="hint">${t('unionH')}</p>`}${txt('vill',t('village'))}${errP(key)}</fieldset>`}
+function vHome(){return `<h1 tabindex="-1" id="h">${t('welcome')}</h1>
+<div class="actions">${[['birth','aBirth'],['death','aDeath'],['track','aTrack'],['verify','aVer']].map(([g,k])=>`<button type="button" class="act" data-go="${g}"><b>${t(k)}</b><span>${t(k+'S')}</span></button>`).join('')}</div>
+<div class="row" style="margin:0 0 10px">${S.user?`<span class="tag">${t('signedAs')}: ${num(S.user)}</span><button type="button" class="btn alt sm" data-go="signout">${t('signout')}</button>`:`<button type="button" class="btn" data-go="signin">${t('signin')}</button>`}<button type="button" class="btn alt sm" id="watch">▶ ${t('watch')}</button></div>
+<div class="card"><h2>${t('need')}</h2><p style="margin:0">${t('needT')}</p></div>`}
+function vSignin(){return `<h1 tabindex="-1" id="h">${t('signin')}</h1><form class="card" id="sf" novalidate><p>${t('signinT')}</p>
+<label class="f" for="mob">${t('mobile')}</label><input class="in" id="mob" inputmode="numeric" autocomplete="off" value="${esc(pendingMobile)}" ${inval('mob')} aria-describedby="mh"><p class="hint" id="mh">${t('mobileH')}</p>${errs.mob?`<p class="err">${t('badMobile')}</p>`:''}
+${pendingCode?`<div class="box info" role="status">${t('demoCode')} <b>${num(pendingCode)}</b></div><label class="f" for="otp">${t('code')}</label><input class="in" id="otp" inputmode="numeric" autocomplete="off">${errs.otp?`<p class="err">${t('badCode')}</p>`:''}`:''}
+${errs.conn?`<p class="err">${t('needConn')}</p>`:''}
+<div class="row"><button class="btn" type="submit">${pendingCode?t('verifyCode'):t('sendCode')}</button><button class="btn alt" type="button" data-go="home">${t('back')}</button></div></form>`}
+function vList(){const l=mine(),m=S.msgs.filter(x=>x.owner===S.user).slice(0,4);return `<h1 tabindex="-1" id="h">${t('aTrack')}</h1><div class="card">${l.length?l.slice().reverse().map(a=>`<div class="app"><div><b>${t(a.type)}: ${esc(person(a))}</b><br><small>${a.no?num(a.no)+' · ':''}${tag(a.status)}</small></div><span><button type="button" class="btn sm ${a.status==='draft'?'':'alt'}" data-open="${a.id}">${a.status==='draft'?t('cont'):t('open')}</button>${a.status==='draft'?` <button type="button" class="btn sm alt" data-del="${a.id}">${t('del')}</button>`:''}</span></div>`).join(''):`<p style="margin:0">${t('none')}</p>`}</div>
+<div class="row" style="margin:0 0 10px"><button type="button" class="btn" data-go="birth">${t('aBirth')}</button><button type="button" class="btn alt" data-go="death">${t('aDeath')}</button></div>
+${m.length?`<div class="card"><h2>${t('msgs')}</h2>${m.map(x=>`<p style="margin:0 0 6px">${esc(L()?x.bn:x.en)}</p>`).join('')}</div>`:''}`}
+function rows(x){return `<dl>${x.filter(r=>r[1]!==null).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1]||'—')}</dd>`).join('')}</dl>`}
+function summary(a){const d=a.d,b=a.type==='birth',pl=distByName(b?d.pob:d.pod);
+return rows([[t('nameBn'),d.nameBn],[t('nameEn'),d.nameEn],[t('sex'),d.sex?t(d.sex):''],[t('dob'),fmtDate(d.dob)],[t('dod'),b?null:fmtDate(d.dod)],[t('regNo'),b?null:num(digits(d.brn||''))],[t(b?'pob':'pod'),pl?pl[L()]:''],
+[t('father'),b?d.father:null],[t('fatherId'),b?num(digits(d.fatherId||'')):null],[t('mother'),b?d.mother:null],[t('motherId'),b?num(digits(d.motherId||'')):null],[t('informant'),b?null:d.informant],[t('relation'),b?null:d.relation?t(d.relation):''],
+[t(b?'perm':'addr'),addrText(d.p)],[t('pres'),b?addrText(d.same?d.p:d.q):null],[t('office'),office(d.p,L())],[t('s3'),a.docs.map(x=>x.name).join(', ')],[t('fee'),feeText(a)]])}
+function vForm(){const a=app(),b=a.type==='birth',names=[b?'s1':'s1d',b?'s2':'s2d','s3','s4','s5'];let h='';
+if(step===1){h=(b?'':`<p class="hint">${t('brnWhy')}</p>${field(a,'brn',t('brn'),'text',null,t('brnH'))}${dateSel('dob',t('dob'),a.d.dob,a.d.dob_p,errs.dob)}${errP('dob')}<div class="row"><button type="button" class="btn sm" id="find">${t('find')}</button><button type="button" class="btn sm alt" id="sampleB">${t('useSampleB')}</button></div>${a.d.found?`<div class="box ok" role="status">${t('found')}: <b>${esc(L()?a.d.nameBn:a.d.nameEn)}</b></div>`:''}${a.d.notFound?`<div class="box bad" role="alert">${t('noBirth')} <button type="button" class="btn sm alt" data-go="birth">${t('aBirth')}</button></div>`:''}`)
+ +field(a,'nameBn',t('nameBn'),'text')+field(a,'nameEn',t('nameEn'),'text')+field(a,'sex',t('sex'),'select',[['male',t('male')],['female',t('female')],['other',t('other')]])
+ +(b?dateSel('dob',t('dob'),a.d.dob,a.d.dob_p,errs.dob)+errP('dob'):dateSel('dod',t('dod'),a.d.dod,a.d.dod_p,errs.dod)+errP('dod'))
+ +field(a,b?'pob':'pod',t(b?'pob':'pod'),'select',distOpt(a.d[b?'pob':'pod']))}
+if(step===2)h=(b?field(a,'father',t('father'),'text')+field(a,'fatherId',t('fatherId'),'text')+field(a,'mother',t('mother'),'text')+field(a,'motherId',t('motherId'),'text',null,t('idH')):field(a,'informant',t('informant'),'text')+field(a,'relation',t('relation'),'select',['relSpouse','relChild','relParent','relOther'].map(k=>[k,t(k)])))
+ +addrBlock(a,'p',t(b?'perm':'addr'))+(b?`<label class="sw"><input type="checkbox" id="same" ${a.d.same?'checked':''}> ${t('same')}</label>${a.d.same?'':addrBlock(a,'q',t('pres'))}`:'')+(office(a.d.p,L())?`<div class="box info" id="offbox">${t('office')}: <b>${esc(office(a.d.p,L()))}</b></div>`:'');
+if(step===3)h=`<p>${t(b?'docsBirth':'docsDeath')}</p><p class="hint">${t('docsH')}</p>${a.docs.map((x,i)=>`<div class="doc">${x.thumb?`<img src="${x.thumb}" alt="">`:'<span class="tag">PDF</span>'}<div><b>${esc(x.name)}</b><br><small>${x.from?num(x.from.toLocaleString('en-US'))+' KB → ':''}${num(x.kb)} KB</small></div><button type="button" class="btn sm alt" data-rm="${i}" style="margin-left:auto">${t('remove')}</button></div>`).join('')}
+<div class="row"><button type="button" class="btn" id="pick">${t('pick')}</button><input type="file" id="file" accept="image/jpeg,image/png,application/pdf" hidden><button type="button" class="btn alt" id="sdoc">${t('sampleDoc')}</button></div>${errs.docs?`<p class="err" role="alert">${t(errs.docs)}</p>`:''}`;
+if(step===4){const f=feeOf(a),p=paidOf(a),due=Math.max(0,f-p);h=(f===0?`<div class="box ok">${t('free')}</div>`:`<h2>${t('fee')}: ${num(f)} ${t('taka')}</h2>`)
++(p?`<div class="box ok">${t('paidAlready')}: ${num(p)} ${t('taka')} · ${esc(a.pay.ref)}</div>`:'')+(p>f?`<div class="box warn">${t('refund')}: ${num(p-f)} ${t('taka')}</div>`:'')
++(due?`${p?`<p><b>${t('moreDue')}: ${num(due)} ${t('taka')}</b></p>`:''}<label class="f" for="pm">${t('payBy')}</label><select class="in" id="pm"><option value="mfs">${t('mfs')}</option><option value="card">${t('card')}</option></select><div class="row"><button type="button" class="btn" id="pay">${t('pay')}</button></div>`:'')+(errs.pay?`<p class="err" role="alert">${t(errs.pay)}</p>`:'')+`<p class="hint">${t('feeH')}</p>`}
+if(step===5)h=`${a.reason?`<div class="box warn"><b>${t('reason')}:</b> ${t('r'+a.reason)}</div>`:''}${summary(a)}<label class="sw" style="margin-top:10px"><input type="checkbox" id="dec" ${a.dec?'checked':''}> ${t(b?'declareB':'declare')}</label>${errs.dec?`<p class="err" role="alert">${t('needDeclare')}</p>`:''}`;
+return `<h1 tabindex="-1" id="h">${t(a.type)}</h1><ul class="steps" aria-hidden="true">${names.map((n,i)=>`<li class="${i<step?'on':''}"></li>`).join('')}</ul><p class="hint" style="margin:0 0 8px">${t('step')} ${num(step)} ${t('of')} ${num(5)}: <b>${t(names[step-1])}</b></p>
+<form class="card" id="wf" novalidate>${h}${formMsg?`<div class="box bad" role="alert">${formMsg}</div>`:''}
+<div class="row"><button type="submit" class="btn">${step<5?t('next'):a.status==='returned'?t('resubmit'):t('submit')}</button>${step>1?`<button type="button" class="btn alt" id="bk">${t('back')}</button>`:''}<button type="button" class="btn alt" id="se">${t('saveExit')}</button></div>
+<div class="saved" id="sv" role="status"></div></form>`}
+function vStatus(){const a=app();const order={queued:2,review:3,returned:3,approved:5}[a.status];
+const items=['tSaved','tFee','tSent','tReview','tDone'].map((k,i)=>{let c=i<order?'done':i===order?'now':'';if(a.status==='returned'&&i===3)c='bad';return `<li class="${c}">${t(k)}</li>`}).join('');
+return `<h1 tabindex="-1" id="h">${t('status')}</h1><div class="card">${rows([[t('appNo'),num(a.no)],[t('name'),person(a)],[t('type'),t(a.type)],[t('regNo'),a.regNo?num(a.regNo):null]])}<p style="margin:8px 0">${tag(a.status)}</p>
+${a.status==='queued'?`<div class="box warn">${t('queued')}</div>`:''}${a.status==='review'?`<div class="box ok">${t('sentOk')}</div>`:''}${a.status==='approved'?`<div class="box ok">${t('certReady')}</div>`:''}${a.status==='returned'?`<div class="box warn"><b>${t('reason')}:</b> ${t('r'+a.reason)}</div>`:''}
+<ol class="tl">${items}</ol>
+<div class="row">${a.status==='returned'?`<button type="button" class="btn" id="fx">${t('fix')}</button>`:''}${a.status==='approved'?`<button type="button" class="btn" id="vc">${t('aVer')}</button>`:''}<button type="button" class="btn alt" data-go="track">${t('aTrack')}</button></div></div>`}
+function vVerify(){let r='';if(ver.res==='locked')r=`<div class="box bad">${t('locked')}</div>`;else if(ver.res==='conn')r=`<div class="box warn">${t('needConn')}</div>`;else if(ver.res==='none')r=`<div class="box bad">${t('notFound')}</div>`;else if(ver.res){const x=ver.res;r=`<div class="box ok"><b>${t('valid')}</b></div>${rows([[t('name'),L()?x.nameBn:x.nameEn],[t('type'),t(x.type)],[t('regNo'),num(x.no)],[t('office'),x.office[L()]]])}`}
+return `<h1 tabindex="-1" id="h">${t('aVer')}</h1><form class="card" id="vf" novalidate><p>${t('verT')}</p><label class="f" for="vn">${t('regNo')}</label><input class="in" id="vn" inputmode="numeric" autocomplete="off" value="${esc(ver.no)}"><p class="hint">${t('brnH')} · ${t('dmy')}</p>${dateSel('ver',t('date'),joinDate(ver.date),ver.date)}
+<div class="row"><button type="submit" class="btn">${t('check')}</button><button type="button" class="btn alt" id="vs">${t('useSample')}</button></div><div role="status">${r}</div></form>`}
+/* ---------- registrar (reads only the BDRIS store) ---------- */
+function regView(){const cs=S.reg.cases.slice().reverse();if(!cs.some(c=>c.no===regOpen))regOpen=cs.length?cs[0].no:null;const c=cs.find(x=>x.no===regOpen);
+let h=`<h2>${t('queue')}</h2>`;if(!c)return h+`<div class="card"><p style="margin:0">${t('rNone')}</p></div><h2>${t('held')}</h2>${S.reg.records.map(r=>`<div class="card">${rows([[t('name'),L()?r.nameBn:r.nameEn],[t('regNo'),num(r.no)],[t('dob'),fmtDate(r.dob)],[t('office'),r.office[L()]]])}</div>`).join('')}`;
+h+=`<div class="card" style="padding:4px 12px">${cs.slice(0,5).map(x=>`<div class="app"><div><b>${esc(L()?x.body.person.nameBn:x.body.person.nameEn)}</b> <small>${num(x.no)}</small> ${tag(x.status)}</div>${x.no===regOpen?'':`<button type="button" class="btn sm alt" data-case="${x.no}">${t('open')}</button>`}</div>`).join('')}</div>`;
+const p=c.body.person,b=c.body.type==='birth',ad=a=>{const o={dist:a.district,up:a.upazila,un:a.union,vill:a.village};return addrText(o)};
+const off=b?p.permanentAddress:p.address;const doc=c.body.documents[0],file=S.files[doc.ref];
+h+=`<div class="card"><h3>${t(c.body.type)} · ${num(c.no)}</h3>
+${c.status==='review'?`<div class="row" style="margin:0 0 8px"><button type="button" class="btn sm alt" id="odoc">${t('openDoc')}</button><button type="button" class="btn sm" id="ok">${t('approve')}</button></div>`:`<p>${tag(c.status)} ${c.regNo?'<b>'+num(c.regNo)+'</b>':''}${c.reason?' '+t('r'+c.reason):''}</p>`}
+${docOpen===doc.ref&&file?`<div class="viewer">${file.startsWith('data:image')?`<img src="${file}" alt="${esc(t('s3'))}">`:`<p><a href="${file}" download="document.pdf">PDF, ${num(doc.sizeKB)} KB</a></p>`}<p>${t('fetched')}</p></div>`:''}
+${rows([[t('nameBn'),p.nameBn],[t('nameEn'),p.nameEn],[t('sex'),t(p.sex)],[t('dob'),fmtDate(p.dateOfBirth)],[t('dod'),b?null:fmtDate(p.dateOfDeath)],[t('regNo'),b?null:num(p.birthRegistrationNo)],[t('father'),b?p.father.name+' · '+num(p.father.id):null],[t('mother'),b?p.mother.name+' · '+num(p.mother.id):null],[t('informant'),b?null:p.informant.name+' · '+t(p.informant.relation)],[t(b?'perm':'addr'),ad(off)],[t('office'),office({dist:off.district,up:off.upazila,un:off.union},L())],[t('fee'),num(c.body.fee.dueBDT)+' '+t('taka')+' · '+t('paid')+': '+num(c.body.fee.paidBDT)+' '+t('taka')]])}
+${c.status==='review'?`<label class="f" for="why">${t('retWhy')}</label><select class="in" id="why"><option value="1">${t('r1')}</option><option value="2">${t('r2')}</option><option value="3">${t('r3')}</option></select><div class="row"><button type="button" class="btn alt sm" id="ret">${t('ret')}</button></div>`:''}</div>`;return h}
+let KB=0;
+function apiView(){const fresh_=newWire;newWire=0;
+return `${S.wire.length?S.wire.slice(0,4).map((m,i)=>`<div class="msg ${m.dir} ${i<fresh_?'new':''}"><b>${t(m.key)}</b><code lang="en">${esc(m.head)}</code>${i===0||m.key==='wSubmit'?`<div class="foot">${t('signed')}: <code data-sig="${m.id}">${m.sig?m.sig+'…':''}</code></div>`:''}<details data-d="${m.id}"><summary>${t('full')}</summary><pre lang="en">${esc(JSON.stringify(m.body,null,2))}</pre></details></div>`).join(''):`<div class="card"><p style="margin:0">${t('wNone')}</p></div><div class="card"><h2>${t('planT')}</h2><ol style="margin:0;padding-left:18px">${[1,2,3,4].map(i=>`<li style="margin-bottom:6px">${t('plan'+i)}</li>`).join('')}</ol></div>`}
+${S.wire.some(m=>m.key==='wSubmit')?`<button type="button" class="btn alt sm" id="again">${t('again')}</button>`:''}
+<label class="sw" style="margin-top:8px"><input type="checkbox" id="simoff" ${simOff?'checked':''}> ${t('sim')}</label>
+<p class="foot">${t('weight').replace('{KB}',num(KB))}</p><p class="foot">${t('foot')}</p><button type="button" class="btn alt sm" id="rs">${t('reset')}</button>`}
+/* ---------- render ---------- */
+function render(focus){document.documentElement.lang=S.lang;document.documentElement.classList.toggle('big',S.big);document.documentElement.classList.toggle('hc',S.hc);
+$('#protoText').textContent=t('proto');$('#urlC').textContent=t('urlC');$('#brandT').textContent=t('brandT');$('#brandS').textContent=t('brandS');
+$('#bEn').setAttribute('aria-pressed',!L());$('#bBn').setAttribute('aria-pressed',!!L());$('#bBig').setAttribute('aria-pressed',S.big);$('#bHc').setAttribute('aria-pressed',S.hc);
+$('#bBig').setAttribute('aria-label','A+ '+t('big'));$('#bHc').setAttribute('aria-label',t('hc'));$('#bBig').title=t('big');$('#bHc').title=t('hc');
+$('#off').hidden=online();$('#off').textContent=t('noConn');
+if((screen==='form'||screen==='status')&&!app())screen='home';
+const n=S.reg.cases.filter(c=>c.status==='review').length;
+$('#tabs').innerHTML=[['C','tabC'],['A','tabA'],['R','tabR']].map(([p,k])=>`<button type="button" data-pane="${p}" aria-pressed="${pane===p}">${t(k)}${p==='R'&&n?' ('+num(n)+')':''}</button>`).join('');
+$('#pCit').classList.toggle('on',pane==='C');$('#pApi').classList.toggle('on',pane==='A');$('#pReg').classList.toggle('on',pane==='R');
+$('#apiHead').innerHTML=`<div class="rbrand"><span><b>${t('apiT')}</b><small>${t('apiS')}</small></span></div>`;
+$('#regHead').innerHTML=`<span class="url" style="display:inline-block">${t('urlR')}</span><br><div class="rbrand"><span class="mk" aria-hidden="true">R</span><span><b>${t('regT')}</b><small>${t('regS')}</small><small>${t('officer')}</small></span></div>`;
+const openD=[...document.querySelectorAll('details[open]')].map(d=>d.dataset.d);
+$('#main').innerHTML={home:vHome,signin:vSignin,track:vList,form:vForm,status:vStatus,verify:vVerify}[screen]();
+$('#reg').innerHTML=regView();$('#api').innerHTML=apiView();
+openD.forEach(id=>{const d=$(`details[data-d="${id}"]`);if(d)d.open=true});
+bind();drawTour();
+if(focus){window.scrollTo(0,0);const h=$('#h');if(h&&pane==='C')h.focus({preventScroll:true})}}
+/* ---------- navigation (browser Back stays inside the prototype) ---------- */
+function mark(){try{history.pushState({screen,cur,step},'')}catch(e){}}
+function go(s){errs={};formMsg='';screen=s;pane='C';mark();render(true)}
+addEventListener('popstate',e=>{if(tour>=0){mark();const p=$('#tp');if(p)p.click();return}const v=e.state||{screen:'home'};errs={};formMsg='';screen=v.screen;cur=v.cur;step=v.step||1;pane='C';render()});
+function newApp(type,id){return{id:id||'d'+Date.now()+Math.floor(Math.random()*1000),owner:S.user,type,status:'draft',d:type==='birth'?{p:{},q:{},same:true}:{p:{}},docs:[],pay:null,no:null,regNo:null,reason:null}}
+function start(type){const a=newApp(type);S.apps.push(a);cur=a.id;step=1;persist();go('form')}
+const untouched=a=>!a.docs.length&&!Object.entries(a.d).some(([k,v])=>k!=='same'&&(typeof v==='object'?Object.values(v).some(Boolean):v));
+function intent(k){if(k==='verify'){go('verify');return}if(k==='home'){go('home');return}if(k==='signin'){after=null;pendingCode=null;go('signin');return}
+if(k==='signout'){S.user=null;persist();go('home');return}
+if(!S.user){after=k;pendingCode=null;go('signin');return}
+if(k==='track')go('track');else{const e=S.apps.find(a=>a.owner===S.user&&a.type===k&&a.status==='draft'&&untouched(a));if(e){cur=e.id;step=1;go('form')}else start(k)}}
+function openApp(id){cur=id;const a=app();if(a.status==='draft'){step=1;while(step<5&&step<(a.step||1)&&!Object.keys(validate(a,step)).length)step++;go('form')}else go('status')}
+function saved(){const ok=persist(),e=$('#sv');if(e&&ok){const d=new Date();e.textContent=t('saved')+' · '+num(pad2(d.getHours())+':'+pad2(d.getMinutes()))}}
+function changed(a){a.dec=false;saved()}
+/* ---------- documents ---------- */
+function shrink(src,w,h,name,fromKB){const k=Math.min(1,1280/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
+const url=c.toDataURL('image/jpeg',.6),kb=Math.max(1,Math.round((url.length-23)*.75/1024));const th=document.createElement('canvas');th.width=104;th.height=128;th.getContext('2d').drawImage(c,0,0,104,128);
+const ref='DOC-'+(++S.seq);S.files[ref]=url;return{name,kind:'image/jpeg',kb,from:fromKB&&fromKB>kb?fromKB:null,thumb:th.toDataURL('image/jpeg',.6),ref}}
+/* a sample vaccination card drawn at phone-camera size, with grain, then shrunk for real */
+function sampleCard(a){const c=document.createElement('canvas');c.width=1800;c.height=2400;const x=c.getContext('2d');x.fillStyle='#8d8578';x.fillRect(0,0,1800,2400);x.fillStyle='#fdfcf4';x.fillRect(90,110,1620,2180);
+x.fillStyle='#0b5d4f';x.fillRect(90,110,1620,230);x.fillStyle='#fff';x.font='bold 84px sans-serif';x.fillText('VACCINATION CARD (SAMPLE)',170,215);x.font='60px sans-serif';x.fillText('টিকা কার্ড (নমুনা) · for the prototype only',170,300);
+const b=a.type==='birth';x.fillStyle='#122';x.font='66px sans-serif';[[b?'Name':'Deceased',a.d.nameEn||'—'],['নাম',a.d.nameBn||'—'],['Date of birth',a.d.dob?a.d.dob.split('-').reverse().join('/'):'—'],['Mother',a.d.mother||'—'],['Father',a.d.father||'—']].forEach((r,i)=>{x.fillStyle='#566';x.fillText(r[0],170,480+i*130);x.fillStyle='#122';x.fillText(r[1],720,480+i*130)});
+x.strokeStyle='#789';x.lineWidth=4;for(let i=0;i<8;i++){x.strokeRect(170,1200+i*120,1460,120);x.fillStyle='#243';x.fillText(['BCG','Penta 1','OPV 1','PCV 1','Penta 2','OPV 2','Penta 3','MR 1'][i],200,1280+i*120);if(i<4){x.fillStyle='#2a4a9a';x.fillText('✓  sample',900,1280+i*120)}}
+const g=x.getImageData(0,0,1800,2400),p=g.data;let s=7;for(let i=0;i<p.length;i+=4){s=(s*16807)%2147483647;const n=(s%23)-11;p[i]+=n;p[i+1]+=n;p[i+2]+=n}x.putImageData(g,0,0);
+const orig=Math.round((c.toDataURL('image/jpeg',.95).length-23)*.75/1024);return shrink(c,1800,2400,'vaccination-card.jpg',orig)}
+function addDoc(a,doc){a.docs.push(doc);errs={};if(!persist()){a.docs.pop();delete S.files[doc.ref];formMsg=t('badFile')}else changed(a);render()}
+function takeFile(a,file){formMsg='';const kb=Math.round(file.size/1024),bad=()=>{formMsg=t('badFile');render()};
+if(file.type==='application/pdf'){if(file.size>500*1024||file.size<100)return bad();const r=new FileReader();r.onload=()=>{const url=r.result;if(!atob((url.split(',')[1]||'').slice(0,8)).startsWith('%PDF'))return bad();const ref='DOC-'+(++S.seq);S.files[ref]=url;addDoc(a,{name:file.name,kind:file.type,kb:Math.max(1,kb),ref})};r.readAsDataURL(file);return}
+if(!/^image\/(jpeg|png)$/.test(file.type))return bad();
+const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);addDoc(a,shrink(im,im.width,im.height,file.name,kb))};im.onerror=bad;im.src=u}
+/* ---------- events ---------- */
+function findBirth(a){const no=digits(a.d.brn||'');errs={};a.d.found=false;a.d.notFound=false;a.d.recSex='';
+if(!/^\d{17}$/.test(no)){errs.brn='badBrn';render();return}if(!a.d.dob){errs.dob='required';render();return}if(!online()){formMsg=t('needConn');render();return}
+wire('out','wLookup','POST /bdris/private/birth-records/match',{birthRegistrationNo:no,dateOfBirth:a.d.dob});
+const r=S.reg.records.find(x=>x.type==='birth'&&x.no===no&&x.dob===a.d.dob);
+if(r){a.d.found=true;a.d.nameEn=r.nameEn;a.d.nameBn=r.nameBn;a.d.sex=a.d.recSex=r.sex}else a.d.notFound=true;persist();render()}
+function bind(){
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>intent(b.dataset.go));
+document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>{pane=b.dataset.pane;render();window.scrollTo(0,0)});
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openApp(b.dataset.open));
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.apps=S.apps.filter(a=>a.id!==b.dataset.del);persist();render()});
+const w=$('#watch');if(w)w.onclick=startTour;
+const sf=$('#sf');if(sf)sf.onsubmit=e=>{e.preventDefault();errs={};const m=digits($('#mob').value);
+if(!/^01\d{9}$/.test(m)){errs.mob=1;pendingCode=null;pendingMobile=$('#mob').value;render();return}
+if(!online()){errs.conn=1;pendingMobile=m;render();return}
+if(!pendingCode||m!==pendingMobile){pendingMobile=m;pendingCode=String(Math.floor(100000+Math.random()*900000));render();$('#otp').focus();return}
+if(latin($('#otp').value).trim()!==pendingCode){errs.otp=1;render();$('#otp').focus();return}
+S.user=m;pendingCode=null;pendingMobile='';persist();const k=after;after=null;if(k)intent(k);else go('track')};
+const a=app(),wf=$('#wf');
+if(wf&&a){
+wf.querySelectorAll('[data-k]').forEach(i=>i.oninput=i.onchange=()=>{a.d[i.dataset.k]=i.value;if(i.dataset.k==='brn'){a.d.found=false;a.d.notFound=false}changed(a)});
+wf.querySelectorAll('[data-date]').forEach(s=>s.onchange=()=>{const k=s.dataset.date,p=a.d[k+'_p']=a.d[k+'_p']||{};wf.querySelectorAll(`[data-date="${k}"]`).forEach(x=>p[x.dataset.part]=x.value);a.d[k]=joinDate(p);if(k==='dob'&&a.type==='death'){a.d.found=false;a.d.notFound=false}changed(a)});
+wf.querySelectorAll('[data-addr]').forEach(i=>i.onchange=i.oninput=ev=>{const k=i.dataset.addr,part=i.dataset.part,p=a.d[k]=a.d[k]||{};if(i.tagName==='INPUT'){p[part]=i.value;changed(a);const o=$('#offbox b');if(o)o.textContent=office(a.d.p,L());return}if(ev.type!=='change')return;p[part]=i.value;
+ if(part==='div'){p.dist=p.up=p.un=''}if(part==='dist'){p.up=p.un=''}if(part==='up'){p.un=''}changed(a);render();const f=$('#a_'+k+'_'+part);if(f)f.focus()});
+const sm=$('#same');if(sm)sm.onchange=()=>{a.d.same=sm.checked;changed(a);render();$('#same').focus()};
+const dc=$('#dec');if(dc)dc.onchange=()=>{a.dec=dc.checked;persist()};
+const fd=$('#find');if(fd)fd.onclick=()=>findBirth(a);
+const sb=$('#sampleB');if(sb)sb.onclick=()=>{a.d.brn=SAMPLE_ADULT;a.d.dob='1950-03-12';findBirth(a)};
+wf.onsubmit=e=>{e.preventDefault();formMsg='';
+if(step<5){errs=validate(a,step);if(Object.keys(errs).length){render();const f=$('#main [aria-invalid=true]')||$('#f_'+Object.keys(errs)[0]);if(f){f.scrollIntoView({block:'center'});f.focus()}return}step++;a.step=Math.max(a.step||1,step);persist();mark();render(true);return}
+for(let n=1;n<=4;n++){const er=validate(a,n);if(Object.keys(er).length){step=n;errs=er;render(true);return}}
+if(!a.dec){errs={dec:1};render();$('#dec').focus();return}
+const d=duplicate(a);if(d){errs={};formMsg=d.owner===a.owner?t('dup')+' <b>'+num(d.no)+'</b>':t('dupOther');render();return}
+if(!a.no)a.no='APP-'+new Date().getFullYear()+'-'+String(++S.seq).padStart(6,'0');errs={};
+if(online())send(a);else{a.status='queued';persist()}
+go('status')};
+const bk=$('#bk');if(bk)bk.onclick=()=>{step--;errs={};formMsg='';mark();render(true)};
+$('#se').onclick=()=>{persist();go('track')};
+const f=$('#file');if(f){$('#pick').onclick=()=>f.click();f.onchange=()=>{if(f.files[0])takeFile(a,f.files[0])};$('#sdoc').onclick=()=>{formMsg='';addDoc(a,sampleCard(a))}}
+wf.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const x=a.docs.splice(+b.dataset.rm,1)[0];delete S.files[x.ref];changed(a);render()});
+const p=$('#pay');if(p)p.onclick=()=>{if(!online()){formMsg=t('payOff');render();return}formMsg='';errs={};payNow(a,$('#pm').value);render()}}
+const fx=$('#fx');if(fx)fx.onclick=()=>{step=1;errs={};const x=app();x.dec=false;go('form')};
+const vc=$('#vc');if(vc)vc.onclick=()=>{const x=app();ver={no:x.regNo,date:parts(x.type==='birth'?x.d.dob:x.d.dod),res:null};go('verify')};
+const vf=$('#vf');if(vf){vf.querySelectorAll('[data-date]').forEach(s=>s.onchange=()=>{ver.date[s.dataset.part]=s.value});$('#vn').oninput=e=>{ver.no=e.target.value};
+vf.onsubmit=e=>{e.preventDefault();verify();render()};
+$('#vs').onclick=()=>{ver={no:SAMPLE_CHILD,date:parts('2024-03-12'),res:null};render()}}
+document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{regOpen=b.dataset.case;docOpen=null;render()});
+const od=$('#odoc');if(od)od.onclick=()=>{openDoc(regOpen);render()};
+const ok=$('#ok');if(ok)ok.onclick=()=>{approve(regOpen);render()};
+const rt=$('#ret');if(rt)rt.onclick=()=>{sendBack(regOpen,+$('#why').value);render()};
+const ag=$('#again');if(ag)ag.onclick=()=>{const m=S.wire.find(x=>x.key==='wSubmit');wire('out','wSubmit',m.head,m.body);bdrisReceive(m.body);persist();render()};
+$('#simoff').onchange=e=>{simOff=e.target.checked;net()};
+$('#rs').onclick=()=>{stopTimers();const k={lang:S.lang,big:S.big,hc:S.hc};S=Object.assign(fresh(),k);persist();tour=-1;simOff=false;screen='home';cur=null;errs={};pendingCode=null;pendingMobile='';ver={no:'',date:{},res:null};formMsg='';pane='C';regOpen=docOpen=null;render(true)}}
+const parts=d=>{const[y,m,dd]=d.split('-').map(Number);return{y,m,d:dd}};
+function payNow(a,method){a.pay={amount:Math.max(feeOf(a),paidOf(a)),method,ref:'TXN-SAMPLE-'+(++S.seq)};a.dec=false;persist()}
+function verify(){const date=joinDate(ver.date);if(!online())ver.res='conn';else if(Date.now()<S.lockUntil)ver.res='locked';else{const n=digits(ver.no),x=S.reg.records.find(r=>r.no===n&&r.date===date);if(x){ver.res=x;S.fails=0}else{ver.res='none';if(++S.fails>=5){S.lockUntil=Date.now()+60000;S.fails=0;ver.res='locked'}}persist()}}
+function net(){flush();render()}
+addEventListener('online',net);addEventListener('offline',net);
+/* ---------- guided walk-through ----------
+   Drives one real case through the same functions a visitor uses. It only ever changes its own case ('tour');
+   taps during the walk-through do what they normally do and never end or wipe it. */
+const TUSER='01700000000',TNO='APP-'+new Date().getFullYear()+'-000103',LAST=8;
+let resent=false;
+const stopTimers=()=>{timers.forEach(clearTimeout);timers=[]};
+const later=(ms,fn)=>timers.push(setTimeout(fn,ms));
+const childDob=()=>{const d=new Date();d.setMonth(d.getMonth()-8);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-10'};
+const P1=()=>({nameBn:'আয়ান রহমান',nameEn:'Ayan Rahman',sex:'male',dob:childDob(),pob:'Dhaka'});
+const P2={father:'করিম রহমান',fatherId:'19881234567000021',mother:'সালমা বেগম',motherId:'19921234567000036',p:{div:'Dhaka',dist:'Dhaka',up:'Savar',un:'Ashulia',vill:'Sample Road, House 7'},same:true};
+function dropTour(){const x=S.apps.find(a=>a.id==='tour');if(x)x.docs.forEach(d=>delete S.files[d.ref]);S.apps=S.apps.filter(a=>a.id!=='tour');S.reg.cases=S.reg.cases.filter(c=>c.no!==TNO);S.reg.records=S.reg.records.filter(r=>!r.no.endsWith('0000000000103'));S.msgs=S.msgs.filter(m=>m.owner!==TUSER);S.wire=[]}
+function tourApp(){let a=S.apps.find(x=>x.id==='tour');if(!a){S.user=TUSER;a=newApp('birth','tour');S.apps.push(a)}return a}
+/* bring the sample case up to the state after step i (does nothing that is already done) */
+function ensure(i){if(i<1)return;const a=tourApp();S.user=TUSER;
+if(i>=1&&!a.d.nameEn)Object.assign(a.d,P1());
+if(i>=2&&!a.d.father)Object.assign(a.d,JSON.parse(JSON.stringify(P2)));
+if(a.status!=='draft')return finishEnsure(a,i);
+if(i>=3&&!a.docs.length)a.docs.push(sampleCard(a));
+if(i>=4&&!settled(a))payNow(a,'mfs');
+if(i>=5){a.no=TNO;a.dec=true;send(a)}
+finishEnsure(a,i)}
+function finishEnsure(a,i){const c=()=>S.reg.cases.find(x=>x.no===a.no);
+if(i>=6&&c()&&c().status==='review'&&docOpen!==a.docs[0].ref){regOpen=a.no;openDoc(a.no)}
+if(i>=7&&a.status==='returned'){resent=true;a.dec=true;send(a)}
+if(i>=7&&c()&&c().status==='review')approve(a.no);persist()}
+/* show the screen for step i, then play its action */
+function scene(i){stopTimers();tour=i;errs={};formMsg='';simOff=false;const a=()=>S.apps.find(x=>x.id==='tour');
+const show=(p,s,st)=>{pane=p;if(s){screen=s;cur='tour'}if(st)step=st;render();window.scrollTo(0,0)};
+if(i===0){screen='home';cur=null;pane='C';render();window.scrollTo(0,0);return}
+ensure(i-1);S.user=TUSER;
+if(i===1){const x=tourApp();if(x.status!=='draft'){show('C','status');return}const full=P1();x.d={p:{},q:{},same:true};show('C','form',1);
+ Object.keys(full).forEach((k,n)=>later(350*(n+1),()=>{x.d[k]=full[k];if(k==='dob')x.d.dob_p=parts(full.dob);render()}));later(2200,()=>{persist();saved()});return}
+if(i===2){const x=a();if(x.status!=='draft'){ensure(i);show('C','status');return}const full=JSON.parse(JSON.stringify(P2));show('C','form',2);
+ ['father','fatherId','mother','motherId','p'].forEach((k,n)=>later(400*(n+1),()=>{x.d[k]=full[k];x.d.same=true;render();const e=$('#f_'+k);if(e&&k==='p'){e.scrollIntoView({block:'nearest'});const o=$('#offbox');if(o){o.scrollIntoView({block:'center'});o.classList.add('flash')}}}));return}
+if(i===3){const x=a();show('C',x.status==='draft'?'form':'status',3);later(500,()=>{ensure(3);render()});return}
+if(i===4){const x=a();show('C',x.status==='draft'?'form':'status',4);later(1100,()=>{ensure(4);render()});return}
+if(i===5){const x=a();if(x.status==='draft'){x.dec=true;show('C','form',5);later(900,()=>{ensure(5);screen='status';pane=matchMedia('(max-width:1060px)').matches?'A':'C';render();window.scrollTo(0,0)})}else show(matchMedia('(max-width:1060px)').matches?'A':'C','status');return}
+if(i===6){regOpen=TNO;show('R','status');later(700,()=>{ensure(6);docOpen=a().docs[0].ref;render()});return}
+if(i===7){regOpen=TNO;if(a().status==='returned')resent=true;show('R','status');later(900,()=>{ensure(7);render();later(1400,()=>{screen='status';cur='tour';show('C')})});return}
+if(i===8){ensure(7);const x=a();ver={no:x.regNo||SAMPLE_CHILD,date:parts(x.regNo?x.d.dob:'2024-03-12'),res:null};show('C','verify');later(800,()=>{verify();render();const r=$('#vf [role=status]');if(r)r.scrollIntoView({block:'center'})})}}
+function startTour(){resent=false;mark();stopTimers();dropTour();tourPrior=S.user===TUSER?null:S.user;docOpen=null;regOpen=null;persist();scene(0)}
+function endTour(done){stopTimers();ensure(done?7:0);tour=-1;S.user=tourPrior||(S.apps.some(a=>a.id==='tour')?TUSER:null);try{localStorage.setItem(KEY+'-seen','1')}catch(e){}persist();pane='C';screen='home';cur=null;errs={};render(true)}
+function drawTour(){document.body.classList.toggle('touring',tour>=0);let el=$('#tour');if(tour<0){if(el)el.remove();document.body.style.paddingBottom='';return}
+if(!el){el=document.createElement('div');el.id='tour';el.setAttribute('role','region');document.body.appendChild(el)}el.setAttribute('aria-label',t('tourL'));
+el.innerHTML=`<div class="in2"><p aria-live="polite"><b>${num(tour+1)} ${t('of')} ${num(LAST+1)}</b> · ${tour===7&&resent?t('g7r'):''}${t('g'+tour)}</p><div class="tb"><button type="button" class="btn sm" id="tn">${tour<LAST?t('next'):t('tryT')}</button>${tour?`<button type="button" class="btn sm alt" id="tp">${t('back')}</button>`:''}${tour<LAST?`<button type="button" class="btn sm alt" id="ts">${t('skipT')}</button>`:''}</div></div>`;
+$('#tn').onclick=()=>tour<LAST?scene(tour+1):endTour(true);
+if($('#tp'))$('#tp').onclick=()=>{const to=tour-1;dropTour();docOpen=null;regOpen=null;scene(to)};
+if($('#ts'))$('#ts').onclick=()=>endTour(false);
+document.body.style.paddingBottom=el.offsetHeight+'px'}
+/* ---------- start ---------- */
+$('#home').onclick=()=>intent('home');
+$('#bEn').onclick=()=>{S.lang='en';persist();formMsg='';render()};$('#bBn').onclick=()=>{S.lang='bn';persist();formMsg='';render()};
+$('#bBig').onclick=()=>{S.big=!S.big;persist();render()};$('#bHc').onclick=()=>{S.hc=!S.hc;persist();render()};
+KB=Math.round(new Blob([document.documentElement.outerHTML]).size/1024);
+try{history.replaceState({screen:'home'},'')}catch(e){}
+flush();render();
+let seen=false;try{seen=!!localStorage.getItem(KEY+'-seen')}catch(e){}
+if(!seen&&!/notour/.test(location.search))startTour();
+</script>
+</body>
+</html>

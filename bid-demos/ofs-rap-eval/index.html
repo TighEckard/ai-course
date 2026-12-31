@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Regional Access Partnerships: evaluation framework workbench (Kalimba, illustrative)</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#fffdf9">
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#faf7f1;--ink:#1f2633;--mut:#667085;--line:#e6e0d4;--M:#c2416b;--Ml:#fbe8ef;--C:#0f8a7e;--Cl:#e1f4f1;--D:#4b4fc4;--Dl:#e9e9fb;--X:#8a6d1f;--Xl:#f6efd9;--card:#fff}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fffdf9;position:sticky;top:0;z-index:20;flex-wrap:wrap}
+.logo{display:flex;gap:10px;align-items:center}.logo svg{flex:none}
+.logo b{display:block;font-size:15px;letter-spacing:.01em}.logo small{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:4px;margin-left:10px;background:#f1ece2;padding:3px;border-radius:10px}
+.tabs button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:600;color:#4a5262;cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.sp{flex:1}.ill{font-size:12px;background:var(--Xl);color:var(--X);border:1px solid #e8d9a8;padding:2px 10px;border-radius:20px;font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.view{display:none}.view.on{display:block}
+/* map */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 61px)}.cvwrap{position:relative;flex:1;min-height:0;display:flex}.cvwrap .canvas{flex:1}.mapcol{display:flex;flex-direction:column;min-height:0;min-width:0}
+.mapside{border-left:1px solid var(--line);background:#fff;overflow:auto;padding:18px}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fffdf9}
+.toolbar select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);font:inherit;background:#fff}
+.lens{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;cursor:pointer}
+.canvas{position:relative;overflow:auto;flex:1;min-height:0;cursor:grab;user-select:none;-webkit-user-select:none}
+.canvas.drag{cursor:grabbing}
+svg#map{display:block;transform-origin:0 0}
+.node rect{fill:#fff;stroke-width:1.5;rx:10;filter:url(#sh);transition:opacity .25s}
+.node text{font-size:15px;fill:var(--ink);pointer-events:none}
+.node .lay{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.node{cursor:pointer;transition:opacity .25s}
+.node:hover rect{stroke-width:2.5}
+.node.sel rect{stroke-width:3.5}
+.node.dim{opacity:.16}.edge.dim{opacity:.06}
+.node.gap rect{stroke-dasharray:6 4}
+.edge{fill:none;stroke:#b9b2a4;stroke-width:1.4;opacity:.55;transition:opacity .25s}
+.edge.hot{stroke-width:2.6;opacity:1;stroke-dasharray:7 6;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.band text{font-size:11px;font-weight:700;letter-spacing:.12em;fill:#9a917f}
+.lane text{font-size:13px;font-weight:700}
+.badge{font-size:10px;font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
+.chip.M{background:var(--Ml);color:var(--M)}.chip.C{background:var(--Cl);color:var(--C)}.chip.D{background:var(--Dl);color:var(--D)}
+.side h2{font-size:18px;margin:6px 0 8px;line-height:1.3}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:18px 0 6px}
+.side ul{margin:0;padding-left:0;list-style:none}.side li{padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.side li:hover{background:#f6f2ea}.dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
+.meas{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fffdf9}
+.meas .big{font-size:26px;font-weight:700}
+.quote{border-left:3px solid #d8cfbd;padding:4px 10px;margin:6px 0;font-style:italic;color:#3d4452}
+.quote small{display:block;font-style:normal;color:var(--mut);margin-top:2px}
+.hint{color:var(--mut)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+/* other views */
+.page{max-width:1180px;margin:0 auto;padding:24px 22px 60px}
+.page h1{font-size:24px;margin:0 0 4px}.page .sub{color:var(--mut);margin-bottom:18px}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.prog{height:8px;background:#efe9de;border-radius:4px;position:relative;min-width:120px}.prog i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.prog b{position:absolute;top:-4px;width:2px;height:16px;background:var(--ink)}
+.theme{border-radius:14px;padding:14px;border:1px solid var(--line);background:#fff}
+.sticky{background:#fff6c9;border-radius:4px;padding:9px 10px;margin:8px 0;box-shadow:0 2px 4px #0001;font-size:13px;transform:rotate(-.4deg)}
+.sticky:nth-child(even){background:#e6f3ff;transform:rotate(.5deg)}
+.linkchip{display:inline-block;margin:3px 4px 0 0;padding:1px 8px;border-radius:10px;background:#f1ece2;font-size:12px;cursor:pointer;border:0;font:inherit;font-size:12px}
+.gantt{position:relative}
+.grow{display:grid;grid-template-columns:240px 1fr;align-items:center;border-bottom:1px solid var(--line);min-height:44px}
+.gbar{position:absolute;height:22px;border-radius:6px;top:11px;color:#fff;font-size:11.5px;font-weight:600;padding:3px 8px;white-space:nowrap;overflow:hidden}
+.ms{position:absolute;top:13px;width:16px;height:16px;transform:rotate(45deg);background:var(--ink)}
+.wk{display:grid;grid-template-columns:repeat(14,1fr);font-size:11px;color:var(--mut)}
+.step{display:grid;grid-template-columns:64px 1fr 260px;gap:16px;align-items:start}.step .n{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}.step h3{margin:0 0 4px;font-size:16px}.step .give{font-size:13px;background:#faf7f1;border-radius:10px;padding:10px}.stagecap{padding:8px 16px;background:#fff8e6;border-bottom:1px solid #f0dca6;font-size:13px;display:none}
+@media(max-width:900px){.step{grid-template-columns:52px 1fr}.step .give{grid-column:1/-1}}
+.check li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.check input{width:18px;height:18px}
+/* intro */
+.intro{position:fixed;inset:0;background:#1f263399;z-index:50;display:grid;place-items:center}
+.intro .box{background:#fff;border-radius:18px;max-width:520px;padding:26px;box-shadow:0 20px 60px #0005}
+.intro h2{margin:0 0 8px}.intro .pg{color:var(--mut);font-size:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;opacity:0;transition:.3s;z-index:60;pointer-events:none}.toast.on{opacity:1}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;box-shadow:0 2px 6px #0001}
+#mtab{min-width:860px}@media(max-width:700px){#mtab{min-width:0}#mtab th:nth-child(2),#mtab td:nth-child(2),#mtab th:nth-child(3),#mtab td:nth-child(3),#mtab th:nth-child(5),#mtab td:nth-child(5),#mtab th:nth-child(6),#mtab td:nth-child(6){display:none}#mtab{width:100%;table-layout:fixed}#mtab td,#mtab th{word-wrap:break-word;padding-left:6px;padding-right:6px}#mtab th:nth-child(4),#mtab td:nth-child(4){width:64px}.sidehint{display:none}}@media(max-width:700px){#mkpi{grid-template-columns:1fr 1fr!important}#mkpi>div{padding:12px!important}}#ptitle{display:none}@page{size:landscape;margin:10mm}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}#ptitle{display:block;font:700 20px Segoe UI,Arial,sans-serif;margin:0 0 2px}#ptitle small{display:block;font:400 12px Segoe UI,Arial,sans-serif;color:#8a6d1f;margin-top:2px}header,.toolbar,.mapside,.zoom,.intro,.stagecap,#toast{display:none!important}.mapwrap{display:block;height:auto}.canvas{overflow:visible;height:auto}body{background:#fff}}
+.intro .box{margin:16px}.shut{display:none}@media(max-width:900px){.shut{display:inline-block}}.tabs{scrollbar-width:none}
+@media(max-width:900px){body{overflow-x:hidden}.legend{display:none}#map{margin-bottom:46vh}.zoom{top:auto;bottom:10px}body.sheet .zoom{display:none}.toolbar label[for=sect],.toolbar label[for=stage]{display:none}.toolbar select{max-width:48%}#svgdl,#prt{display:none}.mhint{display:block!important}.toolbar{gap:6px;padding:8px 10px}.toolbar .btn{padding:5px 9px;font-size:13px}.mapside{display:none}.mapside.open{display:block;position:fixed;left:0;right:0;bottom:0;max-height:44vh;z-index:30;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0003;padding-top:10px}.mapside.open:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#d6cfc2;margin:0 auto 8px}.wk{font-size:9px}.wk div{min-width:0;overflow:hidden;text-align:left}.wk div:nth-child(even){visibility:hidden}.grow{grid-template-columns:96px minmax(0,1fr)}.grow>div:first-child{font-size:11px!important}#v-plan .card{overflow:hidden;padding:10px}.gbar{font-size:0;padding:0}.tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}.mapwrap{grid-template-columns:minmax(0,1fr);height:auto}.tabs button{white-space:nowrap}.mapside{overflow-wrap:anywhere}.canvas{height:62vh}.mapside{border-left:0;border-top:1px solid var(--line)}.g3,.g2{grid-template-columns:1fr}.tabs{margin-left:0;overflow-x:auto;max-width:100%}.grow{grid-template-columns:120px 1fr}header{padding:10px 12px}}
+
+:root{color-scheme:light only}
+#ptools,#popts{display:none}
+.tabs .ti,.tabs .ts{display:none}
+@media(max-width:900px){
+ body{font-size:15px;-webkit-text-size-adjust:100%}
+ header{height:56px;flex-wrap:nowrap;padding:0 14px!important;gap:10px}
+ .logo small{display:none}.logo b{font-size:17px}.logo svg{width:30px;height:30px}
+ header .ill{font-size:11px;padding:2px 8px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;margin:0!important;border-radius:0;background:rgba(255,253,249,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid!important;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:45;-webkit-mask-image:none!important;mask-image:none;overflow:visible!important;max-width:none!important;gap:0}
+ .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;font-size:10.5px;font-weight:600;background:none!important;box-shadow:none!important;color:#8b909a;white-space:normal!important;line-height:1.1;border-radius:0}
+ .tabs button[aria-selected=true]{color:var(--ink)}
+ .tabs button[aria-selected=true] .ti{color:var(--M)}
+ .tabs .ti{display:block;width:24px;height:24px}.tabs .ts{display:block}.tabs .tl{display:none}
+ .view{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ #v-map{padding-bottom:0}
+ #v-map .toolbar{display:none!important}
+ .mapwrap{display:block!important;height:auto!important}
+ .mapcol{height:calc(100vh - 56px - 64px);height:calc(100dvh - 56px - 64px - env(safe-area-inset-bottom));display:flex;flex-direction:column}
+ .cvwrap{flex:1;min-height:0}
+ .canvas{height:auto!important}
+ #map{margin-bottom:0!important}
+ #ptools{display:block;background:#fffdf9;border-bottom:1px solid var(--line);padding:8px 10px 8px}
+ #ptools .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ #ptools .lanes button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;font:600 13px/1.15 inherit;color:#4a5262;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+ #ptools .lanes button i{width:9px;height:9px;border-radius:50%;flex:none}
+ #ptools .lanes button.on{border-color:currentColor;background:var(--ln-bg);color:var(--ln-c)}
+ #ptools .prow{display:flex;gap:6px;align-items:center;margin-top:8px}
+ #ptools .pills{display:flex;flex:1;background:#f1ece2;border-radius:12px;padding:3px;gap:2px}
+ #ptools .pills button{flex:1;border:0;background:none;border-radius:9px;padding:8px 0;font:600 13px inherit;color:#5a6170;min-height:36px}
+ #ptools .pills button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+ #ptools .ib{width:42px;height:42px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:16px;display:grid;place-items:center;color:var(--ink)}
+ #ptools .ib.on{background:var(--ink);color:#fff}
+ .toast{bottom:auto!important;top:64px;max-width:88vw;text-align:center}
+ #ptools .pills button{min-height:40px!important}
+ .mapside .btn,#popts .btn{min-height:44px}
+ #popts .sw{width:56px;height:34px;border-radius:17px}#popts .sw:after{width:28px;height:28px}#popts .sw.on:after{left:25px}
+ #mtab td:nth-child(4){white-space:nowrap;font-size:24px!important}
+ #mtab td:nth-child(5) *{font-size:12.5px!important}
+ #v-use table,#v-use tbody{display:block;width:auto!important}
+ #v-use table tr:first-child{display:none}
+ #v-use table tr{display:block;background:#faf7f1;border-radius:14px;padding:12px 14px;margin:0 0 10px}
+ #v-use table td{display:block;border:0!important;padding:0!important}
+ #v-use table td:nth-child(1){font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:4px}
+ #v-use table td:nth-child(2){font-size:16px;line-height:1.4}
+ #v-use table td:nth-child(3){font-size:13.5px;color:var(--mut);margin-top:6px}
+ #v-use table td:nth-child(3):before{content:'Who: ';font-weight:600}
+ .check li{padding:12px 0!important;font-size:15.5px}.check input{width:24px!important;height:24px!important;flex:none}
+ header .ill{font-size:12px!important}
+ .stagecap{font-size:12.5px!important;padding:7px 12px!important;line-height:1.35}
+ .zoom{right:10px!important;bottom:12px!important}.zoom button{width:40px;height:40px}
+ .mapside.open{bottom:calc(62px + env(safe-area-inset-bottom))!important;max-height:56vh!important;z-index:40!important;font-size:15px;padding:12px 18px 18px!important}
+ .mapside.open h2{font-size:20px}
+ #popts{position:fixed;inset:0;z-index:55;background:#1f263366;align-items:flex-end}
+ #popts.on{display:flex}
+ #popts .sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px #0003}
+ #popts .sheet:before{content:'';display:block;width:40px;height:5px;border-radius:3px;background:#d6cfc2;margin:0 auto 12px}
+ #popts h3{margin:0 0 12px;font-size:18px}
+ #popts .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
+ #popts select{font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;max-width:60%}
+ #popts .sw{width:50px;height:30px;border-radius:15px;background:#d9d4ca;position:relative;border:0;flex:none}
+ #popts .sw:after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
+ #popts .sw.on{background:#1f7a4d}#popts .sw.on:after{left:23px}
+ #popts .done{width:100%;margin-top:14px;padding:13px;border-radius:12px;border:0;background:var(--ink);color:#fff;font:600 16px inherit}
+ .page{padding:18px 16px!important}
+ .page h1{font-size:24px}
+ .sub{font-size:15px}
+ #mtab,#mtab tbody{display:block;width:auto!important;table-layout:auto!important}
+ #mtab tr:first-child,#mtab tr:has(th){display:none!important}
+ .logo b{white-space:nowrap;font-size:16px!important}.logo>div{min-width:0}.logo b{overflow:hidden;text-overflow:ellipsis}
+ #mtab tr{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+ #mtab td{display:block!important;border:0!important;padding:0!important;max-width:none!important}
+ #mtab td:nth-child(2),#mtab td:nth-child(3),#mtab td:nth-child(6){display:none!important}
+ #mtab td:nth-child(1){grid-column:1/-1;font-size:16px;font-weight:600}
+ #mtab td:nth-child(4){font-size:26px;font-weight:700;align-self:center}
+ #mtab td:nth-child(5){align-self:center}
+ #mtab td:nth-child(7){grid-column:1/-1;font-size:14px}
+ #v-meas .card:has(#mtab){background:none;border:0;padding:0;box-shadow:none}
+ .sidehint{display:none}
+ .intro .box{margin:16px;padding:22px}
+ .intro h2{font-size:22px}.intro p{font-size:16px}
+}
+.seg{display:inline-flex;background:#f1ece2;border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;color:#4a5262}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.bar2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.h2{font-size:18px;margin:24px 0 10px}.h3{margin:0 0 10px;font-size:16px}
+.fld{display:block;font-weight:600;font-size:13px;margin:0 0 10px}.fld select,.fld input{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400}.fld select{padding:8px;border-radius:8px;border:1px solid var(--line);background:#fff}.fld input[type=range]{accent-color:#4b4fc4;height:28px}
+.fld.inl{margin:0;min-width:260px}
+.result{border-radius:12px;background:#faf7f1;border:1px solid var(--line);padding:12px 14px;margin-top:6px}.result .big{font-size:30px;font-weight:800;line-height:1.1}
+.assume{margin-top:8px;font-size:12.5px;color:var(--mut)}.assume summary{cursor:pointer;font-weight:600}
+.timeline{list-style:none;margin:6px 0 10px;padding:0}.timeline li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.timeline b{color:#4b4fc4}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}.tag.core{background:#1f2633;color:#fff}.tag.local{background:#f1ece2;color:#4a5262}
+.tag.t1{background:var(--Xl);color:var(--X)}.tag.t2{background:var(--Cl);color:#0b6b62}.tag.t3{background:var(--Dl);color:var(--D)}.tag.mon{background:#eee;color:#555}
+.tag.ok{background:#e3f3e8;color:#1f6b41}.tag.def{background:#fdf0d5;color:#8a5a00}.tag.miss{background:#fbe3e3;color:#a32626}
+#ftab tbody tr{cursor:pointer}#ftab tbody tr:hover{background:#faf7f1}
+.tcard{overflow-x:auto}
+.prow2{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.prow2 .v{font-weight:800;font-size:18px;text-align:right;min-width:56px}
+.dotrow{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.dotrow button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);font:700 11px inherit;cursor:pointer;background:#e3f3e8;color:#1f6b41}.dotrow button.def{background:#fdf0d5;color:#8a5a00}.dotrow button.miss{background:#fbe3e3;color:#a32626}.dotrow button.cur{outline:3px solid var(--ink)}
+.q h3{margin:0 0 6px;font-size:15.5px}.q p{margin:0 0 6px}
+.gr{display:grid;grid-template-columns:230px repeat(6,1fr);align-items:center;min-height:40px;border-bottom:1px solid var(--line);position:relative;font-size:13px}
+.gr .m{font-size:11px;color:var(--mut);font-weight:700;border-left:1px solid var(--line);padding-left:4px}
+.gtrack{grid-column:2/8;position:relative;height:22px}.gtrack i{position:absolute;top:0;bottom:0;border-radius:5px}
+#psect{display:none}#plist{display:none}
+.mapwrap{grid-template-columns:minmax(0,1fr) 320px}.tabs button{padding:7px 10px}
+
+
+.sm{display:none}
+.subbar{display:flex;gap:12px;align-items:center;padding:7px 16px;border-bottom:1px solid var(--line);background:#fffdf9;flex-wrap:wrap}.draft{font-size:12.5px;color:var(--X);font-weight:600}
+.subbar .seg button{padding:5px 14px}
+.mapwrap{height:calc(100vh - 61px - 49px)!important}
+.chg{display:grid;grid-template-columns:96px minmax(0,1.2fr) minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.st{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--Cl);color:#0b6b62}.st.Reworded{background:var(--Xl);color:var(--X)}.st.Split{background:var(--Dl);color:var(--D)}.st.Extended{background:var(--Ml);color:var(--M)}
+.lk{display:inline-block;margin:4px 6px 0 0;border:1px solid var(--line);background:#faf7f1;border-radius:8px;padding:3px 8px;font:600 12.5px inherit;cursor:pointer;text-align:left}
+.kind{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+#rtab th.ac{font-size:10.5px;letter-spacing:0;text-transform:none;vertical-align:bottom;width:9%;line-height:1.25}
+#rtab td.c{text-align:center}#rtab .sq{display:inline-block;width:18px;height:18px;border-radius:5px;background:#eee9df}#rtab .sq.on{background:var(--D)}
+#rtab tr.gap td{background:#fff6e3}
+@media(max-width:900px){
+ .lg{display:none}.sm{display:inline}header .ill{display:inline-block!important;font-size:11px!important;padding:2px 8px;white-space:nowrap}header{gap:8px!important}
+ .subbar{padding:8px 10px;gap:6px}.subbar .seg{display:flex;width:100%}.subbar .seg button{flex:1;padding:8px 4px;font-size:13px}.subbar .draft{font-size:12px}
+ .mapwrap{height:auto!important}
+ .chg{grid-template-columns:1fr;gap:6px}
+ #rtab .sm{display:block}#rtab td span.sm{display:inline}#rtab,#rtab tbody,#rtab tr,#rtab td{display:block;width:auto}#rtab thead{display:none}#rtab tr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}#rtab td{border:0;padding:2px 0;text-align:left!important}#rtab td.c{display:none}#rtab tr.gap{background:#fff6e3}#rtab tr.gap td{background:none}
+ header .logo{min-width:0;flex:1 1 0;overflow:hidden}header .sp{display:none}#replay{flex:none}
+ html,body{height:auto!important;min-height:100%}
+ .toast{top:auto!important;bottom:calc(80px + env(safe-area-inset-bottom))!important;width:max-content}
+ .cvwrap{display:none!important}.mapcol{height:auto!important}
+ #ptools{position:sticky;top:56px;z-index:15}
+ #plist{display:block;padding:10px 14px calc(30px + env(safe-area-inset-bottom))}
+ body.sheet #plist{padding-bottom:60vh}
+ #plist h4{margin:14px 0 6px;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+ .pc{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:12px 14px;margin:0 0 8px;font:600 16px/1.35 "Segoe UI",system-ui,sans-serif;color:var(--ink)}
+ .pc small{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--c)}
+ .pc.dim{opacity:.3}.pc.sel{box-shadow:0 0 0 3px var(--c)}
+ #replay{font-size:14px;padding:8px 11px}
+ .tabs{grid-template-columns:repeat(6,1fr)!important}
+ #ptools .prow{margin-top:8px}#psect{display:block;flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;font:600 13px inherit;padding:0 8px}
+ .page h1{font-size:23px}
+ .timeline li{grid-template-columns:1fr;gap:2px}
+ .fld.inl{min-width:0;width:100%}
+ #ftab,#ftab tbody,#ftab tr,#ftab td{display:block;width:auto}#ftab thead{display:none}
+ #ftab tr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+ #ftab td{border:0;padding:2px 0}#ftab td:first-child{font-weight:700;font-size:16px}#ftab td:nth-child(5),#ftab td:nth-child(6){display:inline-block;margin-right:8px}
+ #ftab td[data-l]:before{content:attr(data-l) ': ';color:var(--mut);font-size:12.5px}
+ .tcard{background:none;border:0;padding:0}
+ .gr{grid-template-columns:104px repeat(6,1fr);font-size:11.5px}
+ .prow2{grid-template-columns:1fr auto}.prow2 .tag{grid-column:1/-1;justify-self:start}
+ .dotrow button{width:36px;height:36px}
+}
+
+#film{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1d2740,#0e1220 75%);color:#fff}
+#film.on{display:flex}
+.ftop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:#aab3c5}.ftop b{color:#fff}
+#stage{flex:1;min-height:0;width:100%;display:block;overflow:hidden}
+.fcard{width:min(780px,calc(100% - 20px));margin:8px auto calc(10px + env(safe-area-inset-bottom));background:#182036;border:1px solid #ffffff22;border-radius:18px;padding:12px 16px 12px}
+#s-prog{display:flex;gap:5px;margin-bottom:10px}#s-prog i{flex:1;height:4px;border-radius:2px;background:#ffffff22}#s-prog i.on{background:#ff8fb1}
+#s-h{margin:0 0 5px;font-size:23px;line-height:1.2}#s-p{margin:0 0 10px;font-size:15.5px;line-height:1.42;color:#c9d0df;min-height:2.9em}
+#film .snav{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#film .btn{background:transparent;color:#fff;border-color:#ffffff44;min-height:44px}#film .btn.pri{background:#fff;color:#141a27;border-color:#fff;min-width:120px}#film .btn:disabled{opacity:.3}
+@media(max-width:900px){#s-h{font-size:20px}#s-p{font-size:15px}#replay{font-size:12px!important;padding:8px 8px!important;white-space:nowrap}header .logo b{font-size:15px!important}}
+#film .btn{white-space:nowrap}
+@media(max-width:380px){#film .snav{gap:6px}#film .btn{padding:7px 8px;font-size:13px}#film .btn.pri{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1f2633"/><path d="M8 24 L14 16 L19 20 L26 10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="10" r="2.6" fill="#f0b6c8"/></svg>
+  <div><b><span class="lg">Evaluation framework workbench</span><span class="sm">Evaluation workbench</span></b><small>Regional Access Partnerships &middot; prepared by Kalimba</small></div></div>
+  <div class="tabs" role="tablist" aria-label="Views"></div>
+  <span class="sp"></span><button class="btn" id="replay">&#9654; Story</button><span class="ill" title="Figures and draft content are Kalimba's illustration, not OfS data or policy"><span class="lg">Illustrative</span><span class="sm">Our draft</span></span>
+</header>
+
+<section class="view on" id="v-map">
+ <div class="subbar"><div class="seg" id="msub"><button data-s="dia" class="on">Diagram</button><button data-s="chg">Changes from 2024</button><button data-s="risk">Risk coverage</button></div><span class="draft">Kalimba's draft, not OfS policy</span></div>
+ <div class="sub-p" id="sub-chg" hidden><div class="page">
+  <h1>What changed from the OfS 2024 theory of change</h1><div class="sub">The starting point is the OfS's <i>A theory of change for collaborative outreach</i> (December 2024), with its three layers: a national backbone resource, regional partnerships and priority projects. Each of its inputs, outputs and outcomes is below, with what our draft does to it and why. <b>Kalimba's draft, not OfS policy.</b></div>
+  <div class="bar2"><span class="hint" id="chg-n"></span><button class="btn" id="chgcsv">Download changes (CSV)</button></div>
+  <div id="chg"></div><h2 class="h2">Added: not in the 2024 version</h2><div class="grid g2" id="added"></div>
+ </div></div>
+ <div class="sub-p" id="sub-risk" hidden><div class="page">
+  <h1>Every OfS risk, and what delivers against it</h1><div class="sub">The 12 risks in the Equality of Opportunity Risk Register against the activities in our draft. A filled square means the activity addresses the risk. Where no partnership activity can, we say so. <b>Kalimba's draft, not OfS policy.</b></div>
+  <div class="card tcard"><table id="rtab"></table></div><div class="hint" id="rkey"></div>
+ </div></div>
+ <div class="sub-p" id="sub-dia"><div class="mapwrap">
+  <div class="mapcol">
+   <div class="toolbar">
+     <label for="sect" style="font-weight:600;font-size:13px">Show risk</label>
+     <select id="sect"></select>
+     <label class="lens"><input type="checkbox" id="core"> Highlight national core measures</label>
+     <span class="sp"></span>
+     <div class="legend"><span class="chip M">Getting in</span><span class="chip C">Staying and succeeding</span><span class="chip D">Working as a partnership</span></div>
+     <button class="btn" id="svgdl">Download diagram (SVG)</button>
+   </div>
+   <div id="ptools"><div class="lanes"><button data-ln="M" style="--ln-c:#c2416b;--ln-bg:#fbe8ef"><i style="background:#c2416b"></i>Getting in</button><button data-ln="C" style="--ln-c:#0f8a7e;--ln-bg:#e1f4f1"><i style="background:#0f8a7e"></i>Succeeding</button><button data-ln="D" style="--ln-c:#4b4fc4;--ln-bg:#e9e9fb"><i style="background:#4b4fc4"></i>Partnership</button></div><div class="prow"><select id="psect" aria-label="Show risk"></select><button class="ib" id="pcore" aria-label="Highlight core measures">&#9733;</button></div></div>
+   <div id="plist"></div><div class="cvwrap"><div class="canvas" id="canvas"><svg id="map" role="img" aria-label="Theory of change"></svg></div>
+     <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="zf" aria-label="Fit whole diagram" style="font-size:13px">Fit</button></div></div>
+  </div>
+  <aside class="mapside side" id="side" aria-live="polite"></aside>
+ </div></div>
+</section>
+
+<section class="view" id="v-fw"><div class="page">
+ <h1>The national framework</h1><div class="sub">Every outcome has a measure, a data source, a collection point and the strongest claim its design can support, using the OfS standards of evidence. <b>Core</b> measures are collected the same way by all 17 partnerships. <b>Local</b> measures are chosen from a menu to fit a region's risks. Tap a row to see it in the theory of change. <b>Kalimba's draft, not OfS policy.</b></div>
+ <div class="bar2"><div class="seg" id="fseg"><button data-f="all" class="on">All</button><button data-f="core">Core</button><button data-f="local">Local</button></div><button class="btn" id="csv">Download framework (CSV)</button></div>
+ <div class="hint" id="fcount"></div>
+ <div class="card tcard"><table id="ftab"></table></div>
+ <h2 class="h2">Data sources we would build on</h2><div class="grid g3" id="sources"></div>
+</div></section>
+
+<section class="view" id="v-ev"><div class="page">
+ <h1>Can this evaluation prove it?</h1><div class="sub">Two checks a partnership runs before it spends money: what type of claim its design supports under the OfS standards of evidence, and whether enough learners are involved to see an effect at all. <b>Kalimba's planning tool, not OfS guidance.</b></div>
+ <div class="grid g2">
+  <div class="card"><h3 class="h3">1. Which standard of evidence?</h3>
+   <label class="fld">Written theory of change?<select id="e-toc"><option value="1">Yes</option><option value="0">No</option></select></label>
+   <label class="fld">Outcome data collected<select id="e-data"><option value="ba">Before and after</option><option value="after">After only</option><option value="none">None (activity counts only)</option></select></label>
+   <label class="fld">Compared with<select id="e-comp"><option value="none">Nothing</option><option value="avg">National or school average</option><option value="match">Matched comparison group</option><option value="rct">Randomised control group</option></select></label>
+   <div id="e-out" class="result" aria-live="polite"></div>
+  </div>
+  <div class="card"><h3 class="h3">2. Smallest effect you could detect</h3>
+   <label class="fld">Outcome rate without the programme: <b id="o-p"></b><input type="range" id="m-p" min="5" max="90" step="1" value="30"></label>
+   <label class="fld">Learners taking part per partnership per year: <b id="o-n"></b><input type="range" id="m-n" min="20" max="1500" step="10" value="200"></label>
+   <label class="fld">Year groups (cohorts) combined: <b id="o-y"></b><input type="range" id="m-y" min="1" max="4" step="1" value="1"></label>
+   <label class="fld">Partnerships pooled with the same measures: <b id="o-k"></b><input type="range" id="m-k" min="1" max="17" step="1" value="1"></label>
+   <div id="m-out" class="result" aria-live="polite"></div>
+   <details class="assume"><summary>How this is calculated</summary>Two-group comparison of proportions, normal approximation, 5% two-sided significance, 80% power, a comparison group of equal size. Learners cluster in schools, so the variance is multiplied by a design effect of 1 + (20 &minus; 1) &times; 0.05 = 1.95 (20 learners per school, intra-school correlation 0.05). Pooling assumes the same activity, the same measures, a matched comparison group in every partnership and a similar effect across them; real variation between partnerships would widen these figures. A planning guide, not a substitute for a full power analysis.</details>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px"><h3 class="h3">When will we know?</h3>
+  <label class="fld" style="max-width:420px">A learner first reached in 2027-28 while in<select id="w-yr"><option value="9">Year 9</option><option value="10" selected>Year 10</option><option value="11">Year 11</option><option value="12">Year 12</option><option value="13">Year 13</option></select></label>
+  <ol class="timeline" id="w-out"></ol>
+  <div class="hint">Approximate. Assumes the learner moves up one year at a time, enters higher education straight after Year 13, and that national datasets for an academic year are available in the following year. This is why the framework needs early and intermediate outcomes, not only entry rates.</div>
+ </div>
+</div></section>
+
+<section class="view" id="v-pt"><div class="page">
+ <h1>Partnership reporting and the national picture</h1><div class="sub">What the returns for 2028-29 could look like. The 17 names are the partnerships the OfS has proposed. <b>Every figure here is invented to show the format.</b> Partnerships report some core measures; others come straight from national data. A national figure only adds returns that use the agreed definition.</div>
+ <div class="bar2"><label class="fld inl">Partnership<select id="pt-sel"></select></label><button class="btn" id="tmpl">Download return template (CSV)</button></div>
+ <div class="grid g2">
+  <div class="card"><h3 class="h3" id="pt-h"></h3><div id="pt-rows"></div></div>
+  <div class="card"><h3 class="h3">National picture</h3><label class="fld">Measure<select id="nat-sel"></select></label><div id="nat-out"></div></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-q"><div class="page">
+ <h1>Evaluation and data questions</h1><div class="sub">The questions we expect the recommendations report to answer, with our starting position on each. The consultation tests every one; the final list is agreed with the OfS at inception. <b>Kalimba's draft, not OfS policy.</b></div>
+ <div class="grid g2" id="qs"></div>
+</div></section>
+
+<section class="view" id="v-plan"><div class="page">
+ <h1>Six-month plan</h1><div class="sub">22 February to 20 August 2027, timed so partnerships can plan with draft core measures before they are due to start in September 2027. <b>Our proposed plan.</b></div>
+ <div class="card" id="gantt"></div>
+ <div class="grid" style="gap:12px;margin-top:14px" id="steps"></div>
+</div></section>
+
+<div id="film" role="dialog" aria-modal="true" aria-label="Introduction">
+ <div class="ftop"><span><b>Kalimba</b> &middot; our draft, illustrative</span><button class="btn" id="s-skip">Skip</button></div>
+ <svg id="stage" role="img" aria-label="Animated introduction"></svg>
+ <div class="fcard"><div id="s-prog"></div><h2 id="s-h"></h2><p id="s-p"></p>
+ <div class="snav"><button class="btn" id="s-back">Back</button><button class="btn" id="s-auto" aria-pressed="false">Auto-play</button><button class="btn pri" id="s-next">Next</button></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>// Draft content for the demo. Policy facts (17 proposed partnerships, OfS risk register, standards of evidence)
+// come from OfS publications; the theory of change, measures and all figures are Kalimba's illustration.
+const PR={M:'Getting in',C:'Staying and succeeding',D:'Working as a partnership',X:'All three strands'};
+const LAYERS=['Inputs','Activities','Reach','Early outcomes','Middle outcomes','Long-term outcomes','Impact'];
+const RISKS=['Knowledge and skills','Information and guidance','Perception of higher education','Application success rates','Limited choice of course type and delivery mode','Insufficient academic support','Insufficient personal support','Mental health','Ongoing impacts of coronavirus','Cost pressures','Capacity issues','Progression from higher education'];
+// id, layer, strand, short text, risks, links up to, what has to be true
+const NODES=[
+['I1',6,'X','Equality of opportunity in higher education, in every region',[],[],''],
+['L1',5,'M','More learners from under-represented groups enter higher education',[1,2,3,4,5,9,11],['I1'],'Gains in attainment and applications turn into places taken up.'],
+['L2',5,'C','Gaps in continuation, completion and progression narrow',[6,7,8,9,10,12],['I1'],'Support reaches students early enough and continues after year one.'],
+['L3',5,'D','Regional evidence changes what gets funded',[],['I1'],'Partnerships and the OfS act on findings, including null results.'],
+['M1',4,'M','Higher attainment at GCSE and post-16',[1,9],['L1'],'Tutoring is sustained enough to move grades, not only confidence.'],
+['M2',4,'M','More applications and offers, across more courses',[4,5,11],['L1'],'Courses that fit learners exist within reach.'],
+['M3',4,'M','More adults return to study',[5,10],['L1'],'Part-time and flexible routes are offered locally.'],
+['M4',4,'C','More students continue into their second year',[6,7,8],['L2'],'The students at risk are identified and take up the help.'],
+['M6',4,'C','More students progress to skilled work or further study',[12],['L2'],'Skilled jobs and further study places are there to move into.'],
+['M5',4,'D','Partnerships act on their agreed regional risks',[],['L3'],'Members commit people and money, not only attendance.'],
+['S1',3,'M','Learners know their options and how to apply',[2,4],['M2','M3'],'Information arrives before subject and application choices are fixed.'],
+['S2',3,'M','Learners see higher education as for people like them',[3],['M2','M1'],'Contact is repeated and involves people learners can relate to.'],
+['S3',3,'M','Stronger subject knowledge and study skills',[1,9],['M1'],'Schools release time and target the right pupils.'],
+['S4',3,'C','Students feel they belong and know where to get help',[6,7,8,10],['M4'],'Peer and staff contact happens in the first weeks.'],
+['S7',3,'C','Students have work experience and a career plan',[5,12],['M6'],'Employers offer placements that students can afford to take.'],
+['S5',3,'D','Each region has an agreed risk register',[11],['M5'],'The gap analysis uses data members trust.'],
+['S6',3,'D','Partnerships report the same measures the same way',[],['M5'],'Definitions are fixed before the first return.'],
+['R1',2,'M','The right learners take part, often enough to matter',[1,2,3,4,9],['S1','S2','S3'],'Targeting uses learner-level need, not only postcode.'],
+['R2',2,'C','Students at risk are reached early in year one',[6,7,8,9,10],['S4'],'Providers can flag risk early and lawfully.'],
+['R4',2,'C','Students take up progression support before they leave',[12],['S7'],'Support is offered before the final term.'],
+['R3',2,'D','Providers, schools, colleges and employers take part',[],['S5','S6'],'Smaller providers can join without heavy cost.'],
+['A1',1,'M','Outreach and mentoring, including priority projects',[2,3],['R1'],'Priority projects stay with the same under-served learners over several years.'],
+['A2',1,'M','Attainment-raising tutoring',[1,9],['R1'],'Tutoring follows a tested model, with enough sessions per pupil.'],
+['A3',1,'M','Advice and guidance, national and local, including adults',[2,4,5,10],['R1'],'The information is impartial and reaches people at the point of choice.'],
+['A4',1,'C','Transition, academic, wellbeing and money support',[6,7,8,9,10],['R2'],'Students can reach help without having to ask twice.'],
+['A7',1,'C','Employer-linked progression support',[5,12],['R4'],'Employers and combined authorities commit placements.'],
+['A5',1,'D','Regional gap and risk analysis',[],['R3'],'Members share local data.'],
+['A6',1,'D','Shared tracking and data agreements',[],['R3'],'One lawful basis and model agreement is in place.'],
+['N1',0,'X','Strategic priorities grant funding',[],['A1','A2','A5'],''],
+['N2',0,'X','Providers and their access and participation plans',[],['A1','A4','A6'],''],
+['N3',0,'X','Schools, colleges, employers and combined authorities',[],['A2','A3','A5','A7'],''],
+['N4',0,'X','Uni Connect relationships and expertise',[],['A1','A3'],''],
+['N5',0,'X','Data: tracking services and national datasets',[],['A5','A6'],'']
+];
+// outcome measures: id, measure, source, instrument/when, core, evidence ('mon' = monitoring, 1-3 = strongest realistic OfS type)
+const MEASURES={
+R1:['Target-group learners with repeated contact (hours and number of activities per learner)','Partnership tracker, for example HEAT','Every activity, reported termly',1,'mon'],
+R4:['Final-year students at risk using progression support','Provider careers records','Each term',0,'mon'],
+S7:['Share with work experience and a recorded career plan','Provider records and student survey','Final year',0,2],
+M6:['Progression to skilled work or further study','HESA Graduate Outcomes survey; OfS access and participation data','Yearly, about 15 months after students leave',0,2],
+R2:['Flagged first-year students contacted by week 6','Provider student records','Autumn term',0,'mon'],
+R3:['Share of the region\'s providers, schools and colleges active in the partnership','Partnership membership record','Yearly',1,'mon'],
+S1:['Score on a validated knowledge-of-higher-education scale','TASO Access and Success Questionnaire or other validated scale','Start and end of programme',1,2],
+S2:['Score on a validated expectations and belonging scale','TASO Access and Success Questionnaire or other validated scale','Start and end of programme',1,2],
+S3:['Change in subject assessment score against a comparison group','School assessment data','Before and after tutoring',0,3],
+S4:['Sense of belonging score','Validated student survey scale','Week 4 and week 20',0,2],
+S5:['Risk register agreed, with cited evidence for each risk','Partnership return and OfS review','First by April 2028',1,'mon'],
+S6:['Share of core measures returned to the agreed definition','OfS partnership returns','Yearly',1,'mon'],
+M1:['GCSE and post-16 results against a matched comparison group','National Pupil Database, direct or through a tracking service','Each summer, linked the following year',1,3],
+M2:['Applications and offers for target-group learners','UCAS and tracking service data','Each application cycle',1,3],
+M3:['Mature and part-time entrants from target areas','HESA student data and the Individualised Learner Record','Yearly',0,2],
+M4:['Continuation into year two, target groups against others','OfS access and participation data','Yearly, one year in arrears',1,2],
+M5:['Share of agreed actions on priority risks delivered','Partnership action plan return','Yearly',1,'mon'],
+L1:['Higher education entry at 18 or 19 against a matched comparison group','HESA data linked to tracked learners','From two to six years after first contact',1,3],
+L2:['Continuation, completion and progression gaps','OfS access and participation data dashboard','Yearly',1,2],
+L3:['Activities changed, scaled or stopped because of evidence','Partnership return with the evidence cited','Yearly',1,1]
+};
+const SOURCES=[
+['HEAT (Higher Education Access Tracker)','Records who took part in what, and links to school and higher education outcomes for members.','Membership has a cost; five respondents to the OfS call for evidence noted that not all providers subscribe because of the cost.'],
+['National Pupil Database (DfE)','Prior attainment, GCSE and post-16 results; the basis for matched comparison groups.','Access is controlled and takes time to approve.'],
+['HESA student data','Who entered higher education, what they studied, whether they continued and qualified.','Arrives well after the academic year it describes.'],
+['Individualised Learner Record','Further education learners, including many adult returners.','Coverage of outcomes differs from school data.'],
+['UCAS','Applications, offers and acceptances.','Misses some part-time and direct-to-provider applications.'],
+['TASO tools','Mapping Outcomes and Activities Tool for theory of change; Access and Success Questionnaire for validated survey scales.','Surveys show change in attitudes, not later entry.'],
+['OfS access and participation data','Gaps in access, continuation, completion and progression by provider and student group.','Provider level: it does not say which activity caused a change.']
+];
+const QUESTIONS=[
+['What must every partnership measure the same way?','A short core set, about ten measures, fixed definitions, and a local menu for regional risks.','Without a shared core there is no national answer.'],
+['Where can we claim cause?','Choose a few large, repeated activities for Type 3 designs, pooled across partnerships. Use Type 2 and process evaluation elsewhere.','Trying for Type 3 everywhere spends the budget on underpowered studies.'],
+['How will learners be tracked, and what does it cost?','Set minimum data fields any tracking system must export, rather than requiring one product. Cost the options for smaller providers.','Uneven access to tracking makes partnerships impossible to compare.'],
+['What is the lawful basis for sharing pupil and student data?','One national data protection impact assessment and model sharing agreement, adapted locally.','Seventeen separate versions delay the first return by months.'],
+['How are small groups handled?','Suppress small counts, pool years, and use qualitative evidence for groups such as care-experienced learners.','Percentages from a handful of people mislead and can identify them.'],
+['How does this fit access and participation plans?','Reuse APP intervention strategy measures where they match, so providers report once.','Respondents raised concerns about burden.'],
+['What is evaluated nationally and what regionally?','National: core measures, pooled impact studies, value for money. Regional: process evaluation and local risks.','It sets who pays for what.'],
+['How is value for money judged?','Cost per learner reached for every activity; cost per additional positive outcome only where a causal estimate exists.','A single ratio built on weak evidence would mislead funding decisions.'],
+['How do we avoid rewarding easy-to-reach learners?','Report reach against need (who was eligible, who took part) beside every outcome.','Outcome-only targets push activity toward learners likely to progress anyway.']
+];
+const REGIONS=['East Anglia','East Midlands','East and North Yorkshire and Lincolnshire','Greater Manchester','Lancashire and Cumbria','London','Merseyside','North East','North West Midlands','South Central','South East','South Midlands and Thames Valley','South West','South Yorkshire','West of England','West Midlands','West Yorkshire'];
+const PHASES=[
+['1. Mobilise and review the evidence','2027-02-22','2027-03-25','#1f2633','Inception meeting, data protection screening, review of Uni Connect evaluation evidence, the 2024 Public First review, TASO evidence and the Access and Participation Task and Finish Group report.','Inception report (5 March). Evidence review (25 March).','Named contract lead, existing data and reports, introductions.'],
+['2. Consult','2027-03-30','2027-05-14','#c2416b','Online workshops with partnership leads, interviews with the OfS and, with its introductions, TASO, tracking services and DfE data contacts.','Consultation findings (14 May).','Invitations sent in the OfS name.'],
+['3. Update the theory of change','2027-04-19','2027-05-28','#0f8a7e','Draft, test with partnerships, record every change and why.','Signed-off theory of change (28 May).','Comments within five working days.'],
+['4. Build the framework','2027-05-10','2027-06-25','#4b4fc4','Core and local measures, definitions, data collection points, evaluation designs, return template and roll-up rules.','Draft core measures (11 June). Full draft framework (25 June).','Review meeting and written comments.'],
+['5. Recommendations and final delivery','2027-06-28','2027-08-20','#8a6d1f','Report on the evaluation and data questions, costed options, final framework, handover session for partnerships.','Draft report (30 July). Final framework and report (20 August).','Sign-off and publication decision.']
+];
+// The OfS theory of change for collaborative outreach (11 December 2024): inputs, outputs and outcomes, with what our draft does to each.
+const TOC24=[
+['Input','Commission a national core resource of impartial information about higher education choices','Reworded',['A3','S1'],'The national resource is evaluated beside local advice, by use and by what learners know.'],
+['Input','Connect higher education providers and other key partners within a region to align access efforts to regional needs','Split',['A5','R3','S5','M5'],'Partnership working gets its own measures, so it is tested rather than assumed to work.'],
+['Input','Undertake early, persistent, consistent engagement with the most underserved students to address identified regional gaps','Reworded',['A1','R1'],'Priority projects sit inside outreach, with repeated contact recorded per learner.'],
+['Input','Build and share the evidence base for effective higher education access work','Split',['A6','S6','L3'],'The 2024 review found only 14 of 314 pieces of Uni Connect evidence could show cause.'],
+['Output','All young people in England and the adults supporting them can draw on full, frank and fair information on all higher education choices','Extended',['S1','M3'],'Adults returning to study are named, as partnerships work across the learner lifecycle.'],
+['Output','More students from disadvantaged backgrounds benefit from provider-level access activity that is better targeted to need','Kept',['R1'],'Measured as reach against need.'],
+['Output','Students who would otherwise be most underserved are prioritised for the most impactful types of engagement','Kept',['R1','A1'],'Targeting uses learner-level need, not only postcode.'],
+['Output','All centrally funded higher education access activity and more provider-level activity is designed based on strong evidence','Reworded',['L3'],'Stated as something observable: activity changed, scaled or stopped because of evidence.'],
+['Intermediate outcome','All students have the knowledge, skills and confidence they need to make an informed choice about higher education','Split',['S1','S2','S3'],'Knowledge, expectations and subject skills need different measures.'],
+['Intermediate outcome','Students who are currently least represented in higher education make the biggest progress in their knowledge, skills and confidence','Kept',['S1','S2','S3'],'Kept as a reporting rule: every early outcome is broken down by group.'],
+['Intermediate outcome','More students from disadvantaged backgrounds progress to higher education','Reworded',['M1','M2','L1'],'Attainment and applications are added as the steps in between.'],
+['Ultimate outcome','Regional inequalities in higher education access reduce','Extended',['L1','I1'],'Widened from access to equality of opportunity, including success and progression.'],
+['Ultimate outcome','Inequalities in higher education access reduce fastest for students who were engaged by priority projects','Kept',['A1','L1'],'Kept as a test: priority-project learners against a matched group.']
+];
+const ADDED=[
+[['A4','R2','S4','M4','L2'],'Staying on course','The OfS says partnerships have a stronger focus on equality of opportunity across the learner lifecycle. Risks 6 to 8 and 10.'],
+[['A7','R4','S7','M6'],'Progression from higher education','Risk 12 of the OfS risk register has no route in the 2024 version.'],
+[['A2','S3','M1'],'Attainment raising as its own route','Risk 1, knowledge and skills; it needs a causal design.'],
+[['S5','M5'],'Regional risk registers','The OfS timetable has it reviewing registers from April 2028.'],
+[['S6','A6'],'Common measures and data agreements','The 2024 review recommended common standards for collecting, sharing and tracking data.']
+];
+(function(){
+const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HEX={M:'#c2416b',C:'#0f8a7e',D:'#4b4fc4',X:'#8a6d1f'},LIGHT={M:'#fbe8ef',C:'#e1f4f1',D:'#e9e9fb'};
+const N=NODES.map(a=>({id:a[0],L:a[1],p:a[2],t:a[3],risks:a[4],up:a[5],assume:a[6]}));
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));N.forEach(n=>n.down=[]);N.forEach(n=>n.up.forEach(u=>byId[u].down.push(n.id)));
+const M=Object.fromEntries(Object.entries(MEASURES).map(([k,v])=>[k,{t:v[0],src:v[1],when:v[2],core:!!v[3],ev:v[4]}]));
+const evTag=e=>e==='mon'?'<span class="tag mon">Monitoring</span>':'<span class="tag t'+e+'">Type '+e+(e===1?' narrative':e===2?' empirical':' causal')+'</span>';
+const coreTag=c=>c?'<span class="tag core">Core</span>':'<span class="tag local">Local</span>';
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Saved '+name)}
+const csv=rows=>'\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+// ---------- tabs
+const TABS=[['map','Theory of change','Change','M4 6h6v5H4zM14 6h6v5h-6zM9 15h6v5H9zM7 11l5 4 5-4'],['fw','Framework','Measures','M4 6h16M4 12h16M4 18h10'],['ev','Evidence check','Evidence','M5 13l4 4L19 7'],['pt','Partnerships','Regions','M4 20V10M10 20V4M16 20v-7M22 20H2'],['q','Data questions','Questions','M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01'],['plan','Six-month plan','Plan','M4 7h16v13H4zM4 11h16M8 4v4M16 4v4']];
+$('.tabs').innerHTML=TABS.map((t,i)=>'<button role="tab" data-v="'+t[0]+'" aria-selected="'+(!i)+'"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+t[3]+'"/></svg><span class="tl">'+t[1]+'</span><span class="ts">'+t[2]+'</span></button>').join('');
+function show(v){$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));$('#toast').classList.remove('on');window.scrollTo(0,0);document.body.classList.toggle('sheet',v==='map'&&!!sel)}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+// ---------- map layout
+const W=1500,BW=196,BH=108,ROWH=150,TOP=46,LEFT=106;
+const laneX={M:[LEFT,LEFT+624],C:[LEFT+632,LEFT+1016],D:[LEFT+1024,W-6]};
+for(let L=0;L<7;L++){const row=N.filter(n=>n.L===L);
+ if(L===6){row[0].x=(W+LEFT)/2-200;row[0].w=400;continue}
+ if(L===0){const step=(W-14-LEFT)/row.length;row.forEach((n,i)=>{n.w=step-14;n.x=LEFT+i*step+7});continue}
+ ['M','C','D'].forEach(p=>{const a=row.filter(n=>n.p===p);const[x0,x1]=laneX[p];const step=(x1-x0)/Math.max(a.length,1);a.forEach((n,i)=>{n.w=Math.min(BW+14,step-12);n.x=x0+i*step+(step-n.w)/2})})}
+N.forEach(n=>n.y=TOP+(6-n.L)*ROWH);
+const H=TOP+7*ROWH;
+function wrap(t,w){const words=t.split(' '),lines=[];let cur='';const max=Math.floor((w-16)/8.3);words.forEach(x=>{if(cur&&(cur+' '+x).length>max){lines.push(cur);cur=x}else cur=cur?cur+' '+x:x});lines.push(cur);return lines}
+let svg='<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a39b8b"/></marker></defs><rect width="'+W+'" height="'+H+'" fill="#faf7f1"/>';
+['M','C','D'].forEach(p=>{const[x0,x1]=laneX[p];svg+='<g class="lane"><rect x="'+x0+'" y="'+(TOP+ROWH-30)+'" width="'+(x1-x0)+'" height="'+(ROWH*5+16)+'" rx="16" fill="'+LIGHT[p]+'" opacity=".55"/><text x="'+(x0+10)+'" y="'+(TOP+ROWH-12)+'" fill="'+HEX[p]+'" style="font:700 14px Segoe UI,Arial,sans-serif;letter-spacing:.06em">'+PR[p].toUpperCase()+'</text></g>'});
+for(let L=0;L<7;L++){const y=TOP+(6-L)*ROWH;svg+='<g class="band">'+LAYERS[L].toUpperCase().replace(' OUTCOMES','|OUTCOMES').split('|').map((s,i)=>'<text x="12" y="'+(y+BH/2+i*14)+'" style="font:700 11px Segoe UI,Arial,sans-serif;letter-spacing:.1em" fill="#8d8473">'+s+'</text>').join('')+'</g>'}
+N.forEach(n=>n.up.forEach(u=>{const a=byId[u];const x1=n.x+n.w/2,y1=n.y,x2=a.x+a.w/2,y2=a.y+BH;const my=(y1+y2)/2;svg+='<path class="edge" fill="none" stroke="#b9b2a4" marker-end="url(#ar)" data-a="'+n.id+'" data-b="'+u+'" d="M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+(y2+4)+'"/>'}));
+N.forEach(n=>{const lines=wrap(n.t,n.w);const m=M[n.id];svg+='<g class="node" tabindex="0" role="button" aria-label="'+esc(n.t)+'" data-id="'+n.id+'"><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+BH+'" rx="10" fill="#fff" stroke="'+HEX[n.p]+'" stroke-width="1.5"/>'+lines.map((l,i)=>'<text x="'+(n.x+10)+'" y="'+(n.y+23+i*18)+'" fill="#1f2633" style="font:'+(n.L===6?'700 ':'')+'15.5px Segoe UI,Arial,sans-serif">'+esc(l)+'</text>').join('')+(m?'<text x="'+(n.x+10)+'" y="'+(n.y+BH-9)+'" fill="'+HEX[n.p]+'" style="font:700 11px Segoe UI,Arial,sans-serif">'+(m.ev==='mon'?'MONITORING':'UP TO TYPE '+m.ev)+(m.core?' \u00b7 CORE':' \u00b7 LOCAL')+'</text>':'')+'</g>'});
+const map=$('#map');map.innerHTML=svg;map.setAttribute('viewBox','0 0 '+W+' '+H);
+const cv=$('#canvas');let z=1,sel=null;
+const phone=()=>innerWidth<=900;
+let ln='M';
+function setZ(v){const cx=(cv.scrollLeft+cv.clientWidth/2)/z,cy=(cv.scrollTop+cv.clientHeight/2)/z;z=Math.max(.22,Math.min(2,v));map.setAttribute('width',W*z);map.setAttribute('height',H*z);cv.scrollLeft=cx*z-cv.clientWidth/2;cv.scrollTop=cy*z-cv.clientHeight/2}
+function fitAll(){setZ(Math.min((cv.clientWidth-12)/W,(cv.clientHeight-12)/H,1));cv.scrollLeft=0;cv.scrollTop=0}
+function lane(p){ln=p;$$('#ptools .lanes button').forEach(b=>b.classList.toggle('on',b.dataset.ln===p));plist()}
+function plist(){const r=+$('#sect').value,wide=!!(r||coreOn);const on=sel?new Set([sel,...chain(sel,'down'),...chain(sel,'up')]):null;
+ let h='<div class="hint ph">'+(wide?'Showing matching boxes from all three strands':'Impact at the top, inputs at the bottom. Tap a box.')+'</div>';
+ for(let L=6;L>=0;L--){const row=N.filter(n=>n.L===L&&(wide||n.p===ln||n.p==='X')&&(!r||n.risks.includes(r))&&(!coreOn||(M[n.id]&&M[n.id].core)));if(!row.length)continue;
+  h+='<h4>'+LAYERS[L]+'</h4>'+row.map(n=>{const m=M[n.id];return '<button class="pc'+(on&&!on.has(n.id)?' dim':'')+(n.id===sel?' sel':'')+'" data-id="'+n.id+'" style="--c:'+HEX[n.p]+'">'+esc(n.t)+(m?'<small>'+(m.ev==='mon'?'Monitoring':'Up to Type '+m.ev)+(m.core?' &middot; Core':' &middot; Local')+'</small>':'')+'</button>'}).join('')}
+ $('#plist').innerHTML=h;$$('#plist .pc').forEach(b=>b.onclick=()=>pick(b.dataset.id===sel?null:b.dataset.id,true))}
+$$('#ptools .lanes button').forEach(b=>b.onclick=()=>{sel=null;$('#sect').value=$('#psect').value='0';setCore(false);apply();side();lane(b.dataset.ln);window.scrollTo(0,0)});
+$('#zi').onclick=()=>setZ(z*1.25);$('#zo').onclick=()=>setZ(z/1.25);$('#zf').onclick=fitAll;
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZ(z*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+let pd=null;cv.addEventListener('mousedown',e=>{if(e.target.closest('.node'))return;pd={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop};cv.classList.add('drag')});
+addEventListener('mousemove',e=>{if(!pd)return;cv.scrollLeft=pd.l-(e.clientX-pd.x);cv.scrollTop=pd.t-(e.clientY-pd.y)});addEventListener('mouseup',()=>{pd=null;cv.classList.remove('drag')});
+function chain(id,k,acc){acc=acc||new Set();byId[id][k].forEach(x=>{if(!acc.has(x)){acc.add(x);chain(x,k,acc)}});return acc}
+const riskSel=()=>+$('#sect').value;let coreOn=false;
+function apply(){const r=riskSel();const on=sel?new Set([sel,...chain(sel,'down'),...chain(sel,'up')]):null;
+ $$('.node').forEach(g=>{const n=byId[g.dataset.id];const dim=(on&&!on.has(n.id))||(r&&!n.risks.includes(r))||(coreOn&&!(M[n.id]&&M[n.id].core));g.classList.toggle('dim',!!dim);g.classList.toggle('sel',n.id===sel)});
+ $$('.edge').forEach(e=>{const a=byId[e.dataset.a],b=byId[e.dataset.b];const hot=on&&on.has(a.id)&&on.has(b.id);const out=(r&&!(a.risks.includes(r)&&b.risks.includes(r)))||coreOn||(on&&!hot);e.classList.toggle('hot',!!hot);e.classList.toggle('dim',!!out&&!hot);e.style.stroke=hot?HEX[byId[sel].p]:''});plist()}
+const li=id=>'<li tabindex="0" data-go="'+id+'"><span class="dot" style="background:'+HEX[byId[id].p]+'"></span><span>'+esc(byId[id].t)+'</span></li>';
+function side(){const s=$('#side');s.classList.toggle('open',!!sel);document.body.classList.toggle('sheet',!!sel&&$('#v-map').classList.contains('on'));
+ if(!sel){const n=Object.values(M);s.innerHTML='<div class="hint kick">Draft theory of change</div><h2>Read from the bottom up</h2><p>Inputs fund activities, activities reach learners and partners, and outcomes build toward equality of opportunity.</p><p><b>Click any box</b> to light up what drives it, what it leads to, how it is measured and what has to be true.</p><h3>Try one</h3><ul>'+['A2','S1','M4','L1'].map(li).join('')+'</ul><h3>At a glance</h3><p>'+n.length+' measures: '+n.filter(m=>m.core).length+' core, '+n.filter(m=>!m.core).length+' local. '+n.filter(m=>m.ev===3).length+' can support a causal (Type 3) claim with the right design.</p>';}
+ else{const n=byId[sel],m=M[sel];s.innerHTML='<button class="btn shut" id="shut" style="float:right">Close</button><span class="chip '+(n.p==='X'?'':n.p)+'">'+PR[n.p]+'</span> <span class="hint" style="font-size:12px">'+LAYERS[n.L]+'</span><h2>'+esc(n.t)+'</h2>'+
+ (m?'<div class="meas"><div class="hint" style="font-size:12px">How we would measure it</div><b>'+esc(m.t)+'</b><div style="margin:8px 0">'+coreTag(m.core)+' '+evTag(m.ev)+'</div><div style="font-size:13px"><b>Source:</b> '+esc(m.src)+'<br><b>Collected:</b> '+esc(m.when)+'</div></div>':(n.L===1?'<div class="meas" style="font-size:13px">Activities are recorded per learner (what, when, how long) so that reach and outcomes can be linked to them.</div>':''))+
+ (n.assume?'<h3>What has to be true</h3><p>'+esc(n.assume)+'</p>':'')+
+ (n.risks.length?'<h3>OfS risk register</h3><p>'+n.risks.map(r=>'Risk '+r+': '+esc(RISKS[r-1])).join('<br>')+'</p>':'')+
+ (n.up.length?'<h3>Leads to</h3><ul>'+n.up.map(li).join('')+'</ul>':'')+
+ (n.down.length?'<h3>Driven by</h3><ul>'+n.down.map(li).join('')+'</ul>':'')+
+ '<button class="btn" id="clr" style="margin-top:14px">Clear selection</button>';$('#clr').onclick=()=>pick(null);$('#shut').onclick=()=>pick(null)}
+ $$('#side li[data-go]').forEach(l=>{l.onclick=()=>pick(l.dataset.go);l.onkeydown=e=>{if(e.key==='Enter')l.click()}});s.scrollTop=0}
+function pick(id,fromList){sel=id;
+ if(id&&riskSel()&&!byId[id].risks.includes(riskSel())){$('#sect').value=$('#psect').value='0';toast('Showing all risks so this box is visible')}
+ if(id&&coreOn&&!(M[id]&&M[id].core))setCore(false);
+ if(id&&byId[id].p!=='X'&&byId[id].p!==ln){ln=byId[id].p;$$('#ptools .lanes button').forEach(b=>b.classList.toggle('on',b.dataset.ln===ln))}
+ apply();side();
+ if(!id)return;const n=byId[id];
+ if(phone()){const el=$('#plist [data-id="'+id+'"]');if(el&&!fromList||el){const y=el.getBoundingClientRect().top+scrollY-($('header').offsetHeight+$('#ptools').offsetHeight+10);window.scrollTo({top:y,behavior:'smooth'})}}
+ else cv.scrollTo({left:(n.x+n.w/2)*z-cv.clientWidth/2,top:n.y*z-cv.clientHeight/2+60,behavior:'smooth'})}
+$$('.node').forEach(g=>{g.onclick=()=>pick(g.dataset.id===sel?null:g.dataset.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.id)}}});
+const riskOpts='<option value="0">All OfS risks</option>'+RISKS.map((r,i)=>'<option value="'+(i+1)+'">Risk '+(i+1)+': '+r+'</option>').join('');
+$('#sect').innerHTML=$('#psect').innerHTML=riskOpts;
+function setRisk(v){$('#sect').value=$('#psect').value=v;sel=null;apply();side();if(+v){const k=N.filter(n=>n.risks.includes(+v));toast(+v===11?'No partnership activity delivers risk 11: it is tracked in the regional risk register':k.length+(k.length===1?' box addresses':' boxes address')+' risk '+v);if(phone())window.scrollTo(0,0)}}
+$('#sect').onchange=e=>setRisk(e.target.value);$('#psect').onchange=e=>setRisk(e.target.value);
+function setCore(v){coreOn=v;$('#core').checked=v;$('#pcore').classList.toggle('on',v)}
+$('#core').onchange=()=>{setCore($('#core').checked);sel=null;apply();side();if(coreOn){toast(Object.values(M).filter(m=>m.core).length+' core measures, collected the same way everywhere');if(phone())window.scrollTo(0,0)}};
+$('#pcore').onclick=()=>{$('#core').checked=!coreOn;$('#core').onchange()};
+$('#svgdl').onclick=()=>{const c=map.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',W);c.setAttribute('height',H+50);c.setAttribute('viewBox','0 -50 '+W+' '+(H+50));
+ c.querySelectorAll('[class]').forEach(e=>e.removeAttribute('class'));c.querySelectorAll('[tabindex]').forEach(e=>{e.removeAttribute('tabindex');e.removeAttribute('role')});c.querySelectorAll('path[data-a]').forEach(e=>{e.removeAttribute('style');e.setAttribute('stroke-width','1.4')});
+ const NS='http://www.w3.org/2000/svg';const bg=document.createElementNS(NS,'rect');bg.setAttribute('x','0');bg.setAttribute('y','-50');bg.setAttribute('width',W);bg.setAttribute('height','50');bg.setAttribute('fill','#faf7f1');c.appendChild(bg);
+ [['Regional Access Partnerships: draft theory of change',-24,'700 22px Segoe UI, Arial, sans-serif','#1f2633'],["Kalimba's illustrative draft, not OfS policy. Read from the bottom up.",-6,'13px Segoe UI, Arial, sans-serif','#8a6d1f']].forEach(t=>{const e=document.createElementNS(NS,'text');e.setAttribute('x','12');e.setAttribute('y',t[1]);e.setAttribute('style','font:'+t[2]+';fill:'+t[3]);e.textContent=t[0];c.appendChild(e)});
+ download('rap-theory-of-change.svg','<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(c),'image/svg+xml')};
+// ---------- framework
+let filt='all';const order=['L1','L2','L3','M1','M2','M3','M4','M6','M5','S1','S2','S3','S4','S7','S5','S6','R1','R2','R4','R3'];
+function fw(){const ids=order.filter(i=>filt==='all'||(filt==='core')===M[i].core);
+ $('#fcount').textContent=ids.length+' measures shown';
+ $('#ftab').innerHTML='<thead><tr><th>Outcome</th><th>Measure</th><th>Data source</th><th>Collected</th><th>Set</th><th>Strongest claim</th></tr></thead><tbody>'+ids.map(i=>{const m=M[i];return '<tr tabindex="0" data-go="'+i+'"><td>'+esc(byId[i].t)+'</td><td data-l="Measure">'+esc(m.t)+'</td><td data-l="Source">'+esc(m.src)+'</td><td data-l="Collected">'+esc(m.when)+'</td><td>'+coreTag(m.core)+'</td><td>'+evTag(m.ev)+'</td></tr>'}).join('')+'</tbody>';
+ $$('#ftab tbody tr').forEach(r=>{r.onclick=()=>goNode(r.dataset.go);r.onkeydown=e=>{if(e.key==='Enter')r.click()}})}
+$$('#fseg button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;$$('#fseg button').forEach(x=>x.classList.toggle('on',x===b));fw()});fw();
+$('#csv').onclick=()=>{download('rap-evaluation-framework'+(filt==='all'?'':'-'+filt+'-only')+'.csv',csv([['Outcome','Strand','Level','Measure','Data source','Collected','Core or local','Strongest OfS evidence type','OfS risks','What has to be true'],...order.filter(i=>filt==='all'||(filt==='core')===M[i].core).map(i=>{const n=byId[i],m=M[i];return [n.t,PR[n.p],LAYERS[n.L],m.t,m.src,m.when,m.core?'Core':'Local',m.ev==='mon'?'Monitoring only':'Type '+m.ev,n.risks.join('; '),n.assume]}),[],['Illustrative draft prepared by Kalimba. Not OfS policy.']]),'text/csv')};
+$('#sources').innerHTML=SOURCES.map(s=>'<div class="card"><h3 class="h3">'+esc(s[0])+'</h3><p style="margin:0 0 8px">'+esc(s[1])+'</p><div class="hint" style="font-size:13px"><b>Watch:</b> '+esc(s[2])+'</div></div>').join('');
+// ---------- evidence checks
+let evType=0;
+function evid(){const toc=$('#e-toc').value==='1',d=$('#e-data').value,c=$('#e-comp').value;let t,why,next;
+ $('#e-comp').disabled=d==='none';
+ if(d==='none'){if(toc){t=1;why='A coherent account of what you do and why, resting on evidence from elsewhere. You have no impact data of your own yet.';next='Collect an outcome measure before and after to reach Type 2.'}else{t=0;why='Activity counts alone do not meet any of the three standards.';next='Write the theory of change first.'}}
+ else if((c==='match'||c==='rct')&&d==='ba'){t=3;why='Change before and after, compared with a group that did not take part. This can support a causal claim.';next=c==='match'?'Check the groups were alike at the start; a poor match weakens the causal claim.':'Keep attrition low and report who dropped out.'}
+ else if(c!=='none'){t=2;why='Shows a difference from what might otherwise have happened. It shows association, not cause.';next=c==='avg'?'Swap the average for a matched or randomised group, with data before and after, to reach Type 3.':'Add a measure from before the programme to reach Type 3.'}
+ else if(d==='ba'){t=2;why='Shows change for participants. It cannot say the programme caused it.';next='Add a matched or randomised comparison group to reach Type 3.'}
+ else if(toc){t=1;why='One survey after the event, with nothing to compare, supports the narrative but shows no change.';next='Collect the same measure before the programme to reach Type 2.'}
+ else{t=0;why='One after-only survey with no theory of change does not meet a standard.';next='Write the theory of change and collect a measure before and after.'}
+ if(!toc&&t>1)next='Also write the theory of change: it is how you explain why the result happened. '+next;
+ evType=t;if((c==='rct'&&d==='after'))why+=' This follows the OfS standard, which expects data before and after; a well-run trial can estimate cause from later data alone.';
+ $('#e-out').innerHTML='<div class="big">'+(t?'Type '+t+': '+['','Narrative','Empirical enquiry','Causality'][t]:'Not yet at Type 1')+'</div><p style="margin:6px 0">'+why+'</p><div style="font-size:13px"><b>Next step:</b> '+next+'</div>'}
+['#e-toc','#e-data','#e-comp'].forEach(i=>$(i).onchange=()=>{evid();mde()});evid();
+function mdeCalc(p,n,y,k){const nn=n*y*k,de=1+19*0.05;return (1.959964+0.841621)*Math.sqrt(p*(1-p)*(2/nn)*de)}
+function mde(){const p=+$('#m-p').value/100,n=+$('#m-n').value,y=+$('#m-y').value,k=+$('#m-k').value;
+ $('#o-p').textContent=Math.round(p*100)+'%';$('#o-n').textContent=n;$('#o-y').textContent=y;$('#o-k').textContent=k;
+ const d=mdeCalc(p,n,y,k)*100,nd=p*100+d>100;
+ const size=d>=10?'Only a very large effect would show. Pool partnerships or years.':d>=5?'Only a large effect would show. Smaller real gains would be missed.':d>=2?'A moderate effect would show.':'Even a small effect would show.';
+ const design=evType===3?'With your Type 3 design, a change of this size or more can be attributed to the activity.':'Your design is '+(evType?'Type '+evType:'below Type 1')+': even a change of this size would not show that the activity caused it. That needs data before and after, and a matched or randomised group.';
+ $('#m-out').innerHTML='<div class="big">'+(nd?'Not detectable':d.toFixed(1)+' points')+'</div><p style="margin:6px 0">'+(nd?'No plausible increase from '+Math.round(p*100)+'% could be detected with '+(n*y*k).toLocaleString('en-GB')+' learners in each group, whatever the design. Add learners, years or partnerships.':'For example, from '+Math.round(p*100)+'% to '+(p*100+d).toFixed(1)+'% or more, with '+(n*y*k).toLocaleString('en-GB')+' learners in each group. '+size)+'</p>'+(nd?'':'<p style="margin:6px 0 0;font-size:13px"><b>'+design+'</b></p>')}
+['#m-p','#m-n','#m-y','#m-k'].forEach(i=>$(i).oninput=mde);mde();
+function when(){const yr=+$('#w-yr').value;const gcse=2028+(11-yr),ks5=2028+(13-yr);const ac=s=>s+'-'+String(s+1).slice(2);
+ const rows=[[ac(2027),'Early outcomes: surveys before and after the programme']];
+ if(yr<=11)rows.push(['Summer '+gcse,'GCSE results'+'; linked national data from '+(gcse+1)]);
+ rows.push(['Summer '+ks5,'Post-16 results, if the learner stays on']);
+ rows.push(['Autumn '+ks5,'Earliest entry to higher education']);
+ rows.push(['During '+ac(ks5+1),'Entry visible in national student data']);
+ rows.push(['During '+ac(ks5+2),'Continuation into year two visible']);
+ $('#w-out').innerHTML=rows.map(r=>'<li><b>'+r[0]+'</b><span>'+r[1]+'</span></li>').join('')}
+$('#w-yr').onchange=when;when();
+// ---------- partnerships (all figures invented)
+function rnd(a,b){let h=2166136261;const s=a+'|'+b;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return (h>>>0)/4294967296}
+const CORE=order.filter(i=>M[i].core),NATD=['M1','M2','M4','L2'],NOTDUE=['L1'],OWN=CORE.filter(i=>!NATD.includes(i)&&!NOTDUE.includes(i));
+const SHORT={R1:'Target-group learners with repeated contact',R3:'Members active in the partnership',S1:'Knowledge scale: average gain (points out of 5)',S2:'Expectations scale: average gain (points out of 5)',S5:'Risk register agreed and evidenced',S6:'Core measures on the agreed definition',M1:'GCSE and post-16 gap to matched group (points)',M2:'Change in offers to target groups (%)',M4:'Continuation into year two, target groups',M5:'Agreed actions delivered',L1:'Entry to higher education',L2:'Continuation, completion and progression gap (points)',L3:'Activities changed because of evidence'};
+function cell(ri,mid){const nat=NATD.includes(mid);const u=rnd(ri,mid+'s');let st=nat?'nat':NOTDUE.includes(mid)?'due':u<0.1?'miss':u<0.24?'def':'ok';if(mid==='S6'||mid==='S5')st='ok';const v=rnd(ri,mid);const n=Math.round(120+rnd(ri,mid+'n')*600);
+ const val={R1:Math.round(300+v*1500),R3:Math.round(55+v*40),S1:+(0.1+v*0.6).toFixed(2),S2:+(0.1+v*0.5).toFixed(2),M1:+(-0.8+v*3).toFixed(1),M2:+(-1+v*7).toFixed(1),M4:Math.round(83+v*9),M5:Math.round(40+v*55),L2:+(4+v*8).toFixed(1),L3:Math.round(1+v*6)}[mid];return {st,val,n}}
+const comparable=ri=>OWN.filter(m=>m!=='S6'&&cell(ri,m).st==='ok').length+1;
+function fm(mid,v){return mid==='R1'?v.toLocaleString('en-GB'):mid==='M4'||mid==='R3'||mid==='M5'?v+'%':mid==='M1'||mid==='M2'?(v>0?'+':'')+v.toFixed(1):mid==='S1'||mid==='S2'?'+'+v.toFixed(2):mid==='L2'?v.toFixed(1):mid==='S5'?'Yes':v}
+const STX={ok:'Comparable',def:'Definition differs',miss:'Not returned',nat:'From national data',due:'Not due yet'};
+const byLearner=['S1','S2','M1','M4'],NAT=['R1','S1','S2','M5','M1','M4'];
+$('#pt-sel').innerHTML=REGIONS.map((r,i)=>'<option value="'+i+'">'+r+'</option>').join('');
+$('#nat-sel').innerHTML=NAT.map(m=>'<option value="'+m+'">'+SHORT[m]+'</option>').join('');
+function pt(){const i=+$('#pt-sel').value;$('#pt-h').textContent=REGIONS[i]+': 2028-29 (invented)';
+ $('#pt-rows').innerHTML='<p class="hint" style="margin:0 0 4px">'+comparable(i)+' of '+OWN.length+' partnership-reported core measures comparable. The other '+(CORE.length-OWN.length)+' of the '+CORE.length+' core measures come from national data or are not due yet.</p>'+CORE.map(m=>{const c=cell(i,m);const none=c.st==='miss'||c.st==='due';const v=m==='S6'?comparable(i)+' of '+OWN.length:none?'&ndash;':fm(m,c.val);return '<div class="prow2"><span>'+SHORT[m]+(byLearner.includes(m)&&!none?' <span class="hint">('+c.n+' learners)</span>':'')+'</span><span class="v">'+v+'</span><span class="tag '+(c.st==='nat'?'ok':c.st==='due'?'mon':c.st)+'">'+STX[c.st]+'</span></div>'}).join('');nat()}
+function nat(){const mid=$('#nat-sel').value,cur=+$('#pt-sel').value;const cs=REGIONS.map((r,i)=>cell(i,mid));const isNat=NATD.includes(mid);const ok=cs.filter(c=>c.st==='ok'||c.st==='nat');
+ const sum=ok.reduce((a,c)=>a+c.val,0),ln=ok.reduce((a,c)=>a+c.n,0);let tot,how;
+ if(mid==='R1'){tot=sum.toLocaleString('en-GB');how='Total'}else if(byLearner.includes(mid)){const x=ok.reduce((a,c)=>a+c.val*c.n,0)/ln;tot=fm(mid,mid==='M4'?+x.toFixed(1):x);how='Average, weighted by the '+ln.toLocaleString('en-GB')+' learners counted in each return,'}else{tot=(sum/ok.length).toFixed(0)+'%';how='Simple average'}
+ const d=cs.filter(c=>c.st==='def').length,ms=cs.filter(c=>c.st==='miss').length;
+ $('#nat-out').innerHTML='<div class="result"><div class="big">'+tot+'</div><p style="margin:6px 0 0">'+how+' from <b>'+ok.length+' of 17</b> partnerships. '+(isNat?'Calculated from national data, so every partnership has the same definition.':'Left out: '+d+' with a different definition, '+ms+' not returned.'+(mid==='R1'&&d+ms?' The total is therefore incomplete.':''))+'</p></div><div class="dotrow">'+cs.map((c,i)=>'<button class="'+(c.st==='nat'?'ok':c.st)+(i===cur?' cur':'')+'" data-i="'+i+'" title="'+REGIONS[i]+': '+STX[c.st]+'" aria-label="'+REGIONS[i]+': '+STX[c.st]+'">'+(i+1)+'</button>').join('')+'</div><div class="hint" style="font-size:12px">Each square is a partnership: green comparable, amber different definition, red not returned. Tap one to open it. Figures are invented.</div>';
+ $$('#nat-out [data-i]').forEach(b=>b.onclick=()=>{$('#pt-sel').value=b.dataset.i;pt();toast(REGIONS[+b.dataset.i])})}
+$('#pt-sel').onchange=pt;$('#nat-sel').onchange=nat;pt();
+$('#tmpl').onclick=()=>{download('rap-partnership-return-template.csv',csv([['Partnership','Academic year','Measure ID','Measure','Filled from','Definition used (agreed / different: describe)','Value','Number of learners','Data source','Evidence type claimed (1, 2 or 3)','Comparison group used','Notes'],...CORE.map(i=>[REGIONS[+$('#pt-sel').value],'2028-29',i,M[i].t,NATD.includes(i)?'National data (partnership checks)':NOTDUE.includes(i)?'National data, later year':'Partnership return','','','',M[i].src,'','','']),[],['Illustrative draft prepared by Kalimba. Not OfS policy.']]),'text/csv')};
+// ---------- questions, plan
+$('#qs').innerHTML=QUESTIONS.map((q,i)=>'<div class="card q"><h3>'+(i+1)+'. '+esc(q[0])+'</h3><p><b>Starting position:</b> '+esc(q[1])+'</p><div class="hint">'+esc(q[2])+'</div></div>').join('');
+const d0=Date.UTC(2027,1,22),d1=Date.UTC(2027,7,21),px=s=>(Date.parse(s+'T00:00:00Z')-d0)/(d1-d0)*100;
+const MONTHS=['Mar','Apr','May','Jun','Jul','Aug'];
+$('#gantt').innerHTML='<div class="gr" style="min-height:24px"><span></span><div class="gtrack">'+MONTHS.map((m,i)=>'<span class="m" style="position:absolute;left:'+px('2027-0'+(3+i)+'-01')+'%">'+m+'</span>').join('')+'</div></div>'+PHASES.map(p=>'<div class="gr"><span>'+p[0]+'</span><div class="gtrack"><i style="left:'+px(p[1])+'%;width:'+(px(p[2])-px(p[1]))+'%;background:'+p[3]+'"></i></div></div>').join('');
+const dt=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+$('#steps').innerHTML=PHASES.map(p=>'<div class="card" style="border-left:5px solid '+p[3]+'"><h3 class="h3">'+p[0]+' <span class="hint" style="font-weight:500">'+dt(p[1])+' to '+dt(p[2])+' 2027</span></h3><p style="margin:0 0 6px">'+esc(p[4])+'</p><p style="margin:0 0 4px"><b>Delivered:</b> '+esc(p[5])+'</p><p style="margin:0" class="hint"><b>From the OfS:</b> '+esc(p[6])+'</p></div>').join('');
+// ---------- ToC sub-views
+let msub='dia';
+function sub(s){msub=s;$$('#msub button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));['dia','chg','risk'].forEach(k=>$('#sub-'+k).hidden=k!==s);document.body.classList.toggle('sheet',s==='dia'&&!!sel);$('#side').classList.toggle('open',s==='dia'&&!!sel);window.scrollTo(0,0)}
+$$('#msub button').forEach(b=>b.onclick=()=>{sub(b.dataset.s);if(msub==='dia'&&!phone())fitAll()});
+const goNode=id=>{show('map');sub('dia');if(!phone())fitAll();setCore(false);$('#sect').value=$('#psect').value='0';pick(id)};
+const lk=id=>'<button class="lk" data-n="'+id+'">'+esc(byId[id].t)+'</button>';
+$('#chg').innerHTML=TOC24.map(r=>'<div class="chg"><div><span class="st '+r[2]+'">'+r[2]+'</span></div><div><div class="kind">2024 '+r[0]+'</div>'+esc(r[1])+'</div><div><div>'+esc(r[4])+'</div>'+r[3].map(lk).join('')+'</div></div>').join('');
+$('#added').innerHTML=ADDED.map(a=>'<div class="card"><h3 class="h3">'+esc(a[1])+'</h3><p style="margin:0 0 4px">'+esc(a[2])+'</p>'+a[0].map(lk).join('')+'</div>').join('');
+const cnt=s=>TOC24.filter(r=>r[2]===s).length;
+$('#chg-n').textContent=TOC24.length+' boxes from 2024: '+['Kept','Reworded','Split','Extended'].map(s=>cnt(s)+' '+s.toLowerCase()).join(', ')+'.';
+$$('.lk').forEach(b=>b.onclick=()=>goNode(b.dataset.n));
+$('#chgcsv').onclick=()=>download('rap-changes-from-2024-theory-of-change.csv',csv([['Status','2024 part','2024 wording','Our draft boxes','Reason'],...TOC24.map(r=>[r[2],r[0],r[1],r[3].map(i=>byId[i].t).join('; '),r[4]]),...ADDED.map(a=>['Added','',a[1],a[0].map(i=>byId[i].t).join('; '),a[2]]),[],["Kalimba's draft, not OfS policy."]]),'text/csv');
+const ACTS=N.filter(n=>n.L===1);
+const NEAR={A1:['S1','S2'],A2:['S3','M1'],A3:['S1'],A4:['S4','M4'],A7:['S7','M6'],A5:[],A6:[]};
+$('#rtab').innerHTML='<thead><tr><th>OfS risk</th>'+ACTS.map(a=>'<th class="ac">'+esc(a.t)+'</th>').join('')+'<th>Measures</th><th>Strongest claim near the activity</th></tr></thead><tbody>'+RISKS.map((r,i)=>{const k=i+1,as=ACTS.filter(a=>a.risks.includes(k)),ms=N.filter(n=>M[n.id]&&n.risks.includes(k)),top=Math.max(0,...as.flatMap(a=>NEAR[a.id]).map(i=>M[i].ev==='mon'?0:M[i].ev));const gap=k===11;
+ return '<tr class="'+(gap?'gap':'')+'"><td><b>'+k+'. '+r+'</b>'+(gap?'<div class="hint" style="font-size:12.5px">No partnership activity: capacity is set by providers and national policy. Partnerships record it in the regional risk register.</div>':'')+'<div class="sm" style="font-size:13px">'+(as.length?'Activities: '+as.map(a=>esc(a.t)).join('; '):'')+'</div></td>'+ACTS.map(a=>'<td class="c"><span class="sq'+(a.risks.includes(k)?' on':'')+'" title="'+esc(a.t)+(a.risks.includes(k)?': addresses':': does not address')+' risk '+k+'"></span></td>').join('')+'<td>'+ms.length+'<span class="sm"> measures</span></td><td>'+(gap?'<span class="tag def">Tracked only</span>':evTag(top||'mon'))+'</td></tr>'}).join('')+'</tbody>';
+$('#rkey').textContent='Covered by at least one activity: '+RISKS.filter((r,i)=>ACTS.some(a=>a.risks.includes(i+1))).length+' of 12 (risk 11 is tracked in the regional risk register, not delivered). "Strongest claim near the activity" is the highest OfS evidence type the outcome measures closest to those activities could support with the right design. It is not evidence that the activity works.';
+// ---------- opening film: full screen, each step animates then holds for Next
+const film=$('#film'),stage=$('#stage'),NS='http://www.w3.org/2000/svg';
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2},at=(t,s,d)=>ease((t-s)/d);
+function el(tag,a,par,text){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(text!=null)e.textContent=text;(par||stage).appendChild(e);return e}
+const tx=(x,y,s,size,par,o)=>el('text',Object.assign({x,y,'text-anchor':'middle',fill:'#fff',style:'font:'+((o&&o.w)||600)+' '+size+'px Segoe UI,system-ui,Arial,sans-serif'},o&&o.a),par,s);
+function lines(s,max){const out=[];let cur='';s.split(' ').forEach(w=>{if(cur&&(cur+' '+w).length>max){out.push(cur);cur=w}else cur=cur?cur+' '+w:w});out.push(cur);return out}
+const vis=(e,v,dy)=>{e.setAttribute('opacity',v);if(dy!=null)e.setAttribute('transform','translate(0 '+((1-v)*dy)+')')};
+const COLS=['#c2416b','#0f8a7e','#4b4fc4'];
+function sRegions(W,H){const cols=W<600?2:4,rows=Math.ceil(17/cols),top=Math.min(96,H*.17),cw=(Math.min(W,1100)-24)/cols,x0=(W-cw*cols)/2,ch=Math.min(62,(H-top-12)/rows);
+ const big=tx(W/2,top*.55,'0',Math.min(56,top*.55),null,{w:800});tx(W/2,top*.55+22,'proposed partnerships across England',14,null,{a:{fill:'#aab3c5'}});
+ const chips=REGIONS.map((r,i)=>{const g=el('g',{}),x=x0+(i%cols)*cw+4,y=top+Math.floor(i/cols)*ch+3,h=ch-6;el('rect',{x,y,width:cw-8,height:h,rx:10,fill:COLS[i%3]},g);const l=lines(r,Math.floor((cw-14)/6.6)),fs=Math.min(13,(h-2)/l.length-1);l.forEach((s,k)=>tx(x+(cw-8)/2,y+h/2+fs*.36+(k-(l.length-1)/2)*(fs+1),s,fs,g));return g});
+ return {dur:3.2,frame:t=>{let n=0;chips.forEach((g,i)=>{const v=at(t,.2+i*.14,.45);if(v>.5)n++;vis(g,v,40)});big.textContent=n}}}
+function sDots(W,H){const top=64,bot=88,w=Math.min(W-24,900),h=H-top-bot;const cell=Math.sqrt(w*h/314);let cols=Math.max(1,Math.floor(w/cell));while(Math.ceil(314/cols)*(w/cols)>h)cols++;const c=w/cols,x0=(W-w)/2;
+ const head=tx(W/2,40,'',22,null,{w:800});const dots=[];for(let i=0;i<314;i++)dots.push(el('circle',{cx:x0+(i%cols+.5)*c,cy:top+(Math.floor(i/cols)+.5)*c,r:c*.34,fill:'#8c97ad'}));
+ const causal=new Set();for(let k=0;k<14;k++)causal.add((k*23+9)%314);
+ const big=tx(W/2,H-38,'14',52,null,{w:800,a:{fill:'#ff8fb1'}}),sub=tx(W/2,H-10,'could show cause',16,null,{a:{fill:'#ff8fb1'}});
+ return {dur:4.6,frame:t=>{const n=Math.round(314*clamp(t/1.8));head.textContent=n+' pieces of evidence';const f=at(t,2.3,.9),g=at(t,3.1,.8);
+  dots.forEach((d,i)=>{const on=causal.has(i);d.setAttribute('opacity',i<n?(on?1:1-.82*f):0);d.setAttribute('fill',on&&f>.3?'#ff8fb1':'#8c97ad');d.setAttribute('r',c*(on?.34+.16*g:.34))});
+  big.textContent=Math.round(14*g);vis(big,g>0?1:0);vis(sub,g)}}}
+function sOffer(W,H){const wide=W>=900,cw=wide?Math.min(360,(W-64)/3):Math.min(W-28,520),ch=wide?Math.min(330,H-40):(H-32)/3,x0=wide?(W-cw*3-32)/2:(W-cw)/2,y0=wide?(H-ch)/2:8;
+ const titles=['Theory of change','Evaluation framework','Recommendations'],cards=titles.map((ti,i)=>{const x=wide?x0+i*(cw+16):x0,y=wide?y0:y0+i*(ch+8),g=el('g',{});el('rect',{x,y,width:cw,height:ch,rx:14,fill:'#faf7f1'},g);el('rect',{x,y,width:7,height:ch,rx:3,fill:COLS[i]},g);tx(x+18,y+24,ti,17,g,{w:800,a:{'text-anchor':'start',fill:'#1f2633'}});return {g,x:x+18,y:y+36,w:cw-30,h:ch-44}});
+ // 1: the real diagram, small
+ const a=cards[0],mini=el('svg',{x:a.x,y:a.y,width:a.w,height:a.h,viewBox:'0 30 1500 1070',preserveAspectRatio:'xMidYMid meet'},a.g);const boxes=N.map(n=>el('rect',{x:n.x,y:n.y,width:n.w,height:BH,rx:14,fill:HEX[n.p]},mini));
+ // 2: real measures
+ const b=cards[1],nr=Math.max(2,Math.min(6,Math.floor(b.h/24))),rows=['M1','S1','M4','L1','R1','S2'].slice(0,nr).map((id,i)=>{const g=el('g',{},b.g),y=b.y+i*(b.h/nr);el('rect',{x:b.x,y:y+2,width:b.w,height:b.h/nr-4,rx:6,fill:'#fff',stroke:'#e6e0d4'},g);tx(b.x+8,y+b.h/nr/2+4,lines(byId[id].t,Math.floor((b.w-70)/6.3))[0]+(lines(byId[id].t,Math.floor((b.w-70)/6.3)).length>1?'\u2026':''),12,g,{a:{'text-anchor':'start',fill:'#1f2633'}});tx(b.x+b.w-8,y+b.h/nr/2+4,M[id].ev==='mon'?'Monitor':'Type '+M[id].ev,12,g,{w:800,a:{'text-anchor':'end',fill:'#4b4fc4'}});return g});
+ // 3: real questions
+ const c=cards[2],qs=['Where can we claim cause?','How are learners tracked, and at what cost?','What must everyone measure the same way?','What is the lawful basis for sharing data?'];const nq=[];let qy=c.y+14;qs.forEach(q=>{const l=lines(q,Math.floor(c.w/7));if(qy+l.length*17>c.y+c.h+6)return;const g=el('g',{},c.g);l.forEach((s,k)=>tx(c.x+14,qy+k*17,s,13.5,g,{a:{'text-anchor':'start',fill:'#1f2633'}}));el('circle',{cx:c.x+4,cy:qy-4,r:4,fill:'#4b4fc4'},g);qy+=l.length*17+8;nq.push(g)});
+ return {dur:4.8,frame:t=>{cards.forEach((k,i)=>vis(k.g,at(t,.1+i*1.1,.7),50));boxes.forEach((r,i)=>vis(r,at(t,.5+(6-N[i].L)*.0+N[i].L*.18,.4)));rows.forEach((r,i)=>vis(r,at(t,1.6+i*.2,.4),10));nq.forEach((r,i)=>vis(r,at(t,2.8+i*.35,.4),10))}}}
+function sChain(W,H){const w=Math.min(W-28,560),x=(W-w)/2,n=CHAIN.length,gap=Math.max(14,Math.min(30,H*.04)),ch=Math.min(92,(H-16-gap*(n-1))/n),y0=(H-(ch*n+gap*(n-1)))/2;
+ const TAG=['Activity','Who it reaches','Early outcome','Middle outcome','Long-term outcome'],fs=W<600?(ch<64?14:16):19,y=i=>y0+(n-1-i)*(ch+gap);
+ const arrows=[],cards=CHAIN.map((id,i)=>{if(i){const g=el('g',{});const l=el('line',{x1:W/2,y1:y(i-1),x2:W/2,y2:y(i-1),stroke:'#ff8fb1','stroke-width':5},g),h=el('path',{d:'M'+(W/2-9)+','+(y(i)+ch+10)+' L'+W/2+','+(y(i)+ch)+' L'+(W/2+9)+','+(y(i)+ch+10)+' z',fill:'#ff8fb1'},g);arrows[i]={l,h}}
+  const g=el('g',{}),box=el('rect',{x,y:y(i),width:w,height:ch,rx:12,fill:'#1d263d',stroke:'#ffffff33','stroke-width':2},g),bar=el('rect',{x,y:y(i),width:7,height:ch,rx:3,fill:'#c2416b'},g),m=M[id];
+  const tag=tx(x+20,y(i)+(ch<64?15:21),TAG[i]+(m&&m.ev!=='mon'?' \u00b7 up to Type '+m.ev:''),ch<64?11:13,g,{a:{'text-anchor':'start',fill:'#ff8fb1'}});
+  const ls=lines(byId[id].t,Math.floor((w-34)/(fs*.54))),ty=y(i)+(ch<64?15:21)+fs+3;const txt=ls.map((t,k)=>tx(x+20,ty+k*(fs+2),t,fs,g,{w:700,a:{'text-anchor':'start'}}));return {g,box,tag,txt}});
+ return {dur:6.6,frame:t=>{cards.forEach((c,i)=>{const s=.3+i*1.3,p=at(t,s,.5),lit=p>.5;vis(c.g,.22+.78*p);c.box.setAttribute('fill',lit?'#fff':'#1d263d');c.box.setAttribute('stroke',lit?'#c2416b':'#ffffff33');c.txt.forEach(e=>e.setAttribute('fill',lit?'#1f2633':'#fff'));c.tag.setAttribute('fill',lit?'#c2416b':'#ff8fb1');
+   if(i){const f=at(t,s-.6,.6);arrows[i].l.setAttribute('y2',y(i-1)-(y(i-1)-(y(i)+ch+8))*f);vis(arrows[i].l,f>0?1:0);vis(arrows[i].h,f>.95?1:0)}})}}}
+function sMatch(W,H){const n=15,cols=5,w=Math.min(W,760),x0=(W-w)/2,lx=x0+w*.26,rx=x0+w*.74,sp=Math.min(30,w*.075,(H*.34)/3);
+ const h1=tx(lx,26,'Tutored pupils',15,null,{w:800,a:{fill:'#ff8fb1'}}),h2=tx(rx,26,'Similar pupils,',15,null,{w:800,a:{fill:'#c5ccda'}}),h3=tx(rx,45,'not tutored',15,null,{w:800,a:{fill:'#c5ccda'}});
+ const pos=(cx,i)=>[cx+(i%cols-2)*sp,66+Math.floor(i/cols)*sp];const links=[],L=[],R=[];
+ for(let i=0;i<n;i++){const a=pos(lx,i),b=pos(rx,i);links.push(el('line',{x1:a[0],y1:a[1],x2:a[0],y2:a[1],stroke:'#ffffff',"stroke-width":1,opacity:0}))}
+ for(let i=0;i<n;i++){const a=pos(lx,i),b=pos(rx,i);L.push(el('circle',{cx:a[0],cy:a[1],r:sp*.32,fill:'#c2416b'}));R.push(el('circle',{cx:b[0],cy:b[1],r:sp*.32,fill:'#8c97ad'}))}
+ const base=H-54,mh=Math.max(60,base-(66+3*sp)-46),bw=Math.min(96,w*.22),hl=mh,hr=mh*.68;
+ const bl=el('rect',{x:lx-bw/2,y:base,width:bw,height:0,rx:6,fill:'#c2416b'}),br=el('rect',{x:rx-bw/2,y:base,width:bw,height:0,rx:6,fill:'#8c97ad'});
+ el('line',{x1:x0+12,y1:base,x2:x0+w-12,y2:base,stroke:'#ffffff55'});const lab=tx(W/2,base+20,'GCSE results from national data',14,null,{a:{fill:'#aab3c5'}});tx(W/2,base+40,'Illustration of the method, not results',12,null,{a:{fill:'#8c97ad'}});
+ const gap=el('g',{});el('line',{x1:lx+bw/2,y1:base-hl,x2:rx+bw/2,y2:base-hl,stroke:'#ff8fb1','stroke-dasharray':'5 5'},gap);el('line',{x1:W/2,y1:base-hl,x2:W/2,y2:base-hr,stroke:'#ff8fb1','stroke-width':4},gap);el('line',{x1:W/2,y1:base-hr,x2:rx-bw/2,y2:base-hr,stroke:'#ff8fb1','stroke-dasharray':'5 5'},gap);
+ tx(W/2,base-hl-10,'the difference is the effect',14,gap,{w:800,a:{fill:'#ff8fb1'}});
+ return {dur:5.6,frame:t=>{L.forEach((d,i)=>vis(d,at(t,.1+i*.05,.3)));R.forEach((d,i)=>vis(d,at(t,.8+i*.05,.3)));
+  links.forEach((l,i)=>{const f=at(t,1.6+i*.09,.35),b=pos(rx,i),a=pos(lx,i);l.setAttribute('x2',a[0]+(b[0]-a[0])*f);l.setAttribute('opacity',f>0?.45*(1-.7*at(t,3.4,.5)):0)});
+  const f=at(t,3.4,1);[[bl,hl],[br,hr]].forEach(([r,v])=>{r.setAttribute('height',v*f);r.setAttribute('y',base-v*f)});vis(gap,at(t,4.6,.8))}}}
+function sPool(W,H){const w=Math.min(W-24,760),x0=(W-w)/2,cols=W<600?6:9,rows=Math.ceil(17/cols),c=w/cols,ch=Math.min(c,H*.11);
+ const units=[];for(let i=0;i<17;i++){const g=el('g',{}),x=x0+(i%cols)*c,y=8+Math.floor(i/cols)*ch;el('rect',{x:x+3,y:y+3,width:c-6,height:ch-6,rx:8,fill:'#0f8a7e'},g);tx(x+c/2,y+ch/2+5,i+1,14,g,{w:800});units.push(g)}
+ const gy=8+rows*ch,rest=H-gy,count=tx(W/2,gy+28,'',16,null,{a:{fill:'#c5ccda'}});
+ const big=tx(W/2,gy+Math.min(112,rest*.52),'',Math.min(84,rest*.34,W*.15),null,{w:800});tx(W/2,gy+Math.min(140,rest*.66),'smallest change we could detect',15,null,{a:{fill:'#aab3c5'}});
+ const by=gy+Math.min(166,rest*.8);el('rect',{x:x0,y:by,width:w,height:20,rx:10,fill:'#ffffff18'});const bar=el('rect',{x:x0,y:by,width:w,height:20,rx:10,fill:'#c2416b'});
+ const one=mdeCalc(.3,200,1,1);
+ return {dur:6.4,frame:t=>{const k=1+Math.floor(16*clamp((t-2)/3.8)+1e-6),d=mdeCalc(.3,200,1,k)*100;units.forEach((u,i)=>{u.setAttribute('opacity',i<k?at(t,i?0:.1,.3):.12)});
+  count.textContent=k+(k===1?' partnership, ':' partnerships, ')+(k*200).toLocaleString('en-GB')+' pupils tutored';big.textContent=(t<.3?'':d.toFixed(k===1?0:1)+' points');bar.setAttribute('width',w*(d/100)/one*at(t,.3,.9));bar.setAttribute('fill',k===17?'#2fb8a8':'#c2416b')}}}
+function sWhen(W,H){const ev=[['August 2027','Framework handed to the OfS'],['September 2027','Tutoring starts, pupils tracked'],['Summer 2028','They sit their GCSEs'],['2029','Matched results: did tutoring work?']];
+ const x=Math.max(34,W/2-160),top=34,gap=Math.min(108,(H-70)/3);
+ el('line',{x1:x,y1:top,x2:x,y2:top+gap*3,stroke:'#ffffff30','stroke-width':6,'stroke-linecap':'round'});const run=el('line',{x1:x,y1:top,x2:x,y2:top,stroke:'#c2416b','stroke-width':6,'stroke-linecap':'round'});
+ const rows=ev.map((e,i)=>{const y=top+i*gap,g=el('g',{});const dot=el('circle',{cx:x,cy:y,r:11,fill:'#141a27',stroke:'#fff','stroke-width':3},g);tx(x+28,y-2,e[0],20,g,{w:800,a:{'text-anchor':'start'}});tx(x+28,y+21,e[1],15,g,{a:{'text-anchor':'start',fill:'#c5ccda'}});return {g,dot}});
+ const pupil=el('circle',{cx:x,cy:top,r:8,fill:'#ff8fb1'});
+ return {dur:5.8,frame:t=>{const p=3*clamp((t-.5)/4.6);pupil.setAttribute('cy',top+p*gap);run.setAttribute('y2',top+p*gap);rows.forEach((r,i)=>{const on=p>=i-.02&&t>.4;r.g.setAttribute('opacity',on?1:.3);r.dot.setAttribute('fill',on?'#c2416b':'#141a27');r.dot.setAttribute('r',on&&i===3?15:11)})}}}
+const CHAIN=['A2','R1','S3','M1','L1'];
+const SHOTS=[
+ [sRegions,'England is getting 17 Regional Access Partnerships.','Proposed by the Office for Students from September 2027, to widen access to higher education.'],
+ [sDots,'Last time, the evidence did not add up.','A 2024 review found that of 314 pieces of evidence in the Uni Connect national evaluation, only 14 could show the programme caused a result.'],
+ [sOffer,'We build the measuring in before they start.','An updated theory of change, a national evaluation framework and recommendations on the data questions. Our working draft is ready to try.'],
+ [sChain,'Follow one activity: tutoring.','Our theory, to be tested: it reaches the right pupils, builds subject knowledge, lifts GCSE results and then entry to university.'],
+ [sMatch,'Test it against pupils who were not tutored.','Match each tutored pupil with a similar one, then compare their results. A design like this can show cause.'],
+ [sPool,'One partnership is too small. Pool all 17.','In a 30% pass rate, the smallest detectable change falls from about 18 points to about 4, if all run the same tutoring and measures, with matched groups and similar effects.'],
+ [sWhen,'An answer the OfS can act on, in 2029.','Pupils tutored in Year 11 in 2027-28 sit GCSEs in summer 2028. Matched national results follow the next year.']];
+let si=0,shot=null,t0=0,raf=0,auto=false,autoT=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(ts){if(!shot)return;if(!t0)t0=ts;const t=still?99:(ts-t0)/1000;shot.frame(Math.min(t,shot.dur));if(t<shot.dur)raf=requestAnimationFrame(tick);else{film.dataset.held=si;if(auto&&si<SHOTS.length-1)autoT=setTimeout(()=>step(si+1),3500)}}
+function step(i){cancelAnimationFrame(raf);clearTimeout(autoT);si=i;film.dataset.held='';const s=SHOTS[i];
+ $('#s-h').textContent=s[1];$('#s-p').textContent=s[2];$('#s-prog').innerHTML=SHOTS.map((x,k)=>'<i class="'+(k<=i?'on':'')+'"></i>').join('');$('#s-back').disabled=!i;$('#s-next').textContent=i===SHOTS.length-1?'Open workbench':'Next';
+ stage.innerHTML='';const r=stage.getBoundingClientRect();stage.setAttribute('viewBox','0 0 '+r.width+' '+r.height);shot=s[0](r.width,r.height);t0=0;shot.frame(0);raf=requestAnimationFrame(tick)}
+function openStory(){sel=null;apply();side();film.classList.add('on');document.body.style.overflow='hidden';step(0);$('#s-next').focus()}
+function endTour(){cancelAnimationFrame(raf);clearTimeout(autoT);shot=null;stage.innerHTML='';film.classList.remove('on');document.body.style.overflow='';show('map');sub('dia');apply();side();start()}
+$('#s-next').onclick=()=>si<SHOTS.length-1?step(si+1):endTour();$('#s-back').onclick=()=>step(Math.max(0,si-1));$('#s-skip').onclick=endTour;$('#replay').onclick=openStory;
+$('#s-auto').onclick=()=>{auto=!auto;$('#s-auto').setAttribute('aria-pressed',auto);$('#s-auto').textContent=auto?'Pause':'Auto-play';clearTimeout(autoT);if(auto&&film.dataset.held!=='')autoT=setTimeout(()=>step(Math.min(SHOTS.length-1,si+1)),900)};
+addEventListener('keydown',e=>{if(film.classList.contains('on')){if(e.key==='Escape')endTour();if(e.key==='ArrowRight')$('#s-next').click();if(e.key==='ArrowLeft')$('#s-back').click()}else if(e.key==='Escape'&&sel)pick(null)});
+function start(){if(phone())lane(ln);else fitAll()}
+window.__crop=v=>{sel='M1';side();setZ(v);$$('.node').forEach(g=>{g.classList.toggle('dim',!CHAIN.includes(g.dataset.id)&&!byId.M1.down.includes(g.dataset.id));g.classList.toggle('sel',g.dataset.id==='M1')});$$('.edge').forEach(e=>{const i=CHAIN.indexOf(e.dataset.a),hot=(i>=0&&CHAIN[i+1]===e.dataset.b)||e.dataset.b==='M1';e.classList.toggle('hot',hot);e.classList.toggle('dim',!hot);e.style.stroke=hot?HEX.M:''});cv.scrollLeft=0;cv.scrollTop=(TOP+ROWH-50)*v};
+window.__edges=()=>({nodes:N.map(n=>({id:n.id,x:n.x,y:n.y,w:n.w,h:BH})),acts:ACTS.length});
+let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;if(film.classList.contains('on'))step(si);else start()}});
+map.setAttribute('width',W);map.setAttribute('height',H);side();apply();start();
+if(!/[?&]nointro/.test(location.search))openStory();
+})();
+</script>
+</body>
+</html>

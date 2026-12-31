@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f9">
+<title>Youth and Peace Evidence Map | Kalimba</title>
+<link rel="icon" href="data:,">
+<style>/* Kalimba demo kit: design tokens + app components for office-software demos.
+   Phone-first. Dark by default; add class "light" on <html> for a light theme. */
+:root{
+  --bg:#0a0f16;--bg2:#0f1620;--panel:#121b27;--panel2:#172231;--line:#223044;--line2:#2c3d55;
+  --ink:#e8eef6;--ink2:#a9b7c9;--mut:#6f819a;
+  --acc:#4c9dff;--acc2:#7cc4ff;--accbg:rgba(76,157,255,.14);
+  --ok:#2fd08a;--okbg:rgba(47,208,138,.13);--warn:#ffb547;--warnbg:rgba(255,181,71,.14);
+  --bad:#ff5d6c;--badbg:rgba(255,93,108,.14);--vio:#a98bff;--viobg:rgba(169,139,255,.14);
+  --r:14px;--r2:10px;--sh:0 10px 30px rgba(0,0,0,.35);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  --tabh:62px;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+}
+html.light{--bg:#f4f6f9;--bg2:#eef1f5;--panel:#fff;--panel2:#f7f9fb;--line:#e3e8ee;--line2:#d3dbe5;--ink:#0e1726;--ink2:#435063;--mut:#7a8797;--sh:0 8px 24px rgba(16,24,40,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mut{color:var(--mut)}.ink2{color:var(--ink2)}.small{font-size:12px}.tiny{font-size:11px}
+.mono{font-family:var(--mono);font-size:12px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- App shell ---------- */
+.app{display:grid;height:100%;grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+.topbar{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 16px 10px;background:linear-gradient(180deg,var(--bg) 60%,transparent);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.01em;font-size:15px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--acc),#6be3ff);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 6px 16px rgba(76,157,255,.35)}
+.brand .logo svg{stroke:#04101f;stroke-width:2.2}
+.brand small{display:block;font-weight:500;color:var(--mut);font-size:11px;letter-spacing:0}
+.topbar .sp{flex:1}
+.views{overflow:hidden;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(var(--tabh) + var(--sab) + 18px);display:none}
+.view.on{display:block;animation:vin .28s ease}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;padding:6px 6px calc(6px + var(--sab));background:rgba(10,15,22,.82);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--line)}
+html.light .tabbar{background:rgba(255,255,255,.85)}
+.tabbar button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--mut);font-size:10.5px;font-weight:550;cursor:pointer;position:relative}
+.tabbar button svg.i{width:22px;height:22px}
+.tabbar button.on{color:var(--acc2)}
+.tabbar .dot{position:absolute;top:3px;left:calc(50% + 7px);min-width:16px;height:16px;border-radius:8px;background:var(--bad);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+@media(min-width:900px){
+  .app{grid-template-columns:76px 1fr;grid-template-rows:auto 1fr}
+  .topbar{grid-column:2;padding:14px 22px}
+  .views{grid-column:2}
+  .view{padding:0 22px 24px}
+  .tabbar{position:static;grid-row:1/3;grid-column:1;flex-direction:column;justify-content:flex-start;gap:4px;padding:14px 8px;border-top:0;border-right:1px solid var(--line);background:var(--bg2)}
+  .tabbar button{flex:none;padding:10px 0;border-radius:12px}
+  .tabbar button.on{background:var(--accbg)}
+  .tabbar .rail-logo{margin:0 auto 14px}
+}
+.tabbar .rail-logo{display:none}
+@media(min-width:900px){.tabbar .rail-logo{display:grid}}
+
+/* ---------- Building blocks ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card.flush{padding:0;overflow:hidden}
+.card h3,.sec h3{margin:0;font-size:13px;font-weight:650;letter-spacing:.01em}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sec{margin:18px 2px 8px;display:flex;align-items:baseline;justify-content:space-between}
+.sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:650}
+.grid{display:grid;gap:12px}
+.stack>*+*{margin-top:12px}
+.row{display:flex;align-items:center;gap:10px}
+.row.wrap{flex-wrap:wrap}.row.sb{justify-content:space-between}.grow{flex:1;min-width:0}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;background:var(--panel2);color:var(--ink2);border:1px solid var(--line)}
+.pill.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.pill.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.pill.acc{background:var(--accbg);color:var(--acc2);border-color:transparent}
+.pill.vio{background:var(--viobg);color:var(--vio);border-color:transparent}
+.pill .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.live .d{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;border:1px solid var(--line2);background:var(--panel2);padding:9px 13px;font-weight:600;font-size:13.5px;cursor:pointer;transition:transform .08s,background .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled,.btn[disabled]{opacity:.42;filter:saturate(.35);cursor:not-allowed;transform:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#03101f}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#03140c}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--acc2);padding:6px 8px}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}
+.btn.blk{width:100%;padding:13px}
+.btn.icon{padding:8px;border-radius:10px}
+
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1;border:0;background:none;padding:7px 10px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.seg button .c{color:var(--mut);font-weight:500;margin-left:4px}
+
+/* KPI tiles; .kpis scrolls sideways on phone */
+.kpis{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:2px 14px 4px;scrollbar-width:none}
+.kpis::-webkit-scrollbar{display:none}
+.kpi{flex:0 0 46%;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 8px;min-width:150px}
+.kpi .l{font-size:11.5px;color:var(--mut);font-weight:550;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:24px;font-weight:680;letter-spacing:-.02em;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:12px;color:var(--mut);font-weight:550;margin-left:3px}
+.kpi .s{font-size:11px;color:var(--ink2);margin-top:1px}
+.kpi svg.sp{display:block;width:100%;height:30px;margin-top:4px}
+@media(min-width:900px){.kpis{margin:0;padding:0;overflow:visible;display:grid;grid-template-columns:repeat(var(--kc,5),1fr)}.kpi{min-width:0}}
+
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}
+.li:first-child{border-top:0}
+.li:active,.li:hover{background:var(--panel2)}
+.li .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--panel2);border:1px solid var(--line)}
+.li .t{font-weight:600;font-size:14px}
+.li .sub{font-size:12px;color:var(--mut);margin-top:1px}
+.li .r{text-align:right;flex:none}
+.prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:7px}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:2px;transition:width .4s}
+.prog.ok i{background:var(--ok)}.prog.bad i{background:var(--bad)}.prog.warn i{background:var(--warn)}
+
+/* stacked bar */
+.sbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line)}
+.sbar i{display:block;height:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend b{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+/* alert feed */
+.feed .it{display:flex;gap:11px;padding:12px 14px;border-top:1px solid var(--line);animation:fin .35s ease}
+.feed .it:first-child{border-top:0}
+.feed .it .bar{width:3px;border-radius:2px;flex:none;background:var(--warn)}
+.feed .it.bad .bar{background:var(--bad)}.feed .it.ok .bar{background:var(--ok)}.feed .it.acc .bar{background:var(--acc)}
+.feed .it .m{font-size:13px}.feed .it .w{font-size:11px;color:var(--mut);margin-top:2px}
+@keyframes fin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+
+/* stepper (order lifecycle) */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.step:last-child{padding-bottom:0}
+.step .k{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);display:grid;place-items:center;flex:none;z-index:1}
+.step .k svg{width:12px;height:12px;stroke-width:3}
+.step::before{content:"";position:absolute;left:10px;top:22px;bottom:0;width:2px;background:var(--line2)}
+.step:last-child::before{display:none}
+.step.done .k{background:var(--ok);border-color:var(--ok);color:#03140c}
+.step.done::before{background:var(--ok)}
+.step.now .k{border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.step .tt{font-weight:600;font-size:13.5px}.step .ts{font-size:12px;color:var(--mut)}
+
+/* sheet: bottom sheet on phone, right drawer on desktop */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92%;background:var(--bg2);border-top-left-radius:20px;border-top-right-radius:20px;border:1px solid var(--line);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:0 -20px 50px rgba(0,0,0,.5)}
+.sheet.on{transform:none}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line2);margin:8px auto 2px;flex:none}
+.sheet .sh-h{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;flex:none}
+.sheet .sh-h h2{margin:0;font-size:17px;font-weight:680;letter-spacing:-.01em}
+.sheet .sh-b{overflow-y:auto;padding:4px 16px calc(20px + var(--sab));-webkit-overflow-scrolling:touch}
+@media(min-width:900px){.sheet{left:auto;top:0;width:460px;max-height:none;border-radius:0;border-left:1px solid var(--line);transform:translateX(105%)}.sheet .grab{display:none}.sheet .sh-h{padding-top:18px}}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--sab) + 14px);transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--panel2);border:1px solid var(--line2);border-radius:12px;padding:10px 14px;font-weight:600;font-size:13px;box-shadow:var(--sh);transition:all .3s;display:flex;gap:8px;align-items:center;max-width:90vw}
+.toast{pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:900px){.toast{bottom:24px}}
+
+.field{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+.field:first-child{border-top:0}
+.qty{display:flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.qty button{border:0;background:var(--panel2);width:34px;height:32px;font-size:18px;cursor:pointer}
+.qty span{min-width:54px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.sig{width:100%;height:150px;background:var(--panel);border:1px dashed var(--line2);border-radius:12px;touch-action:none;display:block}
+
+.sample{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:650;color:var(--warn);background:var(--warnbg);border-radius:999px;padding:4px 9px;letter-spacing:.02em;white-space:nowrap}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-weight:550}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line2);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.chips::-webkit-scrollbar{display:none}
+.gauge{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:visible}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+.gauge .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink2);border-radius:1px}
+.gauge .mk span{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap}
+
+/* scroll hint: fade at the right edge of sideways scrollers on phones */
+@media(max-width:899px){.kpis,.chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:40px}
+.seg{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+.chip{min-height:40px}
+.btn.sm{min-height:36px}
+.qty button{width:44px;height:40px}
+</style>
+<style>:root{--acc:#1f5c8b;--acc2:#154a73}
+html.light{--acc:#1f5c8b;--acc2:#154a73;--accbg:#e2eef7}
+.btn.pri{color:#fff}
+.tabbar .rail-logo{display:none}
+@media(min-width:900px){.tabbar .rail-logo{display:grid}.topbar .brand .logo{display:none}}
+.brand .logo{background:#1f5c8b;box-shadow:none}.brand .logo svg{stroke:#fff}
+.brand small{line-height:1.25}
+.rs{display:none}@media(max-width:600px){.rl{display:none}.rs{display:inline}.brand{font-size:14px}.brand small{font-size:10px;max-width:210px}}
+.wrap{max-width:1040px;margin:0 auto}.wrap>*+*{margin-top:12px}
+h2.pt{font-size:21px;margin:6px 0 0;letter-spacing:-.02em}
+.lead{margin:6px 0 0;font-size:15px;color:var(--ink2)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}.opts label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--acc);flex:none}
+#grid{width:100%;border-collapse:collapse;table-layout:fixed}
+#grid th{font-size:11px;color:var(--ink2);font-weight:700;padding:8px 1px;border-bottom:1px solid var(--line)}
+#grid th:first-child,#grid td:first-child{width:104px;text-align:left;padding-left:10px}
+#grid td{padding:2px;font-size:12.5px;font-weight:600;line-height:1.15}
+#grid td button{display:block;width:100%;height:36px;border-radius:7px;border:1px solid transparent;font-weight:750;font-size:13px;cursor:pointer;position:relative;padding:0}
+.g3{background:#14466b;color:#fff}.g2{background:#4f8fbd;color:#08131c}.g1{background:#c3dcee;color:#0e1726}
+.g0{background:repeating-linear-gradient(135deg,#fff 0 5px,#f4e3c4 5px 8px);border-color:#d9b36a!important;color:#7a5200}
+#grid td button .il{position:absolute;right:2px;top:2px;width:8px;height:8px;border-radius:50%;background:#c2410c;border:1px solid #fff}
+@media(min-width:900px){#grid th:first-child,#grid td:first-child{width:180px}#grid td button{height:34px}}
+.legend{margin:0}.legend b{width:16px;height:12px;border:1px solid var(--line2)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tag.ill{background:#ffedd5;color:#9a3412}
+.fi{padding:12px 14px;border-top:1px solid var(--line)}.fi:first-child{border-top:0}
+.fi p{margin:0 0 6px;font-size:14.5px}.fi .m{font-size:12px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.fi a,.doc a,#srcs a{color:var(--acc2)}
+.fi.ill{background:#fff8f1;border-left:4px dashed #c2410c}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.filters input{grid-column:1/-1}
+.filters input,.filters select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;min-width:0}
+.filters.one{grid-template-columns:1fr auto}
+@media(max-width:600px){.filters{grid-template-columns:1fr 1fr}.filters select:last-of-type{grid-column:1/-1}.filters.one{grid-template-columns:1fr}.filters.one select{grid-column:auto}}
+.gc{margin-top:10px}.gc h3{font-size:14px}.gc p{margin:6px 0 0;font-size:13.5px}
+.gc .who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gc .who button{min-height:36px}
+.doc h3{font-size:19px;margin:0 0 2px}.doc h4{margin:16px 0 4px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.doc ul{margin:4px 0;padding-left:18px}.doc li{margin:0 0 4px}
+.doc .src{font-size:12px;color:var(--ink2)}.doc .src li{overflow-wrap:anywhere}
+.card p{margin:8px 0 0}.card ol{margin:8px 0 0;padding-left:18px}.card li{margin:0 0 5px}
+.rule{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0 0}.rule dt,.rule dd{margin:0}
+.src1{border-top:1px solid var(--line);padding:9px 0;font-size:13px}.src1 b{display:block}
+#grid th .lg{display:none}@media(min-width:900px){#grid th .lg{display:inline}#grid th .sh{display:none}.legend span.sh{display:none}}
+.gh{background:#fff;border:2px dotted #8494a7!important;color:#5b6a7c}
+.study{border-top:1px solid var(--line);padding:10px 0}.study h4{margin:0 0 6px;font-size:14px}.study h4 a{color:var(--acc2)}
+.kv2{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0 0 6px;font-size:12.5px}.kv2 dt{color:var(--mut)}.kv2 dd{margin:0}
+.fnd{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:6px}.fnd p{margin:0 0 6px}.fnd .m{font-size:12px;color:var(--ink2);display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:3px}
+.why{font-size:13.5px;margin:6px 0}
+@media(max-width:380px){.snav .sn-au{display:none!important}}
+/* walk-through */
+#intro{position:fixed;inset:0;z-index:80;background:radial-gradient(120% 90% at 50% 30%,#1d3a58 0%,#0b1724 70%);color:#fff;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#intro[hidden]{display:none}
+.stage{overflow:hidden;min-height:0;padding:12px;display:flex;justify-content:center}
+.sc{width:100%;max-width:1100px;height:100%;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.capbox{padding:12px 14px calc(12px + var(--sab));text-align:center;background:#08121d;border-top:1px solid #20344a}
+.cap{margin:0 auto;font-size:20px;font-weight:750;max-width:820px;line-height:1.25;text-wrap:balance}
+.sub{margin:6px auto 0;font-size:15px;color:#c6d6e6;max-width:720px}
+@media(min-width:900px){.cap{font-size:28px;max-width:1000px}.sub{font-size:18px;max-width:900px}}
+.title{font-size:clamp(30px,6.2vmin,58px);font-weight:850;text-align:center;letter-spacing:-.02em;line-height:1.05;margin:0 0 2vmin;animation:rise .5s both}.title em{font-style:normal;color:#f3c86b;display:block}
+.covers{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:1.6vmin}
+@media(min-aspect-ratio:1/1){.covers{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr)}}
+.cv{background:#fff;color:#0e1726;border-radius:10px;padding:8px;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.4);animation:flyin .7s cubic-bezier(.2,.8,.2,1) both,drift 3.2s ease-in-out infinite alternate}
+.cv u{display:block;height:6px;width:45%;background:#1f5c8b;border-radius:3px;margin-bottom:8px}.cv b{font-size:clamp(14px,2.6vmin,24px);line-height:1.1}.cv small{font-size:clamp(12px,2vmin,18px);color:#5b6a7c;font-weight:700}
+@keyframes flyin{from{opacity:0;transform:translateY(50vh) rotate(8deg)}to{opacity:1;transform:none}}
+@keyframes drift{from{translate:0 -3px}to{translate:0 5px}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.pg{background:#fff;color:#0e1726;border-radius:14px;padding:clamp(18px,3.5vmin,40px);width:100%;max-width:760px;height:100%;max-height:760px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.pg .h{font-size:clamp(14px,2.2vmin,20px);font-weight:750;color:#5b6a7c;border-bottom:2px solid #d3dbe5;padding-bottom:10px;margin-bottom:2vmin}
+.pg .gl{height:clamp(8px,1.3vmin,14px);background:#dde5ee;border-radius:6px;margin:1vmin 0}
+.pg p{margin:2.4vmin 0}.pg mark{background:linear-gradient(90deg,#ffd86b 0 0) no-repeat left/0% 100%;animation:hl 1s .8s forwards;color:inherit;font-weight:800;font-size:clamp(23px,4.4vmin,40px);line-height:1.35;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@keyframes hl{to{background-size:100% 100%}}
+.tags{display:flex;gap:8px;justify-content:center;margin-top:2vmin;flex-wrap:wrap}
+.tags span{background:#10304d;color:#fff;font-weight:750;border-radius:8px;padding:9px 13px;font-size:clamp(14px,2.2vmin,20px);animation:rise .4s both}
+.chipf{align-self:center;background:#f3c86b;color:#10151d;border-radius:10px;padding:10px 16px;font-weight:800;font-size:clamp(15px,2.4vmin,22px);margin-bottom:1.6vmin;text-align:center;animation:rise .4s 1s both}
+.imap{flex:1;min-height:0;max-height:720px;display:grid;grid-template-columns:minmax(96px,1.5fr) repeat(6,1fr);grid-template-rows:auto repeat(6,1fr);gap:clamp(4px,.8vmin,9px)}
+.imap .ch{align-self:end;text-align:center;font-size:clamp(13px,2.1vmin,19px);color:#dbe7f3;line-height:1.15}.imap .ch .lg{display:none}
+@media(min-width:900px){.imap .ch .lg{display:inline}.imap .ch .sh{display:none}}
+.imap .rh{align-self:center;font-size:clamp(14px,2.5vmin,24px);color:#dbe7f3}.imap .rh.on{color:#f3c86b}
+.imap i{border-radius:8px;border:1px solid transparent;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.imap i.g0{background:#1a2a3d;border:1px dashed #5d7590}
+.imap i.miss{background:repeating-linear-gradient(135deg,#1a2a3d 0 7px,#4a3f2a 7px 11px);border:1px solid #d9b36a!important}
+.imap i.g1{background:#b9d6ec}.imap i.g2{background:#5b9bcb}.imap i.g3{background:#2b73a8}
+.s2 .imap i.hero{background:#f3c86b;border:0;box-shadow:0 0 0 3px #fff,0 0 18px 3px rgba(243,200,107,.8);animation:throb 1.1s ease-in-out infinite alternate}
+.s3 .imap i.hero{outline:4px solid #f3c86b;outline-offset:1px}
+.imap i.hero.wait{opacity:0;animation:none!important}
+@keyframes throb{to{transform:scale(1.02)}}
+.imap .ch{padding-bottom:12px}
+.flyer{position:fixed;z-index:90;background:#f3c86b;color:#10151d;font-weight:850;font-size:22px;text-align:center;border-radius:12px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);pointer-events:none}
+.bp{background:#fff;color:#0e1726;border-radius:14px;padding:clamp(16px,3vmin,34px);width:100%;max-width:760px;height:100%;max-height:760px;margin:0 auto;display:flex;flex-direction:column;justify-content:space-evenly;font-size:clamp(15px,2.3vmin,22px);box-shadow:0 20px 60px rgba(0,0,0,.5);animation:rise .4s both;overflow:hidden}
+.bp h5{margin:0;font-size:clamp(22px,4vmin,36px)}.bp div{border-top:2px solid #e3e8ee;padding-top:8px;animation:rise .5s both}.bp b{display:block;font-size:.75em;color:#1f5c8b}.bp em{font-style:normal;color:#5b6a7c;font-size:.8em;white-space:nowrap}
+.bp .hl{background:#ffedc2;border-radius:10px;border:0;padding:10px}.bp .hl.wait{opacity:0;animation:none}.bp .hl.landed{animation:none;box-shadow:0 0 0 4px #f3c86b}
+.bp .ask{background:#e2eef7;border-radius:10px;border:0;padding:10px}
+@media(max-height:700px){.cap{font-size:18px}.sub{font-size:13.5px}.bp{font-size:14px}.pg mark{font-size:21px}}
+@media(max-width:380px){.snav .sn-au{display:none!important}}
+@media(prefers-reduced-motion:reduce){.cv,.imap i{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="tabbar" aria-label="Sections">
+    <div class="brand rail-logo"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div></div>
+    <button data-tab="map" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg><span>Map</span></button>
+    <button data-tab="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Findings</span></button>
+    <button data-tab="gaps"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg><span>Gaps</span></button>
+    <button data-tab="brief"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg><span>Briefs</span></button>
+    <button data-tab="method"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Method</span></button>
+  </nav>
+  <header class="topbar">
+    <div class="brand"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></div><div>Youth and Peace Evidence Map<small>Demonstration by Kalimba for British Council OR49EDU112026</small></div></div>
+    <div class="sp"></div>
+    <button class="btn sm" id="replay"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> <span class="rl">Watch the walk-through</span><span class="rs">Intro</span></button>
+  </header>
+  <main class="views">
+    <section class="view on" id="v-map"><div class="wrap">
+      <h2 class="pt">What is known, and how well</h2>
+      <p class="lead" id="mapLead"></p>
+      <div class="seg" id="region" aria-label="Region"></div>
+      <div class="opts">
+        <label><input type="checkbox" id="hhOnly"> Count only representative or household surveys</label>
+        <label><input type="checkbox" id="illOn"> Show illustrative youth consultation notes</label>
+      </div>
+      <div class="card flush"><table id="grid"></table></div>
+      <div class="legend" id="leg"></div>
+      <p class="tiny mut">Tap any square for its appraisal card. The grade describes how good the evidence is. It does not describe how peaceful a country is.</p>
+      <p class="tiny mut">A first extraction from published reports, to show the working method. The review screens the full reports and checks every figure.</p>
+    </div></section>
+    <section class="view" id="v-find"><div class="wrap">
+      <h2 class="pt">Findings explorer</h2>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search words, e.g. trust, violence, school" aria-label="Search findings">
+        <select id="fc" aria-label="Country"></select>
+        <select id="ft" aria-label="Theme"></select>
+        <select id="fk" aria-label="Kind of evidence"></select>
+      </div>
+      <div class="row sb"><b id="fN"></b><button class="btn sm" id="csv">Download CSV</button></div>
+      <div class="list" id="flist"></div>
+    </div></section>
+    <section class="view" id="v-gaps"><div class="wrap">
+      <h2 class="pt">Where the evidence is thin</h2>
+      <p class="lead" id="gapLead"></p>
+      <div class="chips" id="gapT"></div>
+      <div id="gapList"></div>
+    </div></section>
+    <section class="view" id="v-brief"><div class="wrap">
+      <h2 class="pt">Briefs drawn from the map</h2>
+      <div class="seg" id="bkind"><button class="on" data-v="country">Country brief</button><button data-v="policy">Policy brief by theme</button></div>
+      <div class="filters one"><select id="bsel" aria-label="Country or theme"></select><button class="btn pri sm" id="dl">Download brief</button></div>
+      <article class="card doc" id="doc"></article>
+    </div></section>
+    <section class="view" id="v-method"><div class="wrap">
+      <h2 class="pt">How the review is run</h2>
+      <div class="card"><h3>Review question</h3><p>What is known about how young people aged 18 to 30 understand peace, the conditions they believe enable it, and how education, opportunity and social cohesion shape their ability to build peaceful futures?</p></div>
+      <div class="card"><h3>Protocol we propose, to be agreed before searching</h3><ol id="steps"></ol></div>
+      <div class="card"><h3>What we mean by peace</h3><p>Both the absence of violence and the conditions that sustain peace, such as fairness, trust and opportunity (Galtung's negative and positive peace), including the everyday peace young people make between neighbours and groups (Mac Ginty). Gender, digital life and climate will be coded across all six themes in the review.</p></div>
+      <div class="card"><h3>Grading rule used on this map</h3><dl class="rule" id="rule"></dl></div>
+      <div class="card"><h3>Sources behind this sample</h3><p class="small mut">Every study on the map, with its sample, age band and fieldwork.</p><div id="srcs"></div></div>
+    </div></section>
+  </main>
+</div>
+<div id="intro" hidden role="dialog" aria-label="Walk-through">
+  <div class="stage" id="stage"></div>
+  <div class="capbox"><p class="cap" id="cap" aria-live="polite"></p><p class="sub" id="sub"></p><div id="nav"></div></div>
+</div>
+<script>/* Kalimba demo kit: small helpers for office-software demos (no dependencies). */
+(function(){
+const K=window.K={};
+K.$=(s,r=document)=>r.querySelector(s);
+K.$$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---- numbers / time ---- */
+K.fmt=v=>{const a=Math.abs(v);if(a>=1e6)return(v/1e6).toFixed(a>=1e7?1:2).replace(/\.0+$/,'')+'M';if(a>=1e4)return Math.round(v/1e3)+'K';if(a>=1e3)return(v/1e3).toFixed(1).replace(/\.0$/,'')+'K';return Math.round(v).toLocaleString()};
+K.int=v=>Math.round(v).toLocaleString();
+K.pct=v=>Math.round(v*100)+'%';
+K.rng=seed=>{let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}};
+K.clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+K.lerp=(a,b,f)=>a+(b-a)*f;
+K.ease=f=>f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
+
+/* ---- icons (stroke, 24 grid) ---- */
+const I={
+ truck:'<path d="M3 6h11v10H3z"/><path d="M14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+ box:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+ meal:'<path d="M4 11h16v2a8 8 0 0 1-16 0z"/><path d="M8 4v4M12 3v5M16 4v4"/>',
+ drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+ bed:'<path d="M3 18V8M21 18v-5a3 3 0 0 0-3-3H9v6"/><path d="M3 15h18"/><circle cx="6" cy="11.5" r="1.5"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+ check:'<path d="m4 12 5 5L20 6"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ live:'<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a4.5 4.5 0 0 0 0 7M15.5 8.5a4.5 4.5 0 0 1 0 7"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+ plug:'<path d="M9 2v5M15 2v5"/><path d="M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
+ pause:'<path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',
+ back:'<path d="m15 6-6 6 6 6"/>',
+ storm:'<path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M12 4c-5 0-8 3-8 6 2-2 5-2 5-2M12 20c5 0 8-3 8-6-2 2-5 2-5 2"/>',
+ pin:'<path d="M12 21s7-6.2 7-12A7 7 0 0 0 5 9c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+ wh:'<path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/>',
+ shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ split:'<path d="M6 3v6a6 6 0 0 0 6 6h0a6 6 0 0 1 6 6M18 3v6a6 6 0 0 1-6 6"/>',
+ file:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h7M9 17h7"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'
+};
+K.icon=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+
+/* ---- sparkline (svg string) ---- */
+K.spark=(vals,color='var(--acc)',opt={})=>{
+  const w=120,h=30,n=vals.length;if(n<2)return `<svg class="sp" viewBox="0 0 ${w} ${h}"></svg>`;
+  const mx=opt.max??Math.max(...vals,1),mn=opt.min??0;
+  const pts=vals.map((v,i)=>[i/(n-1)*w,h-2-((v-mn)/(mx-mn||1))*(h-6)]);
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  const id='g'+Math.random().toString(36).slice(2,7);
+  return `<svg class="sp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w} ${h}L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${color}" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>`;
+};
+
+/* ---- tabs / router ---- */
+K.tabs=(onChange)=>{
+  const btns=K.$$('.tabbar [data-tab]');
+  const go=id=>{btns.forEach(b=>b.classList.toggle('on',b.dataset.tab===id));K.$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));onChange&&onChange(id)};
+  btns.forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+  return go;
+};
+K.seg=(el,onChange)=>{el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;K.$$('button',el).forEach(x=>x.classList.toggle('on',x===b));onChange(b.dataset.v)})};
+
+/* ---- sheet ---- */
+let scrim,sheet;
+K.sheet={
+  open(title,body,opt={}){
+    if(!scrim){scrim=document.createElement('div');scrim.className='scrim';document.body.appendChild(scrim);scrim.onclick=()=>K.sheet.close();
+      sheet=document.createElement('div');sheet.className='sheet';document.body.appendChild(sheet);
+      let y0=null;sheet.addEventListener('touchstart',e=>{if(e.target.closest('.grab,.sh-h'))y0=e.touches[0].clientY},{passive:true});
+      sheet.addEventListener('touchmove',e=>{if(y0!=null){const dy=e.touches[0].clientY-y0;if(dy>0)sheet.style.transform=`translateY(${dy}px)`}},{passive:true});
+      sheet.addEventListener('touchend',e=>{if(y0!=null){const dy=e.changedTouches[0].clientY-y0;sheet.style.transform='';if(dy>90)K.sheet.close();y0=null}});}
+    sheet.innerHTML=`<div class="grab"></div><div class="sh-h"><div class="grow">${title}</div><button class="btn icon" data-close aria-label="Close">${K.icon('x')}</button></div><div class="sh-b">${body}</div>`;
+    sheet.querySelector('[data-close]').onclick=()=>K.sheet.close();
+    requestAnimationFrame(()=>{scrim.classList.add('on');sheet.classList.add('on')});
+    K.sheet.el=sheet.querySelector('.sh-b');K.sheet.onclose=opt.onclose;return K.sheet.el;
+  },
+  body(html){if(K.sheet.el)K.sheet.el.innerHTML=html;return K.sheet.el},
+  close(){if(!sheet)return;scrim.classList.remove('on');sheet.classList.remove('on');const f=K.sheet.onclose;K.sheet.onclose=null;K.sheet.el=null;f&&f()},
+  isOpen(){return !!(sheet&&sheet.classList.contains('on'))}
+};
+
+/* ---- toast ---- */
+let toastEl,toastT;
+K.toast=(msg,icon='check')=>{if(!toastEl){toastEl=document.createElement('div');toastEl.className='toast';document.body.appendChild(toastEl)}
+  toastEl.innerHTML=K.icon(icon)+'<span>'+msg+'</span>';toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2600)};
+
+/* ---- signature pad ---- */
+K.sigpad=cv=>{const D=devicePixelRatio||1;const r=cv.getBoundingClientRect();cv.width=r.width*D;cv.height=r.height*D;const c=cv.getContext('2d');c.scale(D,D);
+  c.lineWidth=2.4;c.lineCap='round';c.lineJoin='round';c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#fff';
+  let drawing=false,last=null,len=0;const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  cv.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);c.beginPath();c.moveTo(...last);c.lineTo(...p);c.stroke();len+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;cv.dispatchEvent(new Event('sig'))});
+  cv.addEventListener('pointerup',()=>drawing=false);
+  return{get len(){return len},clear(){c.clearRect(0,0,cv.width,cv.height);len=0},
+    auto(){/* draws a sample cursive signature */const w=r.width,h=r.height;const R=Math.min(h*.16,16);c.beginPath();
+      for(let i=0;i<=260;i++){const f=i/260,a=f*Math.PI*2*5.5,env=(f<.16?1.9:0.55+0.35*Math.sin(f*17))*(1-f*.3),x=w*.14+f*w*.62+R*.8*env*Math.sin(a),y=h*.52-R*env*(Math.cos(a)*1.1)+(f>.55?Math.sin(f*9)*R*.3:0);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+      c.beginPath();c.moveTo(w*.12,h*.78);c.bezierCurveTo(w*.35,h*.7,w*.6,h*.86,w*.86,h*.68);c.stroke();len=400;cv.dispatchEvent(new Event('sig'))}};
+};
+
+/* ---- geo: Albers USA (lower 48), matches us-atlas states-albers-10m (975x610) ---- */
+const R=Math.PI/180,p1=29.5*R,p2=45.5*R,n=(Math.sin(p1)+Math.sin(p2))/2,C=Math.cos(p1)**2+2*n*Math.sin(p1);
+const raw=(lon,lat)=>{const l=(lon+96)*R,f=lat*R,r=Math.sqrt(C-2*n*Math.sin(f))/n,t=n*l;return[r*Math.sin(t),Math.sqrt(C)/n-r*Math.cos(t)]};
+const c0=raw(-96.6,38.7);
+K.proj=(lon,lat)=>{const q=raw(lon,lat);return[487.5+1300*(q[0]-c0[0]),305-1300*(q[1]-c0[1])]};
+
+/* ---- MapView: canvas map with pan / pinch / wheel zoom. draw(ctx, view) is called every frame. ---- */
+K.MapView=class{
+  constructor(cv,opt){this.cv=cv;this.opt=opt;this.k=1;this.x=0;this.y=0;this.target=null;this.paths=null;this.ptrs=new Map();
+    const G=window.USGEO;this.states=G.states.map(s=>({...s,p:new Path2D(s.d)}));this.inner=new Path2D(G.inner);this.nation=new Path2D(G.nation);
+    this.resize();addEventListener('resize',()=>this.resize());
+    cv.addEventListener('pointerdown',e=>{this.ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);this.target=null;this.moved=0});
+    cv.addEventListener('pointermove',e=>{if(!this.ptrs.has(e.pointerId))return;const prev=[...this.ptrs.values()];const old=this.ptrs.get(e.pointerId);this.ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+      if(this.ptrs.size===1){this.x+=e.clientX-old[0];this.y+=e.clientY-old[1];this.moved+=Math.abs(e.clientX-old[0])+Math.abs(e.clientY-old[1])}
+      else if(this.ptrs.size===2){const now=[...this.ptrs.values()];const d0=Math.hypot(prev[0][0]-prev[1][0],prev[0][1]-prev[1][1]),d1=Math.hypot(now[0][0]-now[1][0],now[0][1]-now[1][1]);const b=cv.getBoundingClientRect();const cx=(now[0][0]+now[1][0])/2-b.left,cy=(now[0][1]+now[1][1])/2-b.top;this.zoomAt(cx,cy,d1/(d0||1));this.moved+=99}});
+    const up=e=>{const was=this.ptrs.size===1&&this.moved<6;this.ptrs.delete(e.pointerId);if(was&&opt.onTap){const b=cv.getBoundingClientRect();opt.onTap(e.clientX-b.left,e.clientY-b.top)}};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>this.ptrs.delete(e.pointerId));
+    cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();this.zoomAt(e.clientX-b.left,e.clientY-b.top,Math.exp(-e.deltaY*0.0015));this.target=null},{passive:false});
+  }
+  resize(){const b=this.cv.getBoundingClientRect();this.w=b.width;this.h=b.height;const D=this.D=Math.min(devicePixelRatio||1,2.5);this.cv.width=b.width*D;this.cv.height=b.height*D;if(this.box)this.fit(this.box,true)}
+  zoomAt(cx,cy,f){const k2=K.clamp(this.k*f,this.minK||0.5,(this.minK||1)*14);f=k2/this.k;this.x=cx-(cx-this.x)*f;this.y=cy-(cy-this.y)*f;this.k=k2}
+  /* fit a box [x0,y0,x1,y1] in map units */
+  fit(box,instant){this.box=box;const pad=this.opt.pad||[20,20,20,20];const W=this.w-pad[1]-pad[3],H=this.h-pad[0]-pad[2];const k=Math.min(W/(box[2]-box[0]),H/(box[3]-box[1]));
+    const t={k,x:pad[3]+(W-(box[2]-box[0])*k)/2-box[0]*k,y:pad[0]+(H-(box[3]-box[1])*k)/2-box[1]*k};this.minK=k*0.6;
+    if(instant){Object.assign(this,t);this.target=null}else this.target=t}
+  toScreen(p){return[this.x+p[0]*this.k,this.y+p[1]*this.k]}
+  frame(){const c=this.cv.getContext('2d');if(this.target){const t=this.target,f=0.14;this.k+=(t.k-this.k)*f;this.x+=(t.x-this.x)*f;this.y+=(t.y-this.y)*f;if(Math.abs(t.k-this.k)<1e-3*t.k&&Math.abs(t.x-this.x)<.3)this.target=null}
+    c.setTransform(this.D,0,0,this.D,0,0);c.clearRect(0,0,this.w,this.h);
+    c.save();c.translate(this.x,this.y);c.scale(this.k,this.k);
+    const o=this.opt;c.fillStyle=o.land||'#141e2b';c.fill(this.nation);
+    if(o.stateFill)for(const s of this.states){const f=o.stateFill(s);if(f){c.fillStyle=f;c.fill(s.p)}}
+    c.lineWidth=0.7/this.k;c.strokeStyle=o.border||'rgba(140,170,210,.18)';c.stroke(this.inner);
+    c.lineWidth=1.1/this.k;c.strokeStyle=o.coast||'rgba(140,170,210,.32)';c.stroke(this.nation);
+    o.drawMap&&o.drawMap(c,this);c.restore();o.draw&&o.draw(c,this)}
+};
+})();
+</script>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+
+const THEMES=[
+ {id:'peace',s:'Peace',l:'What peace means',n:'What peace means',q:'When you say a place is peaceful, what is true about it?'},
+ {id:'safety',s:'Safety',l:'Safety and violence',n:'Safety and violence',q:'Where and when do you feel unsafe, and what would change that?'},
+ {id:'voice',s:'Voice',l:'Trust and voice',n:'Trust and voice',q:'Who would you go to if you wanted a local decision changed?'},
+ {id:'cohesion',s:'Unity',l:'Cohesion and identity',n:'Social cohesion and identity',q:'Which groups do you mix with easily, which not, and why?'},
+ {id:'education',s:'Skills',l:'Education and skills',n:'Education and skills',q:'What did school or training teach you about handling disagreement?'},
+ {id:'jobs',s:'Jobs',l:'Jobs and opportunity',n:'Jobs and opportunity',q:'How does work, or the lack of it, affect peace where you live?'}];
+/* Source types. a and b are the study's own survey. */
+const KIND={a:'Representative or household survey',b:'Quota or other survey',q:'Focus groups and interviews',o:'Opt-in online poll',s:'Second-hand figure'};
+const BC='https://www.britishcouncil.org/sites/default/files/';
+/* t title, y year, by, sample, age, field (null = take from methods annex), des = default source type, note */
+const SRC={
+ mm:{t:'Next Generation Myanmar',y:2019,by:'M. N. Christensen, J. Gayeski and A. Kahlmeyer',sample:'2,473 young people, household survey; 8 focus groups, 18 interviews',age:'18-30',field:'August to November 2018',des:'a',note:'Youth in open-conflict areas were under-sampled.',u:BC+'next-generation-myanmar-2019-report.pdf'},
+ pk:{t:'Next Generation Pakistan',y:2023,by:'British Council, with Ipsos Pakistan',sample:'Over 3,400 young people, stratified random sample; focus groups, interviews',age:'16-34',field:'September to October 2022',des:'a',u:'https://www.britishcouncil.pk/sites/default/files/next_generation_pakistan_-_9_june_2023.pdf'},
+ lb:{t:'Next Generation Lebanon',y:2020,by:'Connecting Research to Development',sample:'2,089 young people (1,591 Lebanese, 260 Syrian, 238 Palestinian), household cluster survey; photovoice',age:'15-29',field:'September to December 2019, disrupted by the October uprising',des:'a',u:BC+'next_generation_lebanon.pdf'},
+ et:{t:'Next Generation Ethiopia',y:2019,by:'2CV',sample:'2,332 young people, nationally representative survey; workshops, immersions',age:'15-29',field:'April to June 2019',des:'a',u:BC+'next-generation-ethiopia-october-2019.pdf'},
+ ng:{t:'Next Generation Nigeria',y:2020,by:'M&C Saatchi World Services (T. Curran)',sample:'5,001 young people, nationally representative survey; workshops, interviews',age:'18-35',field:null,des:'a',u:BC+'l039_next_generation_nigeria_final_digital_v4.pdf'},
+ wvs:{t:'World Values Survey figures, as reported in Next Generation Nigeria',y:2020,by:'World Values Survey, reported by M&C Saatchi World Services',sample:'856 respondents from the World Values Survey dataset',age:'18-35',field:null,des:'s',u:BC+'l039_next_generation_nigeria_final_digital_v4.pdf'},
+ ke:{t:'Next Generation Kenya',y:2018,by:'Samuel Hall, 2CV with Havis Research, Ipsos',sample:'4,014 household interviews in all 47 counties; focus groups',age:'15-24',field:'November 2017 to January 2018',des:'a',u:'https://www.britishcouncil.co.ke/sites/default/files/h198_next_generation_kenya_a4_final_web.pdf'},
+ lk:{t:'Next Generation Sri Lanka',y:2019,by:'P. Perera and colleagues, with Sarvodaya Institute of Higher Learning',sample:'2,636 young people, questionnaire survey; focus groups',age:'18-29',field:'August to October 2018',des:'b',u:BC+'next-generation-sri-lanka-march-2019.pdf'},
+ co:{t:'Next Generation Colombia',y:2018,by:'D. Maldonado Carrizosa and colleagues, Universidad de los Andes and Universidad del Rosario',sample:'Nationally representative survey in 33 municipalities; focus groups',age:'14-28',field:'2017',des:'a',u:BC+'next-generation-colombia-english_0.pdf'},
+ iq:{t:'Next Generation Iraq: youth in the Kurdistan Region',y:2025,by:'British Council',sample:'Survey of 1,268 (222 in the Kurdistan Region); group sessions, immersions',age:'18-30',field:'Late 2023 and early 2024',des:'b',u:BC+'next_gen_iraq_youth_report_summary_artwork_single_pages.pdf'},
+ bd:{t:'Next Generation Bangladesh 2024',y:2024,by:'A. Iliasov, A. Babic and A. Borkowski',sample:'3,000 face-to-face survey interviews with quotas; qualitative work',age:'18-35',field:null,des:'b',u:BC+'ng_bangladesh_report_a4_rgb_aw4_22oct.pdf'},
+ ua:{t:'Understanding Ukrainian young people\u2019s current concerns, needs and hopes',y:2024,by:'M. Zolkina and M. Fras, LSE Consulting',sample:'Six online focus groups and ten interviews',age:'14-35',field:'January to March 2024',des:'q',u:BC+'2024_ukraine_concerns_needs_hope_report_screen-compressed.pdf'},
+ br:{t:'Next Generation Brazil',y:2025,by:'S. O\u2019Sullivan and A. Coelho',sample:'3,248 young people, quota survey; interviews and focus groups',age:'16-35',field:null,des:'b',u:BC+'next_generation_2025_digital_2025_09_16_digital_final.pdf'},
+ th:{t:'Next Generation Thailand (Thai-language report)',y:2026,by:'F. K. Hultin and colleagues',sample:'2,000 young people, quota survey online and face to face; focus groups',age:'18-30',field:'Late 2025',des:'b',u:BC+'th_bc-new.pdf'},
+ uk:{t:'Next Generation UK 2024',y:2024,by:'British Council',sample:'3,084 young people, nationally representative quota survey; focus groups',age:'18-30',field:null,des:'a',u:BC+'next_generation_uk_2024.pdf'},
+ wb:{t:'Next Generation What We Know: mis/disinformation in the Western Balkans',y:2026,by:'A. Ajanovi\u0107',sample:'13 focus groups and media diaries, 160 young people; 48 adult interviews',age:'18-30',field:null,des:'q',u:BC+'bc_next_generation_wb_online_artwork_eng.pdf'},
+ pp:{t:'Peace Perceptions Poll',y:2018,by:'International Alert and British Council, with RIWI',sample:'Over 100,000 adults in 15 countries, opt-in online; youth subgroup size by country not given',age:'16-24 (16-34 in Colombia)',field:'May to July 2018',des:'o',u:BC+'global_peace_perceptions_poll_2018.pdf'}};
+const C=[['Ethiopia','Africa'],['Kenya','Africa'],['Nigeria','Africa'],['Iraq','Middle East'],['Lebanon','Middle East'],['Bangladesh','South Asia'],['Pakistan','South Asia'],['Sri Lanka','South Asia'],['Myanmar','East Asia'],['Thailand','East Asia'],['Ukraine','Europe'],['United Kingdom','Europe'],['Western Balkans','Europe'],['Brazil','Latin America'],['Colombia','Latin America']];
+/* [country, theme, source, page, text, type override] */
+const RAW=[
+['Lebanon','peace','lb',27,'\u201cLet\u2019s live in peace, get an education, find a job, stay away from conflicts.\u201d (man, 22, North Lebanon)','q'],
+['Lebanon','peace','pp',28,'Young people overwhelmingly saw access to education as key to more peaceful societies.'],
+['Colombia','peace','pp',36,'For 16 to 34 year olds, access to education and peaceful dispute resolution were among the most significant indicators of peace.'],
+['Colombia','peace','co',21,'Young people are less likely than adults to support the peace process with the FARC and to believe forgiveness and reconciliation are possible (2015 survey by another body).','s'],
+['Ethiopia','peace','et',18,'Faith, family, education, work and peace were consistently young people\u2019s top values in the qualitative fieldwork.','q'],
+['Ethiopia','peace','et',19,'Only a minority of young people in the qualitative sample felt the government values peace.','q'],
+['Myanmar','peace','mm',5,'92% said reaching a peace agreement was important.'],
+['Myanmar','peace','mm',16,'63.1% said \u201cliving in peace\u201d was very important for their future.'],
+['Myanmar','peace','mm',27,'57% said promoting a national identity was important for securing lasting peace.'],
+['Myanmar','education','mm','2022 education brief, p. 11','75% felt strengthening education was an important priority for securing peace.'],
+['Myanmar','cohesion','mm',4,'19% reported concrete, recent discrimination based on their ethnicity.'],
+['Myanmar','voice','mm',30,'90% said contributing to their community was important.'],
+['Myanmar','jobs','mm',15,'92.7% were worried about unemployment.'],
+['Sri Lanka','peace','lk',10,'85% think their generation is ready to play an active role in peace and reconciliation.'],
+['Sri Lanka','peace','lk',10,'Around 30% plan to help resolve conflicts in future.'],
+['Sri Lanka','cohesion','lk',20,'78.5% have a close friend they trust from a different religion.'],
+['Sri Lanka','voice','lk',10,'Nearly three quarters do not think the country is heading in the right direction.'],
+['Sri Lanka','education','lk',9,'The curriculum does not prepare students for the job market, participants said.','q'],
+['Sri Lanka','jobs','lk',9,'Unemployment is highest among former LTTE combatants.'],
+['Bangladesh','peace','bd',39,'\u201cHumanity can bring peace in [the] world.\u201d (woman, 18 to 24, Sylhet)','q'],
+['Bangladesh','voice','bd',13,'58% express little to no trust in the political system.'],
+['Bangladesh','voice','bd',13,'33% feel ignored in decision-making.'],
+['Bangladesh','cohesion','bd',8,'46% report personal experience of discrimination.'],
+['Bangladesh','education','bd',10,'49% name teaching quality as a concern.'],
+['Ukraine','peace','ua',28,'Participants want the war over, \u201cnot frozen\u201d.'],
+['Ukraine','safety','ua',20,'Over half of participants rated the war\u2019s impact on their lives very high, mostly 10 out of 10.'],
+['Ukraine','cohesion','ua',31,'41% of 18 to 29 year olds cited patriotism as a unifying factor (2022 survey by another organisation).','s'],
+['Ukraine','education','ua',23,'Participants aged 14 to 19 described interrupted and remote schooling and teachers lost to conscription and emigration.'],
+['Ukraine','jobs','ua',22,'Job losses after the 2022 invasion were a widespread problem.'],
+['Ethiopia','safety','et',25,'38% were experiencing ethnic conflict or discrimination, up from 35% over the past five years.'],
+['Ethiopia','safety','et',23,'Participants felt that politics, safety and financial security were worsening.','q'],
+['Ethiopia','voice','et',5,'35% said they trust the government.'],
+['Ethiopia','education','et',6,'29% felt school prepared them well for work.'],
+['Ethiopia','jobs','et',25,'38% currently face a lack of employment opportunities.'],
+['Lebanon','cohesion','lb',27,'46% are not comfortable in areas where most people differ from them in religion or party.'],
+['Lebanon','cohesion','lb',27,'67% agreed that people of other religions are just as moral as they are.'],
+['Lebanon','safety','lb',6,'Most believe unemployment makes a young person more likely to join armed violence.'],
+['Lebanon','safety','pp',28,'Violent acts in retaliation registered more strongly among young people aged 16 to 24.'],
+['Lebanon','voice','lb',5,'63% do not support a political party.'],
+['Lebanon','cohesion','lb',16,'68% of Lebanese youth chose \u201cLebanese\u201d as their identity.'],
+['Lebanon','jobs','lb',7,'71% would like to migrate to another country for better job opportunities.'],
+['Lebanon','voice','lb',6,'Trust in government fell from 33% to 20% after the October 2019 uprising.'],
+['Lebanon','voice','lb',6,'Belief in their own power to influence change rose from 19% to 42% over the same period.'],
+['Lebanon','education','lb',30,'65% agree the education system needs serious reform.'],
+['Lebanon','jobs','lb',5,'71% believe personal connections (wasta) matter more than their qualifications.'],
+['Pakistan','cohesion','pk',6,'Two in three complain of discrimination on grounds of ethnicity, religion or political belief.'],
+['Pakistan','cohesion','pk',32,'56% say they accept the views of people of other faiths.'],
+['Pakistan','voice','pk',7,'10% said they had voted in the last twelve months.'],
+['Pakistan','education','pk',7,'Eight in ten say good education is integral to facing future challenges.'],
+['Pakistan','jobs','pk',6,'Young women are seven times more likely to be unemployed than young men.'],
+['Kenya','safety','ke',24,'35% named violence as something they were unhappy about in recent years.'],
+['Kenya','cohesion','ke',12,'72% believe bad feeling between ethnic groups is getting worse.'],
+['Kenya','cohesion','ke',12,'57% believe bad feeling between religious groups is getting worse.'],
+['Kenya','voice','ke',11,'49% believe Kenyan society does not listen to young people.'],
+['Kenya','education','ke',9,'87% agree a good education is the key to success.'],
+['Kenya','jobs','ke',8,'67% named employment as their main personal challenge, unprompted.'],
+['Nigeria','safety','ng',22,'59% consider security an important value.'],
+['Nigeria','safety','ng',22,'Safety and security was the first priority for 39%.'],
+['Nigeria','cohesion','wvs',24,'41% trust people of another religion.'],
+['Nigeria','voice','wvs',25,'39% expressed confidence in government, against 89% in religious institutions.'],
+['Nigeria','jobs','ng',22,'About 56% of 15 to 34 year olds were underemployed or unemployed at the end of 2018 (official statistics).','s'],
+['Iraq','cohesion','iq',21,'In the Kurdistan Region 22% do not feel proud to be citizens of Iraq.'],
+['Iraq','education','iq',14,'51% in the Kurdistan Region say education did not prepare them well for work, against 33% elsewhere.'],
+['Iraq','voice','iq',22,'49% in the Kurdistan Region are pessimistic about the country\u2019s future, against 22% elsewhere.'],
+['Iraq','jobs','iq',12,'Personal connections sometimes appear to influence hiring more than merit, interviewees said.','q'],
+['Colombia','voice','co',42,'Only 16.8% think political parties are good at reaching people like them.'],
+['Colombia','safety','co',19,'24% of young people have been victims of crime (2016 survey by another body).','s'],
+['Colombia','education','co',10,'The vast majority agree that education helps drive change in society.'],
+['Thailand','voice','th',60,'51% say youth voices on national issues are barely or only slightly heard.'],
+['Thailand','jobs','th',12,'68% are interested in starting a business within five years.'],
+['United Kingdom','safety','uk',26,'31% named violence and conflict among the most urgent global issues.'],
+['United Kingdom','voice','uk',11,'Many young people feel their voices are not heard and doubt the effect of their votes.','q'],
+['United Kingdom','cohesion','uk',42,'54% do not feel part of a local community.'],
+['United Kingdom','education','uk',50,'54% say their education prepared them well for work.'],
+['United Kingdom','jobs','uk',39,'55% are interested in starting a business.'],
+['Western Balkans','voice','wb',10,'Scepticism towards politics and media incentives is common.'],
+['Brazil','safety','br',32,'41% have avoided going out because of violence.'],
+['Brazil','safety','br',31,'86% of Black Brazilians surveyed have personally experienced at least one form of violence.'],
+['Brazil','cohesion','br',26,'86% of Black respondents report personal experience of racism.'],
+['Brazil','voice','br',11,'Trust in political institutions is low.','q'],
+['Brazil','jobs','br',12,'One in four informal workers who declared themselves so earns less than the minimum wage.']];
+/* Exact survey question, where the pages read give it */
+const QW={'lb27a':'\u201cDo you feel comfortable in areas of Lebanon\u2026\u201d where most people differ in religion or party','lb30':'Agreement with \u201cThe education system in Lebanon needs serious reform.\u201d'};
+/* Illustrative youth consultation notes. Invented to show the format. Never counted in a grade. */
+const ILL=[
+['Lebanon','peace','Illustrative note: \u201cPeace is when I can cross to another neighbourhood without thinking about it.\u201d'],
+['Kenya','peace','Illustrative note: \u201cElection season is when you find out if there is peace.\u201d'],
+['Colombia','cohesion','Illustrative note: \u201cSport is the one place where nobody asks where your family is from.\u201d'],
+['Pakistan','safety','Illustrative note: \u201cI plan my day around the roads I feel safe on.\u201d'],
+['Ethiopia','jobs','Illustrative note: \u201cA friend with no work is the first one the groups talk to.\u201d']];
+
+(function(){
+const $=K.$,$$=K.$$;
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const GR=[['Not found yet','g0'],['Limited','g1'],['Moderate','g2'],['Strong','g3']];
+const E=RAW.map((r,i)=>{const s=SRC[r[2]];return{id:'F'+String(i+1).padStart(2,'0'),c:r[0],t:r[1],s:r[2],p:r[3],x:r[4],k:r[5]||s.des}});
+const IL=ILL.map((r,i)=>({id:'Y'+(i+1),c:r[0],t:r[1],x:r[2],ill:1}));
+const th=id=>THEMES.find(t=>t.id===id);
+const st={region:'All',hh:false,ill:false};
+const all=(c,t)=>E.filter(e=>e.c===c&&e.t===t);
+const cell=(c,t,hh=st.hh)=>all(c,t).filter(e=>!hh||e.k==='a');
+const hid=(c,t)=>all(c,t).length-cell(c,t).length;
+/* One study counts once, however many figures it gives. Its class is its best finding in this square. */
+function studies(list){const m=new Map();for(const e of list){const r={a:3,b:2,o:1,q:1,s:1}[e.k];if(!m.has(e.s)||m.get(e.s)<r)m.set(e.s,r)}return m}
+function grade(list){const v=[...studies(list).values()];if(!v.length)return 0;const a=v.filter(x=>x===3).length,sv=v.filter(x=>x>=2).length;return a>=1&&sv>=2?3:(a>=1||sv>=2)?2:1}
+function why(list){const v=[...studies(list).values()],n=v.length,a=v.filter(x=>x===3).length,sv=v.filter(x=>x>=2).length,g=grade(list);
+ const head=`${n} independent stud${n===1?'y':'ies'}, ${list.length} finding${list.length===1?'':'s'}. `;
+ if(g===3)return head+'Two or more surveys, at least one representative or household.';
+ if(g===2)return head+(a?'A representative or household survey supports it. A second independent survey would make it Strong.':'Two independent surveys, neither representative.');
+ return head+(sv?'One survey that is not stated to be representative.':'Only focus groups, interviews, an opt-in poll or second-hand figures.');}
+const ageFlag=a=>a==='18-30'?'':/^\d/.test(a)?'Differs from 18-30':'';
+const countries=()=>C.filter(c=>st.region==='All'||c[1]===st.region).map(c=>c[0]);
+const page=e=>e.p?', '+pg(e.p):'';
+const fw=s=>s.field||'';
+const pg=p=>typeof p==='number'?'p. '+p:p;
+const ageNum=a=>/^\d/.test(a);
+const qw=e=>e.s==='lb'&&e.x.startsWith('46%')?QW.lb27a:e.s==='lb'&&e.x.startsWith('65%')?QW.lb30:'';
+const srcLink=e=>`<a href="${SRC[e.s].u}" target="_blank" rel="noopener">${esc(SRC[e.s].t)} (${SRC[e.s].y})${page(e)}</a>`;
+function item(e,withWhere=true){
+ const where=withWhere?`<b>${esc(e.c)}</b><span>${esc(th(e.t).n)}</span>`:'';
+ if(e.ill)return `<div class="fi ill"><p>${esc(e.x)}</p><div class="m">${where}<span class="tag ill">Illustrative, not real data</span><span>Not counted in any grade</span></div></div>`;
+ const m=SRC[e.s];
+ return `<div class="fi"><p>${esc(e.x)}</p><div class="m">${where}<span class="tag g1">${KIND[e.k]}</span>${ageNum(m.age)?`<span>Age ${m.age}</span>`:''}<span>${srcLink(e)}</span></div></div>`;
+}
+function appraisal(list){return [...studies(list).keys()].map(k=>{const m=SRC[k],l=list.filter(e=>e.s===k),f=ageFlag(m.age);
+ return `<div class="study"><h4><a href="${m.u}" target="_blank" rel="noopener">${esc(m.t)}</a> (${m.y})</h4><dl class="kv2"><dt>Sample</dt><dd>${esc(m.sample)}</dd><dt>Age band</dt><dd>${m.age}${f?` <span class="tag ill">${f}</span>`:''}</dd>${m.field?`<dt>Fieldwork</dt><dd>${m.field}</dd>`:''}${m.note?`<dt>Note</dt><dd>${esc(m.note)}</dd>`:''}</dl>${l.map(e=>`<div class="fnd"><p>${esc(e.x)}</p><div class="m"><span class="tag g1">${KIND[e.k]}</span>${e.p?`<span>${pg(e.p)}</span>`:''}</div>${qw(e)?`<div class="m"><span>Question: ${esc(qw(e))}</span></div>`:''}</div>`).join('')}</div>`}).join('')}
+/* ---------- map ---------- */
+function drawMap(){
+ const cs=countries();
+ $('#grid').innerHTML='<thead><tr><th>Country</th>'+THEMES.map(t=>`<th title="${t.n}"><span class="sh">${t.s}</span><span class="lg">${t.l}</span></th>`).join('')+'</tr></thead><tbody>'+cs.map(c=>`<tr><td>${c}</td>`+THEMES.map(t=>{const l=cell(c,t.id),g=grade(l),h=!l.length&&hid(c,t.id),il=st.ill&&IL.some(e=>e.c===c&&e.t===t.id),n=studies(l).size;return `<td><button class="${h?'gh':GR[g][1]}" data-c="${c}" data-t="${t.id}" aria-label="${c}, ${t.n}: ${h?'hidden by filter':GR[g][0]+', '+n+' stud'+(n===1?'y':'ies')}">${n||(h?'\u2022':'')}${il?'<span class="il" title="Has an illustrative note"></span>':''}</button></td>`}).join('')+'</tr>').join('')+'</tbody>';
+ const peace=cs.filter(c=>all(c,'peace').length),two=cs.reduce((n,c)=>n+THEMES.filter(t=>studies(all(c,t.id)).size>1).length,0);
+ const shownF=E.filter(e=>cs.includes(e.c)&&(!st.hh||e.k==='a')),ns=new Set(shownF.map(e=>e.s)).size;
+ $('#mapLead').innerHTML=`<b>${shownF.length} findings</b> from ${ns} studies, sorted by country and theme, each with its page, sample and age band.${st.region==='All'?' In Lebanon and in the 2018 Peace Perceptions Poll, young people tie peace to education.':''}`;
+ $('#leg').innerHTML=(cs.some(c=>THEMES.some(x=>grade(cell(c,x.id))===3))?[3,2,1,0]:[2,1,0]).map(g=>`<span><b class="${GR[g][1]}"></b>${GR[g][0]}</span>`).join('')+(st.hh?'<span><b class="gh"></b>Hidden by filter</span>':'')+'<span>Number = independent studies</span><span class="sh">Unity = cohesion, Skills = education</span>'+(st.ill?'<span><b style="border-radius:50%;width:10px;height:10px;background:#c2410c"></b>Illustrative note</span>':'');
+}
+function openCell(c,t){
+ const l=cell(c,t),g=grade(l),il=st.ill?IL.filter(e=>e.c===c&&e.t===t):[],h=hid(c,t);
+ let body=l.length?`<p><span class="tag ${GR[g][1]}">${GR[g][0]}</span></p><p class="why"><b>Why this grade:</b> ${why(l)}</p>`:`<p><span class="tag ${h?'g1':'g0'}">${h?'Hidden by filter':'Not found yet'}</span></p>`;
+ if(h)body+=`<p class="why">${h} finding${h===1?' is':'s are'} hidden by the survey filter. Clear the filter on the Map tab to see ${h===1?'it':'them'}.</p>`;
+ body+=l.length?appraisal(l):h?'':`<div class="card"><b>No finding in this first extraction.</b><p>The review searches the full report and other sources before calling this a gap. Question for young people in ${esc(c)}: \u201c${th(t).q}\u201d</p></div>`;
+ if(il.length)body+=`<div class="sec"><h3>Youth consultation</h3></div><div class="list">${il.map(e=>item(e,false)).join('')}</div>`;
+ body+=`<p style="margin-top:12px"><button class="btn blk" id="toBrief">Open the ${esc(c)} country brief</button></p>`;
+ K.sheet.open(`<h2>${esc(c)}: ${th(t).n}</h2>`,body);
+ $('#toBrief').onclick=()=>{K.sheet.close();bk='country';syncBrief(c);go('brief')};
+}
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)openCell(b.dataset.c,b.dataset.t)});
+$('#region').innerHTML=['All',...new Set(C.map(c=>c[1]))].map((r,i)=>`<button data-v="${r}" class="${i?'':'on'}">${r}</button>`).join('');
+K.seg($('#region'),v=>{st.region=v;drawMap()});
+$('#hhOnly').checked=false;$('#illOn').checked=false;
+$('#hhOnly').onchange=e=>{st.hh=e.target.checked;drawMap();drawGaps();drawBrief()};
+$('#illOn').onchange=e=>{st.ill=e.target.checked;drawMap();drawFind()};
+/* ---------- findings ---------- */
+const opt=(v,l)=>`<option value="${esc(v)}">${esc(l)}</option>`;
+$('#fc').innerHTML=opt('','All countries')+C.map(c=>opt(c[0],c[0])).join('');
+$('#ft').innerHTML=opt('','All themes')+THEMES.map(t=>opt(t.id,t.n)).join('');
+$('#fk').innerHTML=opt('','All kinds of evidence')+Object.entries(KIND).map(([k,v])=>opt(k,v)).join('');
+let shown=[];
+const STOP=new Set('a an and are about do does for how in is it mean means of on or say says the their they to what who young people youth with'.split(' '));
+const SYN={gender:['gender','women','woman','female','men'],work:['work','job','jobs','employment','unemployment'],jobs:['job','jobs','employment','unemployment'],job:['job','jobs','employment','unemployment'],school:['school','education','curriculum','teaching'],trust:['trust','confidence'],violence:['violence','violent','conflict','crime','war']};
+const has=(hay,w)=>new RegExp('\\b'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(w.length<=3&&/[a-z0-9]$/.test(w)?'\\b':'')).test(hay);
+function drawFind(){
+ const q=$('#q').value.toLowerCase(),c=$('#fc').value,t=$('#ft').value,k=$('#fk').value;
+ const raw=q.split(/[^a-z0-9%.]+/).map(w=>w.replace(/^\.+|\.+$/g,'')).filter(Boolean),key=raw.filter(w=>!STOP.has(w)),words=key.length?key:raw.filter(w=>w!=='what');
+ shown=(st.ill?E.concat(IL):E).filter(e=>{if((c&&e.c!==c)||(t&&e.t!==t)||(k&&e.k!==k))return false;const hay=(e.x+' '+e.c+' '+(e.ill?'illustrative':SRC[e.s].t)+(e.t==='peace'?' peace':'')).toLowerCase();return words.every(w=>(SYN[w]||[w]).some(v=>has(hay,v)))});
+ const ni=shown.filter(e=>e.ill).length;
+ $('#fN').textContent=`${shown.length-ni} finding${shown.length-ni===1?'':'s'}${ni?` and ${ni} illustrative note${ni===1?'':'s'}`:''}`;
+ $('#flist').innerHTML=shown.length?shown.map(e=>item(e)).join(''):'<div class="fi"><p>No match for these words in this sample. Try one word, or clear the filters.</p></div>';
+}
+['q','fc','ft','fk'].forEach(i=>$('#'+i).addEventListener('input',drawFind));
+function save(name,type,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);K.toast('Saved '+name)}
+$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const rows=[['ID','Country','Theme','Finding','Source type','Study','Year','Page','Sample','Age band','Fieldwork','Question wording','Link']].concat(shown.map(e=>{if(e.ill)return [e.id,e.c,th(e.t).n,e.x,'ILLUSTRATIVE, not real data','','','','','','','',''];const m=SRC[e.s];return [e.id,e.c,th(e.t).n,e.x,KIND[e.k],m.t,m.y,e.p||'',m.sample,m.age,m.field||'',qw(e),m.u]}));
+ save('youth-peace-findings.csv','text/csv;charset=utf-8','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'))};
+/* ---------- gaps ---------- */
+let gt='peace';
+$('#gapT').innerHTML=THEMES.map(t=>`<button class="chip" data-v="${t.id}">${t.s}</button>`).join('');
+$('#gapT').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){gt=b.dataset.v;drawGaps()}});
+function drawGaps(){
+ $$('#gapT .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===gt));
+ const t=th(gt),cs=C.map(c=>c[0]),g=c=>grade(all(c,gt)),none=cs.filter(c=>!g(c)),lim=cs.filter(c=>g(c)===1),rest=cs.length-none.length-lim.length;
+ const weak=THEMES.map(x=>[x,cs.filter(c=>grade(all(c,x.id))<2).length]).sort((a,b)=>b[1]-a[1]);
+ $('#gapLead').innerHTML=`Weakest theme so far: <b>${weak[0][0].n.toLowerCase()}</b>, not found or limited in ${weak[0][1]} of ${cs.length} contexts. This tab counts every finding, whatever filter is set.`;
+ const who=l=>`<div class="who">${l.map(c=>`<button class="btn sm" data-c="${c}">${c}</button>`).join('')}</div>`;
+ $('#gapList').innerHTML=`<div class="card gc"><h3>${t.n}: not found yet (${none.length})</h3>${none.length?who(none):'<p>None.</p>'}<p><b>Next step:</b> search the full report, local-language and partner sources, then ask young people: \u201c${t.q}\u201d</p></div>
+ <div class="card gc"><h3>Limited evidence (${lim.length})</h3>${lim.length?who(lim):'<p>None.</p>'}<p><b>Next step:</b> find a second independent study before the finding carries a policy line.</p></div>
+ <div class="card gc"><h3>Moderate or strong (${rest})</h3><p>Ready to summarise, with the source shown beside each line.</p></div>`;
+}
+$('#gapList').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)openCell(b.dataset.c,gt)});
+/* ---------- briefs ---------- */
+let bk='country';
+function syncBrief(v){$$('#bkind button').forEach(b=>b.classList.toggle('on',b.dataset.v===bk));
+ $('#bsel').innerHTML=bk==='country'?C.map(c=>opt(c[0],c[0])).join(''):THEMES.map(t=>opt(t.id,t.n)).join('');
+ if(v)$('#bsel').value=v;else if(bk==='country')$('#bsel').value='Lebanon';drawBrief()}
+function briefHTML(){
+ const v=$('#bsel').value,used=[];
+ const ref=e=>{let i=used.indexOf(e.s);if(i<0){used.push(e.s);i=used.length-1}return `[${i+1}${e.p?', '+pg(e.p):''}]`};
+ const li=e=>`<li>${esc(e.x)} <span class="src">${ref(e)} ${KIND[e.k]}${ageNum(SRC[e.s].age)?', ages '+SRC[e.s].age:''}</span></li>`;
+ const note=`Draft assembled from the demonstration sample. Figures are checked against the reports before issue.${st.hh?' Representative or household surveys only.':''}`;
+ let h,sec;
+ if(bk==='country'){
+  h=`<h3>${esc(v)}: what we know about young people and peace</h3><p class="src">${note}</p>`;
+  sec=THEMES.map(t=>{const l=cell(v,t.id);return l.length?`<h4>${t.n} <span class="tag ${GR[grade(l)][1]}">${GR[grade(l)][0]}</span></h4><ul>${l.map(li).join('')}</ul>`:''}).join('');
+  const f=THEMES.filter(t=>!cell(v,t.id).length&&hid(v,t.id)),g=THEMES.filter(t=>!all(v,t.id).length);
+  if(f.length)sec+=`<h4>Hidden by the survey filter</h4><p>Evidence exists from other source types on: ${f.map(t=>t.n.toLowerCase()).join('; ')}.</p>`;
+  if(g.length)sec+=`<h4>Not found yet</h4><ul>${g.map(t=>`<li>${t.n}. Ask young people: \u201c${t.q}\u201d</li>`).join('')}</ul>`;
+ }else{
+  const t=th(v),cs=C.map(c=>c[0]),have=cs.filter(c=>cell(c,v).length),f=cs.filter(c=>!cell(c,v).length&&hid(c,v)),no=cs.filter(c=>!all(c,v).length);
+  h=`<h3>${t.n}: evidence across contexts</h3><p class="src">${note} Recommendations are written by the research lead after the full review and youth consultation.</p><p>Findings shown for ${have.length} of ${C.length} contexts.</p>`;
+  sec=have.sort((a,b)=>grade(cell(b,v))-grade(cell(a,v))||a.localeCompare(b)).map(c=>{const l=cell(c,v);return `<h4>${esc(c)} <span class="tag ${GR[grade(l)][1]}">${GR[grade(l)][0]}</span></h4><ul>${l.map(li).join('')}</ul>`}).join('');
+  if(f.length)sec+=`<h4>Hidden by the survey filter</h4><p>${f.join(', ')}.</p>`;
+  if(no.length)sec+=`<h4>Not found yet</h4><p>${no.join(', ')}.</p>`;
+ }
+ const refs=used.length?`<h4>Sources</h4><ol class="src">${used.map(k=>{const m=SRC[k];return `<li><a href="${m.u}">${esc(m.by)} (${m.y}). ${esc(m.t)}.</a> Sample: ${esc(m.sample)}. ${ageNum(m.age)?`Ages ${m.age}.`:''}${m.field?` Fieldwork: ${m.field}.`:''}</li>`}).join('')}</ol>`:'';
+ return h+sec+refs;
+}
+function drawBrief(){$('#doc').innerHTML=briefHTML()}
+K.seg($('#bkind'),v=>{bk=v;syncBrief()});
+$('#bsel').onchange=drawBrief;
+$('#dl').onclick=()=>{const v=$('#bsel').value,name=(bk==='country'?'country-brief-':'policy-brief-')+v.toLowerCase().replace(/\s+/g,'-')+'.html';
+ save(name,'text/html;charset=utf-8',`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><style>body{font:15px/1.45 Georgia,serif;max-width:720px;margin:32px auto;padding:0 18px;color:#14202e}h3{font:700 22px/1.2 Arial,sans-serif}h4{font:700 15px Arial,sans-serif;margin:20px 0 4px;border-bottom:1px solid #ccd5de;padding-bottom:3px}.src{font-size:12.5px;color:#4a5a6c}.tag{font:700 11px Arial,sans-serif;border:1px solid #8aa;border-radius:4px;padding:1px 6px;margin-left:8px}a{color:#154a73;overflow-wrap:anywhere}</style><body>${briefHTML()}</body></html>`)};
+/* ---------- method ---------- */
+$('#steps').innerHTML=['Agree the question, the countries, the age band (18 to 30) and the dates covered.','Search British Council series, UN and multilateral libraries, academic databases and local-language sources, and record every search string.','Screen on stated criteria. Keep a log of what was excluded and why.','Extract each finding with country, theme, sample, method, page and link.','Grade the evidence. A second reviewer checks a sample of at least 20% and settles disagreements.','Test findings and gaps with young people, then write the report, policy brief and country briefs.'].map(s=>`<li>${s}</li>`).join('');
+$('#rule').innerHTML=[[3,'At least two independent surveys, one of them representative or household.'],[2,'One representative or household survey, or two other independent surveys.'],[1,'One other survey, or only focus groups, interviews, opt-in polls or second-hand figures.'],[0,'Nothing found in this first extraction. Not yet a gap.']].map(r=>`<dt><span class="tag ${GR[r[0]][1]}">${GR[r[0]][0]}</span></dt><dd>${r[1]}</dd>`).join('');
+$('#srcs').innerHTML=Object.entries(SRC).map(([k,m])=>{const l=E.filter(e=>e.s===k);return `<div class="src1"><b><a href="${m.u}" target="_blank" rel="noopener">${esc(m.t)}</a> (${m.y})</b>${esc(m.by)}. ${esc(m.sample)}.<br><span class="mut">${ageNum(m.age)?`Ages ${m.age}. `:''}${m.field?`Fieldwork: ${m.field}. `:''}Findings used: ${l.length}.</span></div>`}).join('');
+/* ---------- tabs ---------- */
+const go=K.tabs(id=>{K.sheet.close();$('#v-'+id).scrollTop=0});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&K.sheet.isOpen())K.sheet.close()});
+drawMap();drawFind();drawGaps();syncBrief();
+/* ---------- walk-through: one finding, followed from the page to the map to the brief ---------- */
+let nav=null,timers=[];
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const MC=['Lebanon','Kenya','Myanmar','Nigeria','Bangladesh','Ukraine'];
+function mini(o={}){return '<div class="imap">'+'<span></span>'+THEMES.map(t=>`<b class="ch"><span class="sh">${t.s}</span><span class="lg">${t.l}</span></b>`).join('')+MC.map((c,r)=>`<b class="rh${c==='Lebanon'?' on':''}">${c}</b>`+THEMES.map((t,k)=>{const hero=c==='Lebanon'&&t.id==='cohesion';const g=o.wave?grade(all(c,t.id)):0;return `<i class="${GR[g][1]}${hero?' hero':''}${o.wave&&!g?' miss':''}" style="animation-delay:${o.wave?(r+k)*.16:0}s"></i>`}).join('')).join('')+'</div>'}
+const mcPeace=MC.filter(c=>all(c,'peace').length).length;
+const COVERS=['Lebanon 2020','Kenya 2018','Myanmar 2019','Nigeria 2020','Bangladesh 2024','Ukraine 2024','Pakistan 2023','Sri Lanka 2019','Ethiopia 2019','Colombia 2018','Iraq 2025','Brazil 2025'];
+const QUOTE='46% are not comfortable in areas where most people differ from them in religion or party.';
+const SHOTS=[
+ {cap:'The British Council wants to know what young people think about peace.',sub:'The answers are spread across many country reports. Read one by one, the pattern is lost.',d:2600,h:()=>'<div class="title">Youth and Peace <em>Evidence Map</em></div><div class="covers">'+COVERS.map((n,i)=>`<div class="cv" data-n="${n}" style="animation-delay:${i*.1}s,${1.2+i*.13}s"><u></u><b>${n.replace(/ (\d+)$/,'')}</b><small>${n.match(/\d+$/)[0]}</small></div>`).join('')+'</div>'},
+ {cap:'Follow one finding, from the Lebanon report.',sub:'It is lifted out with its page number and the kind of study behind it.',d:2400,h:()=>`<div class="pg"><div class="h">Next Generation Lebanon, 2020 \u00b7 page 27</div><div class="gl"></div><div class="gl" style="width:82%"></div><div class="gl" style="width:93%"></div><p><mark class="fly">${QUOTE}</mark></p><div class="gl"></div><div class="gl" style="width:64%"></div><div class="gl" style="width:88%"></div><div class="tags"><span style="animation-delay:1.3s">Lebanon</span><span style="animation-delay:1.55s">Social cohesion</span><span style="animation-delay:1.8s">Household survey</span></div></div>`},
+ {cap:'It lands on one map: countries down the side, themes across the top.',sub:'This is the Lebanon square for social cohesion.',d:2200,h:()=>'<div class="chipf top">\u201c46% are not comfortable\u2026\u201d \u00b7 page 27</div>'+mini()},
+ {cap:'Then every other finding takes its place.',sub:`The darker the square, the better the evidence. ${mcPeace} of these six have something on what peace means. Striped squares are searched next.`,d:3600,h:()=>'<div class="chipf top">One map, every finding traceable to its page</div>'+mini({wave:true})},
+ {cap:'One tap turns Lebanon into a brief, with every source listed.',sub:'What is still unknown becomes the questions we ask young people.',d:2600,h:()=>`<div class="bp"><h5>Lebanon: what we know</h5><div class="hl"><b>SOCIAL COHESION</b><span class="fly">${QUOTE}</span> <em>page 27</em></div><div style="animation-delay:.7s"><b>TRUST AND VOICE</b>Trust in government fell from 33% to 20% after the 2019 uprising. <em>page 6</em></div><div style="animation-delay:1.1s"><b>WHAT PEACE MEANS</b>\u201cLet\u2019s live in peace, get an education, find a job, stay away from conflicts.\u201d <em>page 27</em></div><div class="ask" style="animation-delay:1.5s"><b>ASK YOUNG PEOPLE</b>When you say a place is peaceful, what is true about it?</div></div>`}];
+function killFly(){$$('.flyer').forEach(x=>x.remove())}
+/* the gold finding travels between shots */
+function fly(from,to,text){if(!from||!to)return;const f=document.createElement('div');f.className='flyer';f.textContent=text;$('#intro').appendChild(f);
+ const b=to.getBoundingClientRect(),w=Math.min(from.width,340),x0=from.left+from.width/2-w/2,y0=from.top;
+ Object.assign(f.style,{left:x0+'px',top:y0+'px',width:w+'px'});
+ const dx=b.left+b.width/2-(x0+w/2),dy=b.top+b.height/2-(y0+f.offsetHeight/2),sc=Math.max(.12,Math.min(1,b.width/w));
+ to.classList.add('wait');
+ const an=f.animate([{transform:'none',opacity:1},{transform:`translate(${dx*.35}px,${dy*.2-40}px) scale(1.08)`,opacity:1,offset:.3},{transform:`translate(${dx}px,${dy}px) scale(${sc})`,opacity:.9}],{duration:1300,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
+ an.onfinish=()=>{f.remove();to.classList.remove('wait');to.classList.add('landed')}}
+function shot(i){timers.forEach(clearTimeout);timers=[];killFly();
+ const prev=$('#stage .fly')||$('#stage .hero'),from=prev&&prev.getBoundingClientRect(),was=nav.i;
+ const cover=$('#stage .cv[data-n="Lebanon 2020"]'),cr=cover&&cover.getBoundingClientRect();
+ const s=SHOTS[i];$('#stage').innerHTML='<div class="sc s'+i+'">'+s.h()+'</div>';$('#cap').textContent=s.cap;$('#sub').textContent=s.sub;nav.at(i);
+ const forward=i>was;
+ if(forward&&i===1&&cr){const p=$('#stage .pg'),b=p.getBoundingClientRect();p.animate([{transform:`translate(${cr.left+cr.width/2-b.left-b.width/2}px,${cr.top+cr.height/2-b.top-b.height/2}px) scale(${cr.width/b.width})`},{transform:'none'}],{duration:800,easing:'cubic-bezier(.3,.8,.2,1)'})}
+ if(forward&&i===2)fly(from,$('#stage .hero'),'46% not comfortable');
+ if(forward&&i===4)fly(from,$('#stage .hl'),'46% not comfortable');
+ later(()=>nav&&nav.done(),s.d)}
+function end(){if(!nav)return;timers.forEach(clearTimeout);timers=[];killFly();nav.destroy();nav=null;$('#intro').hidden=true;$('#stage').innerHTML=''}
+function start(){end();K.sheet.close();go('map');$('#intro').hidden=false;$('#nav').innerHTML='';nav=StepNav({mount:$('#nav'),count:SHOTS.length,go:shot,finish:end,skip:end,text:i=>SHOTS[i].cap+' '+SHOTS[i].sub,skipButton:true,lastLabel:'Open map'});shot(0)}
+$('#replay').onclick=start;
+if(!/[?&]nointro/.test(location.search))start();
+})();
+</script>
+</body>
+</html>

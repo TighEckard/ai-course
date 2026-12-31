@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Grab Bags · prototype for the LGA · Kalimba</title><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23702a7d'/%3E%3C/svg%3E">
+<style>:root{--ink:#16231d;--mut:#5a6862;--line:#dde5e0;--bg:#f4f7f5;--acc:#5b3fa8;--c1:#5b3fa8;--c2:#4f9bd9;--c3:#e3a83b;--neg:#c0533b}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,select,input{font:inherit}button{cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}.top b{font-size:17px}.sub{display:block;color:var(--mut);font-size:12.5px}.topr{display:flex;gap:8px;align-items:center}
+.badge{background:#fff4d6;color:#7a5600;border:1px solid #f0d58a;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ghost{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;color:var(--ink)}.ghost.sm{padding:5px 9px;font-size:12.5px}
+.tabs{display:flex;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mut);font-weight:600;white-space:nowrap}.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+main{padding:14px;max-width:1320px;margin:0 auto}.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;align-items:start}.main{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:sticky;top:52px;max-height:calc(100vh - 64px);overflow:auto;scroll-margin-top:60px}
+.panel h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 0 6px}.panel h3:first-child{margin-top:0}
+.panel label{display:block;font-size:13.5px;margin:0 0 9px}.panel select{width:100%;margin-top:3px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#fff}.panel input[type=range]{width:100%;accent-color:var(--acc)}
+.chk{display:flex!important;gap:7px;align-items:flex-start}.chk input{margin-top:3px;accent-color:var(--acc)}
+.mx{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}.mx.on{border-color:var(--acc);background:#f4f1fb}.mx .h{display:flex;gap:7px;align-items:flex-start}.mx .h input{margin-top:3px;accent-color:var(--acc)}
+.mx .q{display:flex;align-items:center;gap:6px;margin-top:4px;padding-left:22px;color:var(--mut);font-size:12.5px}.mx .q input{width:90px;padding:4px;border:1px solid var(--line);border-radius:6px}
+.tab{display:none}.tab.on{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}.card h3{margin:0 0 8px;font-size:15.5px}.card h3 small{font-weight:400;color:var(--mut);font-size:12.5px}
+.muted{color:var(--mut)}.sm{font-size:12.5px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kpi .l{font-size:12px;color:var(--mut)}.kpi .v{font-size:24px;font-weight:700;line-height:1.15}.kpi .s{font-size:12px;color:var(--mut)}.kpi.hl{border-color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.plain{background:#f4f1fb;border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0 0}
+.bar{display:grid;grid-template-columns:minmax(120px,34%) 1fr 128px;gap:8px;align-items:center;font-size:13.5px;margin:6px 0}.trk{position:relative;height:18px;background:#eef3f0;border-radius:4px}.trk i{position:absolute;top:0;bottom:0;border-radius:4px}.trk .rg{position:absolute;top:7px;height:4px;background:rgba(0,0,0,.45);border-radius:2px}
+.bar .n{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.trk .z{position:absolute;top:-3px;bottom:-3px;width:1px;background:#8a9a92}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:5px 6px}td{border-bottom:1px solid var(--line);padding:5px 6px;vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto}
+.st{display:inline-block;width:22px;text-align:center;border-radius:5px;font-weight:700;font-size:12px}.st.A{background:#dff3e6;color:#17663a}.st.B{background:#e5eefb;color:#2c5aa0}.st.C{background:#fdebd8;color:#9a4d12}
+.ch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:stretch;margin:6px 0 12px}.ch div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;position:relative;background:#fbfdfc}.ch div b{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.ch div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:#8a9a92;font-weight:700}.chh{font-weight:700;margin:10px 0 2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.req{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-bottom:4px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:14px;height:10px;border-radius:2px;display:inline-block}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px 14px 28px}.phone-only{display:none}.setl{background:var(--acc);color:#fff;text-decoration:none;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-weight:600;text-align:center}
+.mini{display:none}
+/* intro */
+.intro{position:fixed;inset:0;z-index:50;background:#17122a;color:#fff;display:flex;flex-direction:column}.in-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}.brand{font-weight:700}
+.ghost.dk{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.cap{max-width:760px;margin:0 auto 22px;padding:14px 18px;background:rgba(23,18,42,.92);border:1px solid rgba(255,255,255,.14);border-radius:14px;width:calc(100% - 24px)}.cap p{margin:0;font-size:18px;text-align:center}.kick{text-align:center;font-size:12px;color:#c8b8f0;margin-bottom:4px;letter-spacing:.05em;text-transform:uppercase}
+.node{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:8px 12px;text-align:center;font-size:14px;transition:all .8s;min-width:120px;background:#1a2b23;z-index:2}.node b{display:block;font-size:19px;color:#ffd27a}.node.dim{opacity:.25}
+.node.pay{border-color:#ffb08a}.node.nat{border-color:#7fe0a8;background:#1d3a2b}
+svg.flows{position:absolute;inset:0;width:100%;height:100%}svg.flows path{fill:none;stroke-linecap:round;transition:stroke-width .8s,opacity .8s}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.panel{position:static;max-height:none}.grid .main{order:-1}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.ch{grid-template-columns:1fr 1fr}.ch div:not(:last-child)::after{display:none}
+ .phone-only{display:block}.sub{display:none}.top{flex-wrap:wrap}main{padding:10px}.cap p{font-size:16px}.bar{grid-template-columns:104px 1fr 96px;font-size:12.5px}
+ body.on-sum .mini{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#16231d;color:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px;box-shadow:0 4px 18px rgba(0,0,0,.25)}footer{padding-bottom:70px}.node{min-width:0;max-width:44%;font-size:12px;padding:6px 8px}.node b{font-size:15px}}
+@media (max-width:520px){.kpi .v{font-size:20px}.badge{font-size:11px}}
+
+.cards{display:none}.evc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 8px;display:grid;gap:3px}.capn{color:var(--neg);font-size:12px}
+.mini.hide{opacity:0;pointer-events:none}.mini{transition:opacity .2s}
+.oc{display:grid;grid-template-columns:minmax(150px,30%) 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:8px 0;font-size:13.5px}.oc b{font-size:14px}
+@media (max-width:900px){#evtab table{display:none}.cards{display:block}#evtab.tw{overflow:visible}.oc{grid-template-columns:1fr}}
+
+.stage.tiny .node{font-size:11px;padding:3px 8px;min-width:0}.stage.tiny .node b{font-size:13px}
+:root{--acc:#702a7d;--acc-d:#4f1c59;--ink:#201a26;--mut:#5d5566;--line:#e3dee7;--bg:#f7f5f8;--hi:#f2c14e}
+body{font-size:16px}a{color:var(--acc)}
+.top{background:var(--acc-d);color:#fff;border:0;padding:14px 18px}.top h1{font-size:21px;margin:0;line-height:1.2}.sub{display:block;color:#eadcf0;font-size:13px}.top .ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.4);white-space:nowrap}
+.badge{background:var(--hi);color:#3a2a00;border:0}
+.tabs{justify-content:center}.tabs button{min-height:46px}
+.count:not(:empty){display:inline-block;background:var(--acc);color:#fff;border-radius:10px;font-size:11.5px;padding:0 6px;margin-left:2px}
+main{max-width:980px;outline:none}
+.bagbar{max-width:980px;margin:20px auto 0;padding:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bagbar button{position:relative;text-align:left;background:#fff;border:2px solid var(--line);border-radius:6px 6px 16px 16px;padding:14px 16px 12px;color:var(--ink);margin-top:8px}
+.bagbar button::before{content:"";position:absolute;left:50%;top:-10px;width:54px;height:10px;margin-left:-27px;border:3px solid #b9a6bf;border-bottom:0;border-radius:10px 10px 0 0;box-sizing:border-box}
+.bagbar button b{display:block;font-size:16.5px}.bagbar button span{display:block;font-size:12.5px;color:var(--mut)}
+.bagbar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.bagbar button[aria-pressed=true]::before{border-color:var(--acc)}.bagbar button[aria-pressed=true] span{color:#f0e4f4}
+.card{border-radius:8px;padding:16px 18px}.card h2,.sec{font-size:18px;margin:0 0 10px}.sec{margin:20px 0 10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.routes{display:flex;flex-wrap:wrap;gap:8px}.chipb{background:#fff;border:1px solid #bfb2c6;border-radius:6px;padding:9px 13px;min-height:42px;color:var(--ink);text-align:left}.chipb.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.ctx{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.ctx summary{cursor:pointer;font-weight:600;min-height:30px}.ctxsum{font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
+.ctxg{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.ctxg label{flex:1 1 200px;font-size:13px;color:var(--mut)}.ctxg select{display:block;width:100%;margin-top:3px;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.lens{margin:4px 0 0;color:var(--mut)}
+select,input:not([type=checkbox]){font-size:16px;color:var(--ink)}
+.firstl{margin:0;padding-left:20px}.firstl li{margin-bottom:8px}.firstl a{font-weight:600}.firstl span{display:block}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mod{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:4px 4px 10px 10px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+.mod:hover{border-color:var(--acc);box-shadow:0 3px 12px rgba(80,30,90,.12)}.num{flex:0 0 30px;height:30px;border-radius:50%;background:#f1e8f4;color:var(--acc-d);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.mt{display:block;min-width:0}.mod .mt b{display:block;font-size:16px}.ml{display:block;font-size:14px;margin:2px 0}.meta{display:block;font-size:12.5px;color:var(--mut)}.meta em{font-style:normal;color:var(--acc);font-weight:600}
+.crumb{margin:2px 0 8px}.crumb a{display:inline-block;padding:8px 0;font-weight:600}
+.art{max-width:760px;margin:0 auto 14px}.kicker{margin:0;font-size:12.5px;color:var(--mut)}.mtitle{font-size:26px!important;margin:4px 0!important;line-height:1.15}.lede{font-size:18px;margin:4px 0 12px}
+.art h3{margin:18px 0 6px;font-size:16px;border-bottom:2px solid var(--line);padding-bottom:3px}.pts{margin:0 0 8px;padding-left:20px}.pts li{margin-bottom:5px}
+.act{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.act label{display:flex;gap:10px;margin:0;flex:1}.act .ghost{flex-shrink:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);flex-shrink:0;margin-top:2px}
+.plain{margin:10px 0;border-radius:4px}
+.sess{margin:12px 0;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.sess summary{cursor:pointer;font-weight:600}.sess th{white-space:nowrap;color:var(--ink);border-bottom:1px solid var(--line)}
+.btn{background:var(--acc);color:#fff;border:1px solid var(--acc);border-radius:8px;padding:9px 14px;font-weight:600;min-height:42px}
+.linkb{text-decoration:none;display:inline-flex;align-items:center;min-height:42px}.ghost{min-height:38px}
+.intro-p{margin:2px 0 12px;font-size:16px}
+.step{border:0;padding:0;margin:14px 0}.step legend{font-weight:700;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid #bfb2c6;border-radius:8px;padding:11px 13px;margin-bottom:6px;color:var(--ink)}.opt:disabled{cursor:default;color:var(--mut);background:#faf9fb}
+.opt.on{color:var(--ink);font-weight:600;border-width:2px}.opt.v2{border-color:#2e7d4f;background:#eef8f1}.opt.v1{border-color:#b07a10;background:#fdf6e3}.opt.v0{border-color:#b3432f;background:#fdf0ed}
+.fb{margin:0 0 10px;padding:8px 12px;border-left:4px solid}.fb.v2{border-color:#2e7d4f;background:#eef8f1}.fb.v1{border-color:#b07a10;background:#fdf6e3}.fb.v0{border-color:#b3432f;background:#fdf0ed}
+.debrief{border-top:3px solid var(--acc);margin-top:14px}
+.sa{border:0;padding:0;margin:0 0 14px}.sa legend{font-weight:700;margin-bottom:5px}.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lvb{background:#fff;border:1px solid #bfb2c6;border-radius:8px;padding:8px;text-align:left;font-size:13px;color:var(--ink)}.lvb b{display:block;font-size:16px;color:var(--acc)}.lvb.on{background:var(--acc);color:#fff;border-color:var(--acc)}.lvb.on b{color:#fff}
+.bar{grid-template-columns:200px 1fr 100px}.trk{background:#efebf2}.trk i{background:var(--acc)}
+.pl{border-bottom:1px solid var(--line);padding:10px 0}.plc{display:flex!important;gap:10px}.plc span span{display:block}.plf{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding-left:30px}.plf label{font-size:12.5px;color:var(--mut);margin:0}.plf input{display:block;border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0;max-width:100%}
+ul.reqs{list-style:none;padding:0;margin:0}ul.reqs li{display:grid;grid-template-columns:42% 1fr;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.tw table{font-size:13px}.flag{color:#a3301c}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#201a26;color:#fff;padding:10px 16px;border-radius:8px;z-index:60;max-width:90vw}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+/* tailoring card */
+main.wide{max-width:1180px}
+.bagview{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.bagview>*{margin-bottom:0;min-width:0}
+@media (min-width:1000px){.bagview{grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"c f" "l f";align-items:start}.controls{grid-area:c}.first3{grid-area:f;position:sticky;top:58px;max-height:calc(100vh - 70px);overflow:auto}.list{grid-area:l}.bagbar{max-width:1180px}}
+.first3{border:2px solid var(--acc);scroll-margin-top:56px}.chg{margin:0 0 8px;font-size:13px;background:#fdf3d6;border-radius:6px;padding:7px 9px}
+.first3 ol{margin:0;padding-left:20px}.first3 li{margin-bottom:10px}.fh{display:flex;gap:8px;justify-content:space-between;align-items:baseline}.fh a{font-weight:700}.mv{font-size:12px;font-weight:700;color:var(--acc);white-space:nowrap}
+.fa{margin:2px 0;font-size:14.5px}.fn{margin:2px 0;font-size:13px}.why{margin:2px 0 0;font-size:12px;color:var(--mut)}.take{font-size:13px;font-weight:600;border-top:1px solid var(--line);padding-top:8px;margin:4px 0}
+.fit{font-size:14px;margin:12px 0 0}.sht{display:none}
+.mini3{position:fixed;left:8px;right:8px;bottom:8px;z-index:30;text-align:left;background:#241029;color:#fff;border:2px solid var(--hi);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.3}
+.mini3 b{color:var(--hi)}.mini3 ol{margin:2px 0 0;padding-left:18px}.mini3.flash{animation:fl .9s ease}@keyframes fl{0%{background:#8a5a00}100%{background:#241029}}
+@media (max-width:999px){footer{padding-bottom:110px}main{padding-bottom:110px}}
+/* meeting sheet */
+.sheet input,.sheet textarea,.shf input{display:block;width:100%;font:inherit;font-size:16px;resize:vertical;border:1px solid #bfb2c6;border-radius:6px;padding:7px 9px;margin-top:3px;background:#fff;min-width:0}
+.shf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.shf label,.qa{display:block;font-size:13.5px;margin-bottom:8px}.qa{font-weight:600}.sha p{margin:6px 0 4px}
+.vh{position:absolute;left:-9999px}.printonly,.pv{display:none}
+/* opening walk-through */
+.intro{position:fixed;inset:0;z-index:50;pointer-events:auto;background:transparent;display:block;color:#fff}
+.scene{position:absolute;inset:0;background:#241029;display:flex;align-items:center;justify-content:center;padding:16px 16px 230px}
+.scene[hidden]{display:none}
+.cap{position:absolute;left:0;right:0;bottom:10px;margin:0 auto;max-width:760px;width:calc(100% - 20px);background:#241029;border:2px solid var(--hi);border-radius:14px;padding:10px 14px;box-shadow:0 8px 40px rgba(0,0,0,.5);z-index:2}
+.caph{display:flex;justify-content:space-between;align-items:center;gap:8px}.cap p{margin:6px 0 0;font-size:17px;text-align:center}.kick{font-size:12px;color:var(--hi);letter-spacing:.05em;text-transform:uppercase;font-weight:700}
+.ghost.dk{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+body.walking{padding-bottom:70vh}body.walking .mini3,body.walking .toast{display:none}
+.tapr{position:fixed;z-index:60;border:4px solid #e08a00;border-radius:12px;pointer-events:none}.tapr[hidden]{display:none}.tapr.go{animation:tp .55s ease 2}@keyframes tp{0%{transform:scale(1.12);box-shadow:0 0 0 0 rgba(224,138,0,.6)}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(224,138,0,0)}}
+.agenda{background:#fff;color:var(--ink);border-radius:10px;border-top:10px solid var(--hi);padding:20px 24px;max-width:560px;width:100%;box-shadow:0 18px 60px rgba(0,0,0,.5);animation:fin .5s ease}.agenda p{margin:0 0 8px}.ag1{font-size:14px;color:var(--mut);font-weight:700}.ag2{font-size:25px;font-weight:800;line-height:1.2}.ag3{font-size:15px}.who{color:var(--acc);font-weight:800;font-size:17px;border-top:1px solid var(--line);padding-top:8px}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bags{display:flex;gap:18px;justify-content:center}.bg{position:relative;width:190px;height:150px;background:#702a7d;border-radius:14px 14px 34px 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:24px}.bg.g{background:#f2c14e;color:#2b1d00}.bg b{font-size:22px}.handle{position:absolute;top:-24px;left:50%;width:80px;height:24px;margin-left:-40px;border:8px solid #9a55a6;border-bottom:0;border-radius:40px 40px 0 0;box-sizing:border-box}.bg.g .handle{border-color:#c79a30}
+@media (max-height:500px){.cap{padding:6px 10px}.cap p{font-size:13px;margin-top:2px}.snav{margin-top:4px!important}.scene{padding-bottom:150px}.ag2{font-size:17px}.agenda{padding:10px 14px}.agenda p{margin-bottom:2px}.bg{height:80px}}
+@media (prefers-reduced-motion:reduce){.tapr.go,.mini3.flash,.agenda{animation:none}}
+@media print{.sheet input,.sheet textarea,.plf input{display:none!important}.pv{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400;min-height:1.25em;border-bottom:1px solid #888}.shf label,.plf label{min-width:0}.plf label{flex:1 1 40%}.top,.tabs,.bagbar,footer,.noprint,.intro,.toast,.mini3,.tapr{display:none!important}.printonly{display:block}body{background:#fff;font-size:10.5pt}main{padding:0;max-width:none}.card{border:0;padding:0}.plf{padding-left:0}
+ .art h3{margin:8px 0 3px}.mtitle{font-size:18pt!important}.lede{font-size:12pt;margin:2px 0 6px}.pts li{margin-bottom:1px}.act{padding:3px 0}.plain{margin:5px 0}.sess{margin:5px 0;padding:4px 8px}.sheet input,.sheet textarea{border:0;border-bottom:1px solid #888;border-radius:0;padding:2px 0}.sha p{margin:3px 0}.qa,.shf label{margin-bottom:4px}}
+@media (max-width:700px){
+ .routes{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px}.chipb{font-size:13px;padding:7px 9px;line-height:1.2}.chipb .lng{display:none}.chipb .sht{display:inline}
+ .ctxg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ctxg label{grid-column:1/-1}.ctxg select{padding:5px}
+ .controls h2{margin-bottom:6px}.controls h3{margin-top:8px}.shf{grid-template-columns:1fr}.cap p{font-size:15.5px}.scene{padding-bottom:250px}
+ .lng{display:none}.sub{display:block;font-size:12px}.top{padding:10px 12px}.top h1{font-size:18px}.topr{width:100%;justify-content:space-between}.badge{font-size:11.5px}
+ .tabs{padding:0;justify-content:space-between;overflow:visible}.tabs button{flex:1 1 auto;padding:10px 3px;font-size:13px}
+ .bagbar{gap:8px;padding:0 10px}.bagbar button{padding:10px}.bagbar button b{font-size:14.5px;line-height:1.2}.bagbar button span{font-size:11.5px;line-height:1.3;margin-top:3px}
+ .mods{grid-template-columns:1fr}.card{padding:14px}.mtitle{font-size:22px!important}
+ .act{flex-direction:column;gap:6px}.act .ghost{margin-left:30px}
+ .lv{grid-template-columns:1fr}.lvb{display:flex;gap:10px;align-items:center;min-height:44px}.lvb b{display:inline}
+ .bar{grid-template-columns:1fr 80px;gap:2px 8px}.bar span:first-child{grid-column:1/-1}
+ ul.reqs li{grid-template-columns:1fr;gap:2px}.arch th:nth-child(3),.arch td:nth-child(3),.arch th:nth-child(4),.arch td:nth-child(4){display:none}
+ .bg{width:140px;height:120px}.bg b{font-size:18px}.cap{margin-bottom:10px}.cap p{font-size:16px}
+}
+</style></head><body>
+<div id="intro" class="intro" role="dialog" aria-label="Guided introduction">
+ <div id="scene" class="scene" hidden></div>
+ <div class="cap"><div class="caph"><span class="kick" id="kick"></span><button id="skip" class="ghost dk sm">Skip intro</button></div><p id="captxt" aria-live="polite"></p><div id="navmount"></div></div>
+</div>
+<div id="tap" class="tapr" hidden aria-hidden="true"></div>
+<header class="top"><div><h1>Digital Grab Bags</h1><span class="sub">Prototype by Kalimba for the Local Government Association<span class="lng">. A first stop on digital leadership and governance for councils in England</span>.</span></div>
+ <div class="topr"><span class="badge">Draft content, not an LGA page</span><button id="replay" class="ghost sm">Replay intro</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Sections">
+ <button data-t="bag" aria-label="Grab bag">Grab bag</button><button data-t="practise">Practise</button><button data-t="check">Self-check</button><button data-t="plan">My plan <span id="plancount" class="count"></span></button><button data-t="lga">For the LGA</button>
+</nav>
+<div class="bagbar" id="bagbar"><button data-b="L"><b>Digital Leadership Grab Bag</b><span>Senior officers: chief executives, directors, heads of service</span></button><button data-b="G"><b>Digital Governance Grab Bag</b><span>Councillors and elected members</span></button></div>
+<main id="main" tabindex="-1"></main>
+<button id="mini" class="mini3" hidden></button>
+<div id="toast" class="toast" role="status" hidden></div>
+<footer>Prototype by Kalimba. Scenarios are fictional. Draft guidance for review by the LGA; not legal advice. Your ticks and plan stay in this browser and are not sent anywhere.</footer>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Back to previous step">\u2039 Back</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Next step">Next \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Play the steps by themselves, at a slow reading pace">Auto-play</button>'+(o.skipButton?'<button type="button" class="sn-sk">Skip</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Start')+' \u203a':'Next \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Auto-play on':'Auto-play'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script>
+<script>(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Draft content for the prototype. Structure per module: id, title, one line, key points, actions [now, this quarter, this year],
+// questions to ask, sources, what "starting out" and "established" councils do first.
+const TYPES={district:'District council',county:'County council',unitary:'Unitary council',met:'Metropolitan borough',london:'London borough',sa:'Strategic or combined authority'};
+const MAT={start:'Starting out',dev:'Developing',est:'Established'};
+const MODEL={cab:'Leader and cabinet',com:'Committee system',mayor:'Directly elected mayor'};
+const WHERE={cab:'Ask the portfolio holder in cabinet, or raise it at overview and scrutiny before the decision is taken (call-in applies afterwards).',com:'Put it to the service committee that owns the decision, or ask the chair to add it to the work programme.',mayor:'Ask the mayor or lead member for the portfolio, and use overview and scrutiny before the decision is taken.'};
+// lens per council type: modules that move up, and one plain note
+const LENS={
+ district:{up:['l7','l6','g6'],note:'Lean teams and shared services are common. Name who owns each system when it is run jointly.'},
+ county:{up:['l2','g3','l9'],note:'Adult and children\'s social care bring the most sensitive data. Check the Caldicott Guardian is part of digital decisions.'},
+ unitary:{up:['l1','l8','g7'],note:'One organisation spans place and people services, so one digital plan should cover both.'},
+ met:{up:['l1','l9','g6'],note:'Work with the combined authority early on shared data, skills and connectivity.'},
+ london:{up:['l7','l5','g4'],note:'Borough collaboration, including through the London Office of Technology and Innovation, can spread cost and learning.'},
+ sa:{up:['l8','l2','g8'],note:'You depend on data held by constituent councils. Agree sharing terms and a common standard before the first joint programme.'}
+};
+const MATUP={start:['l1','l2','l6','g1','g3','g5'],dev:['l3','l4','l7','g2','g7'],est:['l5','l8','g4','g8']};
+const M=(id,bag,title,line,points,acts,qs,src,st,es)=>({id,bag,title,line,points,acts,qs,src,st,es});
+const SRC={
+ ukgdpr:['ICO: guide to UK GDPR','https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/'],
+ dpia:['ICO: data protection impact assessments','https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/'],
+ cyber:['LGA: cyber incident grab bag','https://www.local.gov.uk/our-support/cyber-digital-and-technology/cyber-incident-grab-bag-local-authorities'],
+ cybm:['LGA: cyber grab bag, working with elected members','https://www.local.gov.uk/our-support/cyber-digital-and-technology/cyber-incident-grab-bag-local-authorities/elected-members'],
+ ncsc:['National Cyber Security Centre guidance','https://www.ncsc.gov.uk/'],
+ case:['LGA: making the case for digital','https://www.local.gov.uk/publications/making-case-digital-guide-local-authorities'],
+ tcop:['GOV.UK Technology Code of Practice','https://www.gov.uk/guidance/the-technology-code-of-practice'],
+ lgr:['LGA: local government reorganisation','https://www.local.gov.uk/topics/devolution/devolution-hub/local-government-reorganisation-lgr'],
+ std:['GOV.UK Service Standard','https://www.gov.uk/service-manual/service-standard'],
+ atrs:['Algorithmic Transparency Recording Standard','https://www.gov.uk/government/collections/algorithmic-transparency-recording-standard-hub'],
+ acc:['Accessibility requirements for public sector websites and apps','https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps'],
+ dec:['Local Digital Declaration','https://localdigital.gov.uk/what-is-the-declaration/']
+};
+const MODS=[
+M('l1','L','Set the digital direction','Tie digital work to the council plan, with a named senior owner.',
+ ['A digital strategy that stands apart from the council plan is easy to cut. Start from the outcomes residents should see.','One corporate director should answer for digital and data at the top table.','A short list of funded priorities beats a long list of projects.'],
+ ['Name the senior owner for digital and data and tell the management team.','Map the current digital projects to council plan outcomes and stop or pause those with no link.','Report progress to members twice a year in outcomes, not project milestones.'],
+ ['Which council plan outcome does each major digital project serve?','What have we decided not to do this year?','Who can stop a project that is not working?'],
+ [SRC.dec,SRC.case],'Pick three services where residents struggle most and begin there.','Publish outcome measures and review the portfolio each quarter.'),
+M('l2','L','Own your data','Every important data set has an owner, a lawful basis and a record.',
+ ['Public authorities must appoint a Data Protection Officer. A Senior Information Risk Owner (SIRO) should hold information risk.','A record of processing activities shows what you hold, why and who sees it.','Sharing data between services or partners needs an agreement that says who decides what.'],
+ ['Confirm who is SIRO, who is DPO and, for social care, who is Caldicott Guardian.','Check the record of processing is current for your directorate and name an owner for each data set.','Put data quality measures on the performance report for the services that depend on them.'],
+ ['Could we say today what personal data this service holds and why?','Which decisions are we making on data nobody has checked?','When did the SIRO last report to the management team?'],
+ [SRC.ukgdpr,SRC.dpia],'Start with one high-use data set, such as residents\' addresses, and fix ownership there.','Set shared identifiers and standards so services can join data lawfully.'),
+M('l3','L','Fund digital properly','Budget for running and replacing systems, not only for buying them.',
+ ['A business case should show the whole-life cost, including exit.','Old systems carry cost and risk that rarely appear on one budget line.','Fund discovery first, then release money in stages as evidence comes in.'],
+ ['Ask for the whole-life cost on the next digital business case.','Build a register of ageing and unsupported systems with an owner and a date for each.','Move to staged funding with clear points to stop or continue.'],
+ ['What does this cost to run in year three and to leave in year six?','Which system would hurt most if it failed tomorrow?','What evidence releases the next stage of money?'],
+ [SRC.case],'List the ten systems the council could not run without.','Manage the technology estate as a portfolio with a multi-year replacement plan.'),
+M('l4','L','Build skills and teams','Service, data and digital people working as one team on a real problem.',
+ ['Training alone rarely changes practice. Give people a live problem and time to work on it.','Include frontline staff and residents in design from the first week.','Leaders set the tone by asking about users and evidence, not only dates.'],
+ ['Attend a user research session or watch residents try a live online service.','Form one multidisciplinary team around a priority service with protected time.','Add digital and data expectations to leadership roles and appraisals.'],
+ ['Who on this team has spoken to a resident about the problem?','What would help heads of service make better digital decisions?','Which skills do we build here and which do we buy?'],
+ [SRC.std],'Run short sessions for the management team on user-centred design and data.','Create career paths that keep digital and data specialists in the council.'),
+M('l5','L','Decide well on AI and automation','Start from the problem, keep a person accountable and be open about use.',
+ ['Name the officer accountable for each tool that affects residents.','A data protection impact assessment is required where processing is likely to be high risk, which many AI uses are.','Publishing a plain record of the tool builds trust. The Algorithmic Transparency Recording Standard gives a format.'],
+ ['List the AI and automated tools already in use, including features inside bought software.','Adopt a short approval route: problem, data, DPIA, equality impact, human review, exit.','Publish records for tools that affect residents and review each one yearly.'],
+ ['What happens to a resident when the tool is wrong?','Can staff override it, and do they?','How will we know if it treats groups differently?'],
+ [SRC.atrs,SRC.dpia],'Agree rules for staff use of general AI tools before buying anything.','Monitor outcomes by group and retire tools that do not earn their place.'),
+M('l6','L','Stay resilient to cyber attack','Plan for the day systems are gone, and practise it with services.',
+ ['Cyber risk is a corporate risk. It stops care, payments and elections work, not only IT.','Each critical service needs a way to work without its main system.','The LGA Cyber Incident Grab Bag covers response in detail. Use it alongside this module.'],
+ ['Check the incident plan has an offline copy and out-of-hours contacts.','Run a tabletop exercise with directors and report the gaps.','Test restoring at least one critical system from backup.'],
+ ['Which services must be back within 24 hours?','When did we last restore from backup for real?','Who speaks to residents if our own channels are down?'],
+ [SRC.cyber,SRC.ncsc],'Turn on multi-factor sign-in for all staff and members.','Assess against the Cyber Assessment Framework and track actions.'),
+M('l7','L','Manage suppliers and contracts','Keep the council able to move its data and change its mind.',
+ ['Renewals are decisions. Start the review well before the notice date.','Contracts should give the council its data back in a usable form, at a known cost.','Open standards and documented interfaces reduce lock-in.'],
+ ['Find the next three system renewal notice dates.','Add data export, interface access and exit terms to new contracts.','Review major suppliers yearly on performance, roadmap and exit.'],
+ ['Could we leave this supplier, and how long would it take?','Who owns the configuration and the data model?','Are we renewing because it works or because time ran out?'],
+ [SRC.tcop],'Build a contract register with notice dates.','Buy together with neighbouring councils where needs match.'),
+M('l8','L','Lead through reorganisation and devolution','Protect services on day one, then redesign.',
+ ['New organisations inherit several versions of the same system and data.','Day one needs payments, safeguarding records and contact routes to work.','Decisions taken now on contracts can bind a successor body. Where plans are paused or under review, the inventory is still worth doing.'],
+ ['Start an inventory of systems, contracts and data across the area.','Agree which systems are safe and legal for day one and which can wait.','Set the target design for the new authority with members and staff.'],
+ ['What must work on the first morning?','Which contracts end or auto-renew around vesting day?','Who decides when two councils do things differently?'],
+ [SRC.lgr,SRC.ukgdpr],'Treat the inventory as the first joint project.','Use the change to remove duplicate systems rather than join them.'),
+M('l9','L','Include every resident','Digital services that everyone can use, with another route for those who cannot.',
+ ['Public sector websites and apps must meet accessibility regulations, with WCAG 2.2 AA as the current test.','Keep a phone or face-to-face route and measure how it performs.','Test with disabled residents and people with low digital confidence.'],
+ ['Check the accessibility statement for your busiest online service.','Test one priority journey with residents who find it hard, and fix what stops them.','Report take-up by ward and group alongside savings.'],
+ ['Who cannot use this, and what do they do instead?','Did we test with disabled people?','Are savings claimed from people we have pushed away?'],
+ [SRC.acc,SRC.std],'Map assisted digital support in libraries, hubs and voluntary groups.','Design inclusion into every service change from discovery.'),
+M('g1','G','Know your role','Members set direction and hold to account. Officers run delivery.',
+ ['You do not need to be technical. Good questions about residents, risk and money are your tools.','Know which decisions on digital and data are reserved to members.','Your own use of council devices and accounts is part of the council\'s security.'],
+ ['Find out who the lead member and lead officer for digital and data are.','Ask for a one-page briefing on the biggest digital risks and programmes.','Put digital and data on your scrutiny or committee work programme.'],
+ ['Who answers to members for digital and data?','What are the three biggest risks?','Which decisions come to us, and when?'],
+ [SRC.dec],'Ask for a plain-English session for all members.','Review digital outcomes alongside finance and performance.'),
+M('g2','G','Question a digital programme','Test the problem, the users, the money and the way out.',
+ ['A good report states the problem in residents\' terms before naming a product.','Staged funding gives members real points to decide.','Delay is often visible early. Ask what has been learned, not only what has been spent.'],
+ ['Take the five questions below to the next report on a digital programme.','Ask for progress in outcomes and risks at set points.','Ask for a short review after go-live, published to members.'],
+ ['What problem does this solve for residents?','Who tested it, and what did they say?','What does it cost over its whole life?','What would make officers stop?','How do we get our data back if we leave?'],
+ [SRC.case,SRC.std],'Ask for one programme summary on one page.','Scrutinise benefits a year after launch.'),
+M('g3','G','Protect data, including your casework','You are usually the controller for your own ward casework.',
+ ['Residents\' casework is your responsibility as well as the council\'s. Keep it on council accounts and devices.','Share only what officers need, and say so to the resident.','Report a lost device or misdirected email at once. Some breaches must reach the ICO within 72 hours.'],
+ ['Move casework off personal email and messaging.','Agree how long you keep casework and clear out what you no longer need.','Take data protection refresher training every year and after each election.'],
+ ['Where is my casework stored today?','Who do I call if I send something to the wrong person?','What do I hand over or delete if I leave office?'],
+ [SRC.ukgdpr],'Ask the DPO for a casework checklist.','Help new members set up good habits at induction.'),
+M('g4','G','Ask about AI before it is used','Who is accountable, who checks it and what happens when it is wrong.',
+ ['AI can sit inside software the council already buys.','Decisions that affect residents need a person who can change the outcome.','Ask for the data protection and equality impact assessments, not a summary of them.'],
+ ['Ask for the list of AI and automated tools in use.','Ask that new tools affecting residents come with a DPIA and an equality impact assessment.','Ask for a yearly report on what each tool did, including errors and complaints.'],
+ ['Is there a data protection impact assessment?','Who is the accountable officer?','Can a resident ask for a person to look again?','How will we check it treats people fairly?'],
+ [SRC.atrs,SRC.dpia],'Ask officers to explain one tool already in use.','Publish transparency records and invite challenge.'),
+M('g5','G','Act well in a cyber incident','Use the agreed channel, do not speculate, help residents.',
+ ['Early facts are often wrong. Use the council\'s holding statement.','Members are trusted locally. Pass on what residents need: who to call and how to get help.','Know how you will be briefed if email and phones are down.'],
+ ['Save the incident contact and the backup briefing route offline.','Ask when members last took part in an exercise.','Read the elected members section of the LGA cyber grab bag.'],
+ ['How will members hear from us on day one?','Which residents are most exposed if payments or care records stop?','What may I say, and to whom?'],
+ [SRC.cybm,SRC.cyber],'Use a password manager and multi-factor sign-in.','Join the annual exercise and review what changed.'),
+M('g6','G','Keep residents included','Your ward knows who is left out.',
+ ['Online-only changes can shut out the people with the most need.','Libraries and community groups are part of the digital offer.','Casework patterns are evidence. Share them.'],
+ ['Note where residents struggle with a council online service and tell the service.','Ask for take-up and complaints by ward before a channel is closed.','Ask how assisted digital support is funded.'],
+ ['What is the offline route?','Who was involved in testing?','What did the equality impact assessment find?'],
+ [SRC.acc],'Visit a library or hub and watch a resident use a form.','Make inclusion a standing test in scrutiny of service changes.'),
+M('g7','G','Check a major technology spend','Decide on evidence at set stages, not once at the start.',
+ ['The first estimate is the least reliable one.','Renewal can lock the council in for years.','An exit plan is part of value for money.'],
+ ['Ask to see notice dates for the largest system contracts.','Ask for stage gates in the report, with what evidence unlocks each.','Ask audit committee to review a large programme\'s risk and benefits.'],
+ ['What happens if it costs half as much again?','What are the options, including doing less?','Who has done this before, and what went wrong?'],
+ [SRC.tcop,SRC.case],'Ask officers to walk members through one business case.','Track benefits against the original case.'),
+M('g8','G','Govern through reorganisation','Ask what must work on day one and what is being locked in.',
+ ['Shadow and predecessor councils both make decisions that shape the new one.','Data moves to the successor. It needs clear legal responsibility.','New wards and new members need quick access to support.'],
+ ['Ask for the day-one list for systems and data.','Ask which contracts being signed now will pass to the new council.','Ask how member casework and records will transfer.'],
+ ['What could fail for residents on day one?','Who is accountable for the data during transfer?','What are we committing the new council to?'],
+ [SRC.lgr,SRC.ukgdpr],'Ask for a briefing on the digital workstream.','Scrutinise readiness at set points before vesting day.')
+];
+const SCEN=[
+{id:'s1',bag:'L',t:'The renewal that expires on Friday',intro:'Your housing system contract renews automatically in five days for five more years. Staff dislike it. No options work has been done.',steps:[
+ {q:'What do you do first?',o:[['Read the notice and extension terms, and ask legal for the shortest lawful option.',2,'A short, lawful extension buys time to make a real choice.'],['Let it renew this once, and start an options review straight afterwards.',0,'The review can change little for five years. The next head of service inherits the contract.'],['Serve notice today so the supplier has to come back with better terms.',0,'Without a fallback, services could be left with no system.']]},
+ {q:'You secure a 12-month extension. What now?',o:[['Ask the supplier for a roadmap and a list of fixes for the staff complaints.',1,'Useful, but it is the supplier\'s view of your problem.'],['Draft a specification from today\'s features plus the improvements staff want.',0,'You are likely to buy the same problems again.'],['Spend the first weeks with tenants and housing officers before comparing products.',2,'You learn what the service needs before you compare systems.']]},
+ {q:'What must the next contract secure?',o:[['A longer term in return for a lower annual charge and a named account lead.',0,'A discount is small next to the cost of being unable to leave.'],['Data export in a usable format, documented interfaces and priced exit help.',2,'You keep the ability to leave, at a cost you already know.'],['Strong service levels with credits for downtime and slow fixes.',1,'Worth having, but it does not help you get your data out.']]}],mods:['l7','l3']},
+{id:'s2',bag:'L',t:'A laptop, a shared drive and a journalist',intro:'A staff laptop with a synced copy of a social care spreadsheet was taken from a car. A journalist has emailed. It is 6pm.',steps:[
+ {q:'First move?',o:[['Agree a short holding reply with communications so the journalist is not left waiting.',1,'Needed soon, but you do not yet know what happened.'],['Ask IT to confirm in the morning whether the disk was encrypted, then decide.',0,'The 72-hour period for a notifiable breach runs from when the council becomes aware.'],['Get the DPO and IT on the phone, lock the account and device, and start a log.',2,'Contain first and record times. Then speak with facts.']]},
+ {q:'IT says the disk was encrypted and the session is revoked. Then?',o:[['Record your reasoning on the risk to people, and decide on notification with DPO and SIRO.',2,'The record shows why you did or did not notify.'],['Close the incident, as encrypted data cannot be read and no notification follows.',0,'Encryption lowers the risk, but the assessment still has to be made and recorded.'],['Write to everyone on the spreadsheet tonight so they hear it from the council first.',1,'Telling people is required where their risk is high. Decide that on the facts.']]},
+ {q:'What changes afterwards?',o:[['Send all staff a reminder about leaving equipment in vehicles.',1,'Helpful, but the spreadsheet will still be copied tomorrow.'],['Remove the need for local copies by fixing access to the case system.',2,'You fix the cause, and check where else files are copied.'],['Add an annual e-learning module on information security for the service.',1,'Training helps, but it leaves the reason for the copy in place.']]}],mods:['l2','l6']},
+{id:'s3',bag:'G',t:'An AI tool on Tuesday\'s agenda',intro:'A report asks to approve a tool that ranks adult social care contacts by urgency. It promises shorter waits. The meeting is on Tuesday.',steps:[
+ {q:'What do you ask for first?',o:[['A demonstration from the supplier, using examples like our own contacts.',1,'Worth seeing, but it shows the tool at its best.'],['The expected saving and the reduction in waiting time, with the evidence.',1,'Ask it, once you know the effect on residents.'],['The data protection and equality assessments, and the accountable officer.',2,'These show what could go wrong and who answers for it.']]},
+ {q:'Officers say the assessments will follow after approval. You propose:',o:[['Approve now because waits are long, with a progress report in three months.',0,'A DPIA must come before high-risk processing starts, and it may change the design.'],['Approve preparation only, with use waiting until the assessments come back.',2,'Work continues and the decision stays with the evidence.'],['Defer the whole item until every assessment and test has been completed.',1,'Safe, but it stops work that could go on while residents wait.']]},
+ {q:'Which condition matters most before it is used?',o:[['A person reviews every ranking, can change it, and results come back in six months.',2,'Accountability now and evidence later.'],['The supplier certifies that the model has been tested for bias.',0,'A certificate does not show how it behaves with your residents.'],['Staff are trained on the tool and a user guide is issued before launch.',1,'Necessary, but it does not say who can overrule the tool.']]}],mods:['g4','g2']},
+{id:'s4',bag:'G',t:'A resident\'s casework in your personal inbox',intro:'For ward councillors. A resident emails your personal address with details of their child\'s health and a school transport complaint.',steps:[
+ {q:'What do you do?',o:[['Reply from your personal address to reassure them, then pick it up properly later.',0,'The details now sit further outside council protection.'],['Forward it to your council address and keep the original as a record.',1,'Better, but a copy of the health details stays in your personal account.'],['Move it to your council account, reply from there and delete the personal copy.',2,'Casework belongs on council systems.']]},
+ {q:'You need officers to act. What do you send?',o:[['Only what transport officers need, having told the resident you will share it.',2,'Minimum necessary, and no surprise for the family.'],['The full email, to the director, so that nothing is lost in a summary.',0,'More people see more than they need.'],['A summary without the child\'s name, to the whole transport team inbox.',1,'Less detail, but still more readers than necessary.']]},
+ {q:'Later you find you copied in the wrong officer. You:',o:[['Ask them to delete it and leave it there, as they are bound by the staff code.',1,'Deleting helps, but the data protection team needs to know.'],['Ask them to delete it and tell the data protection team the same day.',2,'Early reporting lets the DPO judge the risk in time.'],['Note it in your own casework file in case the family raises it.',0,'A private note does not let anyone act on the risk.']]}],mods:['g3','g1']}
+];
+const AREAS={L:[['Direction and ownership','l1'],['Data ownership','l2'],['Funding','l3'],['Suppliers and exit','l7'],['Skills and teams','l4'],['AI and automation','l5'],['Cyber resilience','l6'],['Including every resident','l9']],
+ G:[['Member role and oversight','g1'],['Questioning programmes','g2'],['My casework data','g3'],['AI questions','g4'],['Cyber readiness','g5'],['Resident inclusion','g6']]};
+const LEVELS=['Not yet: we have not started','Some: it happens in places','Mostly: agreed and in use','Embedded: reviewed and improved'];
+// Council type x subject. Each module belongs to one subject, so the local note changes with both.
+const THEME={l1:'lead',l2:'data',l3:'money',l4:'lead',l5:'ai',l6:'cyber',l7:'buy',l8:'change',l9:'incl',g1:'lead',g2:'prog',g3:'data',g4:'ai',g5:'cyber',g6:'incl',g7:'money',g8:'change'};
+const LOCAL={
+ district:{prog:'A small officer team may be running several programmes. Ask who has time to lead this one.',buy:'Look for a shared framework or a neighbour\'s contract before running your own.',lead:'With a small management team, give one director both digital and data, and name a deputy.',data:'Revenues, housing and electoral data are your high-risk sets. Where systems are shared, agree who is controller.',money:'Check whether a neighbouring district holds the contract or shares it, and whose notice date applies.',ai:'Most AI will arrive inside revenues, housing and contact centre products. Ask suppliers what is switched on.',cyber:'Elections, benefits and waste rounds must keep running. Check the plan with any shared IT partner.',incl:'Rural access and benefit claimants are the usual gaps. Test with both.',change:'County and district hold different records on the same people. Start the inventory with revenues and housing.'},
+ county:{prog:'Ask how the programme changes things for social workers, carers and highways users, not only the back office.',buy:'Care and highways contracts run long. Start reviews at least two years before notice falls due.',lead:'Adult and children\'s services spend most of the budget. Put their directors inside digital governance.',data:'Social care records are the critical set. Bring in the Caldicott Guardian and test NHS data sharing terms.',money:'Care case management and highways systems are long contracts. Start reviews at least two years out.',ai:'Any tool that ranks or triages care contacts needs a named professional who can overrule it.',cyber:'Care packages and provider payments come first. Test how social workers would work offline.',incl:'Many care users and carers cannot self-serve. Keep a staffed route and measure it.',change:'Safeguarding records must stay whole and accessible through any transfer.'},
+ unitary:{prog:'Ask which directorates benefit and which pay. One programme often spans both.',buy:'With the widest estate, keep a rolling three-year calendar of notice dates.',lead:'Run one portfolio across place and people services, so two directorates do not buy the same thing.',data:'Join up only where you have a lawful basis. Name owners across services before linking records.',money:'With the widest estate, a rolling three-year renewal calendar pays for itself.',ai:'Keep one approval route for every directorate, social care included.',cyber:'Rank all services together. Care, payments and elections compete for the same recovery team.',incl:'Check the same household is not asked to prove the same thing to several services.',change:'Where you absorbed predecessor systems, finish removing the duplicates.'},
+ met:{prog:'Ask what the combined authority or neighbours are already doing on the same problem.',buy:'Check city region frameworks and joint buying before renewing alone.',lead:'Agree what you lead yourselves and what runs through the combined authority.',data:'Transport, skills and health partners will ask for data. Use one sharing template.',money:'Look for joint buying across the city region before renewing alone.',ai:'Share assessments with neighbouring boroughs so each tool is examined properly once.',cyber:'Large-scale services mean long recovery. Agree mutual aid with neighbours in advance.',incl:'Ward-level digital exclusion varies sharply. Publish take-up by ward.',change:'Devolution moves functions and data to the combined authority. Record which and when.'},
+ london:{prog:'Ask whether another borough has run this already, and what they learned.',buy:'Shared borough contracts need a clear exit for each partner.',lead:'Use shared London work before starting your own, and say which you have chosen.',data:'Residents move between boroughs often. Data quality checks matter more for you.',money:'Shared borough arrangements need a clear exit for each partner.',ai:'Borough collaboration, including through LOTI, can spread the cost of testing tools.',cyber:'Shared services mean shared incidents. Know who leads when a partner is hit.',incl:'Plan for many first languages and for residents in temporary accommodation.',change:'Pan-London services change who holds data. Keep sharing agreements current.'},
+ sa:{prog:'Ask which constituent councils must change how they work, and whether they have agreed.',buy:'State who holds a jointly used contract and what happens if a member authority leaves.',lead:'Your programmes depend on constituent councils. Put their digital leads into your governance.',data:'You use data others hold. Agree purpose, controller and standards before each programme.',money:'State who owns a jointly funded system and what happens if a member authority leaves.',ai:'Say which authority is accountable when a tool draws on several councils\' data.',cyber:'A compromise at one partner can reach the others. Agree how you warn each other.',incl:'Area-wide services must not assume every constituent council offers the same help.',change:'New functions bring records with them. Agree the transfer and the legal basis first.'}
+};
+const MODEL_SA={board:'Combined authority board',mayor:'Mayor and combined authority'};
+const WHERE_SA={board:'Raise it with the lead member for the portfolio at the combined authority board, or through its overview and scrutiny committee. Members of constituent councils can go through their authority\'s board or scrutiny representative.',mayor:'Put it to the mayor or the board lead for the portfolio, and use the combined authority\'s overview and scrutiny committee to examine the decision. Constituent council members can go through their scrutiny representative.'};
+const SHORT={cab:'Portfolio holder, or overview and scrutiny',com:'The service committee that owns it',mayor:'The mayor or lead member, then scrutiny',board:'The board lead, or the authority\'s scrutiny committee',samayor:'The mayor or board lead, then scrutiny'};
+// wording for strategic authorities, where there are no wards or ward casework
+const SA_OVERRIDE={
+ g1:{points:['You do not need to be technical. Good questions about residents, risk and money are your tools.','Know which decisions on digital and data are reserved to members.','Your own use of the authority\'s devices and accounts is part of its security.']},
+ g5:{points:['Early facts are often wrong. Use the authority\'s holding statement.','Members are trusted locally. Pass on what residents need: who to call and how to get help.','Know how you will be briefed if email and phones are down.']},
+ g3:{title:'Protect the data members handle',line:'Know whose data you hold in your combined authority role.',points:['Much of what you see comes from constituent councils and partners, shared for a stated purpose.','Use the authority\'s accounts and devices for its business, not your council or personal ones by habit.','Report a lost device or misdirected email at once. Some breaches must reach the ICO within 72 hours.'],acts:['Check which account and device you use for combined authority papers.','Ask who is controller for the data in your portfolio and where it came from.','Take data protection refresher training every year and when your role changes.'],qs:['Which authority is controller for this data?','Who do I call if I send something to the wrong person?','What do I hand back when I leave this role?'],st:'Ask the data protection officer for a one-page note on member handling of data.',es:'Review data sharing terms with constituent councils each year.'},
+ l9:{acts:['Check the accessibility statement for your busiest online service.','Test one priority journey with residents who find it hard, and fix what stops them.','Report take-up by council area and group alongside savings.']},
+ g6:{line:'Area-wide services can leave some places and people behind.',points:['Digital take-up differs between constituent councils.','Local libraries and community groups are part of the offer you rely on.','Complaints and take-up by area are evidence. Ask for them.'],acts:['Ask how residents without internet access use the authority\'s services.','Ask for take-up and complaints by council area before a channel is closed.','Ask how assisted digital support is funded across the area.']},
+ g8:{title:'Govern through change',line:'Ask what must keep working and what is being locked in.',points:['Changes to councils in your area can change who sits on the board and who holds data.','Data moves to a successor. It needs clear legal responsibility.','Programmes running through a transition need a named owner.'],acts:['Ask which systems and data the authority needs on the day a function or council changes.','Ask which contracts signed now will pass to a successor body.','Ask how records and data sharing agreements will transfer.'],qs:['What could fail for residents on the day of the change?','Who is accountable for the data during transfer?','What are we committing a successor to?'],st:'Ask for a briefing on the digital workstream.',es:'Check readiness at set points before each change takes effect.'}
+};
+// per-module session: [open (10 min), work (25 min), agree (10 min)]
+const SESS={
+ l1:['Each director names the council plan outcome their biggest digital project serves.','Sort every current project onto the plan outcomes on a wall. Discuss the ones with no home.','Name one project to stop or pause and who tells the team.'],
+ l2:['Name one data set your service could not work without, and who owns it.','Trace that data from the resident to the report it appears in, marking who can change it.','Fill the ownership gaps and set a date to check the processing record.'],
+ l3:['Recall a system that cost more to run or leave than to buy.','Rework one live business case with a year-three running cost and a year-six exit cost.','List the evidence that will release the next stage of money.'],
+ l4:['Say when you last watched a resident use one of your services.','Map who would need to be in one team to fix a priority service, and what stops them joining.','Choose the service, the people and the protected days.'],
+ l5:['List AI and automated tools you know are in use, including inside bought software.','Take one tool through the route: problem, data, DPIA, equality impact, human review, exit.','Name the accountable officer for each tool discussed.'],
+ l6:['Each service says what it would do on Monday if its main system were gone.','Run a 25-minute tabletop: payments stop and email is down. Record decisions and who made them.','Pick the two weakest points and give each an owner.'],
+ l7:['Put the next three renewal dates on the table. Note who knew them.','For one contract, write the exit plan on one page: data, format, time and cost.','Set a review start date for each of the three renewals.'],
+ l8:['Each person names one thing that must work on day one.','Compare how two services or councils do the same task and choose what survives.','Agree the inventory owner and the first ten systems to record.'],
+ l9:['Try your busiest online form on a phone with one hand, or with a screen reader.','Follow a resident who cannot use it: where do they go, and how long does it take?','Choose one barrier to remove this quarter.'],
+ g1:['Each member says which digital decision they think comes to them.','Sort real decisions into three piles: members decide, members scrutinise, officers run.','Agree what briefing members want, and how often.'],
+ g2:['Read one page of a real or sample programme report and note what is missing.','In pairs, put the five questions to someone playing the responsible officer.','Choose two questions to use at the next meeting.'],
+ g3:['Each member checks, privately, where casework sits today: accounts, phone, paper.','Work through three mistakes: wrong recipient, lost phone, a request to see the data.','Each member picks one habit to change this week.'],
+ g4:['Name a decision about a resident you would not leave to software alone.','Question a sample AI proposal using the four questions, then judge the answers.','Agree what every AI report to members must contain.'],
+ g5:['Say how you would hear about an incident if email and phones were down.','Play a ward surgery two days into an incident: residents ask what is happening.','Confirm the briefing route and who members may speak to.'],
+ g6:['Describe a resident you know who could not use an online service.','Take one channel change and list who loses out and what they would do.','Choose the evidence members will ask for before approving it.'],
+ g7:['Guess, then check, what a recent technology project cost against its first estimate.','Put stage gates into a sample report: what evidence unlocks each payment?','Agree which spend gets an audit committee review.'],
+ g8:['Name what residents would notice first if a transfer went wrong.','Review a sample day-one list and challenge what is missing.','Set the dates members will check readiness.']
+};
+const SESS_SA={
+ g3:['Each member checks, privately, which accounts and devices they use for authority papers today.','Work through three mistakes: wrong recipient, lost phone, a request to see the data.','Each member picks one habit to change this week.'],
+ g5:['Say how you would hear about an incident if email and phones were down.','Play a board meeting two days into an incident: constituent councils ask what is happening and what is shared.','Confirm the briefing route and who members may speak to.']
+};
+const AREA_SA={g3:'Data I handle'};
+
+const BASE=id=>MODS.find(m=>m.id===id);
+const byId=id=>{const m=BASE(id);return m&&S.type==='sa'&&SA_OVERRIDE[id]?Object.assign({},m,SA_OVERRIDE[id]):m};
+const lc=t=>t.startsWith('London')?t:t.toLowerCase();
+const areaName=a=>S.type==='sa'&&AREA_SA[a[1]]||a[0];
+const scen=()=>SCEN.filter(s=>!(S.type==='sa'&&s.id==='s4'));
+const BAGNAME={L:'Digital Leadership Grab Bag',G:'Digital Governance Grab Bag'};
+const REVIEW={checked:'31 December 2026',next:'June 2027'};
+const FRESH=()=>({bag:'G',type:'unitary',mat:'dev',model:'cab',path:'',done:{},plan:{},sa:{L:{},G:{}},sc:{},sheet:{council:'',meeting:'',own:{},date:{},ans:{},ask:{}}});
+// ---------- saved state (this browser only) ----------
+delete Object.assign(MODEL_SA,{samayor:MODEL_SA.mayor}).mayor;WHERE_SA.samayor=WHERE_SA.mayor;
+let S=FRESH(),walk=null;
+try{const v=JSON.parse(localStorage.getItem('gb2'));if(v&&typeof v==='object'){const f=FRESH();for(const k in f)if(v[k]!==undefined&&v[k]!==null&&typeof v[k]===typeof f[k])S[k]=v[k];S.sheet=Object.assign(FRESH().sheet,S.sheet);S.sa=Object.assign({L:{},G:{}},S.sa)}}catch(e){}
+if(!TYPES[S.type])S.type='unitary';if(!MAT[S.mat])S.mat='dev';
+const models=()=>S.type==='sa'?MODEL_SA:MODEL;
+const fixModel=()=>{if(S.type==='sa'){if(S.model!=='board'&&S.model!=='samayor')S.model=S.model==='mayor'?'samayor':'board'}else if(!MODEL[S.model])S.model=S.model==='samayor'?'mayor':'cab'};
+fixModel();
+const save=()=>{if(walk)return;try{localStorage.setItem('gb2',JSON.stringify(S))}catch(e){}};
+const whereText=()=>S.type==='sa'?WHERE_SA[S.model]:WHERE[S.model];
+const PATHS=[['new','I am new to this role','New to the role',{L:['l1','l2','l4'],G:['g1','g3','g2']}],
+ ['report','A digital or AI report is coming','A report is coming',{L:['l5','l3','l9'],G:['g2','g4','g7']}],
+ ['wrong','Something has gone wrong','Something went wrong',{L:['l6','l2','l9'],G:['g5','g3','g6']}],
+ ['buy','We are buying or renewing','Buying or renewing',{L:['l7','l3','l5'],G:['g7','g2','g4']}],
+ ['lgr','We are reorganising or devolving','Reorganising or devolving',{L:['l8','l2','l7'],G:['g8','g7','g1']}]];
+const MODELUP={cab:['g2','l1'],com:['g1','l4'],mayor:['g7','l3'],board:['g8','l2'],samayor:['g7','l8']};
+const WHEN=['This week','This quarter','This year'];
+const MATACT={start:0,dev:1,est:2};
+const MATWHY={start:'a first step when starting out',dev:'a priority while developing',est:'a priority once established'};
+const words=m=>[m.line,...m.points,...m.acts,...m.qs].join(' ').split(/\s+/).length;
+const mins=m=>Math.max(1,Math.round(words(m)/180));
+const doneCount=m=>m.acts.filter((a,i)=>S.done[m.id+':'+i]).length;
+const ord=n=>n+(['th','st','nd','rd'][(n%100-n%10!==10)&&n%10<4?n%10:0]);
+// ---------- tailoring: situation + council type + maturity + decision model ----------
+function rank(){
+ const route=PATHS.find(p=>p[0]===S.path),r=route?route[3][S.bag]:[];
+ const up=LENS[S.type].up,mu=MATUP[S.mat],du=MODELUP[S.model]||[];
+ return MODS.filter(m=>m.bag===S.bag).map((m,i)=>{const why=[];let s=-i*0.05;
+  const a=r.indexOf(m.id);if(a>=0){s+=5-a*0.6;why.push('your situation: '+route[2].toLowerCase())}
+  const t=up.indexOf(m.id);if(t>=0){s+=3-t*0.2;why.push(lc(TYPES[S.type])+' priority')}
+  if(mu.includes(m.id)){s+=1.6;why.push(MATWHY[S.mat])}
+  if(du.includes(m.id)){s+=1.2;why.push('comes up under '+(S.type==='sa'?(S.model==='board'?'a board':'a mayoral authority'):({cab:'cabinet decisions',com:'committees',mayor:'a directly elected mayor'})[S.model]))}
+  return{m:byId(m.id),i,s,why}}).sort((a,b)=>b.s-a.s||a.i-b.i)
+}
+let prev=null,changeNote='';
+const snap=()=>({bag:S.bag,ids:rank().map(x=>x.m.id)});
+function change(label,fn){const b=snap();fn();save();const a=rank().map(x=>x.m.id);
+ if(b.bag!==S.bag){prev=null;changeNote=BAGNAME[S.bag]+' opened.';return}
+ prev=b.ids;const moved=a.slice(0,3).filter(id=>b.ids.indexOf(id)!==a.indexOf(id));
+ changeNote=label+': '+(moved.length?moved.slice(0,2).map(id=>{const o=b.ids.indexOf(id),n=a.indexOf(id);return `"${byId(id).title}" ${n<o?'up':'down'} from ${ord(o+1)} to ${ord(n+1)}`}).join('; ')+'.':'same three in the same order.')+' Actions, notes and where to take them are updated.';}
+const sel=(id,label,obj,val)=>`<label for="${id}">${label}<select id="${id}">${Object.entries(obj).map(([k,v])=>`<option value="${k}"${k===val?' selected':''}>${v}</option>`).join('')}</select></label>`;
+const actKey=m=>m.id+':'+MATACT[S.mat];
+const takeTo=()=>(S.bag==='G'?'Take it to: ':'Take it to members through: ')+SHORT[S.model];
+function item(x,i){const m=x.m,k=MATACT[S.mat],o=prev?prev.indexOf(m.id):-1;
+ const mv=o<0||o===i?'':`<span class="mv">${o>i?'▲':'▼'} from ${ord(o+1)}</span>`;
+ return `<li data-id="${m.id}"><div class="fh"><a href="#m/${m.id}">${esc(m.title)}</a>${mv}</div><p class="fa"><b>${WHEN[k]}:</b> ${esc(m.acts[k])}</p>${S.mat==='start'?`<p class="fn"><b>If this is new:</b> ${esc(m.st)}</p>`:S.mat==='est'?`<p class="fn"><b>Go further:</b> ${esc(m.es)}</p>`:''}<p class="fn"><b>${TYPES[S.type]}:</b> ${esc(LOCAL[S.type][THEME[m.id]])}</p><p class="why">Why ${ord(i+1)}: ${esc(x.why.join(' · ')||'next in the bag')}</p></li>`}
+function vFirst(o){return `<aside class="card first3" id="first3" aria-labelledby="f3h"><h2 id="f3h">Your first three actions</h2>
+ <p class="chg" role="status">${esc(changeNote||'Choose your situation and council. This card changes as you do.')}</p>
+ <ol>${o.slice(0,3).map(item).join('')}</ol><p class="take">${esc(takeTo())}</p>
+ <div class="row"><a class="btn linkb" href="#sheet">Make my meeting sheet</a><button class="ghost" data-add3="1">Add all three to my plan</button></div></aside>`}
+function vBag(){
+ const o=rank(),p=PATHS.find(p=>p[0]===S.path);
+ return `<div class="bagview"><section class="card controls"><h2>What brought you here?</h2><div class="routes">${PATHS.map(q=>`<button class="chipb${S.path===q[0]?' on':''}" data-path="${q[0]}" aria-pressed="${S.path===q[0]}" aria-label="${q[1]}"><span class="lng">${q[1]}</span><span class="sht">${q[2]}</span></button>`).join('')}</div>
+ <h3 class="fit">Fit the bag to your council</h3><div class="ctxg">${sel('type','Council type',TYPES,S.type)}${sel('mat','Digital maturity',MAT,S.mat)}${sel('model','How you decide',models(),S.model)}</div></section>
+ ${vFirst(o)}
+ <section class="list"><h2 class="sec">${p?'All modules, in order for: '+p[2].toLowerCase():'All modules, in order for your council'}${p?' <button class="ghost sm" data-path="">Clear situation</button>':''}</h2>
+ <div class="mods">${o.map((x,i)=>{const d=doneCount(x.m);return `<a class="mod" href="#m/${x.m.id}"><span class="num">${i+1}</span><span class="mt"><b>${esc(x.m.title)}</b><span class="ml">${esc(x.m.line)}</span><span class="meta">${mins(x.m)} min read · ${d} of 3 done${i<x.i?` · <em>up from ${ord(x.i+1)} in the bag</em>`:''}</span></span></a>`}).join('')}</div></section></div>`;
+}
+function vMod(id){
+ const m=byId(id);if(!m)return vBag();
+ const list=MODS.filter(x=>x.bag===m.bag),k=list.findIndex(x=>x.id===id),nx=byId(list[(k+1)%list.length].id),ss=S.type==='sa'&&SESS_SA[id]||SESS[id];
+ const extra=S.mat==='start'?['If this is new',m.st]:S.mat==='est'?['Go further',m.es]:['Developing','Work through the three actions above in order.'];
+ return `<div class="crumb noprint"><a href="#bag">← Back to the bag</a></div>
+ <article class="card art"><p class="kicker">${BAGNAME[m.bag]} · ${mins(m)} min read</p><h2 class="mtitle">${esc(m.title)}</h2><p class="lede">${esc(m.line)}</p>
+ <p class="plain"><b>${TYPES[S.type]}:</b> ${esc(LOCAL[S.type][THEME[id]])}<br><b>${extra[0]}:</b> ${esc(extra[1])}<br><b>${m.bag==='G'?'Where to ask':'Taking it to members'}:</b> ${esc(whereText())}</p>
+ <h3>What to know</h3><ul class="pts">${m.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+ <h3>What to do</h3><div>${m.acts.map((a,i)=>{const key=id+':'+i;return `<div class="act"><label><input type="checkbox" data-done="${key}"${S.done[key]?' checked':''}><span><b>${WHEN[i]}:</b> ${esc(a)}</span></label><button class="ghost sm noprint" data-add="${key}" aria-pressed="${!!S.plan[key]}">${S.plan[key]?'In my plan ✓':'Add to my plan'}</button></div>`}).join('')}</div>
+ <h3 id="qsh">Questions to ask</h3><ul class="pts">${m.qs.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><div class="row noprint"><a class="btn linkb" data-sheet="${id}" href="#sheet/${id}">Make a meeting sheet</a><button class="ghost" data-copy="${id}">Copy the questions</button></div>
+ <details class="sess"><summary>Run it as a 45-minute session</summary><table><tbody>${[['Open, 10 min',ss[0]],['Work, 25 min',ss[1]],['Agree, 10 min',ss[2]]].map(r=>`<tr><th scope="row">${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></details>
+ <h3>Go further</h3><ul class="pts">${m.src.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul>
+ <p class="sm muted">Owner (proposed): LGA digital team. Drafted by Kalimba, checked ${REVIEW.checked}. Next review ${REVIEW.next}. Draft for LGA review.</p>
+ <div class="row noprint"><button class="ghost" data-print="1">Print or save as PDF</button><a class="ghost linkb" href="#m/${nx.id}">Next: ${esc(nx.title)} →</a></div></article>`;
+}
+// typed text is mirrored into a block that wraps, so print never cuts it off
+const shown=v=>/^\d{4}-\d\d-\d\d$/.test(v||'')?v.split('-').reverse().join('/'):(v||'');
+const pv=v=>`<span class="pv">${esc(shown(v))}</span>`;
+function vSheet(id){
+ const o=rank(),m=id&&BASE(id)&&BASE(id).bag===S.bag?byId(id):o[0].m,p=PATHS.find(p=>p[0]===S.path),sh=S.sheet,k=MATACT[S.mat];
+ const acts=id?[{m},...o.filter(x=>x.m.id!==m.id).slice(0,2)]:o.slice(0,3);
+ const inp=(attr,val,ph,type)=>`<input ${attr} value="${esc(val||'')}" placeholder="${ph}" maxlength="160"${type?` type="${type}"`:''}>${pv(val)}`;
+ return `<div class="crumb noprint"><a href="#bag">← Back to the bag</a></div><article class="card art sheet">
+ <p class="kicker">${BAGNAME[S.bag]} · meeting sheet</p><h2 class="mtitle">${esc(m.title)}</h2>
+ <p class="sm">${p?esc(p[1])+' · ':''}${TYPES[S.type]} · ${MAT[S.mat]} · ${models()[S.model]}</p>
+ <div class="shf"><label>Council${inp('data-sh="council"',sh.council,'Name of your council')}</label><label>Meeting and date${inp('data-sh="meeting"',sh.meeting,'e.g. Cabinet, Tuesday')}</label></div>
+ <h3>Questions to ask</h3>${m.qs.slice(0,5).map((q,i)=>`<label class="qa">${esc(q)}${inp(`data-ans="${m.id}:${i}"`,sh.ans[m.id+':'+i],'Answer given')}</label>`).join('')}
+ <h3>What we will ask the meeting to decide</h3><label class="qa"><span class="vh">Decision to ask for</span><textarea data-ask="${m.id}" rows="2" maxlength="240" placeholder="e.g. approve with conditions, or ask for more first">${esc(sh.ask[m.id]||'')}</textarea>${pv(sh.ask[m.id])}</label>
+ <h3>Actions</h3>${acts.map(x=>`<div class="sha"><p><b>${esc(x.m.title)}.</b> ${esc(x.m.acts[k])}</p><div class="shf"><label>Owner${inp(`data-shown="${x.m.id}"`,sh.own[x.m.id],'Name')}</label><label>By${inp(`data-shdate="${x.m.id}"`,sh.date[x.m.id],'','date')}</label></div></div>`).join('')}
+ <p class="plain"><b>${S.bag==='G'?'Where to ask':'Taking it to members'}:</b> ${esc(whereText())}</p>
+ <div class="row noprint"><button class="btn" data-print="1">Print or save as PDF</button><a class="ghost linkb" href="#m/${m.id}">Read the module</a></div></article>`;
+}
+function vPractise(){
+ const list=scen().sort((a,b)=>(a.bag===S.bag?0:1)-(b.bag===S.bag?0:1));
+ return `<p class="intro-p">Short decision exercises for one person or a room. Choose, see what follows, then open the modules behind it.</p><div class="mods">${list.map(s=>{const r=S.sc[s.id];return `<a class="mod" href="#s/${s.id}"><span class="num">${s.bag==='L'?'SO':'CL'}</span><span class="mt"><b>${esc(s.t)}</b><span class="ml">${esc(s.intro)}</span><span class="meta">${s.bag==='L'?'For senior officers':'For councillors'} · 3 decisions${r&&r.length===3?' · completed':''}</span></span></a>`}).join('')}</div>`;
+}
+const VERD=['Risky','Partly','Strong'];
+function vScen(id){
+ const s=scen().find(x=>x.id===id);if(!s)return vPractise();
+ const pick=S.sc[id]||[];const n=pick.length;
+ let h=`<div class="crumb noprint"><a href="#practise">← All exercises</a></div><article class="card art"><p class="kicker">${s.bag==='L'?'For senior officers':'For councillors'} · fictional exercise</p><h2 class="mtitle">${esc(s.t)}</h2><p class="lede">${esc(s.intro)}</p>`;
+ s.steps.forEach((st,i)=>{if(i>n)return;h+=`<fieldset class="step"><legend>Decision ${i+1} of ${s.steps.length}: ${esc(st.q)}</legend>${st.o.map((o,j)=>`<button class="opt${pick[i]===j?' on v'+o[1]:''}" data-s="${id}" data-i="${i}" data-j="${j}" ${i<n?'disabled':''}>${esc(o[0])}</button>${pick[i]===j?`<p class="fb v${o[1]}"><b>${VERD[o[1]]}.</b> ${esc(o[2])}</p>`:''}`).join('')}</fieldset>`});
+ if(n===s.steps.length){const sc=pick.map((j,i)=>s.steps[i].o[j][1]),str=sc.filter(x=>x===2).length,risk=sc.filter(x=>x===0).length;
+  h+=`<div class="debrief"><h3>Debrief</h3><p>${str} of 3 decisions strong${risk?`, ${risk} risky`:''}. For a room: ask who chose differently and what would have changed their mind.</p><p>Read next: ${s.mods.map(x=>`<a href="#m/${x}">${esc(byId(x).title)}</a>`).join(' · ')}</p><div class="row"><button class="ghost" data-reset="${id}">Try again</button></div></div>`}
+ return h+'</article>';
+}
+const answered=b=>AREAS[b].map((a,i)=>({a,i,v:S.sa[b][i]})).filter(x=>x.v);
+const lowest=b=>answered(b).filter(x=>x.v<4).sort((x,y)=>x.v-y.v||x.i-y.i).slice(0,3);
+const actFor=v=>v<=2?0:v===3?1:2;
+function vCheck(){
+ const b=S.bag,rows=AREAS[b],n=answered(b).length,N=rows.length;
+ let h=`<p class="intro-p">${N===8?'Eight':'Six'} areas for ${b==='L'?'your organisation':'you as a member'}. Pick the statement that is true today. It takes about three minutes.</p><div class="card">${rows.map((a,i)=>`<fieldset class="sa"><legend>${areaName(a)}</legend><div class="lv">${LEVELS.map((l,j)=>`<button class="lvb${S.sa[b][i]===j+1?' on':''}" data-sa="${i}" data-v="${j+1}" aria-pressed="${S.sa[b][i]===j+1}"><b>${j+1}</b><span>${l}</span></button>`).join('')}</div></fieldset>`).join('')}</div>`;
+ h+=`<div class="card" id="result"><h2>Your result <span class="muted sm">${n} of ${N} answered</span></h2>`;
+ if(!n)h+='<p class="muted">Answer at least one area to see where to start.</p>';
+ else{h+=rows.map((a,i)=>{const v=S.sa[b][i]||0;return `<div class="bar"><span>${areaName(a)}</span><span class="trk"><i style="width:${v*25}%"></i></span><span class="n">${v?v+' of 4':'not answered'}</span></div>`}).join('');
+  const low=lowest(b);
+  if(!low.length)h+=`<h3>${n===N?'You are in good shape':'No gaps in what you have answered'}</h3><p>${n===N?'Every area is embedded. Check again in a year, or after an election or restructure, and use the exercises to test it under pressure.':'Every area answered so far is embedded. Answer the rest to complete the picture.'}</p><div class="row"><a class="btn linkb" href="#practise">Try an exercise</a><button class="ghost" data-clearsa="1">Clear answers</button></div>`;
+  else h+=`<h3>Start here</h3><ol class="firstl">${low.map(x=>{const m=byId(x.a[1]);return `<li><a href="#m/${m.id}">${esc(m.acts[actFor(x.v)])}</a><span class="muted sm">${areaName(x.a)}, scored ${x.v} of 4</span></li>`}).join('')}</ol><div class="row"><button class="btn" data-addlow="1">Add ${low.length===1?'this action':'these '+low.length+' actions'} to my plan</button><button class="ghost" data-clearsa="1">Clear answers</button></div>`}
+ return h+'</div>';
+}
+function planRows(){return Object.keys(S.plan).filter(k=>BASE(k.split(':')[0])).sort((a,b)=>a.split(':')[1]-b.split(':')[1]||a.localeCompare(b)).map(k=>{const [id,i]=k.split(':');return{k,m:byId(id),i:+i,p:S.plan[k]}})}
+function vPlan(){
+ const r=planRows();
+ let h=`<h2 class="printonly">Digital grab bag: action plan</h2><p class="printonly">${esc(S.sheet.council||'Council: ____________')} · ${TYPES[S.type]} · printed ${new Date().toLocaleDateString('en-GB')}</p><p class="intro-p noprint">Your actions from both bags, with an owner and a date. Take it to your next management team or group meeting.</p>`;
+ if(!r.length)return h+'<div class="card"><p>Nothing here yet. Add actions from the first three, any module or the self-check.</p><div class="row"><a class="btn linkb" href="#bag">Open the bag</a><a class="ghost linkb" href="#check">Do the self-check</a></div></div>';
+ return h+`<div class="card">${r.map(x=>`<div class="pl"><label class="plc"><input type="checkbox" data-done="${x.k}"${S.done[x.k]?' checked':''}><span><b>${WHEN[x.i]}:</b> ${esc(x.m.acts[x.i])}<span class="muted sm">${esc(x.m.title)} · ${x.m.bag==='L'?'Leadership':'Governance'}</span></span></label><div class="plf"><label>Owner<input data-own="${x.k}" value="${esc(x.p.owner||'')}" maxlength="80">${pv(x.p.owner)}</label><label>By<input type="date" data-date="${x.k}" value="${esc(x.p.date||'')}">${pv(x.p.date)}</label><button class="ghost sm noprint" data-rm="${x.k}" aria-label="Remove action">Remove</button></div></div>`).join('')}<div class="row noprint"><button class="btn" data-csv="1">Download as CSV</button><button class="ghost" data-print="1">Print or save as PDF</button></div></div>`;
+}
+function stats(m){const s=[m.line,...m.points,...m.acts,...m.qs,m.st,m.es].join(' ').split(/(?<=[.?!])\s+/).filter(Boolean),l=s.map(x=>x.split(/\s+/).length);return{w:words(m),avg:(l.reduce((a,b)=>a+b,0)/l.length).toFixed(0),max:Math.max(...l)}}
+const REQ=[['Two resources, for senior officers and for councillors','The two bags, switched at the top of the page','#bag'],
+['A first stop on digital leadership and on digital and data governance','"What brought you here?" and "Your first three actions"','#bag'],
+['Persuasive, action-led, modular content','Each module: what to know, what to do this week, quarter and year, questions to ask','#m/g4'],
+['Learning on key subjects and proactive steps','Modules, decision exercises and a 45-minute session written for each module','#practise'],
+['Staff and members improve their own understanding and their organisation\'s','Self-check, meeting sheet, then a plan with owners and dates','#sheet'],
+['Relevant to different council types, maturity and governance contexts','Situation, council type, maturity and decision model change the order, the action, the local note and where to take it','#bag'],
+['Different approaches to member development','Read alone, run as a 45-minute session, or work an exercise in a group','#m/g1'],
+['Consumable by strategic authorities','Choose "Strategic or combined authority": its own decision routes and member wording','#bag'],
+['Cyber Incident Grab Bag concept','Same first-stop, short-module pattern and a one-page sheet, linking to it rather than repeating it','#m/l6'],
+['Hosted on the LGA website','One static web page with an address for each module; no server or database; printable','#lga']];
+function vLga(){
+ return `<p class="intro-p">How the two bags are put together, so your team can edit and extend them.</p>
+ <div class="card"><h2>Where the notice's requirements are shown</h2><ul class="reqs">${REQ.map(r=>`<li><b>${r[0]}</b><a href="${r[2]}">${r[1]}</a></li>`).join('')}</ul></div>
+ <div class="card"><h2>Content architecture</h2><p class="sm">One module template, reused by every route, exercise and self-check area. Change a module once and every place that uses it updates.</p><div class="tw"><table class="arch"><thead><tr><th>Module</th><th>Bag</th><th>Routes using it</th><th>Exercises</th></tr></thead><tbody>${MODS.map(x=>byId(x.id)).map(m=>`<tr><td><a href="#m/${m.id}">${esc(m.title)}</a></td><td>${m.bag==='L'?'Leadership':'Governance'}</td><td>${PATHS.filter(p=>p[3][m.bag].includes(m.id)).map(p=>p[2]).join(', ')||'Full bag'}</td><td>${scen().filter(s=>s.mods.includes(m.id)).map(s=>esc(s.t)).join(', ')||'–'}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h2>Editorial check</h2><p class="sm">Measured from the module text each time this page loads. Sentences over 25 words are flagged for rewriting.</p><div class="tw"><table><thead><tr><th>Module</th><th>Words</th><th>Average sentence</th><th>Longest</th></tr></thead><tbody>${MODS.map(x=>byId(x.id)).map(m=>{const s=stats(m);return `<tr><td>${esc(m.title)}</td><td>${s.w}</td><td>${s.avg} words</td><td>${s.max>25?'<b class="flag">'+s.max+' words, rewrite</b>':s.max+' words'}</td></tr>`}).join('')}</tbody></table></div></div>`;
+}
+// ---------- routing ----------
+const TABS=['bag','practise','check','plan','lga'];
+let lastHash='';
+function render(){
+ const h=walk?walk.h:location.hash.slice(1),[a,b]=h.split('/');let t=TABS.includes(a)?a:a==='s'?'practise':'bag',html;
+ if(a==='m'&&BASE(b)){const bag=BASE(b).bag;if(S.bag!==bag){S.bag=bag;S.path='';prev=null;changeNote='';save()}html=vMod(b)}
+ else if(a==='s')html=vScen(b);else if(a==='sheet'){if(BASE(b)&&BASE(b).bag!==S.bag){S.bag=BASE(b).bag;S.path=''}html=vSheet(b)}
+ else html={bag:vBag,practise:vPractise,check:vCheck,plan:vPlan,lga:vLga}[t]();
+ $('#main').innerHTML=html;
+ $$('#tabs button').forEach(x=>x.setAttribute('aria-current',x.dataset.t===t?'page':'false'));
+ $('#bagbar').hidden=!(t==='bag'&&a!=='m'&&a!=='sheet'||t==='check');
+ $$('#bagbar button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===S.bag));
+ $('#main').classList.toggle('wide',!!$('.bagview'));
+ count();mini();if(h!==lastHash){window.scrollTo(0,0);lastHash=h}
+}
+const count=()=>{const n=planRows().length;$('#plancount').textContent=n||''};
+// phone: the three stay in view as a bar while the card itself is off screen
+let miniSeen='';
+function mini(){const el=$('#mini'),f=$('#first3');if(!f||innerWidth>=1000){el.hidden=true;return}
+ const r=f.getBoundingClientRect(),vis=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);
+ const t=rank().slice(0,3);const html=`<b>Your first three${changeNote?' · updated':''}</b><ol>${t.map(x=>`<li>${esc(x.m.title)}</li>`).join('')}</ol>`;
+ if(html!==miniSeen){el.innerHTML=html;miniSeen=html;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+ el.hidden=vis>260}
+addEventListener('scroll',mini,{passive:true});
+$('#mini').onclick=()=>{const f=$('#first3');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})};
+function redraw(focus){const y=scrollY;render();window.scrollTo(0,y);mini();if(focus){const e=$(focus);if(e)e.focus({preventScroll:true})}}
+addEventListener('hashchange',render);
+addEventListener('resize',mini);
+$$('#tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
+$$('#bagbar button').forEach(b=>b.onclick=()=>{change('Bag',()=>{S.bag=b.dataset.b;S.path=''});redraw()});
+let tt;function toast(x){const t=$('#toast');t.textContent=x;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function addPlan(k){if(!S.plan[k])S.plan[k]={owner:'',date:''}}
+function csv(){const q=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const L=[['When','Action','Module','Bag','Owner','By','Done']].concat(planRows().map(x=>[WHEN[x.i],x.m.acts[x.i],x.m.title,BAGNAME[x.m.bag],x.p.owner||'',x.p.date||'',S.done[x.k]?'Yes':'No']));
+ const b=new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='digital-grab-bag-plan.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#main').addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;
+ if(d.path!==undefined){const np=S.path===d.path?'':d.path,p=PATHS.find(x=>x[0]===np);change(p?p[2]:'Situation cleared',()=>{S.path=np});redraw(np?`[data-path="${np}"]`:null)}
+ else if(d.add){if(S.plan[d.add])delete S.plan[d.add];else addPlan(d.add);save();redraw(`[data-add="${d.add}"]`)}
+ else if(d.add3){rank().slice(0,3).forEach(x=>addPlan(actKey(x.m)));save();redraw('[data-add3]');toast('Three actions added to My plan')}
+ else if(d.copy){const m=byId(d.copy),txt=m.title+'\n'+m.qs.map(x=>'- '+x).join('\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Questions copied'),()=>toast('Copy was blocked. Select the questions and copy them.'))}
+ else if(d.print)window.print();
+ else if(d.s){const p=S.sc[d.s]||(S.sc[d.s]=[]);if(+d.i===p.length){p.push(+d.j);save();redraw()}}
+ else if(d.reset){delete S.sc[d.reset];save();redraw();window.scrollTo(0,0)}
+ else if(d.sa!==undefined){S.sa[S.bag][d.sa]=+d.v;save();redraw(`[data-sa="${d.sa}"][data-v="${d.v}"]`)}
+ else if(d.clearsa){S.sa[S.bag]={};save();redraw()}
+ else if(d.addlow){lowest(S.bag).forEach(x=>addPlan(x.a[1]+':'+actFor(x.v)));save();location.hash='plan'}
+ else if(d.rm){delete S.plan[d.rm];save();redraw()}
+ else if(d.csv)csv();
+});
+const LBL={type:'Council type',mat:'Maturity',model:'Decision model'};
+$('#main').addEventListener('change',e=>{const el=e.target,d=el.dataset;
+ if(LBL[el.id]){const txt=el.options[el.selectedIndex].text;change(txt,()=>{S[el.id]=el.value;fixModel()});redraw('#'+el.id)}
+ else if(d.done){if(el.checked)S.done[d.done]=1;else delete S.done[d.done];save()}
+ else if(d.date){S.plan[d.date].date=el.value;el.nextElementSibling.textContent=shown(el.value);save()}
+});
+$('#main').addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value,c=e.target.nextElementSibling;if(c&&c.classList.contains('pv'))c.textContent=shown(v);
+ if(d.own)S.plan[d.own].owner=v;else if(d.sh)S.sheet[d.sh]=v;else if(d.ans)S.sheet.ans[d.ans]=v;else if(d.ask)S.sheet.ask[d.ask]=v;else if(d.shown)S.sheet.own[d.shown]=v;else if(d.shdate)S.sheet.date[d.shdate]=v;else return;save()});
+let opened=[];addEventListener('beforeprint',()=>{opened=$$('details:not([open])');opened.forEach(d=>d.open=true)});addEventListener('afterprint',()=>opened.forEach(d=>d.open=false));
+// ---------- opening: one report followed through the real app, then the officer bag ----------
+const CAPS=['Cllr Amira (fictional) has until Tuesday to judge an AI tool that ranks adult social care contacts. What should they ask? Here is the grab bag.',
+'In the councillors\' bag, Amira taps what brought them here. The first three actions change, and each says why.',
+'They open the AI module: what to do, and the questions to put to officers.',
+'One tap makes a meeting sheet. Officers answer: no impact assessment yet, and no named officer.',
+'So Amira asks the meeting to approve preparation only. The tool ranks nobody until the assessments come back.',
+'Senior officers have their own bag. A director with a contract renewing in five days taps "We are buying or renewing".',
+'The exercise shows what each choice costs. A short, lawful extension buys time to decide properly.',
+'Two bags, fitted to your council, ending in actions with owners. Try them.'];
+const KICK=['The problem','The grab bag','The module','The meeting sheet','The decision','The officers\' bag','Practise','Your turn'];
+let nav=null,tmr=[],saved=null,token=0;
+const later=(f,ms)=>{const t=token;tmr.push(setTimeout(()=>{if(t===token&&walk)f()},ms))};
+function put(el,off){if(!el)return;const y=el.getBoundingClientRect().top+scrollY-(off||70);window.scrollTo(0,Math.max(0,y))}
+function ring(sel){const el=$(sel),r=$('#tap');if(!el){r.hidden=true;return}const b=el.getBoundingClientRect();r.style.cssText=`left:${b.left-6}px;top:${b.top-6}px;width:${b.width+12}px;height:${b.height+12}px`;r.hidden=false;r.classList.remove('go');void r.offsetWidth;r.classList.add('go')}
+function type(sel,text,done){const el=$(sel);if(!el)return;let i=0;const step=()=>{i+=3;el.value=text.slice(0,i);if(el.nextElementSibling)el.nextElementSibling.textContent=el.value;if(i<text.length)later(step,30);else if(done)done()};step()}
+function base(o){S=Object.assign(FRESH(),{type:'county',mat:'dev',model:'cab'},o);prev=null;changeNote='';miniSeen=''}
+const view=h=>{walk.h=h;lastHash=' ';render()};
+const card=html=>{const c=$('#scene');c.innerHTML=html;c.hidden=!html};
+const ANS=['No, not yet','Not named','Yes, through the duty team','Not agreed'];
+const ASK='Approve preparation only. No use until the assessments return to members.';
+const STEPS=[
+ done=>{base({});view('bag');card(`<div class="agenda"><p class="ag1">Cabinet agenda · Tuesday</p><p class="ag2">Item 6: AI tool to rank adult social care contacts</p><p class="ag3">40 pages · Recommendation: approve</p><p class="who">Cllr Amira · county council</p></div>`);later(done,600)},
+ done=>{base({});view('bag');card('');put($('.controls'),20);later(()=>ring('[data-path="report"]'),500);later(()=>{change('A report is coming',()=>{S.path='report'});view('bag');put($('#first3'),12);$('#tap').hidden=true;done()},1600)},
+ done=>{base({path:'report'});view('bag');card('');put($('#first3'),12);later(()=>ring('#first3 li[data-id="g4"] a'),500);later(()=>{$('#tap').hidden=true;view('m/g4');put($('#qsh'),innerWidth<700?150:200);done()},1700)},
+ done=>{base({path:'report'});view('m/g4');card('');put($('#qsh'),150);later(()=>ring('[data-sheet="g4"]'),500);later(()=>{$('#tap').hidden=true;view('sheet/g4');put($('.qa'),90);type('[data-ans="g4:0"]',ANS[0],()=>type('[data-ans="g4:1"]',ANS[1],()=>type('[data-ans="g4:2"]',ANS[2],()=>type('[data-ans="g4:3"]',ANS[3],done))))},1500)},
+ done=>{base({path:'report'});ANS.forEach((a,i)=>S.sheet.ans['g4:'+i]=a);view('sheet/g4');card('');put($('[data-ask="g4"]'),150);later(()=>{ring('[data-ask="g4"]')},200);later(()=>type('[data-ask="g4"]',ASK,()=>{ring('[data-ask="g4"]');done()}),700)},
+ done=>{base({bag:'L'});view('bag');card('');put($('.controls'),20);later(()=>ring('[data-path="buy"]'),600);later(()=>{$('#tap').hidden=true;change('Buying or renewing',()=>{S.path='buy'});view('bag');put($('#first3'),12);done()},1700)},
+ done=>{base({bag:'L'});view('s/s1');card('');put($('.art'),10);later(()=>ring('[data-i="0"][data-j="0"]'),900);later(()=>{$('#tap').hidden=true;S.sc.s1=[0];view('s/s1');put($('.step'),60);done()},2000)},
+ done=>{base({});view('bag');card(`<div class="endc"><div class="bags"><div class="bg"><span class="handle"></span><b>Leadership</b><small>Senior officers</small></div><div class="bg g"><span class="handle"></span><b>Governance</b><small>Councillors</small></div></div></div>`);later(done,500)}
+];
+function goStep(i){token++;tmr.forEach(clearTimeout);tmr=[];$('#tap').hidden=true;$('#kick').textContent=KICK[i];$('#captxt').textContent=CAPS[i];nav.at(i);const n=nav;STEPS[i](()=>n===nav&&nav.done())}
+function setInert(v){$$('header,#tabs,#bagbar,main,footer,#mini').forEach(x=>x.inert=v);document.body.classList.toggle('walking',v)}
+function openIntro(){if(walk)return;saved=S;walk={h:'bag'};$('#intro').hidden=false;setInert(true);nav=window.StepNav({mount:$('#navmount'),count:CAPS.length,go:goStep,finish:closeIntro,skip:closeIntro,text:i=>CAPS[i],theme:'dark',accent:'#f2c14e',lastLabel:'Open the bags',tap:$('#captxt')});goStep(0)}
+function closeIntro(){token++;tmr.forEach(clearTimeout);if(walk){walk=null;S=saved;prev=null;changeNote='';miniSeen=''}$('#intro').hidden=true;$('#tap').hidden=true;card('');setInert(false);if(nav){nav.destroy();nav=null}lastHash=' ';render();window.scrollTo(0,0)}
+$('#skip').onclick=closeIntro;$('#replay').onclick=openIntro;
+if(/[?&]nointro/.test(location.search)||location.hash.length>1){$('#intro').hidden=true;render()}else openIntro();
+})();
+</script>
+</body></html>
