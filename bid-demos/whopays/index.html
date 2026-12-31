@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Who Pays? Financialization and race in US health care · working prototype</title>
+<meta name="description" content="Working prototype of an interactive research site on the financialization of US health care and structural racism. Built by Kalimba LLC for the RJEF website proposal.">
+<style>
+:root{
+  --ink:#1d1b19; --ink2:#4a4540; --ink3:#7a736b; --paper:#faf7f2; --card:#ffffff; --line:#e4ddd2; --line2:#cfc6b8;
+  --harm:#b8432f; --mixed:#c98a1b; --neutral:#8d8a85; --benef:#2a7a78; --hyp:#6b5aa6; --case:#3d5f8f;
+  --accent:#7a1f2b; --focus:#1d5fd1;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:2px;vertical-align:-.05em;margin-right:.35em}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:50;background:#16130f;color:#f3ede4;display:flex;flex-direction:column}
+#intro[hidden]{display:none}
+#introTop{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:13px;color:#b9afa2;gap:12px}
+#introTop b{color:#f3ede4;font-weight:600;letter-spacing:.02em}
+#stage{flex:1;min-height:0;position:relative}
+#stage svg{position:absolute;inset:0;width:100%;height:100%}
+#capWrap{padding:0 20px 8px;display:flex;justify-content:center}
+#cap{max-width:760px;width:100%;font:22px/1.4 var(--serif);min-height:4.4em}
+#cap .src{display:block;font:13px/1.4 var(--sans);color:#a99f92;margin-top:8px}
+#cap .src a{color:#e2c9a4}
+#introNav{display:flex;gap:10px;justify-content:center;align-items:center;padding:10px 20px calc(18px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.ib{border:1px solid #5a5148;background:transparent;color:#f3ede4;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+.ib.primary{background:#f3ede4;color:#16130f;border-color:#f3ede4;font-weight:600;min-width:120px}
+.ib[disabled]{opacity:.35;cursor:default}
+#dots{display:flex;gap:6px;margin:0 6px}
+#dots i{width:8px;height:8px;border-radius:50%;background:#5a5148;display:block}
+#dots i.on{background:#f3ede4}
+@media (max-width:640px){#cap{font-size:18px;min-height:5.6em}#introTop{padding:10px 14px}.ib{padding:10px 14px}}
+
+/* ---------- app shell ---------- */
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.topin{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.brand{font:600 18px/1.2 var(--serif)}
+.brand small{display:block;font:12px/1.3 var(--sans);color:var(--ink3);font-weight:400}
+nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.tabs button{border:0;background:transparent;padding:9px 10px;font-size:15px;border-radius:7px;cursor:pointer;color:var(--ink2);min-height:40px}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.replay{border:1px solid var(--line2);background:transparent;border-radius:7px;padding:8px 12px;cursor:pointer;font-size:14px;min-height:40px}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+.lede{font:26px/1.3 var(--serif);margin:4px 0 8px;max-width:860px}
+.sub{color:var(--ink2);max-width:820px;margin:0 0 18px}
+.prelim{display:inline-block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;background:#efe6d6;color:#6b4f1d;border-radius:4px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media (max-width:900px){.g2{grid-template-columns:1fr}}
+h2{font:600 20px/1.3 var(--serif);margin:0 0 6px}
+h3{font:600 16px/1.3 var(--sans);margin:0 0 6px}
+.muted{color:var(--ink3);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;background:#fff;cursor:pointer;font-size:14px;min-height:34px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--ink2);margin:8px 0}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:8px 13px;cursor:pointer;font-size:14px;min-height:40px}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:13px}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dir{font-size:12px;border-radius:4px;padding:1px 6px;color:#fff;white-space:nowrap;display:inline-block;margin:1px 2px 1px 0}
+.dir.H{background:var(--harm)}.dir.M{background:var(--mixed)}.dir.N{background:var(--neutral)}.dir.B{background:var(--benef)}
+.srcline{font-size:13px;color:var(--ink3);margin-top:10px}
+.foot{border-top:1px solid var(--line);margin-top:32px;padding-top:14px;font-size:13px;color:var(--ink2)}
+.ph{display:none}
+@media (max-width:760px){.ph{display:inline}.desk{display:none}}
+.fl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:4px 0 6px;font-size:14px}.fl .lab{color:var(--ink3);font-size:13px}
+.fl .chips{margin:0}
+#sheet::before{content:'';position:fixed;inset:0 0 100% 0}
+.sheetbg{position:fixed;inset:0;background:rgba(20,16,12,.35);z-index:29;display:none}.sheetbg.open{display:block}
+#sheetBody .ev:first-child{border-top:0;padding-top:0}
+.pnodebtn{display:block;width:100%;text-align:left;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:10px;margin:6px 0 2px;cursor:pointer;font-weight:600;min-height:44px}
+.pnodebtn small{display:block;font-weight:400;color:var(--ink3)}
+.s-mech{background:#8a6d1f}
+@media print{header.top,nav.tabs,.foot,#intro,#sheet,.sheetbg,.btn,.replay,.banner{display:none!important}main{padding:0}main>section[hidden]{display:none!important}.report{max-width:none}body{background:#fff}}
+@media (max-width:760px){#ed tr:first-child{display:none}#ed tr{display:block;border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 8px;background:#fff}#ed td{display:flex;gap:10px;align-items:center;border:0;padding:4px 2px}#ed td::before{content:attr(data-l);flex:0 0 96px;color:var(--ink3);font-size:12px}#ed td[contenteditable]{flex:1}#ed td select{flex:1;font-size:15px;padding:6px}}
+
+/* heatmap */
+.hm{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));gap:6px;align-items:stretch}
+.hm .hd{font-size:13px;color:var(--ink2);font-weight:600;padding:2px 2px 4px;align-self:end}
+.hm .rl{font-size:14px;padding:8px 4px;align-self:center}
+.cell{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px;min-height:64px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px}
+.cell:hover{border-color:var(--ink3)}
+.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.cell.empty{background:repeating-linear-gradient(45deg,#faf7f2,#faf7f2 6px,#f2ece2 6px,#f2ece2 12px);cursor:default}
+.cell .n{font:600 18px/1 var(--sans)}
+.cell .bar{display:flex;height:9px;border-radius:3px;overflow:hidden;background:#eee}
+.cell .bar i{display:block;height:100%}
+.cell .t{font-size:12px;color:var(--ink3)}
+@media (max-width:640px){.hm{grid-template-columns:96px repeat(4,minmax(0,1fr));gap:4px}.hm .rl{font-size:12px}.cell{padding:6px;min-height:56px}.cell .t{display:none}.cell .n{font-size:16px}.hm .hd{font-size:11px}}
+
+/* findings */
+.fact{border-left:4px solid var(--accent);padding:4px 0 4px 12px;margin:0 0 14px}
+.fact b{font:600 22px/1.2 var(--serif);display:block}
+
+/* pathway */
+#pw{width:100%;height:auto;display:block}
+.pnode rect{fill:#fff;stroke:var(--line2);stroke-width:1.2;rx:9}
+.pnode text{font:16px var(--sans);fill:var(--ink)}
+.pnode.sel rect{stroke:var(--ink);stroke-width:2.4}
+.pnode.dim{opacity:.28}
+.plink{fill:none;stroke-width:2.6;cursor:pointer}
+.plink.dim{opacity:.12}
+.plink.sel{stroke-width:5}
+.plinkhit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+.pcol{font:600 14px var(--sans);fill:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+.ev{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.strength{display:inline-block;font-size:12px;border-radius:4px;padding:2px 8px;color:#fff;font-weight:600}
+.s-measured{background:var(--ink)}.s-case{background:var(--case)}.s-hyp{background:var(--hyp)}
+.plist{display:none}
+@media (max-width:760px){#pwwrap{display:none}.plist{display:block}#pwgrid{display:block!important}}
+.pstep{border:1px solid var(--line);border-radius:10px;background:#fff;margin:0 0 10px;padding:12px}
+.pstep h3{margin-bottom:8px}
+.pl{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:#fdfbf8;padding:10px;margin:6px 0;cursor:pointer;min-height:44px}
+.pl[aria-pressed=true]{border-color:var(--ink);background:#fff}
+
+/* social */
+.bars .b{display:grid;grid-template-columns:170px 1fr 48px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bars .track{background:#f1ece4;border-radius:4px;height:16px;overflow:hidden}
+.bars .fill{height:100%;background:var(--ink2)}
+@media (max-width:640px){.bars .b{grid-template-columns:110px 1fr 40px;font-size:13px}}
+.post{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fdfbf8;font-size:14px}
+.banner{background:#f4ecdc;border:1px solid #e3d2b0;color:#5c4519;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 16px}
+
+/* report */
+.report{max-width:720px;font:17px/1.65 var(--serif)}
+.report h2{margin-top:22px}
+.theme-link{font:13px var(--sans)}
+
+/* editor */
+#ed td[contenteditable]{background:#fffdf8;min-width:60px}
+#ed td[contenteditable]:focus{background:#fff;outline:2px solid var(--focus)}
+#ed select{font-size:13px;padding:3px}
+.ok{color:var(--benef)} .bad{color:var(--harm)}
+
+/* requirements */
+.req li{margin:0 0 8px}
+.req a{cursor:pointer}
+
+/* sheet for phone details */
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:72vh;overflow:auto;background:#fff;border-top:1px solid var(--line2);box-shadow:0 -8px 30px rgba(0,0,0,.12);border-radius:16px 16px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));z-index:30;display:none}
+#sheet.open{display:block}
+#sheet .close{float:right}
+@media (min-width:761px){#sheet{display:none!important}}
+
+@media (max-width:760px){
+  .topin{padding:10px 14px}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);margin:0;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20;flex-wrap:nowrap}
+  nav.tabs button{font-size:12px;padding:8px 4px;flex:1;line-height:1.2}
+  main{padding:18px 14px 110px}
+  .lede{font-size:21px}
+  .replay{margin-left:auto;padding:6px 10px;font-size:13px}
+  .brand small{display:none}
+  #pwPanel{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- =================== INTRO =================== -->
+<div id="intro" role="dialog" aria-modal="true" aria-label="Introduction: who pays when finance owns care">
+  <div id="introTop"><span><b>Who Pays?</b> <span class="desk">· a prototype for Cornell RJEF · 2-minute walk-through</span><span class="ph">· for Cornell RJEF</span></span><button class="ib" id="skip" style="min-height:36px;padding:6px 12px">Skip</button></div>
+  <div id="stage" aria-hidden="true"><svg id="sv" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div id="capWrap"><div id="cap" aria-live="polite"></div></div>
+  <div id="introNav">
+    <button class="ib" id="back">Back</button>
+    <div id="dots" aria-hidden="true"></div>
+    <button class="ib primary" id="next">Next</button>
+    <button class="ib" id="auto" aria-pressed="false">Play slowly</button>
+  </div>
+</div>
+
+<!-- =================== APP =================== -->
+<header class="top">
+  <div class="topin">
+    <div class="brand">Who Pays?<small>Financialization and race in US health care · prototype</small></div>
+    <nav class="tabs" role="tablist" aria-label="Site sections">
+      <button role="tab" data-v="patterns" aria-selected="true">Research patterns</button>
+      <button role="tab" data-v="pathways" aria-selected="false">Pathways</button>
+      <button role="tab" data-v="social" aria-selected="false">Social scan</button>
+      <button role="tab" data-v="report" aria-selected="false">Interviews</button>
+      <button role="tab" data-v="data" aria-selected="false">Your data</button>
+      <button role="tab" data-v="about" aria-selected="false">Checklist</button>
+    </nav>
+    <button class="replay" id="replay">Replay intro</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- PATTERNS -->
+<section id="v-patterns" role="tabpanel" aria-label="Research patterns">
+  <p class="lede">Where the research on private equity in health care agrees, and where it is thin.</p>
+  <p class="sub">Each box counts studies that measured an outcome in one kind of care. Colors show what the study found. Tap any box to see the studies behind it. Coding is taken from the 32 impact studies in <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10354830/" target="_blank" rel="noopener">Borsa et al., BMJ 2023</a>; the RJEF team's own coded literature would replace it.</p>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Studies by setting and outcome</h2>
+        <button class="btn" id="hmTableBtn" aria-pressed="false">Show as table</button>
+      </div>
+      <div class="fl" role="group" aria-label="Filters"><span class="lab">Country</span><div class="chips" id="fCountry"></div><span class="lab">Published</span><div class="chips" id="fPeriod"></div></div>
+      <p class="muted" style="margin:0 0 4px">Added once your team codes them: financial actor (private equity, REITs, insurers, lenders), population, and whether results are reported by race.</p>
+      <div class="legend" id="legend"></div>
+      <div id="hm" class="hm" role="group" aria-label="Heatmap of studies by setting and outcome"></div>
+      <div id="hmTable" hidden class="tblwrap"></div>
+      <p class="srcline">Source: Borsa A, Bejarano G, Ellen M, Bruch JD. Evaluating trends in private equity ownership and impacts on health outcomes, costs, and quality: systematic review. <i>BMJ</i> 2023;382:e075244, Tables 1-3. Direction as classified by the review's authors. A study can count in more than one outcome. Hatched box = no study.</p>
+    </div>
+    <div class="card" id="studyPanel" aria-live="polite">
+      <h2 id="spTitle">What the research says so far</h2>
+      <div id="spBody"></div>
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <h2>Impact studies by year published</h2>
+      <p class="muted">Counts, not percentages: the field is small and recent.</p>
+      <svg id="yr" viewBox="0 0 620 210" role="img" aria-label="Bar chart of impact studies per year"></svg>
+      <div id="yrTable" class="sr"></div>
+    </div>
+    <div class="card">
+      <h2>Where the gaps are</h2>
+      <div id="gaps"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PATHWAYS -->
+<section id="v-pathways" role="tabpanel" hidden aria-label="Pathways">
+  <p class="lede">How a financial deal reaches a patient, a worker or a neighborhood.</p>
+  <p class="sub"><span class="desk">Start at a financial practice on the left and follow it right.</span><span class="ph">Start at a financial practice and follow it down, step by step.</span> Each line carries its evidence and a strength label: <span class="strength s-measured">Measured</span> in peer-reviewed studies, <span class="strength s-case">Documented case</span> from public records, <span class="strength s-hyp">Question to test</span>, or <span class="strength s-mech">Proposed mechanism</span>, which authors suggest but did not test directly. In the finished site the RJEF team sets every label. <span class="desk">Tap a box or a line.</span><span class="ph">Tap any step.</span></p>
+  <div class="grid" style="grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)" id="pwgrid">
+    <div class="card" id="pwwrap"><svg id="pw" viewBox="0 0 900 560" role="group" aria-label="Pathway diagram from financial practices to who is exposed"></svg></div>
+    <div class="card" id="pwPanel" aria-live="polite"></div>
+  </div>
+  <div class="plist" id="plist"></div>
+</section>
+
+<!-- SOCIAL -->
+<section id="v-social" role="tabpanel" hidden aria-label="Social media scan">
+  <p class="lede">What people say online about who owns their care. <span class="prelim">Layout sample</span></p>
+  <div class="banner"><b>Sample numbers.</b> This page shows how the RJEF social media scan will be presented. The counts and paraphrased posts below are made up for layout only; the team's scan results replace them. No handles or identifiable posts are ever shown.</div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Themes</h2>
+        <div class="chips" id="platChips" role="group" aria-label="Filter by platform"></div></div>
+      <div class="bars" id="themeBars"></div>
+      <p class="srcline">Method panel: sample period, platforms, search terms, coding rules and limits sit here, written by the research team.</p>
+    </div>
+    <div class="card">
+      <h2 id="postsTitle">Paraphrased examples</h2>
+      <div id="posts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section id="v-report" role="tabpanel" hidden aria-label="Interview report">
+  <div class="banner"><b>Layout sample.</b> The headings and placeholder text show how the interview report reads on the web. The team's final interview text replaces it. Each theme links back to the pathway it supports.</div>
+  <article class="report" id="report">
+    <p class="muted" style="font-family:var(--sans)">Interview report · preliminary · about 8 minutes · <button class="btn" id="printBtn">Print or save as PDF</button></p>
+    <h1 style="font:600 30px/1.2 var(--serif);margin:6px 0 12px">What people who work inside the system told us</h1>
+    <p>[Summary paragraph written by the research team: who was interviewed, how many, and the three findings that matter most.]</p>
+    <h2>1. Staffing decisions moved away from the floor</h2>
+    <p>[Theme text with short, anonymized quotes.] <span class="theme-link">Supports pathway: <a data-goto="M1">Fewer or cheaper staff</a></span></p>
+    <h2>2. Rent and debt changed what a hospital could afford</h2>
+    <p>[Theme text.] <span class="theme-link">Supports pathway: <a data-goto="M3">Rent and debt drain cash</a></span></p>
+    <h2>3. Patients noticed the bills before the owners</h2>
+    <p>[Theme text.] <span class="theme-link">Supports pathway: <a data-goto="X2">Medical debt is unequal</a></span></p>
+    <h2>Method</h2>
+    <p>[Recruitment, consent, analysis approach and limits.]</p>
+  </article>
+</section>
+
+<!-- DATA -->
+<section id="v-data" role="tabpanel" hidden aria-label="Your data">
+  <p class="lede">Your team updates the site from a spreadsheet. No developer needed.</p>
+  <p class="sub">Try it: change a finding, or add a study below, and the Research patterns view updates at once. In the finished site this table is a shared spreadsheet your researchers already know how to use; the site rebuilds from it.</p>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn dark" id="addRow">Add a study</button>
+      <button class="btn" id="dlCsv">Download CSV</button>
+      <label class="btn" style="display:inline-flex;align-items:center;gap:6px">Load a CSV<input type="file" id="upCsv" accept=".csv,text/csv" class="sr"></label>
+      <button class="btn" id="resetData">Reset to the review's coding</button>
+      <span id="edMsg" class="muted" aria-live="polite"></span>
+    </div>
+    <div class="tblwrap"><table id="ed"></table></div>
+  </div>
+</section>
+
+<!-- ABOUT / CHECKLIST -->
+<section id="v-about" role="tabpanel" hidden aria-label="What the request asks for">
+  <p class="lede">Everything the request asks for, and where to find it.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h2>The four parts</h2>
+      <ol class="req">
+        <li><b>Dashboard of patterns in financialization research.</b> <a data-tab="patterns">Research patterns</a>: filter by country and year, heatmap by setting and outcome, study list, CSV download, gaps.</li>
+        <li><b>Framework of links between financialization and structural racism.</b> <a data-tab="pathways">Pathways</a>: every link has evidence and a strength label.</li>
+        <li><b>Short text report from the interviews.</b> <a data-tab="report">Interviews</a>: web report that links to the pathways, prints to PDF.</li>
+        <li><b>Report and visuals of the social media scan.</b> <a data-tab="social">Social scan</a>: themes by platform, paraphrased examples, method panel.</li>
+      </ol>
+      <h2 style="margin-top:16px">How it is built</h2>
+      <ul class="req">
+        <li><b>Accessible:</b> keyboard use throughout, a data table behind every chart, color never the only cue, works on a phone. Target WCAG 2.2 AA; the finished site will be checked with automated scans and a screen reader before launch.</li>
+        <li><b>Honest about uncertainty:</b> preliminary items labelled, small counts shown as counts, evidence strength shown on every link.</li>
+        <li><b>Yours to keep:</b> fast static site, no database to run, can move to Cornell hosting. Updates come from a spreadsheet (<a data-tab="data">Your data</a>).</li>
+        <li><b>Built for the room:</b> loads fast on conference Wi-Fi; the finished site adds a presentation mode and an offline copy for the June convening.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Sources used in this prototype</h2>
+      <ol class="req" id="srcList"></ol>
+      <p class="muted">Every number in this prototype comes from these public sources. Pages marked "Layout sample" use placeholder content and say so.</p>
+      <p class="muted">Prototype by Kalimba LLC for the RJEF website proposal, January 2027.</p>
+    </div>
+  </div>
+</section>
+
+<div class="foot">Prototype built for the RJEF request for proposals. Research coding from Borsa et al., <i>BMJ</i> 2023. Not affiliated with or endorsed by Cornell University.</div>
+</main>
+
+<div class="sheetbg" id="sheetbg"></div><div id="sheet" role="dialog" aria-label="Details"><button class="btn close" id="sheetClose">Close</button><div id="sheetBody"></div></div>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+// Direction codes: H harmful, M mixed, N no difference/neutral, B beneficial. Coded exactly as Borsa et al. 2023 classify them.
+const DOM = [
+  {k:'h', name:'Health outcomes', short:'Health'},
+  {k:'pc', name:'Costs to patients and payers', short:'Patient costs'},
+  {k:'oc', name:'Costs to operators', short:'Operator costs'},
+  {k:'q', name:'Quality of care', short:'Quality'}
+];
+const DIR = {H:{t:'Harmful',c:'var(--harm)'},M:{t:'Mixed',c:'var(--mixed)'},N:{t:'No difference',c:'var(--neutral)'},B:{t:'Beneficial',c:'var(--benef)'}};
+const GROUPS = ['Nursing homes','Hospitals','Physician practices','Surgical centers'];
+const SEED = [
+ ['Borsa & Bruch',2022,'Fertility clinics','USA','Physician practices',{h:'N',q:'N'}],
+ ['Bos & Harrington',2017,'Nursing homes','USA','Nursing homes',{q:'H'}],
+ ['Bos et al.',2020,'Nursing homes','Netherlands','Nursing homes',{q:'H'}],
+ ['Braun et al.',2021,'Dermatology','USA','Physician practices',{pc:'H'}],
+ ['Braun et al.',2021,'Nursing homes','USA','Nursing homes',{h:'H',pc:'H',q:'N'}],
+ ['Braun et al.',2020,'Nursing homes','USA','Nursing homes',{h:'H',q:'M'}],
+ ['Broms et al.',2023,'Nursing homes','Sweden','Nursing homes',{q:'H'}],
+ ['Bruch et al.',2023,'Dermatology, ophthalmology, gastroenterology','USA','Physician practices',{q:'H'}],
+ ['Bruch et al.',2022,'Ambulatory surgical centers','USA','Surgical centers',{h:'N',pc:'N'}],
+ ['Bruch et al.',2021,'Hospitals','USA','Hospitals',{q:'H',pc:'N'}],
+ ['Bruch et al.',2020,'Hospitals','USA','Hospitals',{pc:'H',q:'B'}],
+ ['Cerullo et al.',2022,'Hospitals','USA','Hospitals',{oc:'B',q:'H'}],
+ ['Cerullo et al.',2022,'Hospitals (second study)','USA','Hospitals',{h:'B',pc:'N',q:'N'}],
+ ['Cerullo et al.',2021,'Hospitals','USA','Hospitals',{q:'M'}],
+ ['Creadore et al.',2021,'Dermatology','USA','Physician practices',{q:'B'}],
+ ['Gandhi et al.',2020,'Nursing homes','USA','Nursing homes',{q:'M'}],
+ ['Gandhi et al.',2020,'Nursing homes (second study)','USA','Nursing homes',{h:'B',q:'B'}],
+ ['Gupta et al.',2021,'Nursing homes','USA','Nursing homes',{h:'H',pc:'H',oc:'H',q:'H'}],
+ ['Harrington et al.',2012,'Nursing homes','USA','Nursing homes',{q:'H'}],
+ ['Huang & Bowblis',2019,'Nursing homes','USA','Nursing homes',{q:'M'}],
+ ['La Forgia et al.',2022,'Anesthesia','USA','Physician practices',{pc:'H'}],
+ ['La France et al.',2021,'Hospital systems','USA','Hospitals',{q:'H'}],
+ ['Liu',2021,'Hospitals','USA','Hospitals',{h:'N',pc:'H',oc:'B',q:'M'}],
+ ['Nie et al.',2022,'Urology','USA','Physician practices',{pc:'H',q:'H'}],
+ ['Nie et al.',2022,'Urology (second study)','USA','Physician practices',{q:'M'}],
+ ['Offodile et al.',2021,'Hospitals','USA','Hospitals',{pc:'H',oc:'B',q:'H'}],
+ ['Patwardhan et al.',2022,'Nursing homes','England','Nursing homes',{q:'H'}],
+ ['Pradhan et al.',2014,'Nursing homes','USA','Nursing homes',{q:'M'}],
+ ['Pradhan et al.',2013,'Nursing homes','USA','Nursing homes',{oc:'H'}],
+ ['Singh et al.',2022,'Dermatology, ophthalmology, gastroenterology','USA','Physician practices',{pc:'H'}],
+ ['Stevenson & Grabowski',2008,'Nursing homes','USA','Nursing homes',{q:'M'}],
+ ['Winblad et al.',2017,'Nursing homes','Sweden','Nursing homes',{q:'M'}]
+];
+const seedRows = () => SEED.map((r,i)=>({id:i+1,a:r[0],y:r[1],s:r[2],c:r[3],g:r[4],d:Object.assign({},r[5])}));
+let studies = seedRows();
+
+const SRC = {
+  borsa:{t:'Borsa A, Bejarano G, Ellen M, Bruch JD. Evaluating trends in private equity ownership and impacts on health outcomes, costs, and quality: systematic review. BMJ 2023;382:e075244.',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10354830/'},
+  kannan:{t:'Kannan S, Bruch JD, Song Z. Changes in hospital adverse events and patient outcomes associated with private equity acquisition. JAMA 2023;330(24):2365-2375.',u:'https://pubmed.ncbi.nlm.nih.gov/38147093'},
+  gupta:{t:'Gupta A, Howell ST, Yannelis C, Gupta A. Owner incentives and performance in healthcare: private equity investment in nursing homes. Review of Financial Studies 2024;37(4):1029-1077.',u:'https://econpapers.repec.org/RePEc:oup:rfinst:v:37:y:2024:i:4:p:1029-1077.'},
+  smith:{t:'Smith DB, Feng Z, Fennell ML, Zinn JS, Mor V. Separate and unequal: racial segregation and disparities in quality across U.S. nursing homes. Health Affairs 2007;26(5):1448-1458.',u:'https://www.healthaffairs.org/doi/abs/10.1377/hlthaff.26.5.1448'},
+  kff:{t:'KFF. Racial disparities in health care costs and affordability (KFF Health Care Debt Survey, 2022).',u:'https://kff.org/racial-equity-and-health-policy/racial-disparities-in-health-care-costs-and-affordability'},
+  brookings:{t:'Goldstein A, Agarwal V. Lessons from the collapse of Steward Health Care. Brookings, October 2025.',u:'https://www.brookings.edu/articles/lessons-from-the-collapse-of-steward-health-care/'},
+  markey:{t:'Office of Sen. Edward J. Markey. The Steward Health Care Report, 2024.',u:'https://www.markey.senate.gov/download/the-steward-health-care-report?download=1'}
+};
+const srcA = k => `<a href="${SRC[k].u}" target="_blank" rel="noopener">${SRC[k].t}</a>`;
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+const isPhone = () => window.matchMedia('(max-width:760px)').matches;
+function showSheet(html){ if(!isPhone()) return; $('#sheetBody').innerHTML=html; $('#sheet').classList.add('open'); $('#sheetbg').classList.add('open'); $('#sheetClose').focus(); }
+function hideSheet(){$('#sheet').classList.remove('open');$('#sheetbg').classList.remove('open')}
+$('#sheetClose').onclick=hideSheet;$('#sheetbg').onclick=hideSheet;
+function pubmedLink(s){const q=encodeURIComponent(`${s.a.replace(/ et al\.| &.*/g,'').trim()} ${s.y} private equity ${s.s.split(/[ ,(]/)[0]}`);return `https://pubmed.ncbi.nlm.nih.gov/?term=${q}`}
+
+/* ================= PATTERNS VIEW ================= */
+let selCell=null;
+const EUROPE=['netherlands','sweden','england','uk','united kingdom','france','germany','spain','italy','norway','denmark','finland','ireland','scotland','wales','belgium','switzerland','austria','portugal'];
+const flt={country:'all',period:'all'};
+const view=()=>studies.filter(s=>(flt.country==='all'||(flt.country==='us'?s.c==='USA':s.c!=='USA'))&&(flt.period==='all'||(flt.period==='pre'?+s.y<2020:+s.y>=2020)));
+function renderFilters(){
+  const mk=(id,key,opts)=>{$(id).innerHTML=opts.map(([v,t])=>`<button class="chip" aria-pressed="${flt[key]===v}" data-v="${v}">${t}</button>`).join('');$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{flt[key]=b.dataset.v;selCell=null;renderFilters();renderHeatmap();renderStudyPanel();renderYears();renderGaps()})};
+  mk('#fCountry','country',[['all','All'],['us','US'],['non','Outside US']]);
+  mk('#fPeriod','period',[['all','All years'],['pre','Before 2020'],['post','2020 on']]);
+}
+function tally(list,dk){const t={H:0,M:0,N:0,B:0};list.forEach(s=>{const v=s.d[dk];if(v&&t[v]!=null)t[v]++});return t}
+function renderLegend(){ $('#legend').innerHTML = Object.keys(DIR).map(k=>`<span><span class="sw" style="background:${DIR[k].c}"></span>${DIR[k].t}</span>`).join(''); }
+function renderHeatmap(){
+  const hm=$('#hm'); hm.innerHTML='';
+  hm.insertAdjacentHTML('beforeend','<div></div>'+DOM.map(d=>`<div class="hd">${isPhone()?d.short:d.name}</div>`).join(''));
+  GROUPS.forEach(g=>{
+    hm.insertAdjacentHTML('beforeend',`<div class="rl">${g}</div>`);
+    DOM.forEach(d=>{
+      const list=view().filter(s=>s.g===g && s.d[d.k]);
+      const t=tally(list,d.k), n=list.length;
+      const b=document.createElement('button');
+      b.className='cell'+(n?'':' empty');
+      const key=g+'|'+d.k;
+      b.setAttribute('aria-pressed', selCell===key?'true':'false');
+      const desc=n?`${n} ${n===1?'study':'studies'}: `+Object.keys(t).filter(k=>t[k]).map(k=>`${t[k]} ${DIR[k].t.toLowerCase()}`).join(', '):'no studies';
+      b.setAttribute('aria-label',`${g}, ${d.name}: ${desc}`);
+      if(n){
+        b.innerHTML=`<span class="n">${n}</span><span class="bar">${Object.keys(DIR).map(k=>t[k]?`<i style="width:${t[k]/n*100}%;background:${DIR[k].c}"></i>`:'').join('')}</span><span class="t">${t.H} harmful</span>`;
+        b.onclick=()=>{selCell=(selCell===key?null:key);renderHeatmap();renderStudyPanel();if(selCell)showSheet($('#studyPanel').innerHTML)};
+      } else { b.innerHTML='<span class="t" style="display:block">none</span>'; b.disabled=true; }
+      hm.appendChild(b);
+    });
+  });
+  // table version
+  let h='<table><caption class="sr">Studies by setting and outcome</caption><tr><th>Setting</th>'+DOM.map(d=>`<th>${d.name}</th>`).join('')+'</tr>';
+  GROUPS.forEach(g=>{h+=`<tr><th>${g}</th>`+DOM.map(d=>{const l=view().filter(s=>s.g===g&&s.d[d.k]);const t=tally(l,d.k);return `<td>${l.length?`${l.length} (H ${t.H}, M ${t.M}, N ${t.N}, B ${t.B})`:'0'}</td>`}).join('')+'</tr>'});
+  $('#hmTable').innerHTML=h+'</table><p class="muted">H harmful, M mixed, N no difference, B beneficial.</p>';
+}
+$('#hmTableBtn').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'Show as chart':'Show as table';$('#hm').hidden=on;$('#hmTable').hidden=!on;$('#legend').hidden=on};
+
+function overview(){
+  const V=view(); const all=DOM.map(d=>({d,t:tally(V,d.k),n:V.filter(s=>s.d[d.k]).length}));
+  const pc=all[1], q=all[3], h=all[0];
+  const sc=(flt.country!=='all'||flt.period!=='all')?`<p class="muted">Filtered: ${V.length} of ${studies.length} studies.</p>`:'';
+  if(!pc.n||!q.n) return sc+`<p>${V.length} ${V.length===1?'study':'studies'} in this view. Too few cost or quality studies to summarise; tap a box to read them.</p>`;
+  return sc+`
+  <div class="fact"><b>${pc.t.H} of ${pc.n} studies</b>found higher costs for patients or payers after a private equity purchase (the review calls this "harmful"). ${pc.t.B===0?'None found lower costs.':pc.t.B+' found lower costs.'}</div>
+  <div class="fact"><b>${q.t.H} of ${q.n} studies</b>found quality got worse; ${q.t.B} found it improved and ${q.t.M} found a mix.</div>
+  <div class="fact"><b>Only ${h.n} studies</b>measured health outcomes directly, the thinnest part of the evidence.</div>
+  <p class="muted">Tap a box to list its studies. Numbers update when your team edits the data.</p>`;
+}
+function renderStudyPanel(){
+  if(!selCell){ $('#spTitle').textContent='What the research says so far'; $('#spBody').innerHTML=overview(); return; }
+  const [g,dk]=selCell.split('|'); const d=DOM.find(x=>x.k===dk);
+  const list=view().filter(s=>s.g===g&&s.d[dk]).sort((a,b)=>'HMNB'.indexOf(a.d[dk])-'HMNB'.indexOf(b.d[dk])||b.y-a.y);
+  $('#spTitle').textContent=`${g} · ${d.name}`;
+  $('#spBody').innerHTML=`<p class="muted">${list.length} ${list.length===1?'study':'studies'}. Each links to a PubMed search for the paper; the review is the coding source.</p>
+  <div class="tblwrap"><table><tr><th>Study</th><th>Setting</th><th>Finding</th></tr>${list.map(s=>`<tr><td><a href="${pubmedLink(s)}" target="_blank" rel="noopener">${esc(s.a)} ${s.y}</a></td><td>${esc(s.s)}${s.c!=='USA'?' · '+esc(s.c):''}</td><td><span class="dir ${s.d[dk]}">${DIR[s.d[dk]].t}</span></td></tr>`).join('')}</table></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="cellCsv">Download this list (CSV)</button><button class="btn" id="cellClear">Back to overview</button></div>`;
+  $('#cellCsv').onclick=()=>downloadCsv(list,`studies-${g}-${d.short}.csv`.replace(/\s+/g,'-').toLowerCase());
+  $('#cellClear').onclick=()=>{selCell=null;renderHeatmap();renderStudyPanel();hideSheet()};
+}
+document.addEventListener('click',e=>{ // buttons inside the phone sheet
+  if(e.target.closest('#sheet') && e.target.id==='cellClear'){selCell=null;renderHeatmap();renderStudyPanel();hideSheet()}
+  if(e.target.closest('#sheet') && e.target.id==='cellCsv'){const [g,dk]=selCell.split('|');downloadCsv(view().filter(s=>s.g===g&&s.d[dk]),`studies-${g}-${DOM.find(x=>x.k===dk).short}.csv`.replace(/\s+/g,'-').toLowerCase())}
+});
+function renderYears(){
+  const svg=$('#yr'); svg.innerHTML='';
+  const V=view(); const ys=V.map(s=>+s.y).filter(Boolean); const y0=Math.min(2008,...ys), y1=Math.max(2023,...ys);
+  const counts=[]; for(let y=y0;y<=y1;y++)counts.push({y,n:V.filter(s=>+s.y===y).length});
+  const ph=isPhone(); svg.setAttribute('viewBox',ph?'0 0 360 200':'0 0 620 210'); const FS=ph?12:11;
+  const W=ph?360:620,H=ph?200:210,L=28,B=26,T=14, bw=(W-L-8)/counts.length, mx=Math.max(1,...counts.map(c=>c.n));
+  for(let i=0;i<=mx;i+=Math.max(1,Math.ceil(mx/4))){const y=H-B-(H-B-T)*i/mx;el('line',{x1:L,x2:W,y1:y,y2:y,stroke:'#e4ddd2'},svg);const t=el('text',{x:L-6,y:y+4,'text-anchor':'end','font-size':FS,fill:'#7a736b'},svg);t.textContent=i}
+  counts.forEach((c,i)=>{const h=(H-B-T)*c.n/mx,x=L+i*bw+bw*.15;
+    if(c.n){el('rect',{x,y:H-B-h,width:bw*.7,height:h,fill:'#4a4540',rx:2},svg);const t=el('text',{x:x+bw*.35,y:H-B-h-4,'text-anchor':'middle','font-size':FS,fill:'#1d1b19'},svg);t.textContent=c.n}
+    if(c.y%(ph?4:2)===0||counts.length<8){const t=el('text',{x:x+bw*.35,y:H-8,'text-anchor':'middle','font-size':FS,fill:'#7a736b'},svg);t.textContent=String(c.y).slice(2).padStart(2,'0').replace(/^/,"'")}
+  });
+  $('#yrTable').innerHTML='<table><tr><th>Year</th><th>Studies</th></tr>'+counts.map(c=>`<tr><td>${c.y}</td><td>${c.n}</td></tr>`).join('')+'</table>';
+}
+function renderGaps(){
+  const V=view(); const empty=[];GROUPS.forEach(g=>DOM.forEach(d=>{if(!V.some(s=>s.g===g&&s.d[d.k]))empty.push(`${g} × ${d.short.toLowerCase()}`)}));
+  const us=V.filter(s=>s.c==='USA').length, eu=V.filter(s=>EUROPE.includes(String(s.c).trim().toLowerCase())).length, other=V.length-us-eu;
+  $('#gaps').innerHTML=`<ul class="req">
+   <li><b>${empty.length} of ${GROUPS.length*DOM.length} boxes have no study at all:</b> ${empty.join('; ')||'none'}.</li>
+   <li><b>${us} of ${V.length}</b> studies in this view are from the US; ${eu} from Europe${other?`; ${other} elsewhere or not recorded`:''}.</li>
+   <li><b>Race is missing from the summary tables.</b> The review reports results by setting, not by race. One study speaks to access by insurance: PE-acquired urology practices were less likely to offer appointments to Medicaid patients (Nie et al. 2022). Tying these findings to structural racism is the gap this project fills: see <a data-tab="pathways">Pathways</a>.</li></ul>`;
+}
+
+/* ================= PATHWAYS ================= */
+const COLS=['Financial practice','What changes inside','Effect on care','Who is exposed'];
+const NODES=[
+ {id:'P1',c:0,r:0,t:['Private equity','buyout']},
+ {id:'P2',c:0,r:2,t:['Sale-leaseback to a','real-estate trust']},
+ {id:'M1',c:1,r:0,t:['Fewer or cheaper','staff']},
+ {id:'M2',c:1,r:1,t:['Higher prices to','patients and payers']},
+ {id:'M3',c:1,r:2,t:['Rent and debt','drain cash']},
+ {id:'E1',c:2,r:0,t:['Worse safety','in hospitals']},
+ {id:'E2',c:2,r:1,t:['More deaths in','nursing homes']},
+ {id:'E4',c:2,r:2,t:['Less access for','Medicaid patients']},
+ {id:'E3',c:2,r:3,t:['Closures and','lost services']},
+ {id:'X1',c:3,r:0,t:['Black residents in','lower-rated homes']},
+ {id:'X2',c:3,r:1,t:['Medical debt','is unequal']},
+ {id:'X3',c:3,r:2,t:['Communities that','lose a hospital']}
+];
+const NODEINFO={
+ P1:'A private equity fund buys a hospital, nursing home or physician practice, usually with borrowed money, and aims to sell it at a profit in a few years.',
+ P2:'The operator sells its buildings and land to a real-estate investment trust and then rents them back, turning property into cash today and rent for years.',
+ M1:'Staffing is the largest cost in care. In the review, 8 of 12 studies that measured staffing after a buyout found it got worse.',
+ M2:'Prices, charges or spending rose after acquisition in 9 of 12 studies that measured costs to patients or payers.',
+ M3:'Rent that rises every year, plus debt from the deal, competes with wages and supplies for the same dollars.',
+ E1:'Hospital-acquired conditions rose 25% after private equity bought 51 US hospitals, compared with 259 similar hospitals.',
+ E2:'Among Medicare patients, private equity ownership of a nursing home raised mortality by about 11%, after accounting for which patients go to which homes.',
+ E4:'PE-acquired urology practices were less likely than others to offer appointments to Medicaid patients.',
+ E3:'Steward Health Care, built by a private equity firm and later tied to a sale-leaseback, went bankrupt in 2024; two Massachusetts hospitals closed outright.',
+ X1:'In 2000 data, about 60% of Black nursing-home residents lived in fewer than 10% of homes, and those homes tended to rank in the bottom quarter on quality. Black residents were nearly 3 times as likely as white residents to be in homes serving mostly Medicaid residents.',
+ X2:'56% of Black adults and 50% of Hispanic adults report health care debt, compared with 37% of white adults.',
+ X3:'Who lives near the hospitals that close or cut services after financial deals has not been mapped in the studies here.'
+};
+const NODESRC={P1:['borsa'],P2:['brookings'],M1:['borsa'],M2:['borsa'],M3:['brookings','markey'],E1:['kannan'],E2:['gupta'],E4:['borsa'],E3:['brookings'],X1:['smith'],X2:['kff'],X3:[]};
+const LINKS=[
+ {f:'P1',to:'M1',s:'measured',why:'8 of 12 studies that measured staffing after a private equity purchase found it worse (systematic review).',src:['borsa']},
+ {f:'P1',to:'M2',s:'measured',why:'9 of 12 studies found costs to patients or payers went up; none found them going down.',src:['borsa']},
+ {f:'P2',to:'M3',s:'case',why:'Steward sold its hospitals\' land and buildings to Medical Properties Trust in 2016 in exchange for rising rents, then filed for bankruptcy in May 2024.',src:['brookings','markey']},
+ {f:'P1',to:'E1',s:'measured',why:'After acquisition, hospital-acquired conditions rose 25%, falls 27% and central-line infections about 38% relative to 259 similar hospitals, even though fewer central lines were placed. The study measured outcomes after purchase; it did not test staffing as the cause.',src:['kannan']},
+ {f:'M1',to:'E1',s:'mech',why:'Fewer or less experienced staff is a commonly proposed reason for worse safety after purchase. The hospital study above did not test it directly; a question for RJEF to weigh.',src:['kannan']},
+ {f:'P1',to:'E2',s:'measured',why:'Private equity ownership raised mortality among Medicare nursing-home patients by about 11%, after accounting for which patients go to which homes.',src:['gupta']},
+ {f:'M1',to:'E2',s:'mech',why:'The authors link the rise in deaths to declines in nurse staffing, patient well-being and compliance with care standards.',src:['gupta']},
+ {f:'P1',to:'E4',s:'measured',why:'Appointment availability for Medicaid patients was lower at PE-acquired urology practices than at comparison practices.',src:['borsa']},
+ {f:'M3',to:'E3',s:'case',why:'Two Massachusetts Steward hospitals closed outright during the bankruptcy.',src:['brookings']},
+ {f:'E2',to:'X1',s:'hyp',why:'In 2000 data, most Black residents lived in a small set of homes that tended to rate lower on quality, and they were nearly 3 times as likely as white residents to live in homes serving mostly Medicaid residents. Do buyouts land in those homes more often, so the harm falls on Black residents first? Not yet measured: a question for RJEF to test.',src:['smith']},
+ {f:'M2',to:'X2',s:'hyp',why:'Health care debt is already unequal by race. Do price increases after buyouts widen the gap? Not yet measured.',src:['kff']},
+ {f:'E3',to:'X3',s:'hyp',why:'Which communities lose services when a financed system fails? Mapping closures against neighborhood data would answer it.',src:[]},
+];
+const SLAB={measured:'Measured',mech:'Proposed mechanism',case:'Documented case',hyp:'Question to test'};
+const SCOL={measured:'#1d1b19',mech:'#8a6d1f',case:'#3d5f8f',hyp:'#6b5aa6'};
+let pwSel=null;
+const nodePos=n=>({x:10+n.c*240,y:60+n.r*118,w:200,h:64});
+function renderPathways(){
+  const svg=$('#pw'); svg.innerHTML='';
+  const H=60+4*118+10; svg.setAttribute('viewBox',`0 0 940 ${H}`);
+  COLS.forEach((c,i)=>{const t=el('text',{x:10+i*240,y:34,class:'pcol'},svg);t.textContent=c});
+  const conn=new Set(); if(pwSel){ if(pwSel.type==='link'){const L=LINKS[pwSel.i];conn.add(L.f);conn.add(L.to)} else {conn.add(pwSel.id);LINKS.forEach(L=>{if(L.f===pwSel.id||L.to===pwSel.id){conn.add(L.f);conn.add(L.to)}})} }
+  LINKS.forEach((L,i)=>{
+    const a=nodePos(NODES.find(n=>n.id===L.f)),b=nodePos(NODES.find(n=>n.id===L.to));
+    const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x,y2=b.y+b.h/2,mx=(x1+x2)/2;
+    let d=`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2-6},${y2}`;
+    const tn=NODES.find(n=>n.id===L.to), fn=NODES.find(n=>n.id===L.f);
+    if(tn.c-fn.c>1){const gy=b.y+b.h+27;d=`M${x1},${y1} C${x1+24},${y1} ${x1+18},${gy} ${x1+40},${gy} L${x2-40},${gy} C${x2-18},${gy} ${x2-24},${y2} ${x2-6},${y2}`}
+    const on=!pwSel||(pwSel.type==='link'?pwSel.i===i:(L.f===pwSel.id||L.to===pwSel.id));
+    const p=el('path',{d,class:'plink'+(on?'':' dim')+(pwSel&&pwSel.type==='link'&&pwSel.i===i?' sel':''),stroke:SCOL[L.s],'stroke-dasharray':L.s==='hyp'?'7 6':(L.s==='case'?'2 5':(L.s==='mech'?'12 4':'none')),'marker-end':`url(#ar-${L.s})`},svg);
+    const hit=el('path',{d,class:'plinkhit',tabindex:0,'data-k':'L'+i,role:'button','aria-label':`Link: ${NODES.find(n=>n.id===L.f).t.join(' ')} to ${NODES.find(n=>n.id===L.to).t.join(' ')}. ${SLAB[L.s]}.`},svg);
+    const go=()=>{pwSel=(pwSel&&pwSel.type==='link'&&pwSel.i===i)?null:{type:'link',i};renderPathways();renderPwPanel();const f=document.querySelector(`#pw [data-k="L${i}"]`);if(f)f.focus()};
+    hit.addEventListener('click',go);hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+  const defs=el('defs',{},svg);
+  Object.keys(SCOL).forEach(k=>{const m=el('marker',{id:'ar-'+k,viewBox:'0 0 10 10',refX:6,refY:5,markerWidth:13,markerHeight:13,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'},defs);el('path',{d:'M0,0 L10,5 L0,10 z',fill:SCOL[k]},m)});
+  NODES.forEach(n=>{
+    const p=nodePos(n);const g=el('g',{class:'pnode'+(pwSel&&pwSel.type==='node'&&pwSel.id===n.id?' sel':'')+(pwSel&&!conn.has(n.id)?' dim':''),tabindex:0,'data-k':n.id,role:'button','aria-label':n.t.join(' '),transform:`translate(${p.x},${p.y})`,style:'cursor:pointer'},svg);
+    el('rect',{width:p.w,height:p.h,rx:9},g);
+    n.t.forEach((line,i)=>{const t=el('text',{x:12,y:24+i*18},g);t.textContent=line});
+    const go=()=>{pwSel=(pwSel&&pwSel.type==='node'&&pwSel.id===n.id)?null:{type:'node',id:n.id};renderPathways();renderPwPanel();const f=document.querySelector(`#pw [data-k="${n.id}"]`);if(f)f.focus()};
+    g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+  // legend
+  const lg=el('g',{transform:`translate(20,${H-14})`},svg);
+  [['measured','Measured'],['mech','Proposed mechanism'],['case','Documented case'],['hyp','Question to test']].forEach(([k,t],i)=>{el('line',{x1:i*215,x2:i*215+34,y1:-4,y2:-4,stroke:SCOL[k],'stroke-width':3,'stroke-dasharray':k==='hyp'?'7 6':(k==='case'?'2 5':(k==='mech'?'12 4':'none'))},lg);const tx=el('text',{x:i*215+42,y:0,'font-size':15,fill:'#4a4540'},lg);tx.textContent=t});
+  renderPlist();
+}
+function nodeName(id){return NODES.find(n=>n.id===id).t.join(' ')}
+function linkHtml(L){return `<div class="ev"><span class="strength s-${L.s}">${SLAB[L.s]}</span><h3 style="margin-top:8px">${nodeName(L.f)} → ${nodeName(L.to)}</h3><p>${L.why}</p>${L.src.length?'<p class="muted">Evidence: '+L.src.map(srcA).join('<br>')+'</p>':'<p class="muted">No study yet. This is where new RJEF research would go.</p>'}</div>`}
+function pwPanelHtml(){
+  if(!pwSel) return `<h2>Read the map</h2><p>Solid lines are measured in peer-reviewed studies. Long dashes are mechanisms authors propose. Dotted lines are documented cases. Short dashes are open questions.</p><p>The left half of the map is well studied. The right half, <b>who is exposed</b>, is where the evidence is thinnest: the link from financial harm to racial inequity is mostly a question to test. That is the gap this project exists to close.</p><p class="muted">Start with <a data-node="P1">Private equity buyout</a> or <a data-node="X1">Black residents in lower-rated homes</a>.</p>`;
+  if(pwSel.type==='link') return linkHtml(LINKS[pwSel.i]);
+  const id=pwSel.id, rel=LINKS.filter(L=>L.f===id||L.to===id);
+  return `<h2>${nodeName(id)}</h2><p>${NODEINFO[id]}</p>${NODESRC[id].length?'<p class="muted">Source: '+NODESRC[id].map(srcA).join('<br>')+'</p>':''}<h3 style="margin-top:12px">${rel.length} connected ${rel.length===1?'link':'links'}</h3>${rel.map(linkHtml).join('')}`;
+}
+function renderPwPanel(){ $('#pwPanel').innerHTML=pwPanelHtml(); }
+function renderPlist(){
+  const box=$('#plist'); let h;
+  h='';
+  COLS.forEach((c,ci)=>{
+    h+=`<div class="pstep"><h3>${ci+1}. ${c}</h3>`;
+    NODES.filter(n=>n.c===ci).forEach(n=>{
+      h+=`<button class="pnodebtn" data-nd="${n.id}">${nodeName(n.id)}<small>What we know</small></button>`;
+      LINKS.map((L,i)=>[L,i]).filter(([L])=>L.f===n.id).forEach(([L,i])=>{
+        const on=pwSel&&pwSel.type==='link'&&pwSel.i===i;
+        h+=`<button class="pl" data-li="${i}" aria-pressed="${on}"><span class="strength s-${L.s}">${SLAB[L.s]}</span> → ${nodeName(L.to)}</button>`;
+      });
+    });
+    h+='</div>';
+  });
+  box.innerHTML='<div class="card" style="margin-bottom:12px"><h2>Read the map</h2><p class="muted">Each step lists what happens and where it leads. Tap any item for the evidence. The last step, who is exposed, is where evidence is thinnest.</p></div>'+h;
+  box.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const i=+b.dataset.li;pwSel={type:'link',i};renderPathways();renderPwPanel();showSheet(linkHtml(LINKS[i]))});
+  box.querySelectorAll('.pnodebtn').forEach(b=>b.onclick=()=>{pwSel={type:'node',id:b.dataset.nd};renderPathways();renderPwPanel();showSheet(pwPanelHtml())});
+}
+
+/* ================= SOCIAL (sample) ================= */
+const PLAT=['All','TikTok','Reddit','YouTube','X','Facebook'];
+const THEMES=[
+ ['Nursing home staffing',[18,42,11,9,26]],['Hospital closures',[9,23,14,17,31]],['Surprise bills and debt',[37,51,12,22,19]],
+ ['Explainers on private equity',[29,15,33,12,4]],['Workers organizing',[12,19,8,21,10]],['Race and access',[14,11,6,15,7]]];
+const POSTS=[
+ ['Patient or family','Nursing home staffing','Paraphrased: a daughter describes call lights going unanswered after a change of owner.','Facebook'],
+ ['Worker','Workers organizing','Paraphrased: a nurse explains why staff at a newly bought hospital voted to unionize.','Reddit'],
+ ['Patient or family','Surprise bills and debt','Paraphrased: someone shows an anesthesia bill from a practice they had never heard of.','TikTok'],
+ ['Journalist','Hospital closures','Paraphrased: a reporter walks through the rent a hospital owed its landlord.','X'],
+ ['Educator','Explainers on private equity','Paraphrased: a short video explaining a leveraged buyout with a pizza-shop analogy.','YouTube'],
+ ['Community member','Race and access','Paraphrased: a resident asks why the only hospital on their side of the city is cutting its maternity ward.','Facebook']];
+let plat='All';
+function renderSocial(){
+  $('#platChips').innerHTML=PLAT.map(p=>`<button class="chip" aria-pressed="${p===plat}" data-p="${p}">${p}</button>`).join('');
+  $('#platChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{plat=b.dataset.p;renderSocial()});
+  const idx=PLAT.indexOf(plat)-1; const vals=THEMES.map(([t,v])=>[t,idx<0?v.reduce((a,b)=>a+b,0):v[idx]]); const mx=Math.max(...vals.map(v=>v[1]));
+  $('#themeBars').innerHTML=vals.sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<div class="b"><span>${t}</span><span class="track"><span class="fill" style="display:block;width:${n/mx*100}%"></span></span><span>${n}</span></div>`).join('')+`<p class="muted">Sample count of posts per theme${plat==='All'?' across all platforms':' on '+plat}.</p>`;
+  const ps=POSTS.filter(p=>plat==='All'||p[3]===plat);
+  $('#postsTitle').textContent=`Paraphrased examples${plat==='All'?'':' · '+plat}`;
+  $('#posts').innerHTML=(ps.length?ps:[['','','No sample example for this platform yet.','']]).map(p=>`<div class="post">${p[0]?`<div class="muted">${p[0]} · ${p[1]} · ${p[3]}</div>`:''}${p[2]}</div>`).join('')+'<p class="muted">Invented, paraphrased examples for layout. Real examples are paraphrased so no one can be found.</p>';
+}
+
+/* ================= DATA EDITOR ================= */
+const DOPTS=['','H','M','N','B'];
+function renderEditor(){
+  const t=$('#ed');
+  let h=`<caption class="sr">Editable study table</caption><tr><th>Study</th><th>Year</th><th>Setting</th><th>Country</th><th>Group</th>${DOM.map(d=>`<th>${d.short}</th>`).join('')}<th></th></tr>`;
+  studies.forEach((s,i)=>{
+    h+=`<tr data-i="${i}"><td data-l="Study" contenteditable="true" data-f="a">${esc(s.a)}</td><td data-l="Year" contenteditable="true" data-f="y" inputmode="numeric">${s.y}</td><td data-l="Setting" contenteditable="true" data-f="s">${esc(s.s)}</td><td data-l="Country" contenteditable="true" data-f="c">${esc(s.c)}</td>
+    <td data-l="Group"><select data-f="g" aria-label="Group">${GROUPS.map(g=>`<option${g===s.g?' selected':''}>${g}</option>`).join('')}</select></td>
+    ${DOM.map(d=>`<td data-l="${d.short}"><select data-d="${d.k}" aria-label="${d.name}">${DOPTS.map(o=>`<option value="${o}"${(s.d[d.k]||'')===o?' selected':''}>${o?DIR[o].t:'—'}</option>`).join('')}</select></td>`).join('')}
+    <td data-l=""><button class="btn" data-del="${i}" aria-label="Delete row ${i+1}">Delete</button></td></tr>`;
+  });
+  t.innerHTML=h;
+  t.querySelectorAll('td[contenteditable]').forEach(td=>{
+    td.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();td.blur()}});
+    td.addEventListener('blur',()=>{const s=studies[+td.parentNode.dataset.i],f=td.dataset.f,v=td.textContent.trim();
+      if(f==='y'){const n=parseInt(v,10);if(!(n>=1990&&n<=2030)){msg('Year must be between 1990 and 2030.',true);td.textContent=s.y;return}s.y=n}else s[f]=v||s[f];
+      changed()})});
+  t.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{const s=studies[+sel.closest('tr').dataset.i];if(sel.dataset.f)s.g=sel.value;else{if(sel.value)s.d[sel.dataset.d]=sel.value;else delete s.d[sel.dataset.d]}changed()});
+  t.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{studies.splice(+b.dataset.del,1);changed();renderEditor();msg('Row deleted. Research patterns updated.')});
+}
+function msg(t,bad){const m=$('#edMsg');m.textContent=t;m.className=bad?'bad':'ok'}
+function changed(){selCell=null;renderHeatmap();renderStudyPanel();renderYears();renderGaps();msg(`Saved. ${studies.length} ${studies.length===1?'study':'studies'}; Research patterns updated.`)}
+$('#addRow').onclick=()=>{studies.unshift({id:Date.now(),a:'New study',y:2026,s:'Hospitals',c:'USA',g:'Hospitals',d:{q:'H'}});renderEditor();changed();const c=$('#ed td[contenteditable]');c.focus();document.getSelection().selectAllChildren(c)};
+$('#resetData').onclick=()=>{studies=seedRows();renderEditor();changed();msg('Reset to the review\'s coding.')};
+function toCsv(list){const hd=['study','year','setting','country','group',...DOM.map(d=>d.k)];const q=v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v;return [hd.join(',')].concat(list.map(s=>[s.a,s.y,s.s,s.c,s.g,...DOM.map(d=>s.d[d.k]||'')].map(q).join(','))).join('\n')}
+function downloadCsv(list,name){const b=new Blob(['\ufeff'+toCsv(list)],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#dlCsv').onclick=()=>downloadCsv(studies,'rjef-studies.csv');
+function parseCsv(txt){const rows=[];let r=[],f='',q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
+$('#upCsv').onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(txt=>{const rows=parseCsv(txt.replace(/^\ufeff/,''));const hd=rows.shift().map(h=>h.trim().toLowerCase());const ix=k=>hd.indexOf(k);
+  if(ix('study')<0||ix('group')<0){msg('That file needs at least "study" and "group" columns, like the downloaded CSV.',true);return}
+  const out=[],bad=[];rows.forEach((r,n)=>{const g=GROUPS.find(x=>x.toLowerCase()===(r[ix('group')]||'').trim().toLowerCase());const yy=parseInt(r[ix('year')],10);if(!g||!(yy>=1990&&yy<=2030)){bad.push(n+2);return}const d={};DOM.forEach(dm=>{const v=(r[ix(dm.k)]||'').trim().toUpperCase();if(DIR[v])d[dm.k]=v});out.push({id:n,a:r[ix('study')]||'Study',y:yy,s:r[ix('setting')]||g,c:r[ix('country')]||'',g,d})});
+  if(!out.length){msg('No usable rows found.',true);return}studies=out;renderEditor();changed();msg(`Loaded ${out.length} ${out.length===1?'study':'studies'}${bad.length?`; skipped rows ${bad.join(', ')} (unknown group or year outside 1990-2030)`:''}.`,!!bad.length)});e.target.value=''};
+
+/* ================= TABS ================= */
+function showTab(v){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  hideSheet();
+  if(v==='pathways'){renderPathways();renderPwPanel()}
+  if(v==='data')renderEditor();
+  history.replaceState(null,'','#'+v); window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.v));
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-tab]'); if(a){e.preventDefault();showTab(a.dataset.tab);return}
+  const n=e.target.closest('[data-node]'); if(n){e.preventDefault();pwSel={type:'node',id:n.dataset.node};renderPathways();renderPwPanel();return}
+  const g=e.target.closest('[data-goto]'); if(g){e.preventDefault();showTab('pathways');pwSel={type:'node',id:g.dataset.goto};renderPathways();renderPwPanel();if(isPhone())showSheet(pwPanelHtml());return}
+});
+$('#printBtn').onclick=()=>window.print();
+$('#srcList').innerHTML=Object.keys(SRC).map(k=>`<li>${srcA(k)}</li>`).join('');
+
+/* ================= INTRO FILM ================= */
+const sv=$('#sv');
+const STEPS=[
+ {cap:'After private equity firms bought 51 US hospitals, patient falls rose 27% and infections from central lines rose about 38%, compared with similar hospitals.',src:'kannan',draw:sceneHospital},
+ {cap:'Findings like this are spread across dozens of studies in four kinds of care. Cornell RJEF needs a site where people at its June 2027 convening can see the pattern at a glance.',src:'borsa',draw:sceneScatter},
+ {cap:'Sorted by what they measured, a pattern appears. Of 12 studies on what patients and insurers pay after a buyout, 9 found costs went up. None found costs went down.',src:'borsa',draw:sceneSorted},
+ {cap:'But who carries that harm? Care was segregated before the buyout wave: in 2000, about 60% of Black nursing-home residents lived in fewer than 10% of homes, which tended to rank in the bottom quarter on quality.',src:'smith',draw:sceneHomes},
+ {cap:'At home, the bills land unevenly too: 56% of Black adults and 50% of Hispanic adults report health care debt, against 37% of white adults.',src:'kff',draw:sceneDebt},
+ {cap:'This site joins the two halves. Follow a financial deal to the people it reaches, see which links are measured and which are still questions, and open the source behind every mark.',src:null,draw:scenePath},
+ {cap:'Tap any box to open the studies behind it. Every number comes from a public source you can check, and the RJEF team\'s own research replaces ours from a spreadsheet, with no developer needed.',src:null,draw:sceneEnd,last:true}
+];
+let step=0,autoT=null; const SEEDV=seedRows();
+const R=(t,a,p)=>el(t,a,p||sv);
+function txt(x,y,s,a){const t=R('text',Object.assign({x,y,fill:'#f3ede4','font-family':'Georgia,serif','font-size':22},a||{}));t.textContent=s;return t}
+function anim(node,props,dur,delay){ // simple attribute tween
+  const from={};for(const k in props)from[k]=parseFloat(node.getAttribute(k))||0;
+  const t0=performance.now()+(delay||0);
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function f(now){const p=reduce?1:Math.min(1,Math.max(0,(now-t0)/dur));const e=1-Math.pow(1-p,3);for(const k in props)node.setAttribute(k,from[k]+(props[k]-from[k])*e);if(p<1&&node.isConnected)requestAnimationFrame(f)}
+  requestAnimationFrame(f);
+}
+function fade(node,delay){node.setAttribute('opacity',0);anim(node,{opacity:1},300,delay)}
+let P=false; // phone layout for the film
+const F='Arial,sans-serif';
+function sceneHospital(){
+  const bx=P?170:120, by=P?40:120, sc=P?.95:1;
+  const g=R('g',{transform:`translate(${bx},${by}) scale(${sc})`});
+  el('rect',{x:0,y:60,width:260,height:250,fill:'#2b2621',stroke:'#5a5148'},g);
+  el('rect',{x:80,y:0,width:100,height:70,fill:'#2b2621',stroke:'#5a5148'},g);
+  el('rect',{x:117,y:15,width:26,height:40,fill:'#b8432f'},g);el('rect',{x:110,y:22,width:40,height:26,fill:'#b8432f'},g);
+  for(let r=0;r<4;r++)for(let c=0;c<5;c++)el('rect',{x:22+c*46,y:85+r*50,width:28,height:28,fill:(r*5+c)%3?'#4a4238':'#e8c27a',opacity:.9},g);
+  el('rect',{x:105,y:260,width:50,height:50,fill:'#16130f'},g);
+  txt(P?300:250,P?375:470,'51 hospitals bought by private equity',{'text-anchor':'middle','font-size':P?24:17,fill:'#b9afa2','font-family':F});
+  const data=[['Hospital-acquired conditions',25],['Patient falls',27],['Central-line infections',38]];
+  const X=P?40:470, Y0=P?460:150, DY=100, K=P?11:10, BW=P?520:420, BH=P?38:30;
+  data.forEach((d,i)=>{const y=Y0+i*DY;
+    txt(X,y-12,d[0],{'font-size':P?25:18,'font-family':F,fill:'#d8cfc2'});
+    R('rect',{x:X,y,width:BW,height:BH,fill:'#2b2621',rx:4});
+    const b=R('rect',{x:X,y,width:0,height:BH,fill:'#b8432f',rx:4});anim(b,{width:d[1]*K},900,250+i*250);
+    const n=txt(X+10+d[1]*K,y+(P?29:24),'+'+d[1]+'%',{'font-size':P?30:22,'font-weight':'bold','font-family':F});fade(n,900+i*250);
+  });
+  txt(X,P?775:470,'change after purchase vs. 259 similar hospitals',{'font-size':P?21:15,fill:'#8f877b','font-family':F});
+}
+function sceneScatter(){
+  const labels=['nursing homes','hospitals','dermatology','urology','anesthesia','fertility','surgical centers','ophthalmology'];
+  const cx=P?300:500, cy=P?410:290, rx=P?1.1:1.9, ry=P?1.45:.95;
+  const centers=P?[[160,250],[440,250],[160,560],[440,560]]:[[190,300],[410,300],[620,300],[830,300]];
+  GROUPS.forEach((g,gi)=>{const list=SEEDV.filter(s=>s.g===g);const [gx,gy]=centers[gi];
+    list.forEach((s,i)=>{const a=i*2.399963,r=(P?15:13)*Math.sqrt(i+.5);const c=R('circle',{cx,cy,r:P?11:9,fill:'#d8cfc2',opacity:.9});anim(c,{cx:gx+Math.cos(a)*r,cy:gy+Math.sin(a)*r},900,i*25+gi*60)});
+    const t=txt(gx,gy+(P?110:105),g,{'text-anchor':'middle','font-size':P?23:17,fill:'#d8cfc2','font-family':F});fade(t,700+gi*100);
+    const n=txt(gx,gy+(P?140:130),`${list.length} ${list.length===1?'study':'studies'}`,{'text-anchor':'middle','font-size':P?20:15,fill:'#8f877b','font-family':F});fade(n,800+gi*100);
+  });
+  txt(cx,P?36:48,P?'32 studies that measured impact':'32 studies that measured impact · 2008 to 2023',{'text-anchor':'middle','font-size':P?24:18,fill:'#b9afa2','font-family':F});
+}
+function sceneSorted(){
+  const list=SEEDV.filter(s=>s.d.pc), others=SEEDV.filter(s=>!s.d.pc);
+  const col={H:'#b8432f',N:'#8d8a85',B:'#2a7a78'};
+  const X=P?40:120;
+  txt(X,P?70:92,'Costs to patients and payers',{'font-size':P?32:24});
+  const names={H:'costs went up',N:'no difference',B:'costs went down'};
+  ['H','N','B'].forEach((k,gi)=>{const grp=list.filter(s=>s.d.pc===k);
+    const ly=P?150+gi*150:160+gi*70, dx=P?X+18:400, dy=P?ly+50:ly, sp=P?56:40, rr=P?18:13;
+    const lab=txt(X,ly+8,`${grp.length}  ${names[k]}`,{'font-size':P?28:20,'font-family':F,fill:k==='B'?'#8f877b':'#f3ede4'});fade(lab,300+gi*200);
+    grp.forEach((s,i)=>{const c=R('circle',{cx:P?300:500,cy:P?400:300,r:rr,fill:col[k],opacity:0});anim(c,{cx:dx+i*sp,cy:dy,opacity:1},800,200+gi*200+i*50)});
+    if(!grp.length){const n=txt(dx-(P?18:0),dy+8,'none',{'font-size':P?26:20,'font-style':'italic',fill:'#8f877b'});fade(n,700)}
+  });
+  const oy=P?640:430;
+  txt(X,oy-24,`${others.length} studies measured other outcomes`,{'font-size':P?22:15,fill:'#8f877b','font-family':F});
+  others.forEach((s,i)=>R('circle',{cx:X+10+(i%10)*(P?28:26),cy:oy+Math.floor(i/10)*(P?28:26),r:P?9:8,fill:'#4a4238'}));
+}
+function wrap(x,y,s,fs,a){const words=s.split(' ');let line='',ln=0;const max=44;const out=[];words.forEach(w=>{if((line+' '+w).trim().length>max){out.push(line.trim());line=w}else line+=' '+w});out.push(line.trim());out.forEach((l,i)=>txt(x,y+i*(fs+8),l,Object.assign({'font-size':fs,'font-family':F},a)));return out.length}
+function sceneHomes(){
+  const cols=P?10:20, sz=P?42:34, gap=P?50:42, X=P?55:80, Y=P?85:100;
+  txt(X,P?60:70,'100 nursing homes',{'font-size':P?25:18,'font-family':F,fill:'#b9afa2'});
+  const spread=new Set();for(let i=0;spread.size<40;i++)spread.add((i*37)%90);
+  for(let i=0;i<100;i++){const r=Math.floor(i/cols),c=i%cols;
+    const sq=R('rect',{x:X+c*gap,y:Y+r*gap,width:sz,height:sz,rx:4,fill:i>=90?'#b8432f':'#3a332c',opacity:0});anim(sq,{opacity:1},250,i*5)}
+  let k=0;for(let i=0;i<100;i++){const n=i>=90?6:(spread.has(i)?1:0);
+    for(let j=0;j<n;j++,k++){const r=Math.floor(i/cols),c=i%cols;const d=R('circle',{cx:X+c*gap+sz*.24+(j%3)*sz*.26,cy:Y+r*gap+sz*.32+Math.floor(j/3)*sz*.36,r:P?4.4:3.4,fill:'#f3ede4',opacity:0});anim(d,{opacity:1},250,600+k*5)}}
+  const lines=[['Each white dot is about 1% of Black nursing-home residents.','#d8cfc2'],['The 10 red homes hold about 60 of the 100 dots. They tended to rank in the bottom quarter on quality.','#d8cfc2'],['Simplified picture of a study of 7,196 homes (2000 data).','#8f877b']];
+  if(P){let y=Y+10*gap+24;lines.forEach(t=>{y+=wrap(X-20,y,t[0],19,{fill:t[1]})*26+4})}
+  else lines.forEach((t,i)=>{const n=txt(X,350+i*30,t[0],{'font-size':16,'font-family':F,fill:t[1]});fade(n,1100+i*150)});
+}
+function sceneDebt(){
+  const data=[['Black adults',56],['Hispanic adults',50],['White adults',37]];
+  const X0=P?40:200, DX=P?185:230, BW=P?150:130, base=P?640:460, K=P?8:5.0;
+  txt(P?40:200,P?60:60,'Adults who report health care debt (2022)',{'font-size':P?24:18,'font-family':F,fill:'#b9afa2'});
+  data.forEach((d,i)=>{const x=X0+i*DX;
+    R('rect',{x,y:base-70*K,width:BW,height:70*K,fill:'#2b2621',rx:4});
+    const b=R('rect',{x,y:base,width:BW,height:0,fill:i<2?'#b8432f':'#8d8a85',rx:4});anim(b,{y:base-d[1]*K,height:d[1]*K},900,200+i*200);
+    const n=txt(x+BW/2,base-10-d[1]*K,d[1]+'%',{'text-anchor':'middle','font-size':P?40:34,'font-weight':'bold','font-family':F});fade(n,900+i*200);
+    txt(x+BW/2,base+(P?40:35),d[0],{'text-anchor':'middle','font-size':P?22:18,'font-family':F,fill:'#d8cfc2'});
+  });
+}
+function scenePath(){
+  const steps=['Financial deal','What changes inside','Effect on care','Who is exposed'];
+  const kinds=[['#f3ede4','none'],['#f3ede4','none'],['#a596d8','8 7']];
+  steps.forEach((s,i)=>{const x=P?110:60+i*235, y=P?40+i*180:220, w=P?380:190, h=P?100:90;
+    const g=R('g',{opacity:0});
+    el('rect',{x,y,width:w,height:h,rx:12,fill:i===3?'#2a2440':'#2b2621',stroke:i===3?'#a596d8':'#5a5148','stroke-width':2},g);
+    const t=el('text',{x:x+w/2,y:y+h/2+8,'text-anchor':'middle',fill:'#f3ede4','font-size':P?28:19,'font-family':F},g);t.textContent=s;
+    anim(g,{opacity:1},300,i*450);
+    if(i<3){if(P){const p=R('line',{x1:300,y1:y+h,x2:300,y2:y+h,stroke:kinds[i][0],'stroke-width':5,'stroke-dasharray':kinds[i][1]});anim(p,{y2:y+180},400,i*450+250)}
+      else{const p=R('line',{x1:x+190,y1:265,x2:x+190,y2:265,stroke:kinds[i][0],'stroke-width':4,'stroke-dasharray':kinds[i][1]});anim(p,{x2:x+235},400,i*450+250)}}
+  });
+  if(P){const a=txt(320,190,'measured in studies',{'font-size':22,'font-family':F,fill:'#d8cfc2'});fade(a,1500);const b=txt(320,550,'mostly a question to test',{'font-size':22,'font-family':F,fill:'#a596d8'});fade(b,1700)}
+  else{const a=txt(330,380,'measured in studies',{'text-anchor':'middle','font-size':16,'font-family':F,fill:'#d8cfc2'});fade(a,1500);
+  const b=txt(760,380,'mostly a question to test',{'text-anchor':'middle','font-size':16,'font-family':F,fill:'#a596d8'});fade(b,1700)}
+}
+function sceneEnd(){
+  // a miniature of the Research patterns view, with a tap opening one box
+  const X=P?40:50, Y=P?70:90, cw=P?118:100, ch=P?70:62, lw=P?0:140;
+  const card=R('g',{opacity:0});anim(card,{opacity:1},300,0);
+  el('rect',{x:X-20,y:Y-40,width:P?560:(lw+4*cw+60),height:P?(40+4*ch+100):(40+4*ch+90),rx:14,fill:'#faf7f2'},card);
+  const t=el('text',{x:X,y:Y-12,'font-size':P?24:18,'font-family':'Georgia,serif',fill:'#1d1b19'},card);t.textContent='Studies by setting and outcome';
+  const cols={H:'#b8432f',M:'#c98a1b',N:'#8d8a85',B:'#2a7a78'};
+  const gx=X+lw, gy=Y+(P?40:30);
+  DOM.forEach((d,di)=>{const tt=el('text',{x:gx+di*(cw+6)+4,y:gy-6,'font-size':P?16:13,'font-family':F,fill:'#4a4540'},card);tt.textContent=d.short});
+  GROUPS.forEach((g,gi)=>{
+    if(!P){const tl=el('text',{x:X,y:gy+gi*(ch+6)+ch/2+5,'font-size':14,'font-family':F,fill:'#1d1b19'},card);tl.textContent=g}
+    DOM.forEach((d,di)=>{const l=SEEDV.filter(s=>s.g===g&&s.d[d.k]);const x=gx+di*(cw+6),y=gy+gi*(ch+6);
+      el('rect',{x,y,width:cw,height:ch,rx:8,fill:l.length?'#fff':'#efe8dc',stroke:(g==='Hospitals'&&d.k==='pc')?'#1d1b19':'#e4ddd2','stroke-width':(g==='Hospitals'&&d.k==='pc')?2.5:1},card);
+      if(l.length){const n=el('text',{x:x+10,y:y+(P?30:26),'font-size':P?22:18,'font-weight':'bold','font-family':F,fill:'#1d1b19'},card);n.textContent=l.length;
+        let ox=0;['H','M','N','B'].forEach(k=>{const c=l.filter(s=>s.d[d.k]===k).length;if(c){el('rect',{x:x+10+ox,y:y+ch-20,width:(cw-20)*c/l.length,height:8,fill:cols[k]},card);ox+=(cw-20)*c/l.length}})}
+    })});
+  if(P){GROUPS.forEach((g,gi)=>{})}
+  // tap
+  const tx=gx+1*(cw+6)+cw/2, ty=gy+1*(ch+6)+ch/2;
+  const ring=R('circle',{cx:tx,cy:ty,r:0,fill:'none',stroke:'#e2c9a4','stroke-width':4,opacity:0});anim(ring,{r:34,opacity:1},500,900);
+  const dot=R('circle',{cx:tx,cy:ty,r:0,fill:'#e2c9a4',opacity:.9});anim(dot,{r:12},300,900);
+  // list panel
+  const list=SEEDV.filter(s=>s.g==='Hospitals'&&s.d.pc).sort((a,b)=>'HMNB'.indexOf(a.d.pc)-'HMNB'.indexOf(b.d.pc)||b.y-a.y);
+  const px=P?40:X+lw+4*(cw+6)+40, py=P?Y+40+4*ch+130:Y-40, pw=P?520:300;
+  const pg=R('g',{opacity:0});anim(pg,{opacity:1},400,1500);
+  el('rect',{x:px-20,y:py,width:pw+20,height:60+list.length*(P?40:36),rx:14,fill:'#fff'},pg);
+  const h=el('text',{x:px,y:py+34,'font-size':P?21:17,'font-family':'Georgia,serif',fill:'#1d1b19'},pg);h.textContent='Hospitals · patient costs';
+  list.forEach((s,i)=>{const yy=py+68+i*(P?40:36);const a=el('text',{x:px,y:yy,'font-size':P?19:15,'font-family':F,fill:'#7a1f2b','text-decoration':'underline'},pg);a.textContent=`${s.a} ${s.y}`;
+    el('rect',{x:px+pw-(P?150:130),y:yy-17,width:P?140:120,height:24,rx:4,fill:cols[s.d.pc]},pg);const r=el('text',{x:px+pw-(P?80:70),y:yy,'text-anchor':'middle','font-size':P?16:13,'font-family':F,fill:'#fff'},pg);r.textContent=DIR[s.d.pc].t});
+}
+function renderStep(){
+  P=isPhone(); sv.setAttribute('viewBox',P?'0 0 600 800':'0 0 1000 560'); sv.innerHTML=''; const S=STEPS[step]; S.draw();
+  $('#cap').innerHTML=esc(S.cap)+(S.src?`<span class="src">Source: ${srcA(S.src)}</span>`:'');
+  $('#dots').innerHTML=STEPS.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('');
+  $('#back').disabled=step===0;
+  $('#next').textContent=S.last?'Explore the site':'Next';
+}
+function closeIntro(){ $('#intro').hidden=true; stopAuto(); try{localStorage.setItem('rjef-intro','seen')}catch(e){} $('#replay').focus(); }
+function go(d){ if(d>0&&STEPS[step].last){closeIntro();return} step=Math.max(0,Math.min(STEPS.length-1,step+d)); renderStep(); }
+function stopAuto(){clearInterval(autoT);autoT=null;$('#auto').setAttribute('aria-pressed','false');$('#auto').textContent='Play slowly'}
+$('#next').onclick=()=>{stopAuto();go(1)}; $('#back').onclick=()=>{stopAuto();go(-1)}; $('#skip').onclick=closeIntro;
+$('#auto').onclick=()=>{if(autoT){stopAuto();return}$('#auto').setAttribute('aria-pressed','true');$('#auto').textContent='Pause';autoT=setInterval(()=>{if(STEPS[step].last){stopAuto();return}go(1)},9000)};
+document.addEventListener('keydown',e=>{if($('#intro').hidden)return;if(e.key==='ArrowRight'){stopAuto();go(1)}else if(e.key==='ArrowLeft'){stopAuto();go(-1)}else if(e.key==='Escape')closeIntro()});
+$('#replay').onclick=()=>{step=0;$('#intro').hidden=false;renderStep();$('#next').focus()};
+
+/* ================= BOOT ================= */
+renderFilters();renderLegend();renderHeatmap();renderStudyPanel();renderYears();renderGaps();renderSocial();
+const h0=location.hash.slice(1); if(['patterns','pathways','social','report','data','about'].includes(h0)) showTab(h0);
+let seen=false;try{seen=localStorage.getItem('rjef-intro')==='seen'}catch(e){}
+if(/[?&]intro=0/.test(location.search)||(seen&&h0)){$('#intro').hidden=true}else{renderStep();$('#next').focus()}
+let lastP=isPhone();window.addEventListener('resize',()=>{renderHeatmap();renderYears();if(isPhone()!==lastP){lastP=isPhone();if(!$('#intro').hidden)renderStep()}});
+</script>
+</body>
+</html>
