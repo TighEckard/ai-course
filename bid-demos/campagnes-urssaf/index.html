@@ -1,0 +1,275 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio de campagne usagers · démonstrateur Urssaf Caisse nationale</title><meta name="robots" content="noindex">
+<style>
+:root{--ink:#14213d;--mut:#56617a;--bg:#f4f6fb;--card:#fff;--line:#e0e5ef;--acc:#1d4ed8;--navy:#0f1f47;--good:#067647;--warn:#b54708;--bad:#b42318;--gold:#f3c86b}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff}
+.hd{display:flex;align-items:center;gap:14px;padding:9px 16px;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+.logo{font-weight:800;font-size:16px}.logo small{display:block;font-weight:500;opacity:.75;font-size:11.5px}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}nav button{background:none;border:0;color:#c5d0ee;padding:9px 11px;border-radius:8px;font:600 14px system-ui;white-space:nowrap;cursor:pointer}
+nav button.on{background:#2a3f7d;color:#fff}.samp{font-size:11px;background:var(--gold);color:var(--navy);border-radius:20px;padding:3px 9px;font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16.5px;margin:0 0 9px}.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;min-width:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.g2>*,.g3>*,.g4>*{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:11px;color:var(--mut);text-transform:uppercase}td.n,th.n{text-align:right;white-space:nowrap}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff;width:100%}textarea{min-height:140px}
+input.q{width:62px;padding:5px;text-align:right}
+label.f{display:block;font-weight:700;font-size:13px;margin:8px 0 3px}
+button.b{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:9px 14px;font:700 14px system-ui;cursor:pointer;min-height:40px}button.b.s{background:#e8ecf7;color:var(--ink)}button.b:disabled{opacity:.4;cursor:default}
+.pill{display:inline-block;font-size:12px;border-radius:20px;padding:2px 9px;background:#eef1f8;margin:2px 3px 2px 0}.pill.g{background:#e7f6ef;color:var(--good)}.pill.w{background:#fff3e6;color:var(--warn)}.pill.b{background:#fdecea;color:var(--bad)}
+.seg{cursor:pointer;text-align:left;font:inherit;color:inherit}.seg.sel{border:2px solid var(--acc)}
+.big{font-size:28px;font-weight:800}.mut{color:var(--mut);font-size:12.5px}
+.chk{display:grid;grid-template-columns:130px 72px 1fr;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.view{display:none}.view.on{display:block}
+.step{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.dot{width:28px;height:28px;border-radius:50%;background:#e8ecf7;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}.step.ok .dot{background:var(--good);color:#fff}.step .t{flex:1;min-width:170px}
+.tl{display:grid;grid-template-columns:96px 1fr;gap:0 10px;font-size:13.5px}.tl>div{padding:6px 0;border-bottom:1px solid var(--line)}
+.bar{height:9px;background:#e8ecf7;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+code{font-size:12px;background:#eef1f8;padding:2px 5px;border-radius:5px;word-break:break-all}
+#story{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 0,#1c3575,#0a1433 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 14px 18px;overflow:auto}
+#scene{flex:1;width:min(720px,100%);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:10px 0}
+.sc{background:#fff;color:var(--ink);border-radius:14px;padding:13px 15px;box-shadow:0 12px 40px rgba(0,0,0,.35);animation:in .45s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sc.d{animation-delay:.35s}.sc.e{animation-delay:.7s}
+#capbox{width:min(720px,100%);text-align:center}#cap{font-size:17px;line-height:1.4;margin:0;min-height:72px}
+#who{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:5px}
+.foot{font-size:12px;color:var(--mut);text-align:center;padding:0 14px 20px}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}nav{order:3;flex-basis:100%}.logo small{display:none}.chk{grid-template-columns:1fr auto}.chk span:last-child{grid-column:1/-1}.scroll{overflow-x:auto}#cap{font-size:15.5px}}
+@media(max-width:420px){.snav{gap:4px!important}.snav button{padding:0 8px!important;font-size:12.5px!important}.snav .sn-nx{min-width:72px!important}.snav .sn-ct{min-width:30px!important}}
+.act{padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}.an{display:flex;justify-content:space-between;gap:8px}.an .mut{white-space:nowrap}.bar.g{height:6px;margin-top:3px}.warn{color:var(--bad);font-weight:700;font-size:13px;margin:6px 0 0;min-height:1em}
+#story{height:100vh;height:100dvh;overflow:hidden}
+#scene{flex:1;min-height:0;overflow:auto;width:min(820px,100%);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:22px;padding:8px 0}
+.phone{width:min(330px,100%);min-height:min(420px,100%);max-height:100%;overflow:auto;background:#f4f6fb;color:var(--ink);border:9px solid #05091a;border-radius:34px;padding:14px;display:flex;flex-direction:column;gap:10px;animation:in .45s both;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.ph-h{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}.ph-h small{display:block;color:var(--mut);font-size:11px}.ava{width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none}
+.ph-src{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700}
+.bub{background:#fff;border-radius:16px;padding:14px;font-size:17px;line-height:1.4;box-shadow:0 2px 10px rgba(20,33,61,.1);animation:in .45s .35s both}.bub.bad{border:2px solid var(--bad);font-style:italic}.bub.good{border:2px solid var(--good)}
+.ph-btn{background:var(--acc);color:#fff;border-radius:10px;padding:11px;text-align:center;font-weight:700}
+.side{flex:1;max-width:330px;animation:in .45s .7s both;font-size:16px}.side .pill{font-size:14px;padding:5px 12px}.side .big{font-size:52px;color:var(--gold)}.visa{background:#fff;color:var(--ink);border-radius:10px;padding:9px 12px;margin:6px 0;font-weight:700;border-left:6px solid var(--good)}
+#capbox{flex:none}
+@media(min-width:1000px) and (min-height:700px){#scene{zoom:1.4}#cap{font-size:20px}}
+@media(max-width:600px){#scene{flex-direction:column;justify-content:safe center;gap:10px}.phone{min-height:0;max-height:none;flex:none;width:100%;max-width:330px}.side{flex:none;text-align:center;font-size:14px}.side .big{font-size:36px}.visa{display:inline-block;margin:3px;font-size:13px;padding:6px 9px}.bub{font-size:15.5px}#cap{min-height:0}#relt th:nth-child(2),#relt td:nth-child(2){display:none}#relt{table-layout:auto}#relt .bar{display:none}#relt td{overflow-wrap:anywhere}}
+@media(max-height:500px){#story{padding:6px 12px}#story>div:first-child{display:none}#who{display:none}#cap{font-size:13px;min-height:0;margin:0}.snav{margin-top:4px!important}.snav button{min-height:36px!important}.phone{min-height:0;border-width:5px;border-radius:20px;padding:8px;gap:5px;width:300px}.ph-h{padding-bottom:4px}.ava{width:28px;height:28px;font-size:14px}.bub{font-size:13px;padding:8px}.ph-btn{padding:6px}.side{font-size:13px}.side .big{font-size:32px}.visa{padding:5px 9px;margin:3px 0}}
+
+.sm{display:none}@media(max-width:600px){.sm{display:inline}}@media(max-height:500px){#cap{padding-bottom:6px}}
+</style></head><body>
+<div id="story"><div style="width:min(820px,100%);font-size:12.5px;opacity:.8;flex:none">Démonstrateur Kalimba · Urssaf Caisse nationale · lot 1, information des usagers</div><div id="scene"></div><div id="capbox"><div id="who"></div><p id="cap"></p><div id="snav"></div></div></div>
+<header class="top"><div class="hd"><div class="logo">Studio de campagne usagers<small>Démonstrateur pour l’Urssaf Caisse nationale</small></div>
+<nav id="tabs"><button data-v="cmd" class="on">Commande</button><button data-v="pub">Publics</button><button data-v="msg">Contrôle message</button><button data-v="val">Validations</button><button data-v="rel">Relais</button><button data-v="bil">Bilan & carbone</button></nav><span class="samp">Données illustratives</span></div></header>
+<main>
+<section class="view on" id="v-cmd"><h1>Du brief au bon de commande</h1><p class="sub">Choisissez une campagne tirée du CCTP : le devis en unités d’œuvre (nos prix HT du bordereau), le plan d’actions et le rétroplanning sont calculés. Modifiez les quantités ou la date : tout se recalcule.</p>
+<div class="card"><label class="f" for="camp">Campagne</label><select id="camp"></select><div id="brief" style="margin-top:10px"></div></div>
+<div class="g2"><div class="card"><h2>Devis en unités d’œuvre</h2><div class="scroll" id="devis"></div></div><div class="card"><h2>Plan d’actions et rétroplanning</h2><label class="f" for="d0">Date du brief</label><input type="text" id="d0" value="05/04/2027" inputmode="numeric" placeholder="jj/mm/aaaa" maxlength="10" autocomplete="off" style="max-width:200px"><div class="mut" id="d0l" style="margin:2px 0 8px"></div><div id="retro"></div></div></div></section>
+<section class="view" id="v-pub"><h1>Un dispositif par public, pas un message pour tous</h1><p class="sub">Touchez un public : ses moments de besoin, ses freins, les relais et les formats.</p><div class="g3" id="segs"></div><div class="card" id="segd" style="margin-top:14px"></div></section>
+<section class="view" id="v-msg"><h1>Contrôle avant publication</h1><p class="sub">Langage clair, accessibilité, allégations environnementales et transparence des partenariats : vérifiés avant que le texte parte en validation. Écrivez le vôtre.</p>
+<div class="g2"><div class="card"><label class="f" for="txt">Projet de publication</label><textarea id="txt"></textarea><label class="f"><input type="checkbox" id="infl" style="width:auto"> Publié par un créateur (partenariat rémunéré)</label><label class="f"><input type="checkbox" id="alt" style="width:auto"> Texte alternatif du visuel rédigé</label><label class="f"><input type="checkbox" id="srt" style="width:auto"> Vidéo sous-titrée</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="b" id="fix">Voir la version corrigée</button><button class="b s" id="rst">Exemple de départ</button></div></div>
+<div class="card" id="msgres"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Prêt à valider ?</h2><span class="big" id="score"></span></div><div id="checks"></div></div></div></section>
+<section class="view" id="v-val"><h1>Une validation à plusieurs directions, sans version perdue</h1><p class="sub">Chaque direction vise la même version. Si le texte change, tous les visas sont à refaire et l’historique le garde.</p>
+<div class="g2"><div class="card"><h2>Version <span id="ver">1</span></h2><textarea id="vtxt" style="min-height:96px"></textarea><button class="b s" id="chg" style="margin-top:8px">Enregistrer une modification</button><p id="warn" class="warn" role="status"></p><div id="steps" style="margin-top:8px"></div></div><div class="card"><h2>Journal</h2><div id="log" style="font-size:13px"></div></div></div></section>
+<section class="view" id="v-rel"><h1>Savoir quel relais a amené quel usager</h1><p class="sub">Un lien suivi par relais (experts-comptables, chambres consulaires, ambassadeurs, créateurs). Les résultats ci-dessous sont des exemples.</p>
+<div class="card"><div class="g3"><div><label class="f" for="rn">Relais</label><input id="rn" value="Ordre des experts-comptables IDF"></div><div><label class="f" for="rc">Canal</label><select id="rc"><option>newsletter</option><option>linkedin</option><option>createur</option><option>salon-qr</option></select></div><div style="display:flex;align-items:flex-end"><button class="b" id="mk">Créer le lien suivi</button></div></div><div id="links" style="margin-top:10px"></div></div>
+<div class="card scroll"><h2>Résultats par relais (exemple)</h2><table id="relt"></table><p class="mut">Le budget et l’effort se déplacent vers les relais qui déclenchent l’action, pas vers ceux qui font seulement de la visibilité. Aucun cookie tiers ni donnée nominative.</p></div></section>
+<section class="view" id="v-bil"><h1>Bilan de campagne, empreinte carbone comprise</h1><p class="sub">Exemple de bilan remis après une campagne. L’estimation carbone est faite avant (au devis) et après (au réel).</p><div class="g4" id="kpi"></div>
+<div class="g2"><div class="card"><h2>Estimateur d’empreinte</h2><label class="f">Vidéos vues (milliers), 30 s</label><input type="number" id="cv" value="1200" min="0"><label class="f">Qualité de diffusion</label><select id="cq"><option value="1">Allégée (480p)</option><option value="2.2">Haute (1080p)</option></select><label class="f">Flyers A5 imprimés</label><input type="number" id="cf" value="20000" min="0"><label class="f">Jours de tournage avec équipe</label><input type="number" id="cj" value="2" min="0"></div>
+<div class="card"><h2>Résultat estimé</h2><div class="big" id="co2"></div><div id="co2d"></div><p class="mut">Coefficients de travail, à remplacer par ceux de la base Empreinte de l’ADEME et validés avec l’Urssaf au démarrage : 4 g CO2e par vue de 30 s en 480p, 12 g CO2e par flyer A5, 90 kg CO2e par jour de tournage.</p></div></div></section>
+</main>
+<p class="foot">Démonstrateur préparé par Kalimba LLC pour la consultation P2622-AOO-DICOM. Contenus, chiffres de résultats et délais d’exemple : illustratifs. Ce n’est pas un site de l’Urssaf.</p>
+<script>/* StepNav: shared "Next button" controls for demo intro stories (Dec 28 2026).
+   Each intro step plays its animation, then holds with its caption until the visitor presses Next
+   (button, Right arrow / Enter / Space, or a tap on the caption). Back, Skip and an optional
+   slow Auto-play stay available. Inline this file (it injects its own CSS) before the demo's code.
+
+   const nav = StepNav({
+     mount: el,            // where the control row goes (inside the caption card, under the text)
+     count: n,             // number of steps
+     go(i){},              // jump to the START of step i and play it (driver then calls nav.at(i))
+     finish(){},           // Next on the last step (normally: end the story, open the app)
+     skip(){},             // Esc (the demo's own Skip button keeps working too)
+     text(i){return ''},   // caption of step i, for the auto-play reading time
+     skipButton: true,     // optional: add a Skip button to the row (when the demo has none of its own)
+     noBack: true,         // optional: hide Back (for live app walk-throughs that can't be rewound)
+     tap: el,              // optional: tapping this element = Next
+     theme: 'dark'|'light', accent: '#f3c86b', lastLabel: 'Open the app'
+   });
+   Driver calls: nav.at(i) when step i starts; nav.done() when its animation has finished (hold point).
+   nav.ready -> true while holding. nav.destroy() when the story closes.
+*/
+(function(){
+if(window.StepNav)return;
+const css=`.snav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;flex-wrap:nowrap;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.snav button{flex-shrink:0;font:inherit;font-size:14px;font-weight:700;line-height:1;min-height:44px;padding:0 14px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.snav button:disabled{opacity:.35;cursor:default}
+.snav .sn-nx{background:var(--sn-acc,#f3c86b);border-color:transparent;color:#10151d;min-width:96px}
+.snav .sn-nx.rdy{animation:snPulse 1.5s ease-in-out infinite}
+@keyframes snPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+@keyframes snPulseL{0%{box-shadow:0 0 0 0 rgba(47,95,208,.45)}70%,100%{box-shadow:0 0 0 9px rgba(47,95,208,0)}}
+.snav.light .sn-nx.rdy{animation-name:snPulseL}
+.snav .sn-ct{font-size:12.5px;font-weight:600;opacity:.75;min-width:42px;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.snav .sn-sk{font-size:12.5px;font-weight:600;padding:0 10px;opacity:.8}
+.snav .sn-au{font-size:12.5px;font-weight:600;padding:0 10px;border-color:transparent;background:transparent;opacity:.8}
+.snav .sn-au[aria-pressed="true"]{opacity:1;background:rgba(255,255,255,.14)}
+.snav.light button{border-color:rgba(20,30,45,.22);background:rgba(20,30,45,.05);color:#1b2433}
+.snav.light .sn-ct{color:#1b2433}.snav.light .sn-nx{color:#fff;background:var(--sn-acc,#2f5fd0)}
+.snav.light .sn-au{border-color:transparent;background:transparent}
+.snav.light .sn-au[aria-pressed="true"]{background:rgba(20,30,45,.1)}
+@media (max-width:420px){.snav{gap:6px}.snav button{padding:0 11px;font-size:13.5px}.snav .sn-nx{min-width:84px}.snav .sn-au,.snav .sn-sk{padding:0 6px}}
+@media (prefers-reduced-motion:reduce){.snav .sn-nx.rdy{animation:none}}`;
+function addCss(){if(document.getElementById('snavCss'))return;const s=document.createElement('style');s.id='snavCss';s.textContent=css;document.head.appendChild(s)}
+const LS='stepnavAuto';
+const getAuto=()=>{try{return localStorage.getItem(LS)==='1'}catch(e){return false}};
+const putAuto=v=>{try{localStorage.setItem(LS,v?'1':'0')}catch(e){}};
+// Slow reading pace for auto-play: about 2.3 words a second, never under 3.5 s per step.
+const readMs=txt=>Math.max(3500,String(txt||'').trim().split(/\s+/).filter(Boolean).length/2.3*1000+1200);
+window.StepNav=function(o){
+  addCss();
+  const row=document.createElement('div');row.className='snav'+(o.theme==='light'?' light':'');
+  if(o.accent)row.style.setProperty('--sn-acc',o.accent);
+  row.innerHTML='<button type="button" class="sn-bk" aria-label="Étape précédente">\u2039 Retour</button><span class="sn-ct" aria-live="polite"></span><button type="button" class="sn-nx" aria-label="Étape suivante">Suivant \u203a</button><button type="button" class="sn-au" aria-pressed="false" title="Enchaîner les étapes seules, à vitesse de lecture">Lecture auto</button>'+(o.skipButton?'<button type="button" class="sn-sk">Passer</button>':'');
+  o.mount.appendChild(row);
+  if(o.noBack)row.querySelector('.sn-bk').style.display='none';
+  const bk=row.querySelector('.sn-bk'),nx=row.querySelector('.sn-nx'),ct=row.querySelector('.sn-ct'),au=row.querySelector('.sn-au'),sk=row.querySelector('.sn-sk');
+  let i=0,ready=false,auto=getAuto(),t0=performance.now(),timer=0,alive=true;
+  const stop=e=>{e.stopPropagation()};
+  ['pointerdown','mousedown','touchstart','click'].forEach(ev=>row.addEventListener(ev,stop));
+  function paint(){ct.textContent=(i+1)+' / '+o.count;bk.disabled=i<=0;const last=i>=o.count-1;nx.innerHTML=last?(o.lastLabel||'Commencer')+' \u203a':'Suivant \u203a';nx.classList.toggle('rdy',ready);au.setAttribute('aria-pressed',auto?'true':'false');au.textContent=auto?'Lecture auto activée':'Lecture auto'}
+  function arm(){clearTimeout(timer);if(!auto||!ready||!alive)return;const wait=Math.max(700,readMs(o.text?o.text(i):'')-(performance.now()-t0));timer=setTimeout(()=>{if(alive&&ready&&auto)next()},wait)}
+  function next(){if(!alive)return;clearTimeout(timer);if(i>=o.count-1){o.finish&&o.finish();return}const j=i+1;o.go(j);if(alive&&i!==j)api.at(j)}
+  function back(){if(!alive||i<=0||o.noBack)return;clearTimeout(timer);const j=i-1;o.go(j);if(alive&&i!==j)api.at(j)}
+  bk.addEventListener('click',back);if(sk)sk.addEventListener('click',()=>{if(alive&&o.skip)o.skip()});nx.addEventListener('click',next);
+  au.addEventListener('click',()=>{auto=!auto;putAuto(auto);paint();if(auto&&ready)arm()});
+  if(o.tap){o.tap.style.cursor='pointer';o.tap.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;next()})}
+  const key=e=>{if(!alive)return;const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    if(e.key==='ArrowRight'||e.key==='Enter'||e.key===' '||e.key==='PageDown'){if(tg&&tg.tagName==='BUTTON'&&e.key!=='ArrowRight'&&e.key!=='PageDown')return;e.preventDefault();e.stopImmediatePropagation();next()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();e.stopImmediatePropagation();back()}
+    else if(e.key==='Escape'&&o.skip){e.preventDefault();e.stopImmediatePropagation();o.skip()}};
+  window.addEventListener('keydown',key,true);
+  const api={
+    at(k){i=Math.max(0,Math.min(o.count-1,k));ready=false;t0=performance.now();clearTimeout(timer);paint()},
+    done(){if(ready)return;ready=true;paint();arm()},
+    next,back,
+    get i(){return i},get ready(){return ready},get auto(){return auto},
+    set count(n){o.count=n;paint()},
+    el:row,
+    destroy(){alive=false;clearTimeout(timer);window.removeEventListener('keydown',key,true);row.remove()}
+  };
+  paint();return api;
+};
+window.StepNav.readMs=readMs;
+})();
+</script><script>const PRICES={"1.1.1": 1350, "1.1.2": 2500, "1.1.3": 3050, "1.1.4": 320, "1.1.5": 590, "1.1.6": 680, "1.1.7": 1550, "1.1.8": 1900, "1.1.9": 1600, "1.1.10": 4050, "1.1.11": 630, "1.2.1": 3400, "1.2.2": 4850, "2.1.1": 130, "2.1.2": 120, "2.1.3": 230, "2.1.4": 150, "2.1.5": 200, "2.1.6": 290, "2.1.7": 650, "2.1.8": 830, "2.1.9": 180, "2.1.10": 270, "2.1.11": 250, "2.1.12": 470, "2.1.13": 340, "2.1.14": 410, "2.1.15": 590, "2.1.16": 1250, "2.1.17": 1600, "2.1.18": 340, "2.1.19": 55, "2.1.20": 140, "2.1.21": 1450, "2.1.22": 3700, "2.2.1": 350, "2.2.2": 740, "2.2.3": 950, "2.3.1": 3500, "2.3.2": 480, "2.3.3": 1100, "2.3.4": 620, "2.3.5": 3400, "2.3.6": 220, "2.3.7": 350, "2.3.8": 590, "2.3.9": 70, "3.1.1": 2000, "3.1.2": 2450, "3.1.3": 2600, "3.1.4": 80, "3.1.5": 140, "3.1.6": 160, "3.1.7": 380, "3.1.8": 290, "3.1.9": 110, "3.1.10": 50, "3.2.1": 400, "3.2.2": 350, "3.2.3": 540, "3.2.4": 540, "3.2.5": 500, "3.2.6": 440, "3.2.7": 410, "3.3.1": 200, "3.3.2": 750, "3.3.3": 1400, "3.3.4": 1850, "3.3.5": 900, "3.3.6": 1800, "3.3.7": 770, "3.3.8": 70, "3.3.9": 65, "3.4.1": 1700, "3.4.2": 630, "3.4.3": 990, "3.4.4": 410, "3.4.6": 0.1, "3.4.8": 540, "4.1.1": 2200, "4.1.2": 4400, "4.1.3": 1200, "4.1.4": 3900, "4.1.5": 1000, "4.1.6": 3200, "4.1.7": 2900, "4.1.8": 3000, "4.1.9": 2700, "4.1.10": 5500, "4.1.11": 6000, "4.1.12": 10800, "4.1.13": 11600, "4.1.14": 700, "4.1.15": 500, "4.1.16": 1200, "4.1.17": 2600, "4.1.18": 1200, "4.1.19": 3800, "4.1.20": 1600, "4.1.21": 240, "4.1.22": 12, "4.1.23": 8, "4.1.24": 450, "4.1.25": 200, "4.1.26": 450, "4.1.27": 1900, "4.1.30": 600, "5.1.1": 410, "5.1.2": 410, "5.1.3": 770, "5.1.4": 360, "5.1.5": 2900, "5.1.6": 450, "5.1.7": 410, "5.1.8": 810, "5.1.9": 410, "5.1.10": 180, "5.2.1": 3400, "5.2.2": 3950, "5.2.3": 630, "5.2.4": 270, "5.2.5": 360, "5.3.1": 2200, "5.3.2": 320, "5.3.3": 860, "5.4.1": 2250, "5.4.2": 860, "5.5.1": 810, "5.5.2": 1700, "5.5.3": 450, "6.1.1": 45, "6.1.2": 350, "6.1.3": 60, "6.1.4": 750, "6.1.5": 1300, "7.1.1": 180, "7.1.2": 120, "7.1.3": 200, "7.1.4": 320, "7.1.5": 80, "7.1.6": 30, "8.1.1": 810, "8.1.2": 410, "8.1.3": 360, "8.1.4": 2150, "8.1.5": 360, "8.1.6": 630, "8.1.7": 810, "9.1.1": 680, "9.1.2": 680, "9.1.3": 0, "9.1.4": 220, "9.1.5": 380, "9.1.6": 160};(function(){
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const eur=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:0})+' €';
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function show(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo(0,0)}
+$$('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+const L={'1.1.1':'Recommandation, thématique simple','1.1.2':'Recommandation, thématique complexe','1.1.6':'Pilotage, plan simple','1.1.7':'Pilotage, plan multiforme','2.1.5':'Affiche (déclinaison)','2.1.12':'Dépliant 3 volets','2.1.21':'Concept créatif simple','2.2.1':'Infographie simple','2.2.2':'Infographie complexe','2.3.4':'Maquette newsletter et vignettes','3.1.5':'Post complet','3.1.7':'Carrousel 6 à 10 vignettes','3.2.6':'Reporting mensuel','3.3.2':'Reel/Short avec production','3.3.4':'Témoignage vidéo','3.3.7':'Motion design court','3.4.1':'Stratégie d’influence','3.4.2':'Sourcing de créateurs','3.4.3':'Contractualisation et suivi','4.1.1':'Motion design 30 s avec voix off','4.1.4':'Motion design 2 min sans voix off','4.1.22':'Sous-titrage (minute)','5.1.1':'Communiqué de presse','7.1.1':'Feuillet avec recherches','7.1.2':'Feuillet sur documents fournis','8.1.4':'Coordination d’un temps fort'};
+const CAMPS=[
+ {n:'Mes premiers mois avec l’Urssaf (auto-entrepreneurs, indépendants, PAM)',o:'Faire connaître l’accompagnement au moment de l’immatriculation, avant la première échéance.',k:'Taux d’inscription au service parmi les nouveaux immatriculés',q:{'1.1.2':1,'1.1.7':1,'2.1.21':1,'2.1.12':1,'2.2.2':1,'3.1.7':4,'3.1.5':8,'3.3.2':3,'3.3.4':1,'3.4.1':1,'3.4.2':1,'3.4.3':1,'3.2.6':3,'7.1.1':4}},
+ {n:'Visite conseil : kit pour le réseau des Urssaf et les relais',o:'Permettre à chaque Urssaf et à ses partenaires de proposer la visite conseil sans recréer de supports.',k:'Demandes de visite conseil par relais',q:{'1.1.1':1,'1.1.6':1,'2.1.5':2,'2.1.12':1,'2.2.1':2,'2.3.4':1,'3.1.5':6,'3.3.7':1,'7.1.2':6}},
+ {n:'Déclaration de revenus des indépendants : guides et réseaux sociaux',o:'Rendre le calendrier et la démarche lisibles, réduire les appels répétés.',k:'Consultation des guides et baisse des réitérations',q:{'1.1.1':1,'1.1.6':1,'2.2.2':2,'3.1.7':5,'3.1.5':10,'3.3.7':2,'4.1.22':4,'7.1.2':12,'3.2.6':2}},
+ {n:'Fiabiliser la DSN : motion design tuto pour les employeurs',o:'Expliquer ce que l’Urssaf vérifie, ce qu’elle signale et ce que l’employeur corrige.',k:'Anomalies corrigées après signalement',q:{'1.1.1':1,'1.1.6':1,'4.1.4':1,'3.1.5':4,'2.2.1':2,'7.1.1':3,'4.1.22':2}}];
+let cur=0,Q={};
+$('#camp').innerHTML=CAMPS.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+function pick(i){cur=i;Q=Object.assign({},CAMPS[i].q);$('#camp').value=i;const c=CAMPS[i];$('#brief').innerHTML=`<b>Objectif :</b> ${c.o}<br><b>Indicateur de résultat :</b> ${c.k}<br><span class="pill g">Recommandation sous 5 jours ouvrés après le brief</span><span class="pill">Livrables accessibles</span><span class="pill">Fichiers sources remis au studio graphique</span>`;devis();plan()}
+// délais en jours ouvrés : [premier exemplaire, jours par lot supplémentaire, taille du lot, piste]
+const D={'2.1.5':[3,2,2,'Supports'],'2.1.12':[7,3,1,'Supports'],'2.2.1':[4,2,2,'Supports'],'2.2.2':[7,3,1,'Supports'],'2.3.4':[6,3,1,'Supports'],'3.1.5':[2,1,4,'Réseaux sociaux'],'3.1.7':[4,2,2,'Réseaux sociaux'],'3.3.2':[8,3,1,'Vidéo'],'3.3.4':[12,4,1,'Vidéo'],'3.3.7':[8,3,1,'Vidéo'],'4.1.1':[12,4,1,'Vidéo'],'4.1.4':[20,8,1,'Vidéo'],'4.1.22':[1,1,4,'Vidéo'],'5.1.1':[2,1,1,'Presse'],'7.1.1':[3,1,2,'Rédaction'],'7.1.2':[2,1,3,'Rédaction'],'8.1.4':[10,5,1,'Temps fort']};
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)}
+function ferie(x){const y=x.getFullYear(),md=(x.getMonth()+1)+'-'+x.getDate();if(['1-1','5-1','5-8','7-14','8-15','11-1','11-11','12-25'].includes(md))return true;const p=easter(y);return[1,39,50].some(o=>{const z=new Date(p);z.setDate(z.getDate()+o);return z.getTime()===x.getTime()})}
+const ouvre=x=>x.getDay()%6!==0&&!ferie(x);
+const addDays=(d,n)=>{const x=new Date(d);while(n>0){x.setDate(x.getDate()+1);if(ouvre(x))n--}return x};
+function compute(){const q=k=>Q[k]||0,acts=[],add=(t,s,e,piste)=>acts.push({t,s,e,piste});
+ const any=Object.keys(Q).some(k=>Q[k]>0);if(!any)return{acts,launch:0,end:0};
+ let t=0;if(q('1.1.1')||q('1.1.2')){add('Recommandation stratégique',0,5,'Stratégie');t=5}else{add('Cadrage du brief',0,2,'Stratégie');t=2}
+ add('Devis détaillé et bon de commande',t,t+3,'Stratégie');t+=3;
+ if(q('2.1.21')){add('Concept créatif et visa du concept',t,t+5*q('2.1.21'),'Création');t+=5*q('2.1.21')}
+ const tracks={},start=t;
+ for(const k of Object.keys(D)){if(!q(k))continue;const d=D[k],dur=d[0]+d[1]*(Math.ceil(q(k)/d[2])-1),s=tracks[d[3]]||start;add(`${L[k]} (${q(k)})`,s,s+dur,d[3]);tracks[d[3]]=s+dur}
+ if(q('3.4.1')){add('Stratégie d’influence',start,start+5,'Influence');let e=start+5;if(q('3.4.2')){add('Sourcing et choix des créateurs',e,e+5*q('3.4.2'),'Influence');e+=5*q('3.4.2')}if(q('3.4.3')){add('Contrats, briefs, contenus et mentions',e,e+10,'Influence');e+=10}tracks.Influence=e}
+ const prod=Math.max(start,...Object.values(tracks));add('Contrôles, visas des directions et studio graphique',prod,prod+5,'Validation');const launch=prod+5;add('Mise en ligne et kit interne',launch,launch+1,'Diffusion');
+ let end=launch+1;const months=q('3.2.6');if(months){add(`Reporting mensuel (${months} mois)`,launch,launch+21*months,'Suivi');end=launch+21*months}
+ add('Bilan, empreinte carbone, enseignements',end,end+10,'Suivi');return{acts,launch,end:end+10}}
+function plan(){const p=compute(),el=$('#retro');if(!p.acts.length){el.innerHTML='<p class="mut">Aucune action : saisissez au moins une quantité.</p>';return}
+ const d0=brief(),f=n=>addDays(d0,n).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'2-digit'});
+ el.innerHTML=`<p style="margin:0 0 8px"><b>Mise en ligne : J+${p.launch} (${f(p.launch)})</b> · ${p.acts.length} actions · fin J+${p.end}</p>`+p.acts.map(a=>`<div class="act"><div class="an"><span>${a.t}</span><span class="mut">J+${a.s} à J+${a.e} · ${f(a.e)}</span></div><div class="bar g"><i style="margin-left:${a.s/p.end*100}%;width:${Math.max(1.5,(a.e-a.s)/p.end*100)}%"></i></div></div>`).join('')+'<p class="mut">Jours ouvrés, hors week-ends et jours fériés français (métropole) ; délais de retour des directions à convenir au lancement.</p>'}
+$('#d0').oninput=plan;
+function brief(){const m=$('#d0').value.trim().match(/^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](20\d\d)$/);let d=m&&new Date(+m[3],m[2]-1,+m[1]);const ok=!!d&&d.getDate()===+m[1]&&d.getMonth()===m[2]-1;if(!ok)d=new Date(2027,3,5);$('#d0l').textContent=(ok?'':'Date à saisir au format jj/mm/aaaa. Calcul au ')+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});return d}
+function tot(){return Object.keys(Q).reduce((a,k)=>a+PRICES[k]*Q[k],0)}
+function devis(){$('#devis').innerHTML='<table><tr><th>UO</th><th>Prestation</th><th class="n">Qté</th><th class="n">Montant HT</th></tr>'+Object.keys(Q).map(k=>`<tr><td>${k}</td><td>${L[k]}<div class="mut">${eur(PRICES[k])} l’unité</div></td><td class="n"><input class="q" type="number" min="0" max="999" step="1" data-k="${k}" value="${Q[k]}" aria-label="Quantité ${k}"></td><td class="n" id="m${k.replace(/\./g,'_')}">${eur(PRICES[k]*Q[k])}</td></tr>`).join('')+`<tr><td></td><td><b>Total HT</b></td><td></td><td class="n"><b id="tot">${eur(tot())}</b></td></tr></table><p class="mut">Hors rémunération des créateurs (au réel, sur devis) et hors achat d’espace (lot 3).</p>`;
+ $$('input.q').forEach(e=>{const k=e.dataset.k,up=()=>{let v=Math.floor(Number(e.value));if(!isFinite(v)||v<0)v=0;Q[k]=Math.min(999,v);$('#m'+k.replace(/\./g,'_')).textContent=eur(PRICES[k]*Q[k]);$('#tot').textContent=eur(tot());plan()};e.oninput=up;e.onchange=()=>{up();e.value=Q[k]}})}
+$('#camp').onchange=e=>pick(+e.target.value);
+// publics
+const S=[['Employeurs','Embauche, DSN, échéance, contrôle','Temps compté ; vocabulaire technique ; l’expert-comptable fait écran','Experts-comptables, organisations professionnelles, CCI et CMA','LinkedIn, lettre « A vos côtés », webconférences, tutoriels DSN'],
+ ['Indépendants et auto-entrepreneurs','Immatriculation, première échéance, déclaration de revenus, difficulté de trésorerie','Peur du contrôle ; découverte tardive des cotisations ; peu d’intérêt pour le discours institutionnel','Créateurs de contenus métiers, réseaux d’accompagnement à la création, forums, experts-comptables (artisans)','Instagram, TikTok, YouTube en formats courts ; emails au bon moment'],
+ ['Professionnels de santé (PAM)','Installation, régularisation annuelle','Peu de temps ; statut spécifique','Ordres, syndicats, associations d’internes et de jeunes praticiens','Fiches par profession, webconférences du soir, newsletters des ordres'],
+ ['Experts-comptables et tiers déclarants','Évolutions réglementaires, DSN de substitution','Besoin de précision et d’anticipation','Ordre, éditeurs de logiciels, clubs de tiers déclarants','Communication directe, lettre dédiée, salons professionnels'],
+ ['Particuliers employeurs et salariés','Première embauche à domicile, Cesu, Pajemploi','Crainte de mal faire ; usage sur mobile','Associations d’aidants et de parents, mairies, relais petite enfance','Facebook, guides pas à pas, vidéos sous-titrées'],
+ ['Artistes-auteurs et marins','Déclaration, régime propre','Sentiment d’être mal identifiés','Organismes de gestion collective, organisations professionnelles','Lettres dédiées, salons, FAQ ciblées']];
+function seg(i){$('#segs').innerHTML=S.map((s,j)=>`<button class="card seg ${i===j?'sel':''}" data-i="${j}" style="margin:0"><b>${s[0]}</b></button>`).join('');$$('.seg').forEach(b=>b.onclick=()=>seg(+b.dataset.i));const s=S[i];$('#segd').innerHTML=`<h2>${s[0]}</h2><p><b>Moments de besoin :</b> ${s[1]}</p><p><b>Freins :</b> ${s[2]}</p><p><b>Relais proposés :</b> ${s[3]}</p><p style="margin:0"><b>Canaux et formats :</b> ${s[4]}</p>`}
+// message
+const BAD='Les redevables sont informés que le recouvrement des cotisations nécessite la souscription de la déclaration susvisée dans les délais impartis, faute de quoi des majorations pourront être appliquées, conformément à la réglementation en vigueur. Démarche 100 % verte et sans impact ! #mespremiersmois';
+const GOOD='Vous venez de lancer votre activité ? Votre première date limite arrive. Avec « Mes premiers mois », l’Urssaf vous montre quoi déclarer, et quand. Tout se fait en ligne sur urssaf.fr. Collaboration commerciale. #MesPremiersMois';
+const W='(?<![\\p{L}])',E='(?![\\p{L}])';const re=x=>new RegExp(W+'(?:'+x+')'+E,'giu');
+const J=[['redevables?','vous'],['cotisants?','vous, ou les personnes qui paient des cotisations'],['assujetti(?:e?s)?','concerné'],['recouvrement','paiement'],['souscription','envoi'],['souscri(?:re|vez|t|vent)','envoyer'],['susvisée?s?|susmentionnée?s?|précitée?s?','(nommez la chose)'],['ledit|ladite|lesdits?|lesdites','ce, cette'],['afférente?s?','liée'],['assiette(?: sociale)?','montant sur lequel on calcule'],['télé(?:déclar|règl|pai)[\\p{L}]*','déclarer ou payer en ligne'],['(?:s[’\']|vous |se )?acquitt(?:er|ez|ent|é)|acquittement','payer'],['il (?:vous|leur|lui) appartient','vous devez'],['il (?:convient|incombe)|(?:vous|leur) incombe','il faut'],['procéd(?:er|ez|ent) (?:à|au)','(dites l’action : déclarez, payez)'],['(?:est|sont|êtes) tenue?s? (?:de|d[’\'])','doit, devez'],['délais? impartis?','avant la date limite'],['échéances?','date limite'],['faute de quoi|à défaut(?: de)?','sinon'],['conformément (?:à|aux?)','selon'],['en vigueur','actuel'],['majorations?','pénalité (dites le montant)'],['régularisation','correction du montant'],['préalablement|au préalable','avant'],['ultérieurement','plus tard'],['nonobstant','malgré'],['dans le cadre d(?:e|u|es)','pour'],['au titre d(?:e|u|es)','pour'],['exigibles?','à payer'],['mise en demeure','dernier rappel avant poursuites'],['DSN|PAM|TESE|CEA|CFE|RSI','(écrivez le nom complet la première fois)']];
+const GREEN=['(?:100\\s?% )?vert(?:e|s|es)?','écolo(?:gique)?s?','éco[- ]?responsables?','(?:démarche|campagne|solution|service) durable','durable et (?:verte?|écologique|responsable)','neutre(?:s)? (?:en |pour le )?(?:carbone|climat)','neutralité carbone','décarbonée?s?','(?:zéro|0\\s?%)\\s?(?:de )?(?:impact|carbone|pollution|émissions?|déchets?|papier|CO2)','sans (?:aucun |aucune )?(?:impact|pollution|émission|CO2|carbone)','respectueu(?:x|se)s? (?:de l[’\']environnement|de la planète)','(?:bon|bonne)s? pour (?:la planète|l[’\']environnement|le climat|la nature)','(?:la planète|la nature|l[’\']environnement) (?:respire|vous (?:dit )?merci|vous remercie)','préserve (?:la planète|l[’\']environnement)','biodégradables?','compensée? carbone','propre pour la planète'];
+const NEG=/(\bpas|\bnon|\bni|\bjamais|\baucune?|n[’'](?:est|a)\s+(?:pas|jamais))[\s\p{L}0-9%’']{0,18}$/iu;
+const COMMON=/(?<![\p{L}])(le|la|les|de|des|du|un|une|et|à|vous|votre|vos|pour|en|est|sont|avec|sur|dans|au|aux|que|qui|ne|pas|ou|il|elle|nous|ce|cette|avant|après|plus|tout|se|l|d|c|n|j)(?![\p{L}])/giu;
+function hits(t,x){return [...t.matchAll(re(x))].filter(m=>!(m[0].toLowerCase()==='vert'&&/num[ée]ro\s+$/i.test(t.slice(0,m.index))))}
+function check(){const t=$('#txt').value.replace(/\u00a0/g,' '),o=[];
+ const words=t.match(/[\p{L}]+/gu)||[],common=(t.match(COMMON)||[]).length;
+ if(!t.trim()){$('#score').textContent='';$('#checks').innerHTML='<p class="mut">Saisissez un texte.</p>';return{block:0,warn:0,ok:false}}
+ if(!common||common/Math.max(1,words.length)<0.08){$('#score').textContent='Texte non reconnu';$('#score').style.color='var(--warn)';$('#checks').innerHTML='<p>Ce texte ne ressemble pas à une phrase en français : le contrôle ne conclut rien. Saisissez une publication rédigée.</p>';return{block:0,warn:0,ok:false}}
+ const sent=t.replace(/#\S+/g,'').replace(/urssaf\.fr/gi,'urssaf').split(/[.!?]+/).filter(x=>x.trim()),long=sent.filter(x=>x.trim().split(/\s+/).length>20).length;
+ o.push(['Phrases',long?'w':'g',long?long+' phrase(s) de plus de 20 mots : couper.':'Aucune phrase de plus de 20 mots.']);
+ const j=[];J.forEach(([x,r])=>{const m=hits(t,x);if(m.length&&!(x.startsWith('DSN')&&/\(/.test(t)))j.push(`« ${esc(m[0][0])} » → ${r}`)});
+ o.push(['Langage clair',j.length?'b':'g',j.length?j.join('<br>'):`Aucun des ${J.length} termes ou tournures de notre liste.`]);
+ const g=[],n=[];GREEN.forEach(x=>hits(t,x).forEach(m=>{(NEG.test(t.slice(0,m.index))?n:g).push(m[0])}));
+ o.push(['Allégation verte',g.length?'b':n.length?'w':'g',g.length?`« ${esc([...new Set(g)].join(' », « '))} » : allégation globale à retirer, ou à préciser et prouver (recommandation ARPP développement durable).`:n.length?`« ${esc(n[0])} » apparaît dans une tournure négative : à relire.`:'Aucune formule de notre liste.']);
+ if($('#infl').checked){const m=[...t.matchAll(re('publicité|collaboration commerciale'))],ok=m.some(x=>!NEG.test(t.slice(0,x.index))&&!/(?<![\p{L}])sans\s+(?:aucune\s+)?$/iu.test(t.slice(0,x.index)));o.push(['Partenariat',ok?'g':'b',ok?'Mention présente. Vérifier qu’elle reste visible pendant toute la diffusion (loi n° 2023-451).':m.length?'La mention est niée : écrire « Publicité » ou « Collaboration commerciale » (loi n° 2023-451).':'Ajouter « Publicité » ou « Collaboration commerciale » (loi n° 2023-451).'])}
+ const tags=(t.match(/#[\p{L}0-9_]+/gu)||[]).filter(x=>x.length>9&&x===x.toLowerCase());o.push(['Mots-dièse',tags.length?'w':'g',tags.length?'Majuscule à chaque mot pour les lecteurs d’écran : '+esc(tags.join(' ')):'Aucun long mot-dièse tout en minuscules.']);
+ const al=$('#alt').checked;o.push(['Image',al?'g':'w',al?'Texte alternatif déclaré rédigé.':'Texte alternatif à rédiger (RGAA).']);
+ const sr=$('#srt').checked;o.push(['Vidéo',sr?'g':'w',sr?'Sous-titres déclarés présents.':'Sous-titres et transcription à produire.']);
+ const cta=/urssaf\.fr|en ligne|prenez rendez-vous|inscri/i.test(t);o.push(['Action',cta?'g':'w',cta?'Une action ou une adresse est indiquée.':'Dire quoi faire et où (urssaf.fr).']);
+ const b=o.filter(x=>x[1]==='b').length,w=o.filter(x=>x[1]==='w').length;
+ $('#score').textContent=b?`${b} point(s) bloquant(s)`:w?`${w} point(s) à revoir`:'Aucune alerte';$('#score').style.color=b?'var(--bad)':w?'var(--warn)':'var(--good)';
+ $('#checks').innerHTML=o.map(x=>`<div class="chk"><b>${x[0]}</b><span><span class="pill ${x[1]}">${x[1]==='g'?'Pas d’alerte':x[1]==='w'?'À revoir':'Bloquant'}</span></span><span>${x[2]}</span></div>`).join('')+`<p class="mut">Contrôle par listes : il signale ce qu’il connaît et ne certifie pas un texte. La relecture humaine reste obligatoire.</p><details class="mut"><summary>Ce qui est vérifié</summary><p>Phrases de plus de 20 mots ; ${J.length} termes ou tournures administratifs (redevable, cotisant, recouvrement, assiette, s’acquitter, il vous appartient, procéder à, échéance, sigles…) ; formules environnementales (vert, écologique, durable, zéro impact, 0 % pollution, neutre en carbone…), négations comprises ; mention publicitaire ; mots-dièse ; texte alternatif, sous-titres et action.</p></details>`;return{block:b,warn:w,ok:true}}
+function sample(){$('#txt').value=BAD;$('#infl').checked=true;$('#alt').checked=false;$('#srt').checked=false;check()}
+function fix(){$('#txt').value=GOOD;$('#alt').checked=true;$('#srt').checked=true;check()}
+['txt','infl','alt','srt'].forEach(i=>$('#'+i).oninput=check);$('#fix').onclick=fix;$('#rst').onclick=sample;
+// validations
+const ST=['Département Information usagers','Direction métier','Juridique et réglementation','Studio graphique (charte)','Publication autorisée'];
+let done=0,ver=1,log=[],saved=GOOD;
+function now(){return new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function dirty(){return $('#vtxt').value.trim()!==saved.trim()}
+function val(){$('#ver').textContent=ver;const d=dirty();
+ $('#warn').textContent=!$('#vtxt').value.trim()?'Texte vide : il ne peut ni être enregistré ni visé.':d?'Modification non enregistrée : enregistrez-la avant tout visa.':'';
+ $('#steps').innerHTML=ST.map((s,i)=>`<div class="step ${i<done&&!d?'ok':''}"><span class="dot">${i<done&&!d?'✓':i+1}</span><span class="t">${s}</span>${i===done?`<button class="b" data-ap="${i}" ${d?'disabled':''}>${i===ST.length-1?'Autoriser':'Viser'} la version ${ver}</button>`:`<span class="mut">${i<done?(d?'à confirmer':'visé'):'en attente'}</span>`}</div>`).join('');
+ const b=$('[data-ap]');if(b)b.onclick=()=>{if(dirty()||!saved.trim()){val();return}log.unshift(`${now()} · ${ST[done]} : visa sur la version ${ver}`);done++;val()};
+ $('#log').innerHTML=log.length?log.map(x=>`<div class="step">${x}</div>`).join(''):'<p class="mut">Aucun visa pour l’instant.</p>'}
+$('#vtxt').value=saved;$('#vtxt').oninput=val;
+$('#chg').onclick=()=>{const t=$('#vtxt').value;if(!t.trim()){log.unshift(`${now()} · Texte vide refusé : version ${ver} conservée`)}else if(!dirty()){log.unshift(`${now()} · Aucun changement : version ${ver} conservée`)}else{saved=t;ver++;log.unshift(`${now()} · Texte modifié : version ${ver}, ${done} visa(s) à refaire`);done=0}val()};
+// relais
+let links=[];
+$('#mk').onclick=()=>{const n=$('#rn').value.trim();if(!n)return;const slug=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(!slug){$('#links').innerHTML='<p class="pill b">Nom de relais sans lettre ni chiffre : lien non créé.</p>';return}links.unshift(`urssaf.fr/mes-premiers-mois?utm_source=${slug}&utm_medium=${$('#rc').value}&utm_campaign=mpm`);$('#links').innerHTML=links.slice(0,4).map(l=>`<div style="margin:5px 0"><code>${esc(l)}</code></div>`).join('')+'<p class="mut">Exemple de lien : le paramétrage final suit l’outil de mesure de l’Urssaf.</p>'};
+$('#relt').innerHTML='<tr><th>Relais</th><th class="n">Visites</th><th class="n">Inscriptions</th><th>Taux</th></tr>'+[['Experts-comptables (lettre)',1800,234],['Réseaux d’accompagnement à la création',2400,264],['Créateurs de contenus métiers',5200,312],['Ambassadeurs LinkedIn',950,57],['QR code sur salons',420,46]].map(r=>[...r,r[2]/r[1]]).sort((a,b)=>b[3]-a[3]).map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1].toLocaleString('fr-FR')}</td><td class="n">${r[2]}</td><td style="min-width:90px"><div class="bar"><i style="width:${r[3]*600}%"></i></div><span class="mut">${(r[3]*100).toFixed(1).replace('.',',')} %<span class="sm"> (${r[2]} sur ${r[1].toLocaleString('fr-FR')})</span></span></td></tr>`).join('');
+// bilan
+function kpi(){const v=Math.max(0,+$('#cv').value||0);$('#kpi').innerHTML=[[v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':v+' k','vues'],['10 770','visites attribuées à un relais'],['930','inscriptions au service'],['100 %','vidéos sous-titrées']].map(k=>`<div class="card" style="margin:0"><div class="big">${k[0]}</div><div class="mut">${k[1]} (exemple)</div></div>`).join('')}
+function co2(){const n=i=>Math.max(0,+$(i).value||0);const v=n('#cv')*1000*0.004*(+$('#cq').value),f=n('#cf')*0.012,j=n('#cj')*90,t=v+f+j;const fm=x=>Math.round(x).toLocaleString('fr-FR')+' kg';
+ $('#co2').textContent=(t/1000).toFixed(2).replace('.',',')+' t CO2e';$('#co2d').innerHTML=[['Diffusion vidéo',v],['Impression',f],['Tournage',j]].map(r=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${r[0]}</span><b>${fm(r[1])}</b></div><div class="bar"><i style="width:${t?r[1]/t*100:0}%"></i></div></div>`).join('')}
+['cv','cq','cf','cj'].forEach(i=>$('#'+i).oninput=()=>{co2();kpi()});
+pick(0);seg(1);sample();val();co2();kpi();
+// histoire d'ouverture : on suit un seul usager
+const phone=(src,html)=>`<div class="phone"><div class="ph-h"><span class="ava">S</span><div><b>Sami</b><small>artisan plombier installé depuis 6 semaines · personnage fictif</small></div></div><div class="ph-src">${src}</div>${html}</div>`;
+const side=h=>`<div class="side">${h}</div>`;
+const MSG='« Vous venez de lancer votre activité ? Votre première date limite arrive. L’Urssaf vous montre quoi déclarer, et quand. »';
+const STEPS=[
+ ['Qui','Sami vient de s’installer comme artisan. L’Urssaf Caisse nationale doit lui expliquer quoi déclarer, et quand, avant sa première date limite.',phone('Semaine 6','<div class="bub">Je déclare quoi, au juste ? Et avant quand ?</div>')+side('<b>Urssaf Caisse nationale</b><p>Informer employeurs, indépendants et particuliers, chacun à son moment.</p>')],
+ ['Le problème','Sami reçoit un texte administratif. Il ne comprend pas, referme, et la date limite passe.',phone('Courrier reçu','<div class="bub bad">Les redevables sont informés que le recouvrement des cotisations nécessite la souscription de la déclaration susvisée dans les délais impartis…</div>')+side('<span class="pill b">Jargon</span><span class="pill b">Trop tard</span><span class="pill b">Aucun relais</span>')],
+ ['Ce que nous faisons','Nous réécrivons le message pour Sami et le faisons passer par un relais qu’il écoute : son expert-comptable.',phone('Lettre de son expert-comptable','<div class="bub good">'+MSG+'</div><div class="ph-btn">Voir mes dates sur urssaf.fr</div>')+side('<span class="pill g">Langage clair</span><span class="pill g">Au bon moment</span><span class="pill g">Relais connu</span>')],
+ ['Avant qu’il le lise','Ce message précis est visé par chaque direction, sur une seule version, avant de partir.',phone('Version 1 du message de Sami','<div class="bub good">'+MSG+'</div>')+side('<div class="visa">✓ Information usagers</div><div class="visa">✓ Direction métier</div><div class="visa">✓ Juridique</div><div class="visa">✓ Studio graphique</div>')],
+ ['Le résultat','Sami clique et s’inscrit avant sa date limite. Le lien suivi montre quel relais l’a amené. À vous d’essayer.',phone('urssaf.fr','<div class="bub good"><b>✓ Inscription à « Mes premiers mois » enregistrée</b></div>')+side('<div class="big">13 %</div><p>d’inscriptions par visite via les experts-comptables, le meilleur relais de l’exemple (chiffres illustratifs).</p>')]];
+let nav=null;
+function go(i){const s=STEPS[i];$('#who').textContent=s[0];$('#cap').textContent=s[1];$('#scene').innerHTML=s[2];nav.at(i);setTimeout(()=>nav&&nav.done(),700)}
+function end(){if(nav){nav.destroy();nav=null}$('#story').style.display='none';show('cmd')}
+if(new URLSearchParams(location.search).has('nointro'))$('#story').style.display='none';else{nav=StepNav({mount:$('#snav'),count:STEPS.length,go,finish:end,skip:end,text:i=>STEPS[i][1],skipButton:true,theme:'dark',accent:'#f3c86b',lastLabel:'Essayer'});go(0)}
+window.__demo={addDays,ferie,check,show,pick,seg,fix,end,compute:i=>{pick(i);return compute()}};
+})();
+</script></body></html>
