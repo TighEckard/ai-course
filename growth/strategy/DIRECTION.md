@@ -8,7 +8,7 @@ Last reviewed: 2027-01-01 (daily review, owner wants one macro review per day)
 - 15 signup rows (~9 distinct people), 0 paid. Only 1 in 7d (Dec 26, city-hub); none Dec 27-Jan 1. Real visitors 10 in 7d (14 prior), 90 all time, 43 in 30d. Referrers mostly none, a few Bing/DDG/ChatGPT/Facebook/Craigslist.
 - EVENT HYPOTHESIS (Jan 1): still NOT supported. Signups by source: city/state/guide pages 11, craigslist 1, pinterest 1, direct 1, google app 1, eventbrite/allevents/meetup/nextdoor/patch 0. The Dec 6-14 jump began before Eventbrite went live Dec 13. Eventbrite was verified live Dec 31 (dates to early Feb). Keep as cheap upkeep, judge again Jan 14.
 - Search Console (Dec 29): 2 clicks, 101 impressions, position 30.3, 1,050 discovered-not-indexed (flat), 13 crawled-not-indexed. Backlinks 0; 10 outreach pitches QUEUED because Zoho is signed out.
-- Volume sources: UK/CA/AU/IE/NZ towns exhausted; guides ~626 and near saturation. US towns need hand-written notes.
+- UK/CA/AU/IE/NZ towns exhausted; guides ~626; US towns need hand-written notes.
 - Bottleneck is conversion, not page count: nobody has attended a class.
 
 ## OWNER DIRECTIVE (updated Dec 20, from Ovoa, supersedes the Dec 18 authority-first pause)
@@ -34,7 +34,6 @@ Last reviewed: 2027-01-01 (daily review, owner wants one macro review per day)
 
 ## Guidance for the SEO workers
 - Tasks: "Riside SEO page batch (daily)" and "Riside SEO authority builder (weekly)" (Mon/Thu, recreated Dec 28, id trig_018pvU5Qh4BgtrD3W23djRzq).
-- IndexNow is blocked in the container; skip it silently.
 
 ## Global rules (all scheduled tasks)
 - Merge your own PRs once checks pass; never ask the owner to merge.
