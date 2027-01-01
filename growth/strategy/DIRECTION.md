@@ -2,13 +2,14 @@
 
 Owner: the weekly strategy review task (Mondays). Worker tasks (daily SEO pages, etc.) read this first and follow it. Workers never edit this file; they may append observations to growth/strategy/worker-notes.md.
 
-Last reviewed: 2026-12-31 (daily review, owner wants one macro review per day)
+Last reviewed: 2027-01-01 (daily review, owner wants one macro review per day)
 
 ## Where we are
-- 15 signup rows but only ~9 distinct people (one person signed up 3x, another 2x). 1 signup in 7d, 0 paid. Real visitors 14 in 7d (22 prior), 89 all time. Most land on "/" and come from direct/ChatGPT/Bing/DDG.
-- EVENT HYPOTHESIS (Dec 31): NOT supported yet. The Dec 6-14 jump (7 rows) started a week BEFORE Eventbrite went live Dec 13 and came from state/city/guide pages (Syracuse, Alabama, Washington, Scottsdale) plus 1 Craigslist. Zero signups tagged src=eventbrite/allevents/meetup/nextdoor/patch. Eventbrite could not be fetched from the cloud, so liveness is unverified. Keep listings as cheap upkeep, do not scale them yet.
-- Search Console (Dec 28): 2 clicks, 102 impressions, position 29.1, 1,050 discovered-not-indexed (up from 844), 13 crawled-not-indexed. Backlinks 0; 5 outreach pitches QUEUED because Zoho is signed out.
-- UK/CA/AU/IE/NZ towns nearly exhausted; guides ~595. US towns need hand-written notes.
+- 15 signup rows (~9 distinct people), 0 paid. Only 1 in 7d (Dec 26, city-hub); none Dec 27-Jan 1. Real visitors 10 in 7d (14 prior), 90 all time, 43 in 30d. Referrers mostly none, a few Bing/DDG/ChatGPT/Facebook/Craigslist.
+- EVENT HYPOTHESIS (Jan 1): still NOT supported. Signups by source: city/state/guide pages 11, craigslist 1, pinterest 1, direct 1, google app 1, eventbrite/allevents/meetup/nextdoor/patch 0. The Dec 6-14 jump began before Eventbrite went live Dec 13. Eventbrite was verified live Dec 31 (dates to early Feb). Keep as cheap upkeep, judge again Jan 14.
+- Search Console (Dec 29): 2 clicks, 101 impressions, position 30.3, 1,050 discovered-not-indexed (flat), 13 crawled-not-indexed. Backlinks 0; 10 outreach pitches QUEUED because Zoho is signed out.
+- Volume sources: UK/CA/AU/IE/NZ towns exhausted; guides ~626 and near saturation. US towns need hand-written notes.
+- Bottleneck is conversion, not page count: nobody has attended a class.
 
 ## OWNER DIRECTIVE (updated Dec 20, from Ovoa, supersedes the Dec 18 authority-first pause)
 - Dec 20: after the Dec 6-14 signup run (about 6 people, mostly from new city/state/guide pages found via Bing/Yahoo/ChatGPT plus one Craigslist post), Ovoa said "scale what's working" and "ok go" to turning the daily page batches back on.
@@ -24,7 +25,7 @@ Last reviewed: 2026-12-31 (daily review, owner wants one macro review per day)
 2. Keep SEO pages at ~30/day but shift to US towns with real notes (30-50k) and fresh guide families, e.g. "AI for the new year" resolutions in Jan. Hold, do not raise, while discovered-not-indexed grows.
 3. Backlinks and citations via cloud outreach queue; send when eckartig Chrome and Zoho are up.
 4. Lift pages with impressions (home, san-jose-ca). Home is the real landing page.
-5. Listings with ?src tags: Eventbrite renewal and Craigslist only; judge by src signups by Jan 14 before adding sites.
+5. Listings with ?src tags: Eventbrite renewal and Craigslist only; try one separate kickoff event (experiment 19); judge by src signups by Jan 14 before adding sites.
 
 ## Quality rules (from review slips)
 - Workers grep for stray "Beaumont" JSON-LD on older intl pages and fix additively.
@@ -46,6 +47,6 @@ Last reviewed: 2026-12-31 (daily review, owner wants one macro review per day)
 - Workers append one dated line to growth/strategy/worker-notes.md.
 
 ## Open questions for next review
-- Any src=eventbrite/craigslist/homecity signup by Jan 14? If none, drop listing upkeep to weekly.
+- Any src=eventbrite/craigslist/homecity/newyear signup by Jan 14? Did the kickoff class (exp 19) get anyone? If none, drop listing upkeep to weekly.
 - Did Zoho get signed in and pitches go out? Any backlink in seo/backlinks-log.md?
 - Any attended class or paid member? Pause the batch if real visitors fall under 10/week or indexing drops.

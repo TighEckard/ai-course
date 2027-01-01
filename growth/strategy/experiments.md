@@ -48,3 +48,7 @@ Each row: idea, how it brings traffic or sales, success signal.
 ## Added by Dec 31 review ($0)
 17. January "learn AI in the new year" guide set (3 pages: resolutions, scam-proofing, first 7 days) shared on Eventbrite/Craigslist posts with ?src=newyear. Signal: impressions Jan 14, src=newyear signups.
 18. If Zoho stays signed out, send the personal first reply through the existing Resend setup from support@riside.com to each distinct signup. Signal: reply or first attended class.
+
+## Added by Jan 1 review ($0)
+19. Kickoff class: pick one named date (Sat Jan 10, 10 am ET), email every distinct signup via Resend/support@riside.com ("I will run it even for one person"), and list it as a separate one-off Eventbrite event titled for beginners who want a fresh start in 2027, tagged ?src=kickoff. Signal: first attended class.
+20. Scam-focused listing variant: a second Eventbrite event "Free Live Scam-Proofing Class" (Sat slot), since scam guides and /scam-check/ are our most linkable content and ChatGPT sends some traffic. Tag ?src=scamclass. Signal: src signups by Jan 14.
