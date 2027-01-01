@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Town of Fayetteville website concept by Kalimba</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#18232b;--mut:#55636d;--a:#0f5c78;--a2:#0b4358;--b:#f0b43c;--bg:#f7f5f0;--card:#fff;--line:#e2ded5;--r:12px;--h:Georgia,"Times New Roman",serif;--shadow:0 6px 22px rgba(20,30,40,.08)}
+body.look-bold{--a:#6b2fa3;--a2:#4d1f78;--b:#ff8a5c;--bg:#f7f2fc;--r:22px;--h:"Trebuchet MS","Segoe UI",sans-serif;--line:#e6dcf2}
+body.look-civic{--a:#1d4e89;--a2:#163a66;--b:#c9d6e6;--bg:#ffffff;--r:4px;--h:system-ui,"Segoe UI",Arial,sans-serif;--line:#d9dee5;--shadow:none}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;font:17px/1.55 system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--a)}
+:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
+.skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:8px 14px;z-index:99}.skip:focus{left:8px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+/* concept bar */
+.cbar{background:#11181d;color:#e9eef1;font-size:13.5px}
+.cbar .wrap{display:flex;gap:10px 18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:7px;padding-bottom:7px}
+.cbar b{color:#fff}
+.seg{display:inline-flex;border:1px solid #ffffff55;border-radius:20px;overflow:hidden}
+.seg button{background:none;border:0;color:#e9eef1;padding:4px 12px;font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#11181d;font-weight:700}
+.editbtn{background:#ffbf47;color:#11181d;border:0;border-radius:20px;padding:5px 14px;font:700 13.5px system-ui;cursor:pointer}
+body.editing .editbtn{background:#5ee08a}
+/* header */
+header.site{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hrow{display:flex;align-items:center;gap:18px;min-height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--a2);margin-right:auto}
+.logo .mk{width:42px;height:42px;border-radius:calc(var(--r) * .8);background:var(--a);display:grid;place-items:center;color:#fff;font:700 18px var(--h)}
+.logo .nm{font:700 21px/1.1 var(--h)}.logo .nm{white-space:nowrap}.logo .nm small{display:block;white-space:nowrap;font:500 12.5px system-ui;color:var(--mut);letter-spacing:.02em}
+nav.main ul{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+nav.main li{position:relative}
+nav.main .top{white-space:nowrap;background:none;border:0;font:600 15px system-ui;color:var(--ink);padding:10px 9px;border-radius:8px;cursor:pointer}
+nav.main .top:hover,nav.main .top[aria-expanded=true]{background:var(--bg);color:var(--a)}
+.dd{display:none;position:absolute;left:0;top:100%;min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 30px rgba(0,0,0,.12);padding:8px;z-index:30}
+.dd.open{display:block}
+.dd a{display:block;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px}.dd a:hover{background:var(--bg);color:var(--a)}
+.hcta{display:flex;gap:8px;align-items:center}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:var(--a);color:#fff;border:0;border-radius:var(--r);padding:10px 18px;font:700 15.5px system-ui;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--b);color:#1a1a1a}
+.btn.ghost{background:transparent;color:var(--a);border:2px solid var(--a)}
+.menu{display:none;background:none;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font:700 15px system-ui;cursor:pointer;color:var(--ink)}
+/* alert */
+.alert{background:var(--b);color:#1a1a1a;font-size:15px}
+.alert .wrap{padding-top:9px;padding-bottom:9px;display:flex;gap:10px;align-items:center}
+.alert button{margin-left:auto;background:none;border:0;font:700 18px system-ui;cursor:pointer}
+/* hero + unified search */
+.hero{background:linear-gradient(160deg,var(--a2),var(--a));color:#fff;padding:46px 0 54px}
+body.look-civic .hero{background:var(--a)}
+.hero h1{font:700 clamp(30px,4.4vw,50px)/1.08 var(--h);margin:0 0 10px;max-width:780px}
+.hero p.lead{font-size:19px;max-width:700px;margin:0 0 22px;opacity:.93}
+.sbox{background:#fff;border-radius:calc(var(--r) + 4px);padding:8px;max-width:820px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.sbox form{display:flex;gap:8px}
+.sbox input{flex:1;min-width:0;border:0;font:500 19px system-ui;padding:12px 14px;color:var(--ink);border-radius:var(--r);background:#f3f5f7}
+.sbox input:focus{outline:3px solid #ffbf47}
+.scopes{display:flex;gap:6px;flex-wrap:wrap;padding:8px 6px 2px}
+.scopes button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 12px;font:600 13.5px system-ui;color:var(--mut);cursor:pointer}
+.scopes button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}
+.tries{margin-top:12px;font-size:14.5px;opacity:.95}.tries button{background:#ffffff22;border:1px solid #ffffff55;color:#fff;border-radius:20px;padding:3px 11px;margin:3px 4px 0 0;cursor:pointer;font:inherit}
+#results{max-width:820px;margin-top:10px;background:#fff;color:var(--ink);border-radius:var(--r);box-shadow:0 10px 40px rgba(0,0,0,.2);display:none;max-height:460px;overflow:auto}
+#results.show{display:block}
+.rgroup h3{margin:0;padding:10px 16px 4px;font:700 12.5px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.ritem{display:flex;gap:12px;padding:10px 16px;border-top:1px solid #eef0f2;text-decoration:none;color:inherit;align-items:flex-start}
+.ritem:hover{background:#f6f8fa}
+.badge{flex:none;font:700 11.5px system-ui;padding:3px 8px;border-radius:12px;background:#e8f0f6;color:var(--a2);text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.badge.cat{background:#fdf1d8;color:#7a5200}.badge.ev{background:#e5f6ea;color:#1d6b36}
+.ritem b{display:block}.ritem small{color:var(--mut)}
+.rnote{padding:10px 16px;font-size:13.5px;color:var(--mut);border-top:1px solid #eef0f2}
+mark{background:#fff1a8;padding:0 1px}
+/* blocks */
+main section.blk{padding:38px 0;position:relative}
+main section.blk:nth-of-type(even){background:var(--card)}
+.sh{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.sh h2{font:700 clamp(24px,3vw,32px)/1.15 var(--h);margin:0;color:var(--a2)}
+.sh a{font-weight:700;text-decoration:none}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+main section.blk:nth-of-type(even) .card{background:var(--bg)}
+.task{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border-top:5px solid var(--b)}
+.task .ic{font-size:26px}.task b{font:700 18px/1.25 var(--h);color:var(--a2)}.task span{color:var(--mut);font-size:15px}
+.hl{display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:0}
+.hl .art{height:120px;display:grid;place-items:center;font-size:44px;color:#fff}
+.hl .in{padding:14px 16px 18px}.hl b{font:700 19px/1.25 var(--h);color:var(--a2);display:block}.hl p{margin:6px 0 0;color:var(--mut);font-size:15px}
+/* carousel */
+.car{position:relative}
+.track{display:grid;grid-auto-flow:column;grid-auto-columns:172px;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:thin}
+.book{scroll-snap-align:start;text-decoration:none;color:inherit}
+.cover{height:244px;border-radius:8px;box-shadow:0 8px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;justify-content:space-between;padding:14px 12px;color:#fff;font:700 17px/1.2 var(--h);position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:rgba(0,0,0,.18)}
+.cover small{font:500 12.5px system-ui;opacity:.9}
+.book .t{font-weight:700;font-size:15px;margin-top:8px;line-height:1.3}.book .au{font-size:13.5px;color:var(--mut)}
+.fmt{display:inline-block;font:700 11px system-ui;background:#0002;color:inherit;border-radius:10px;padding:1px 7px;margin-top:3px}
+.carbtn{position:absolute;top:100px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);font:700 20px system-ui;cursor:pointer;color:var(--ink)}
+.carbtn.l{left:-14px}.carbtn.r{right:-14px}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ctabs button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:5px 13px;font:600 14px system-ui;cursor:pointer;color:var(--ink)}
+.ctabs button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}
+/* events */
+.ev{display:flex;gap:14px;align-items:flex-start}
+.date{flex:none;width:62px;text-align:center;border-radius:10px;background:var(--a);color:#fff;padding:6px 0;line-height:1.1}
+.date b{display:block;font:700 24px var(--h)}.date small{font:700 12px system-ui;text-transform:uppercase}
+.ev h3{margin:0;font:700 17px/1.3 system-ui}.ev p{margin:3px 0 0;color:var(--mut);font-size:14.5px}
+.pill{display:inline-block;font:600 12px system-ui;background:#eef3f6;color:var(--a2);border-radius:10px;padding:2px 8px;margin-right:4px}
+.fil{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fil select,.fil input{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+/* locations */
+.loc{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.loclist{max-height:430px;overflow:auto;display:grid;gap:8px;padding-right:4px}
+.lc{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.lc[aria-pressed=true]{border-color:var(--a);box-shadow:0 0 0 2px var(--a) inset}
+.lc b{display:block}.lc small{color:var(--mut)}
+.open{font:700 12px system-ui;color:#1d6b36}.closed{font:700 12px system-ui;color:#9a3b1e}
+.mapbox{position:relative;display:flex;flex-direction:column;background:#e9eff2;border-radius:var(--r);border:1px solid var(--line);min-height:430px;overflow:hidden}
+.mapbox svg{width:100%;flex:1;display:block;min-height:0}
+.mapbox .pin{cursor:pointer}
+.mapnote{align-self:flex-start;margin:0 0 8px 10px;font-size:12px;color:var(--mut);background:#ffffffcc;border-radius:6px;padding:2px 8px}
+.locdet{margin:8px;background:#fff;border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);font-size:15px;display:none}
+.locdet.show{display:block}
+/* news */
+.news a{text-decoration:none;color:inherit}.news b{font:700 18px/1.3 var(--h);color:var(--a2);display:block}.news small{color:var(--mut)}
+/* cta */
+.cta{background:var(--a);color:#fff;border-radius:calc(var(--r) + 6px);padding:30px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta h2{color:#fff;margin:0 0 4px;font:700 28px var(--h)}.cta p{margin:0;opacity:.92}
+/* meetings */
+table.mt{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden}
+table.mt th,table.mt td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+table.mt th{background:var(--bg);font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+/* footer */
+footer{background:#121a20;color:#cfd8de;padding:36px 0 26px;font-size:15px}
+footer .grid{grid-template-columns:2fr 1fr 1fr 1fr}
+footer a{color:#e8eef2;text-decoration:none;display:block;padding:2px 0}
+footer h4{color:#fff;margin:0 0 8px;font-size:15px}
+.legal{margin-top:22px;border-top:1px solid #ffffff22;padding-top:14px;font-size:13px;color:#9fb0bb}
+/* edit mode */
+.edtools{display:none}
+body.editing .edtools{display:flex;position:absolute;top:8px;right:20px;gap:6px;z-index:5}
+.edtools button{background:#11181d;color:#fff;border:0;border-radius:8px;padding:5px 10px;font:600 13px system-ui;cursor:pointer}
+body.editing main section.blk{outline:2px dashed #ffbf47;outline-offset:-6px}
+body.editing main section.blk.dragging{opacity:.4}
+body.editing main section.blk.over{box-shadow:inset 0 6px 0 #5ee08a}
+body.editing [data-edit]{outline:1px dotted #e0a100;cursor:text}
+body.editing [data-edit]:focus{outline:2px solid #e0a100;background:#fffbe6}
+.edpanel{display:none;position:fixed;left:16px;bottom:16px;z-index:60;background:#11181d;color:#fff;border-radius:14px;padding:14px 16px;width:330px;box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:14px}
+body.editing .edpanel{display:block}
+.edpanel h4{margin:0 0 6px;font-size:15px}
+.edpanel p{margin:0 0 8px;color:#c9d3da}
+.edpanel .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.edpanel button{background:#2a3740;color:#fff;border:0;border-radius:8px;padding:6px 10px;font:600 13px system-ui;cursor:pointer}
+.edpanel button.go{background:#5ee08a;color:#11181d}
+.hidden-blk{display:none!important}
+body.editing .hidden-blk{display:block!important;opacity:.35}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:#11181d;color:#fff;padding:10px 18px;border-radius:10px;z-index:80;transition:.25s;font-size:15px;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* phone */
+@media (max-width:1500px){.hcta .btn.ghost{display:none}}@media (max-width:1320px){.logo .nm small{display:none}}
+@media (max-width:1100px){
+ nav.main{display:none;position:absolute;left:0;right:0;top:100%;background:var(--card);border-bottom:1px solid var(--line);padding:8px 14px 14px}
+ nav.main.open{display:block}
+ nav.main ul{flex-direction:column}
+ .dd{position:static;box-shadow:none;border:0;padding:0 0 0 10px}
+ .menu{display:inline-block}
+ .hcta .btn:not(.keep){display:none}
+ .g4,.g3{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}
+ .loc{grid-template-columns:1fr}.mapbox{min-height:300px}
+ footer .grid{grid-template-columns:1fr 1fr}
+ .carbtn{display:none}
+ .edpanel{left:8px;right:8px;width:auto;bottom:8px}
+ body.editing .edtools{top:4px;right:10px}
+}
+@media (max-width:560px){.g4{grid-template-columns:1fr 1fr!important}.task span:not(.ic){display:none}.task b{font-size:16px}.task{padding:14px}.logo .nm{white-space:normal;font-size:16px}.logo .mk{width:36px;height:36px;font-size:15px}.hrow{gap:8px}.hcta .btn{padding:8px 11px;font-size:14px}.menu{padding:7px 9px}.logo{min-width:0}.g4,.g3{grid-template-columns:1fr}.sbox form{flex-direction:column}.hero{padding:30px 0 38px}body{font-size:16px}.logo .nm{font-size:18px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="cbar" role="region" aria-label="About this concept"><div class="wrap">
+ <span id="cnote"></span>
+ <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <span>Look:</span><span class="seg" id="looks"></span>
+  <button class="editbtn" id="editbtn" aria-pressed="false">Try staff edit mode</button>
+ </span>
+</div></div>
+<header class="site"><div class="wrap hrow">
+ <a class="logo" href="#top" id="logo"></a>
+ <nav class="main" id="nav" aria-label="Main"></nav>
+ <div class="hcta" id="hcta"></div>
+ <button class="menu" id="menubtn" aria-expanded="false" aria-controls="nav">Menu</button>
+</div></header>
+<div id="alertbar"></div>
+<main id="main" tabindex="-1">
+ <section class="hero" id="top"><div class="wrap">
+  <h1 id="h1" data-edit="h1"></h1>
+  <p class="lead" id="lead" data-edit="lead"></p>
+  <div class="sbox" role="search">
+   <form id="sform"><label class="sr" for="q">Search</label><input id="q" type="search" autocomplete="off"><button class="btn" type="submit">Search</button></form>
+   <div class="scopes" id="scopes" role="group" aria-label="Search in"></div>
+  </div>
+  <div id="results" aria-live="polite"></div>
+  <div class="tries" id="tries"></div>
+ </div></section>
+ <div id="blocks"></div>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div class="edpanel" id="edpanel" role="dialog" aria-label="Staff edit mode">
+ <h4>Staff edit mode (concept)</h4>
+ <p>Drag sections to reorder, or use the arrows. Click any dashed headline to retype it. Hide or show sections below. Nothing here needs code.</p>
+ <div id="edlist"></div>
+ <div class="row"><button class="go" id="pub">Submit for approval</button><button id="reset">Reset page</button><button id="done">Exit</button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const CFG={"id": "fayettevillewv", "title": "Town of Fayetteville website concept by Kalimba", "note": "<b>Design concept</b> prepared by Kalimba for the Town of Fayetteville's website proposal. Sample content; this is not the Town's website.", "name": "Town of Fayetteville", "mark": "F", "tagline": "West Virginia · on the edge of the New River Gorge", "startLook": "civic", "looks": [["civic", "Civic"], ["", "Warm"], ["bold", "Bold"]], "nav": [["Residents", ["Pay a bill or citation", "Report an issue", "Burn permit", "Reserve a park shelter", "Garage sale permit", "Recycling", "Cemetery", "Volunteer for a board"]], ["Business", ["Business license", "B&O tax", "Building permit", "Vacation rental permit", "Commercial recycling", "Zoning and code enforcement"]], ["Government", ["Mayor and Town Council", "Meetings, agendas and minutes", "Boards and committees", "Town codes (American Legal)", "Public notices", "From Matt's Desk", "Employment opportunities"]], ["Departments", ["Police Department", "Fire Department", "Treasurer's Office", "Fayetteville Parks", "Zoning/Code Enforcement", "Recycling"]], ["Visit", ["Visit Fayetteville", "New River Gorge", "Town map", "History of Fayetteville"]], ["News & Events", ["News", "Events calendar", "Public notices"]]], "cta": [["Contact", "contact town hall", false], ["Pay online", "pay a bill", true]], "alert": "<b>Sample alert:</b> winter weather can change trash and recycling pickup. <a href=\"#\" style=\"color:inherit;font-weight:700\">Check service updates</a>", "h1": "Welcome to Fayetteville. What do you need today?", "lead": "Pay a bill, get a permit, find a meeting or report an issue, from any phone, in a few taps.", "searchPlaceholder": "Try \"burn permit\", \"council minutes\" or \"pay a ticket\"", "tries": ["burn permit", "pay a ticket", "council minutes", "vacation rental", "shelter", "pothole", "zoning"], "sources": [{"key": "web", "label": "Services & pages", "badge": "Page", "cls": "", "open": "In the live site this opens the page."}, {"key": "docs", "label": "Documents & codes", "badge": "Document", "cls": "cat", "open": "In the live site this opens the accessible document, or the ordinance at American Legal Publishing."}, {"key": "meet", "label": "Meetings", "badge": "Meeting", "cls": "ev", "open": "In the live site this opens the meeting page with agenda, minutes and video."}], "searchNote": "Concept: one search across pages, the document library and meeting records. Ordinance results link straight into American Legal Publishing. Sample content.", "noResult": "In the live site, a no-result search offers the Town Hall phone and contact form, and is logged so staff see what residents could not find.", "synonyms": {"ticket": ["citation"], "tickets": ["citation"], "fine": ["citation", "pay"], "pay": ["payment", "xpress", "bill"], "bill": ["pay", "payment"], "water": ["bill", "utility"], "minutes": ["meeting", "agenda"], "agenda": ["meeting", "minutes"], "council": ["meeting", "town council"], "pothole": ["report", "issue", "street"], "streetlight": ["report", "issue"], "complaint": ["report", "issue"], "shelter": ["reserve", "park"], "pavilion": ["shelter", "park"], "party": ["shelter", "reserve"], "airbnb": ["vacation", "rental"], "vrbo": ["vacation", "rental"], "rental": ["vacation"], "fire": ["burn"], "burning": ["burn"], "trash": ["recycling"], "garbage": ["recycling"], "license": ["permit", "business"], "permit": ["license"], "zoning": ["code", "enforcement"], "ordinance": ["code", "codes"], "law": ["code", "ordinance"], "job": ["employment"], "jobs": ["employment"], "cop": ["police"]}, "index": {"web": [{"t": "Pay online with Xpress-pay", "d": "Pay citations, fees and town bills by card. Receipt by email.", "k": "pay payment bill citation xpress online"}, {"t": "Pay a citation", "d": "Pay a parking or town citation online or at Town Hall.", "k": "citation ticket pay fine police"}, {"t": "Report an issue", "d": "Potholes, streetlights, trash, signs. Add a photo and location; staff are notified.", "k": "report issue pothole streetlight street sign complaint"}, {"t": "Burn permit", "d": "When you need one, how to apply, and burning rules.", "k": "burn permit fire outdoor"}, {"t": "Reserve a park shelter", "d": "Check dates and request a shelter at Fayetteville Parks.", "k": "reserve shelter park pavilion"}, {"t": "Garage sale permit", "d": "Apply online before your sale.", "k": "garage sale permit yard"}, {"t": "Recycling", "d": "What, where and when to recycle in town.", "k": "recycling trash pickup"}, {"t": "Cemetery", "d": "Plots, rules and contacts.", "k": "cemetery burial plot"}, {"t": "Volunteer for a board or committee", "d": "Open seats and how to apply.", "k": "volunteer board committee"}, {"t": "Business license", "d": "Who needs one and how to apply or renew.", "k": "business license permit"}, {"t": "B&O tax", "d": "Business and occupation tax: rates, forms and due dates.", "k": "tax b o business occupation"}, {"t": "Building permit and building license", "d": "Before you build, renovate or add on.", "k": "building permit license construction"}, {"t": "Vacation rental permit", "d": "Short-term rental registration and rules.", "k": "vacation rental permit short term"}, {"t": "Zoning and code enforcement", "d": "Zoning map, setbacks, variances and complaints.", "k": "zoning code enforcement variance"}, {"t": "Police Department", "d": "Non-emergency contacts, reports and records.", "k": "police department non emergency"}, {"t": "Fire Department", "d": "Fire safety, burn rules and contacts.", "k": "fire department"}, {"t": "Treasurer's Office", "d": "Payments, taxes and town finances.", "k": "treasurer finance tax"}, {"t": "Fayetteville Parks", "d": "Parks, shelters and programs.", "k": "parks recreation"}, {"t": "Employment opportunities", "d": "Open town jobs and how to apply.", "k": "employment jobs careers"}, {"t": "From Matt's Desk", "d": "Updates from the Town Manager.", "k": "town manager matt updates"}, {"t": "Contact Town Hall", "d": "Mon to Fri, 8 am to 4 pm. Phone 304-574-0101.", "k": "contact town hall phone hours"}, {"t": "Visit Fayetteville", "d": "Climbing, whitewater, hiking and dining near the New River Gorge.", "k": "visit tourism new river gorge climbing whitewater hiking"}], "docs": [{"t": "Town codes (American Legal Publishing)", "d": "Codified ordinances, searchable online.", "k": "code codes ordinance law"}, {"t": "Zoning ordinance", "d": "Code chapter · opens at American Legal", "k": "zoning ordinance code"}, {"t": "Burn permit application", "d": "Accessible form · PDF alternative", "k": "burn permit form"}, {"t": "Business license application", "d": "Accessible form", "k": "business license form"}, {"t": "Vacation rental registration form", "d": "Accessible form", "k": "vacation rental form permit"}, {"t": "Shelter reservation request", "d": "Accessible form", "k": "shelter reserve form park"}, {"t": "Public records request", "d": "Accessible form", "k": "records foia request"}, {"t": "Annual budget", "d": "Document library · Finance", "k": "budget finance treasurer"}], "meet": [{"t": "Town Council regular meeting", "d": "Agenda, minutes and video", "k": "council meeting agenda minutes town"}, {"t": "Planning Commission", "d": "Agenda and minutes", "k": "planning commission zoning meeting agenda minutes"}, {"t": "Board of Zoning Appeals", "d": "Agenda and minutes", "k": "zoning appeals variance meeting agenda minutes"}, {"t": "Parks and Recreation board", "d": "Agenda and minutes", "k": "parks board meeting agenda minutes shelter"}]}, "blocks": [{"id": "tasks", "type": "tasks", "title": "Popular services", "items": [["💳", "Pay online", "Citations, fees and bills", "pay online"], ["⚠️", "Report an issue", "Potholes, lights, trash", "report issue"], ["🔥", "Burn permit", "Apply before you burn", "burn permit"], ["🏕️", "Reserve a shelter", "Fayetteville Parks", "shelter"], ["🏪", "Business license", "Apply or renew", "business license"], ["🏠", "Vacation rental permit", "Short-term rentals", "vacation rental"], ["📜", "Town codes", "Ordinances, searchable", "ordinance"], ["🗓️", "Meetings and minutes", "Agendas, minutes, video", "council minutes"]]}, {"id": "news", "type": "highlights", "title": "News", "more": "All news", "items": [{"ic": "📣", "t": "From Matt's Desk", "d": "Updates from the Town Manager on projects and services.", "bg": "#1d4e89"}, {"ic": "🧭", "t": "Public notices", "d": "Hearings, bids and legal notices, posted in one place.", "bg": "#5c3d1e"}, {"ic": "🧑‍🔧", "t": "Join the Town team", "d": "See open positions and apply online.", "bg": "#2f5e3a"}]}, {"id": "meetings", "type": "meetings", "title": "Meetings, agendas and minutes", "more": "All meetings", "moreQ": "council minutes", "items": [["Town Council regular meeting", "Jan 4, 2027 (sample)", true, true], ["Planning Commission", "Jan 14, 2027 (sample)", true, false], ["Board of Zoning Appeals", "Jan 21, 2027 (sample)", false, false]]}, {"id": "events", "type": "events", "title": "Upcoming events", "more": "Events calendar", "moreQ": "events", "items": [{"m": "Jan", "d": "4", "t": "Town Council meeting", "time": "Sample time", "br": "Town Hall", "aud": "Public meeting"}, {"m": "Jan", "d": "9", "t": "Winter trail cleanup", "time": "Sample time", "br": "Fayetteville Parks", "aud": "Community"}, {"m": "Jan", "d": "14", "t": "Planning Commission", "time": "Sample time", "br": "Town Hall", "aud": "Public meeting"}, {"m": "Jan", "d": "21", "t": "Small business coffee hour", "time": "Sample time", "br": "Downtown", "aud": "Business"}], "labels": ["All places", "All types"]}, {"id": "visit", "type": "cta", "title": "Visit", "t": "Gateway to the New River Gorge.", "d": "Climbing, whitewater, hiking and a walkable downtown. Plan your trip.", "btn": "Visit Fayetteville", "q": "visit"}], "footer": {"cols": [["Town of Fayetteville", ["Town Hall, Mon to Fri, 8 am to 4 pm", "Phone 304-574-0101", "town@fayettevillewv.gov"]], ["Government", ["Mayor and Council", "Meetings", "Town codes", "Public notices"]], ["Services", ["Pay online", "Report an issue", "Permits", "Recycling"]], ["Site", ["Accessibility statement", "Report an accessibility barrier", "Privacy", "Facebook"]]], "legal": "Concept by Kalimba for proposal review. Built to WCAG 2.1 AA practices: keyboard access, visible focus, skip link, labelled controls, 400% zoom reflow, reduced-motion support. No overlays."}, "publishMsg": "Sent to the Town's approver. It goes live once approved, and every change is logged with the editor's name."};
+const $=s=>document.querySelector(s),el=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(h)e.innerHTML=h;return e};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='kconcept-'+(CFG.id||'x');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3400)}
+/* concept bar + looks */
+$('#cnote').innerHTML=CFG.note;
+const LOOKS=CFG.looks||[['','Warm'],['bold','Bold'],['civic','Civic']];
+LOOKS.forEach(([k,n],i)=>{const b=el('button',{'aria-pressed':String(k===(CFG.startLook||'')),'data-l':k},esc(n));b.onclick=()=>{document.body.className=document.body.className.replace(/look-\w+/g,'').trim();if(k)document.body.classList.add('look-'+k);$('#looks').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(document.body.classList.contains('editing'))document.body.classList.add('editing')};$('#looks').append(b)});
+const qs=new URLSearchParams(location.search);
+const startLook=qs.has('look')?qs.get('look'):(CFG.startLook||'');if(startLook)document.body.classList.add('look-'+startLook);
+/* header */
+$('#logo').innerHTML=`<span class="mk" aria-hidden="true">${esc(CFG.mark)}</span><span class="nm">${esc(CFG.name)}<small>${esc(CFG.tagline||'')}</small></span>`;
+const ul=el('ul');
+CFG.nav.forEach((m,i)=>{const li=el('li');const b=el('button',{class:'top','aria-expanded':'false','aria-controls':'dd'+i},esc(m[0]));const d=el('div',{class:'dd',id:'dd'+i});m[1].forEach(x=>{const a=el('a',{href:'#'},esc(x));a.onclick=e=>{e.preventDefault();closeDD();runSearch(x,'all');window.scrollTo({top:0})};d.append(a)});b.onclick=e=>{const o=d.classList.contains('open');closeDD();if(!o){d.classList.add('open');b.setAttribute('aria-expanded','true')}};li.append(b,d);ul.append(li)});
+$('#nav').append(ul);
+function closeDD(){document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));document.querySelectorAll('.top[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+document.addEventListener('click',e=>{if(!e.target.closest('nav.main'))closeDD()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDD();$('#results').classList.remove('show')}});
+$('#menubtn').onclick=()=>{const n=$('#nav');n.classList.toggle('open');$('#menubtn').setAttribute('aria-expanded',String(n.classList.contains('open')))};
+$('#hcta').innerHTML=(CFG.cta||[]).map((c,i)=>`<a class="btn ${i?'alt':'ghost'} ${c[2]?'keep':''}" href="#">${esc(c[0])}</a>`).join('');
+$('#hcta').querySelectorAll('a').forEach((a,i)=>a.onclick=e=>{e.preventDefault();runSearch(CFG.cta[i][1]||CFG.cta[i][0],'all');window.scrollTo({top:0})});
+if(CFG.alert){const a=el('div',{class:'alert',role:'region','aria-label':'Alert'},`<div class="wrap"><span>${CFG.alert}</span><button aria-label="Dismiss alert">×</button></div>`);a.querySelector('button').onclick=()=>a.remove();$('#alertbar').append(a)}
+/* hero */
+$('#h1').textContent=CFG.h1;$('#lead').textContent=CFG.lead;$('#q').placeholder=CFG.searchPlaceholder;
+/* unified search */
+const SRC=CFG.sources;// [{key,label,badge,cls}]
+let scope='all';
+const sc=$('#scopes');[['all','Everything']].concat(SRC.map(s=>[s.key,s.label])).forEach(([k,n])=>{const b=el('button',{type:'button','aria-pressed':String(k==='all')},esc(n));b.onclick=()=>{scope=k;sc.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if($('#q').value.trim())runSearch($('#q').value,k)};b.dataset.k=k;sc.append(b)});
+const IDX=[];SRC.forEach(s=>(CFG.index[s.key]||[]).forEach(r=>IDX.push({...r,src:s.key})));
+const SYN=CFG.synonyms||{};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
+function stem(w){return w.length>4?w.replace(/(ings|ing|ies|es|s)$/,''):w}
+function terms(q){let ws=norm(q).split(/\s+/).filter(w=>w&&!['the','a','an','of','for','to','in','and','my','i','how','do','where','is','can','at','on','me'].includes(w));const out=[];ws.forEach(w=>{const g=[stem(w)];(SYN[w]||[]).forEach(x=>g.push(stem(norm(x))));out.push(g)});return out}
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++}else{if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}}return d+(a.length-i)+(b.length-j)<=1}
+function words(s){return norm(s).split(/\s+/).filter(Boolean).map(stem)}
+function score(r,ts){const TW=words(r.t),BW=words((r.k||'')+' '+(r.d||'')+' '+(r.a||'')+' '+(r.br||''));const has=(W,w)=>W.some(x=>x===w||(w.length>=3&&x.startsWith(w)));let s=0;for(const g of ts){let best=0;for(const w0 of g){const ws=w0.split(' ');const m=W=>ws.every(w=>has(W,w));if(m(TW))best=Math.max(best,5);else if(m(BW))best=Math.max(best,2);else if(ws.length===1&&w0.length>4&&TW.concat(BW).some(x=>x.length>4&&lev1(x,w0)))best=Math.max(best,1)}if(!best)return 0;s+=best}return s}
+function hi(s,ts){let o=esc(s);const ws=ts.flat().filter(w=>w.length>2).sort((a,b)=>b.length-a.length);ws.forEach(w=>{o=o.replace(new RegExp('\\b('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return o}
+function runSearch(q,k){$('#q').value=q;if(k){scope=k;sc.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===k)))}const ts=terms(q);const R=$('#results');R.innerHTML='';if(!ts.length){R.classList.remove('show');return}
+ let hits=IDX.filter(r=>scope==='all'||r.src===scope).map(r=>({r,s:score(r,ts)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+ const total=hits.length;
+ if(!total){R.innerHTML=`<div class="rnote">No matches for “${esc(q)}”. ${esc(CFG.noResult||'')}</div>`;R.classList.add('show');return}
+ SRC.slice().sort((a,b)=>{const t=k=>(hits.find(h=>h.r.src===k)||{s:0}).s;return t(b.key)-t(a.key)}).forEach(s=>{const g=hits.filter(h=>h.r.src===s.key).slice(0,scope==='all'?4:12);if(!g.length)return;const box=el('div',{class:'rgroup'});box.append(el('h3',{},`${esc(s.label)} · ${hits.filter(h=>h.r.src===s.key).length}`));g.forEach(({r})=>{const a=el('a',{class:'ritem',href:'#'},`<span class="badge ${s.cls||''}">${esc(s.badge)}</span><span><b>${hi(r.t,ts)}</b><small>${hi(r.d||'',ts)}</small></span>`);a.onclick=e=>{e.preventDefault();toast(s.open||'In the live site this opens the result.')};box.append(a)});R.append(box)});
+ R.append(el('div',{class:'rnote'},esc(CFG.searchNote||'')));
+ R.classList.add('show')}
+$('#sform').onsubmit=e=>{e.preventDefault();runSearch($('#q').value)};
+let tmr;$('#q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>runSearch($('#q').value),140)});
+$('#tries').innerHTML='Try: '+CFG.tries.map(t=>`<button type="button">${esc(t)}</button>`).join('');
+$('#tries').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>runSearch(CFG.tries[i]));
+/* blocks */
+const R={};
+R.tasks=b=>`<div class="grid g4">${b.items.map(i=>`<a class="card task" href="#" data-q="${esc(i[3]||i[1])}"><span class="ic" aria-hidden="true">${i[0]}</span><b>${esc(i[1])}</b><span>${esc(i[2])}</span></a>`).join('')}</div>`;
+R.highlights=b=>`<div class="grid g3">${b.items.map((i,n)=>`<article class="card hl"><div class="art" style="background:${i.bg||'var(--a)'}" aria-hidden="true">${i.ic}</div><div class="in"><b data-edit="hl${n}">${esc(i.t)}</b><p>${esc(i.d)}</p></div></article>`).join('')}</div>`;
+R.carousel=b=>{const tabs=Object.keys(b.shelves);return `<div class="ctabs" role="group" aria-label="Shelf">${tabs.map((t,i)=>`<button type="button" aria-pressed="${!i}" data-s="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="car"><button class="carbtn l" aria-label="Scroll left">‹</button><div class="track" tabindex="0" aria-label="Books"></div><button class="carbtn r" aria-label="Scroll right">›</button></div>`};
+R.events=b=>`<div class="fil"><label class="sr" for="evb">Location</label><select id="evb"><option value="">${esc((b.labels||[])[0]||"All locations")}</option>${[...new Set(b.items.map(e=>e.br))].sort().map(x=>`<option>${esc(x)}</option>`).join('')}</select><label class="sr" for="eva">Audience</label><select id="eva"><option value="">${esc((b.labels||[])[1]||"All ages")}</option>${[...new Set(b.items.map(e=>e.aud))].map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><div class="grid g2" id="evl"></div>`;
+R.news=b=>`<div class="grid g3 news">${b.items.map(n=>`<a class="card" href="#"><small>${esc(n[0])}</small><b>${esc(n[1])}</b><span>${esc(n[2])}</span></a>`).join('')}</div>`;
+R.locations=b=>`<div class="loc"><div><div class="fil"><label class="sr" for="lf">Find a location</label><input id="lf" placeholder="Type a town" style="flex:1"><label class="sr" for="lt">Location type</label><select id="lt"><option value="">All types</option>${[...new Set(b.items.map(l=>l.type))].map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><div class="loclist" id="ll"></div></div><div class="mapbox" id="map"><div class="locdet" id="ld"></div><span class="mapnote">${esc(b.mapNote||'Positions approximate')}</span></div></div>`;
+R.meetings=b=>`<div style="overflow-x:auto"><table class="mt"><thead><tr><th>Meeting</th><th>Date</th><th>Agenda</th><th>Minutes</th><th>Video</th></tr></thead><tbody>${b.items.map(m=>`<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td><a href="#">PDF</a></td><td>${m[2]?'<a href="#">PDF</a>':'<span style="color:var(--mut)">After approval</span>'}</td><td>${m[3]?'<a href="#">Watch</a>':'None'}</td></tr>`).join('')}</tbody></table>`;
+R.cta=b=>`<div class="cta"><div><h2 data-edit="cta">${esc(b.t)}</h2><p>${esc(b.d)}</p></div><a class="btn alt" href="#" data-q="${esc(b.q||b.btn)}">${esc(b.btn)}</a></div>`;
+let order=CFG.blocks.map(b=>b.id),hidden=[],edits={};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&!qs.has('fresh')){if(s.order&&s.order.length===order.length)order=s.order;hidden=s.hidden||[];edits=s.edits||{}}}catch(e){}
+function renderBlocks(){const host=$('#blocks');host.innerHTML='';order.forEach(id=>{const b=CFG.blocks.find(x=>x.id===id);const s=el('section',{class:'blk','data-id':id,'aria-labelledby':'h-'+id,draggable:'false'});if(hidden.includes(id))s.classList.add('hidden-blk');s.innerHTML=`<div class="edtools"><button data-mv="-1" aria-label="Move ${esc(b.title)} up">↑</button><button data-mv="1" aria-label="Move ${esc(b.title)} down">↓</button><button data-hide>${hidden.includes(id)?'Show':'Hide'}</button></div><div class="wrap">${b.type==='cta'?'':`<div class="sh"><h2 id="h-${id}" data-edit="t-${id}">${esc(b.title)}</h2>${b.more?`<a href="#" data-q="${esc(b.moreQ||b.title)}">${esc(b.more)} →</a>`:''}</div>`}${R[b.type](b)}</div>`;host.append(s)});wire();applyEdits();renderEdList();if(document.body.classList.contains('editing'))setEditable(true)}
+function wire(){
+ document.querySelectorAll('[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();if(document.body.classList.contains('editing'))return;runSearch(a.dataset.q,'all');window.scrollTo({top:0})});
+ const car=CFG.blocks.find(b=>b.type==='carousel');if(car&&$('.track')){const tr=$('.track');const show=k=>{tr.innerHTML=car.shelves[k].map(x=>`<a class="book" href="#" data-q="${esc(x[0])}"><div class="cover" style="background:${x[3]}"><span>${esc(x[0])}</span><small>${esc(x[1])}</small></div><div class="t">${esc(x[0])}</div><div class="au">${esc(x[1])}</div><span class="fmt">${esc(x[2])}</span></a>`).join('');tr.querySelectorAll('[data-q]').forEach(a=>a.onclick=e=>{e.preventDefault();if(document.body.classList.contains('editing'))return;runSearch(a.dataset.q,'catalog');window.scrollTo({top:0})});tr.scrollLeft=0};document.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ctabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));show(b.dataset.s)});show(Object.keys(car.shelves)[0]);document.querySelector('.carbtn.l').onclick=()=>tr.scrollBy({left:-380,behavior:'smooth'});document.querySelector('.carbtn.r').onclick=()=>tr.scrollBy({left:380,behavior:'smooth'})}
+ const evb=CFG.blocks.find(b=>b.type==='events');if(evb&&$('#evl')){const draw=()=>{const br=$('#evb').value,au=$('#eva').value;const L=evb.items.filter(e=>(!br||e.br===br)&&(!au||e.aud===au)).slice(0,8);$('#evl').innerHTML=L.length?L.map(e=>`<div class="card ev"><div class="date"><small>${esc(e.m)}</small><b>${esc(e.d)}</b></div><div><h3>${esc(e.t)}</h3><p>${esc(e.time)} · ${esc(e.br)}</p><p><span class="pill">${esc(e.aud)}</span>${e.reg?'<span class="pill">Registration</span>':''}</p></div></div>`).join(''):'<p>No events match. Try another location.</p>'};$('#evb').onchange=draw;$('#eva').onchange=draw;draw()}
+ const lb=CFG.blocks.find(b=>b.type==='locations');if(lb&&$('#ll'))initLoc(lb);
+ document.querySelectorAll('.edtools [data-mv]').forEach(b=>b.onclick=()=>{const id=b.closest('section').dataset.id,i=order.indexOf(id),j=i+Number(b.dataset.mv);if(j<0||j>=order.length)return;order.splice(i,1);order.splice(j,0,id);save();renderBlocks();const s=document.querySelector(`section[data-id="${id}"] [data-mv="${b.dataset.mv}"]`);s&&s.focus();toast('Section moved. Visitors see this order once approved.')});
+ document.querySelectorAll('.edtools [data-hide]').forEach(b=>b.onclick=()=>{const id=b.closest('section').dataset.id;hidden=hidden.includes(id)?hidden.filter(x=>x!==id):hidden.concat(id);save();renderBlocks()});
+ document.querySelectorAll('main section.blk').forEach(s=>{s.addEventListener('dragstart',e=>{s.classList.add('dragging');e.dataTransfer.setData('text/plain',s.dataset.id)});s.addEventListener('dragend',()=>s.classList.remove('dragging'));s.addEventListener('dragover',e=>{if(!document.body.classList.contains('editing'))return;e.preventDefault();s.classList.add('over')});s.addEventListener('dragleave',()=>s.classList.remove('over'));s.addEventListener('drop',e=>{e.preventDefault();s.classList.remove('over');const from=e.dataTransfer.getData('text/plain'),to=s.dataset.id;if(!from||from===to)return;order.splice(order.indexOf(from),1);order.splice(order.indexOf(to),0,from);save();renderBlocks();toast('Section moved by drag and drop.')})});
+}
+function initLoc(lb){const L=lb.items;const W=600,H=430;const xs=L.map(l=>l.lon),ys=L.map(l=>l.lat);const x0=Math.min(...xs)-.25,x1=Math.max(...xs)+.25,y0=Math.min(...ys)-.18,y1=Math.max(...ys)+.18;const kx=W/(x1-x0),ky=H/(y1-y0),k=Math.min(kx,ky*1.45);const px=l=>((l.lon-x0)*k)+(W-(x1-x0)*k)/2,py=l=>H-((l.lat-y0)*k/1.45)-(H-(y1-y0)*k/1.45)/2;
+ const svg=`<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Map of locations"><rect width="${W}" height="${H}" fill="#e9eff2"/>${(lb.lakes||[]).map(p=>`<ellipse cx="${px(p)}" cy="${py(p)}" rx="${p.r||10}" ry="${(p.r||10)*.6}" fill="#bcd7e6"/>`).join('')}${L.map((l,i)=>`<g class="pin" data-i="${i}" tabindex="0" role="button" aria-label="${esc(l.n)}"><circle cx="${px(l)}" cy="${py(l)}" r="${l.type===lb.mainType?9:6}" fill="${l.type===lb.mainType?'var(--a)':'#fff'}" stroke="var(--a)" stroke-width="3"/><text x="${px(l)+11}" y="${py(l)+4}" font-size="12" fill="#33424c" font-family="system-ui">${esc(l.town)}</text></g>`).join('')}</svg>`;
+ $('#map').insertAdjacentHTML('afterbegin',svg);$('#map').append($('#ld'),$('#map .mapnote'));
+ const sel=i=>{document.querySelectorAll('.lc').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.i==i)));const l=L[i];const d=$('#ld');d.innerHTML=`<b>${esc(l.n)}</b><br><small>${esc(l.type)}${l.addr?' · '+esc(l.addr):''}</small><br>${esc(l.hours||'')}<br><a href="#" onclick="event.preventDefault();runSearch('${esc(l.town)}','all');window.scrollTo({top:0})">Events and services here →</a>`;d.classList.add('show');document.querySelectorAll('.pin circle').forEach((c,j)=>c.setAttribute('stroke-width',j==i?6:3))};
+ const draw=()=>{const f=norm($('#lf').value.trim()),t=$('#lt').value;$('#ll').innerHTML=L.map((l,i)=>({l,i})).filter(({l})=>(!f||norm(l.n+' '+l.town).includes(f))&&(!t||l.type===t)).map(({l,i})=>`<button class="lc" data-i="${i}" aria-pressed="false"><span><b>${esc(l.n)}</b><small>${esc(l.type)}${l.addr?' · '+esc(l.addr):''}</small></span><span class="${l.openNow?'open':'closed'}">${l.openNow?'Open now':'Closed now'}</span></button>`).join('')||'<p>No match.</p>';document.querySelectorAll('.lc').forEach(b=>b.onclick=()=>sel(b.dataset.i))};
+ $('#lf').oninput=draw;$('#lt').onchange=draw;draw();
+ document.querySelectorAll('.pin').forEach(p=>{p.onclick=()=>sel(p.dataset.i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel(p.dataset.i)}}})}
+/* edit mode */
+function save(){localStorage.setItem(KEY,JSON.stringify({order,hidden,edits}))}
+function applyEdits(){document.querySelectorAll('[data-edit]').forEach(n=>{const k=n.dataset.edit;if(edits[k])n.textContent=edits[k]})}
+function setEditable(on){document.querySelectorAll('[data-edit]').forEach(n=>{if(on){n.setAttribute('contenteditable','true');n.oninput=()=>{edits[n.dataset.edit]=n.textContent;save()}}else n.removeAttribute('contenteditable')});document.querySelectorAll('main section.blk').forEach(s=>s.setAttribute('draggable',on?'true':'false'))}
+function renderEdList(){$('#edlist').innerHTML=order.map(id=>{const b=CFG.blocks.find(x=>x.id===id);return `<label style="display:flex;gap:8px;align-items:center;padding:2px 0"><input type="checkbox" data-id="${id}" ${hidden.includes(id)?'':'checked'}> ${esc(edits['t-'+id]||b.title)}</label>`}).join('');$('#edlist').querySelectorAll('input').forEach(c=>c.onchange=()=>{const id=c.dataset.id;hidden=c.checked?hidden.filter(x=>x!==id):hidden.concat(id);save();renderBlocks()})}
+$('#editbtn').onclick=()=>{const on=!document.body.classList.contains('editing');document.body.classList.toggle('editing',on);$('#editbtn').setAttribute('aria-pressed',String(on));$('#editbtn').textContent=on?'Editing: on':'Try staff edit mode';setEditable(on);if(on)toast('Edit mode: drag sections, click a headline to retype it.')};
+$('#done').onclick=()=>$('#editbtn').click();
+$('#pub').onclick=()=>toast(CFG.publishMsg||'Sent to your approver. It goes live once approved, and every change is logged.');
+$('#reset').onclick=()=>{localStorage.removeItem(KEY);order=CFG.blocks.map(b=>b.id);hidden=[];edits={};$('#h1').textContent=CFG.h1;$('#lead').textContent=CFG.lead;renderBlocks();toast('Page reset to the original concept.')};
+/* footer */
+$('#foot').innerHTML=`<div class="grid">${CFG.footer.cols.map((c,i)=>i===0?`<div><h4>${esc(c[0])}</h4>${c[1].map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:`<div><h4>${esc(c[0])}</h4>${c[1].map(x=>`<a href="#">${esc(x)}</a>`).join('')}</div>`).join('')}</div><div class="legal">${CFG.footer.legal}</div>`;
+renderBlocks();applyEdits();
+if(qs.has('q'))runSearch(qs.get('q'),qs.get('scope')||'all');
+if(qs.has('edit'))$('#editbtn').click();
+</script>
+</body>
+</html>
