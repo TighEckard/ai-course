@@ -1,0 +1,1 @@
+var e=e=>e;function t(e,{className:t,style:n}={}){let r=document.createElement(`div`);return r.className=t?`interlude__panel ${t}`:`interlude__panel`,n&&Object.assign(r.style,n),e.root.append(r),r}function n(e,t){let n=window.innerWidth,r=window.innerHeight;return Math.hypot(Math.max(e,n-e),Math.max(t,r-t))}var r=e=>e.direction===`back`?-1:1;export{r as i,n,t as r,e as t};
