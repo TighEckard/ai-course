@@ -100,8 +100,9 @@ th{font-weight:600;color:var(--ink2);font-size:13px}
 .cell .n{font:600 18px/1 var(--sans)}
 .cell .bar{display:flex;height:9px;border-radius:3px;overflow:hidden;background:#eee}
 .cell .bar i{display:block;height:100%}
-.cell .t{font-size:12px;color:var(--ink3)}
-@media (max-width:640px){.hm{grid-template-columns:96px repeat(4,minmax(0,1fr));gap:4px}.hm .rl{font-size:12px}.cell{padding:6px;min-height:56px}.cell .t{display:none}.cell .n{font-size:16px}.hm .hd{font-size:11px}}
+.cell .t{font-size:12px;color:var(--ink2);line-height:1.3}
+.cell .t b{font-weight:600}
+@media (max-width:640px){.hm{grid-template-columns:96px repeat(4,minmax(0,1fr));gap:4px}.hm .rl{font-size:12px}.cell{padding:6px;min-height:56px}.cell .t{font-size:11px}.cell .n{font-size:16px}.hm .hd{font-size:11px}}
 
 /* findings */
 .fact{border-left:4px solid var(--accent);padding:4px 0 4px 12px;margin:0 0 14px}
@@ -152,7 +153,7 @@ th{font-weight:600;color:var(--ink2);font-size:13px}
 .req a{cursor:pointer}
 
 /* sheet for phone details */
-#sheet{position:fixed;left:0;right:0;bottom:0;max-height:72vh;overflow:auto;background:#fff;border-top:1px solid var(--line2);box-shadow:0 -8px 30px rgba(0,0,0,.12);border-radius:16px 16px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));z-index:30;display:none}
+#sheet{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));max-height:66vh;overflow:auto;background:#fff;border-top:1px solid var(--line2);box-shadow:0 -8px 30px rgba(0,0,0,.12);border-radius:16px 16px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));z-index:30;display:none}
 #sheet.open{display:block}
 #sheet .close{float:right}
 @media (min-width:761px){#sheet{display:none!important}}
@@ -275,8 +276,12 @@ th{font-weight:600;color:var(--ink2);font-size:13px}
     <p class="muted" style="font-family:var(--sans)">Interview report · preliminary · about 8 minutes · <button class="btn" id="printBtn">Print or save as PDF</button></p>
     <h1 style="font:600 30px/1.2 var(--serif);margin:6px 0 12px">Interview report [title set by the research team]</h1>
     <p>[Summary paragraph written by the research team: who was interviewed, how many, and the three findings that matter most.]</p>
-    <h2>Theme 1 [title set by the research team]</h2>
-    <p>[Theme text with short, anonymized quotes.] <span class="theme-link">Supports pathway: <a data-goto="M1">Fewer or cheaper staff</a></span></p>
+    <h2>Theme 1 · worked example of the format</h2>
+    <p class="muted" style="font-family:var(--sans)">Invented text to show how a theme reads. Not an RJEF finding.</p>
+    <p>Several interviewees described staffing decisions that they said were now made outside the building, with fewer senior staff on each shift.</p>
+    <blockquote style="border-left:4px solid var(--accent);margin:12px 0;padding:4px 0 4px 14px;font-style:italic">"Example quote, paraphrased and anonymized: the schedule came from the regional office, not from us." <span style="font:13px var(--sans);font-style:normal;color:var(--ink3)">(Health worker, interview 4)</span></blockquote>
+    <p style="font-family:var(--sans);font-size:14px;background:#f4efe6;border-radius:8px;padding:10px 12px"><b>How often:</b> [n of N interviews] · <b>Who said it:</b> [roles only] · <b>Confidence:</b> [set by the team]</p>
+    <p><span class="theme-link">Supports pathway: <a data-goto="M1">Fewer or cheaper staff</a></span></p>
     <h2>Theme 2 [title set by the research team]</h2>
     <p>[Theme text.] <span class="theme-link">Supports pathway: <a data-goto="M3">Rent and debt drain cash</a></span></p>
     <h2>Theme 3 [title set by the research team]</h2>
@@ -316,7 +321,7 @@ th{font-weight:600;color:var(--ink2);font-size:13px}
       </ol>
       <h2 style="margin-top:16px">How it is built</h2>
       <ul class="req">
-        <li><b>Accessible:</b> keyboard use throughout, a data table behind every chart, color never the only cue, works on a phone. Target WCAG 2.2 AA; the finished site will be checked with automated scans and a screen reader before launch.</li>
+        <li><b>Accessible:</b> keyboard use throughout, a data table behind the research charts (every chart in the finished site), color never the only cue, works on a phone. Target WCAG 2.2 AA; the finished site will be checked with automated scans and a screen reader before launch.</li>
         <li><b>Honest about uncertainty:</b> preliminary items labelled, small counts shown as counts, evidence strength shown on every link.</li>
         <li><b>Yours to keep:</b> fast static site, no database to run, can move to Cornell hosting. Updates come from a spreadsheet (<a data-tab="data">Your data</a>).</li>
         <li><b>Built for the room:</b> loads fast on conference Wi-Fi; the finished site adds a presentation mode and an offline copy for the June convening.</li>
@@ -418,7 +423,7 @@ function renderFilters(){
   mk('#fPeriod','period',[['all','All years'],['pre','Before 2020'],['post','2020 on']]);
 }
 function tally(list,dk){const t={H:0,M:0,N:0,B:0};list.forEach(s=>{const v=s.d[dk];if(v&&t[v]!=null)t[v]++});return t}
-function renderLegend(){ $('#legend').innerHTML = Object.keys(DIR).map(k=>`<span><span class="sw" style="background:${DIR[k].c}"></span>${DIR[k].t}</span>`).join(''); }
+function renderLegend(){ $('#legend').innerHTML = Object.keys(DIR).map(k=>`<span><span class="sw" style="background:${DIR[k].c}"></span><b>${k}</b> ${DIR[k].t}</span>`).join(''); }
 function renderHeatmap(){
   const hm=$('#hm'); hm.innerHTML='';
   hm.insertAdjacentHTML('beforeend','<div></div>'+DOM.map(d=>`<div class="hd">${isPhone()?d.short:d.name}</div>`).join(''));
@@ -434,7 +439,7 @@ function renderHeatmap(){
       const desc=n?`${n} ${n===1?'study':'studies'}: `+Object.keys(t).filter(k=>t[k]).map(k=>`${t[k]} ${DIR[k].t.toLowerCase()}`).join(', '):'no studies';
       b.setAttribute('aria-label',`${g}, ${d.name}: ${desc}`);
       if(n){
-        b.innerHTML=`<span class="n">${n}</span><span class="bar">${Object.keys(DIR).map(k=>t[k]?`<i style="width:${t[k]/n*100}%;background:${DIR[k].c}"></i>`:'').join('')}</span><span class="t">${t.H} harmful</span>`;
+        b.innerHTML=`<span class="n">${n}</span><span class="bar">${Object.keys(DIR).map(k=>t[k]?`<i style="width:${t[k]/n*100}%;background:${DIR[k].c}"></i>`:'').join('')}</span><span class="t">${Object.keys(DIR).filter(k=>t[k]).map(k=>`<b>${k}</b>${t[k]}`).join(' ')}</span>`;
         b.onclick=()=>{selCell=(selCell===key?null:key);renderHeatmap();renderStudyPanel();if(selCell)showSheet($('#studyPanel').innerHTML)};
       } else { b.innerHTML='<span class="t" style="display:block">none</span>'; b.disabled=true; }
       hm.appendChild(b);
@@ -537,6 +542,7 @@ const LINKS=[
  {f:'P1',to:'E4',s:'measured',why:'Appointment availability for Medicaid patients was lower at PE-acquired urology practices than at comparison practices.',src:['borsa']},
  {f:'M3',to:'E3',s:'case',why:'Two Massachusetts Steward hospitals closed outright during the bankruptcy.',src:['brookings']},
  {f:'E2',to:'X1',s:'hyp',why:'In 2000 data, most Black residents lived in a small set of homes that tended to rate lower on quality, and they were nearly 3 times as likely as white residents to live in homes serving mostly Medicaid residents. Do buyouts land in those homes more often, so the harm falls on Black residents first? Not yet measured: a question for RJEF to test.',src:['smith']},
+ {f:'E4',to:'X1',s:'hyp',why:'In 2000 data, Black nursing-home residents were nearly 3 times as likely as white residents to be in homes serving mostly Medicaid residents. If buyouts reduce access for Medicaid patients, does that fall more on Black patients? Not yet measured: a question for RJEF to test.',src:['smith']},
  {f:'M2',to:'X2',s:'hyp',why:'Health care debt is already unequal by race. Do price increases after buyouts widen the gap? Not yet measured.',src:['kff']},
  {f:'E3',to:'X3',s:'hyp',why:'Which communities lose services when a financed system fails? Mapping closures against neighborhood data would answer it.',src:[]},
 ];
@@ -682,7 +688,7 @@ const sv=$('#sv');
 const STEPS=[
  {cap:'After private equity firms bought 51 US hospitals, patient falls rose 27% and infections from central lines rose about 38%, compared with similar hospitals.',src:'kannan',draw:sceneHospital},
  {cap:'Findings like this are spread across dozens of studies in four kinds of care. Cornell RJEF needs a site where people at its June 2027 convening can see the pattern at a glance.',src:'borsa',draw:sceneScatter},
- {cap:'Sorted by what they measured, a pattern appears. Of 12 studies on what patients and insurers pay after a buyout, 9 found costs went up. None found costs went down.',src:'borsa',draw:sceneSorted},
+ {cap:'Sorted by what they measured, a pattern appears. Of 12 studies on what patients and insurers pay after a buyout, 9 found costs went up and none found them go down. Results on quality are more mixed: 12 of 27 worse, 9 mixed, 3 better.',src:'borsa',draw:sceneSorted},
  {cap:'But who carries that harm? Care was segregated before the buyout wave: in 2000, about 60% of Black nursing-home residents lived in fewer than 10% of homes, which tended to rank in the bottom quarter on quality.',src:'smith',draw:sceneHomes},
  {cap:'At home, the bills land unevenly too: 56% of Black adults and 50% of Hispanic adults report health care debt, against 37% of white adults.',src:'kff',draw:sceneDebt},
  {cap:'This site joins the two halves. Follow a financial deal to the people it reaches, see which links are measured and which are still questions, and open the source behind every mark.',src:null,draw:scenePath},
@@ -747,7 +753,7 @@ function sceneSorted(){
   txt(X,oy-24,`${others.length} studies measured other outcomes`,{'font-size':P?22:15,fill:'#8f877b','font-family':F});
   others.forEach((s,i)=>R('circle',{cx:X+10+(i%10)*(P?28:26),cy:oy+Math.floor(i/10)*(P?28:26),r:P?9:8,fill:'#4a4238'}));
 }
-function wrap(x,y,s,fs,a){const words=s.split(' ');let line='',ln=0;const max=44;const out=[];words.forEach(w=>{if((line+' '+w).trim().length>max){out.push(line.trim());line=w}else line+=' '+w});out.push(line.trim());out.forEach((l,i)=>txt(x,y+i*(fs+8),l,Object.assign({'font-size':fs,'font-family':F},a)));return out.length}
+function wrap(x,y,s,fs,a){const words=s.split(' ');let line='',ln=0;const max=fs>20?40:44;const out=[];words.forEach(w=>{if((line+' '+w).trim().length>max){out.push(line.trim());line=w}else line+=' '+w});out.push(line.trim());out.forEach((l,i)=>txt(x,y+i*(fs+8),l,Object.assign({'font-size':fs,'font-family':F},a)));return out.length}
 function sceneHomes(){
   const cols=P?10:20, sz=P?42:34, gap=P?50:42, X=P?55:80, Y=P?85:100;
   txt(X,P?60:70,'100 nursing homes',{'font-size':P?25:18,'font-family':F,fill:'#b9afa2'});
@@ -757,7 +763,7 @@ function sceneHomes(){
   let k=0;for(let i=0;i<100;i++){const n=i>=90?6:(spread.has(i)?1:0);
     for(let j=0;j<n;j++,k++){const r=Math.floor(i/cols),c=i%cols;const d=R('circle',{cx:X+c*gap+sz*.24+(j%3)*sz*.26,cy:Y+r*gap+sz*.32+Math.floor(j/3)*sz*.36,r:P?4.4:3.4,fill:'#f3ede4',opacity:0});anim(d,{opacity:1},250,600+k*5)}}
   const lines=[['Each white dot is about 1% of Black nursing-home residents.','#d8cfc2'],['The 10 red homes hold about 60 of the 100 dots. They tended to rank in the bottom quarter on quality.','#d8cfc2'],['Simplified picture of a study of 7,196 homes (2000 data).','#8f877b']];
-  if(P){let y=Y+10*gap+24;lines.forEach(t=>{y+=wrap(X-20,y,t[0],19,{fill:t[1]})*26+4})}
+  if(P){let y=Y+10*gap+30;lines.slice(0,2).forEach(t=>{y+=wrap(X-20,y,t[0],22,{fill:t[1]})*30+6})}
   else lines.forEach((t,i)=>{const n=txt(X,350+i*30,t[0],{'font-size':16,'font-family':F,fill:t[1]});fade(n,1100+i*150)});
 }
 function sceneDebt(){
