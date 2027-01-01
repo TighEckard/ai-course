@@ -13121,6 +13121,39 @@ html[data-look="bold"] .fv-archline{stroke:#e7eee3}
 .fv-archline{height:96px;stroke-width:2.5}
 @media (max-width:767px){.fv-body .fv-table td,.fv-body .fv-table th{white-space:normal}.fv-archline{height:56px}.fv-park{padding-top:4.5rem}}
 @media (max-width:1180px){.fv-meet__grid{grid-template-columns:1fr}}
+/* staff edit mode */
+.fv-editbtn{background:#e0b64a;color:#1a1408;border:0;border-radius:999px;padding:.35rem .9rem;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}
+.fv-editbtn[aria-pressed="true"]{background:#fff}
+.fv-concept__in{flex-wrap:wrap}
+.fv-looks{margin-left:auto}
+.is-edit [data-block]{position:relative;outline:2px dashed #c9962a;outline-offset:-6px}
+.is-edit [data-block].is-over{outline-color:#1f6feb;outline-style:solid}
+.is-edit [data-block].is-drag{opacity:.5}
+.fv-eb{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:.3rem;align-items:center;background:#111812;color:#fff;border-radius:8px;padding:.3rem;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.fv-eb[hidden]{display:none}
+.fv-eb__l{font-size:.82rem;font-weight:700;padding:.2rem .5rem;cursor:grab;user-select:none}
+.fv-eb button{background:#2b362d;color:#fff;border:0;border-radius:6px;padding:.35rem .6rem;font:inherit;font-size:.82rem;cursor:pointer;min-height:32px}
+.fv-eb button:hover{background:#3d4b40}
+.is-edit [contenteditable]{outline:2px dashed #c9962a;outline-offset:4px;cursor:text}
+.is-edit [contenteditable]:focus{outline:3px solid #1f6feb}
+.fv-ep{position:fixed;left:1rem;bottom:1rem;z-index:150;width:min(360px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;background:#111812;color:#e4ebe3;border-radius:12px;padding:1.2rem 1.3rem;box-shadow:0 24px 50px -16px rgba(0,0,0,.6)}
+.fv-ep[hidden]{display:none}
+.fv-ep__h{font-family:var(--fv-display);font-stretch:85%;font-weight:800;font-size:1.35rem;color:#fff;margin:0 0 .4rem}
+.fv-ep__p{font-size:.9rem;margin:0 0 .8rem}
+.fv-ep__list{border:0;margin:0 0 .6rem;padding:0}
+.fv-ep__list legend{font-size:.85rem;font-weight:700;color:#c3ccc2;margin-bottom:.3rem}
+.fv-ep__i{display:flex;gap:.5rem;align-items:center;font-size:.92rem;padding:.2rem 0}
+.fv-ep__i input{width:18px;height:18px;accent-color:#e0b64a}
+.fv-ep__n{font-size:.85rem;color:#c3ccc2;margin:0 0 .8rem}
+.fv-ep__b{display:flex;gap:.4rem;flex-wrap:wrap}
+.fv-ep .ct-button--primary{background:#e0b64a;border-color:#e0b64a;color:#1a1408}
+.fv-ep .ct-button--secondary{color:#fff;border-color:#7d8b80;background:transparent}
+@media (max-width:767px){.fv-ep{left:.5rem;right:.5rem;bottom:.5rem;width:auto;max-height:46vh}.fv-eb{top:6px;right:6px}.fv-eb__l{display:none}.fv-looks{margin-left:0}}
+@media (min-width:1200px) and (max-width:1340px){.fv-body .fv-primary .ct-menu__item--level-0>a,.fv-body .fv-primary .ct-menu__item--level-0>button{font-size:.94rem}.fv-mark__sub{display:none}}
+@media (min-width:992px) and (max-width:1199px){.fv-body .fv-primary{display:none!important}.fv-body .ct-mobile-navigation-trigger.hide-l{display:inline-flex!important}}
+.fv-body .ct-footer{overflow-x:clip}
+@media (max-width:1199px){.fv-body .ct-header .ct-mobile-navigation-trigger{display:inline-flex!important}.fv-body .fv-primary{display:none!important}}
+@media (min-width:1200px){.fv-body .ct-header .ct-mobile-navigation-trigger{display:none!important}}
 
 </style>
 </head>
@@ -13131,7 +13164,8 @@ html[data-look="bold"] .fv-archline{stroke:#e7eee3}
 <div class="fv-looks" role="radiogroup" aria-label="Look"><span aria-hidden="true">Look</span>
 <label><input type="radio" name="look" value="civic" checked><span>Civic</span></label>
 <label><input type="radio" name="look" value="warm"><span>Warm</span></label>
-<label><input type="radio" name="look" value="bold"><span>Bold</span></label></div></div></div>
+<label><input type="radio" name="look" value="bold"><span>Bold</span></label></div>
+<button type="button" class="fv-editbtn" id="fv-edit" aria-pressed="false">Try staff edit mode</button></div></div>
 <div id="top"></div>
 
   <header class="ct-header ct-theme-light " role="banner">
@@ -13357,6 +13391,30 @@ html[data-look="bold"] .fv-archline{stroke:#e7eee3}
         <a
     class="ct-link ct-theme-light     ct-menu__item__link"
     href="#q=history"    title="History of Fayetteville"              >History of Fayetteville</a>
+      </li>
+            </ul>
+      </div>
+      </li>
+      <li class="ct-menu__item ct-menu__item--level-0 ct-menu__item--has-children  ct-navigation__has-dropdown"data-collapsible data-collapsible-collapsed data-collapsible-icon-group data-collapsible-group=primary data-collapsible-duration=0>
+        <a
+    class="ct-link ct-theme-light     ct-menu__item__link"
+    href="#"    title="News & Events"              >News & Events</a>
+                            <div class="ct-menu__sub-menu__wrapper ct-menu__sub-menu__wrapper--level-1"  >
+        <ul class="ct-menu ct-menu__sub-menu ct-menu--level-1">
+      <li class="ct-menu__item ct-menu__item--level-1   ">
+        <a
+    class="ct-link ct-theme-light     ct-menu__item__link"
+    href="#q=town%20manager"    title="What's Happening"              >What's Happening</a>
+      </li>
+      <li class="ct-menu__item ct-menu__item--level-1   ">
+        <a
+    class="ct-link ct-theme-light     ct-menu__item__link"
+    href="#q=events"    title="Events calendar"              >Events calendar</a>
+      </li>
+      <li class="ct-menu__item ct-menu__item--level-1   ">
+        <a
+    class="ct-link ct-theme-light     ct-menu__item__link"
+    href="#q=notice"    title="Public notices"              >Public notices</a>
       </li>
             </ul>
       </div>
@@ -13720,6 +13778,59 @@ Visit</button>
     </div>
   </div>
       </li>
+      <li class="ct-menu__item ct-menu__item--level-0 ct-menu__item--has-children  " >
+        <a
+    class="ct-link ct-theme-light     ct-menu__item__link"
+    href="#"    title="News & Events"              >News & Events</a>
+  <button
+    class="ct-button ct-theme-light  ct-button--button ct-button--regular   ct-mobile-navigation__open-subsection-trigger"
+    data-component-name="button"
+        data-flyout-open-trigger aria-expanded="false" aria-label="Open News & Events submenu"  ><svg class="ct-icon  ct-button__icon" aria-hidden="true" role="img"   width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.92 11.62C17.8724 11.4973 17.801 11.3851 17.71 11.29L12.71 6.29C12.6168 6.19676 12.5061 6.1228 12.3842 6.07234C12.2624 6.02188 12.1319 5.99591 12 5.99591C11.7337 5.99591 11.4783 6.1017 11.29 6.29C11.1968 6.38324 11.1228 6.49393 11.0723 6.61575C11.0219 6.73758 10.9959 6.86814 10.9959 7C10.9959 7.2663 11.1017 7.5217 11.29 7.71L14.59 11H7C6.73478 11 6.48043 11.1054 6.29289 11.2929C6.10536 11.4804 6 11.7348 6 12C6 12.2652 6.10536 12.5196 6.29289 12.7071C6.48043 12.8946 6.73478 13 7 13H14.59L11.29 16.29C11.1963 16.383 11.1219 16.4936 11.0711 16.6154C11.0203 16.7373 10.9942 16.868 10.9942 17C10.9942 17.132 11.0203 17.2627 11.0711 17.3846C11.1219 17.5064 11.1963 17.617 11.29 17.71C11.383 17.8037 11.4936 17.8781 11.6154 17.9289C11.7373 17.9797 11.868 18.0058 12 18.0058C12.132 18.0058 12.2627 17.9797 12.3846 17.9289C12.5064 17.8781 12.617 17.8037 12.71 17.71L17.71 12.71C17.801 12.6149 17.8724 12.5028 17.92 12.38C18.02 12.1365 18.02 11.8635 17.92 11.62Z" />
+</svg>
+</button>
+  <div data-flyout data-flyout-direction="right" data-flyout-focus=".ct-link">
+    <div data-flyout-panel>
+<div class="ct-mobile-navigation-close ct-theme-light ">
+  <button
+    class="ct-button ct-theme-light ct-button--tertiary ct-button--button ct-button--small   ct-mobile-navigation-close__button"
+    data-component-name="button"
+        data-flyout-close-all-trigger   > <span class="ct-text-icon__group">Close <svg class="ct-icon  ct-button__icon" aria-hidden="true" role="img"   width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M13.4099 11.9999L19.7099 5.70994C19.8982 5.52164 20.004 5.26624 20.004 4.99994C20.004 4.73364 19.8982 4.47825 19.7099 4.28994C19.5216 4.10164 19.2662 3.99585 18.9999 3.99585C18.7336 3.99585 18.4782 4.10164 18.2899 4.28994L11.9999 10.5899L5.70994 4.28994C5.52164 4.10164 5.26624 3.99585 4.99994 3.99585C4.73364 3.99585 4.47824 4.10164 4.28994 4.28994C4.10164 4.47825 3.99585 4.73364 3.99585 4.99994C3.99585 5.26624 4.10164 5.52164 4.28994 5.70994L10.5899 11.9999L4.28994 18.2899C4.19621 18.3829 4.12182 18.4935 4.07105 18.6154C4.02028 18.7372 3.99414 18.8679 3.99414 18.9999C3.99414 19.132 4.02028 19.2627 4.07105 19.3845C4.12182 19.5064 4.19621 19.617 4.28994 19.7099C4.3829 19.8037 4.4935 19.8781 4.61536 19.9288C4.73722 19.9796 4.86793 20.0057 4.99994 20.0057C5.13195 20.0057 5.26266 19.9796 5.38452 19.9288C5.50638 19.8781 5.61698 19.8037 5.70994 19.7099L11.9999 13.4099L18.2899 19.7099C18.3829 19.8037 18.4935 19.8781 18.6154 19.9288C18.7372 19.9796 18.8679 20.0057 18.9999 20.0057C19.132 20.0057 19.2627 19.9796 19.3845 19.9288C19.5064 19.8781 19.617 19.8037 19.7099 19.7099C19.8037 19.617 19.8781 19.5064 19.9288 19.3845C19.9796 19.2627 20.0057 19.132 20.0057 18.9999C20.0057 18.8679 19.9796 18.7372 19.9288 18.6154C19.8781 18.4935 19.8037 18.3829 19.7099 18.2899L13.4099 11.9999Z" />
+</svg>
+</span></button>
+</div>
+      <div class="ct-mobile-navigation__close-trigger">
+  <button
+    class="ct-button ct-theme-light  ct-button--button ct-button--regular   "
+    data-component-name="button"
+        data-flyout-close-trigger aria-label="Close News & Events submenu"  ><svg class="ct-icon  ct-button__icon" aria-hidden="true" role="img"   width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.29 11.29C8.19896 11.3851 8.12759 11.4972 8.08 11.62C7.97998 11.8635 7.97998 12.1365 8.08 12.38C8.12759 12.5028 8.19896 12.6149 8.29 12.71L11.29 15.71C11.4783 15.8983 11.7337 16.0041 12 16.0041C12.2663 16.0041 12.5217 15.8983 12.71 15.71C12.8983 15.5217 13.0041 15.2663 13.0041 15C13.0041 14.7337 12.8983 14.4783 12.71 14.29L11.41 13H15C15.2652 13 15.5196 12.8946 15.7071 12.7071C15.8946 12.5196 16 12.2652 16 12C16 11.7348 15.8946 11.4804 15.7071 11.2929C15.5196 11.1054 15.2652 11 15 11H11.41L12.71 9.71C12.8037 9.61704 12.8781 9.50644 12.9289 9.38458C12.9797 9.26272 13.0058 9.13201 13.0058 9C13.0058 8.86799 12.9797 8.73728 12.9289 8.61542C12.8781 8.49356 12.8037 8.38296 12.71 8.29C12.617 8.19627 12.5064 8.12188 12.3846 8.07111C12.2627 8.02034 12.132 7.9942 12 7.9942C11.868 7.9942 11.7373 8.02034 11.6154 8.07111C11.4936 8.12188 11.383 8.19627 11.29 8.29L8.29 11.29ZM2 12C2 13.9778 2.58649 15.9112 3.6853 17.5557C4.78412 19.2002 6.3459 20.4819 8.17317 21.2388C10.0004 21.9957 12.0111 22.1937 13.9509 21.8079C15.8907 21.422 17.6725 20.4696 19.0711 19.0711C20.4696 17.6725 21.422 15.8907 21.8079 13.9509C22.1937 12.0111 21.9957 10.0004 21.2388 8.17317C20.4819 6.3459 19.2002 4.78412 17.5557 3.6853C15.9112 2.58649 13.9778 2 12 2C10.6868 2 9.38642 2.25866 8.17317 2.7612C6.95991 3.26375 5.85752 4.00035 4.92893 4.92893C3.05357 6.8043 2 9.34784 2 12ZM20 12C20 13.5823 19.5308 15.129 18.6518 16.4446C17.7727 17.7602 16.5233 18.7855 15.0615 19.391C13.5997 19.9965 11.9911 20.155 10.4393 19.8463C8.88743 19.5376 7.46197 18.7757 6.34315 17.6569C5.22433 16.538 4.4624 15.1126 4.15372 13.5607C3.84504 12.0089 4.00346 10.4003 4.60896 8.93853C5.21447 7.47672 6.23984 6.22729 7.55544 5.34824C8.87103 4.46919 10.4177 4 12 4C14.1217 4 16.1566 4.84285 17.6569 6.34315C19.1571 7.84344 20 9.87827 20 12Z" />
+</svg>
+News & Events</button>
+      </div>
+                        <div class="ct-menu__sub-menu__wrapper ct-menu__sub-menu__wrapper--level-1"  >
+        <ul class="ct-menu ct-menu__sub-menu ct-menu--level-1">
+      <li class="ct-menu__item ct-menu__item--level-1   " >
+        <a
+    class="ct-link ct-theme-light     ct-menu__item__link"
+    href="#q=town%20manager"    title="What's Happening"              >What's Happening</a>
+      </li>
+      <li class="ct-menu__item ct-menu__item--level-1   " >
+        <a
+    class="ct-link ct-theme-light     ct-menu__item__link"
+    href="#q=events"    title="Events calendar"              >Events calendar</a>
+      </li>
+      <li class="ct-menu__item ct-menu__item--level-1   " >
+        <a
+    class="ct-link ct-theme-light     ct-menu__item__link"
+    href="#q=notice"    title="Public notices"              >Public notices</a>
+      </li>
+            </ul>
+      </div>
+    </div>
+  </div>
+      </li>
           </ul>
         </div>
                   <div class="ct-mobile-navigation__bottom-menu-wrapper">
@@ -14054,6 +14165,13 @@ Visit</button>
       </div>
   </footer>
 
+<aside class="fv-ep" id="fv-ep" aria-labelledby="fv-ep-h" hidden>
+<h2 id="fv-ep-h" class="fv-ep__h">Staff edit mode</h2>
+<p class="fv-ep__p">Move sections with the arrows or drag them. Click any headline with a dashed line to retype it. Untick a section to hide it. No code.</p>
+<fieldset class="fv-ep__list"><legend>Sections on the homepage</legend><div id="fv-ep-list"></div></fieldset>
+<p class="fv-ep__n" id="fv-ep-n" aria-live="polite">No changes yet.</p>
+<div class="fv-ep__b"><button type="button" class="ct-button ct-theme-dark ct-button--primary ct-button--small" id="fv-ep-send">Submit for approval</button><button type="button" class="ct-button ct-theme-dark ct-button--secondary ct-button--small" id="fv-ep-reset">Reset page</button><button type="button" class="ct-button ct-theme-dark ct-button--secondary ct-button--small" id="fv-ep-exit">Exit</button></div>
+</aside>
 <dialog id="fv-dlg" class="fv-dlg" aria-labelledby="fv-dlg-t"><div class="fv-dlg__in"><h2 id="fv-dlg-t" class="fv-h3"></h2><div id="fv-dlg-b"></div><button type="button" class="ct-button ct-theme-light ct-button--secondary ct-button--small" id="fv-dlg-x">Close</button></div></dialog><div id="fv-toast" class="fv-toast" role="status" aria-live="polite"></div>
 <script>// phpcs:ignoreFile
 /**
@@ -18324,6 +18442,83 @@ document.querySelectorAll('[data-collapsible]').forEach((el) => {
   })();
   /* phone table labels */
   $$('.fv-table').forEach(function (t) { var h = Array.prototype.map.call(t.querySelectorAll('thead th'), function (x) { return x.textContent.trim(); }); t.querySelectorAll('tbody tr').forEach(function (tr) { Array.prototype.forEach.call(tr.children, function (td, i) { td.setAttribute('data-label', h[i] || ''); }); }); });
+
+  /* ---------- staff edit mode ---------- */
+  var main = $('#main');
+  var BLOCKS = [['fv-today', 'Today in Fayetteville'], ['services', 'Popular services'], ['meetings', 'Meetings, agendas and minutes'], ['news', "What's happening"], ['events', 'Coming up in town'], ['groups', 'Everything else the Town does'], ['park', 'Charlie McCoy Town Park'], ['visit', 'Visit']];
+  var secs = {};
+  (function tag() {
+    var map = { 'fv-today': '.fv-today', services: '.fv-services', meetings: '.fv-meet', news: '.fv-news', events: '.fv-events', groups: '.fv-groups', park: '.fv-park', visit: '.fv-visit' };
+    BLOCKS.forEach(function (b) { var el = $(map[b[0]]); el.setAttribute('data-block', b[0]); secs[b[0]] = el; });
+  })();
+  var defaultOrder = BLOCKS.map(function (b) { return b[0]; });
+  var labelOf = {}; BLOCKS.forEach(function (b) { labelOf[b[0]] = b[1]; });
+  var heads = $$('#fv-h1, main .fv-h2');
+  heads.forEach(function (h, i) { h.setAttribute('data-hid', 'h' + i); h.setAttribute('data-orig', h.textContent); });
+  var editing = false;
+  function order() { return $$('#main [data-block]').map(function (e) { return e.getAttribute('data-block'); }); }
+  function changes() {
+    var c = [], o = order();
+    if (o.join() !== defaultOrder.join()) c.push('Section order changed: ' + o.filter(function (k) { return !secs[k].hidden; }).map(function (k) { return labelOf[k]; }).join(', '));
+    o.forEach(function (k) { if (secs[k].hidden) c.push('Hidden: ' + labelOf[k]); });
+    heads.forEach(function (h) { var t = h.textContent.trim(); if (t !== h.getAttribute('data-orig').trim()) c.push('Headline retyped: "' + t + '"'); });
+    return c;
+  }
+  function save() { try { localStorage.setItem('fv-edit', JSON.stringify({ order: order(), hidden: order().filter(function (k) { return secs[k].hidden; }), heads: heads.map(function (h) { return h.textContent; }) })); } catch (e) {} }
+  function count() { var n = changes().length; $('#fv-ep-n').textContent = n ? n + (n === 1 ? ' change' : ' changes') + ', saved in this browser until you submit.' : 'No changes yet.'; }
+  function bar(k) {
+    var el = secs[k], b = el.querySelector('.fv-eb');
+    if (!b) {
+      b = document.createElement('div'); b.className = 'fv-eb';
+      b.innerHTML = '<span class="fv-eb__l" draggable="true" title="Drag to move">' + esc(labelOf[k]) + '</span><button type="button" data-act="up">Move up<span class="fv-vh"> ' + esc(labelOf[k]) + '</span></button><button type="button" data-act="down">Move down<span class="fv-vh"> ' + esc(labelOf[k]) + '</span></button><button type="button" data-act="hide">Hide<span class="fv-vh"> ' + esc(labelOf[k]) + '</span></button>';
+      el.insertBefore(b, el.firstChild);
+      b.addEventListener('click', function (e) { var a = e.target.closest('button'); if (!a) return; act(k, a.getAttribute('data-act'), a); });
+      var h = b.querySelector('.fv-eb__l');
+      h.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', k); el.classList.add('is-drag'); });
+      h.addEventListener('dragend', function () { el.classList.remove('is-drag'); });
+      el.addEventListener('dragover', function (e) { if (editing) { e.preventDefault(); el.classList.add('is-over'); } });
+      el.addEventListener('dragleave', function () { el.classList.remove('is-over'); });
+      el.addEventListener('drop', function (e) { e.preventDefault(); el.classList.remove('is-over'); var from = e.dataTransfer.getData('text/plain'); if (from && from !== k) { var src = secs[from]; var r = el.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) main.insertBefore(src, el); else main.insertBefore(src, el.nextSibling); after('Moved ' + labelOf[from]); } });
+    }
+  }
+  function after(msg) { list(); count(); save(); if (msg) toast(msg); }
+  function act(k, a, btn) {
+    var el = secs[k], sibs = $$('#main [data-block]'), i = sibs.indexOf(el);
+    if (a === 'up' && i > 0) { main.insertBefore(el, sibs[i - 1]); after('Moved ' + labelOf[k] + ' up'); }
+    else if (a === 'down' && i < sibs.length - 1) { main.insertBefore(el, sibs[i + 1].nextSibling); after('Moved ' + labelOf[k] + ' down'); }
+    else if (a === 'up' || a === 'down') { toast(labelOf[k] + (a === 'up' ? ' is already first' : ' is already last')); }
+    else if (a === 'hide') { el.hidden = true; after('Hid ' + labelOf[k] + '. Tick it in the panel to show it again.'); }
+    if (btn && (a === 'up' || a === 'down') && !el.hidden) { var nb = el.querySelector('[data-act="' + a + '"]'); if (nb) nb.focus(); el.scrollIntoView({ block: 'nearest' }); }
+  }
+  function list() {
+    $('#fv-ep-list').innerHTML = order().map(function (k) { return '<label class="fv-ep__i"><input type="checkbox" data-k="' + k + '"' + (secs[k].hidden ? '' : ' checked') + '> ' + esc(labelOf[k]) + '</label>'; }).join('');
+    $$('#fv-ep-list input').forEach(function (c) { c.addEventListener('change', function () { secs[c.getAttribute('data-k')].hidden = !c.checked; count(); save(); }); });
+  }
+  function published() { defaultOrder.forEach(function (k) { secs[k].hidden = false; main.appendChild(secs[k]); }); heads.forEach(function (h) { h.textContent = h.getAttribute('data-orig'); }); }
+  function draft() { try { var st = JSON.parse(localStorage.getItem('fv-edit') || 'null'); if (st) { st.order.forEach(function (k) { if (secs[k]) main.appendChild(secs[k]); }); (st.hidden || []).forEach(function (k) { if (secs[k]) secs[k].hidden = true; }); (st.heads || []).forEach(function (t, i) { if (heads[i] && t && t.trim()) heads[i].textContent = t; }); } } catch (e) {} }
+  function setEdit(on) {
+    if (on) draft(); else { published(); toast('Back to the published page. Your draft is kept for next time.'); }
+    editing = on; document.body.classList.toggle('is-edit', on);
+    $('#fv-edit').setAttribute('aria-pressed', on ? 'true' : 'false'); $('#fv-edit').textContent = on ? 'Leave staff edit mode' : 'Try staff edit mode';
+    $('#fv-ep').hidden = !on;
+    defaultOrder.forEach(function (k) { if (on) bar(k); var b = secs[k].querySelector('.fv-eb'); if (b) b.hidden = !on; if (!on && secs[k].hidden) { /* stays hidden: it is part of the draft */ } });
+    heads.forEach(function (h) { if (on) { h.setAttribute('contenteditable', 'plaintext-only'); h.setAttribute('spellcheck', 'true'); h.setAttribute('aria-label', 'Headline, editable: ' + h.textContent); } else { h.removeAttribute('contenteditable'); h.removeAttribute('aria-label'); } });
+    if (on) { list(); count(); toast('Edit mode: move, hide or retype, then submit for approval.'); }
+  }
+  heads.forEach(function (h) { h.addEventListener('input', function () { count(); save(); }); h.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); h.blur(); } }); h.addEventListener('blur', function () { if (!h.textContent.trim()) { h.textContent = h.getAttribute('data-orig'); toast('A headline cannot be empty, so the original came back.'); count(); save(); } }); });
+  $('#fv-edit').addEventListener('click', function () { setEdit(!editing); });
+  $('#fv-ep-exit').addEventListener('click', function () { setEdit(false); $('#fv-edit').focus(); });
+  $('#fv-ep-reset').addEventListener('click', function () {
+    defaultOrder.forEach(function (k) { secs[k].hidden = false; main.appendChild(secs[k]); });
+    heads.forEach(function (h) { h.textContent = h.getAttribute('data-orig'); });
+    try { localStorage.removeItem('fv-edit'); } catch (e) {}
+    list(); count(); toast('Page reset to the published version.');
+  });
+  $('#fv-ep-send').addEventListener('click', function () {
+    var c = changes();
+    if (!c.length) { toast('Make a change first, then submit it.'); return; }
+    open('Sent for approval', '<p>Sample only. On the live site this goes to the Town\'s approver, and it goes live once they approve it. Every change is logged with the editor\'s name and time.</p><p><strong>Changes in this request:</strong></p><ul>' + c.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>');
+  });
   if (/^#q=/.test(location.hash)) run(decodeURIComponent(location.hash.slice(3)));
 })();
 </script>
