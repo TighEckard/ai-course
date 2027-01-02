@@ -45,5 +45,3 @@ Last reviewed: 2027-01-02 (daily review, owner wants one macro review per day)
 
 ## Open questions for next review
 - Any src=eventbrite/craigslist/homecity/newyear signup by Jan 14? Did the kickoff class (exp 19) get anyone? If none, drop listing upkeep to weekly.
-- Did Zoho get signed in and pitches go out? Any backlink in seo/backlinks-log.md?
-- Any attended class or paid member? Pause the batch if real visitors fall under 10/week or indexing drops.
