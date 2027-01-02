@@ -27,10 +27,8 @@ Last reviewed: 2027-01-02 (daily review, owner wants one macro review per day)
 4. Lift pages with impressions (home, san-jose-ca). Home is the real landing page.
 5. Listings with ?src tags: Eventbrite renewal and Craigslist only; try one separate kickoff event (experiment 19); judge by src signups by Jan 14 before adding sites.
 
-## Quality rules (from review slips)
-- Workers grep for stray "Beaumont" JSON-LD on older intl pages and fix additively.
-- Read 3 random pages per run and check repeated names, odd grammar, wrong time zone, generic copy-pasted prompts.
-- Prefer UK/IE/AU/NZ/CA towns with hand-written NOTES and guide families over name-swapped US pages.
+## Quality rules
+- Grep for stray "Beaumont" JSON-LD; read 3 random pages per run for repeated names, wrong time zone, generic copy.
 
 ## Guidance for the SEO workers
 - Tasks: "Riside SEO page batch (daily)" and "Riside SEO authority builder (weekly)" (Mon/Thu, recreated Dec 28, id trig_018pvU5Qh4BgtrD3W23djRzq).
