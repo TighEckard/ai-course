@@ -2,14 +2,14 @@
 
 Owner: the weekly strategy review task (Mondays). Worker tasks (daily SEO pages, etc.) read this first and follow it. Workers never edit this file; they may append observations to growth/strategy/worker-notes.md.
 
-Last reviewed: 2027-01-01 (daily review, owner wants one macro review per day)
+Last reviewed: 2027-01-02 (daily review, owner wants one macro review per day)
 
 ## Where we are
-- 15 signup rows (~9 distinct people), 0 paid. Only 1 in 7d (Dec 26, city-hub); none Dec 27-Jan 1. Real visitors 10 in 7d (14 prior), 90 all time, 43 in 30d. Referrers mostly none, a few Bing/DDG/ChatGPT/Facebook/Craigslist.
-- EVENT HYPOTHESIS (Jan 1): still NOT supported. Signups by source: city/state/guide pages 11, craigslist 1, pinterest 1, direct 1, google app 1, eventbrite/allevents/meetup/nextdoor/patch 0. The Dec 6-14 jump began before Eventbrite went live Dec 13. Eventbrite was verified live Dec 31 (dates to early Feb). Keep as cheap upkeep, judge again Jan 14.
-- Search Console (Dec 29): 2 clicks, 101 impressions, position 30.3, 1,050 discovered-not-indexed (flat), 13 crawled-not-indexed. Backlinks 0; 10 outreach pitches QUEUED because Zoho is signed out.
-- UK/CA/AU/IE/NZ towns exhausted; guides ~626; US towns need hand-written notes.
-- Bottleneck is conversion, not page count: nobody has attended a class.
+- 15 signup rows (~9 distinct people), 0 paid. 0 signups Dec 27-Jan 2 (last Dec 26). Real visitors 9 in 7d, 91 all time, 42 in 30d. Roofing traffic and repeat signups inflate counts.
+- EVENT HYPOTHESIS (Jan 2): still NOT supported. Signups by source: city/state/guide pages 11, craigslist 1, pinterest 1, direct 1, google app 1, eventbrite/allevents/meetup/nextdoor/patch 0. Dec 6-14 jump began before Eventbrite (Dec 13). Eventbrite live, dates to early Feb. Judge again Jan 14.
+- Search Console (Dec 29): 2 clicks, 101 impressions, position 30.3, 1,050 discovered-not-indexed (flat), 13 crawled-not-indexed. Backlinks 0; 10 outreach pitches queued (Zoho signed out).
+- Page supply: UK/CA/AU/IE/NZ towns exhausted, ~650 guides shipped, US towns need hand-written notes. Bottleneck is conversion: nobody has attended a class.
+- GAP found Jan 2: experiments 15, 18, 19, 20 (personal emails, kickoff class, scam class listing) had NO owner task, so none ran.
 
 ## OWNER DIRECTIVE (updated Dec 20, from Ovoa, supersedes the Dec 18 authority-first pause)
 - Dec 20: after the Dec 6-14 signup run (about 6 people, mostly from new city/state/guide pages found via Bing/Yahoo/ChatGPT plus one Craigslist post), Ovoa said "scale what's working" and "ok go" to turning the daily page batches back on.
@@ -21,7 +21,7 @@ Last reviewed: 2027-01-01 (daily review, owner wants one macro review per day)
 - Never change URLs of existing pages. Keep signup.js on every page. Workers merge their own PRs.
 
 ## Priorities (in order)
-1. First attended class and first paid member: personally email every distinct signup (support@riside.com) with 2 times and "I will run it even for one person". Zoho must be signed in (owner action) or Resend is the fallback.
+1. First attended class and first paid member. OWNERS: the Mon/Thu listings upkeep task (browser) creates the Sat Jan 10 kickoff Eventbrite event and the scam-proofing event (exp 19, 20); the daily SEO batch task sends exp 18 personal Resend emails if it can reach Supabase, else skips. Personally email every distinct signup (support@riside.com) with 2 times and "I will run it even for one person". Zoho must be signed in (owner action) or Resend is the fallback.
 2. Keep SEO pages at ~30/day but shift to US towns with real notes (30-50k) and fresh guide families, e.g. "AI for the new year" resolutions in Jan. Hold, do not raise, while discovered-not-indexed grows.
 3. Backlinks and citations via cloud outreach queue; send when eckartig Chrome and Zoho are up.
 4. Lift pages with impressions (home, san-jose-ca). Home is the real landing page.
